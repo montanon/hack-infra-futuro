@@ -164,12 +164,22 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
     });
 
     // The constrain callback is invisible — the map just stops moving. Reading the camera
-    // back out after every move is what makes the limits observable.
+    // back out after a move is what makes the limits observable.
+    //
+    // `move` fires continuously through a drag or a flyTo, so the read is coalesced to one
+    // per animation frame: rendering terrain and hillshade already competes for the main
+    // thread, and a re-render per event would stutter the gesture that caused it.
+    let cameraFrame = 0;
     const reportCamera = () => {
-      const { lng, lat } = map.getCenter();
-      setCamera(
-        describeCamera({ lng, lat, zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() })
-      );
+      if (cameraFrame) return;
+      cameraFrame = requestAnimationFrame(() => {
+        cameraFrame = 0;
+        if (!alive) return;
+        const { lng, lat } = map.getCenter();
+        setCamera(
+          describeCamera({ lng, lat, zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() })
+        );
+      });
     };
     map.on("move", reportCamera);
 
@@ -186,6 +196,8 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
       alive = false;
       cancelledRef.current = true;
       window.clearTimeout(loadingTimeout);
+      if (cameraFrame) cancelAnimationFrame(cameraFrame);
+      map.off("move", reportCamera);
       mapRef.current = null;
       map.remove();
     };

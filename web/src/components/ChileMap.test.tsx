@@ -149,7 +149,7 @@ describe("ChileMap", () => {
     });
   });
 
-  it("reads the camera back out after a move, so the invisible constrain can be seen", () => {
+  it("reads the camera back out after a move, so the invisible constrain can be seen", async () => {
     render(<ChileMap />);
     const map = lastMap();
     act(() => {
@@ -161,13 +161,13 @@ describe("ChileMap", () => {
       map.emit("move");
     });
 
-    const readout = screen.getByTestId("camera-readout");
+    const readout = await screen.findByTestId("camera-readout");
     expect(readout).toHaveTextContent("6.23");
     expect(readout).toHaveTextContent("-70.669, -33.449");
     expect(readout).not.toHaveTextContent("clamped");
   });
 
-  it("says so when the constrain is holding the centre against an edge", () => {
+  it("says so when the constrain is holding the centre against an edge", async () => {
     render(<ChileMap />);
     const map = lastMap();
     act(() => {
@@ -180,9 +180,39 @@ describe("ChileMap", () => {
       map.emit("move");
     });
 
-    const readout = screen.getByTestId("camera-readout");
+    const readout = await screen.findByTestId("camera-readout");
     expect(readout).toHaveTextContent("clamped");
     expect(readout).toHaveTextContent("floor");
+  });
+
+  it("coalesces a burst of move events into one read, so dragging does not thrash", async () => {
+    render(<ChileMap />);
+    const map = lastMap();
+    act(() => {
+      map.emit("load");
+    });
+
+    // A drag fires `move` continuously; reading the camera per event would re-render on top
+    // of the terrain's own render loop.
+    act(() => {
+      for (let i = 0; i < 20; i++) map.emit("move");
+    });
+    expect(map.cameraReads).toBe(0);
+
+    await screen.findByTestId("camera-readout");
+    expect(map.cameraReads).toBe(1);
+  });
+
+  it("stops listening for moves when it unmounts", () => {
+    const { unmount } = render(<ChileMap />);
+    const map = lastMap();
+    act(() => {
+      map.emit("load");
+    });
+
+    unmount();
+    // A `move` arriving during teardown must not reach a component that is gone.
+    expect(map.listenerCount("move")).toBe(0);
   });
 
   it("shows an explicit error when the basemap fails before load", () => {
