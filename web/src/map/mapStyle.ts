@@ -28,8 +28,12 @@ export const CHILE_BOUNDS: LngLatBoundsLike = [
   [-66, -17],
 ];
 
-/** Moderate tilt: the whole-country globe reads best near 45°; users can still pitch to 85°. */
-export const INITIAL_PITCH = 45;
+/**
+ * A slight tilt: enough that the terrain reads as relief rather than a flat picture, little
+ * enough that a 4,300 km country does not foreshorten into a sliver. Drag the compass (or the
+ * right mouse button) to go further; the camera still allows up to `MAX_PITCH`.
+ */
+export const INITIAL_PITCH = 25;
 export const MAX_PITCH = 85;
 
 /**

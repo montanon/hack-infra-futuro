@@ -53,11 +53,12 @@ describe("buildChileMapStyle", () => {
     expect(buildChileMapStyle({ projection: "mercator" }).projection.type).toBe("mercator");
   });
 
-  it("fits the initial camera to Chile at a moderate pitch", () => {
+  it("fits the initial camera to Chile at a slight tilt", () => {
     const spec = buildChileMapStyle();
     expect(spec.bounds).toBe(CHILE_BOUNDS);
-    expect(spec.pitch).toBeGreaterThanOrEqual(30);
-    expect(spec.pitch).toBeLessThanOrEqual(60);
+    // Tilted enough to read as 3D, not so much that the country foreshortens away.
+    expect(spec.pitch).toBeGreaterThan(0);
+    expect(spec.pitch).toBeLessThanOrEqual(45);
     expect(spec.pitch).toBe(INITIAL_PITCH);
     expect(spec.maxPitch).toBeGreaterThanOrEqual(spec.pitch);
   });
