@@ -1,9 +1,10 @@
 import { act } from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ChileMap } from "@/components/ChileMap";
 import { CHILE_FLY_WAYPOINTS, INITIAL_PITCH, MIN_ZOOM, TERRAIN_SOURCE_ID } from "@/map/mapStyle";
+import { COLOR_RELIEF_LAYER_ID, HILLSHADE_LAYER_ID, HILLSHADE_SOURCE_ID } from "@/map/relief";
 
 type Handler = (event: unknown) => void;
 
@@ -22,10 +23,16 @@ const { FakeMap, FakeLngLat, FakeNavigationControl, instances } = vi.hoisted(() 
     /** When set, the next construction throws this error (e.g. no WebGL). */
     static failWith: Error | null = null;
 
+    /** Layer ids the loaded basemap style reports, in order. */
+    static styleLayerIds: string[] = ["background", "water", "building", "label_country"];
+
     readonly options: Record<string, unknown>;
     private handlers = new Map<string, Handler[]>();
     removed = false;
     sources = new Map<string, unknown>();
+    addedLayers: { layer: { id: string }; before: string | undefined }[] = [];
+    layoutCalls: { id: string; name: string; value: unknown }[] = [];
+    paintCalls: { id: string; name: string; value: unknown }[] = [];
     terrain: unknown;
     sky: unknown;
     projection: unknown;
@@ -74,6 +81,25 @@ const { FakeMap, FakeLngLat, FakeNavigationControl, instances } = vi.hoisted(() 
     addSource(id: string, source: unknown): this {
       this.sources.set(id, source);
       this.callOrder.push("addSource");
+      return this;
+    }
+
+    addLayer(layer: { id: string }, before?: string): this {
+      this.addedLayers.push({ layer, before });
+      return this;
+    }
+
+    getStyle(): { layers: { id: string }[] } {
+      return { layers: FakeMap.styleLayerIds.map((id) => ({ id })) };
+    }
+
+    setLayoutProperty(id: string, name: string, value: unknown): this {
+      this.layoutCalls.push({ id, name, value });
+      return this;
+    }
+
+    setPaintProperty(id: string, name: string, value: unknown): this {
+      this.paintCalls.push({ id, name, value });
       return this;
     }
 
@@ -206,6 +232,62 @@ describe("ChileMap", () => {
     expect(map.projection).toEqual({ type: "globe" });
     expect(onMapReady).toHaveBeenCalledWith(map);
     expect(screen.getByRole("button", { name: "Fly Chile" })).toBeInTheDocument();
+  });
+
+  it("shades the terrain from a DEM source of its own, under the basemap's buildings", () => {
+    render(<ChileMap />);
+    const map = lastMap();
+    act(() => {
+      map.emit("load");
+    });
+
+    // A shared source makes MapLibre warn and lowers render quality.
+    expect(map.sources.get(HILLSHADE_SOURCE_ID)).toMatchObject({ type: "raster-dem" });
+    expect(HILLSHADE_SOURCE_ID).not.toBe(TERRAIN_SOURCE_ID);
+    // Tint first, shading over it, both under "building".
+    expect(map.addedLayers.map((entry) => entry.layer.id)).toEqual([
+      COLOR_RELIEF_LAYER_ID,
+      HILLSHADE_LAYER_ID,
+    ]);
+    expect(map.addedLayers.every((entry) => entry.before === "building")).toBe(true);
+  });
+
+  it("hides and restores the relief layers from the toggle, without rebuilding the map", () => {
+    render(<ChileMap />);
+    const map = lastMap();
+    act(() => {
+      map.emit("load");
+    });
+    const built = instances.length;
+    const toggle = screen.getByRole("checkbox", { name: /shaded relief/i });
+
+    fireEvent.click(toggle);
+    expect(map.layoutCalls.filter((c) => c.value === "none").map((c) => c.id)).toEqual([
+      COLOR_RELIEF_LAYER_ID,
+      HILLSHADE_LAYER_ID,
+    ]);
+
+    fireEvent.click(toggle);
+    expect(map.layoutCalls.at(-1)).toMatchObject({ value: "visible" });
+    // Re-styling the live map, not tearing it down and loading every tile again.
+    expect(instances.length).toBe(built);
+    expect(map.removed).toBe(false);
+  });
+
+  it("re-shades through a paint property when the intensity changes", () => {
+    render(<ChileMap />);
+    const map = lastMap();
+    act(() => {
+      map.emit("load");
+    });
+
+    fireEvent.change(screen.getByRole("slider", { name: /intensity/i }), { target: { value: "0.9" } });
+
+    expect(map.paintCalls.at(-1)).toEqual({
+      id: HILLSHADE_LAYER_ID,
+      name: "hillshade-exaggeration",
+      value: 0.9,
+    });
   });
 
   it("shows an explicit error when the basemap fails before load", () => {

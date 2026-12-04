@@ -62,6 +62,42 @@
   cursor: default;
 }
 
+.chile-map__relief {
+  position: absolute;
+  top: 4rem;
+  right: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.65rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: rgb(14 20 30 / 78%);
+  color: #f0f6ff;
+  font:
+    0.75rem/1.4 system-ui,
+    sans-serif;
+}
+
+.chile-map__relief legend {
+  padding: 0 0.25rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.chile-map__relief label {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.chile-map__relief input[type="range"] {
+  width: 6.5rem;
+}
+
 .chile-map__degraded {
   position: absolute;
   bottom: 1rem;
