@@ -16,7 +16,7 @@ interface FakeFlyToOptions {
 // jsdom has no WebGL: the tests drive a fake Map and assert on the component's
 // states and calls, never on rendered tiles. The fake resolves `moveend`
 // synchronously, which keeps the scripted tour fast and deterministic.
-const { FakeMap, FakeLngLat, instances } = vi.hoisted(() => {
+const { FakeMap, FakeLngLat, FakeNavigationControl, instances } = vi.hoisted(() => {
   class FakeMap {
     static instances: FakeMap[] = [];
     /** When set, the next construction throws this error (e.g. no WebGL). */
@@ -61,6 +61,13 @@ const { FakeMap, FakeLngLat, instances } = vi.hoisted(() => {
         type,
         list.filter((h) => h !== handler)
       );
+      return this;
+    }
+
+    controls: unknown[] = [];
+
+    addControl(control: unknown): this {
+      this.controls.push(control);
       return this;
     }
 
@@ -114,10 +121,19 @@ const { FakeMap, FakeLngLat, instances } = vi.hoisted(() => {
     ) {}
   }
 
-  return { FakeMap, FakeLngLat, instances: FakeMap.instances };
+  class FakeNavigationControl {
+    constructor(readonly options: Record<string, unknown>) {}
+  }
+
+  return { FakeMap, FakeLngLat, FakeNavigationControl, instances: FakeMap.instances };
 });
 
-vi.mock("maplibre-gl", () => ({ Map: FakeMap, LngLat: FakeLngLat, setWorkerUrl: vi.fn() }));
+vi.mock("maplibre-gl", () => ({
+  Map: FakeMap,
+  LngLat: FakeLngLat,
+  NavigationControl: FakeNavigationControl,
+  setWorkerUrl: vi.fn(),
+}));
 
 function lastMap(): InstanceType<typeof FakeMap> {
   const map = instances[instances.length - 1];
@@ -165,6 +181,15 @@ describe("ChileMap", () => {
     expect(pulled.center.lng).toBeGreaterThanOrEqual(-76);
     expect(pulled.center.lat).toBeLessThanOrEqual(-17);
     expect(pulled.center.lat).toBeGreaterThanOrEqual(-56);
+  });
+
+  it("offers a draggable compass, since right-drag to tilt and rotate is invisible", () => {
+    render(<ChileMap />);
+    const control = lastMap().controls.at(-1) as { options: Record<string, unknown> } | undefined;
+
+    expect(control).toBeInstanceOf(FakeNavigationControl);
+    // Without `visualizePitch` the compass rotates but does not tilt.
+    expect(control?.options).toMatchObject({ visualizePitch: true, showCompass: true });
   });
 
   it("applies terrain, sky and the globe projection, then calls onMapReady", () => {

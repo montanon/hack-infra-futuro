@@ -32,8 +32,13 @@ export const CHILE_BOUNDS: LngLatBoundsLike = [
 export const INITIAL_PITCH = 45;
 export const MAX_PITCH = 85;
 
-/** Far enough out to hold the whole country, close enough that the rest of the planet is not the view. */
-export const MIN_ZOOM = 2.5;
+/**
+ * Far enough out to hold the whole country, close enough that the rest of the planet is not
+ * the view. If the initial `fitBounds` ever resolves below this, the camera is pushed in and
+ * the ends of the country fall off the screen — the on-screen readout shows the zoom and
+ * flags the floor, so check it after changing this.
+ */
+export const MIN_ZOOM = 4;
 
 /**
  * Keeps the camera centre inside Chile.

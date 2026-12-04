@@ -116,6 +116,11 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
     }
     mapRef.current = map;
 
+    // Pitch and bearing are already draggable with the right mouse button (or ctrl+drag),
+    // but nothing on screen says so. The compass makes it discoverable: drag it to rotate
+    // and tilt, click it to face north again.
+    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true, showCompass: true }));
+
     map.on("load", () => {
       try {
         map.addSource(spec.terrainSourceId, spec.terrainSource);
