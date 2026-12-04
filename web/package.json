@@ -16,6 +16,10 @@
     "gen:api": "openapi-typescript openapi.json -o src/api/schema.gen.ts && prettier --write src/api/schema.gen.ts"
   },
   "dependencies": {
+    "@deck.gl/aggregation-layers": "^9.4.2",
+    "@deck.gl/core": "^9.4.2",
+    "@deck.gl/layers": "^9.4.2",
+    "@deck.gl/maplibre": "^9.4.2",
     "maplibre-gl": "^6.19.0",
     "openapi-fetch": "^0.17.0",
     "react": "^19.3.1",
