@@ -50,6 +50,36 @@ def test_two_outer_rings_become_two_polygons_not_one_with_a_hole() -> None:
     assert len(rings_to_polygons([OUTER_CW, far])) == 2
 
 
+def test_a_hole_goes_to_the_ring_that_contains_it_not_the_one_before_it() -> None:
+    # Esri groups rings by containment; nothing promises a hole follows its own exterior.
+    far = [[10.0, 10.0], [10.0, 11.0], [11.0, 11.0], [11.0, 10.0], [10.0, 10.0]]
+    polygons = rings_to_polygons([OUTER_CW, far, HOLE_CCW])
+    with_hole = [p for p in polygons if len(p) == 2]
+    assert len(with_hole) == 1
+    # The hole sits inside OUTER_CW (0..1), not inside `far` (10..11).
+    assert all(abs(x) <= 1 for x, _ in with_hole[0][0])
+
+
+def test_a_hole_arriving_before_any_outer_ring_is_still_placed() -> None:
+    polygons = rings_to_polygons([HOLE_CCW, OUTER_CW])
+    assert len(polygons) == 1
+    assert len(polygons[0]) == 2
+
+
+def test_a_hole_inside_nothing_is_kept_rather_than_silently_lost() -> None:
+    [polygon] = rings_to_polygons([HOLE_CCW])
+    assert len(polygon) == 1
+
+
+def test_every_ring_stays_closed_through_simplification() -> None:
+    # An unclosed ring is invalid GeoJSON and a renderer may refuse the whole file.
+    coastline = [[i / 900, (i % 11) / 900] for i in range(3000)]
+    closed = [*coastline, coastline[0]]
+    for polygon in rings_to_polygons([closed]):
+        for ring in polygon:
+            assert ring[0] == ring[-1]
+
+
 def test_a_ring_too_small_to_be_a_polygon_is_dropped() -> None:
     assert rings_to_polygons([[[0.0, 0.0], [1.0, 1.0]]]) == []
 

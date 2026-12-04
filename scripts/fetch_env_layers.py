@@ -93,7 +93,7 @@ LAYERS: tuple[Layer, ...] = (
         layer_id=0,
         name_field="nombre",
         # What it is saturated for and the decree that declared it: the legal fact, not a label.
-        keep=("saturados", "latentes", "tipo", "Decretos"),
+        keep=("saturados", "latentes", "tipo", "Decretos", "url_ds"),
         attribution="Ministerio del Medio Ambiente, via SMA IDE",
     ),
 )
@@ -190,26 +190,48 @@ def _round(ring: Ring) -> Ring:
     return [[round(x, COORD_DECIMALS), round(y, COORD_DECIMALS)] for x, y in ring]
 
 
+def _contains(ring: Ring, point: Point) -> bool:
+    """Ray casting: is the point inside this ring? Winding does not matter."""
+    x, y = point
+    inside = False
+    for (x1, y1), (x2, y2) in zip(ring, [*ring[1:], ring[0]], strict=True):
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            inside = not inside
+    return inside
+
+
 def rings_to_polygons(rings: list[Ring]) -> list[Polygon]:
     """
     Esri rings → GeoJSON polygons.
 
     Esri winds an outer ring clockwise and a hole counter-clockwise; GeoJSON's right-hand rule
-    is the opposite, and a renderer that trusts the winding will fill the holes. Each clockwise
-    ring opens a polygon, each counter-clockwise ring is a hole in the polygon before it, and
-    both are reversed on the way out.
+    is the opposite, and a renderer that trusts the winding fills the holes. So every ring is
+    reversed on the way out, and the clockwise ones open polygons.
+
+    A hole is matched to the outer ring that **contains** it, not to whichever ring came
+    before it: Esri groups rings by containment, and nothing in the format promises a hole
+    follows its exterior. A hole that lands inside nothing is kept as its own polygon rather
+    than dropped — the alternative is silently losing ground that is on the map.
     """
-    polygons: list[Polygon] = []
+    outers: list[tuple[Ring, Polygon]] = []
+    holes: list[tuple[Ring, Ring]] = []
     for ring in rings:
         simplified = _round(simplify(ring))
         if len(simplified) < MIN_CLOSED_RING:
             continue
         reversed_ring = simplified[::-1]
-        if _signed_area(ring) > 0 or not polygons:  # clockwise in Esri: a new outer ring
-            polygons.append([reversed_ring])
+        if _signed_area(ring) > 0:  # clockwise in Esri: an outer ring
+            outers.append((simplified, [reversed_ring]))
         else:
-            polygons[-1].append(reversed_ring)
-    return polygons
+            holes.append((simplified, reversed_ring))
+
+    for simplified, reversed_ring in holes:
+        host = next((p for original, p in outers if _contains(original, simplified[0])), None)
+        if host is None:
+            outers.append((simplified, [reversed_ring]))
+        else:
+            host.append(reversed_ring)
+    return [polygon for _, polygon in outers]
 
 
 def to_feature(attributes: dict[str, object], geometry: dict[str, object], layer: Layer) -> GeoJson | None:
