@@ -24,6 +24,8 @@ export interface EnvLayerStyle {
   fill: string;
   line: string;
   fillOpacity: number;
+  /** Who publishes it; the card says so without depending on the attributes that survived. */
+  source: string;
 }
 
 /**
@@ -38,6 +40,7 @@ export const ENV_LAYER_STYLES: readonly EnvLayerStyle[] = [
     fill: "#2d7dd2",
     line: "#5fa8e8",
     fillOpacity: 0.12,
+    source: "Dirección General de Aguas (DGA), vía IDE de la SMA",
   },
   {
     key: "saturated-zones",
@@ -45,6 +48,7 @@ export const ENV_LAYER_STYLES: readonly EnvLayerStyle[] = [
     fill: "#e05c3e",
     line: "#ff9f7a",
     fillOpacity: 0.35,
+    source: "Ministerio del Medio Ambiente, vía IDE de la SMA",
   },
 ];
 
@@ -128,6 +132,8 @@ export interface EnvZonePick {
   layer: EnvLayerKey;
   label: string;
   name: string;
+  /** Where the data comes from, always present — `details` depends on the capture. */
+  source: string;
   /** Everything else the capture kept, in the order it was written. */
   details: [string, string][];
 }
@@ -153,6 +159,7 @@ export function pickEnvZone(
     layer: style.key,
     label: style.label,
     name,
+    source: style.source,
     details: Object.entries(properties)
       .filter(([key, value]) => key !== "name" && value !== null && value !== "")
       .map(([key, value]) => [key, String(value)]),

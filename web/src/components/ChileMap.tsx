@@ -263,6 +263,8 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
       map.setLayoutProperty(envFillLayerId(style.key), "visibility", visibility);
       map.setLayoutProperty(envLineLayerId(style.key), "visibility", visibility);
     }
+    // A card describing a zone that is no longer drawn is a fact with nothing behind it.
+    setPicked((current) => (current && !zones.has(current.layer) ? null : current));
   }, [zones, status.kind]);
 
   const toggleZone = (key: EnvLayerKey) => {

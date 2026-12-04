@@ -104,6 +104,13 @@ describe("pickEnvZone", () => {
     ]);
   });
 
+  it("always names who publishes the data, whatever attributes survived the capture", () => {
+    // `details` is whatever the capture kept; provenance cannot depend on that.
+    const bare = pickEnvZone([feature(envFillLayerId("basins"), { name: "Maipo" })]);
+    expect(bare?.details).toEqual([]);
+    expect(bare?.source).toContain("Dirección General de Aguas");
+  });
+
   it("ignores an outline: a one-pixel target whose fill says the same thing", () => {
     expect(pickEnvZone([feature("env-basins-line", { name: "Maipo" })])).toBeNull();
   });

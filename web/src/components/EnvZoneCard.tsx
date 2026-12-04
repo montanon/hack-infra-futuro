@@ -20,6 +20,7 @@ export function EnvZoneCard({ zone, onClose }: { zone: EnvZonePick; onClose: () 
           </div>
         ))}
       </dl>
+      <p className="chile-map__zone-source">{zone.source}</p>
     </div>
   );
 }

@@ -83,8 +83,17 @@ export class FakeMap {
     return this;
   }
 
+  /**
+   * The style's layer ids in draw order. MapLibre inserts *immediately before* `before`, so
+   * a fake that only records the call order cannot tell a right anchor from a wrong one.
+   */
+  layerOrder: string[] = [...FakeMap.styleLayerIds];
+
   addLayer(layer: { id: string }, before?: string): this {
     this.addedLayers.push({ layer, before });
+    const at = before === undefined ? -1 : this.layerOrder.indexOf(before);
+    if (at === -1) this.layerOrder.push(layer.id);
+    else this.layerOrder.splice(at, 0, layer.id);
     return this;
   }
 
