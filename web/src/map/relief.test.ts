@@ -37,12 +37,18 @@ describe("buildReliefSpec", () => {
   });
 
   it("takes the hillshade intensity from the caller", () => {
-    expect(buildReliefSpec({ intensity: 0.8 }).hillshadeLayer.paint?.["hillshade-exaggeration"]).toBe(0.8);
+    expect(
+      buildReliefSpec({ intensity: 0.8 }).hillshadeLayer.paint?.["hillshade-exaggeration"]
+    ).toBe(0.8);
   });
 
   it("clamps the intensity to the range the UI slider offers", () => {
-    expect(buildReliefSpec({ intensity: 5 }).hillshadeLayer.paint?.["hillshade-exaggeration"]).toBe(1);
-    expect(buildReliefSpec({ intensity: -1 }).hillshadeLayer.paint?.["hillshade-exaggeration"]).toBe(0);
+    expect(buildReliefSpec({ intensity: 5 }).hillshadeLayer.paint?.["hillshade-exaggeration"]).toBe(
+      1
+    );
+    expect(
+      buildReliefSpec({ intensity: -1 }).hillshadeLayer.paint?.["hillshade-exaggeration"]
+    ).toBe(0);
   });
 
   it("tints by height with an interpolate ramp over the elevation expression", () => {
@@ -121,13 +127,15 @@ describe("resolveInsertBefore", () => {
   });
 
   it("puts relief under the buildings, roads and labels of a style with no aeroways", () => {
-    expect(resolveInsertBefore(["background", "water", "landcover_wood", "building", "label_country"])).toBe(
-      "building"
-    );
+    expect(
+      resolveInsertBefore(["background", "water", "landcover_wood", "building", "label_country"])
+    ).toBe("building");
   });
 
   it("falls back to the first road layer when a style has no buildings", () => {
-    expect(resolveInsertBefore(["background", "water", "highway_minor", "label_country"])).toBe("highway_minor");
+    expect(resolveInsertBefore(["background", "water", "highway_minor", "label_country"])).toBe(
+      "highway_minor"
+    );
   });
 
   it("returns undefined for a style with nothing to sit under, so relief goes on top", () => {

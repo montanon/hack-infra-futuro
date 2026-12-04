@@ -140,7 +140,9 @@ describe("ChileMap", () => {
       map.emit("load");
     });
 
-    fireEvent.change(screen.getByRole("slider", { name: /intensity/i }), { target: { value: "0.9" } });
+    fireEvent.change(screen.getByRole("slider", { name: /intensity/i }), {
+      target: { value: "0.9" },
+    });
 
     expect(map.paintCalls.at(-1)).toEqual({
       id: HILLSHADE_LAYER_ID,

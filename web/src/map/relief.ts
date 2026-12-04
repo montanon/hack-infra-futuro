@@ -64,7 +64,15 @@ export function elevationStops(): number[] {
  * buildings, roads or labels, so those stay sharp on top of the shading. `undefined` means
  * the style has nothing to sit under and the caller should append.
  */
-const INSERT_BEFORE_PREFIXES = ["building", "aeroway", "road", "highway", "bridge", "label", "place"];
+const INSERT_BEFORE_PREFIXES = [
+  "building",
+  "aeroway",
+  "road",
+  "highway",
+  "bridge",
+  "label",
+  "place",
+];
 
 export function resolveInsertBefore(layerIds: readonly string[]): string | undefined {
   return layerIds.find((id) => INSERT_BEFORE_PREFIXES.some((prefix) => id.startsWith(prefix)));

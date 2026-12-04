@@ -177,7 +177,13 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
         if (!alive) return;
         const { lng, lat } = map.getCenter();
         setCamera(
-          describeCamera({ lng, lat, zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() })
+          describeCamera({
+            lng,
+            lat,
+            zoom: map.getZoom(),
+            pitch: map.getPitch(),
+            bearing: map.getBearing(),
+          })
         );
       });
     };
