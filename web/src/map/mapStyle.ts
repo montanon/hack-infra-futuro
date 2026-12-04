@@ -28,8 +28,8 @@ export const CHILE_BOUNDS: LngLatBoundsLike = [
   [-66, -17],
 ];
 
-/** The spike requires an initial pitch of at least 60 degrees. */
-export const INITIAL_PITCH = 65;
+/** Moderate tilt: the whole-country globe reads best near 45°; users can still pitch to 85°. */
+export const INITIAL_PITCH = 45;
 export const MAX_PITCH = 85;
 
 /** OpenFreeMap's two keyless basemap styles. */
@@ -46,9 +46,9 @@ export interface FlyWaypoint {
 }
 
 export const CHILE_FLY_WAYPOINTS: readonly FlyWaypoint[] = [
-  { name: "Arica", center: [-70.31, -18.48], zoom: 10, pitch: 70 },
-  { name: "Santiago", center: [-70.67, -33.45], zoom: 10, pitch: 70 },
-  { name: "Punta Arenas", center: [-70.9, -53.16], zoom: 9, pitch: 70 },
+  { name: "Arica", center: [-70.31, -18.48], zoom: 10, pitch: 55 },
+  { name: "Santiago", center: [-70.67, -33.45], zoom: 10, pitch: 55 },
+  { name: "Punta Arenas", center: [-70.9, -53.16], zoom: 9, pitch: 55 },
 ];
 
 /**

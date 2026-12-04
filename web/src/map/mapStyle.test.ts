@@ -51,10 +51,11 @@ describe("buildChileMapStyle", () => {
     expect(buildChileMapStyle({ projection: "mercator" }).projection.type).toBe("mercator");
   });
 
-  it("fits the initial camera to Chile at a pitch of at least 60 degrees", () => {
+  it("fits the initial camera to Chile at a moderate pitch", () => {
     const spec = buildChileMapStyle();
     expect(spec.bounds).toBe(CHILE_BOUNDS);
-    expect(spec.pitch).toBeGreaterThanOrEqual(60);
+    expect(spec.pitch).toBeGreaterThanOrEqual(30);
+    expect(spec.pitch).toBeLessThanOrEqual(60);
     expect(spec.pitch).toBe(INITIAL_PITCH);
     expect(spec.maxPitch).toBeGreaterThanOrEqual(spec.pitch);
   });

@@ -3,7 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ChileMap } from "@/components/ChileMap";
-import { CHILE_FLY_WAYPOINTS, TERRAIN_SOURCE_ID } from "@/map/mapStyle";
+import { CHILE_FLY_WAYPOINTS, INITIAL_PITCH, TERRAIN_SOURCE_ID } from "@/map/mapStyle";
 
 type Handler = (event: unknown) => void;
 
@@ -128,11 +128,11 @@ describe("ChileMap", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Loading map");
   });
 
-  it("builds the map on the keyless basemap, fitted to Chile at pitch >= 60", () => {
+  it("builds the map on the keyless basemap, fitted to Chile at the initial pitch", () => {
     render(<ChileMap />);
     const map = lastMap();
     expect(map.options.style).toBe("https://tiles.openfreemap.org/styles/liberty");
-    expect(map.options.pitch).toBe(65);
+    expect(map.options.pitch).toBe(INITIAL_PITCH);
     expect(map.options.bounds).toBeDefined();
     expect(map.options.maxPitch).toBe(85);
   });
