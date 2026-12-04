@@ -21,7 +21,7 @@ from scripts.fetch_seia_projects import (
     write_dataset,
 )
 
-ROW = {
+ROW: dict[str, object] = {
     "EXPEDIENTE_ID": "31",
     "EXPEDIENTE_NOMBRE": "Gasoducto Gas Andes",
     "REGION_NOMBRE": "Región Metropolitana de Santiago",
@@ -103,7 +103,7 @@ def test_a_project_carries_no_proponent() -> None:
     # This repository is public (AGENTS.md §7): the proponent can be a natural person.
     serialised = json.dumps(project, ensure_ascii=False)
     for dropped in DROPPED_FIELDS:
-        assert ROW[dropped] not in serialised
+        assert str(ROW[dropped]) not in serialised
     assert project["id"] == "31"
     assert project["status"] == "Aprobado"
     assert project["instrument"] == "EIA"
@@ -123,5 +123,12 @@ def test_the_manifest_states_the_source_and_that_there_is_no_personal_data(tmp_p
     assert "personalData" in manifest
     assert "Servicio de Evaluación Ambiental" in manifest["source"]
     assert manifest["captured"]
-    projects = json.loads((tmp_path / "seia-projects.json").read_text(encoding="utf-8"))
-    assert projects[0]["name"] == "Gasoducto Gas Andes"
+    dataset = json.loads((tmp_path / "seia-projects.json").read_text(encoding="utf-8"))
+    # Columnar: repeated strings live in tables, a project is a positional row.
+    assert dataset["columns"] == manifest["columns"]
+    assert dataset["comunas"] == ["San Bernardo"]
+    row = dataset["projects"][0]
+    assert row[dataset["columns"].index("name")] == "Gasoducto Gas Andes"
+    assert row[dataset["columns"].index("comuna")] == 0
+    assert row[dataset["columns"].index("year")] == 1993
+    assert row[dataset["columns"].index("isEIA")] == 1

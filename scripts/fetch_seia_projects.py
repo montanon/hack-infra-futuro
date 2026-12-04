@@ -37,10 +37,12 @@ import time
 import urllib.parse
 import urllib.request
 import zipfile
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from http.cookiejar import CookieJar
 from pathlib import Path
+from typing import TypedDict
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "web" / "public" / "data"
@@ -83,6 +85,21 @@ REGION_CODES = [str(n) for n in range(1, 17)]
 DROPPED_FIELDS = ("TITULAR", "ENCARGADO")
 
 
+class Project(TypedDict):
+    """One captured project, before it is folded into the columnar dataset."""
+
+    id: str
+    name: str
+    region: str
+    comuna: str
+    instrument: str
+    status: str
+    filed: str
+    typology: str
+    investmentMMUSD: float | None
+    position: list[float]
+
+
 class FetchError(Exception):
     """A request that did not come back usable; the message says which."""
 
@@ -109,7 +126,7 @@ class Session:
             request.add_header("X-Requested-With", "XMLHttpRequest")
         try:
             with self.opener.open(request, timeout=120) as response:
-                return response.read()
+                return bytes(response.read())
         except Exception as exc:  # urllib raises a wide family; the caller only needs the cause
             raise FetchError(f"{url}: {exc}") from exc
 
@@ -152,7 +169,7 @@ def search_form(region: str, offset: int = 1, limit: int = PAGE_SIZE) -> dict[st
     }
 
 
-def parse_rows(payload: bytes) -> tuple[list[dict], int]:
+def parse_rows(payload: bytes) -> tuple[list[dict[str, object]], int]:
     """(rows, total). The endpoint declares ISO-8859-1 and means it."""
     try:
         body = json.loads(payload.decode("latin-1"))
@@ -189,20 +206,24 @@ def parse_points(kmz: bytes) -> dict[str, tuple[float, float]]:
     return points
 
 
-def to_project(row: dict, point: tuple[float, float]) -> dict:
+def to_project(row: dict[str, object], point: tuple[float, float]) -> Project:
     """One row plus its point, keeping only what the map shows. No proponent, ever."""
+
+    def text(key: str) -> str:
+        value = row.get(key, "")
+        return value if isinstance(value, str) else ""
+
     return {
-        "id": row["EXPEDIENTE_ID"],
-        "name": row["EXPEDIENTE_NOMBRE"],
-        "region": row.get("REGION_NOMBRE", ""),
-        "comuna": row.get("COMUNA_NOMBRE", ""),
-        "instrument": row.get("WORKFLOW_DESCRIPCION", ""),
-        "status": row.get("ESTADO_PROYECTO", ""),
-        "filed": row.get("FECHA_PRESENTACION_FORMAT", ""),
-        "typology": row.get("DESCRIPCION_TIPOLOGIA", ""),
+        "id": text("EXPEDIENTE_ID"),
+        "name": text("EXPEDIENTE_NOMBRE"),
+        "region": text("REGION_NOMBRE"),
+        "comuna": text("COMUNA_NOMBRE"),
+        "instrument": text("WORKFLOW_DESCRIPCION"),
+        "status": text("ESTADO_PROYECTO"),
+        "filed": text("FECHA_PRESENTACION_FORMAT"),
+        "typology": text("DESCRIPCION_TIPOLOGIA"),
         "investmentMMUSD": _number(row.get("INVERSION_MM")),
         "position": [point[0], point[1]],
-        "url": row.get("EXPEDIENTE_URL_FICHA", ""),
     }
 
 
@@ -220,7 +241,7 @@ def _number(value: object) -> float | None:
         return None
 
 
-def cached(path: Path, produce) -> bytes:
+def cached(path: Path, produce: Callable[[], bytes]) -> bytes:
     """Read from the cache, or fetch once and keep it. A re-run costs the network nothing."""
     if path.is_file():
         return path.read_bytes()
@@ -231,22 +252,26 @@ def cached(path: Path, produce) -> bytes:
     return payload
 
 
-def fetch_region(session: Session, region: str, *, log=print) -> list[dict]:
+def _reader(session: Session, region: str, offset: int) -> Callable[[], bytes]:
+    """A closure over this page's offset; defining it in the loop would capture the last one."""
+    return lambda: session.post(ROWS_JSON, search_form(region, offset), referer=SEARCH_POST)
+
+
+def fetch_region(session: Session, region: str, *, log: Callable[[str], None] = print) -> list[Project]:
     """Every georeferenced project of one region, rows joined to points by expediente id."""
     session.get(SEARCH_FORM)
     session.post(SEARCH_POST, search_form(region), referer=SEARCH_FORM)
 
-    rows: dict[str, dict] = {}
+    rows: dict[str, dict[str, object]] = {}
     total = None
     page = 1
     while True:
-        payload = cached(
-            CACHE_DIR / f"rows-{region}-{page}.json",
-            lambda p=page: session.post(ROWS_JSON, search_form(region, page_offset(p)), referer=SEARCH_POST),
-        )
-        batch, reported = parse_rows(payload)
+        read = _reader(session, region, page_offset(page))
+        batch, reported = parse_rows(cached(CACHE_DIR / f"rows-{region}-{page}.json", read))
         total = reported if total is None else total
-        fresh = {row["EXPEDIENTE_ID"]: row for row in batch if row["EXPEDIENTE_ID"] not in rows}
+        fresh: dict[str, dict[str, object]] = {
+            str(row["EXPEDIENTE_ID"]): row for row in batch if str(row["EXPEDIENTE_ID"]) not in rows
+        }
         if not fresh:  # the endpoint repeats the last page instead of returning empty
             break
         rows.update(fresh)
@@ -260,7 +285,7 @@ def fetch_region(session: Session, region: str, *, log=print) -> list[dict]:
     return [to_project(row, points[rid]) for rid, row in rows.items() if rid in points]
 
 
-def write_dataset(projects: list[dict], regions: list[str], out_dir: Path = OUT_DIR) -> Path:
+def write_dataset(projects: list[Project], regions: list[str], out_dir: Path = OUT_DIR) -> Path:
     """
     Write the capture in a columnar shape, because the obvious one does not fit.
 
@@ -334,7 +359,7 @@ def main(argv: list[str] | None = None) -> int:
     regions = args.region or REGION_CODES
 
     session = Session()
-    projects: list[dict] = []
+    projects: list[Project] = []
     try:
         for region in regions:
             projects.extend(fetch_region(session, region))
