@@ -4,6 +4,8 @@ import "maplibre-gl/dist/maplibre-gl.css";
 
 import "@/map/chile-map.css";
 import { CameraReadoutPanel } from "@/components/CameraReadoutPanel";
+import { EnvZoneCard } from "@/components/EnvZoneCard";
+import { EnvZonePanel } from "@/components/EnvZonePanel";
 import { describeCamera, type CameraReadout } from "@/map/cameraReadout";
 import { buildChileMapStyle, constrainCentreToChile, type FlyWaypoint } from "@/map/mapStyle";
 import {
@@ -15,6 +17,16 @@ import {
   buildReliefSpec,
   resolveInsertBefore,
 } from "@/map/relief";
+import {
+  ENV_LAYER_STYLES,
+  buildEnvLayers,
+  envFillLayerId,
+  envLineLayerId,
+  pickEnvZone,
+  resolveEnvInsertBefore,
+  type EnvLayerKey,
+  type EnvZonePick,
+} from "@/map/envLayers";
 import { ensureMaplibreWorker } from "@/map/worker";
 
 const RELIEF_LAYER_IDS = [COLOR_RELIEF_LAYER_ID, HILLSHADE_LAYER_ID] as const;
@@ -78,6 +90,8 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
   const [relief, setRelief] = useState(true);
   const [intensity, setIntensity] = useState(DEFAULT_INTENSITY);
   const [camera, setCamera] = useState<CameraReadout | null>(null);
+  const [zones, setZones] = useState<Set<EnvLayerKey>>(() => new Set(["saturated-zones"]));
+  const [picked, setPicked] = useState<EnvZonePick | null>(null);
   // Read when the style loads; the map must not be rebuilt when the slider moves.
   const intensityRef = useRef(intensity);
 
@@ -155,6 +169,19 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
         const before = resolveInsertBefore(map.getStyle().layers.map((layer) => layer.id));
         map.addLayer(reliefSpec.colorReliefLayer, before);
         map.addLayer(reliefSpec.hillshadeLayer, before);
+
+        // Zones go in at the same anchor, which lands them straight above the relief and
+        // still under the basemap's roads and labels. Native layers, not deck.gl: deck.gl
+        // does not drape over MapLibre terrain, and these polygons sit on the Andes.
+        const envBefore = resolveEnvInsertBefore(
+          map.getStyle().layers.map((layer) => layer.id),
+          before
+        );
+        for (const zone of buildEnvLayers()) {
+          map.addSource(zone.sourceId, zone.source);
+          map.addLayer(zone.fill, envBefore);
+          map.addLayer(zone.line, envBefore);
+        }
       } catch (err: unknown) {
         setStatus({ kind: "error", message: describeError(err) });
         return;
@@ -189,6 +216,12 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
     };
     map.on("move", reportCamera);
 
+    // Zones are picked through MapLibre, not deck.gl: they are MapLibre layers.
+    const pickZone = (event: maplibregl.MapMouseEvent) => {
+      setPicked(pickEnvZone(map.queryRenderedFeatures(event.point)));
+    };
+    map.on("click", pickZone);
+
     map.on("error", (e) => {
       const message = describeError(e.error);
       setStatus((prev) =>
@@ -204,6 +237,7 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
       window.clearTimeout(loadingTimeout);
       if (cameraFrame) cancelAnimationFrame(cameraFrame);
       map.off("move", reportCamera);
+      map.off("click", pickZone);
       mapRef.current = null;
       map.remove();
     };
@@ -219,6 +253,25 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
     }
     map.setPaintProperty(HILLSHADE_LAYER_ID, "hillshade-exaggeration", intensity);
   }, [relief, intensity, status.kind]);
+
+  // Zones are toggled on the live style, like the relief.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || status.kind !== "ready") return;
+    for (const style of ENV_LAYER_STYLES) {
+      const visibility = zones.has(style.key) ? "visible" : "none";
+      map.setLayoutProperty(envFillLayerId(style.key), "visibility", visibility);
+      map.setLayoutProperty(envLineLayerId(style.key), "visibility", visibility);
+    }
+  }, [zones, status.kind]);
+
+  const toggleZone = (key: EnvLayerKey) => {
+    setZones((current) => {
+      const next = new Set(current);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  };
 
   const fly = () => {
     const map = mapRef.current;
@@ -287,6 +340,15 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
               />
             </label>
           </fieldset>
+          <EnvZonePanel active={zones} onToggle={toggleZone} />
+          {picked && (
+            <EnvZoneCard
+              zone={picked}
+              onClose={() => {
+                setPicked(null);
+              }}
+            />
+          )}
           {camera && <CameraReadoutPanel camera={camera} />}
           {status.degraded !== undefined && (
             <p className="chile-map__degraded" role="status">

@@ -113,6 +113,13 @@ export class FakeMap {
     return (this.handlers.get(type) ?? []).length;
   }
 
+  /** What `queryRenderedFeatures` will answer; set it per test. */
+  rendered: { layer: { id: string }; properties: Record<string, unknown> }[] = [];
+
+  queryRenderedFeatures(): { layer: { id: string }; properties: Record<string, unknown> }[] {
+    return this.rendered;
+  }
+
   getCenter(): { lng: number; lat: number } {
     this.cameraReads += 1;
     return { lng: this.camera.lng, lat: this.camera.lat };

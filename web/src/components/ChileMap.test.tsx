@@ -104,11 +104,14 @@ describe("ChileMap", () => {
     expect(map.sources.get(HILLSHADE_SOURCE_ID)).toMatchObject({ type: "raster-dem" });
     expect(HILLSHADE_SOURCE_ID).not.toBe(TERRAIN_SOURCE_ID);
     // Tint first, shading over it, both under "building".
-    expect(map.addedLayers.map((entry) => entry.layer.id)).toEqual([
+    const relief = map.addedLayers.filter((entry) =>
+      [COLOR_RELIEF_LAYER_ID, HILLSHADE_LAYER_ID].includes(entry.layer.id)
+    );
+    expect(relief.map((entry) => entry.layer.id)).toEqual([
       COLOR_RELIEF_LAYER_ID,
       HILLSHADE_LAYER_ID,
     ]);
-    expect(map.addedLayers.every((entry) => entry.before === "building")).toBe(true);
+    expect(relief.every((entry) => entry.before === "building")).toBe(true);
   });
 
   it("hides and restores the relief layers from the toggle, without rebuilding the map", () => {
@@ -121,13 +124,15 @@ describe("ChileMap", () => {
     const toggle = screen.getByRole("checkbox", { name: /shaded relief/i });
 
     fireEvent.click(toggle);
-    expect(map.layoutCalls.filter((c) => c.value === "none").map((c) => c.id)).toEqual([
-      COLOR_RELIEF_LAYER_ID,
-      HILLSHADE_LAYER_ID,
-    ]);
+    const hidden = map.layoutCalls
+      .filter((c) => c.value === "none" && !c.id.startsWith("env-"))
+      .map((c) => c.id);
+    expect(hidden).toEqual([COLOR_RELIEF_LAYER_ID, HILLSHADE_LAYER_ID]);
 
     fireEvent.click(toggle);
-    expect(map.layoutCalls.at(-1)).toMatchObject({ value: "visible" });
+    expect(map.layoutCalls.filter((c) => !c.id.startsWith("env-")).at(-1)).toMatchObject({
+      value: "visible",
+    });
     // Re-styling the live map, not tearing it down and loading every tile again.
     expect(instances.length).toBe(built);
     expect(map.removed).toBe(false);
@@ -215,6 +220,79 @@ describe("ChileMap", () => {
     unmount();
     // A `move` arriving during teardown must not reach a component that is gone.
     expect(map.listenerCount("move")).toBe(0);
+  });
+
+  it("adds the environmental zones as native MapLibre layers, above the relief", () => {
+    render(<ChileMap />);
+    const map = lastMap();
+    act(() => {
+      map.emit("load");
+    });
+
+    const added = map.addedLayers.map((entry) => entry.layer.id);
+    // Native fill/line, because deck.gl does not drape over MapLibre terrain.
+    expect(added).toContain("env-basins-fill");
+    expect(added).toContain("env-saturated-zones-line");
+    // The zones go in after the relief, at the same anchor: above it, below the labels.
+    expect(added.indexOf("env-basins-fill")).toBeGreaterThan(added.indexOf(HILLSHADE_LAYER_ID));
+    expect(map.sources.get("env-basins")).toMatchObject({ type: "geojson" });
+  });
+
+  it("hides a zone layer from its toggle without rebuilding the map", () => {
+    render(<ChileMap />);
+    const map = lastMap();
+    act(() => {
+      map.emit("load");
+    });
+    const built = instances.length;
+
+    // Saturated zones start on; the basins start off.
+    fireEvent.click(screen.getByRole("checkbox", { name: /zonas saturadas/i }));
+
+    const hidden = map.layoutCalls.filter((c) => c.value === "none").map((c) => c.id);
+    expect(hidden).toContain("env-saturated-zones-fill");
+    expect(hidden).toContain("env-saturated-zones-line");
+    expect(instances.length).toBe(built);
+  });
+
+  it("opens a card for the zone under the click, and closes it again", () => {
+    render(<ChileMap />);
+    const map = lastMap();
+    act(() => {
+      map.emit("load");
+    });
+
+    map.rendered = [
+      {
+        layer: { id: "env-saturated-zones-fill" },
+        properties: { name: "Fundicion Hernan Videla Lira", decretos: "D.S. Nº 180 de 1995" },
+      },
+    ];
+    act(() => {
+      map.emit("click", { point: { x: 10, y: 10 } });
+    });
+
+    const card = screen.getByTestId("zone-card");
+    expect(card).toHaveTextContent("Fundicion Hernan Videla Lira");
+    expect(card).toHaveTextContent("D.S. Nº 180 de 1995");
+
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(screen.queryByTestId("zone-card")).not.toBeInTheDocument();
+  });
+
+  it("does not open a card when the click lands on the basemap", () => {
+    render(<ChileMap />);
+    const map = lastMap();
+    act(() => {
+      map.emit("load");
+    });
+
+    map.rendered = [{ layer: { id: "water" }, properties: { name: "Pacífico" } }];
+    act(() => {
+      map.emit("click", { point: { x: 10, y: 10 } });
+    });
+
+    expect(screen.queryByTestId("zone-card")).not.toBeInTheDocument();
   });
 
   it("shows an explicit error when the basemap fails before load", () => {
