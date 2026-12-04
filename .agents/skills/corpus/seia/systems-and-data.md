@@ -95,3 +95,36 @@ change in the SEIA (2024), early citizen participation (2023). PDFs live under
 - The Ley and the Reglamento as XML, which an agent can fetch:
   `https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667` (Ley 19.300) and
   `...idNorma=1053563` (DS 40). The bcn.cl HTML pages render only in a browser.
+
+## Territorial layers, for reading a project against its surroundings
+
+The SMA's ArcGIS server carries the official territorial layers as a single catalogue:
+`https://ideserver.sma.gob.cl/arcgis/rest/services/IDE?f=json` lists ~29 services (protected
+areas, biodiversity, water and glaciers, cultural heritage, RCAs, sanctions, emission norms,
+decontamination plans). Verified 2026-12-04, captured by `scripts/fetch_env_layers.py`.
+
+| Layer | Service / id | Features | State |
+|---|---|---|---|
+| Cuencas (DGA 2004) | `Recursos_hidricos_glaciares/10` | 136 | captured |
+| Zonas saturadas y latentes, aire | `PlanesPrevencionDescontaminacion/0` | 41 | captured |
+| SNASPE (áreas protegidas) | `Areas_proteccion_oficial2/41` | 107 | **cannot be fetched**, see below |
+| Áreas de Desarrollo Indígena (CONADI 2024) | `Patrimonio_cultural/1` | — | not tried |
+
+Traps, all found the hard way:
+
+- **It is an old ArcGIS: `f=geojson` answers "Output format not supported".** Ask for `f=json`
+  (Esri JSON) and convert. Esri winds an outer ring **clockwise** and a hole
+  counter-clockwise, the opposite of GeoJSON's right-hand rule; a renderer that trusts the
+  winding fills the shape inside out if it is not reversed.
+- **`outFields` with named columns answered HTTP 400** where `outFields=*` works.
+- Paginate with `resultOffset` / `resultRecordCount`, and stop on `exceededTransferLimit`.
+- **The protected-areas service cannot serve its geometry.** `Areas_proteccion_oficial2/41`
+  answers `returnCountOnly` with 107, but every geometry request fails: HTTP 500 at five
+  features, a timeout with the server's own `maxAllowableOffset` generalisation, the same for
+  the per-category layers (35 Parques nacionales, 39 Reservas Nacionales), and eventually
+  `returnCountOnly` timed out too. The fallback is the MMA open-data portal's
+  `areas-protegidas_geojson.zip` (91 MB, **CC0**) at
+  `https://lineasdebasepublicas.mma.gob.cl/datos_abiertos/dataset/areas-protegidas`.
+- The zonas saturadas layer carries the useful fields in lowercase — `nombre`, `saturados`
+  (the pollutant and averaging period), `latentes`, `tipo`, `Decretos`, `url_ds` — which is
+  what makes it the legal fact behind the phrase "zona de sacrificio" rather than a label.

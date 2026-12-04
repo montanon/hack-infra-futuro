@@ -1,0 +1,26 @@
+{
+  "captured": "2026-12-04",
+  "crs": "EPSG:4326 (WGS84), as GeoJSON requires",
+  "simplifiedDegrees": 0.001,
+  "personalData": "none: these are territorial boundaries, no person appears in them",
+  "layers": [
+    {
+      "key": "basins",
+      "title": "Cuencas hidrográficas (DGA)",
+      "file": "basins.geojson",
+      "source": "https://ideserver.sma.gob.cl/arcgis/rest/services/IDE/Recursos_hidricos_glaciares/MapServer/10",
+      "attribution": "Dirección General de Aguas, MOP (2004), via SMA IDE",
+      "features": 136,
+      "bytes": 873172
+    },
+    {
+      "key": "saturated-zones",
+      "title": "Zonas saturadas y latentes con plan de descontaminación (aire)",
+      "file": "saturated-zones.geojson",
+      "source": "https://ideserver.sma.gob.cl/arcgis/rest/services/IDE/PlanesPrevencionDescontaminacion/MapServer/0",
+      "attribution": "Ministerio del Medio Ambiente, via SMA IDE",
+      "features": 41,
+      "bytes": 360724
+    }
+  ]
+}
