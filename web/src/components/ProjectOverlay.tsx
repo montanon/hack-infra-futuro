@@ -5,7 +5,10 @@ import type { Map as MaplibreMap } from "maplibre-gl";
 
 import { createProjectLayers } from "@/map/projectLayers";
 import type { LayerMode, ProjectSelection } from "@/map/projectLayers";
-import { generateProjects } from "@/map/seed";
+import type { Project } from "@/map/seed";
+import { loadProjects, type ProjectDataset } from "@/map/projectSource";
+
+const EMPTY_PROJECTS: Project[] = [];
 
 interface Props {
   map: MaplibreMap;
@@ -21,10 +24,31 @@ export function ProjectOverlay({ map, onSelect }: Props) {
   const overlayRef = useRef<MapLibreOverlay | null>(null);
   const [mode, setMode] = useState<LayerMode>("points");
 
-  const projects = useMemo(() => generateProjects(), []);
-  const yearMin = useMemo(() => Math.min(...projects.map((p) => p.year)), [projects]);
-  const yearMax = useMemo(() => Math.max(...projects.map((p) => p.year)), [projects]);
-  const [year, setYear] = useState(yearMax);
+  // The real capture is a static file, so this is one fetch that cannot fail the page: on any
+  // trouble `loadProjects` hands back generated projects, labelled as such.
+  const [dataset, setDataset] = useState<ProjectDataset | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void loadProjects().then((loaded) => {
+      if (alive) setDataset(loaded);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const projects = dataset?.projects ?? EMPTY_PROJECTS;
+  const yearMin = useMemo(
+    () => (projects.length ? Math.min(...projects.map((p) => p.year)) : 0),
+    [projects]
+  );
+  const yearMax = useMemo(
+    () => (projects.length ? Math.max(...projects.map((p) => p.year)) : 0),
+    [projects]
+  );
+  // Null until the data arrives, so the slider lands on the newest year of whatever loaded.
+  const [chosenYear, setChosenYear] = useState<number | null>(null);
+  const year = chosenYear ?? yearMax;
 
   const visible = useMemo(() => projects.filter((p) => p.year <= year), [projects, year]);
 
@@ -77,11 +101,19 @@ export function ProjectOverlay({ map, onSelect }: Props) {
           step={1}
           value={year}
           onChange={(event) => {
-            setYear(Number(event.target.value));
+            setChosenYear(Number(event.target.value));
           }}
         />
       </label>
       <span className="project-count">{visible.length} proyectos</span>
+      {dataset && (
+        <span
+          className={dataset.origin === "simulated" ? "data-source is-simulated" : "data-source"}
+          data-testid="data-source"
+        >
+          {dataset.attribution}
+        </span>
+      )}
       <span className="hint">Haz clic en un punto o hexágono</span>
     </div>
   );

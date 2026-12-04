@@ -2,7 +2,20 @@ import { COMUNAS } from "@/map/comunas";
 
 // SEIA vocabulary (e-SEIA search form, see corpus seia/systems-and-data.md — confidence
 // `official`): `projectStatus[]` and `sectores_economicos[]` option subsets.
-export type ProjectStatus = "Aprobado" | "En Calificación" | "Rechazado" | "Desistido";
+// The statuses a real expediente can hold, not just the four the seed produces: the capture
+// (ICK-23) returns all of them, so the type and the colour map have to cover them.
+export type ProjectStatus =
+  | "Aprobado"
+  | "En Calificación"
+  | "Rechazado"
+  | "Desistido"
+  | "No Admitido a Tramitación"
+  | "No calificado"
+  | "Caducado"
+  | "Abandonado"
+  | "Revocado"
+  | "Renuncia RCA"
+  | "En Admisión";
 
 export type ProjectSector =
   | "Energía"

@@ -12,11 +12,25 @@ export type ProjectSelection =
   | { kind: "project"; project: Project }
   | { kind: "cluster"; count: number; projects: Project[] };
 
+// Three outcomes a reader cares about — it went through, it was refused, it is still being
+// decided — plus grey for the several ways a file ends without a decision on its merits.
+const GREEN: [number, number, number] = [63, 185, 80];
+const AMBER: [number, number, number] = [230, 180, 60];
+const RED: [number, number, number] = [244, 96, 84];
+const GREY: [number, number, number] = [140, 150, 160];
+
 export const STATUS_COLORS: Record<ProjectStatus, [number, number, number]> = {
-  Aprobado: [63, 185, 80],
-  "En Calificación": [230, 180, 60],
-  Rechazado: [244, 96, 84],
-  Desistido: [140, 150, 160],
+  Aprobado: GREEN,
+  "En Calificación": AMBER,
+  "En Admisión": AMBER,
+  Rechazado: RED,
+  Revocado: RED,
+  "No Admitido a Tramitación": RED,
+  Desistido: GREY,
+  "No calificado": GREY,
+  Caducado: GREY,
+  Abandonado: GREY,
+  "Renuncia RCA": GREY,
 };
 
 /** Light-to-dark ramp for the density view. */

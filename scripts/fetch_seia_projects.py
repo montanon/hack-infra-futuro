@@ -1,0 +1,290 @@
+"""Capture real SEIA projects, with their coordinates, from the SEA's public search.
+
+The SEIA has no documented API (corpus `seia/systems-and-data.md`), but its search page is a
+DataTables view backed by two endpoints that answer plain HTTP, found by reading the page:
+
+* ``busqueda/buscarProyectoResumenAction.php`` returns the result rows as **JSON** —
+  expediente id, name, region, commune, DIA or EIA, status, filing date, investment.
+* ``mapa/generarKMZ.php?validado=1`` returns the **georeferenced** points of the search that
+  is currently in the session, as a KMZ (a zipped KML), one placemark per project carrying
+  its expediente id and its coordinates.
+
+Both need a session cookie from the search form and a browser-like ``User-Agent``; without
+them the server answers 500 or closes the connection, which is why earlier attempts in the
+corpus were recorded as "no automated access". One search plus two reads per region covers
+the country, so the whole capture is a few dozen requests.
+
+Politeness and the law of the land, from the SEA's terms (corpus): the service is "gratuito y
+público" but says nothing about automated access, so this waits between requests, identifies
+itself, and caches every response to disk so a re-run costs nothing.
+
+**No personal data.** The rows carry ``TITULAR``, the proponent, which can be a natural
+person. This repository is public (AGENTS.md §7), so that field is dropped on the way in, not
+later: see ``DROPPED_FIELDS``.
+
+    uv run python -m scripts.fetch_seia_projects --region 13      one region, for a quick look
+    uv run python -m scripts.fetch_seia_projects                  every region (the capture)
+"""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+import zipfile
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from http.cookiejar import CookieJar
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT_DIR = ROOT / "web" / "public" / "data"
+CACHE_DIR = ROOT / ".cache" / "seia"
+
+BASE = "https://seia.sea.gob.cl"
+SEARCH_FORM = f"{BASE}/busqueda/buscarProyecto.php"
+SEARCH_POST = f"{BASE}/busqueda/buscarProyectoResumen.php"
+ROWS_JSON = f"{BASE}/busqueda/buscarProyectoResumenAction.php"
+KMZ = f"{BASE}/mapa/generarKMZ.php?validado=1"
+
+# Identifies the client and points at the repository, so an administrator who sees it in a log
+# knows who to contact. A browser product token is still needed: the server rejects the rest.
+USER_AGENT = (
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 "
+    "Safari/537.36 agentic-infra/0.1 (+https://github.com/montanon/agentic-infra)"
+)
+PAUSE_SECONDS = 1.5
+PAGE_SIZE = 100
+
+# Chile's 16 regions, by the code the form uses.
+REGION_CODES = [str(n) for n in range(1, 17)]
+
+# Dropped on the way in. `TITULAR` can name a natural person and this repository is public.
+DROPPED_FIELDS = ("TITULAR", "ENCARGADO")
+
+
+class FetchError(Exception):
+    """A request that did not come back usable; the message says which."""
+
+
+@dataclass
+class Session:
+    """One cookie jar, reused for every request, because the KMZ follows the last search."""
+
+    opener: urllib.request.OpenerDirector = field(
+        default_factory=lambda: urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
+    )
+
+    def _request(self, url: str, data: bytes | None = None, referer: str = SEARCH_FORM) -> bytes:
+        # Only ever https, only ever this host: a redirect or a typo must not turn into a
+        # `file:` read (ruff S310), and this client has no business anywhere else.
+        if not url.startswith(f"{BASE}/"):
+            raise FetchError(f"refusing to fetch outside {BASE}: {url}")
+        request = urllib.request.Request(url, data=data)  # noqa: S310 - host and scheme checked above
+        request.add_header("User-Agent", USER_AGENT)
+        request.add_header("Referer", referer)
+        if data is not None:
+            request.add_header("Content-Type", "application/x-www-form-urlencoded")
+            request.add_header("Origin", BASE)
+            request.add_header("X-Requested-With", "XMLHttpRequest")
+        try:
+            with self.opener.open(request, timeout=120) as response:
+                return response.read()
+        except Exception as exc:  # urllib raises a wide family; the caller only needs the cause
+            raise FetchError(f"{url}: {exc}") from exc
+
+    def get(self, url: str, referer: str = SEARCH_FORM) -> bytes:
+        return self._request(url, referer=referer)
+
+    def post(self, url: str, form: dict[str, str], referer: str = SEARCH_FORM) -> bytes:
+        return self._request(url, urllib.parse.urlencode(form).encode(), referer)
+
+
+def page_offset(page: int, limit: int = PAGE_SIZE) -> int:
+    """
+    The endpoint's ``offset`` counts **tens of rows**, not rows and not pages: the page builds
+    it as ``(start / 10) + 1`` whatever the page size. Advancing it by one with ``limit=100``
+    therefore re-reads 90 rows and moves on by 10 — the whole Metropolitana would take 520
+    requests instead of 53.
+    """
+    return (page - 1) * (limit // 10) + 1
+
+
+def search_form(region: str, offset: int = 1, limit: int = PAGE_SIZE) -> dict[str, str]:
+    """Every field the endpoint expects; the blanks matter, it does not default them."""
+    return {
+        "nombre": "",
+        "titular": "",
+        "folio": "",
+        "selectRegion": region,
+        "selectComuna": "",
+        "tipoPresentacion": "Ambos",
+        "projectStatus": "",
+        "PresentacionMin": "",
+        "PresentacionMax": "",
+        "CalificaMin": "",
+        "CalificaMax": "",
+        "sectores_economicos": "",
+        "razoningreso": "",
+        "id_tipoexpediente": "",
+        "offset": str(offset),
+        "limit": str(limit),
+    }
+
+
+def parse_rows(payload: bytes) -> tuple[list[dict], int]:
+    """(rows, total). The endpoint declares ISO-8859-1 and means it."""
+    try:
+        body = json.loads(payload.decode("latin-1"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise FetchError(f"rows endpoint did not return JSON: {exc}") from exc
+    if not body.get("status"):
+        raise FetchError("rows endpoint reported status false")
+    return body.get("data") or [], int(body.get("recordsTotal") or 0)
+
+
+# One placemark holds the expediente id inside an iframe URL and the point in `coordinates`.
+PLACEMARK = re.compile(r"<Placemark>(.*?)</Placemark>", re.DOTALL)
+PLACEMARK_ID = re.compile(r"info\.php\?id=(\d+)")
+PLACEMARK_POINT = re.compile(r"<coordinates>\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)")
+
+
+def parse_points(kmz: bytes) -> dict[str, tuple[float, float]]:
+    """Expediente id → (longitude, latitude), from the KMZ of the search in session."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(kmz)) as archive:
+            name = next((n for n in archive.namelist() if n.endswith(".kml")), None)
+            if name is None:
+                raise FetchError("KMZ holds no .kml")
+            kml = archive.read(name).decode("utf-8", errors="replace")
+    except zipfile.BadZipFile as exc:
+        raise FetchError(f"KMZ is not a zip: {exc}") from exc
+
+    points: dict[str, tuple[float, float]] = {}
+    for placemark in PLACEMARK.findall(kml):
+        identifier = PLACEMARK_ID.search(placemark)
+        point = PLACEMARK_POINT.search(placemark)
+        if identifier and point:
+            points[identifier.group(1)] = (float(point.group(1)), float(point.group(2)))
+    return points
+
+
+def to_project(row: dict, point: tuple[float, float]) -> dict:
+    """One row plus its point, keeping only what the map shows. No proponent, ever."""
+    return {
+        "id": row["EXPEDIENTE_ID"],
+        "name": row["EXPEDIENTE_NOMBRE"],
+        "region": row.get("REGION_NOMBRE", ""),
+        "comuna": row.get("COMUNA_NOMBRE", ""),
+        "instrument": row.get("WORKFLOW_DESCRIPCION", ""),
+        "status": row.get("ESTADO_PROYECTO", ""),
+        "filed": row.get("FECHA_PRESENTACION_FORMAT", ""),
+        "typology": row.get("DESCRIPCION_TIPOLOGIA", ""),
+        "investmentMMUSD": _number(row.get("INVERSION_MM")),
+        "position": [point[0], point[1]],
+        "url": row.get("EXPEDIENTE_URL_FICHA", ""),
+    }
+
+
+def _number(value: object) -> float | None:
+    try:
+        return round(float(str(value)), 4)
+    except (TypeError, ValueError):
+        return None
+
+
+def cached(path: Path, produce) -> bytes:
+    """Read from the cache, or fetch once and keep it. A re-run costs the network nothing."""
+    if path.is_file():
+        return path.read_bytes()
+    payload = produce()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(payload)
+    time.sleep(PAUSE_SECONDS)
+    return payload
+
+
+def fetch_region(session: Session, region: str, *, log=print) -> list[dict]:
+    """Every georeferenced project of one region, rows joined to points by expediente id."""
+    session.get(SEARCH_FORM)
+    session.post(SEARCH_POST, search_form(region), referer=SEARCH_FORM)
+
+    rows: dict[str, dict] = {}
+    total = None
+    page = 1
+    while True:
+        payload = cached(
+            CACHE_DIR / f"rows-{region}-{page}.json",
+            lambda p=page: session.post(ROWS_JSON, search_form(region, page_offset(p)), referer=SEARCH_POST),
+        )
+        batch, reported = parse_rows(payload)
+        total = reported if total is None else total
+        fresh = {row["EXPEDIENTE_ID"]: row for row in batch if row["EXPEDIENTE_ID"] not in rows}
+        if not fresh:  # the endpoint repeats the last page instead of returning empty
+            break
+        rows.update(fresh)
+        log(f"  region {region}: page {page}, {len(rows)}/{total} rows")
+        if len(rows) >= total:
+            break
+        page += 1
+
+    points = parse_points(cached(CACHE_DIR / f"points-{region}.kmz", lambda: session.get(KMZ, referer=SEARCH_POST)))
+    log(f"  region {region}: {len(points)} georeferenced of {len(rows)}")
+    return [to_project(row, points[rid]) for rid, row in rows.items() if rid in points]
+
+
+def write_dataset(projects: list[dict], regions: list[str], out_dir: Path = OUT_DIR) -> Path:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    projects.sort(key=lambda p: int(p["id"]))
+    (out_dir / "seia-projects.json").write_text(
+        json.dumps(projects, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+    )
+    manifest = {
+        "source": "Servicio de Evaluación Ambiental (SEA), e-SEIA public project search",
+        "endpoints": [ROWS_JSON, KMZ],
+        "captured": datetime.now(tz=UTC).date().isoformat(),
+        "regions": regions,
+        "count": len(projects),
+        "fields": sorted(projects[0].keys()) if projects else [],
+        "personalData": (
+            "none: the proponent (TITULAR) and case officer (ENCARGADO) are dropped at capture, "
+            "because they can name a natural person and this repository is public"
+        ),
+        "terms": (
+            "e-SEIA is 'gratuito y público' (terms clauses 7-8). The terms do not mention "
+            "automated access; this capture is rate-limited, cached and identifies itself."
+        ),
+        "note": "Only georeferenced projects are included; the rest have no point to draw.",
+    }
+    path = out_dir / "seia-projects.manifest.json"
+    path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
+    parser.add_argument("--region", action="append", help="region code; repeatable, default all")
+    args = parser.parse_args(argv)
+    regions = args.region or REGION_CODES
+
+    session = Session()
+    projects: list[dict] = []
+    try:
+        for region in regions:
+            projects.extend(fetch_region(session, region))
+    except FetchError as exc:
+        print(f"seia: {exc}", file=sys.stderr)
+        return 1
+
+    path = write_dataset(projects, regions)
+    print(f"seia: {len(projects)} georeferenced projects -> {path.parent}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
