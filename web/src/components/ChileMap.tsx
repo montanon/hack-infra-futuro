@@ -3,7 +3,7 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import "@/map/chile-map.css";
-import { buildChileMapStyle, type FlyWaypoint } from "@/map/mapStyle";
+import { buildChileMapStyle, constrainCentreToChile, type FlyWaypoint } from "@/map/mapStyle";
 import { ensureMaplibreWorker } from "@/map/worker";
 
 export interface ChileMapProps {
@@ -101,6 +101,13 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
         fitBoundsOptions: { padding: 24 },
         pitch: spec.pitch,
         maxPitch: spec.maxPitch,
+        minZoom: spec.minZoom,
+        // `maxBounds` is ignored on a globe (see constrainCentreToChile); this callback is
+        // consulted before the projection's own constrain, so the camera stays on Chile.
+        transformConstrain: (lngLat, zoom) => {
+          const { lng, lat } = constrainCentreToChile(lngLat.lng, lngLat.lat);
+          return { center: new maplibregl.LngLat(lng, lat), zoom };
+        },
         attributionControl: { compact: true },
       });
     } catch (err: unknown) {

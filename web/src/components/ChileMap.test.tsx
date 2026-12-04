@@ -3,7 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ChileMap } from "@/components/ChileMap";
-import { CHILE_FLY_WAYPOINTS, INITIAL_PITCH, TERRAIN_SOURCE_ID } from "@/map/mapStyle";
+import { CHILE_FLY_WAYPOINTS, INITIAL_PITCH, MIN_ZOOM, TERRAIN_SOURCE_ID } from "@/map/mapStyle";
 
 type Handler = (event: unknown) => void;
 
@@ -16,7 +16,7 @@ interface FakeFlyToOptions {
 // jsdom has no WebGL: the tests drive a fake Map and assert on the component's
 // states and calls, never on rendered tiles. The fake resolves `moveend`
 // synchronously, which keeps the scripted tour fast and deterministic.
-const { FakeMap, instances } = vi.hoisted(() => {
+const { FakeMap, FakeLngLat, instances } = vi.hoisted(() => {
   class FakeMap {
     static instances: FakeMap[] = [];
     /** When set, the next construction throws this error (e.g. no WebGL). */
@@ -107,10 +107,17 @@ const { FakeMap, instances } = vi.hoisted(() => {
     }
   }
 
-  return { FakeMap, instances: FakeMap.instances };
+  class FakeLngLat {
+    constructor(
+      readonly lng: number,
+      readonly lat: number
+    ) {}
+  }
+
+  return { FakeMap, FakeLngLat, instances: FakeMap.instances };
 });
 
-vi.mock("maplibre-gl", () => ({ Map: FakeMap, setWorkerUrl: vi.fn() }));
+vi.mock("maplibre-gl", () => ({ Map: FakeMap, LngLat: FakeLngLat, setWorkerUrl: vi.fn() }));
 
 function lastMap(): InstanceType<typeof FakeMap> {
   const map = instances[instances.length - 1];
@@ -135,6 +142,29 @@ describe("ChileMap", () => {
     expect(map.options.pitch).toBe(INITIAL_PITCH);
     expect(map.options.bounds).toBeDefined();
     expect(map.options.maxPitch).toBe(85);
+  });
+
+  it("holds the camera on Chile with a constrain callback and a zoom floor", () => {
+    render(<ChileMap />);
+    const map = lastMap();
+
+    expect(map.options.minZoom).toBe(MIN_ZOOM);
+    // `maxBounds` is ignored on a globe, so the camera has to be held this way instead.
+    const constrain = map.options.transformConstrain as (
+      lngLat: { lng: number; lat: number },
+      zoom: number
+    ) => { center: { lng: number; lat: number }; zoom: number };
+    expect(constrain).toBeTypeOf("function");
+    expect(constrain({ lng: -70.67, lat: -33.45 }, 6)).toMatchObject({
+      center: { lng: -70.67, lat: -33.45 },
+      zoom: 6,
+    });
+    // Dragged to Madrid, the centre comes back onto the country's edge.
+    const pulled = constrain({ lng: -3.7, lat: 40.4 }, 4);
+    expect(pulled.center.lng).toBeLessThanOrEqual(-66);
+    expect(pulled.center.lng).toBeGreaterThanOrEqual(-76);
+    expect(pulled.center.lat).toBeLessThanOrEqual(-17);
+    expect(pulled.center.lat).toBeGreaterThanOrEqual(-56);
   });
 
   it("applies terrain, sky and the globe projection, then calls onMapReady", () => {

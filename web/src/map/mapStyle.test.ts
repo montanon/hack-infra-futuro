@@ -4,8 +4,10 @@ import {
   buildChileMapStyle,
   CHILE_BOUNDS,
   CHILE_FLY_WAYPOINTS,
+  constrainCentreToChile,
   INITIAL_PITCH,
   MAPTERHORN_TILEJSON_URL,
+  MIN_ZOOM,
   TERRAIN_SOURCE_ID,
 } from "@/map/mapStyle";
 
@@ -60,6 +62,10 @@ describe("buildChileMapStyle", () => {
     expect(spec.maxPitch).toBeGreaterThanOrEqual(spec.pitch);
   });
 
+  it("stops the camera pulling back past the whole country", () => {
+    expect(buildChileMapStyle().minZoom).toBe(MIN_ZOOM);
+  });
+
   it("defines the scripted flight through at least three waypoints", () => {
     const spec = buildChileMapStyle();
     expect(spec.flyWaypoints.length).toBeGreaterThanOrEqual(3);
@@ -76,5 +82,25 @@ describe("buildChileMapStyle", () => {
   it("uses no API key or token anywhere in the spec", () => {
     const spec = buildChileMapStyle();
     expect(JSON.stringify(spec)).not.toMatch(/key=|token=|apikey/i);
+  });
+});
+
+describe("constrainCentreToChile", () => {
+  const [[west, south], [east, north]] = CHILE_BOUNDS as [[number, number], [number, number]];
+
+  it("leaves a centre that is already over Chile untouched", () => {
+    expect(constrainCentreToChile(-70.67, -33.45)).toEqual({ lng: -70.67, lat: -33.45 });
+  });
+
+  it("pulls a centre dragged off the country back to the nearest edge", () => {
+    // Madrid, Antarctica and the mid-Pacific all land back on Chile.
+    expect(constrainCentreToChile(-3.7, 40.4)).toEqual({ lng: east, lat: north });
+    expect(constrainCentreToChile(0, -80)).toEqual({ lng: east, lat: south });
+    expect(constrainCentreToChile(-140, -33.45)).toEqual({ lng: west, lat: -33.45 });
+  });
+
+  it("keeps the corners of the bounds reachable", () => {
+    expect(constrainCentreToChile(west, south)).toEqual({ lng: west, lat: south });
+    expect(constrainCentreToChile(east, north)).toEqual({ lng: east, lat: north });
   });
 });

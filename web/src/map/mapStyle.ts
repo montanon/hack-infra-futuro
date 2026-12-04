@@ -32,6 +32,29 @@ export const CHILE_BOUNDS: LngLatBoundsLike = [
 export const INITIAL_PITCH = 45;
 export const MAX_PITCH = 85;
 
+/** Far enough out to hold the whole country, close enough that the rest of the planet is not the view. */
+export const MIN_ZOOM = 2.5;
+
+/**
+ * Keeps the camera centre inside Chile.
+ *
+ * `maxBounds` cannot do this here: on a globe MapLibre constrains with
+ * `verticalPerspectiveConstrain`, which clamps only latitude-to-pole and zoom and ignores the
+ * `lngRange`/`latRange` that `maxBounds` sets (verified in 6.19; upstream issues #5474 and
+ * #6483 are open). The supported way out is the `transformConstrain` callback, which the camera
+ * consults *before* the projection's own constrain, so it holds on globe and on mercator alike.
+ *
+ * Numbers in, numbers out: the component wraps this in a `LngLat`, so this module stays free of
+ * MapLibre at runtime.
+ */
+export function constrainCentreToChile(lng: number, lat: number): { lng: number; lat: number } {
+  const [[west, south], [east, north]] = CHILE_BOUNDS as [[number, number], [number, number]];
+  return {
+    lng: Math.min(east, Math.max(west, lng)),
+    lat: Math.min(north, Math.max(south, lat)),
+  };
+}
+
 /** OpenFreeMap's two keyless basemap styles. */
 export type BasemapName = "liberty" | "dark";
 export type ProjectionName = "globe" | "mercator";
@@ -62,6 +85,8 @@ export interface ChileMapSpec {
   bounds: LngLatBoundsLike;
   pitch: number;
   maxPitch: number;
+  /** Floor on zoom, so the camera cannot pull back to the whole planet. */
+  minZoom: number;
   projection: ProjectionSpecification;
   terrainSourceId: string;
   terrainSource: RasterDEMSourceSpecification;
@@ -97,6 +122,7 @@ export function buildChileMapStyle(options: BuildChileMapStyleOptions = {}): Chi
     bounds: CHILE_BOUNDS,
     pitch: INITIAL_PITCH,
     maxPitch: MAX_PITCH,
+    minZoom: MIN_ZOOM,
     projection: { type: projection },
     terrainSourceId: TERRAIN_SOURCE_ID,
     terrainSource: {
