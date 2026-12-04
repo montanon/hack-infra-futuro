@@ -61,6 +61,15 @@ describe("buildReliefSpec", () => {
     for (let i = 1; i < stops.length; i++) expect(stops[i]).toBeGreaterThan(stops[i - 1]!);
   });
 
+  it("leaves the sea to the basemap by fading the tint in above the shoreline", () => {
+    // color-relief paints the whole DEM, ocean included, and in OpenFreeMap `liberty` the
+    // relief lands above the `water` layer — an opaque 0 m stop turns the Pacific green.
+    const ramp = buildReliefSpec().colorReliefLayer.paint?.["color-relief-color"] as unknown[];
+    const seaLevelColour = ramp[4];
+    expect(ramp[3]).toBe(0);
+    expect(seaLevelColour).toMatch(/rgba\([^)]*,\s*0\s*\)$/);
+  });
+
   it("keeps the tint translucent so the basemap stays readable", () => {
     const opacity = buildReliefSpec().colorReliefLayer.paint?.["color-relief-opacity"];
     expect(opacity).toBeGreaterThan(0);
@@ -77,23 +86,44 @@ describe("buildReliefSpec", () => {
 });
 
 describe("resolveInsertBefore", () => {
-  // The layer ids OpenFreeMap's styles actually ship, in order.
-  const openFreeMapLayers = [
+  // The first layers of the real OpenFreeMap `liberty` style, in order, captured from
+  // https://tiles.openfreemap.org/styles/liberty on 2026-12-04. `liberty` is the basemap the
+  // app loads, so the insertion point is asserted against what ships, not a plausible-looking
+  // list: the ids differ from the `dark` style's and relief lands in a different place.
+  const libertyLayers = [
     "background",
-    "water",
-    "landcover_glacier",
+    "natural_earth",
+    "park",
+    "park_outline",
     "landuse_residential",
     "landcover_wood",
-    "waterway",
-    "water_name",
+    "landcover_grass",
+    "landcover_ice",
+    "landcover_wetland",
+    "waterway_tunnel",
+    "waterway_river",
+    "water",
+    "landcover_sand",
+    "aeroway_fill",
+    "aeroway_runway",
+    "tunnel_motorway_link_casing",
+    "highway_motorway",
     "building",
-    "aeroway-runway",
-    "highway_minor",
     "label_country",
   ];
 
-  it("puts relief under the buildings, roads and labels of the basemap", () => {
-    expect(resolveInsertBefore(openFreeMapLayers)).toBe("building");
+  it("puts relief over the landcover of the real liberty style but under its roads", () => {
+    const before = resolveInsertBefore(libertyLayers);
+    expect(before).toBe("aeroway_fill");
+    // Shading the parks and woods is the point; roads, buildings and labels stay sharp above.
+    expect(libertyLayers.indexOf(before!)).toBeGreaterThan(libertyLayers.indexOf("landcover_wood"));
+    expect(libertyLayers.indexOf(before!)).toBeLessThan(libertyLayers.indexOf("highway_motorway"));
+  });
+
+  it("puts relief under the buildings, roads and labels of a style with no aeroways", () => {
+    expect(resolveInsertBefore(["background", "water", "landcover_wood", "building", "label_country"])).toBe(
+      "building"
+    );
   });
 
   it("falls back to the first road layer when a style has no buildings", () => {

@@ -34,9 +34,16 @@ export const DEFAULT_INTENSITY = 0.45;
  * Hypsometric ramp for the Chilean range: coastal green, the central valley in khaki, the
  * precordillera in browns, bare rock grey, then snow. One ramp for the whole country is a
  * simplification — the snow line runs near 5,500 m in the Atacama but far lower in Patagonia.
+ *
+ * Sea level is fully transparent on purpose. A `color-relief` layer paints every pixel of the
+ * DEM, ocean included, and where relief lands in the basemap's layer stack depends on the
+ * style: in OpenFreeMap `liberty` the first foreground layer comes after `water`, so an opaque
+ * 0 m stop would tint the Pacific green. Fading the ramp in above the shoreline leaves the sea
+ * to the basemap whatever the insertion point, instead of relying on layer order to hide it.
  */
 const ELEVATION_RAMP: readonly (readonly [number, string])[] = [
-  [0, "#2f6b41"],
+  [0, "rgba(47, 107, 65, 0)"],
+  [120, "#2f6b41"],
   [500, "#6f9a57"],
   [1000, "#a9b96b"],
   [2000, "#cdbc82"],
