@@ -6,7 +6,7 @@ import type { Map as MaplibreMap } from "maplibre-gl";
 import { createProjectLayers } from "@/map/projectLayers";
 import type { LayerMode, ProjectSelection } from "@/map/projectLayers";
 import type { Project } from "@/map/seed";
-import { loadProjects, type ProjectDataset } from "@/map/projectSource";
+import { loadProjects, yearRange, type ProjectDataset } from "@/map/projectSource";
 
 const EMPTY_PROJECTS: Project[] = [];
 
@@ -39,15 +39,9 @@ export function ProjectOverlay({ map, onSelect }: Props) {
 
   const projects = dataset?.projects ?? EMPTY_PROJECTS;
   // `Math.min(...projects)` would spread 28,605 arguments onto the call stack; a fold does not.
-  const [yearMin, yearMax] = useMemo(
-    () =>
-      projects.reduce<[number, number]>(
-        ([lo, hi], p) => [Math.min(lo, p.year), Math.max(hi, p.year)],
-        [Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]
-      ),
-    [projects]
-  );
-
+  // The empty case has to be named: folding nothing leaves ±Infinity, which renders a slider
+  // with nonsense bounds for however long the fetch takes.
+  const [yearMin, yearMax] = useMemo(() => yearRange(projects), [projects]);
   // Null until the data arrives, so the slider lands on the newest year of whatever loaded.
   const [chosenYear, setChosenYear] = useState<number | null>(null);
   const year = chosenYear ?? yearMax;

@@ -1,6 +1,13 @@
+import type { Project } from "@/map/seed";
 import { describe, expect, it } from "vitest";
 
-import { SIMULATED_ATTRIBUTION, loadProjects, normaliseStatus, toProjects } from "./projectSource";
+import {
+  SIMULATED_ATTRIBUTION,
+  loadProjects,
+  normaliseStatus,
+  toProjects,
+  yearRange,
+} from "./projectSource";
 
 const payload = {
   columns: [
@@ -124,5 +131,19 @@ describe("loadProjects", () => {
     await expect(loadProjects(() => Promise.reject(new Error("offline")))).resolves.toMatchObject({
       origin: "simulated",
     });
+  });
+});
+
+describe("yearRange", () => {
+  it("spans the filing years it was given", () => {
+    expect(yearRange([{ year: 1993 } as Project, { year: 2024 } as Project])).toEqual([1993, 2024]);
+  });
+
+  it("names the empty case instead of folding to ±Infinity", () => {
+    // Before the dataset lands the slider would otherwise get min=Infinity, max=-Infinity.
+    const [lo, hi] = yearRange([]);
+    expect(Number.isFinite(lo)).toBe(true);
+    expect(Number.isFinite(hi)).toBe(true);
+    expect(lo).toBe(hi);
   });
 });

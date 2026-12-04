@@ -158,3 +158,15 @@ export async function loadProjects(
     };
   }
 }
+
+/** The span of filing years, and a sane pair when there is nothing to span yet. */
+export function yearRange(projects: readonly Project[]): [number, number] {
+  if (projects.length === 0) {
+    const now = new Date().getFullYear();
+    return [now, now];
+  }
+  return projects.reduce<[number, number]>(
+    ([lo, hi], p) => [Math.min(lo, p.year), Math.max(hi, p.year)],
+    [Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]
+  );
+}
