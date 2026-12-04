@@ -22,21 +22,46 @@ export interface ProjectDataset {
   captured: string | undefined;
 }
 
-/** One record as the capture writes it. Deliberately no proponent: see the script. */
-export interface SeiaRecord {
-  id: string;
-  name: string;
-  region: string;
-  comuna: string;
-  instrument: string;
-  /** dd/mm/yyyy, as e-SEIA formats it. */
-  filed: string;
-  status: string;
-  typology: string;
-  investmentMMUSD: number | null;
-  position: [number, number];
-  url: string;
+/**
+ * The capture's columnar payload. Objects would repeat the keys, the 16 region names, the
+ * ~346 commune names and the ~200 typologies 28,605 times over — 14 MB instead of 3.9. Each
+ * repeated string is written once into a table; a project is a positional row that indexes
+ * into them. `columns` names the positions so a shape change is caught instead of silently
+ * mis-read.
+ */
+export interface SeiaPayload {
+  columns: string[];
+  regions: string[];
+  comunas: string[];
+  statuses: string[];
+  typologies: string[];
+  projects: unknown[][];
 }
+
+/** Position of each field in a row, in the order the capture writes them. */
+export const COLUMNS = [
+  "id",
+  "name",
+  "region",
+  "comuna",
+  "status",
+  "typology",
+  "isEIA",
+  "year",
+  "lon",
+  "lat",
+  "investmentMMUSD",
+] as const;
+
+const ID = 0;
+const NAME = 1;
+const COMUNA = 3;
+const STATUS = 4;
+const TYPOLOGY = 5;
+const IS_EIA = 6;
+const YEAR = 7;
+const LON = 8;
+const LAT = 9;
 
 /** The statuses e-SEIA actually returns (`projectStatus[]`, corpus seia/systems-and-data.md). */
 const KNOWN_STATUSES = new Set<string>([
@@ -57,44 +82,52 @@ export function normaliseStatus(value: string): ProjectStatus {
   return (KNOWN_STATUSES.has(value) ? value : "No calificado") as ProjectStatus;
 }
 
-/** `dd/mm/yyyy` → year. Returns NaN for anything else, which the caller filters out. */
-export function filedYear(filed: string): number {
-  const match = /^\d{2}\/\d{2}\/(\d{4})$/.exec(filed);
-  return match ? Number(match[1]) : Number.NaN;
-}
-
-function isUsable(record: unknown): record is SeiaRecord {
-  if (typeof record !== "object" || record === null) return false;
-  const r = record as Record<string, unknown>;
-  const position: unknown = r.position;
+function isPayload(value: unknown): value is SeiaPayload {
+  if (typeof value !== "object" || value === null) return false;
+  const p = value as Record<string, unknown>;
+  const columns: unknown = p.columns;
+  // A shape change must fail loudly into the fallback, not be mis-read column by column.
   return (
-    typeof r.id === "string" &&
-    typeof r.name === "string" &&
-    Array.isArray(position) &&
-    position.length === 2 &&
-    Number.isFinite(position[0]) &&
-    Number.isFinite(position[1]) &&
-    Number.isFinite(filedYear(String(r.filed)))
+    Array.isArray(columns) &&
+    columns.length === COLUMNS.length &&
+    COLUMNS.every((name, i) => columns[i] === name) &&
+    Array.isArray(p.projects) &&
+    ["regions", "comunas", "statuses", "typologies"].every((table) => Array.isArray(p[table]))
   );
 }
 
-/** Pure: one captured record becomes one map project. */
-export function toProject(record: SeiaRecord): Project {
+function lookup(table: string[], at: unknown): string {
+  if (typeof at !== "number") return "";
+  return table[at] ?? "";
+}
+
+/** Pure: one positional row becomes one map project, or null when it cannot be placed. */
+export function toProject(row: unknown[], payload: SeiaPayload): Project | null {
+  const lon = row[LON];
+  const lat = row[LAT];
+  const year = row[YEAR];
+  if (typeof lon !== "number" || typeof lat !== "number" || typeof year !== "number") return null;
   return {
-    id: Number(record.id),
-    name: record.name,
-    comuna: record.comuna,
-    position: [record.position[0], record.position[1]],
-    status: normaliseStatus(record.status),
-    sector: record.typology,
-    presentation: (record.instrument === "EIA" ? "EIA" : "DIA") satisfies ProjectPresentation,
-    year: filedYear(record.filed),
+    id: Number(row[ID]),
+    name: typeof row[NAME] === "string" ? row[NAME] : "",
+    comuna: lookup(payload.comunas, row[COMUNA]),
+    position: [lon, lat],
+    status: normaliseStatus(lookup(payload.statuses, row[STATUS])),
+    sector: lookup(payload.typologies, row[TYPOLOGY]),
+    presentation: (row[IS_EIA] === 1 ? "EIA" : "DIA") satisfies ProjectPresentation,
+    year,
   } as Project;
 }
 
-/** Pure: the whole payload becomes projects, skipping records the map cannot place. */
+/** Pure: the payload becomes projects, skipping rows the map cannot place. */
 export function toProjects(payload: unknown): Project[] {
-  return Array.isArray(payload) ? payload.filter(isUsable).map(toProject) : [];
+  if (!isPayload(payload)) return [];
+  const projects: Project[] = [];
+  for (const row of payload.projects) {
+    const project = Array.isArray(row) ? toProject(row, payload) : null;
+    if (project) projects.push(project);
+  }
+  return projects;
 }
 
 export const SIMULATED_ATTRIBUTION =

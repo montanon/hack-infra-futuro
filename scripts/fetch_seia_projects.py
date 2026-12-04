@@ -44,6 +44,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "web" / "public" / "data"
+
+# The order of every positional row in the dataset; the browser decodes by this.
+COLUMNS = [
+    "id",
+    "name",
+    "region",
+    "comuna",
+    "status",
+    "typology",
+    "isEIA",
+    "year",
+    "lon",
+    "lat",
+    "investmentMMUSD",
+]
 CACHE_DIR = ROOT / ".cache" / "seia"
 
 BASE = "https://seia.sea.gob.cl"
@@ -191,6 +206,13 @@ def to_project(row: dict, point: tuple[float, float]) -> dict:
     }
 
 
+def _year(filed: str) -> int | None:
+    """`dd/mm/yyyy` → year. None when e-SEIA left the date blank."""
+    day, _, rest = filed.partition("/")
+    month, _, year = rest.partition("/")
+    return int(year) if day and month and year.isdigit() else None
+
+
 def _number(value: object) -> float | None:
     try:
         return round(float(str(value)), 4)
@@ -239,18 +261,57 @@ def fetch_region(session: Session, region: str, *, log=print) -> list[dict]:
 
 
 def write_dataset(projects: list[dict], regions: list[str], out_dir: Path = OUT_DIR) -> Path:
-    out_dir.mkdir(parents=True, exist_ok=True)
+    """
+    Write the capture in a columnar shape, because the obvious one does not fit.
+
+    28,605 projects as a list of objects is 14 MB: the keys repeat 28,605 times, and so do the
+    16 region names, the ~346 commune names and the ~200 typologies. Committing that to a
+    public repository would weigh on every clone forever. Here each repeated string is written
+    once into a table and referenced by index, and each project is a positional row, which
+    costs one decoding step in the browser (`map/projectSource.ts`) and about a fifth of the
+    bytes. The expediente URL is dropped and rebuilt from the id, which is the only part of it
+    that varies.
+    """
     projects.sort(key=lambda p: int(p["id"]))
+    tables: dict[str, list[str]] = {"regions": [], "comunas": [], "statuses": [], "typologies": []}
+    index: dict[str, dict[str, int]] = {name: {} for name in tables}
+
+    def intern(table: str, value: str) -> int:
+        seen = index[table]
+        if value not in seen:
+            seen[value] = len(tables[table])
+            tables[table].append(value)
+        return seen[value]
+
+    rows = [
+        [
+            int(p["id"]),
+            p["name"],
+            intern("regions", p["region"]),
+            intern("comunas", p["comuna"]),
+            intern("statuses", p["status"]),
+            intern("typologies", p["typology"]),
+            1 if p["instrument"] == "EIA" else 0,
+            _year(p["filed"]),
+            round(p["position"][0], 5),
+            round(p["position"][1], 5),
+            p["investmentMMUSD"],
+        ]
+        for p in projects
+    ]
+
+    out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "seia-projects.json").write_text(
-        json.dumps(projects, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+        json.dumps({"columns": COLUMNS, **tables, "projects": rows}, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
     )
     manifest = {
         "source": "Servicio de Evaluación Ambiental (SEA), e-SEIA public project search",
         "endpoints": [ROWS_JSON, KMZ],
         "captured": datetime.now(tz=UTC).date().isoformat(),
         "regions": regions,
-        "count": len(projects),
-        "fields": sorted(projects[0].keys()) if projects else [],
+        "count": len(rows),
+        "columns": COLUMNS,
         "personalData": (
             "none: the proponent (TITULAR) and case officer (ENCARGADO) are dropped at capture, "
             "because they can name a natural person and this repository is public"

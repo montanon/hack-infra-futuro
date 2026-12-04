@@ -38,14 +38,16 @@ export function ProjectOverlay({ map, onSelect }: Props) {
   }, []);
 
   const projects = dataset?.projects ?? EMPTY_PROJECTS;
-  const yearMin = useMemo(
-    () => (projects.length ? Math.min(...projects.map((p) => p.year)) : 0),
+  // `Math.min(...projects)` would spread 28,605 arguments onto the call stack; a fold does not.
+  const [yearMin, yearMax] = useMemo(
+    () =>
+      projects.reduce<[number, number]>(
+        ([lo, hi], p) => [Math.min(lo, p.year), Math.max(hi, p.year)],
+        [Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]
+      ),
     [projects]
   );
-  const yearMax = useMemo(
-    () => (projects.length ? Math.max(...projects.map((p) => p.year)) : 0),
-    [projects]
-  );
+
   // Null until the data arrives, so the slider lands on the newest year of whatever loaded.
   const [chosenYear, setChosenYear] = useState<number | null>(null);
   const year = chosenYear ?? yearMax;

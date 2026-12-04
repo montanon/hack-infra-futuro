@@ -1,0 +1,43 @@
+{
+  "source": "Servicio de Evaluación Ambiental (SEA), e-SEIA public project search",
+  "endpoints": [
+    "https://seia.sea.gob.cl/busqueda/buscarProyectoResumenAction.php",
+    "https://seia.sea.gob.cl/mapa/generarKMZ.php?validado=1"
+  ],
+  "captured": "2026-12-04",
+  "regions": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16"
+  ],
+  "count": 28605,
+  "columns": [
+    "id",
+    "name",
+    "region",
+    "comuna",
+    "status",
+    "typology",
+    "isEIA",
+    "year",
+    "lon",
+    "lat",
+    "investmentMMUSD"
+  ],
+  "personalData": "none: the proponent (TITULAR) and case officer (ENCARGADO) are dropped at capture, because they can name a natural person and this repository is public",
+  "terms": "e-SEIA is 'gratuito y público' (terms clauses 7-8). The terms do not mention automated access; this capture is rate-limited, cached and identifies itself.",
+  "note": "Only georeferenced projects are included; the rest have no point to draw."
+}

@@ -1,54 +1,79 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  SIMULATED_ATTRIBUTION,
-  filedYear,
-  loadProjects,
-  normaliseStatus,
-  toProject,
-  toProjects,
-  type SeiaRecord,
-} from "./projectSource";
+import { SIMULATED_ATTRIBUTION, loadProjects, normaliseStatus, toProjects } from "./projectSource";
 
-const record: SeiaRecord = {
-  id: "1036",
-  name: "Planta Integrada Productos Tissue",
-  region: "Región Metropolitana de Santiago",
-  comuna: "Talagante",
-  instrument: "EIA",
-  status: "Aprobado",
-  filed: "02/04/1993",
-  typology: "Industrias de celulosas, de pasta de papel y de papel",
-  investmentMMUSD: 60,
-  position: [-70.9, -33.66],
-  url: "https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=1036",
+const payload = {
+  columns: [
+    "id",
+    "name",
+    "region",
+    "comuna",
+    "status",
+    "typology",
+    "isEIA",
+    "year",
+    "lon",
+    "lat",
+    "investmentMMUSD",
+  ],
+  regions: ["Región Metropolitana de Santiago"],
+  comunas: ["San Bernardo"],
+  statuses: ["Aprobado"],
+  typologies: ["Oleoductos, gasoductos"],
+  projects: [[31, "Gasoducto Gas Andes", 0, 0, 0, 0, 1, 1993, -70.72181, -33.56219, 60]],
 };
 
-describe("toProject", () => {
-  it("keeps what the map draws and carries no proponent", () => {
-    const project = toProject(record);
+const clone = (): typeof payload => structuredClone(payload);
+
+describe("toProjects", () => {
+  it("decodes a positional row through the string tables", () => {
+    const [project] = toProjects(payload);
     expect(project).toMatchObject({
-      id: 1036,
-      name: "Planta Integrada Productos Tissue",
-      comuna: "Talagante",
-      position: [-70.9, -33.66],
+      id: 31,
+      name: "Gasoducto Gas Andes",
+      comuna: "San Bernardo",
+      position: [-70.72181, -33.56219],
       status: "Aprobado",
+      sector: "Oleoductos, gasoductos",
       presentation: "EIA",
       year: 1993,
     });
     // The capture drops TITULAR; nothing downstream may reintroduce it.
-    expect(JSON.stringify(project)).not.toContain("titular");
+    expect(JSON.stringify(project)).not.toContain("itular");
   });
 
-  it("reads the year out of e-SEIA's dd/mm/yyyy", () => {
-    expect(filedYear("31/07/1997")).toBe(1997);
-    expect(filedYear("")).toBeNaN();
-    expect(filedYear("1997-07-31")).toBeNaN();
+  it("reads anything but a 1 in the instrument column as a DIA, the common case", () => {
+    const p = clone();
+    p.projects[0]![6] = 0;
+    expect(toProjects(p)[0]!.presentation).toBe("DIA");
   });
 
-  it("treats anything other than EIA as a DIA, the common case", () => {
-    expect(toProject({ ...record, instrument: "DIA" }).presentation).toBe("DIA");
-    expect(toProject({ ...record, instrument: "" }).presentation).toBe("DIA");
+  it("skips a row the map cannot place instead of dropping the file", () => {
+    const p = clone();
+    p.projects = [
+      [1, "sin punto", 0, 0, 0, 0, 0, 1993, null as unknown as number, -33],
+      [2, "sin año", 0, 0, 0, 0, 0, null as unknown as number, -70, -33],
+      ...p.projects,
+    ];
+    expect(toProjects(p).map((x) => x.id)).toEqual([31]);
+  });
+
+  it("leaves a field blank rather than guessing when an index is out of range", () => {
+    const p = clone();
+    p.projects[0]![3] = 99;
+    expect(toProjects(p)[0]!.comuna).toBe("");
+  });
+
+  it("refuses a payload whose columns have moved, rather than mis-reading them", () => {
+    const p = clone();
+    p.columns = [...p.columns].reverse();
+    expect(toProjects(p)).toEqual([]);
+  });
+
+  it("returns nothing for a payload of the wrong shape", () => {
+    expect(toProjects([{ id: 1 }])).toEqual([]);
+    expect(toProjects(null)).toEqual([]);
+    expect(toProjects({ columns: [], projects: [] })).toEqual([]);
   });
 });
 
@@ -64,28 +89,11 @@ describe("normaliseStatus", () => {
   });
 });
 
-describe("toProjects", () => {
-  it("skips records the map cannot place instead of dropping the whole file", () => {
-    const payload = [
-      record,
-      { ...record, id: "2", position: [] },
-      { ...record, id: "3", filed: "" },
-      { ...record, id: "4" },
-    ];
-    expect(toProjects(payload).map((p) => p.id)).toEqual([1036, 4]);
-  });
-
-  it("returns nothing for a payload that is not a list", () => {
-    expect(toProjects({ data: [record] })).toEqual([]);
-    expect(toProjects(null)).toEqual([]);
-  });
-});
-
 describe("loadProjects", () => {
   const ok = (payload: unknown, captured?: string) => () => Promise.resolve({ payload, captured });
 
   it("uses the real capture and says when it was taken", async () => {
-    const dataset = await loadProjects(ok([record], "2026-12-04"));
+    const dataset = await loadProjects(ok(payload, "2026-12-04"));
     expect(dataset.origin).toBe("seia");
     expect(dataset.projects).toHaveLength(1);
     expect(dataset.captured).toBe("2026-12-04");
@@ -101,12 +109,12 @@ describe("loadProjects", () => {
   });
 
   it("falls back when the file is there but holds nothing usable", async () => {
-    const dataset = await loadProjects(ok([{ ...record, position: [] }]));
+    const dataset = await loadProjects(ok({ ...payload, projects: [] }));
     expect(dataset.origin).toBe("simulated");
   });
 
   it("still serves the real projects when the capture date is unknown", async () => {
-    const dataset = await loadProjects(ok([record]));
+    const dataset = await loadProjects(ok(payload));
     expect(dataset.origin).toBe("seia");
     expect(dataset.captured).toBeUndefined();
     expect(dataset.attribution).not.toContain("captured");
