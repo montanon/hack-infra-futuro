@@ -6,181 +6,21 @@ import { ChileMap } from "@/components/ChileMap";
 import { CHILE_FLY_WAYPOINTS, INITIAL_PITCH, MIN_ZOOM, TERRAIN_SOURCE_ID } from "@/map/mapStyle";
 import { COLOR_RELIEF_LAYER_ID, HILLSHADE_LAYER_ID, HILLSHADE_SOURCE_ID } from "@/map/relief";
 
-type Handler = (event: unknown) => void;
+import { FakeMap, FakeNavigationControl, instances } from "@/test/fakeMaplibre";
 
-interface FakeFlyToOptions {
-  center: [number, number];
-  zoom: number;
-  pitch: number;
-}
-
-// jsdom has no WebGL: the tests drive a fake Map and assert on the component's
-// states and calls, never on rendered tiles. The fake resolves `moveend`
-// synchronously, which keeps the scripted tour fast and deterministic.
-const { FakeMap, FakeLngLat, FakeNavigationControl, instances } = vi.hoisted(() => {
-  class FakeMap {
-    static instances: FakeMap[] = [];
-    /** When set, the next construction throws this error (e.g. no WebGL). */
-    static failWith: Error | null = null;
-
-    /** Layer ids the loaded basemap style reports, in order. */
-    static styleLayerIds: string[] = ["background", "water", "building", "label_country"];
-
-    readonly options: Record<string, unknown>;
-    private handlers = new Map<string, Handler[]>();
-    removed = false;
-    sources = new Map<string, unknown>();
-    addedLayers: { layer: { id: string }; before: string | undefined }[] = [];
-    layoutCalls: { id: string; name: string; value: unknown }[] = [];
-    paintCalls: { id: string; name: string; value: unknown }[] = [];
-    terrain: unknown;
-    sky: unknown;
-    projection: unknown;
-    callOrder: string[] = [];
-    flyToCalls: FakeFlyToOptions[] = [];
-
-    constructor(options: Record<string, unknown>) {
-      const err = FakeMap.failWith;
-      FakeMap.failWith = null;
-      if (err) throw err;
-      this.options = options;
-      FakeMap.instances.push(this);
-    }
-
-    on(type: string, handler: Handler): this {
-      const list = this.handlers.get(type) ?? [];
-      list.push(handler);
-      this.handlers.set(type, list);
-      return this;
-    }
-
-    once(type: string, handler: Handler): this {
-      const wrapped: Handler = (event) => {
-        this.off(type, wrapped);
-        handler(event);
-      };
-      return this.on(type, wrapped);
-    }
-
-    off(type: string, handler: Handler): this {
-      const list = this.handlers.get(type) ?? [];
-      this.handlers.set(
-        type,
-        list.filter((h) => h !== handler)
-      );
-      return this;
-    }
-
-    controls: unknown[] = [];
-
-    addControl(control: unknown): this {
-      this.controls.push(control);
-      return this;
-    }
-
-    addSource(id: string, source: unknown): this {
-      this.sources.set(id, source);
-      this.callOrder.push("addSource");
-      return this;
-    }
-
-    addLayer(layer: { id: string }, before?: string): this {
-      this.addedLayers.push({ layer, before });
-      return this;
-    }
-
-    getStyle(): { layers: { id: string }[] } {
-      return { layers: FakeMap.styleLayerIds.map((id) => ({ id })) };
-    }
-
-    setLayoutProperty(id: string, name: string, value: unknown): this {
-      this.layoutCalls.push({ id, name, value });
-      return this;
-    }
-
-    setPaintProperty(id: string, name: string, value: unknown): this {
-      this.paintCalls.push({ id, name, value });
-      return this;
-    }
-
-    /** Camera the fake reports back; the readout reads it after every `move`. */
-    camera = { lng: -70.6693, lat: -33.4489, zoom: 6.2345, pitch: 45.4, bearing: 12.6 };
-
-    getCenter(): { lng: number; lat: number } {
-      return { lng: this.camera.lng, lat: this.camera.lat };
-    }
-
-    getZoom(): number {
-      return this.camera.zoom;
-    }
-
-    getPitch(): number {
-      return this.camera.pitch;
-    }
-
-    getBearing(): number {
-      return this.camera.bearing;
-    }
-
-    setTerrain(terrain: unknown): this {
-      this.terrain = terrain;
-      return this;
-    }
-
-    setSky(sky: unknown): this {
-      this.sky = sky;
-      return this;
-    }
-
-    setProjection(projection: unknown): this {
-      this.projection = projection;
-      return this;
-    }
-
-    fitBounds(): this {
-      this.callOrder.push("fitBounds");
-      this.emit("moveend");
-      return this;
-    }
-
-    flyTo(options: FakeFlyToOptions): this {
-      this.callOrder.push("flyTo");
-      this.flyToCalls.push(options);
-      this.emit("moveend");
-      return this;
-    }
-
-    remove(): void {
-      this.removed = true;
-    }
-
-    emit(type: string, event?: unknown): void {
-      for (const handler of [...(this.handlers.get(type) ?? [])]) handler(event);
-    }
-  }
-
-  class FakeLngLat {
-    constructor(
-      readonly lng: number,
-      readonly lat: number
-    ) {}
-  }
-
-  class FakeNavigationControl {
-    constructor(readonly options: Record<string, unknown>) {}
-  }
-
-  return { FakeMap, FakeLngLat, FakeNavigationControl, instances: FakeMap.instances };
+// `vi.mock` is hoisted above the imports, so the fake is pulled in from inside the factory
+// rather than referenced from module scope.
+vi.mock("maplibre-gl", async () => {
+  const fake = await import("@/test/fakeMaplibre");
+  return {
+    Map: fake.FakeMap,
+    LngLat: fake.FakeLngLat,
+    NavigationControl: fake.FakeNavigationControl,
+    setWorkerUrl: vi.fn(),
+  };
 });
 
-vi.mock("maplibre-gl", () => ({
-  Map: FakeMap,
-  LngLat: FakeLngLat,
-  NavigationControl: FakeNavigationControl,
-  setWorkerUrl: vi.fn(),
-}));
-
-function lastMap(): InstanceType<typeof FakeMap> {
+function lastMap(): FakeMap {
   const map = instances[instances.length - 1];
   if (!map) throw new Error("expected the component to construct a map");
   return map;
