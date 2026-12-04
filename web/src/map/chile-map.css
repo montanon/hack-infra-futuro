@@ -98,6 +98,41 @@
   width: 6.5rem;
 }
 
+.chile-map__camera {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: rgb(14 20 30 / 78%);
+  color: #f0f6ff;
+  font:
+    0.7rem/1.4 ui-monospace,
+    monospace;
+}
+
+.chile-map__camera div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.chile-map__camera dt {
+  min-width: 6.5rem;
+  opacity: 0.65;
+}
+
+.chile-map__camera dd {
+  margin: 0;
+}
+
+.chile-map__camera .is-clamped {
+  color: #ffd166;
+  font-weight: 600;
+}
+
 .chile-map__degraded {
   position: absolute;
   bottom: 1rem;

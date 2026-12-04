@@ -103,6 +103,25 @@ const { FakeMap, FakeLngLat, FakeNavigationControl, instances } = vi.hoisted(() 
       return this;
     }
 
+    /** Camera the fake reports back; the readout reads it after every `move`. */
+    camera = { lng: -70.6693, lat: -33.4489, zoom: 6.2345, pitch: 45.4, bearing: 12.6 };
+
+    getCenter(): { lng: number; lat: number } {
+      return { lng: this.camera.lng, lat: this.camera.lat };
+    }
+
+    getZoom(): number {
+      return this.camera.zoom;
+    }
+
+    getPitch(): number {
+      return this.camera.pitch;
+    }
+
+    getBearing(): number {
+      return this.camera.bearing;
+    }
+
     setTerrain(terrain: unknown): this {
       this.terrain = terrain;
       return this;
@@ -288,6 +307,42 @@ describe("ChileMap", () => {
       name: "hillshade-exaggeration",
       value: 0.9,
     });
+  });
+
+  it("reads the camera back out after a move, so the invisible constrain can be seen", () => {
+    render(<ChileMap />);
+    const map = lastMap();
+    act(() => {
+      map.emit("load");
+    });
+
+    expect(screen.queryByTestId("camera-readout")).not.toBeInTheDocument();
+    act(() => {
+      map.emit("move");
+    });
+
+    const readout = screen.getByTestId("camera-readout");
+    expect(readout).toHaveTextContent("6.23");
+    expect(readout).toHaveTextContent("-70.669, -33.449");
+    expect(readout).not.toHaveTextContent("clamped");
+  });
+
+  it("says so when the constrain is holding the centre against an edge", () => {
+    render(<ChileMap />);
+    const map = lastMap();
+    act(() => {
+      map.emit("load");
+    });
+
+    // The east edge of CHILE_BOUNDS: dragging further does nothing and the map looks stuck.
+    map.camera = { ...map.camera, lng: -66, zoom: MIN_ZOOM };
+    act(() => {
+      map.emit("move");
+    });
+
+    const readout = screen.getByTestId("camera-readout");
+    expect(readout).toHaveTextContent("clamped");
+    expect(readout).toHaveTextContent("floor");
   });
 
   it("shows an explicit error when the basemap fails before load", () => {

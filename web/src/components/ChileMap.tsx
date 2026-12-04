@@ -3,6 +3,8 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import "@/map/chile-map.css";
+import { CameraReadoutPanel } from "@/components/CameraReadoutPanel";
+import { describeCamera, type CameraReadout } from "@/map/cameraReadout";
 import { buildChileMapStyle, constrainCentreToChile, type FlyWaypoint } from "@/map/mapStyle";
 import {
   COLOR_RELIEF_LAYER_ID,
@@ -75,6 +77,7 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
   const [flying, setFlying] = useState(false);
   const [relief, setRelief] = useState(true);
   const [intensity, setIntensity] = useState(DEFAULT_INTENSITY);
+  const [camera, setCamera] = useState<CameraReadout | null>(null);
   // Read when the style loads; the map must not be rebuilt when the slider moves.
   const intensityRef = useRef(intensity);
 
@@ -159,6 +162,16 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
       setStatus({ kind: "ready" });
       onMapReadyRef.current?.(map);
     });
+
+    // The constrain callback is invisible — the map just stops moving. Reading the camera
+    // back out after every move is what makes the limits observable.
+    const reportCamera = () => {
+      const { lng, lat } = map.getCenter();
+      setCamera(
+        describeCamera({ lng, lat, zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() })
+      );
+    };
+    map.on("move", reportCamera);
 
     map.on("error", (e) => {
       const message = describeError(e.error);
@@ -256,6 +269,7 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
               />
             </label>
           </fieldset>
+          {camera && <CameraReadoutPanel camera={camera} />}
           {status.degraded !== undefined && (
             <p className="chile-map__degraded" role="status">
               Some map data failed to load: {status.degraded}
