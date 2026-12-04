@@ -1,0 +1,219 @@
+import { act } from "react";
+import { render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { ChileMap } from "@/components/ChileMap";
+import { CHILE_FLY_WAYPOINTS, TERRAIN_SOURCE_ID } from "@/map/mapStyle";
+
+type Handler = (event: unknown) => void;
+
+interface FakeFlyToOptions {
+  center: [number, number];
+  zoom: number;
+  pitch: number;
+}
+
+// jsdom has no WebGL: the tests drive a fake Map and assert on the component's
+// states and calls, never on rendered tiles. The fake resolves `moveend`
+// synchronously, which keeps the scripted tour fast and deterministic.
+const { FakeMap, instances } = vi.hoisted(() => {
+  class FakeMap {
+    static instances: FakeMap[] = [];
+    /** When set, the next construction throws this error (e.g. no WebGL). */
+    static failWith: Error | null = null;
+
+    readonly options: Record<string, unknown>;
+    private handlers = new Map<string, Handler[]>();
+    removed = false;
+    sources = new Map<string, unknown>();
+    terrain: unknown;
+    sky: unknown;
+    projection: unknown;
+    callOrder: string[] = [];
+    flyToCalls: FakeFlyToOptions[] = [];
+
+    constructor(options: Record<string, unknown>) {
+      const err = FakeMap.failWith;
+      FakeMap.failWith = null;
+      if (err) throw err;
+      this.options = options;
+      FakeMap.instances.push(this);
+    }
+
+    on(type: string, handler: Handler): this {
+      const list = this.handlers.get(type) ?? [];
+      list.push(handler);
+      this.handlers.set(type, list);
+      return this;
+    }
+
+    once(type: string, handler: Handler): this {
+      const wrapped: Handler = (event) => {
+        this.off(type, wrapped);
+        handler(event);
+      };
+      return this.on(type, wrapped);
+    }
+
+    off(type: string, handler: Handler): this {
+      const list = this.handlers.get(type) ?? [];
+      this.handlers.set(
+        type,
+        list.filter((h) => h !== handler)
+      );
+      return this;
+    }
+
+    addSource(id: string, source: unknown): this {
+      this.sources.set(id, source);
+      this.callOrder.push("addSource");
+      return this;
+    }
+
+    setTerrain(terrain: unknown): this {
+      this.terrain = terrain;
+      return this;
+    }
+
+    setSky(sky: unknown): this {
+      this.sky = sky;
+      return this;
+    }
+
+    setProjection(projection: unknown): this {
+      this.projection = projection;
+      return this;
+    }
+
+    fitBounds(): this {
+      this.callOrder.push("fitBounds");
+      this.emit("moveend");
+      return this;
+    }
+
+    flyTo(options: FakeFlyToOptions): this {
+      this.callOrder.push("flyTo");
+      this.flyToCalls.push(options);
+      this.emit("moveend");
+      return this;
+    }
+
+    remove(): void {
+      this.removed = true;
+    }
+
+    emit(type: string, event?: unknown): void {
+      for (const handler of [...(this.handlers.get(type) ?? [])]) handler(event);
+    }
+  }
+
+  return { FakeMap, instances: FakeMap.instances };
+});
+
+vi.mock("maplibre-gl", () => ({ Map: FakeMap }));
+
+function lastMap(): InstanceType<typeof FakeMap> {
+  const map = instances[instances.length - 1];
+  if (!map) throw new Error("expected the component to construct a map");
+  return map;
+}
+
+describe("ChileMap", () => {
+  beforeEach(() => {
+    instances.length = 0;
+  });
+
+  it("shows a loading state before the map finishes loading", () => {
+    render(<ChileMap />);
+    expect(screen.getByRole("status")).toHaveTextContent("Loading map");
+  });
+
+  it("builds the map on the keyless basemap, fitted to Chile at pitch >= 60", () => {
+    render(<ChileMap />);
+    const map = lastMap();
+    expect(map.options.style).toBe("https://tiles.openfreemap.org/styles/liberty");
+    expect(map.options.pitch).toBe(65);
+    expect(map.options.bounds).toBeDefined();
+    expect(map.options.maxPitch).toBe(85);
+  });
+
+  it("applies terrain, sky and the globe projection, then calls onMapReady", () => {
+    const onMapReady = vi.fn<(map: unknown) => void>();
+    render(<ChileMap onMapReady={onMapReady} />);
+    const map = lastMap();
+    act(() => {
+      map.emit("load");
+    });
+
+    expect(map.sources.get(TERRAIN_SOURCE_ID)).toMatchObject({ type: "raster-dem" });
+    expect(map.terrain).toMatchObject({ source: TERRAIN_SOURCE_ID });
+    expect(map.sky).toBeTruthy();
+    expect(map.projection).toEqual({ type: "globe" });
+    expect(onMapReady).toHaveBeenCalledWith(map);
+    expect(screen.getByRole("button", { name: "Fly Chile" })).toBeInTheDocument();
+  });
+
+  it("shows an explicit error when the basemap fails before load", () => {
+    render(<ChileMap />);
+    act(() => {
+      lastMap().emit("error", { error: { message: "HTTP 404 on style" } });
+    });
+
+    expect(screen.getByRole("alert")).toHaveTextContent("HTTP 404 on style");
+    expect(screen.queryByRole("button", { name: "Fly Chile" })).not.toBeInTheDocument();
+  });
+
+  it("shows an explicit error when the map cannot start at all", async () => {
+    FakeMap.failWith = new Error("WebGL2 is required");
+    render(<ChileMap />);
+    // Construction errors are reported on a microtask, not synchronously.
+    expect(await screen.findByRole("alert")).toHaveTextContent("WebGL2 is required");
+  });
+
+  it("reports a post-load tile error as degraded, not as a blank map", () => {
+    render(<ChileMap />);
+    const map = lastMap();
+    act(() => {
+      map.emit("load");
+    });
+    act(() => {
+      map.emit("error", { error: { message: "tile 500" } });
+    });
+
+    expect(screen.getByRole("button", { name: "Fly Chile" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("tile 500");
+  });
+
+  it("flies fitBounds then each waypoint when Fly Chile is pressed", async () => {
+    render(<ChileMap />);
+    const map = lastMap();
+    act(() => {
+      map.emit("load");
+    });
+
+    screen.getByRole("button", { name: "Fly Chile" }).click();
+    await waitFor(() => {
+      expect(map.flyToCalls).toHaveLength(CHILE_FLY_WAYPOINTS.length);
+    });
+
+    expect(map.callOrder.filter((c) => c === "fitBounds" || c === "flyTo")).toEqual([
+      "fitBounds",
+      "flyTo",
+      "flyTo",
+      "flyTo",
+    ]);
+    expect(map.flyToCalls.map((call) => call.center)).toEqual(
+      CHILE_FLY_WAYPOINTS.map((waypoint) => waypoint.center)
+    );
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Fly Chile" })).not.toBeDisabled();
+    });
+  });
+
+  it("removes the map on unmount", () => {
+    const { unmount } = render(<ChileMap />);
+    const map = lastMap();
+    unmount();
+    expect(map.removed).toBe(true);
+  });
+});
