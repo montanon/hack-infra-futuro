@@ -110,7 +110,7 @@ const { FakeMap, instances } = vi.hoisted(() => {
   return { FakeMap, instances: FakeMap.instances };
 });
 
-vi.mock("maplibre-gl", () => ({ Map: FakeMap }));
+vi.mock("maplibre-gl", () => ({ Map: FakeMap, setWorkerUrl: vi.fn() }));
 
 function lastMap(): InstanceType<typeof FakeMap> {
   const map = instances[instances.length - 1];

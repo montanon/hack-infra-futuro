@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 
 import "@/map/chile-map.css";
 import { buildChileMapStyle, type FlyWaypoint } from "@/map/mapStyle";
+import { ensureMaplibreWorker } from "@/map/worker";
 
 export interface ChileMapProps {
   onMapReady?: (map: maplibregl.Map) => void;
@@ -92,6 +93,7 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
 
     let map: maplibregl.Map;
     try {
+      ensureMaplibreWorker();
       map = new maplibregl.Map({
         container,
         style: spec.basemapUrl,
