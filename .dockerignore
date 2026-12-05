@@ -1,0 +1,11 @@
+# Allowlist: only what the API images need enters the build context (never .env, .git, node_modules, data/).
+**
+!pyproject.toml
+!uv.lock
+!alembic.ini
+!README.md
+!packages/db/**
+!apps/*/api/**
+**/__pycache__
+**/.venv
+**/.env

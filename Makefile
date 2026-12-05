@@ -26,6 +26,12 @@ sync-agents: ## Regenerate Kiro's subagents and Devin's rules from .agents/
 db: ## Start only the database (Compose)
 	docker compose up -d --wait db
 
+up: ## Build and start the whole stack (Compose): db, both APIs, both web apps
+	docker compose up -d --build --wait
+
+down: ## Stop the stack (Compose); the database volume is kept
+	docker compose down
+
 migrate: ## Apply migrations to the dev database
 	uv run alembic upgrade head
 
@@ -112,4 +118,4 @@ check-fast: ## Quick pre-push loop
 	$(PLATFORM_WEB) npm run -s lint && npm run -s typecheck
 	$(CITIZEN_WEB) npm run -s lint && npm run -s typecheck
 
-.PHONY: help setup link-agents sync-agents db migrate dev-platform-api dev-citizen-api dev-platform-web dev-citizen-web fmt lint test gen-api check-api-drift check-migrations migration adr-index contracts red-first tla secrets check check-fast
+.PHONY: help setup link-agents sync-agents db up down migrate dev-platform-api dev-citizen-api dev-platform-web dev-citizen-web fmt lint test gen-api check-api-drift check-migrations migration adr-index contracts red-first tla secrets check check-fast

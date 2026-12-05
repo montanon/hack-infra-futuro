@@ -3,7 +3,7 @@
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import create_engine, pool
+from sqlalchemy import create_engine, func, pool, select
 from sqlalchemy.engine import Connection
 
 from hif_db.models import Base
@@ -16,6 +16,8 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 
 POSTGIS_TABLES = {"spatial_ref_sys"}  # created by the postgis extension, not by our models
+# Key of the transaction-level advisory lock that serialises concurrent `alembic upgrade` runs.
+MIGRATION_LOCK_ID = 4815162342
 
 
 def include_name(name: str | None, type_: str, _parent_names: object) -> bool:
@@ -36,6 +38,8 @@ def run_migrations_offline() -> None:
 def _run(connection: Connection) -> None:
     context.configure(connection=connection, target_metadata=target_metadata, include_name=include_name)
     with context.begin_transaction():
+        # Both APIs migrate at start-up: the second waits here, then finds head already applied.
+        connection.execute(select(func.pg_advisory_xact_lock(MIGRATION_LOCK_ID)))
         context.run_migrations()
 
 
