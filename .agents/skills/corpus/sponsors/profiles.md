@@ -38,7 +38,7 @@ Prize details: [../hackathon/prizes.md](../hackathon/prizes.md).
 |---|---|---|---|
 | **CENIA** (Centro Nacional de Inteligencia Artificial) | Talk; its director Pablo Barceló welcomes at the kickoff | Chile's national AI centre: research, technology transfer, training; programmes include Latam-GPT and the regional AI index ILIA | https://cenia.cl/ |
 | **Buk** | Welcomes at the kickoff | Chilean HR and finance software (payroll, attendance, benefits, recruiting, expenses, AI agents), operating in Chile, Colombia, Peru, Mexico and Brazil | No public API docs found on its homepage; https://www.buk.cl/ |
-| **Skyward AI** | Logo sponsor (landing, 2026-12-05) | Not read | https://skyward.ai/en |
+| **Skyward AI** | Logo sponsor (landing, 2026-12-05) | Its site was not read | https://skyward.ai/en (the landing's logo link, 2026-12-05) |
 | **Smart Plus Robotics** | Logo sponsor | Autonomous robots and fleets for mining (from its site title only) | https://smartplusrobotics.com/ |
 | **Wallbit** | Logo sponsor | Financial platform for USD accounts: US account for global payments, Visa card, currency conversion, US investing, stablecoin deposits | Links to "API de Wallbit" (https://wallbit.io/wallbit-api, not read) |
 

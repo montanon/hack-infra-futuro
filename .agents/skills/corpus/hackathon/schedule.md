@@ -36,8 +36,8 @@ Santiago time (UTC-3 in December).
 
 ## What this means for planning
 
-- Building runs from Saturday 17:30 to Sunday 13:00: **19.5 hours**, and the challenge
-  details only arrive at 16:55, after the kickoff.
+- Building runs from Saturday 17:30 to Sunday 13:00: **19.5 hours**. The track briefs
+  were announced at the kickoff (`tracks.md`).
 - Judging is at the table, with the software running, then finalists demo on stage to
   "500 engineers and investors" (deck): a working demo beats slides. Keep the demo path
   tested end to end from the first hours (the walking skeleton).

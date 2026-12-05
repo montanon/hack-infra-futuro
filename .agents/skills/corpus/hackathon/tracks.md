@@ -42,7 +42,9 @@ Useful references: [../seia/README.md](../seia/README.md) (environmental permitt
 [../sponsors/croma.md](../sponsors/croma.md) (government data), CChC in
 [../sponsors/profiles.md](../sponsors/profiles.md) (runs Revi, AI-assisted building-permit review).
 The deck had a "special announcement, Hack Infra Futuro × CChC" slide (14) with no text; what
-was announced was said on stage. **Not in the deck:** its content.
+was announced was said on stage. **Not in the deck:** its content; whoever heard it, add it
+here with the source "kickoff, 2026-12-05". Our track was read on the platform's Tracks page
+(2026-12-05).
 
 ## Track 02: Digital Twins para la movilidad urbana (Patagónica)
 

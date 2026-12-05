@@ -30,9 +30,12 @@ More startups from Chile; automate forgotten industries; real agents in producti
 https://hackinfrafuturo.cl/leaderboard runs two games (Runner: highest score; Breakout: fastest
 time, up to 5 minutes). Entries count only with the Discord account linked to the event (the
 link arrives by email); each player gets a course that changes daily at 21:00 Chile time, and
-the server replays every game before counting it. During the event the platform's Arcade
-allows **20 submissions per day**; the bot kit needs Node.js 24 and a token that lasts 2 hours. **Bots are allowed**: the event panel has
+the server replays every game before counting it. **Bots are allowed**: the event panel has
 simulators and a guide. The table was reset because earlier scores could not be verified.
+
+During the event the arcade moved to the participant platform ("Arcade"): **20 submissions
+per day** per player; bots are allowed; the bot kit needs Node.js 24 and a token that lasts
+2 hours (platform, 2026-12-05).
 
 ## Notes
 

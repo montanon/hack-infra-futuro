@@ -39,8 +39,8 @@ The same four criteria in the opening deck (slide 16) and on the platform:
 | **15%** | Complejidad técnica | A thin layer on something existing, or a real system? |
 
 What it means for us: impact is the biggest weight, so the pitch leads with who is helped
-and how much; **functionality is half as heavy as impact but is checked live**, so the demo
-path must work end to end; technical depth is only 15%.
+and how much; **functionality (25%) is checked live, only 10 points below impact (35%)**, so
+the demo path must work end to end; technical depth is only 15%.
 
 ## How judging works (slide 17)
 
