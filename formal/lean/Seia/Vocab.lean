@@ -3,7 +3,9 @@
 
 The states, events and actors of the whole SEIA. Shared by every phase module: add
 constructors here, keep each list in `all` complete (the theorems below check it), and give
-each a Python name. Rules live in the phase modules, never here.
+each a Python name. Rules live in the phase modules, never here. Parallel phase work: one
+owner (the swarm planner, or the first PR) adds the constructors every phase needs, before
+the phase modules are written, so the phase PRs do not conflict here.
 -/
 namespace Seia
 

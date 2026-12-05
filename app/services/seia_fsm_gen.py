@@ -1,4 +1,4 @@
-# GENERATED from formal/lean (sha256 76f8b13db19aab03dd0bddfeb571be592cbbe3d0b94ef03577e3ca531d0f264d) by scripts/gen_fsm.py.
+# GENERATED from formal/lean (sha256 1b0a04749231f45d5c7bd323849c6ea1cbf8ea28fd7584774e7becf57bd560b4) by scripts/gen_fsm.py.
 # Do not edit: change the Lean table and run `make gen-fsm` (ADR-0016).
 """The SEIA workflow kernel, generated from the Lean transition table (ADR-0016)."""
 
@@ -41,10 +41,10 @@ class Transition:
 
 @dataclass(frozen=True)
 class Rejection:
-    """Why a step is not allowed, and the rule that says so."""
+    """Why a step is not allowed, and the rule that says so (None: no rule has this event here)."""
 
     reason: str
-    legal_source: str
+    legal_source: str | None
 
 
 TABLE: tuple[Transition, ...] = (
@@ -63,4 +63,4 @@ def transition(state: State, event: Event, actor: Actor) -> State | Rejection:
         return Rejection(
             f"{actor.value} may not {event.value} a case in state {state.value}; only {allowed}", rows[0].legal_source
         )
-    return Rejection(f"{event.value} is not allowed in state {state.value}", "SEIA transition table (ADR-0016)")
+    return Rejection(f"{event.value} is not allowed in state {state.value}", None)

@@ -12,6 +12,9 @@ theorem only_sea_admits (a : Actor) (s' : State) (h : step table .filed .admit a
     a = .sea := by
   cases a <;> simp_all [step, table, phase1_2]
 
+/-- The SEA can admit a filed project: the rule is not vacuous. -/
+theorem sea_admits : step table .filed .admit .sea = some .admitted := by decide
+
 /-- Every row cites a legal source. -/
 theorem every_row_cites_a_source : table.all (fun t => t.legalSource != "") = true := by decide
 
