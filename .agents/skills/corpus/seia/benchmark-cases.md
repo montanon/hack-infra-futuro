@@ -1,5 +1,5 @@
 # Benchmark cases: three real data-centre DIAs, end to end
-- Sources: https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2143763121, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2161802015, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2152236746, https://www.latercera.com/pulso/noticia/segundo-tribunal-ambiental-anula-parcialmente-aprobacion-de-proyecto-cerrillos-data-center-y-ordena-incorporar-efectos-del-cambio-climatico-en-la-evaluacion-ambiental/KWPRU6PQ2NDSPHXBXO3S6D4UAU/, https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2024/02/27/anulan-parcialmente-permiso-de-data-center-de-google-piden-que-incluya-efectos-de-cambio-climatico.shtml, https://www.emol.com/noticias/Economia/2024/09/17/1143027/google-data-center-grau.html, https://media-front.elmostrador.cl/2024/02/2024.02.26_Sentencia_R-271-2020_Acum._R_N%C2%B0_270-2020.pdf (ruling text, e-signed by the Tribunal)
+- Sources: https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2143763121, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2161802015, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2152236746, https://www.latercera.com/pulso/noticia/segundo-tribunal-ambiental-anula-parcialmente-aprobacion-de-proyecto-cerrillos-data-center-y-ordena-incorporar-efectos-del-cambio-climatico-en-la-evaluacion-ambiental/KWPRU6PQ2NDSPHXBXO3S6D4UAU/, https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2024/02/27/anulan-parcialmente-permiso-de-data-center-de-google-piden-que-incluya-efectos-de-cambio-climatico.shtml, https://www.emol.com/noticias/Economia/2024/09/17/1143027/google-data-center-grau.html, https://media-front.elmostrador.cl/2024/02/2024.02.26_Sentencia_R-271-2020_Acum._R_N%C2%B0_270-2020.pdf (ruling text, e-signed by the Tribunal), https://seia.sea.gob.cl/expediente/newPlazos.php?modo=ficha&id_expediente=2161802015
 - Last verified: 2026-12-05
 - Confidence: second-hand
 
@@ -126,6 +126,45 @@ proponent Equinix Chile SpA. Four data modules on 42,409 m² of land, 17 diesel 
 | 2025-04-30 | **RCA 202513001172: approved** |
 
 No administrative appeals tab is shown for this project.
+
+### ST5 in numbers (official, e-SEIA Plazos view and document index, read 2026-12-05)
+
+**The clock.** Presentación 2024-04-18, Fin Participación Ciudadana 2024-08-22, Plazo
+Evaluación 2025-04-21; 368 días transcurridos in total, 78 legales.
+
+| Period | Días hábiles | Días inhábiles | Share of the 368 days |
+|---|---|---|---|
+| Evaluation | 78 | 37 | 21.2% + 10.05% |
+| Suspension (waiting for the titular's answers) | 171 | 82 | 46.47% + 22.28% |
+
+So **253 of 368 calendar days (69%) were suspension**; the titular asked four times to
+extend it. The view itself calls these deadlines "solamente referenciales".
+
+**Coordination signals in the index:**
+- The SEA sent "Oficio Reitera Solicitud de Pronunciamiento" three times: to 10 bodies
+  (2024-05-14), 9 (2024-11-26) and 5 (2025-04-02).
+- Round 1 answers: about 14 "con observaciones", 3 "conforme", 2 "no participación".
+- Late answers: the CMN (2024-06-07) and the GORE (2024-06-13) pronounced after the ICSARA
+  (2024-06-03); the SEREMI de Vivienda y Urbanismo pronounced "con observaciones a la DIA" on
+  2024-11-22, during the Adenda round. The DGA sent two pronouncements on the adenda the same
+  morning (2024-12-02).
+- Pudahuel stayed "con observaciones" after the adenda complementaria (2025-04-04); the RCA
+  approved the project.
+
+**PAC:** 16 start requests from natural persons (2024-05-28 to 06-14), the resolution opening
+PAC (2024-07-05), a PAC strategy (07-23), about 10 citizen observations (08-03 to 09-02) and
+the Informe final PAC (2024-09-06).
+
+**The two ICSARAs** (structure in [expediente-anatomy.md](expediente-anatomy.md)):
+
+| | ICSARA (2024-06-03) | ICSARA complementario (2024-12-16) |
+|---|---|---|
+| Document | [PDF, 54 pp](https://seia.sea.gob.cl/archivos/2024/06/03/a3c_1717472866_DFE4ECFC-ED94-4467-BB66-5E396EEE24D2.pdf) | [PDF, 25 pp](https://firma.sea.gob.cl/publicaciones/2024/12/17/1734398125_2163899797) |
+| Observations | About 125, numbered consecutively | About 55-60, numbered `N.M` per chapter (18 in the PAC chapter) |
+| Links to earlier rounds | — | 7 "se reitera"; about 39 references to earlier observations or answers |
+| Agency named in the text | Rarely (Pudahuel about 12 mentions; GORE and CMN 3 each) | Rarely |
+
+Counts come from a text extraction (`pdftotext`) and a regex, so treat them as approximate.
 
 ## 3. Data Center EDCSCL11 (id_expediente 2152236746)
 
