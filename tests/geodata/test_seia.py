@@ -6,9 +6,9 @@ import zipfile
 from pathlib import Path
 
 import pytest
+
 from scripts.geodata.http import Fetcher
 from scripts.geodata.seia import SEIA, download_projects, kmz_to_geojson
-
 from tests.geodata.fakeweb import FakeWeb
 
 # The shape e-SEIA exports (checked 2026-12-05): ISO-8859-1, an empty <name>, the project name

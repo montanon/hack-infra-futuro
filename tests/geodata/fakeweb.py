@@ -20,6 +20,10 @@ def _encode(body: Body) -> bytes:
     return json.dumps(body).encode()
 
 
+class _Response(urllib.response.addinfourl):
+    msg = "fake"  # urllib's HTTP error processor reads it
+
+
 class FakeWeb(urllib.request.BaseHandler):
     """Routes are checked in the order added; the first whose test accepts the URL answers.
     An unmatched URL gets a 404."""
@@ -42,8 +46,6 @@ class FakeWeb(urllib.request.BaseHandler):
         self.requests.append(req)
         url = urllib.parse.unquote(req.full_url)
         status, body = next(((s, b) for test, s, b in self.routes if test(url)), (404, b"not found"))
-        resp = urllib.response.addinfourl(io.BytesIO(body), email.message.Message(), req.full_url, status)
-        resp.msg = "fake"  # urllib's error processor reads it
-        return resp
+        return _Response(io.BytesIO(body), email.message.Message(), req.full_url, status)
 
     http_open = https_open

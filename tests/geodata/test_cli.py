@@ -6,10 +6,12 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from scripts.geodata.http import USER_AGENT, Fetcher
-from scripts.geodata.manifest import DEFAULT_MANIFEST, KINDS, load_manifest
-from scripts.geodata_download import DEFAULT_OUT, main
 
+from scripts.geodata.http import USER_AGENT, Fetcher
+from scripts.geodata.ipt import download_index
+from scripts.geodata.manifest import DEFAULT_MANIFEST, KINDS, load_manifest
+from scripts.geodata.run import RUNNERS
+from scripts.geodata_download import DEFAULT_OUT, main
 from tests.geodata.fakeweb import FakeWeb
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -99,3 +101,28 @@ def test_a_manifest_entry_of_unknown_kind_is_rejected(tmp_path: Path) -> None:
 def test_downloaded_data_outside_the_submodule_is_git_ignored() -> None:
     probe = subprocess.run(["git", "check-ignore", "-q", "data/geodata/layers/x.geojson"], cwd=ROOT, check=False)
     assert probe.returncode == 0
+
+
+def test_every_kind_has_a_runner() -> None:
+    assert set(RUNNERS) == KINDS
+
+
+def test_the_submodule_itself_is_not_ignored() -> None:
+    probe = subprocess.run(["git", "check-ignore", "-q", "data/seia"], cwd=ROOT, check=False)
+    assert probe.returncode == 1
+
+
+def test_portal_ipt_pages_each_instrument_type(tmp_path: Path) -> None:
+    api = "https://api.example.org/instrumentos"
+    web = (
+        FakeWeb()
+        .on("tipo=PRC", "page=1", body={"data": [{"id": 1}], "meta": {"lastPage": 2}})
+        .on("tipo=PRC", "page=2", body={"data": [{"id": 2}], "meta": {"lastPage": 2}})
+        .on("tipo=PS", status=500)
+        .on(api, body={"data": [{"id": 9}], "meta": {"lastPage": 1}})
+    )
+    out = tmp_path / "ipt.json"
+    failures = download_index(Fetcher(web, tries=1, sleep=lambda _: None), api, out)
+    assert [r["id"] for r in json.loads(out.read_text())] == [1, 2, 9, 9, 9]
+    assert len(failures) == 1
+    assert "PS" in failures[0]
