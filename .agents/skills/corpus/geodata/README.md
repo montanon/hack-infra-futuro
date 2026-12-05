@@ -20,7 +20,7 @@ owner) and git-lfs (`brew install git-lfs && git lfs install`, once). From this 
 only the geodata:
 
     GIT_LFS_SKIP_SMUDGE=1 git submodule update --init data/seia
-    cd data/seia && git checkout main && git lfs pull --include "geodata/**"
+    cd data/seia && GIT_LFS_SKIP_SMUDGE=1 git checkout main && git lfs pull --include "geodata/**"
 
 GeoJSON in EPSG:4326 is in
 `layers/`; files as published are in `raw/`; licences and credit lines are in `SOURCES.md`. Keep
