@@ -14,6 +14,18 @@ Every endpoint marked *tested* answered a script on that day. Government servers
 unreliable: **download or cache what the demo needs, and never depend on a live government
 server during judging.**
 
+**The data is already downloaded** (about 2 GB, 2026-12-05) in the private data repo
+`montanon/seia-benchmark-data`, folder `geodata/`. You need access to that repo (ask its
+owner) and git-lfs (`brew install git-lfs && git lfs install`, once). From this repo, to fetch
+only the geodata:
+
+    GIT_LFS_SKIP_SMUDGE=1 git submodule update --init data/seia
+    cd data/seia && GIT_LFS_SKIP_SMUDGE=1 git checkout main && git lfs pull --include "geodata/**"
+
+GeoJSON in EPSG:4326 is in
+`layers/`; files as published are in `raw/`; licences and credit lines are in `SOURCES.md`. Keep
+it out of this public repo. Turning the downloader into a tested script here: Linear HIF-2.
+
 ## Start here: the shortest path to a demo
 
 | Need | Use | File |
@@ -45,8 +57,14 @@ server during judging.**
   Ñuble communes moved from 084xx to 161xx-163xx.
 - **Not every source has 346 communes.** INE 2024 has 345 (no Antártica); BCN includes a
   "Zona sin demarcar".
-- **Some hosts refuse scripts that do not send a browser `User-Agent`:** bcn.cl (401),
-  sea.gob.cl (500), snia.mop.gob.cl (403). shoa.cl refuses scripts even with one (403).
+- **Send an honest, descriptive `User-Agent`; never disguise a script as a browser** (team
+  rule).
+  - Some hosts refuse the *default* User-Agent of curl and urllib: bcn.cl (401),
+    sea.gob.cl (500), snia.mop.gob.cl (403). With
+    `hack-infra-futuro-geodata/0.1 (+https://github.com/montanon/hack-infra-futuro)`, all of
+    them answer (checked 2026-12-05).
+  - shoa.cl refuses even an honest script (403): its pages are browser-only, so a person
+    reads them.
 - **Several MINVU FeatureServers allow anonymous edits.** Only ever send GET queries.
 - **Licences.** INE is CC BY-SA 4.0, which is share-alike on derived data we publish. Most
   ministries state no licence and describe their layers only as "referencial". Credit every

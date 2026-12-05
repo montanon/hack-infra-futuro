@@ -49,7 +49,7 @@ Endpoints for each layer are in `geodata/`; these are the roots.
 |---|---|---|
 | INE Censo 2024 downloads (public bucket) | https://storage.googleapis.com/storage/v1/b/bktdescargascenso2024/o | Yes |
 | INE ArcGIS services (census, DPA, SIEDU) | https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services | Yes |
-| BCN mapas vectoriales | https://www.bcn.cl/siit/mapas_vectoriales/index_html | Yes, with a browser User-Agent (401 otherwise) |
+| BCN mapas vectoriales | https://www.bcn.cl/siit/mapas_vectoriales/index_html | Yes, with an honest descriptive User-Agent (curl's default gets 401) |
 | MINVU GeoIDE (IPT zoning, urban limits, catastros) | https://geoide.minvu.cl/server/rest/services | Yes. GET only: some layers accept anonymous edits |
 | MOP ArcGIS (DGA, Vialidad, DPA) | https://rest-sit.mop.gob.cl/arcgis/rest/services | Yes, slow, occasional 500; no `f=geojson` |
 | DGA Mapoteca digital | https://dga.mop.gob.cl/mapoteca-digital/ | Yes, slow (about 150 KB/s) |
