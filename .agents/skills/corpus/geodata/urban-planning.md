@@ -29,7 +29,7 @@ MINVU GeoIDE `IPT`: `https://geoide.minvu.cl/server/rest/services/IPT?f=json`
 
 | Service | What |
 |---|---|
-| `PRMS` (layers 0-6) | Resguardo, Riesgo, Riesgo_Quebradas, Rural, `USO_Suelo` (5), LU. Fields include `NORMA` (article text) and `URL` (link to the decree) |
+| `PRMS` | Layers: 0 `PRMS_Resguardo_Linea`, 1 `PRMS_Resguardo_Poligono`, 2 `PRMS_Riesgo_Quebradas`, 3 `PRMS_Riesgo`, 4 `PRMS_Rural`, 5 `PRMS_USO_Suelo`, 6 `PRMS_LU` (re-read 2026-12-05). Fields include `NORMA` (article text) and `URL` (link to the decree) |
 | `PRC_RM_Norte` (34 layers), `PRC_RM_Sur` (28), plus one service for each other region | One layer per commune. Fields: `ZONA`, `UPERM` (permitted uses), `UPROH` (prohibited uses), `NOM`, `P_DO` (publication date), `N_DOC`, `T_DO`, `OBS` |
 | `PRI_*`, `PRDU_*`, `PREMVAL`, `PRMC` | Intercommunal plans |
 | `Limites_Urbanos` | Legal urban limits |

@@ -37,14 +37,16 @@ worked from a script that day.
   - 627 features took 25 s.
   - It occasionally returns HTTP 500; retry the request.
   - It has no `f=geojson`, and returns at most 1,000 records per request.
-- **Two MMA endpoints are down.** The MMA ArcGIS server (`arcgis.mma.gob.cl`) returned 503.
-  The root `ide.mma.gob.cl/geoserver/wfs` serves only demo layers; the per-workspace URLs work
+- **One MMA endpoint is down and one misleads.** The MMA ArcGIS server (`arcgis.mma.gob.cl`)
+  returned 503. The root `ide.mma.gob.cl/geoserver/wfs` serves only demo layers; the per-workspace URLs work
   ([environment-seia.md](environment-seia.md)).
 
 ## DGA Mapoteca digital: bulk shapefiles (best single source)
 
 Landing page: https://dga.mop.gob.cl/mapoteca-digital/. Files follow the pattern
-`https://dga.mop.gob.cl/uploads/sites/13/2024/07/<NAME>.zip`. The metadata inside each zip
+`https://dga.mop.gob.cl/uploads/sites/13/2024/07/<NAME>.zip`: on 2026-12-05 every Mapoteca link,
+including the zips with 2026 data, sat under `2024/07/` (the folder is the upload slot, not the
+data date). Take the links from the page rather than building them. The metadata inside each zip
 states the use limitation "Sin Limitaciones, Información de uso libre al Interior y Exterior
 del MOP" (free use, no restrictions); this was read in the Cuencas_BNA and Acuiferos_SHAC zips.
 
@@ -99,13 +101,18 @@ MOP, EPSG:4326, JSON only, 1,000 records per page.
 | | 9 | Subcuencas | not counted |
 | | 10 | Cuencas | 136 |
 | `Areas_proteccion_oficial2/MapServer` | 30 | Urban wetlands (`PROCESO` = M for a municipal declaration) | 109 |
+
+**Urban wetlands, three sources, three counts (2026-12-05):** MMA GeoServer
+`Aguas_continentales:humedales_urbanos_declarados` has **137** (WFS `resultType=hits`, re-checked);
+SMA layer 30 has 109; the MMA open-data GeoJSON has 107. Use the MMA WFS layer: it is the
+largest and comes from the ministry that declares them.
 | `Biodiversidad2/MapServer` | 2 | MMA wetland inventory | 114,669 |
 
 ## Other water sources
 
 | Asset | Format / licence | URL | Notes |
 |---|---|---|---|
-| Urban wetlands (Ley 21.202), MMA | GeoJSON (CRS84) or SHP; CC0 | `https://lineasdebasepublicas.mma.gob.cl/datos_abiertos/dataset/6f95dcf8-51fd-474c-b34e-79521e50a4cf/resource/cd03641d-ef56-4ab2-876e-4c19b1ebbcf1/download/humedales-urbanos_geojson.zip` | 107 features, file from 2024-07. *Tested*. The official list may hold more than this file or SMA's 109 |
+| Urban wetlands (Ley 21.202), MMA | GeoJSON (CRS84) or SHP; CC0 | `https://lineasdebasepublicas.mma.gob.cl/datos_abiertos/dataset/6f95dcf8-51fd-474c-b34e-79521e50a4cf/resource/cd03641d-ef56-4ab2-876e-4c19b1ebbcf1/download/humedales-urbanos_geojson.zip` | 107 features, file from 2024-07. *Tested* |
 | CAMELS-CL (516 basins) | Text tables and a boundary shapefile; CC-BY-4.0 | PANGAEA DOI in Sources | Basin attributes: 178 KB. Published 2018 |
 | CR2MET v2.5 (daily, 0.05°, 1960-2021) | NetCDF; CC-BY-4.0 | Zenodo record in Sources | 2.5 GB and 6.8 GB: skip for a hackathon |
 | DGA real-time hydrometeorology and water quality | HTML forms; no API | SNIA URL in Sources | Link to it; do not scrape |
@@ -115,7 +122,8 @@ MOP, EPSG:4326, JSON only, 1,000 records per page.
 1. **Name the basin.** Load SubSubCuencas BNA once, and use it to find the basin for any point.
 2. **Water scarcity and aquifer restrictions.** Use the September 2026 Mapoteca zips,
    reprojected and cached. Do not query MOP REST at request time.
-3. **Wetlands.** Use SMA `Areas_proteccion_oficial2/30`, with the MMA GeoJSON as a fallback.
+3. **Wetlands.** Use the MMA WFS layer (137); SMA layer 30 (109) only as a fallback.
 4. **Stations.** Use `Red_Hidrometrica`, and link each station to SNIA.
-5. **Water rights, only if time remains.** Plot only the rows with Datum 1984, or convert the
-   other datums first.
+5. **Water rights, only if time remains.** The header is on the file's
+   7th row, and the `Datum` column holds years: `1984` (WGS84), `1956` (PSAD56), `1969`
+   (SAD69), or blank. Plot only `1984` rows, or convert the others first.

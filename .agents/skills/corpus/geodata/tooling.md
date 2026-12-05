@@ -91,7 +91,7 @@ ogr2ogr -f GeoJSON out.geojson "<layer>/query?where=1=1&outFields=*&outSR=4326&f
 # Simplify for the web, keeping shapes
 mapshaper in.shp encoding=latin1 -proj wgs84 -simplify 5% keep-shapes -o format=geojson out.geojson
 # Vector tiles → one static file
-tippecanoe -o capas.pmtiles -zg --drop-densest-as-needed -l comunas comunas.geojson -l snaspe snaspe.geojson
+tippecanoe -o capas.pmtiles -zg --drop-densest-as-needed -L comunas:comunas.geojson -L snaspe:snaspe.geojson
 ```
 
 Python: `gpd.read_file(p, engine="pyogrio", encoding="latin1", use_arrow=True).to_crs(4326)`.

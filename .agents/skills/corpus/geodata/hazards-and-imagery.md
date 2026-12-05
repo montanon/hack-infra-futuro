@@ -29,7 +29,7 @@ Research agents compiled this file on 2026-12-05.
 | Tsunami 2024 (area to evacuate, evacuation routes, meeting points, 30 m contour) | `https://services5.arcgis.com/i7S5PSnIJAUcWvSE/arcgis/rest/services/Amenaza_por_Tsunami_2024/FeatureServer/3` (354 polygons; GeoJSON; up to 24,000 records per request) | yes |
 | Volcanic hazard 2024 | `…/AMENAZA_VOLCÁNICA_2024/FeatureServer/2` | metadata only |
 | Wildfire threat 2024 | `…/Amenaza_por_Incendio_Forestal_2024/FeatureServer/0` | metadata only |
-| Risk areas in IPT (flood, landslide, and others as declared in PRC/PRI) | GeoIDE `IPT/IPT_AREA_RIESGO`, PRMS layers 2-3 | yes |
+| Risk areas in IPT (flood, landslide, and others as declared in PRC/PRI) | GeoIDE `IPT/IPT_AREA_RIESGO`, PRMS layers 2 (`PRMS_Riesgo_Quebradas`) and 3 (`PRMS_Riesgo`) | yes |
 | Tsunami copies, Ramón fault | MINVU ArcGIS Online `Amenaza_Tsunami`, `Riesgo_Inundacion_Tsunami`, `falla_de_ramon` | yes |
 | Climate risk by commune | ARClim API ([environment-seia.md](environment-seia.md)) | yes |
 
