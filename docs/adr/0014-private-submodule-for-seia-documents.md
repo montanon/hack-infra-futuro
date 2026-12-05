@@ -29,3 +29,10 @@ Large binaries in the private repo go through Git LFS.
 - Access is managed per person on the private repo; keep it private.
 - Whoever updates the data commits in `data/seia`, pushes there, then commits the new
   pointer here.
+- **Working without access**: `make setup` does not initialise the submodule, and
+  `git submodule update --init` (or `git clone --recurse-submodules`) fails with an auth error
+  for anyone without access to the private repo; the rest of the repository works without it.
+  Code, tests and agents must treat an empty `data/seia` as "data not available" and skip,
+  never fail. Linters and repo tests exclude `data/` (`pyproject.toml`, `tests/repo`).
+- e-SEIA serves most files only to browsers; the private repo's `scripts/manual.py` organises
+  downloading them by hand. We do not disguise scripts as browsers.

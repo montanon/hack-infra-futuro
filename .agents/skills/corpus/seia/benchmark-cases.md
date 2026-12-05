@@ -1,9 +1,13 @@
 # Benchmark cases: three real data-centre DIAs, end to end
-- Sources: https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2143763121, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2161802015, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2152236746
+- Sources: https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2143763121, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2161802015, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2152236746, https://www.latercera.com/pulso/noticia/segundo-tribunal-ambiental-anula-parcialmente-aprobacion-de-proyecto-cerrillos-data-center-y-ordena-incorporar-efectos-del-cambio-climatico-en-la-evaluacion-ambiental/KWPRU6PQ2NDSPHXBXO3S6D4UAU/, https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2024/02/27/anulan-parcialmente-permiso-de-data-center-de-google-piden-que-incluya-efectos-de-cambio-climatico.shtml, https://www.emol.com/noticias/Economia/2024/09/17/1143027/google-data-center-grau.html
 - Last verified: 2026-12-05
-- Confidence: official
+- Confidence: second-hand
 
 <!-- Facts in your own words, each traceable to a source above. Mark gaps as **not in docs**. -->
+
+Confidence is mixed: the e-SEIA facts (timelines, documents, typologies, outcomes in the
+files) are **official**; the court ruling, Google's ownership and its plans come from the
+press and are **second-hand**, marked where they appear.
 
 Three real Declaraciones de Impacto Ambiental (DIA) for data centres, all in the Región
 Metropolitana, read from e-SEIA in a browser on 2026-12-05. They are of the same kind, so they
@@ -11,7 +15,7 @@ can be compared, and each ends differently, so together they cover the whole pro
 
 | # | Case | Outcome | Exercises |
 |---|---|---|---|
-| 1 | Cerrillos Data Center (Google, 2019) | Approved → invalidation requests rejected → Tribunal Ambiental partially annuls → RCA renounced | Two ICSARA rounds, PAC request refused (reposición rejected), invalidación, judicial review, renuncia |
+| 1 | Cerrillos Data Center (Google per press, 2019) | Approved → invalidation requests rejected → Tribunal Ambiental partially annuls (press) → RCA renounced | Two ICSARA rounds, PAC request refused (reposición rejected), invalidación, judicial review, renuncia |
 | 2 | Datacenter ST5 (Equinix, 2024) | Approved under the current rules | Two ICSARA rounds, field visit, PAC opened for a DIA, PAS, repeated suspensions |
 | 3 | Data Center EDCSCL11 (EdgeConneX, 2021) | Withdrawn 4 weeks after the ICSARA | The negative class: ICSARA observations with no adenda |
 
@@ -21,7 +25,8 @@ can be compared, and each ends differently, so together they cover the whole pro
   storage for the emergency generators (RSEIA art. 3 letter **ñ3**, cases 2 and 3) or its
   high-voltage line (letter **b1**, case 1). An entry classifier must find the triggering
   component, not the building's use.
-- **Días legales are not calendar days.** e-SEIA shows 72, 78 and 30 días legales
+- **Días legales are not calendar days.** "Días legales" is e-SEIA's counter of the
+  evaluation deadline, which runs in días hábiles (`procedure.md`). e-SEIA shows 72, 78 and 30 días legales
   elapsed, while the calendar spans were about 7, 12.5 and 2.5 months, because the clock stops
   while the proponent answers an ICSARA (`procedure.md`).
 - **Personal data.** These expedientes show names, e-mails and phone numbers of proponents'
@@ -62,9 +67,9 @@ the water use is what the court later found under-assessed. Folio 2019-13-92; 10
 | 2020-02-25 | **RCA 127/2020: approved** (Comisión de Evaluación) |
 | 2020-04-06, 04-07 | Two **solicitudes de invalidación** of the RCA (shown as "Recurso Administrativo" on the appeals tab; each is its own sub-file) |
 | 2020-05-04 | Both merged (Res. 247/2020) and invalidation proceedings opened (Res. 248/2020); the proponent's reposición against opening them rejected (Res. 293/2020, 2020-06-05) |
-| 2021-01-13 | **Invalidation rejected** (Res. Ex. 524/2020, SEA Región Metropolitana) |
+| 2021-01-13 | **Invalidation rejected** (Res. Ex. 524/2020, SEA Región Metropolitana). The date is when it was uploaded to the file; numbered /2020, it was likely signed in late 2020 (**not verified**) |
 | 2021-07-02 | Rectification of a DIA document (Res. 463) |
-| 2024-02-26 | Segundo Tribunal Ambiental, roles R-270-2020 and R-271-2020 (joined): RCA and the Dirección Ejecutiva's decision partially annulled for lack of grounds on the aquifer and on climate change; RCA to be supplemented. **Second-hand** (press; the ruling PDF was not read) |
+| 2024-02-26 | Segundo Tribunal Ambiental, roles R-270-2020 and R-271-2020 (joined): RCA and the decision rejecting invalidation (Res. Ex. 524/2020) partially annulled for lack of grounds on the aquifer and on climate change; RCA to be supplemented. **Second-hand** (press; the ruling PDF was not read) |
 | 2024-09-03 | Proponent's letter renouncing the RCA |
 | 2024-09-12 | **Renuncia RCA** accepted (Res. Ex. 202413001362) |
 
