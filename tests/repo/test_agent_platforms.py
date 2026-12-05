@@ -49,6 +49,7 @@ def test_claude_hooks_run_scripts_in_agents() -> None:
         ".agents/hooks/field_guide.py",
         ".agents/hooks/ready_claim_gate.py",
         ".agents/hooks/ruff_on_edit.py",
+        ".agents/hooks/sync_nudge.py",
         ".agents/hooks/team_activity.py",
     ]
     assert all((ROOT / s).is_file() for s in scripts)

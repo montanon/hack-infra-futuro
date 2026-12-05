@@ -1,0 +1,141 @@
+"""``sync_nudge.py`` tells a new session which branches fell behind, and never blocks one (ADR-0013)."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import subprocess
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+HOOK = ROOT / ".agents" / "hooks" / "sync_nudge.py"
+
+
+def _load() -> Any:
+    spec = importlib.util.spec_from_file_location("sync_nudge", HOOK)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+nudge = _load()
+
+
+def _git(cwd: Path, *args: str) -> str:
+    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def _commit(cwd: Path, name: str) -> None:
+    (cwd / name).write_text(name, encoding="utf-8")
+    _git(cwd, "add", name)
+    _git(cwd, "commit", "-qm", name)
+
+
+@pytest.fixture
+def clone(tmp_path: Path) -> Path:
+    """A clone whose origin has `dev` and a personal branch `seba` level with it."""
+    origin, work = tmp_path / "origin.git", tmp_path / "work"
+    _git(tmp_path, "init", "-q", "--bare", "-b", "dev", str(origin))
+    _git(tmp_path, "clone", "-q", str(origin), str(work))
+    for key, value in (("user.name", "t"), ("user.email", "t@example.test"), ("commit.gpgsign", "false")):
+        _git(work, "config", key, value)
+    _git(work, "switch", "-q", "-c", "dev")
+    _commit(work, "base")
+    _git(work, "push", "-q", "origin", "dev", "dev:seba")
+    _git(work, "fetch", "-q")
+    _git(work, "config", "hif.person", "seba")
+    return work
+
+
+def _advance_dev(work: Path, name: str = "dev-only") -> None:
+    _git(work, "switch", "-q", "dev")
+    _commit(work, name)
+    _git(work, "push", "-q", "origin", "dev")
+
+
+def test_in_sync_says_nothing(clone: Path) -> None:
+    _git(clone, "switch", "-q", "-c", "feat/x", "origin/seba")
+    assert nudge.nudges(str(clone)) == []
+
+
+def test_personal_branch_behind_dev_with_nothing_of_its_own_gets_a_fast_forward(clone: Path) -> None:
+    _advance_dev(clone)
+    _git(clone, "switch", "-q", "-c", "feat/x", "origin/seba")
+    lines = nudge.nudges(str(clone))
+    assert any("`seba` is 1 commit behind `dev`" in line for line in lines)
+    assert any("git push origin origin/dev:seba" in line for line in lines)
+
+
+def test_personal_branch_with_unreleased_work_gets_a_merge_not_a_fast_forward(clone: Path) -> None:
+    _git(clone, "switch", "-q", "-c", "seba", "origin/seba")
+    _commit(clone, "seba-only")
+    _git(clone, "push", "-q", "origin", "seba")
+    _advance_dev(clone)
+    text = "\n".join(nudge.nudges(str(clone)))
+    assert "`seba` is 1 commit behind `dev`" in text
+    assert "git merge origin/dev" in text
+    assert "origin/dev:seba" not in text
+
+
+def test_work_branch_missing_personal_branch_commits(clone: Path) -> None:
+    _git(clone, "switch", "-q", "-c", "feat/old", "origin/seba")
+    _git(clone, "switch", "-q", "-c", "seba", "origin/seba")
+    _commit(clone, "released-to-seba")
+    _git(clone, "push", "-q", "origin", "seba")
+    _git(clone, "switch", "-q", "feat/old")
+    text = "\n".join(nudge.nudges(str(clone)))
+    assert "`feat/old` is missing 1 commit from `seba`" in text
+    assert "git merge origin/seba" in text
+
+
+def test_branch_behind_its_upstream_is_told_to_pull(clone: Path) -> None:
+    _git(clone, "switch", "-q", "dev")
+    _git(clone, "reset", "-q", "--hard", "HEAD")
+    _advance_dev(clone)
+    _git(clone, "reset", "-q", "--hard", "HEAD~1")
+    text = "\n".join(nudge.nudges(str(clone)))
+    assert "`dev` is 1 commit behind `origin/dev`" in text
+    assert "git pull --ff-only" in text
+
+
+def test_no_person_set_asks_for_it(clone: Path) -> None:
+    _git(clone, "config", "--unset", "hif.person")
+    text = "\n".join(nudge.nudges(str(clone)))
+    assert "git config hif.person" in text
+
+
+def test_hook_mode_prints_session_context_and_a_line_for_the_person(
+    clone: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _advance_dev(clone)
+    monkeypatch.chdir(clone)
+    assert nudge.main(["--hook", "--no-fetch"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["hookSpecificOutput"]["hookEventName"] == "SessionStart"
+    assert "behind `dev`" in out["hookSpecificOutput"]["additionalContext"]
+    assert "behind" in out["systemMessage"]
+
+
+def test_hook_mode_is_silent_when_in_sync(
+    clone: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.chdir(clone)
+    assert nudge.main(["--hook", "--no-fetch"]) == 0
+    assert capsys.readouterr().out == ""
+
+
+def test_outside_a_repository_never_blocks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    assert nudge.main(["--hook"]) == 0
+    assert capsys.readouterr().out == ""
+
+
+def test_wired_as_a_session_start_hook() -> None:
+    settings = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    assert ".agents/hooks/sync_nudge.py" in json.dumps(settings["hooks"]["SessionStart"])
