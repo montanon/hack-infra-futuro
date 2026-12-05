@@ -32,7 +32,8 @@ worked from a script that day.
   - A HEAD request on a zip returns a 2.5 KB stub, so check files with GET.
   - Downloads run at about 150 KB/s. Set the timeout above 300 s, or the 42 MB and glacier
     files are cut off without an error.
-  - `snia.mop.gob.cl` returns 403 to curl's default User-Agent; an honest descriptive one works (see the README).
+  - `snia.mop.gob.cl` returns 403 to curl's default User-Agent; an honest, descriptive
+    one works (see the README).
 - **The MOP REST server is slow and unreliable.**
   - 627 features took 25 s.
   - It occasionally returns HTTP 500; retry the request.

@@ -15,8 +15,14 @@ unreliable: **download or cache what the demo needs, and never depend on a live 
 server during judging.**
 
 **The data is already downloaded** (about 2 GB, 2026-12-05) in the private data repo
-`montanon/seia-benchmark-data`, folder `geodata/`. From this repo: `git submodule update --init
-data/seia`, then `cd data/seia && git lfs pull --include "geodata/**"`. GeoJSON in EPSG:4326 is in
+`montanon/seia-benchmark-data`, folder `geodata/`. You need access to that repo (ask its
+owner) and git-lfs (`brew install git-lfs && git lfs install`, once). From this repo, to fetch
+only the geodata:
+
+    GIT_LFS_SKIP_SMUDGE=1 git submodule update --init data/seia
+    cd data/seia && git checkout main && git lfs pull --include "geodata/**"
+
+ GeoJSON in EPSG:4326 is in
 `layers/`; files as published are in `raw/`; licences and credit lines are in `SOURCES.md`. Keep
 it out of this public repo. Turning the downloader into a tested script here: Linear HIF-2.
 
