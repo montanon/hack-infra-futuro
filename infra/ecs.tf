@@ -122,5 +122,9 @@ resource "aws_ecs_service" "db" {
     registry_arn = aws_service_discovery_service.db.arn
   }
 
-  depends_on = [aws_efs_mount_target.db]
+  depends_on = [
+    aws_efs_mount_target.db,
+    aws_secretsmanager_secret_version.db,
+    aws_iam_role_policy.execution_secret,
+  ]
 }

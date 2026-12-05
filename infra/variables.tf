@@ -31,6 +31,13 @@ variable "apps" {
     condition     = alltrue([for k in keys(var.apps) : can(regex("^[a-z][a-z0-9]{0,11}$", k))])
     error_message = "App keys must be lowercase letters or digits, start with a letter, and be at most 12 characters."
   }
+  validation {
+    # The api rule uses priority, the web rule priority + 1: no two apps may use the same or adjacent numbers.
+    condition = alltrue([
+      for a in values(var.apps) : length([for b in values(var.apps) : b if abs(b.priority - a.priority) <= 1]) == 1
+    ])
+    error_message = "App priorities must differ by at least 2 (each app uses priority and priority + 1)."
+  }
 }
 
 variable "vpc_cidr" {

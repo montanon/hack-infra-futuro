@@ -115,6 +115,8 @@ resource "aws_ecs_service" "app" {
     aws_lb_listener_rule.api,
     aws_lb_listener_rule.web,
     aws_ecs_service.db,
+    aws_secretsmanager_secret_version.db,
+    aws_iam_role_policy.execution_secret,
   ]
 }
 
