@@ -1,0 +1,3 @@
+# Git-ignored files a new worktree needs to run (Claude Code copies them into each worktree).
+# Copied, never printed or committed.
+.env

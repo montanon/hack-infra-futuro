@@ -1,0 +1,2 @@
+# Files allowed past the megafile limit, one per line: path  # reason
+.agents/hooks/bash_guard.py  # one stdlib-only hook script by design (runs under any python3, no imports from the repo)

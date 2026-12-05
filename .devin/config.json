@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(secrets/**)",
+      "Write(.env)",
+      "Write(.env.*)",
+      "Write(**/.env)",
+      "Write(**/.env.*)",
+      "Write(secrets/**)"
+    ],
+    "ask": [
+      "Exec(gh pr merge)",
+      "Exec(gh stack merge)",
+      "Exec(gs merge)"
+    ]
+  }
+}

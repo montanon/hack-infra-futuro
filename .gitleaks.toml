@@ -1,0 +1,11 @@
+# Default gitleaks rules plus an allowlist for files that are safe by construction.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Lockfiles and the env template"
+paths = [
+  '''web/package-lock\.json''',
+  '''uv\.lock''',
+  '''\.env\.sample''',
+]

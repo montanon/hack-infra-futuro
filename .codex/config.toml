@@ -1,0 +1,5 @@
+# Codex project config. Loaded only once the project is trusted in Codex.
+# Instructions come from AGENTS.md; skills from .agents/skills; hooks from .codex/hooks.json
+# (hooks are on by default; approve them once with /hooks in the Codex CLI).
+[mcp_servers.linear]
+url = "https://mcp.linear.app/mcp"

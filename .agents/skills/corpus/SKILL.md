@@ -1,0 +1,90 @@
+---
+name: corpus
+description: |-
+  Reference corpus for this project: the Hack Infra Futuro 2026 hackathon (dates, schedule, deadline, tracks, prizes, rules, judging), its organisers and sponsors (profiles; Payku payments API, Croma government data, ElevenLabs/Firecrawl perks), Chile's environmental assessment system SEIA/SEA (entry, DIA vs EIA, deadlines, diagrams, participation, appeals, SMA, data) and this repository's stack (version pins, diagnosed pitfalls).
+  TRIGGER — read BEFORE answering or writing code, never from memory — whenever: the prompt mentions the hackathon, a deadline, a track, a prize, the judges or the submission; names an organiser or sponsor (Velum Labs, indies, Alianza Emprende, UDD, Payku, Croma, ElevenLabs, Firecrawl, Wispr Flow, Markip, CENIA, Buk, CChC, Wallbit) or code calls one of their APIs; mentions SEIA, SEA, DIA, EIA, RCA, ICSARA, SMA, environmental permits or "permisología"; or a dependency is added or upgraded, or a tool fails in a way that looks like a version problem.
+  SKIP for questions about this repository's own code, which the code answers.
+---
+
+# Corpus
+
+What the team knows about the event, the sponsors and the stack, organised for progressive
+disclosure: this file is the index, each topic folder has a `README.md` that says which file
+answers what, and the facts live in those files. Open only what the question needs.
+
+## Topics
+
+| Topic | Covers | Start at |
+|---|---|---|
+| Hackathon | Dates, venue, schedule, the Sunday 13:00 deadline, tracks, prizes, rules, judging, kickoff checklist | [hackathon/README.md](hackathon/README.md) |
+| Sponsors | Organiser and sponsor profiles; sponsor APIs (auth, endpoints, statuses, sandbox data, documented gaps) and perks | [sponsors/README.md](sponsors/README.md) |
+| Stack | Pinned versions and why; errors already diagnosed and their fixes | [stack/README.md](stack/README.md) |
+| SEIA (environmental assessment, Chile) | How projects enter Chile's SEIA, DIA vs EIA, every stage and deadline, participation, appeals, enforcement, systems and data, reforms | [seia/README.md](seia/README.md) |
+| Live sources | The official URL behind every topic, for anything the files do not cover | [shared/live-sources.md](shared/live-sources.md) |
+
+## Never guess
+
+Field names, endpoints, auth headers, statuses, dates and rules come from these files or from
+the live sources they cite, never from recall. If a file does not cover what you need, fetch
+the page listed in `shared/live-sources.md`, use it, then add what you learned to the file.
+
+If a fetch fails (the page renders only in a browser, or the host refuses automated
+requests), do not keep retrying: say what is missing, use the file's documented fallback, and
+ask the user to open the page or confirm the fact.
+
+## Trust
+
+Every fact file starts with four lines: a title, `Sources`, `Last verified` and `Confidence`.
+
+| Confidence | Meaning | How to use it |
+|---|---|---|
+| `official` | From the owner's own docs or announcement | Use it; cite the source |
+| `second-hand` | From someone's notes of the official text | Use it to plan; confirm before it decides real work |
+| `unverified` | Inferred, incomplete or from a third party | Treat as a lead; verify first |
+
+Say the confidence when you answer.
+
+## Warning: stale priors
+
+Facts that changed or that are easy to get wrong. The files are authoritative over anything
+recalled.
+
+| Area | Stale prior | Current |
+|---|---|---|
+| Event dates | 7-8 November 2026 (an old landing page) | 5-6 December 2026 |
+| Submission deadline | Sunday 10:30 (participant notes) | **Sunday 13:00**; building starts Saturday 17:30; table judging 13:45-15:45 (official deck) |
+| Team size | 2 to 4 (old landing) | Solo or up to 4 |
+| Tracks | Flyra track; "Agent-ready business" | Agent-ready government, Agent infrastructure, and the **Payku** sponsor track only |
+| Croma coverage | 9 countries (event site) | 11 countries, 92 sources, 10 Chilean (Croma docs) |
+| SEIA judicial review deadline | 30 días (Reglamento art. 81) | 20 días (Ley 19.300 art. 20, version 2026-10-17); confirm with a lawyer |
+| SEIA deadlines | Calendar days | Días hábiles (RSEIA art. 23) |
+| Payku `Sign` encoding | `encodeURIComponent` on values (space → `%20`) | Form encoding (space → `+`); see `sponsors/payku.md` |
+| Payku rejection status | One value | `rejected` on the transaction, `failed` in the webhook example: handle both |
+| Payku errors | Non-2xx means failure | Many errors return HTTP 200: check the body's `status` |
+| Flyra paths | `/api/public/*` | `/v2026-06-01/*`; the legacy paths sunset on 2026-12-01 |
+| TypeScript | Latest (7.x) | `~5.9` until typescript-eslint and openapi-typescript accept newer |
+
+## Subcommands
+
+When the request is a bare subcommand (`/corpus <subcommand>`), follow its action.
+
+| Subcommand | Action |
+|---|---|
+| `kickoff` | At the opening talk: walk the checklist in `hackathon/rules-and-judging.md` with the user, record each answer with confidence `official` and the source "kickoff, 2026-12-05", and update `schedule.md` and `tracks.md` with anything announced. |
+| `verify <topic>` | Re-read every live source for the topic (`shared/live-sources.md`), update the files where the source changed, and set `Last verified` to today on each file you confirmed. Report what changed. |
+| `stale` | Run `uv run python scripts/checks/corpus_check.py --max-age-days 7` and list the files to re-verify. |
+| `ingest <source or topic>` | Load the `corpus-ingest` skill and follow it: pull the source, consolidate it into a new or existing file, update the indexes, check, open a PR. |
+
+## Adding or updating
+
+For anything beyond a one-line fix, use the `corpus-ingest` skill; it scaffolds files with
+`scripts/corpus_tool.py` so headers and index rows are right.
+
+- When you learn something newer: update the fact, add its source, set today's date.
+- New file: put it in its topic folder with the four header lines and link it from that
+  folder's `README.md`.
+- New topic: a folder with a `README.md`, linked from the Topics table above, and its official
+  URLs added to `shared/live-sources.md`.
+
+`make contracts` runs `scripts/checks/corpus_check.py`: it fails on a missing header, an
+impossible or future date, or a file that no index links to.

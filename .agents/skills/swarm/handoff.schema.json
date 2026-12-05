@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Swarm worker handoff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "status",
+    "branch",
+    "commit",
+    "base_commit",
+    "summary",
+    "changes",
+    "verification",
+    "assumptions",
+    "deviations",
+    "out_of_scope",
+    "risks",
+    "next_actions",
+    "field_guide_note"
+  ],
+  "properties": {
+    "task_id": { "type": "string" },
+    "status": { "enum": ["done", "partial", "blocked", "failed"] },
+    "branch": { "type": "string" },
+    "commit": { "type": "string" },
+    "base_commit": { "type": "string" },
+    "summary": { "type": "string" },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "what"],
+        "properties": { "path": { "type": "string" }, "what": { "type": "string" } }
+      }
+    },
+    "verification": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["command", "result"],
+        "properties": {
+          "command": { "type": "string" },
+          "result": { "enum": ["pass", "fail", "not_run"] },
+          "detail": { "type": "string" }
+        }
+      }
+    },
+    "assumptions": { "type": "array", "items": { "type": "string" } },
+    "deviations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["instruction", "did", "reason"],
+        "properties": {
+          "instruction": { "type": "string" },
+          "did": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "out_of_scope": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description"],
+        "properties": { "location": { "type": "string" }, "description": { "type": "string" } }
+      }
+    },
+    "risks": { "type": "array", "items": { "type": "string" } },
+    "shared_files_touched": { "type": "array", "items": { "type": "string" } },
+    "next_actions": { "type": "array", "items": { "type": "string" } },
+    "field_guide_note": { "type": ["string", "null"] }
+  }
+}
