@@ -22,7 +22,7 @@ From nothing to your first merged pull request, in about 30 minutes. Agents: rea
 | jq | any | `jq --version` (used by `.agents/scripts/pr.sh`) |
 | gh-stack | latest; needs `gh` 2.90+ and Git 2.36+ | `gh extension install github/gh-stack`, then `gh stack --help` (the swarm ships stacks) |
 | make, bash | any | `make --version` |
-| Docker | optional, for `make tla` | `docker info` |
+| Docker with Compose | required: the database (`make db`), the full stack (`make up`) and `make tla` | `docker info`, `docker compose version` |
 
 ### Per operating system
 

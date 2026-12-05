@@ -16,3 +16,6 @@
 | A function default captured a module constant that a test patches | Default values are evaluated once, at definition time | Default to `None` and read the constant inside the function |
 | A shell command touching `.env` is refused | A local hook protects env files | The template is `.env.sample`; edit env files with the editor, not the shell |
 | GitHub shows "Unable to render rich display" for a Mermaid flowchart | Node ids `x`/`o` (any case) are read as edge endings (`--x`, `--o`) | Name nodes with a word; `tests/repo/test_mermaid_blocks.py` checks every block |
+| A PostgreSQL 18 container loses its data, or refuses to start with a volume on `/var/lib/postgresql/data` | The PG 18 images keep data in a version subfolder under `/var/lib/postgresql` | Mount the volume at `/var/lib/postgresql` (`compose.yaml`) |
+| `alembic check` reports a removed table `spatial_ref_sys` | PostGIS creates that table; it is not in the models | `include_name` in `packages/db/migrations/env.py` skips it |
+| A healthcheck says the database is ready during its first init, then connections fail | During init the server listens only on the Unix socket, and `pg_isready` without `-h` checks the socket | `pg_isready -h 127.0.0.1` (TCP), in `compose.yaml` and CI |

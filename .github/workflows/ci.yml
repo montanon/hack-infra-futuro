@@ -15,6 +15,15 @@ permissions:
 jobs:
   python:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:18-3.7
+        env: {POSTGRES_DB: hif_test, POSTGRES_USER: hif, POSTGRES_PASSWORD: hif-ci-only}
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U hif -d hif_test"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+    env: {DB_HOST: localhost, DB_PORT: "5432", DB_NAME: hif_test, DB_USER: hif, DB_PASSWORD: hif-ci-only}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -27,16 +36,19 @@ jobs:
 
   web:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [platform, citizen]
     defaults:
       run:
-        working-directory: web
+        working-directory: apps/${{ matrix.app }}/web
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version-file: web/.node-version
+          node-version-file: apps/${{ matrix.app }}/web/.node-version
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: apps/${{ matrix.app }}/web/package-lock.json
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
@@ -47,16 +59,28 @@ jobs:
   contracts:
     # ADR index, skill files, one migration head + round-trip, frontend types match the backend.
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:18-3.7
+        env: {POSTGRES_DB: hif_test, POSTGRES_USER: hif, POSTGRES_PASSWORD: hif-ci-only}
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U hif -d hif_test"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+    env: {DB_HOST: localhost, DB_PORT: "5432", DB_NAME: hif_test, DB_USER: hif, DB_PASSWORD: hif-ci-only}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - uses: actions/setup-node@v4
         with:
-          node-version-file: web/.node-version
+          node-version-file: apps/platform/web/.node-version
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: |
+            apps/platform/web/package-lock.json
+            apps/citizen/web/package-lock.json
       - run: uv sync --locked
-      - run: cd web && npm ci
+      - run: cd apps/platform/web && npm ci
+      - run: cd apps/citizen/web && npm ci
       - run: make contracts
 
   red-first:
@@ -65,6 +89,15 @@ jobs:
       github.event_name == 'pull_request' &&
       (startsWith(github.head_ref, 'fix/') || contains(github.event.pull_request.labels.*.name, 'bug'))
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:18-3.7
+        env: {POSTGRES_DB: hif_test, POSTGRES_USER: hif, POSTGRES_PASSWORD: hif-ci-only}
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U hif -d hif_test"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+    env: {DB_HOST: localhost, DB_PORT: "5432", DB_NAME: hif_test, DB_USER: hif, DB_PASSWORD: hif-ci-only}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -72,11 +105,14 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - uses: actions/setup-node@v4
         with:
-          node-version-file: web/.node-version
+          node-version-file: apps/platform/web/.node-version
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: |
+            apps/platform/web/package-lock.json
+            apps/citizen/web/package-lock.json
       - run: uv sync --locked
-      - run: cd web && npm ci
+      - run: cd apps/platform/web && npm ci
+      - run: cd apps/citizen/web && npm ci
       - run: uv run python -m scripts.checks.red_first --base "origin/${{ github.base_ref }}" --head HEAD
 
   tla:
