@@ -1,8 +1,8 @@
 ---
 name: corpus
 description: |-
-  Reference corpus for this project: the Hack Infra Futuro 2026 hackathon (dates, schedule, deadline, tracks, prizes, rules, judging), its organisers and sponsors (profiles; Payku payments API, Croma government data, ElevenLabs/Firecrawl perks), Chile's environmental assessment system SEIA/SEA (entry, DIA vs EIA, deadlines, diagrams, participation, appeals, SMA, data) and this repository's stack (version pins, diagnosed pitfalls).
-  TRIGGER — read BEFORE answering or writing code, never from memory — whenever: the prompt mentions the hackathon, a deadline, a track, a prize, the judges or the submission; names an organiser or sponsor (Velum Labs, indies, Alianza Emprende, UDD, Payku, Croma, ElevenLabs, Firecrawl, Wispr Flow, Markip, CENIA, Buk, CChC, Wallbit) or code calls one of their APIs; mentions SEIA, SEA, DIA, EIA, RCA, ICSARA, SMA, environmental permits or "permisología"; or a dependency is added or upgraded, or a tool fails in a way that looks like a version problem.
+  Reference corpus for this project: the Hack Infra Futuro 2026 hackathon (dates, schedule, deadline, tracks, prizes, rules, judging), its organisers and sponsors (profiles; Payku payments API, Croma government data, ElevenLabs/Firecrawl perks), Chile's environmental assessment system SEIA/SEA (entry, DIA vs EIA, deadlines, diagrams, participation, appeals, SMA, data), open geodata for Chile (comunas, census manzanas, cuencas, protected areas, PRC zoning, hazards: sources, endpoints, CRS, licences) and this repository's stack (version pins, diagnosed pitfalls).
+  TRIGGER — read BEFORE answering or writing code, never from memory — whenever: the prompt mentions the hackathon, a deadline, a track, a prize, the judges or the submission; names an organiser or sponsor (Velum Labs, indies, Alianza Emprende, UDD, Payku, Croma, ElevenLabs, Firecrawl, Wispr Flow, Markip, CENIA, Buk, CChC, Wallbit) or code calls one of their APIs; mentions SEIA, SEA, DIA, EIA, RCA, ICSARA, SMA, environmental permits or "permisología"; asks for maps or spatial layers of Chile (límites comunales, cuencas, censo, plan regulador, áreas protegidas, riesgos) or code loads one; or a dependency is added or upgraded, or a tool fails in a way that looks like a version problem.
   SKIP for questions about this repository's own code, which the code answers.
 ---
 
@@ -20,6 +20,7 @@ answers what, and the facts live in those files. Open only what the question nee
 | Sponsors | Organiser and sponsor profiles; sponsor APIs (auth, endpoints, statuses, sandbox data, documented gaps) and perks | [sponsors/README.md](sponsors/README.md) |
 | Stack | Pinned versions and why; errors already diagnosed and their fixes | [stack/README.md](stack/README.md) |
 | SEIA (environmental assessment, Chile) | How projects enter Chile's SEIA, DIA vs EIA, every stage and deadline, participation, appeals, enforcement, systems and data, reforms | [seia/README.md](seia/README.md) |
+| Geodata (Chile) | Open maps and spatial layers for Chile: boundaries and census, watersheds and water, environmental and SEIA layers, urban planning and services, hazards and imagery, and how to load and serve them | [geodata/README.md](geodata/README.md) |
 | Live sources | The official URL behind every topic, for anything the files do not cover | [shared/live-sources.md](shared/live-sources.md) |
 
 ## Never guess

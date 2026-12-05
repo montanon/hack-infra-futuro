@@ -1,0 +1,51 @@
+# Geodata (Chile)
+
+| Question | Read |
+|---|---|
+| Which source for regions, communes, census manzanas and urban limits; CUT codes; CRS; basemaps | [boundaries-and-census.md](boundaries-and-census.md) |
+| Cuencas, subcuencas, acuíferos, escasez hídrica, water rights, glaciers, wetlands, hydrometric stations | [water.md](water.md) |
+| Protected areas, priority sites, wetlands, indigenous areas, heritage, approved projects with coordinates, tailings, energy, air quality; which Ley 19.300 art. 11 letter each supports | [environment-seia.md](environment-seia.md) |
+| PRC/PRMS zoning and permitted uses, urban limits, campamentos, indicators, health and schools, GTFS, roads | [urban-planning.md](urban-planning.md) |
+| Tsunami, volcanic, wildfire and landslide layers, climate risk by commune, DEM and satellite imagery | [hazards-and-imagery.md](hazards-and-imagery.md) |
+| Conversion commands, ArcGIS REST and WFS querying, storage choice for this repo, MapLibre and basemaps, licences | [tooling.md](tooling.md) |
+
+Open spatial data for Chile, researched on 2026-12-05 for Track 01 (Ciudades y Territorio).
+Every endpoint marked *tested* answered a script on that day. Government servers are slow and
+unreliable: **download or cache what the demo needs, and never depend on a live government
+server during judging.**
+
+## Start here: the shortest path to a demo
+
+| Need | Use | File |
+|---|---|---|
+| Communes, regions, census zones and manzanas with population counts | INE Censo 2024 GeoPackage per region (public bucket), or its FeatureServer | [boundaries-and-census.md](boundaries-and-census.md) |
+| "Which zone is this point in, and which uses are allowed?" | MINVU GeoIDE `IPT` services (PRMS, and the PRC for each region), queried by point | [urban-planning.md](urban-planning.md) |
+| "Which basin is this point in?" | DGA Mapoteca `SubSubCuencas_BNA` shapefile (5 MB) | [water.md](water.md) |
+| "Is it near a protected area, wetland, heritage site or indigenous area?" (Ley 19.300 art. 11) | MMA GeoServer WFS (`DWITHIN`), CMN polygons, SMA IDE | [environment-seia.md](environment-seia.md) |
+| Approved SEIA projects with coordinates | SNIFA `UF_Instrumentos.csv`, which has `IdSea` (the SEA's own map needs a token) | [environment-seia.md](environment-seia.md) |
+| Tsunami, volcanic and wildfire threat | SENAPRED FeatureServers; MINVU copies | [hazards-and-imagery.md](hazards-and-imagery.md) |
+| A basemap without an API key, and how to load and query all of this | OpenFreeMap with MapLibre; a shapely STRtree in the backend | [tooling.md](tooling.md) |
+
+## Traps that apply to every source
+
+- **Many coordinate systems.** Sources come in:
+  - EPSG:4674 (INE)
+  - 5360, 5361 and 9184 (SIRGAS-Chile)
+  - 32719 (UTM 19S, even for areas in zone 18)
+  - 3857 (BCN, MINVU on ArcGIS Online)
+  - PSAD56 or SAD69 (older water-rights records)
+
+  Always request `outSR=4326` or reproject. Buffer in metres in a projected CRS, never in degrees.
+- **ArcGIS servers return 1,000 to 2,000 records per request.** Page with `resultOffset` and
+  `orderByFields=OBJECTID`. Older servers (MOP 10.2, SMA 10.3) reject `f=geojson`, so use `f=json`.
+- **Commune codes (CUT) are stored differently.** INE files store them as integers; other
+  sources use zero-padded strings. Join on a five-character zero-padded string. In 2018 the
+  Ñuble communes moved from 084xx to 161xx-163xx.
+- **Not every source has 346 communes.** INE 2024 has 345 (no Antártica); BCN includes a
+  "Zona sin demarcar".
+- **Some hosts refuse scripts that do not send a browser `User-Agent`:** bcn.cl (401),
+  sea.gob.cl (500), snia.mop.gob.cl (403). shoa.cl refuses scripts even with one (403).
+- **Several MINVU FeatureServers allow anonymous edits.** Only ever send GET queries.
+- **Licences.** INE is CC BY-SA 4.0, which is share-alike on derived data we publish. Most
+  ministries state no licence and describe their layers only as "referencial". Credit every
+  source in the app; see [tooling.md](tooling.md).

@@ -39,6 +39,29 @@ The rules and judging criteria are announced at the kickoff (Saturday from 16:00
 | Firecrawl | Docs, OpenAPI | https://docs.firecrawl.dev , https://docs.firecrawl.dev/api-reference/v2-openapi.json | Yes |
 | Organisers and other sponsors | Own sites | see `sponsors/profiles.md` | Mostly yes; Payku, Alianza Emprende and Smart Plus Robotics render only in a browser |
 
+## Geodata (Chile)
+
+Endpoints for each layer are in `geodata/`; these are the roots.
+
+| What | URL | Automated fetch |
+|---|---|---|
+| INE Censo 2024 downloads (public bucket) | https://storage.googleapis.com/storage/v1/b/bktdescargascenso2024/o | Yes |
+| INE ArcGIS services (census, DPA, SIEDU) | https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services | Yes |
+| BCN mapas vectoriales | https://www.bcn.cl/siit/mapas_vectoriales/index_html | Yes, with a browser User-Agent (401 otherwise) |
+| MINVU GeoIDE (IPT zoning, urban limits, catastros) | https://geoide.minvu.cl/server/rest/services | Yes. GET only: some layers accept anonymous edits |
+| MOP ArcGIS (DGA, Vialidad, DPA) | https://rest-sit.mop.gob.cl/arcgis/rest/services | Yes, slow, occasional 500; no `f=geojson` |
+| DGA Mapoteca digital | https://dga.mop.gob.cl/mapoteca-digital/ | Yes, slow (about 150 KB/s) |
+| MMA GeoServer (per workspace) | https://ide.mma.gob.cl/geoserver/Medio_ambiente/wfs | Yes; the root `/geoserver/wfs` lists only demo layers |
+| SMA IDE ArcGIS | https://ideserver.sma.gob.cl/arcgis/rest/services/IDE | Yes; `f=json` only |
+| SNIFA open data | https://snifa.sma.gob.cl/DatosAbiertos | Yes (files on Google Drive) |
+| SEA SIG, project map | https://sig.sea.gob.cl/ | Layer needs a token: not usable |
+| CMN geoportal (ArcGIS Online) | https://services2.arcgis.com/mQ0T5ijzGExuCc9o/arcgis/rest/services | Yes |
+| IDE Energía | https://ide-energia.minenergia.cl/server/rest/services | Yes |
+| SENAPRED (Visor Chile Preparado) | https://services5.arcgis.com/i7S5PSnIJAUcWvSE/arcgis/rest/services | Yes |
+| CIREN (CONAF land use, wildfires) | https://esri.ciren.cl/server/rest/services | Yes |
+| IDE Chile geoportal (catalogue) | https://www.geoportal.cl/catalog | Search is browser only |
+| OpenFreeMap basemap styles | https://tiles.openfreemap.org/styles/liberty | Yes, no key |
+
 ## SEIA
 
 | What | URL | Automated fetch |
