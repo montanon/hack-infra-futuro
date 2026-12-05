@@ -63,7 +63,9 @@ recalled.
 | Ley 21.850 effective date | 2026-10-17 (publication) | **2026-11-01** (noveno transitorio); the art. 10 c change waits for the new RSEIA |
 | SEIA reform | Boletín 16552-12 enacted; Comité de Ministros abolished | **Not law** (Cámara, second stage, 2026-12-05); the changes in force 2026-11-01 came from **Ley 21.850**; Comité de Ministros still decides EIA appeals |
 | SEIA power plants | No threshold (Ley 21.850 text of art. 10 c) | **> 3 MW** until the new RSEIA is published (deferred) |
-| SEIA deadlines | Calendar days | Días hábiles (RSEIA art. 23) |
+| SEIA deadlines | Calendar days | Días hábiles (Ley 19.300 art. 88; RSEIA art. 23); RCA injunctions run in días corridos |
+| RSEIA thresholds | DS 40 as of DS 30/2023 (e.g. flammable storage 80,000 kg; lines > 23 kV) | **DS 17/2025**, version 2026-01-21: flammable storage ≥ 1,000 t; lines > 23 kV and > 2 km; about twenty thresholds changed |
+| Ley 19.300 version 2027-11-13 | Unknown norm | **Ley 21.813** (desalination, DO 2026-05-12) adds art. 10 t) |
 | Payku `Sign` encoding | `encodeURIComponent` on values (space → `%20`) | Form encoding (space → `+`); see `sponsors/payku.md` |
 | Payku rejection status | One value | `rejected` on the transaction, `failed` in the webhook example: handle both |
 | Payku errors | Non-2xx means failure | Many errors return HTTP 200: check the body's `status` |
