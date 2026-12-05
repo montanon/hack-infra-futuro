@@ -18,6 +18,7 @@ The repository is **public under MIT**: everything you commit is published.
 2. `git status` and `git log --oneline -5`: know which branch you are on and what is unpushed.
    Never start work on `main`, `dev` or a personal branch: branch from `origin/<person>`, where
    `<person>` is `git config hif.person` (ask the person if it is empty) (ADR-0013).
+   `make sync-status` says whether your branches fell behind `dev`; sync before editing.
 3. `git config core.hooksPath` must print `.githooks`. If it prints nothing, run `make setup`.
 4. Read the newest file in `docs/handoffs/` if the work continues someone else's.
 5. If the task touches the hackathon, a sponsor API, the SEIA, or a dependency version, open

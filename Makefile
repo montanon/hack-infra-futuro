@@ -101,6 +101,9 @@ contracts: ## ADRs, skills, agents, corpora, migrations, API types, swarm guards
 who: ## Who is working on what: open PRs grouped by person (ADR-0015)
 	python3 .agents/hooks/team_activity.py
 
+sync-status: ## Which of your branches fell behind dev or your personal branch, and the fix (ADR-0013)
+	python3 .agents/hooks/sync_nudge.py
+
 red-first: ## Prove this branch's new tests fail on the code before the fix
 	@person=$$(git config hif.person) || { echo "set your branch first: git config hif.person <ricky|seba|alonso|trini>"; exit 2; }; \
 	uv run python -m scripts.checks.red_first --base origin/$$person
@@ -121,4 +124,4 @@ check-fast: ## Quick pre-push loop
 	$(PLATFORM_WEB) npm run -s lint && npm run -s typecheck
 	$(CITIZEN_WEB) npm run -s lint && npm run -s typecheck
 
-.PHONY: who help setup link-agents sync-agents db up down migrate dev-platform-api dev-citizen-api dev-platform-web dev-citizen-web fmt lint test gen-api check-api-drift check-migrations migration adr-index contracts red-first tla secrets check check-fast
+.PHONY: who sync-status help setup link-agents sync-agents db up down migrate dev-platform-api dev-citizen-api dev-platform-web dev-citizen-web fmt lint test gen-api check-api-drift check-migrations migration adr-index contracts red-first tla secrets check check-fast

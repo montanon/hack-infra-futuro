@@ -30,6 +30,11 @@
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.agents/hooks/team_activity.py\" --hook",
             "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.agents/hooks/sync_nudge.py\" --hook",
+            "timeout": 20
           }
         ]
       }
