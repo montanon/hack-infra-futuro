@@ -16,4 +16,5 @@
 | [0011](0011-dev-integration-main-release.md) | Integrate in `dev`; release to `main` only through a `dev → main` pull request | Accepted |
 | [0012](0012-review-lens-on-every-change.md) | Run an independent review lens on every change, not only swarm issues | Accepted |
 | [0013](0013-personal-branches-feed-dev.md) | Give each person a branch of their own; it feeds `dev` through a release PR | Accepted |
+| [0014](0014-private-submodule-for-seia-documents.md) | Keep raw SEIA documents in a private submodule | Proposed |
 <!-- adr-index:end -->
