@@ -1,5 +1,5 @@
 # Procedure and deadlines (with diagrams)
-- Sources: https://www.sea.gob.cl/evaluacion-de-impacto-ambiental/cual-es-el-proceso-de-evaluacion-de-impacto-ambiental (diagrams https://www.sea.gob.cl/sites/default/files/imce/3.1.png and https://www.sea.gob.cl/sites/default/files/imce/3.1v2.png), Ley 19.300 arts. 9 bis-19 bis and 25 septies via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (version in force 2026-11-01), DS 40/2012 arts. 12-19, 23, 31-70 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21)
+- Sources: https://www.sea.gob.cl/evaluacion-de-impacto-ambiental/cual-es-el-proceso-de-evaluacion-de-impacto-ambiental (diagrams https://www.sea.gob.cl/sites/default/files/imce/3.1.png and https://www.sea.gob.cl/sites/default/files/imce/3.1v2.png), Ley 19.300 arts. 9 bis-19 bis and 25 septies via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (BCN version 2026-10-17, in force 2026-11-01), DS 40/2012 arts. 12-19, 23, 31-70 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21)
 - Last verified: 2026-12-05
 - Confidence: official
 
@@ -12,7 +12,7 @@ diagrams were checked against the Reglamento article by article and match.
 |---|---|---|
 | Evaluation period | **60 días** (Ley art. 18) | **120 días** (Ley art. 15) |
 | Extension, once, in qualified cases | **30 días** (Ley art. 19; RSEIA art. 57) | **60 días** (Ley art. 16; RSEIA art. 45) |
-| Early termination window (lacks essential information) | first **30 días** (Ley art. 18 bis; RSEIA art. 48) | first **40 días** (Ley art. 15 bis; RSEIA art. 36) |
+| Early termination window (lacks relevant or essential information; a DIA also if it needs an EIA), counted from admission | first **30 días** (Ley art. 18 bis; RSEIA art. 48) | first **40 días** (Ley art. 15 bis; RSEIA art. 36) |
 | Citizen participation (PAC) | Only if the project generates environmental burdens and PAC is requested | Always |
 | Indigenous consultation | Not applicable (per SEA's table) | When there is significant impact on indigenous groups |
 | Reclamación | Before the Director Ejecutivo of the SEA | Before the Comité de Ministros |
@@ -88,7 +88,7 @@ flowchart TD
 | Step | DIA | EIA |
 |---|---|---|
 | Admission check (admisibilidad) | 5 días (RSEIA art. 31) | 5 días (art. 31) |
-| Extract published (EIA) / monthly DIA list | DIAs listed monthly in the Diario Oficial (Ley art. 30) | Extract within 10 días of filing (Ley art. 28; RSEIA art. 88) |
+| Extract published (EIA) / monthly DIA list | DIAs listed monthly in the Diario Oficial (Ley art. 30) | Extract within 10 días of admission, when the filing counts as presented (Ley art. 28; RSEIA arts. 32, 88) |
 | Agencies (OAECA) report | 15 días (art. 47) | 30 días (art. 35) |
 | ICSARA issued | within 15 días after the agencies' term (art. 50) | within 30 días after the agencies' term (art. 38) |
 | Proponent answers (Adenda) | period set by the SEA; clock suspended; up to 2 extension requests (art. 50) | same (art. 38) |
@@ -107,9 +107,9 @@ evaluation clock is suspended meanwhile (RSEIA arts. 38, 41, 50, 53).
 
 | Rule | What it does | Source |
 |---|---|---|
-| Urgency | **EIA only**: evaluation period halved for calamity or essential services, and the PAC period too; granted by the Director Ejecutivo | Ley art. 15; RSEIA art. 67 |
-| Positive silence | If the periods lapse with no decision (and Ley 19.880 art. 64 is met), the DIA/EIA is deemed approved; the Director issues a certificate | Ley art. 19 bis; RSEIA art. 66 |
-| Early termination | Returned without evaluation if essential information is missing; reposición within 5 días, resolved within 20 días | Ley arts. 15 bis, 18 bis; RSEIA arts. 36, 48 |
+| Urgency | **EIA only**: evaluation period halved for calamity or essential services, and the PAC period too; requested with the filing, granted by the Director Ejecutivo together with admissibility | Ley art. 15; RSEIA art. 67 |
+| Positive silence | If the periods lapse with no decision, the proponent denounces the delay; with no decision within 5 días the DIA/EIA is deemed approved and the Director Regional or Ejecutivo issues a certificate on request | Ley 19.880 art. 64; Ley art. 19 bis; RSEIA art. 66 |
+| Early termination | Returned without evaluation if relevant or essential information is missing, or (DIA) if it needs an EIA; reposición within 5 días, resolved within 20 días | Ley arts. 15 bis, 18 bis; RSEIA arts. 36, 48 |
 | DIA with conformity certification | Qualified within 30 días; agencies have 10 días | Ley art. 18 ter; RSEIA art. 68 |
 | Small firms, DIA with certification | Verification within 10 días; registered DIA acts as RCA | Ley art. 18 quáter; RSEIA art. 69 |
 | Special regime (Ley 21.850, in force 2026-11-01, no end date) | Opt-in when filing: a DIA gets clarification requests in one round only; an EIA in up to two (the second exceptional) | Ley art. 25 septies |

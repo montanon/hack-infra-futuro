@@ -10,8 +10,9 @@ The Superintendencia del Medio Ambiente (created by Ley 20.417; enforcement powe
 plans (PPDA), quality and emission norms and management plans. It inspects directly, through
 sectoral agencies, or through accredited third parties. In the SEIA specifically it:
 
-- decides **fraccionamiento** and **elusión** and can require a project to enter the SEIA
-  (Ley art. 11 bis; such projects then appear in the SEIA as "requerimiento de ingreso");
+- decides **fraccionamiento** (Ley art. 11 bis) and **elusión**, and can require a project to
+  enter the SEIA, each time after an SEA report (LOSMA art. 3 i, j, k; such projects then
+  appear in the SEIA as "requerimiento de ingreso");
 - sanctions breaches of RCA conditions (Ley art. 25);
 - approves **compliance programmes** (programas de cumplimiento), which can also send a project
   into the SEIA;

@@ -36,7 +36,8 @@ The judging rubric was published at the kickoff (2026-12-05) in the opening deck
 | Flyra | MCP setup | https://developers.flyra.io/developers/mcp | Yes |
 | Flyra | OpenAPI 3.1 | https://developers.flyra.io/openapi.json | Yes |
 | Flyra | Pricing | https://flyra.io/pricing | Not tried |
-| Croma | Docs, LLM index | https://docs.usecroma.com/ , https://docs.usecroma.com/llms.txt | Yes (usecroma.com itself returns 404) |
+| Croma | Docs, LLM index | https://docs.usecroma.com/ , https://docs.usecroma.com/llms.txt | Yes (the bare root usecroma.com returned 404 on 2026-11-29) |
+| Croma | Participant guide for the event (sources, endpoints, Browser, credits) | https://usecroma.com/es/blog/croma-en-hack-infra-futuro | Read in a browser 2026-12-05; automated fetch not tried |
 | ElevenLabs | Docs, LLM index | https://elevenlabs.io/docs , https://elevenlabs.io/docs/llms.txt | Yes |
 | Firecrawl | Docs, OpenAPI | https://docs.firecrawl.dev , https://docs.firecrawl.dev/api-reference/v2-openapi.json | Yes |
 | Organisers and other sponsors | Own sites | see `sponsors/profiles.md` | Mostly yes; Payku, Alianza Emprende and Smart Plus Robotics render only in a browser |
@@ -82,10 +83,24 @@ Endpoints for each layer are in `geodata/`; these are the roots.
 | SEA process page and diagrams | https://www.sea.gob.cl/evaluacion-de-impacto-ambiental/cual-es-el-proceso-de-evaluacion-de-impacto-ambiental | Text yes; diagrams are images (`/sites/default/files/imce/2.2.png`, `3.1.png`, `3.1v2.png`): view them in a browser |
 | SEA pages (SEIA, PAC, pertinencia, norms, guides, reports, terms) | https://www.sea.gob.cl/ | Yes |
 | SEIA project search | https://seia.sea.gob.cl/busqueda/buscarProyecto.php | Browser only (automated fetches got HTTP 500); results come from a POST form |
+| Expediente document index (and its PAC tab) | https://seia.sea.gob.cl/expediente/expedientesEvaluacion.php?modo=ficha&id_expediente=<id> | Browser only; the table loads after clicking "Buscar" (2026-12-05) |
+| Expediente deadlines (Plazos) | https://seia.sea.gob.cl/expediente/newPlazos.php?modo=ficha&id_expediente=<id> | Browser (read as text 2026-12-05); automated fetch not tried |
+| DIA form XML ("Descargar XML") | https://infofirma.sea.gob.cl/DocumentosSEA/getXmlFile?docId=<yyyy/mm/dd/uuid> | Yes: `curl` with a browser user agent returned `text/xml` (2026-12-05) |
+| Expediente documents (PDFs) | https://seia.sea.gob.cl/archivos/... , https://firma.sea.gob.cl/publicaciones/... | Yes: `curl` with a browser user agent returned the PDF (2026-12-05); blank when opened in Chrome |
 | Pertinencias | https://pertinencia.sea.gob.cl/ , https://seia.sea.gob.cl/pertinencia/buscar.php | Not tried |
 | SMA and SNIFA (enforcement, open data) | https://portal.sma.gob.cl/ , https://snifa.sma.gob.cl/DatosAbiertos | Yes |
 | Tribunales Ambientales | https://tribunalambiental.cl/ , https://www.1ta.cl/ , https://3ta.cl/ | Yes |
 | Bill status (reforms) | https://tramitacion.senado.cl , https://www.camara.cl | Senado partial; Cámara refuses (403). Use a browser |
+
+## Reference products
+
+| What | URL | Automated fetch |
+|---|---|---|
+| Oneleet product docs | https://docs.oneleet.com/ | Yes (2026-12-05) |
+| Oneleet OpenAPI specs (main, auditor) | https://api.oneleet.com/api/v1/public/openapi.json , https://api.oneleet.com/api/v1/public/auditor/openapi.json | Yes; large, read in parts |
+| Oneleet's own Trust Center | https://security.oneleet.com/ | Browser only (client-rendered; no text without JavaScript) |
+| Oneleet marketing site | https://www.oneleet.com/ | Yes |
+| G2 reviews, Vendr pricing | https://www.g2.com/products/oneleet , https://www.vendr.com/marketplace/oneleet | No (HTTP 403) |
 
 ## Stack
 

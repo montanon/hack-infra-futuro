@@ -1,5 +1,5 @@
 # Benchmark cases: three real data-centre DIAs, end to end
-- Sources: https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2143763121, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2161802015, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2152236746, https://www.latercera.com/pulso/noticia/segundo-tribunal-ambiental-anula-parcialmente-aprobacion-de-proyecto-cerrillos-data-center-y-ordena-incorporar-efectos-del-cambio-climatico-en-la-evaluacion-ambiental/KWPRU6PQ2NDSPHXBXO3S6D4UAU/, https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2024/02/27/anulan-parcialmente-permiso-de-data-center-de-google-piden-que-incluya-efectos-de-cambio-climatico.shtml, https://www.emol.com/noticias/Economia/2024/09/17/1143027/google-data-center-grau.html, https://media-front.elmostrador.cl/2024/02/2024.02.26_Sentencia_R-271-2020_Acum._R_N%C2%B0_270-2020.pdf (ruling text, e-signed by the Tribunal)
+- Sources: https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2143763121, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2161802015, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2152236746, https://www.latercera.com/pulso/noticia/segundo-tribunal-ambiental-anula-parcialmente-aprobacion-de-proyecto-cerrillos-data-center-y-ordena-incorporar-efectos-del-cambio-climatico-en-la-evaluacion-ambiental/KWPRU6PQ2NDSPHXBXO3S6D4UAU/, https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2024/02/27/anulan-parcialmente-permiso-de-data-center-de-google-piden-que-incluya-efectos-de-cambio-climatico.shtml, https://www.emol.com/noticias/Economia/2024/09/17/1143027/google-data-center-grau.html, https://media-front.elmostrador.cl/2024/02/2024.02.26_Sentencia_R-271-2020_Acum._R_N%C2%B0_270-2020.pdf (ruling text, e-signed by the Tribunal), https://seia.sea.gob.cl/expediente/newPlazos.php?modo=ficha&id_expediente=2161802015, https://seia.sea.gob.cl/archivos/2024/06/03/a3c_1717472866_DFE4ECFC-ED94-4467-BB66-5E396EEE24D2.pdf (ICSARA), https://firma.sea.gob.cl/publicaciones/2024/12/17/1734398125_2163899797 (ICSARA complementario)
 - Last verified: 2026-12-05
 - Confidence: second-hand
 
@@ -18,7 +18,7 @@ can be compared, and each ends differently, so together they cover the whole pro
 | # | Case | Outcome | Exercises |
 |---|---|---|---|
 | 1 | Cerrillos Data Center (Google per press, 2019) | Approved → invalidation requests rejected → Tribunal Ambiental partially annuls (ruling) → RCA renounced | Two ICSARA rounds, PAC request refused (reposición rejected), invalidación, judicial review, renuncia |
-| 2 | Datacenter ST5 (Equinix, 2024) | Approved under the current rules | Two ICSARA rounds, field visit, PAC opened for a DIA, PAS, repeated suspensions |
+| 2 | Datacenter ST5 (Equinix, 2024) | Approved (2025, after DS 30/2023 but before DS 17/2025 and Ley 21.850) | Two ICSARA rounds, field visit, PAC opened for a DIA, PAS, repeated suspensions |
 | 3 | Data Center EDCSCL11 (EdgeConneX, 2021) | Withdrawn 4 weeks after the ICSARA | The negative class: ICSARA observations with no adenda |
 
 ## Traps first
@@ -27,6 +27,11 @@ can be compared, and each ends differently, so together they cover the whole pro
   storage for the emergency generators (RSEIA art. 3 letter **ñ3**, cases 2 and 3) or its
   high-voltage line (letter **b1**, case 1). An entry classifier must find the triggering
   component, not the building's use.
+- **The typologies are labels for the rules in force at filing (2019, 2021, 2024), not today.**
+  Since DS 17/2025 (2026-01-21), ñ.3 needs flammable storage of **≥ 1,000 t** (was 80,000 kg):
+  case 3's 538,537 kg is below it, and so, by a density estimate, is case 2's 337,500 L. b.1 now
+  needs lines > 23 kV **and > 2 km**; case 1's line length is not in this file. Re-label
+  against the current RSEIA art. 3 (`entry.md`) before training an entry classifier.
 - **Días legales are not calendar days.** "Días legales" is e-SEIA's counter of the
   evaluation deadline, which runs in días hábiles (`procedure.md`). e-SEIA shows 72, 78 and 30 días legales
   elapsed, while the calendar spans were about 7, 12.5 and 2.5 months, because the clock stops
@@ -36,7 +41,9 @@ can be compared, and each ends differently, so together they cover the whole pro
   fixtures, logs or the repo (`systems-and-data.md`).
 - The document table on `expedientesEvaluacion.php` loads only after clicking **Buscar**, and
   renders inside an iframe. The page offers a **"Descargar XML"** button per expediente:
-  a likely ingestion route, **not verified** (not downloaded).
+  for a **DIA**, "Descargar XML" on its document page returned the form as a 40 KB
+  `text/xml` (ST5, 2026-12-05; see `expediente-anatomy.md`). Whether an XML of the whole
+  index exists is **not verified**.
 
 URLs: ficha `https://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?modo=normal&id_expediente=<id>`;
 documents `https://seia.sea.gob.cl/expediente/expedientesEvaluacion.php?modo=ficha&id_expediente=<id>`;
@@ -71,8 +78,8 @@ the water use is what the court later found under-assessed. Folio 2019-13-92; 10
 | 2020-05-04 | Both merged (Res. 247/2020) and invalidation proceedings opened (Res. 248/2020); the proponent's reposición against opening them rejected (Res. 293/2020, 2020-06-05) |
 | 2020-10-28 | **Invalidation rejected** by the SEA's Dirección Ejecutiva (Res. Ex. 524/2020, per the ruling). e-SEIA shows it uploaded on 2021-01-13 by SEA Región Metropolitana |
 | 2020-11-11 | Court claims (Ley 20.600 art. 17 Nº 8) against Res. Ex. 524/2020: **R-271-2020** by the Municipalidad de Cerrillos and **R-270-2020** by a group of residents. R-270 was first declared inadmissible; after the Corte Suprema set that aside (its date is not in the ruling), the Tribunal admitted it on 2021-06-23 and joined it to R-271 |
-| 2022-06-07 | Pertinencia: the SEA rules that replacing water cooling towers with air-cooled chillers (no groundwater use) **needs no new evaluation** (Res. Ex. 202213101388). The municipality then withdrew R-271, and all but one R-270 claimant withdrew |
 | 2021-07-02 | Rectification of a DIA document (Res. 463) |
+| 2022-06-07 | Pertinencia: the SEA rules that replacing water cooling towers with air-cooled chillers (no groundwater use) **needs no new evaluation** (Res. Ex. 202213101388). The municipality then withdrew R-271, and all but one R-270 claimant withdrew |
 | 2024-02-26 | **Segundo Tribunal Ambiental**, R-271-2020 (acum. R-270-2020): claim partly upheld; RCA 127/2020 **partially annulled**; the evaluation goes back to before the last ICSARA to assess climate-change effects on the water component (Acuífero Santiago Central) "si así fuere procedente", bearing in mind an eventual change to the cooling system: new ICSARA, new adenda, new pronouncements, new ICE, then a complementary RCA. The rest of the RCA is suspended until then; no costs |
 | 2024-09-03 | Proponent's letter renouncing the RCA |
 | 2024-09-12 | **Renuncia RCA** accepted (Res. Ex. 202413001362) |
@@ -88,9 +95,11 @@ Traps the case teaches:
 - **e-SEIA's "Remitido por" is who uploaded a document, not who issued it.** Res. Ex.
   524/2020 appears as sent by SEA Región Metropolitana, but the Dirección Ejecutiva issued
   it on 2020-10-28. Read the document, not the table.
-- **Two routes to court.** Invalidation (Ley 19.880 art. 53) is decided by the SEA and then
-  reviewed under Ley 20.600 art. 17 Nº 8. This is a different route from the art. 20
-  reclamación, and an agent must tell them apart.
+- **Two routes to court, one now closed.** In 2020 invalidation (Ley 19.880 art. 53) was decided
+  by the SEA and then reviewed under Ley 20.600 art. 17 Nº 8, apart from the art. 20
+  reclamación. Since 2026-11-01 art. 17 N° 8 excludes the RCA ("exceptuándose la Resolución de
+  Calificación Ambiental", Ley 21.850 art. 14) and the invalidación period is one year: the
+  route this case took is no longer available against an RCA (`process-map.md`, phase 4).
 
 **Second-hand (press, February and September 2024; La Tercera, BioBioChile, Emol):** Google
 said it would not go ahead with this design, and would redesign with air cooling and start a
@@ -127,6 +136,46 @@ proponent Equinix Chile SpA. Four data modules on 42,409 m² of land, 17 diesel 
 
 No administrative appeals tab is shown for this project.
 
+### ST5 in numbers (official, e-SEIA Plazos view and document index, read 2026-12-05)
+
+**The clock.** Presentación 2024-04-18, Fin Participación Ciudadana 2024-08-22, Plazo
+Evaluación 2025-04-21; 368 días transcurridos in total, 78 legales.
+
+| Period | Días hábiles | Días inhábiles | Share of the 368 days |
+|---|---|---|---|
+| Evaluation | 78 | 37 | 21.2% + 10.05% |
+| Suspension (waiting for the titular's answers) | 171 | 82 | 46.47% + 22.28% |
+
+So **253 of 368 calendar days (69%) were suspension**; the titular asked four times to
+extend it (letters and resolutions 2024-07-01, 2024-10-21, 2025-01-03/06 and 2025-02-13/14,
+index rows 61-62, 69-70, 92-93, 98-99). The view itself calls these deadlines "solamente referenciales".
+
+**Coordination signals in the index:**
+- The SEA sent "Oficio Reitera Solicitud de Pronunciamiento" three times: to 10 bodies
+  (2024-05-14), 9 (2024-11-26) and 5 (2025-04-02).
+- Round 1 answers: about 14 "con observaciones", 3 "conforme", 2 "no participación".
+- Late answers: the CMN (2024-06-07) and the GORE (2024-06-13) pronounced after the ICSARA
+  (2024-06-03); the SEREMI de Vivienda y Urbanismo pronounced "con observaciones a la DIA" on
+  2024-11-22, during the Adenda round. The DGA sent two pronouncements on the adenda the same
+  morning (2024-12-02).
+- Pudahuel stayed "con observaciones" after the adenda complementaria (2025-04-04); the RCA
+  approved the project.
+
+**PAC:** 16 start requests from natural persons (2024-05-28 to 06-14), the resolution opening
+PAC (2024-07-05), a PAC strategy (07-23), about 10 citizen observations (08-03 to 09-02) and
+the Informe final PAC (2024-09-06).
+
+**The two ICSARAs** (structure in [expediente-anatomy.md](expediente-anatomy.md)):
+
+| | ICSARA (2024-06-03) | ICSARA complementario (2024-12-16) |
+|---|---|---|
+| Document | [PDF, 54 pp](https://seia.sea.gob.cl/archivos/2024/06/03/a3c_1717472866_DFE4ECFC-ED94-4467-BB66-5E396EEE24D2.pdf) | [PDF, 25 pp](https://firma.sea.gob.cl/publicaciones/2024/12/17/1734398125_2163899797) |
+| Observations | About 125, numbered consecutively | About 55-60, numbered `N.M` per chapter (18 in the PAC chapter) |
+| Links to earlier rounds | — | 7 "se reitera"; about 39 references to earlier observations or answers |
+| Agency named in the text | Inconsistently: about 25 mentions in about 125 observations (Pudahuel about 12; GORE and CMN 3 each; others 1-2); a mention is not always the source | 3 mentions in about 55-60 (SEREMI MA, DGA, CMN, 1 each) |
+
+Counts come from a text extraction (`pdftotext`) and a regex, so treat them as approximate.
+
 ## 3. Data Center EDCSCL11 (id_expediente 2152236746)
 
 DIA, San Bernardo, USD 250 M, typology ñ3, proponent EdgeConneX Chile IV SpA. 34 diesel
@@ -158,7 +207,7 @@ Each document type is a gold label for one task:
 | What will be decided, with which conditions? | Whole file | ICE recommendation and RCA |
 | How long will it take? | Filing date | Días legales and the dated timeline above |
 | Will PAC open? | DIA + requests | Case 1 refused, case 2 opened |
-| What can go wrong afterwards? | RCA | Case 1: reclamación, court, renuncia |
+| What can go wrong afterwards? | RCA | Case 1: invalidación, Tribunal Ambiental (art. 17 N° 8, a route closed for RCAs since 2026-11-01), renuncia |
 
 The whole population for comparison: an e-SEIA search for "Data Center" returns 26 projects,
 all DIAs: 18 approved, 6 withdrawn, 1 not admitted, 1 RCA renounced (Cerrillos).
