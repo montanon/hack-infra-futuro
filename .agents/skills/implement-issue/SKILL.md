@@ -18,7 +18,7 @@ description: Implement one Linear issue end-to-end, from branch to a pull reques
 ## 2. Branch
 
 ```bash
-person=$(git config hif.person)   # ricky, seba or alonso; ask the person if empty (ADR-0013)
+person=$(git config hif.person)   # ricky, seba, alonso or trini; ask the person if empty (ADR-0013)
 git fetch origin && git switch -c feat/TEAM-123-short-slug origin/$person    # features
 git switch -c fix/TEAM-123-short-slug origin/$person                          # bugs (red-first CI runs on fix/*)
 ```
