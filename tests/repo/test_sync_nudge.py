@@ -139,3 +139,79 @@ def test_outside_a_repository_never_blocks(
 def test_wired_as_a_session_start_hook() -> None:
     settings = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
     assert ".agents/hooks/sync_nudge.py" in json.dumps(settings["hooks"]["SessionStart"])
+
+
+def test_on_the_personal_branch_suggests_a_local_fast_forward(clone: Path) -> None:
+    _advance_dev(clone)
+    _git(clone, "switch", "-q", "-c", "seba", "--track", "origin/seba")
+    text = "\n".join(nudge.nudges(str(clone)))
+    assert "git merge --ff-only origin/dev && git push" in text
+    assert "missing" not in text
+
+
+def test_a_branch_that_already_landed_is_told_to_start_fresh(clone: Path) -> None:
+    _git(clone, "switch", "-q", "-c", "feat/done", "origin/seba")
+    _commit(clone, "done")
+    _git(clone, "switch", "-q", "-c", "seba", "origin/seba")
+    _git(clone, "merge", "-q", "--no-ff", "-m", "land", "feat/done")
+    _git(clone, "push", "-q", "origin", "seba")
+    _git(clone, "switch", "-q", "feat/done")
+    text = "\n".join(nudge.nudges(str(clone)))
+    assert "`feat/done` has already landed in `seba`" in text
+    assert "git merge origin/seba" not in text
+
+
+def test_detached_head_still_checks_the_personal_branch(clone: Path) -> None:
+    _advance_dev(clone)
+    _git(clone, "switch", "-q", "--detach", "origin/seba")
+    lines = nudge.nudges(str(clone))
+    assert len(lines) == 1 and "`seba` is 1 commit behind `dev`" in lines[0]
+
+
+def test_a_person_without_a_remote_branch_gets_no_branch_nudge(clone: Path) -> None:
+    _git(clone, "config", "hif.person", "ricky")
+    _git(clone, "switch", "-q", "-c", "feat/x", "origin/dev")
+    assert nudge.nudges(str(clone)) == []
+
+
+def test_hook_mode_without_a_person_asks_for_it(
+    clone: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _git(clone, "config", "--unset", "hif.person")
+    monkeypatch.chdir(clone)
+    assert nudge.main(["--hook", "--no-fetch"]) == 0
+    assert "git config hif.person" in json.loads(capsys.readouterr().out)["systemMessage"]
+
+
+def test_an_unreachable_origin_never_blocks(
+    clone: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _git(clone, "remote", "set-url", "origin", str(clone.parent / "gone.git"))
+    monkeypatch.chdir(clone)
+    assert nudge.main(["--hook"]) == 0
+    assert capsys.readouterr().out == ""
+
+
+def test_an_internal_error_never_blocks(
+    clone: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def boom(_cwd: object) -> list[str]:
+        raise RuntimeError("unexpected")
+
+    monkeypatch.setattr(nudge, "nudges", boom)
+    monkeypatch.chdir(clone)
+    assert nudge.main(["--hook", "--no-fetch"]) == 0
+    assert capsys.readouterr().out == ""
+
+
+def test_the_suggested_fast_forward_passes_the_push_guard() -> None:
+    guard = ROOT / ".agents" / "hooks" / "bash_guard.py"
+    event = {"tool_name": "Bash", "tool_input": {"command": "git push origin origin/dev:seba"}}
+    run = subprocess.run(["python3", str(guard)], check=False, input=json.dumps(event), capture_output=True, text=True)
+    assert run.returncode == 0, run.stdout + run.stderr
+
+
+def test_hook_timeout_covers_the_run_budget() -> None:
+    settings = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    hooks = [h for g in settings["hooks"]["SessionStart"] for h in g["hooks"] if "sync_nudge.py" in h["command"]]
+    assert hooks and hooks[0]["timeout"] > nudge.BUDGET > nudge.FETCH_TIMEOUT
