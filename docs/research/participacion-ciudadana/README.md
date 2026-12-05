@@ -9,31 +9,31 @@ su observación.
   confianza `official`).
 - **Hasta dónde llegamos**: hasta el paso 1 del formulario de observación. Desde ahí se
   necesita la Clave Única de una persona real y una firma electrónica, así que no avanzamos.
-- **Capturas**: pendientes (ver la sección "Capturas" al final).
+- **Capturas**: tomadas en Chrome el 2026-12-05. Los nombres de personas (usuaria, representante legal, funcionaria del SEA) están ocultos o difuminados.
 
 ## El recorrido en una mirada
 
 ```mermaid
 flowchart TD
-    A[Ciudadano se entera de un proyecto] --> B{¿Es EIA o DIA?}
-    B -- EIA --> C[PAC se abre sola: 60 días hábiles]
-    B -- DIA --> D[Lista de DIA para solicitar PAC]
-    D --> E[Pedir PAC: 2 organizaciones o 10 personas afectadas, 30 días hábiles]
-    E --> F{¿El SEA la ordena?}
-    F -- Sí --> G[PAC de 20 días hábiles]
-    F -- No --> X[Sin PAC]
-    C --> H[Proyectos en PAC]
-    G --> H
-    H --> I[Ver ficha del proyecto]
-    H --> J[Ver calendario de actividades: casa abierta, taller, reunión]
-    H --> K[Presentar observación]
-    K --> L[Paso 1: elegir persona natural, apoderado o persona jurídica]
-    L --> M[Clave Única]
-    M --> N[Paso 2: formulario, con anexos si no cabe]
-    N --> O[Paso 3: firmar con Firma Electrónica Clave Única]
-    O --> P[El SEA responde en la RCA, publicada al menos 5 días antes de decidir]
-    P --> Q{¿Se consideró la observación?}
-    Q -- No --> R[Reclamación, art. 20 Ley 19.300]
+    inicio["Ciudadano se entera de un proyecto"] --> tipo{"¿Es EIA o DIA?"}
+    tipo -- "EIA" --> eia["PAC se abre sola: 60 días hábiles"]
+    tipo -- "DIA" --> listaDia["Lista de DIA para solicitar PAC"]
+    listaDia --> pedir["Pedir PAC: 2 organizaciones o 10 personas afectadas, 30 días hábiles"]
+    pedir --> ordena{"¿El SEA la ordena?"}
+    ordena -- "Sí" --> dia["PAC de 20 días hábiles"]
+    ordena -- "No" --> sinPac["Sin PAC"]
+    eia --> enPac["Proyectos en PAC"]
+    dia --> enPac
+    enPac --> ficha["Ver ficha del proyecto"]
+    enPac --> calendario["Ver calendario: casa abierta, taller, reunión"]
+    enPac --> presentar["Presentar observación"]
+    presentar --> paso1["Paso 1: persona natural, apoderado o persona jurídica"]
+    paso1 --> clave["Clave Única"]
+    clave --> paso2["Paso 2: formulario, con anexos si no cabe"]
+    paso2 --> paso3["Paso 3: firmar con Firma Electrónica Clave Única"]
+    paso3 --> rca["El SEA responde en la RCA, publicada al menos 5 días antes de decidir"]
+    rca --> considerada{"¿Se consideró la observación?"}
+    considerada -- "No" --> reclamo["Reclamación, art. 20 Ley 19.300"]
 ```
 
 ## Paso a paso
@@ -51,7 +51,8 @@ Es la puerta de entrada. Ofrece ocho caminos:
 - Conoce las estadísticas de PAC
 - Capacitaciones
 
-Captura: `capturas/01-portal-pac.png`
+![00-portal-pac-inicio](capturas/00-portal-pac-inicio.jpg)
+![01-portal-pac](capturas/01-portal-pac.jpg)
 
 ### 2. Aprender cómo se hace (opcional)
 **Dónde**: `.../aprende-realizar-una-observacion-ciudadana`
@@ -65,7 +66,7 @@ manera informada, teniendo el derecho a una respuesta fundada". Ofrece cuatro re
 
 **Ojo**: el enlace al calendario de capacitaciones dice "2023", así que está desactualizado.
 
-Captura: `capturas/02-aprende-observacion.png`
+![02-aprende-observacion](capturas/02-aprende-observacion.jpg)
 
 ### 3. Ver qué proyectos aceptan observaciones hoy
 **Dónde**: https://seia.sea.gob.cl/externos/proyectos_en_pac.php (no pide iniciar sesión)
@@ -81,7 +82,7 @@ https://contacto.sea.gob.cl, y que se pueden adjuntar archivos si el texto no ca
 El 2026-12-05 había 12 proyectos con PAC abierta. Por ejemplo, una extracción de áridos en
 La Araucanía, abierta del 04/12/2026 al 06/01/2027.
 
-Captura: `capturas/06-proyectos-en-pac.png`
+![06-proyectos-en-pac](capturas/06-proyectos-en-pac.jpg)
 
 ### 4. Ir a las actividades presenciales (opcional)
 **Dónde**: https://seia.sea.gob.cl/busqueda/buscadorParticipacionCiudadana.php
@@ -94,7 +95,8 @@ próximas, las suspendidas y las finalizadas.
 Dentro de un proyecto, el botón "Ver Calendario" puede mostrar "Sin actividades de
 participación ciudadana", aunque la PAC esté abierta.
 
-Capturas: `capturas/05-calendario-reuniones.png`, `capturas/07-actividades-pac.png`
+![05-calendario-reuniones](capturas/05-calendario-reuniones.jpg)
+![07-actividades-pac](capturas/07-actividades-pac.jpg)
 
 ### 5. Presentar la observación (3 pasos)
 **Dónde**: botón "Presentar Observación" →
@@ -112,10 +114,16 @@ necesidad de registro":
 - **Apoderado/a o grupo de personas**
 - **Persona jurídica** (organización o empresa)
 
-Antes de continuar, el sistema advierte: "Para que su observación ciudadana se entienda por
-presentada, debe ser firmada con Firma Electrónica Clave Única (FECU)".
+Al elegir una opción aparece una ventana de "Confirmación de ingreso" con el nombre del
+proyecto y los botones "No, volver" y "Sí, continuar". El texto de la página indica además: "Para
+que su observación ciudadana se entienda por presentada, debe ser firmada con Firma
+Electrónica Clave Única (FECU)". No pasamos de esta ventana.
 
-Capturas: `capturas/08-presentar-observacion-paso1.png`, `capturas/09-login-clave-unica.png`
+**Con sesión iniciada** en e-SEIA, la lista de proyectos en PAC se ve como tabla (no como
+tarjetas) y aparece el nombre de la persona en la barra superior.
+
+![08-presentar-observacion-paso1](capturas/08-presentar-observacion-paso1.jpg)
+![09-confirmacion-ingreso](capturas/09-confirmacion-ingreso.jpg)
 
 ### 6. Otras vías para presentarla
 - **En papel**: en la oficina de partes del SEA de la región.
@@ -124,7 +132,7 @@ Capturas: `capturas/08-presentar-observacion-paso1.png`, `capturas/09-login-clav
 En todos los casos, la observación debe tener fundamentos, referirse a la evaluación ambiental
 del proyecto y ser legible y clara.
 
-Captura: `capturas/03-realiza-observaciones.png`
+![03-realiza-observaciones](capturas/03-realiza-observaciones.jpg)
 
 ### 7. Si el proyecto es una DIA: pedir que se abra la PAC
 **Dónde**: https://seia.sea.gob.cl/pacDia/publico/index.php
@@ -138,7 +146,8 @@ solicitar y si el plazo está "Abierto".
 Por ley, la PAC en una DIA solo procede si el proyecto genera **cargas ambientales**. Las
 páginas del SEA lo explican de forma distinta (ver el corpus).
 
-Capturas: `capturas/04-solicita-pac-dia.png`, `capturas/10-dia-solicitar-pac.png`
+![04-solicita-pac-dia](capturas/04-solicita-pac-dia.jpg)
+![10-dia-solicitar-pac](capturas/10-dia-solicitar-pac.jpg)
 
 ### 8. Después: la respuesta
 El SEA responde cada observación en la Resolución de Calificación Ambiental (RCA), que se
@@ -173,18 +182,22 @@ en "Revisa los proyectos calificados que tuvieron PAC".
 
 ## Capturas
 
-Pendientes. El firewall del SEA bloquea los navegadores automáticos ("Web Page Blocked!"), así
-que hay que tomarlas desde un navegador normal. Nombres esperados en `capturas/`:
+Todas están en `capturas/` (JPG, 1366 px de ancho). Las tomamos desde un Chrome normal,
+porque el firewall del SEA bloquea los navegadores automáticos ("Web Page Blocked!").
 
 | Archivo | Página |
 |---|---|
-| `01-portal-pac.png` | Portal de participación |
-| `02-aprende-observacion.png` | Aprende a realizar una observación |
-| `03-realiza-observaciones.png` | Realiza observaciones (vías papel, web y app) |
-| `04-solicita-pac-dia.png` | Solicita PAC en DIA |
-| `05-calendario-reuniones.png` | Calendario de reuniones |
-| `06-proyectos-en-pac.png` | Lista de proyectos en PAC (e-SEIA) |
-| `07-actividades-pac.png` | Buscador de actividades de PAC |
-| `08-presentar-observacion-paso1.png` | Presentar observación, paso 1 |
-| `09-login-clave-unica.png` | Inicio de sesión con Clave Única |
-| `10-dia-solicitar-pac.png` | Lista de DIA para solicitar PAC |
+| `00-portal-pac-inicio.jpg` | Portal de participación, encabezado |
+| `01-portal-pac.jpg` | Portal: "Solicita inicio de PAC" y "Realiza observaciones" |
+| `02-aprende-observacion.jpg` | Aprende a realizar una observación |
+| `03-realiza-observaciones.jpg` | Realiza observaciones (vías papel, web y app) |
+| `04-solicita-pac-dia.jpg` | Solicita PAC en DIA (requisitos) |
+| `05-calendario-reuniones.jpg` | Calendario de reuniones (portal) |
+| `06-proyectos-en-pac.jpg` | Lista de proyectos en PAC (e-SEIA, con sesión) |
+| `07-actividades-pac.jpg` | Buscador de actividades de PAC (tarjetas) |
+| `08-presentar-observacion-paso1.jpg` | Presentar observación, paso 1 (nombres difuminados) |
+| `09-confirmacion-ingreso.jpg` | Ventana "Confirmación de ingreso" (proyecto difuminado) |
+| `10-dia-solicitar-pac.jpg` | Lista de DIA para solicitar PAC |
+
+Pendiente: el paso 2 (formulario) y el paso 3 (firma). Requieren seguir con la Clave Única de
+una persona real; no los abrimos para no iniciar una observación oficial.
