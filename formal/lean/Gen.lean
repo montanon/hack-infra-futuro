@@ -34,6 +34,10 @@ def body : String :=
   "    guard: str | None\n    inferred: bool\n\n\n" ++
   "@dataclass(frozen=True)\nclass Rejection:\n    \"\"\"Why a step is not allowed, and the rule that says so (None: no rule has this event here).\"\"\"\n\n" ++
   "    reason: str\n    legal_source: str | None\n\n\n" ++
+  "TERMINAL: frozenset[State] = frozenset({" ++ ", ".intercalate ((State.all.filter (·.terminal)).map fun st => s!"State.{st.py.toUpper}") ++ "})\n" ++
+  "\"\"\"Dead ends: no event moves the case on.\"\"\"\n\n" ++
+  "CLOCK_STOPPED: frozenset[State] = frozenset({" ++ ", ".intercalate ((State.all.filter (·.clockStopped)).map fun st => s!"State.{st.py.toUpper}") ++ "})\n" ++
+  "\"\"\"States in which the legal clock does not run.\"\"\"\n\n" ++
   "TABLE: tuple[Transition, ...] = (\n" ++ "\n".intercalate (table.map row) ++ "\n)\n\n\n" ++
   "def transition(state: State, event: Event, actor: Actor) -> State | Rejection:\n" ++
   "    \"\"\"One step, as `Seia.step` in Lean: the first row matching state, event and actor.\"\"\"\n" ++

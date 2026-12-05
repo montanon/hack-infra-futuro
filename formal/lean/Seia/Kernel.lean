@@ -20,6 +20,11 @@ structure Transition where
   inferred : Bool := false
   deriving Repr
 
+/-- The same event and actor, staying in each of `states` (activity that does not move the case). -/
+def stays (states : List State) (e : Event) (a : Actor) (src : String)
+    (guard : Option String := none) : List Transition :=
+  states.map fun s => { source := s, event := e, actor := a, target := s, legalSource := src, guard := guard }
+
 /-- The rows that match a state and an event, whoever fires it. -/
 def rowsFor (table : List Transition) (s : State) (e : Event) : List Transition :=
   table.filter fun t => t.source == s && t.event == e
