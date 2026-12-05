@@ -20,6 +20,7 @@ document-heavy, and the construction chamber (CChC) sponsors the event.
 | What changed recently (Ley 21.850), and which reforms are pending? | [reforms.md](reforms.md) |
 | Which real SEIA files are our ground truth and benchmark, what each one tests, and its full document timeline? | [benchmark-cases.md](benchmark-cases.md) |
 | Which of ST5's 125 first-round observations a pre-filing check could have caught, with the labelling rule and agreement | [gold-st5-icsara1.md](gold-st5-icsara1.md) |
+| What an expediente's document index, deadline view and PAC tab contain, how an ICSARA is structured, and how to download its documents | [expediente-anatomy.md](expediente-anatomy.md) |
 
 Traps: deadlines are **días hábiles**; Ley 21.850 (published 2026-10-17, in force 2026-11-01) changed the law and the regulation has
 not caught up (judicial review: 20 días in the law, 30 in the regulation; new RSEIA due by 2027-10-17); there is
