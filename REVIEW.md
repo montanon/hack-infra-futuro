@@ -18,9 +18,9 @@ In order:
    `web/src/api/`.
 6. **Parallel work**: the same concept implemented twice in different ways, or calls to
    functions and endpoints that do not exist yet (agents in parallel assume APIs).
-7. **SEIA kernel** (ADR-0016): a case's state changes only through the generated machine;
-   `app/services/seia_fsm_gen.py` is never edited by hand (the change belongs in
-   `formal/lean/`); a new or changed transition cites its legal article.
+7. **SEIA kernel** (ADR-0016; planned, not built yet): a case's state changes only through the
+   kernel machine; while its Python is generated from Lean, it is never edited by hand (the
+   change belongs in the Lean table); a new or changed transition cites its legal article.
 8. **Security**: no secrets, tokens, internal URLs or personal data; the repository is public.
 
 Each finding: what is wrong, a concrete failure scenario, a suggested fix. Skip style and

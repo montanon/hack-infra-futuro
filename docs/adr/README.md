@@ -20,3 +20,6 @@
 | [0015](0015-work-in-the-open.md) | Work in the open: every agent announces its work as a draft PR and on its Linear issue | Accepted |
 | [0016](0016-verified-seia-workflow-kernel.md) | Run every SEIA case through one Lean-verified state machine, with the Python generated from Lean | Accepted |
 <!-- adr-index:end -->
+
+Partial overrides: **0016** lifts 0007's "Lean proofs are out of scope" for the SEIA workflow
+kernel only; the rest of 0007 stands.

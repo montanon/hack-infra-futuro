@@ -124,6 +124,9 @@ Then stop: a human reviews and merges.
 
 ## 8. Code conventions
 
+**SEIA kernel (ADR-0016, being built in P-HIF-8):** a case's state changes only through the
+kernel machine. Rules change in its Lean table and the Python is regenerated, never hand-edited.
+
 Path-scoped rules load automatically in Claude Code, and in Devin CLI through the generated
 `.devin/rules/` globs (`make sync-agents`); other agents should read them directly:
 
@@ -214,9 +217,6 @@ adapter stops pointing there.
   are unavailable.
 
 ## 13. Time-boxed work (the hackathon)
-
-**SEIA kernel (ADR-0016):** a case's state changes only through the machine generated from the
-Lean transition table; change rules in Lean and regenerate, never the generated Python.
 
 Speed comes from small PRs and a walking skeleton, not from skipping gates. Build the thinnest
 end-to-end slice first and keep the demo path tested. When time is short, cut scope in Linear,
