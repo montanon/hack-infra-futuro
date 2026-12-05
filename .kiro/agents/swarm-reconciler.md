@@ -24,4 +24,4 @@ handoffs, and a working tree with the conflict.
 5. Report: each file resolved, what you kept from each side and why, and the checks run
    with their results.
 
-Do not change code beyond what the conflict needs. Do not push to `main` or `dev`, or merge a PR.
+Do not change code beyond what the conflict needs. Do not push to `main`, `dev` or a personal branch, or merge a PR.

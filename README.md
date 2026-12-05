@@ -1,6 +1,6 @@
-# agentic-infra
+# hack-infra-futuro
 
-[![CI](https://github.com/montanon/agentic-infra/actions/workflows/ci.yml/badge.svg)](https://github.com/montanon/agentic-infra/actions/workflows/ci.yml)
+[![CI](https://github.com/montanon/hack-infra-futuro/actions/workflows/ci.yml/badge.svg)](https://github.com/montanon/hack-infra-futuro/actions/workflows/ci.yml)
 
 A starter for teams that build with AI agents: a Python backend, a TypeScript frontend, and the
 guardrails that let several agents and people commit to one repository without breaking it.
@@ -20,6 +20,20 @@ make check        # every gate CI runs
 
 Requires git, uv, Node 22, the GitHub CLI 2.90+, jq and the `gh-stack` extension
 (`gh extension install github/gh-stack`); Docker or Java 11+ for `make tla`.
+
+## Branches and releases
+
+```
+feat/* and fix/* (stacks) → ricky | seba | alonso → dev → main → production
+```
+
+- Each person works on their own branch ([ADR 0013](docs/adr/0013-personal-branches-feed-dev.md)):
+  run `git config hif.person <your-name>` once per clone. Feature branches start from
+  `origin/<person>` and their PRs target `<person>`.
+- Release your slices with a `<person> → dev` PR; release `dev` with a `dev → main` PR. Both
+  are merged with a **merge commit**, by a person, once CI is green.
+- After each release to `dev`, merge `dev` back into every personal branch.
+- A push to `main` deploys (`.github/workflows/deploy.yml`, through the `DEPLOY_HOOK_URL` secret).
 
 ## Swarm stacks
 

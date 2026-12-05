@@ -8,7 +8,7 @@ from app.settings import get_settings
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="agentic-infra", version="0.1.0")
+    app = FastAPI(title="hack-infra-futuro", version="0.1.0")
     app.add_middleware(
         CORSMiddleware,
         allow_origins=get_settings().cors_origins,
