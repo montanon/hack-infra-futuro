@@ -1,5 +1,5 @@
 # Appeals, courts and the RCA
-- Sources: Ley 19.300 arts. 20-25 septies via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (version in force 2026-11-01; arts. 88 for días hábiles), Ley 21.850 arts. 11, 14 and noveno transitorio (Diario Oficial 2026-10-17), DS 40/2012 arts. 59-66 and 77-81 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21), https://tribunalambiental.cl/funciones-y-competencia/, https://tribunalambiental.cl/quienes-pueden-iniciar-una-causa/, https://tribunalambiental.cl/preguntas-frecuentes/
+- Sources: Ley 19.300 arts. 20-25 septies via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (BCN version 2026-10-17, in force 2026-11-01; arts. 88 for días hábiles), Ley 21.850 arts. 11, 14 and noveno transitorio (Diario Oficial 2026-10-17), DS 40/2012 arts. 59-66 and 77-81 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21), https://tribunalambiental.cl/funciones-y-competencia/, https://tribunalambiental.cl/quienes-pueden-iniciar-una-causa/, https://tribunalambiental.cl/preguntas-frecuentes/
 - Last verified: 2026-12-05
 - Confidence: official
 
@@ -45,8 +45,11 @@ The law prevails in both.
   2026-01-21, not yet adapted) still says 30 días. The law prevails; a new RSEIA is due within
   a year. Confirm with a lawyer before relying on it for a real filing. The claim may rest only
   on arguments raised in the reclamación (art. 20 f).
-- **Competent court**: the Tribunal Ambiental of the place where the project was evaluated
-  (Ley 20.600 art. 17 N° 6, as amended by Ley 21.850 art. 14). The jurisdictions above come
+- **Competent court**: the Tribunal Ambiental of the place where the project was evaluated:
+  Ley 20.600 art. 17 N° 5 for the general art. 20 claim (and revisión under art. 25 quinquies;
+  not amended by Ley 21.850), N° 6 for PAC observers' claims (replaced by Ley 21.850 art. 14).
+  Against the sentencia definitiva only casación (fondo or forma) to the Corte Suprema; other
+  rulings appealable to the Corte de Apelaciones in 10 días (Ley 20.600 art. 26). The jurisdictions above come
   from the Segundo Tribunal's FAQ, not from the text of Ley 20.600.
 - **Injunctions suspending an RCA** (new, Ley 20.600 art. 24): 30 días corridos, renewable,
   never more than 6 months in total, except a new one for grave and irreversible risk or
@@ -66,8 +69,8 @@ The law prevails in both.
 | Contents: norms, conditions, measures, monitoring, the RSEIA art. 3 typology | RSEIA art. 60 |
 | Notified to the proponent and observers, communicated to the SMA and agencies | Ley art. 25 quáter; RSEIA art. 61 |
 | No final occupancy certificate (recepción definitiva) without a favourable RCA | Ley art. 25 bis |
-| **Lapses (caducidad)** if execution has not started **5 años** after notification | Ley art. 25 ter |
-| Review if monitored variables changed substantially from what was projected | Ley art. 25 quinquies |
+| **Lapses (caducidad)** if execution has not started **5 años** after notification; not automatic: the SMA verifies and the SEA declares it | Ley art. 25 ter; RSEIA art. 73; LOSMA art. 3 l |
+| Review (revisión), while executing, if monitored variables changed substantially, an impact became significant, or climate change varied them; requested ex officio or by the proponent, someone directly affected or the SMA | Ley art. 25 quinquies; RSEIA art. 74 |
 | Consolidated text of an RCA modified several times | Ley art. 25 sexies |
 | After a rejection, a new filing is allowed once the appeal or judgment is final | Ley art. 21 |
 | The SMA keeps a public register of RCAs | Ley art. 25 quáter; SNIFA (`enforcement.md`) |
