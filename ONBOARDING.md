@@ -114,6 +114,9 @@ bug  ──red-test-fix──▶ failing test first, then the fix (fix/<issue-id
   `gh stack merge <top PR>`): one merge lands the whole stack. Merging a lower layer first is
   optional; it lands that layer and the ones below, and the layers above are rebased and
   retargeted. Only people merge stacks; the hooks block agents from it.
+- **Work in the open** (ADR 0014): agents announce their work with a `Started:` comment on
+  the Linear issue and a draft PR after the first commit. `make who` shows the open PRs
+  grouped by person; every new agent session sees the same list.
 - **Size decides the tool**: S and M issues with one agent (`implement-issue`), L with `swarm`.
 - **Decisions** that are expensive to reverse get an ADR (`docs/adr/`, skill `adr`).
 - **Facts** about the event, sponsors or the SEIA come from the `corpus` skill; add new ones with

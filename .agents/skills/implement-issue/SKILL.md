@@ -30,6 +30,14 @@ branches (or PRs labelled `bug`). Keep the id, change the prefix: `fix/hif-23-sh
 Before the first push, check the pre-push hook is installed: `git config core.hooksPath` must
 print `.githooks`. If it prints nothing, run `make setup`.
 
+**Announce the work** (ADR-0014): comment on the issue (`save_comment`)
+`Started: <agent> for <person>, branch <branch>` plus the plan from step 3. After your first
+commit (usually the failing test), push and open a **draft** PR so the team can see it:
+
+```bash
+git push -u origin HEAD && gh pr create --draft --base "$person" --title "TEAM-123: <what changes>" --body "Fixes TEAM-123"
+```
+
 ## 3. Plan in three lines
 
 Which layers change, which tests prove it, and whether a decision is expensive to reverse
@@ -54,11 +62,14 @@ make check    # lint, types, tests, contracts: the same gates as CI
 Fix everything it reports. Do not weaken a rule to pass it; if a rule is wrong, say so in
 the PR and propose an ADR.
 
-## 6. Open the PR
+## 6. Fill in the PR
+
+The draft PR from step 2 already exists: write its body now, and keep it a draft until
+hand-over (`ship` turns it ready).
 
 ```bash
-git push -u origin HEAD
-gh pr create --base "$person" --title "TEAM-123: <what changed>" --body-file <(cat <<'MD'
+git push
+gh pr edit --title "TEAM-123: <what changed>" --body-file <(cat <<'MD'
 Fixes TEAM-123
 
 ## What
@@ -70,7 +81,7 @@ MD
 )
 ```
 
-Comment the PR link on the issue (`save_comment`) and move the issue to in-review.
+Comment on the issue (`save_comment`) what is done and what is left.
 
 ## 7. Review with a clean pair of eyes
 

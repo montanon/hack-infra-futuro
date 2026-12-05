@@ -75,6 +75,7 @@ def _pr(number: int, head: str, base: str, behind: int = 0, red: bool = False) -
         "baseRefName": base,
         "state": "OPEN",
         "mergeable": "MERGEABLE",
+        "isDraft": False,
         "behind": behind,
         "checks": [{"name": "python", "bucket": "fail" if red else "pass"}],
     }
@@ -181,3 +182,12 @@ def test_ready_stack_stops_at_the_personal_branch(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
     assert "2 layer(s)" in result.stdout
     assert "layer #40" not in result.stdout
+
+
+def test_a_draft_pr_is_not_ready(tmp_path: Path) -> None:
+    # ADR-0014: work starts as a draft PR; hand-over means `gh pr ready` first.
+    draft = {**_pr(50, "feat/hif-50-x", "seba"), "isDraft": True}
+    result, _ = _run(tmp_path, [draft], "ready", "50", default="dev")
+    assert result.returncode != 0
+    assert "draft: yes" in result.stdout
+    assert "READY #50" not in result.stdout
