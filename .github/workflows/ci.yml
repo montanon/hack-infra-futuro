@@ -89,6 +89,20 @@ jobs:
           java-version: "21"
       - run: TLA_DOCKER=0 scripts/checks/tla_check.sh
 
+  lean:
+    # The SEIA kernel (ADR-0016): build, check the proofs, regenerate the Python, fail on drift.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - name: Install elan (the toolchain comes from formal/lean/lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: make check-fsm-drift
+
   gitleaks:
     runs-on: ubuntu-latest
     env:
