@@ -1,6 +1,7 @@
 # Review guidelines
 
-For automated reviewers (Devin Review reads this file) and people. The full checklist is the
+For automated reviewers (Devin Review reads this file; Codex reads the `Code Review Rules`
+section of `AGENTS.md`, which points here) and people. The full checklist is the
 `review-pr` skill in `.agents/skills/review-pr/SKILL.md`; the rules are in `AGENTS.md`.
 
 In order:

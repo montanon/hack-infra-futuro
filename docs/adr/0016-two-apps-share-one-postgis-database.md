@@ -1,4 +1,4 @@
-# 0015. Run two apps on one shared PostgreSQL 18 + PostGIS database
+# 0016. Run two apps on one shared PostgreSQL 18 + PostGIS database
 - Status: Proposed
 - Date: 2026-12-05
 - Linear: HIF-6

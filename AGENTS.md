@@ -84,6 +84,7 @@ Tests need the database: `make db`.
 | 8 | **Do not weaken a gate to pass it.** No new `noqa`, `type: ignore`, `eslint-disable` or rule ignore without a one-line reason; changing a rule needs an ADR | Review (`review-pr`) |
 | 9 | **One issue per branch and PR** (a swarm issue: one stack, one layer per task, ADR 0010). Note unrelated problems as new Linear issues | Review |
 | 10 | **Facts about the event, sponsors and the SEIA come from the corpus or a cited source**, never from memory | Review; `corpus` skill |
+| 11 | **Work in the open** (ADR-0015): before code, the Linear issue is In Progress, assigned, with a `Started:` comment; after the first commit, a **draft PR** is open; comment again when blocked and at hand-over | `pr.sh ready` refuses drafts; review |
 
 ## 5. Definition of done
 
@@ -152,6 +153,8 @@ confidence when you answer. When it is missing or stale, use `corpus-ingest`.
 
 - **One agent, one issue, one branch.** Claim the issue by moving it to In Progress and
   assigning it before you start; do not pick an issue someone else has in progress.
+- **See who is doing what**: `make who` lists the open PRs by person; a SessionStart hook
+  puts the same list in your context. Check it before picking work (ADR-0015).
 - **Never commit to another agent's branch** unless its owner hands it over in Linear.
 - Use separate working copies for parallel agents
   (`git worktree add ../wt-<issue> -b <branch> origin/<person>`).
@@ -206,7 +209,8 @@ adapter stops pointing there.
 
 - **Claude Code**: `/skills` lists the skills; `/mcp` signs in to Linear.
 - **Codex**: the project config and hooks load only once you trust the project; approve the
-  hooks with `/hooks`; `/skills` lists the skills.
+  hooks with `/hooks`; `/skills` lists the skills. Codex code review on GitHub follows the
+  `Code Review Rules` section below.
 - **Devin**: skills and subagents load from `.agents/`; rules load from the generated
   `.devin/rules/` globs; Devin Review reads `REVIEW.md`. In the cloud, run the `swarm`
   workers as managed Devins on the Lite tier.
@@ -224,3 +228,19 @@ not gates. Submission is **Sunday 13:00**; see `.agents/skills/corpus/hackathon/
 
 This file, the rules and the skills change through a PR like any code. A change that loosens a
 hard rule or a gate needs an ADR.
+
+## Code Review Rules
+
+Codex code review reads this section when it reviews a PR; the full checklist is `REVIEW.md`. Flag:
+
+- An acceptance criterion of the linked Linear issue unmet, including error and empty cases.
+- A behaviour with no test that fails without it; a `fix/*` branch with no red-first evidence.
+- A model change with no migration; an API change with no regenerated `web/openapi.json` and
+  `web/src/api/schema.gen.ts`.
+- A layer break (`app/api` → `app/services` → `app/db`; frontend HTTP outside `web/src/api/`).
+- A secret, token, internal URL or personal data; a new `noqa`, `type: ignore` or
+  `eslint-disable` with no reason; a rule or gate loosened with no ADR; a corpus fact with no
+  source, date or confidence.
+- Calls to functions or endpoints that do not exist yet; one concept implemented twice.
+
+Each finding gives a concrete failure scenario. Skip style: the linters enforce it.

@@ -17,5 +17,6 @@
 | [0012](0012-review-lens-on-every-change.md) | Run an independent review lens on every change, not only swarm issues | Accepted |
 | [0013](0013-personal-branches-feed-dev.md) | Give each person a branch of their own; it feeds `dev` through a release PR | Accepted |
 | [0014](0014-private-submodule-for-seia-documents.md) | Keep raw SEIA documents in a private submodule | Proposed |
-| [0015](0015-two-apps-share-one-postgis-database.md) | Run two apps on one shared PostgreSQL 18 + PostGIS database | Proposed |
+| [0015](0015-work-in-the-open.md) | Work in the open: every agent announces its work as a draft PR and on its Linear issue | Accepted |
+| [0016](0016-two-apps-share-one-postgis-database.md) | Run two apps on one shared PostgreSQL 18 + PostGIS database | Proposed |
 <!-- adr-index:end -->

@@ -17,7 +17,7 @@ make check   # every gate CI runs (needs the database: make db or make up)
 make down    # stop the stack; the data stays
 ```
 Two apps share one PostgreSQL 18 + PostGIS database
-([ADR-0015](docs/adr/0015-two-apps-share-one-postgis-database.md)): `apps/platform` (operators)
+([ADR-0016](docs/adr/0016-two-apps-share-one-postgis-database.md)): `apps/platform` (operators)
 and `apps/citizen` (citizens), each with its own API and web frontend.
 Requires git, uv, Node 22, Docker with Compose, the GitHub CLI 2.90+, jq and the `gh-stack`
 extension (`gh extension install github/gh-stack`); Docker or Java 11+ for `make tla`.
@@ -77,6 +77,8 @@ feat/* and fix/* (stacks) → ricky | seba | alonso | trini → dev → main →
 - Release your slices with a `<person> → dev` PR; release `dev` with a `dev → main` PR. Both
   are merged with a **merge commit**, by a person, once CI is green.
 - After each release to `dev`, merge `dev` back into every personal branch.
+- Who is working on what: `make who` (open PRs by person; agents open draft PRs as soon as
+  they start, [ADR 0015](docs/adr/0015-work-in-the-open.md)).
 - A push to `main` deploys (`.github/workflows/deploy.yml`, through the `DEPLOY_HOOK_URL` secret).
 
 ## Swarm stacks

@@ -9,7 +9,7 @@ registries that day. The command lines were written from knowledge: check each f
 
 ## Traps first
 
-- **This repo uses PostgreSQL 18 + PostGIS (ADR-0015) and bans raw SQL** (`sqlalchemy.text`) in
+- **This repo uses PostgreSQL 18 + PostGIS (ADR-0016) and bans raw SQL** (`sqlalchemy.text`) in
   app code. Use DuckDB only in offline scripts.
 - **maplibre-gl v6 is ES-module only.** It has no default import, and the worker URL must be
   set for Vite:

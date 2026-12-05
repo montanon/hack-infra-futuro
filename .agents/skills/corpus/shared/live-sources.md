@@ -1,6 +1,6 @@
 # Live sources
 - Sources: the URLs below, each checked on the date given
-- Last verified: 2026-11-29
+- Last verified: 2026-12-05
 - Confidence: official
 
 The official page behind each topic. Fetch one when a corpus file does not cover what you
@@ -11,6 +11,8 @@ need, then fold what you learned back into the file.
 | What | URL | Automated fetch |
 |---|---|---|
 | Landing page and FAQ (dates, prizes, sponsors, tracks) | https://hackinfrafuturo.cl | Browser only. FAQ answers open one at a time; read them with a small script that clicks each question |
+| Opening deck from the kickoff (tracks, prize split, rubric, judging, submission) | https://hackinfrafuturo.cl/welcome | Browser only; one slide per URL hash (`#1` to `#32`): set `location.hash` and read `document.body.innerText` |
+| Participant platform (team, track selection, coupons, schedule, rubric, map) | https://platform.hackinfrafuturo.cl | Browser only, **signed in**. Never click "Inscribir a mi equipo" (it locks the team's track) |
 | Sponsor deck (schedule, organisers, tiers) | https://hackinfrafuturo.cl/deck | Browser only; one slide at a time (arrow keys), slides 1-9 |
 | Application and its conditions | https://hackinfrafuturo.cl/apply | Browser only. Do not accept the conditions on someone's behalf |
 | Application edits | https://hackinfrafuturo.cl/postulacion | Browser only |
@@ -19,7 +21,7 @@ need, then fold what you learned back into the file.
 | Earlier landing source (superseded, Nov dates) | https://github.com/indies-cl/infrastructure-hackathon | Yes (`gh api`) |
 | Participant notes (second-hand, partly superseded) | https://github.com/domingobarandar-lang/hack-infra-futuro | Yes |
 
-The rules and judging criteria are announced at the kickoff (Saturday from 16:00).
+The judging rubric was published at the kickoff (2026-12-05) in the opening deck and on the platform.
 
 ## Sponsors
 
@@ -47,7 +49,7 @@ Endpoints for each layer are in `geodata/`; these are the roots.
 |---|---|---|
 | INE Censo 2024 downloads (public bucket) | https://storage.googleapis.com/storage/v1/b/bktdescargascenso2024/o | Yes |
 | INE ArcGIS services (census, DPA, SIEDU) | https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services | Yes |
-| BCN mapas vectoriales | https://www.bcn.cl/siit/mapas_vectoriales/index_html | Yes, with a browser User-Agent (401 otherwise) |
+| BCN mapas vectoriales | https://www.bcn.cl/siit/mapas_vectoriales/index_html | Yes, with an honest descriptive User-Agent (curl's default gets 401) |
 | MINVU GeoIDE (IPT zoning, urban limits, catastros) | https://geoide.minvu.cl/server/rest/services | Yes. GET only: some layers accept anonymous edits |
 | MOP ArcGIS (DGA, Vialidad, DPA) | https://rest-sit.mop.gob.cl/arcgis/rest/services | Yes, slow, occasional 500; no `f=geojson` |
 | DGA Mapoteca digital | https://dga.mop.gob.cl/mapoteca-digital/ | Yes, slow (about 150 KB/s) |
@@ -75,8 +77,8 @@ Endpoints for each layer are in `geodata/`; these are the roots.
 
 | What | URL | Automated fetch |
 |---|---|---|
-| Ley 19.300, consolidated (XML) | https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 | Yes (about 214,000 characters: read in parts). The bcn.cl HTML pages are browser only |
-| Reglamento DS 40/2012, consolidated (XML) | https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 | Yes (about 476,000 characters) |
+| Ley 19.300, consolidated (XML) | https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 | **No longer** (HTTP 401 on 2026-12-05: the API now asks for an API key). The JSON endpoint `https://nuevo.leychile.cl/servicios/Navegar/get_norma_json?idNorma=<id>&idVersion=<date>` answered earlier that day, then 401. Read the law on bcn.cl/leychile in a browser (HTML is browser only) |
+| Reglamento DS 40/2012, consolidated (XML) | https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 | No longer (HTTP 401, as above) |
 | SEA process page and diagrams | https://www.sea.gob.cl/evaluacion-de-impacto-ambiental/cual-es-el-proceso-de-evaluacion-de-impacto-ambiental | Text yes; diagrams are images (`/sites/default/files/imce/2.2.png`, `3.1.png`, `3.1v2.png`): view them in a browser |
 | SEA pages (SEIA, PAC, pertinencia, norms, guides, reports, terms) | https://www.sea.gob.cl/ | Yes |
 | SEIA project search | https://seia.sea.gob.cl/busqueda/buscarProyecto.php | Browser only (automated fetches got HTTP 500); results come from a POST form |

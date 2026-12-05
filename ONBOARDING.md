@@ -74,6 +74,12 @@ for trusted projects). Then `/hooks` to approve the project hooks (the push and 
 the Python formatter), and `/skills` to check the skills are listed. Sign in to the Linear MCP
 server declared in `.codex/config.toml`.
 
+**Codex code review (once per repository, by an admin).** In Codex, connect the GitHub
+repository, then at chatgpt.com/settings/code-review turn on **Automatic review** for it.
+Codex then reviews every PR against the `Code Review Rules` section of `AGENTS.md`; comment
+`@codex review` on a PR to ask for one by hand. It only flags P0 and P1 issues and never
+replaces the `review-diff` lens (ADR-0012).
+
 **Devin.** It reads `AGENTS.md`, the skills in `.agents/skills/` and, in the CLI, the
 subagents in `.agents/agents/`, the hooks in `.claude/settings.json` and `.devin/hooks.v1.json`,
 and the MCP server in `.mcp.json` (`devin mcp login linear` to sign in). Devin keeps Claude's
@@ -119,6 +125,9 @@ bug  ──red-test-fix──▶ failing test first, then the fix (fix/<issue-id
   `gh stack merge <top PR>`): one merge lands the whole stack. Merging a lower layer first is
   optional; it lands that layer and the ones below, and the layers above are rebased and
   retargeted. Only people merge stacks; the hooks block agents from it.
+- **Work in the open** (ADR 0015): agents announce their work with a `Started:` comment on
+  the Linear issue and a draft PR after the first commit. `make who` shows the open PRs
+  grouped by person; every new agent session sees the same list.
 - **Size decides the tool**: S and M issues with one agent (`implement-issue`), L with `swarm`.
 - **Decisions** that are expensive to reverse get an ADR (`docs/adr/`, skill `adr`).
 - **Facts** about the event, sponsors or the SEIA come from the `corpus` skill; add new ones with

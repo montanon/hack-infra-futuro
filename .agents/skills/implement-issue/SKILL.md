@@ -38,12 +38,23 @@ concurrency on money or state, consider a TLA+ model (skill `tla-spec`). If no c
 corpus entry here shows how to do it (a new kind of feature, a sponsor API, a SEIA rule), run
 `research-first` before writing code and put its brief on the Linear issue.
 
+**Announce the work** (ADR-0015): comment on the issue (`save_comment`)
+`Started: <agent> for <person>, branch <branch>` and these three lines.
+
 ## 4. Build test-first
 
 - For each acceptance criterion: write the test, see it fail, make it pass.
 - For a bug, follow `red-test-fix` exactly.
 - Backend change to the API → `make gen-api` and commit the regenerated frontend types.
 - Model change → `make migration m="..."`, read the migration, run `make check-migrations`.
+
+**Open a draft PR after your first commit** (usually the first failing test), so the team can
+see the work (ADR-0015):
+
+```bash
+git push -u origin HEAD
+gh pr create --draft --base "$person" --title "TEAM-123: <what changes>" --body "Fixes TEAM-123"
+```
 
 ## 5. Verify
 
@@ -54,11 +65,14 @@ make check    # lint, types, tests, contracts: the same gates as CI
 Fix everything it reports. Do not weaken a rule to pass it; if a rule is wrong, say so in
 the PR and propose an ADR.
 
-## 6. Open the PR
+## 6. Fill in the PR
+
+The draft PR you opened in step 4 already exists: write its body now, and keep it a draft until
+hand-over (`ship` turns it ready).
 
 ```bash
-git push -u origin HEAD
-gh pr create --base "$person" --title "TEAM-123: <what changed>" --body-file <(cat <<'MD'
+git push
+gh pr edit --title "TEAM-123: <what changed>" --body-file <(cat <<'MD'
 Fixes TEAM-123
 
 ## What
@@ -70,7 +84,7 @@ MD
 )
 ```
 
-Comment the PR link on the issue (`save_comment`) and move the issue to in-review.
+Comment on the issue (`save_comment`) what is done and what is left.
 
 ## 7. Review with a clean pair of eyes
 

@@ -17,7 +17,8 @@ gaps left by the first.
 - **Some SENAPRED layers are not official.** `amenaza_desborde_caudal_dga` (Magallanes) labels
   itself "REFERENCIAL — no oficial DGA". Do not present it as official.
 - **SHOA tsunami charts (CITSU): take the file names from the page.**
-  - `https://www.shoa.cl/php/citsu` lists 78 KMZ links and 87 PDFs.
+  - `https://www.shoa.cl/php/citsu` lists 78 KMZ links and 87 PDFs. It refuses scripts, even
+    honest ones (403), so a person reads it in a browser; the KMZ files themselves download fine.
   - Names follow patterns like `CITSU_Arica_4a_Ed_2021.kmz` and `citsu_valparaiso_vinna.kmz`,
     and some files sit under a different folder. Guessed names return 403.
   - MINVU already serves them as vectors, so prefer its layer (below).
