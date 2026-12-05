@@ -215,6 +215,9 @@ adapter stops pointing there.
 
 ## 13. Time-boxed work (the hackathon)
 
+**SEIA kernel (ADR-0016):** a case's state changes only through the machine generated from the
+Lean transition table; change rules in Lean and regenerate, never the generated Python.
+
 Speed comes from small PRs and a walking skeleton, not from skipping gates. Build the thinnest
 end-to-end slice first and keep the demo path tested. When time is short, cut scope in Linear,
 not gates. Submission is **Sunday 13:00**; see `.agents/skills/corpus/hackathon/schedule.md`.

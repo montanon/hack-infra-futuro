@@ -18,4 +18,5 @@
 | [0013](0013-personal-branches-feed-dev.md) | Give each person a branch of their own; it feeds `dev` through a release PR | Accepted |
 | [0014](0014-private-submodule-for-seia-documents.md) | Keep raw SEIA documents in a private submodule | Proposed |
 | [0015](0015-work-in-the-open.md) | Work in the open: every agent announces its work as a draft PR and on its Linear issue | Accepted |
+| [0016](0016-verified-seia-workflow-kernel.md) | Run every SEIA case through one Lean-verified state machine, with the Python generated from Lean | Accepted |
 <!-- adr-index:end -->
