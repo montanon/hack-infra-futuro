@@ -1,11 +1,14 @@
 # Anatomy of an e-SEIA expediente: document index, Plazos, PAC tab, ICSARA
-- Sources: https://seia.sea.gob.cl/expediente/expedientesEvaluacion.php?modo=ficha&id_expediente=2161802015, https://seia.sea.gob.cl/expediente/newPlazos.php?modo=ficha&id_expediente=2161802015, https://seia.sea.gob.cl/archivos/2024/06/03/a3c_1717472866_DFE4ECFC-ED94-4467-BB66-5E396EEE24D2.pdf (ICSARA), https://firma.sea.gob.cl/publicaciones/2024/12/17/1734398125_2163899797 (ICSARA complementario)
+- Sources: https://seia.sea.gob.cl/expediente/expedientesEvaluacion.php?modo=ficha&id_expediente=2161802015, https://seia.sea.gob.cl/expediente/newPlazos.php?modo=ficha&id_expediente=2161802015, https://seia.sea.gob.cl/archivos/2024/06/03/a3c_1717472866_DFE4ECFC-ED94-4467-BB66-5E396EEE24D2.pdf (ICSARA), https://firma.sea.gob.cl/publicaciones/2024/12/17/1734398125_2163899797 (ICSARA complementario), https://seia.sea.gob.cl/documentos/documento.php?idDocumento=2161802019 (DIA form), https://infofirma.sea.gob.cl/DocumentosSEA/getXmlFile?docId=2024/04/11/9b0b-9401-4843-b194-9a297aa4f986 (DIA form XML)
 - Last verified: 2026-12-05
-- Confidence: official
+- Confidence: second-hand
 
 What an expediente looks like from the inside, read in a browser on 2026-12-05 from the
 Datacenter ST5 file (DIA, id_expediente 2161802015) and its two ICSARAs, downloaded as PDFs.
-One case only: other files may differ in detail. The case's timeline and numbers are in
+One case only: other files may differ in detail. What e-SEIA shows (columns, document
+types, URLs, the Plazos fields) is **official**; counts come from a regex over `pdftotext`
+output and are approximate; lines marked *(our inference, ST5 only)* or *(recommendation)* are
+the team's reading of one case, so the file is **second-hand**. The case's timeline and numbers are in
 [benchmark-cases.md](benchmark-cases.md).
 
 ## Traps first
@@ -13,9 +16,10 @@ One case only: other files may differ in detail. The case's timeline and numbers
 - **Personal data everywhere.** The index lists PAC requesters and observers by full name;
   ICSARAs carry the evaluator's name, e-mail and phone, the titular's legal representative and
   the signer. Never copy any of it into the repo, fixtures or logs (`systems-and-data.md`).
-- **An ICSARA observation rarely says which agency raised it.** The SEA consolidates and
-  writes in its own voice ("Se solicita al Titular..."). To attribute an observation, match it
-  against the agencies' pronouncement oficios in the same index.
+- **In ST5's ICSARAs, observations mostly do not say which agency raised it** *(our inference,
+  ST5 only)*. The SEA consolidates and writes in its own voice ("Se solicita al Titular...").
+  *(Recommendation)* To attribute an observation, match it against the agencies'
+  pronouncement oficios in the same index.
 - **Documents open blank in a browser but download fine.** The links on the index return
   `application/pdf`; `curl` with a browser user agent got HTTP 200 for both ICSARAs. Opening the
   `firma.sea.gob.cl` link in Chrome showed an empty page.
@@ -56,8 +60,10 @@ Document types seen in ST5, by phase:
 | Decision | Invitación a Reunión Comité Técnico · Registro acta de Comité Técnico · Lista de Asistencia · ICE · RCA · Registro de Acta Comisión de Evaluación |
 
 Every state change of the procedure appears as a dated row with sender and recipient, so the
-index can be parsed into a timeline. Whether the "Descargar XML" button gives the same data is
-**not verified**.
+index can be parsed into a timeline. The DIA's own document page (`documento.php`, which redirects to
+`infofirma.sea.gob.cl/DocumentosSEA/MostrarDocumento?docId=...`) has a **"Descargar XML"** link:
+for ST5 it returned a 40 KB `text/xml` (ISO-8859-1) with the DIA form's fields on 2026-12-05.
+**Not verified:** whether an XML export of the index itself exists or carries the same rows.
 
 ## The Plazos view
 
@@ -127,7 +133,9 @@ answer to a citizen must be self-contained.
 |---|---|---|
 | `https://seia.sea.gob.cl/archivos/<yyyy>/<mm>/<dd>/<name>.pdf` | ICSARA (round 1) | PDF, 54 pages; `curl` with a browser user agent: HTTP 200 |
 | `https://firma.sea.gob.cl/publicaciones/<yyyy>/<mm>/<dd>/<ts>_<id>` | ICSARA complementario | PDF, 25 pages; `curl`: HTTP 200; blank in Chrome |
-| `https://seia.sea.gob.cl/documentos/documento.php?idDocumento=<id>` | Notifications | Not downloaded |
+| `https://seia.sea.gob.cl/documentos/documento.php?idDocumento=<id>` | DIA, notifications | HTML page; the DIA redirects to `infofirma.sea.gob.cl/DocumentosSEA/MostrarDocumento?docId=<yyyy/mm/dd/uuid>` and renders the DIA form with one link per chapter PDF and per annex ZIP |
+| `https://infofirma.sea.gob.cl/DocumentosSEA/getXmlFile?docId=<yyyy/mm/dd/uuid>` | DIA form ("Descargar XML") | `text/xml`, 40 KB for ST5; `curl`: HTTP 200 |
+| `https://seia.sea.gob.cl/archivos/<yyyy>/<mm>/<dd>/<name>.pdf` or `.zip` | DIA chapters and annexes | ST5: 10 chapter PDFs about 36 MB in all; one annex ZIP alone is 162 MB (header request only) |
 
 The PDFs are text PDFs (`pdftotext -layout` works; a few drawing errors are harmless).
 Downloaded copies stay out of the public repo; store them in the private data submodule

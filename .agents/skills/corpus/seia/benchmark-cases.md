@@ -1,5 +1,5 @@
 # Benchmark cases: three real data-centre DIAs, end to end
-- Sources: https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2143763121, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2161802015, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2152236746, https://www.latercera.com/pulso/noticia/segundo-tribunal-ambiental-anula-parcialmente-aprobacion-de-proyecto-cerrillos-data-center-y-ordena-incorporar-efectos-del-cambio-climatico-en-la-evaluacion-ambiental/KWPRU6PQ2NDSPHXBXO3S6D4UAU/, https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2024/02/27/anulan-parcialmente-permiso-de-data-center-de-google-piden-que-incluya-efectos-de-cambio-climatico.shtml, https://www.emol.com/noticias/Economia/2024/09/17/1143027/google-data-center-grau.html, https://media-front.elmostrador.cl/2024/02/2024.02.26_Sentencia_R-271-2020_Acum._R_N%C2%B0_270-2020.pdf (ruling text, e-signed by the Tribunal), https://seia.sea.gob.cl/expediente/newPlazos.php?modo=ficha&id_expediente=2161802015
+- Sources: https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2143763121, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2161802015, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2152236746, https://www.latercera.com/pulso/noticia/segundo-tribunal-ambiental-anula-parcialmente-aprobacion-de-proyecto-cerrillos-data-center-y-ordena-incorporar-efectos-del-cambio-climatico-en-la-evaluacion-ambiental/KWPRU6PQ2NDSPHXBXO3S6D4UAU/, https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2024/02/27/anulan-parcialmente-permiso-de-data-center-de-google-piden-que-incluya-efectos-de-cambio-climatico.shtml, https://www.emol.com/noticias/Economia/2024/09/17/1143027/google-data-center-grau.html, https://media-front.elmostrador.cl/2024/02/2024.02.26_Sentencia_R-271-2020_Acum._R_N%C2%B0_270-2020.pdf (ruling text, e-signed by the Tribunal), https://seia.sea.gob.cl/expediente/newPlazos.php?modo=ficha&id_expediente=2161802015, https://seia.sea.gob.cl/archivos/2024/06/03/a3c_1717472866_DFE4ECFC-ED94-4467-BB66-5E396EEE24D2.pdf (ICSARA), https://firma.sea.gob.cl/publicaciones/2024/12/17/1734398125_2163899797 (ICSARA complementario)
 - Last verified: 2026-12-05
 - Confidence: second-hand
 
@@ -36,7 +36,9 @@ can be compared, and each ends differently, so together they cover the whole pro
   fixtures, logs or the repo (`systems-and-data.md`).
 - The document table on `expedientesEvaluacion.php` loads only after clicking **Buscar**, and
   renders inside an iframe. The page offers a **"Descargar XML"** button per expediente:
-  a likely ingestion route, **not verified** (not downloaded).
+  for a **DIA**, "Descargar XML" on its document page returned the form as a 40 KB
+  `text/xml` (ST5, 2026-12-05; see `expediente-anatomy.md`). Whether an XML of the whole
+  index exists is **not verified**.
 
 URLs: ficha `https://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?modo=normal&id_expediente=<id>`;
 documents `https://seia.sea.gob.cl/expediente/expedientesEvaluacion.php?modo=ficha&id_expediente=<id>`;
@@ -138,7 +140,8 @@ Evaluación 2025-04-21; 368 días transcurridos in total, 78 legales.
 | Suspension (waiting for the titular's answers) | 171 | 82 | 46.47% + 22.28% |
 
 So **253 of 368 calendar days (69%) were suspension**; the titular asked four times to
-extend it. The view itself calls these deadlines "solamente referenciales".
+extend it (letters and resolutions 2024-07-01, 2024-10-21, 2025-01-03/06 and 2025-02-13/14,
+index rows 61-62, 69-70, 92-93, 98-99). The view itself calls these deadlines "solamente referenciales".
 
 **Coordination signals in the index:**
 - The SEA sent "Oficio Reitera Solicitud de Pronunciamiento" three times: to 10 bodies
@@ -162,7 +165,7 @@ the Informe final PAC (2024-09-06).
 | Document | [PDF, 54 pp](https://seia.sea.gob.cl/archivos/2024/06/03/a3c_1717472866_DFE4ECFC-ED94-4467-BB66-5E396EEE24D2.pdf) | [PDF, 25 pp](https://firma.sea.gob.cl/publicaciones/2024/12/17/1734398125_2163899797) |
 | Observations | About 125, numbered consecutively | About 55-60, numbered `N.M` per chapter (18 in the PAC chapter) |
 | Links to earlier rounds | — | 7 "se reitera"; about 39 references to earlier observations or answers |
-| Agency named in the text | Rarely (Pudahuel about 12 mentions; GORE and CMN 3 each) | Rarely |
+| Agency named in the text | Inconsistently: about 25 mentions in about 125 observations (Pudahuel about 12; GORE and CMN 3 each; others 1-2); a mention is not always the source | 3 mentions in about 55-60 (SEREMI MA, DGA, CMN, 1 each) |
 
 Counts come from a text extraction (`pdftotext`) and a regex, so treat them as approximate.
 

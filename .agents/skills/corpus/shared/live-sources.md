@@ -84,6 +84,7 @@ Endpoints for each layer are in `geodata/`; these are the roots.
 | SEIA project search | https://seia.sea.gob.cl/busqueda/buscarProyecto.php | Browser only (automated fetches got HTTP 500); results come from a POST form |
 | Expediente document index (and its PAC tab) | https://seia.sea.gob.cl/expediente/expedientesEvaluacion.php?modo=ficha&id_expediente=<id> | Browser only; the table loads after clicking "Buscar" (2026-12-05) |
 | Expediente deadlines (Plazos) | https://seia.sea.gob.cl/expediente/newPlazos.php?modo=ficha&id_expediente=<id> | Browser (read as text 2026-12-05); automated fetch not tried |
+| DIA form XML ("Descargar XML") | https://infofirma.sea.gob.cl/DocumentosSEA/getXmlFile?docId=<yyyy/mm/dd/uuid> | Yes: `curl` with a browser user agent returned `text/xml` (2026-12-05) |
 | Expediente documents (PDFs) | https://seia.sea.gob.cl/archivos/... , https://firma.sea.gob.cl/publicaciones/... | Yes: `curl` with a browser user agent returned the PDF (2026-12-05); blank when opened in Chrome |
 | Pertinencias | https://pertinencia.sea.gob.cl/ , https://seia.sea.gob.cl/pertinencia/buscar.php | Not tried |
 | SMA and SNIFA (enforcement, open data) | https://portal.sma.gob.cl/ , https://snifa.sma.gob.cl/DatosAbiertos | Yes |

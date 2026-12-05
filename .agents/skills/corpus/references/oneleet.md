@@ -86,7 +86,7 @@ assignment of main and additional auditors, an audit-wide message thread with @m
 an async ZIP snapshot of the whole audit (evidence, messages, risk assessment, access reviews,
 pentest reports, vendor register).
 
-## Trust Center (official, Oneleet's own page, security.oneleet.com)
+## Trust Center (official, Oneleet's own page, security.oneleet.com, read in a browser)
 
 Public page "Monitored and Powered by Oneleet", with "Updated N minutes ago". Tabs:
 Compliance, Documents, Security Controls, Subprocessors, Vulnerability Disclosure Program.
@@ -123,7 +123,7 @@ confirmation. CSV exports on most lists; audit-log export as JSONL. **No webhook
 Role-based access: system roles (Admin, Member, Auditor) plus custom organisation roles built
 from read and write permissions per product area.
 
-## Patterns we reference
+## Patterns we reference (team selection, recommendation)
 
 1. One control satisfies many frameworks ("map once, comply with many").
 2. Status is continuous: hourly checks, "updated N minutes ago", not a one-off snapshot.
