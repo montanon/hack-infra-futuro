@@ -21,7 +21,7 @@ showed only its title, that is all that is written here.
 | Sponsor | Event role | Who they are | Developer surface |
 |---|---|---|---|
 | **Payku** | **Main sponsor; Track 03 Fintech y Dinero** (deck: "pagos e infraestructura") | LATAM payment gateway for e-commerce (Chile, Peru, Venezuela) | REST API: [payku.md](payku.md) |
-| **Croma** | Credits for all; prizes for top 3 | API and MCP server for official government data (company registries, court cases, sanctions, laws, gazettes) | Docs, MCP, `llms.txt`: [croma.md](croma.md) |
+| **Croma** | Credits for all; prizes for top 3 | API and MCP server for official government data (for Chile: laws, court rulings, tax and regulator rulings, property valuation, Santiago transit), plus web search, page extraction and an agent browser | API, MCP, Chilean source list: [croma.md](croma.md) |
 | **ElevenLabs** | Credits for all; 1st place; best-use prize | AI audio: text-to-speech, speech-to-text (Scribe), voice cloning, music, voice agents (ElevenAgents) | https://elevenlabs.io/docs; SDKs `pip install elevenlabs`, `npm install @elevenlabs/elevenlabs-js`; docs index https://elevenlabs.io/docs/llms.txt |
 | **Firecrawl** | Credits for all; winners | Open-source web data API for agents: search, scrape, crawl, map, parse, browser interaction | API `https://api.firecrawl.dev/v2` (Bearer key); MCP `https://mcp.firecrawl.dev/v2/mcp`; SDKs `pip install firecrawl`, `npm install firecrawl`; https://docs.firecrawl.dev |
 | **Wispr Flow** | 3 months Pro for all | Voice dictation app (Mac, Windows, iPhone, Android) that turns speech into clean text in any app | — (end-user app) |

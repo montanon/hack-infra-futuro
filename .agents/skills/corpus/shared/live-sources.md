@@ -36,7 +36,8 @@ The judging rubric was published at the kickoff (2026-12-05) in the opening deck
 | Flyra | MCP setup | https://developers.flyra.io/developers/mcp | Yes |
 | Flyra | OpenAPI 3.1 | https://developers.flyra.io/openapi.json | Yes |
 | Flyra | Pricing | https://flyra.io/pricing | Not tried |
-| Croma | Docs, LLM index | https://docs.usecroma.com/ , https://docs.usecroma.com/llms.txt | Yes (usecroma.com itself returns 404) |
+| Croma | Docs, LLM index | https://docs.usecroma.com/ , https://docs.usecroma.com/llms.txt | Yes (the bare root usecroma.com returned 404 on 2026-11-29) |
+| Croma | Participant guide for the event (sources, endpoints, Browser, credits) | https://usecroma.com/es/blog/croma-en-hack-infra-futuro | Read in a browser 2026-12-05; automated fetch not tried |
 | ElevenLabs | Docs, LLM index | https://elevenlabs.io/docs , https://elevenlabs.io/docs/llms.txt | Yes |
 | Firecrawl | Docs, OpenAPI | https://docs.firecrawl.dev , https://docs.firecrawl.dev/api-reference/v2-openapi.json | Yes |
 | Organisers and other sponsors | Own sites | see `sponsors/profiles.md` | Mostly yes; Payku, Alianza Emprende and Smart Plus Robotics render only in a browser |
