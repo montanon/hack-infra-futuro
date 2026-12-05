@@ -36,8 +36,9 @@ From nothing to your first merged pull request, in about 30 minutes. Agents: rea
 ## 3. Clone and set up
 
 ```bash
-gh repo clone montanon/agentic-infra
-cd agentic-infra
+gh repo clone montanon/hack-infra-futuro
+cd hack-infra-futuro
+git config hif.person <your-name>   # ricky, seba or alonso (ADR 0013)
 make setup        # Python + web deps, the pre-push hook, the .claude/ links, a local .env
 make check        # every gate CI runs; it must pass on a fresh clone
 ```
@@ -92,15 +93,18 @@ issue L ────swarm──▶ planner (Opus) + 2-3 workers (Sonnet) + revie
 bug  ──red-test-fix──▶ failing test first, then the fix (fix/<issue-id>-slug)
 ```
 
-- **One issue, one branch, one PR.** Branch names carry the Linear id: `feat/asi-42-short-slug`,
-  `fix/asi-43-short-slug`. Linear links the PR automatically. Do not use Linear's suggested
-  `user/asi-42-...` name as is: the `fix/` prefix is what makes CI run the red-first check.
-- **PR body** starts with `Fixes ASI-42` and follows the template.
+- **One issue, one branch, one PR.** Branch names carry the Linear id: `feat/hif-42-short-slug`,
+  `fix/hif-43-short-slug`. Linear links the PR automatically. Do not use Linear's suggested
+  `user/hif-42-...` name as is: the `fix/` prefix is what makes CI run the red-first check.
+- **PR body** starts with `Fixes HIF-42` and follows the template.
 - **Ready** means `bash .agents/scripts/pr.sh ready <PR>` prints `READY #<PR>`: open, current with
   its base, every check green, every review thread resolved.
-- **Branches** (ADR 0011): every branch starts from `origin/dev` and its PR targets `dev`.
-  `main` only changes through a `dev → main` PR that a person opens and merges when `dev` is
-  green and the demo works.
+- **Branches** (ADR 0013, ADR 0011): each person has a branch (`ricky`, `seba`, `alonso`).
+  Every feature or fix branch starts from `origin/<person>` and its PR targets `<person>`.
+  You release your slices to `dev` with a `<person> → dev` PR, and `main` only changes through a
+  `dev → main` PR that a person opens when `dev` is green and the demo works. Both release PRs
+  are merged with a **merge commit**; after each one, merge `dev` back into every personal
+  branch (`git merge origin/dev`).
 - **Merging** is done by a person, never by an agent. At the hackathon the author merges their
   own PR once `pr.sh ready` prints `READY` (CI green, review lenses done); ask someone for a
   look when the change touches shared files or the demo path.
@@ -110,25 +114,24 @@ bug  ──red-test-fix──▶ failing test first, then the fix (fix/<issue-id
   `gh stack merge <top PR>`): one merge lands the whole stack. Merging a lower layer first is
   optional; it lands that layer and the ones below, and the layers above are rebased and
   retargeted. Only people merge stacks; the hooks block agents from it.
+- **Work in the open** (ADR 0014): agents announce their work with a `Started:` comment on
+  the Linear issue and a draft PR after the first commit. `make who` shows the open PRs
+  grouped by person; every new agent session sees the same list.
 - **Size decides the tool**: S and M issues with one agent (`implement-issue`), L with `swarm`.
 - **Decisions** that are expensive to reverse get an ADR (`docs/adr/`, skill `adr`).
 - **Facts** about the event, sponsors or the SEIA come from the `corpus` skill; add new ones with
   `corpus-ingest`.
 
-A complete worked example, from Linear project to ready PR: Linear project "agentic-infra dry
-run: robust item names", issue ASI-23 and its pull request (#4 on GitHub). It shows the
-red-first check rejecting a weak test, then passing on a test that reproduces the bug.
-
 ## 6. Your first PR
 
 1. In Linear, pick an issue assigned to you (or ask for one) and move it to In Progress.
-2. Ask your agent: "Implement ASI-NN" (it loads `implement-issue`), or do it yourself:
+2. Ask your agent: "Implement HIF-NN" (it loads `implement-issue`), or do it yourself:
    ```bash
-   git fetch origin && git switch -c feat/asi-nn-short-slug origin/dev
+   git fetch origin && git switch -c feat/hif-nn-short-slug origin/<person>
    # write the test, see it fail, make it pass
    make check
    git push -u origin HEAD
-   gh pr create --base dev --fill
+   gh pr create --base <person> --fill
    ```
 3. Run `bash .agents/scripts/pr.sh ready <PR>` until it prints `READY`, and ask for a review.
 

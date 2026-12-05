@@ -18,13 +18,14 @@ description: Implement one Linear issue end-to-end, from branch to a pull reques
 ## 2. Branch
 
 ```bash
-git fetch origin && git switch -c feat/TEAM-123-short-slug origin/dev    # features
-git switch -c fix/TEAM-123-short-slug origin/dev                          # bugs (red-first CI runs on fix/*)
+person=$(git config hif.person)   # ricky, seba or alonso; ask the person if empty (ADR-0013)
+git fetch origin && git switch -c feat/TEAM-123-short-slug origin/$person    # features
+git switch -c fix/TEAM-123-short-slug origin/$person                          # bugs (red-first CI runs on fix/*)
 ```
 
 The issue id in the branch name makes Linear link the branch and PR automatically. Do **not** use
-Linear's suggested branch name as is (`user/asi-23-...`): red-first CI only runs on `fix/*`
-branches (or PRs labelled `bug`). Keep the id, change the prefix: `fix/asi-23-short-slug`.
+Linear's suggested branch name as is (`user/hif-23-...`): red-first CI only runs on `fix/*`
+branches (or PRs labelled `bug`). Keep the id, change the prefix: `fix/hif-23-short-slug`.
 
 Before the first push, check the pre-push hook is installed: `git config core.hooksPath` must
 print `.githooks`. If it prints nothing, run `make setup`.
@@ -37,12 +38,23 @@ concurrency on money or state, consider a TLA+ model (skill `tla-spec`). If no c
 corpus entry here shows how to do it (a new kind of feature, a sponsor API, a SEIA rule), run
 `research-first` before writing code and put its brief on the Linear issue.
 
+**Announce the work** (ADR-0014): comment on the issue (`save_comment`)
+`Started: <agent> for <person>, branch <branch>` and these three lines.
+
 ## 4. Build test-first
 
 - For each acceptance criterion: write the test, see it fail, make it pass.
 - For a bug, follow `red-test-fix` exactly.
 - Backend change to the API → `make gen-api` and commit the regenerated frontend types.
 - Model change → `make migration m="..."`, read the migration, run `make check-migrations`.
+
+**Open a draft PR after your first commit** (usually the first failing test), so the team can
+see the work (ADR-0014):
+
+```bash
+git push -u origin HEAD
+gh pr create --draft --base "$person" --title "TEAM-123: <what changes>" --body "Fixes TEAM-123"
+```
 
 ## 5. Verify
 
@@ -53,11 +65,14 @@ make check    # lint, types, tests, contracts: the same gates as CI
 Fix everything it reports. Do not weaken a rule to pass it; if a rule is wrong, say so in
 the PR and propose an ADR.
 
-## 6. Open the PR
+## 6. Fill in the PR
+
+The draft PR you opened in step 4 already exists: write its body now, and keep it a draft until
+hand-over (`ship` turns it ready).
 
 ```bash
-git push -u origin HEAD
-gh pr create --base dev --title "TEAM-123: <what changed>" --body-file <(cat <<'MD'
+git push
+gh pr edit --title "TEAM-123: <what changed>" --body-file <(cat <<'MD'
 Fixes TEAM-123
 
 ## What
@@ -69,7 +84,7 @@ MD
 )
 ```
 
-Comment the PR link on the issue (`save_comment`) and move the issue to in-review.
+Comment on the issue (`save_comment`) what is done and what is left.
 
 ## 7. Review with a clean pair of eyes
 

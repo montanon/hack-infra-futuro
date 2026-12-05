@@ -6,10 +6,12 @@
 #   pr.sh threads PR                         unresolved review threads: id, path:line, author, first lines
 #   pr.sh reply-resolve PR THREAD_ID "reply" reply on the thread, then resolve it
 #   pr.sh ready PR                           the hand-over gate: open, no conflicts, behind=0, every check green, 0 unresolved
-#   pr.sh ready-stack TOP                    the gate on every layer of the stack under TOP, down to the default branch
+#   pr.sh ready-stack TOP                    the gate on every layer of the stack under TOP, down to its trunk
 #
-# Branches (ADR-0011): work lands in the default branch (`dev`); `main` only receives `dev -> main`
-# release PRs. Neither kind is a stack layer. PR_SH_RELEASE_BRANCH overrides `main`.
+# Branches (ADR-0011, ADR-0013): each person's stacks sit on their own branch (`ricky`, `seba`,
+# `alonso`), which reaches the default branch (`dev`) through a `<person> -> dev` release PR; `main`
+# only receives `dev -> main` release PRs. None of these is a stack layer.
+# PR_SH_RELEASE_BRANCH overrides `main`; PR_SH_PERSONAL_BRANCHES overrides the people's branches.
 #
 # Stacked PRs (ADR-0010) are never synced here: a merge commit breaks a stack's linear history.
 # `sync` skips them; bring a stack up to date with `gh stack sync` or `gh stack rebase`.
@@ -24,6 +26,8 @@ NAME="${REPO#*/}"
 IGNORE_CHECKS="${PR_SH_IGNORE_CHECKS:-}"
 DEFAULT_BRANCH="$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)"
 RELEASE_BRANCH="${PR_SH_RELEASE_BRANCH:-main}"
+# Keep in step with PERSONAL in .agents/hooks/bash_guard.py (tests/repo/test_claude_hooks.py checks it).
+PERSONAL_BRANCHES="${PR_SH_PERSONAL_BRANCHES:-ricky seba alonso}"
 
 die() { echo "error: $*" >&2; exit 2; }
 
@@ -35,8 +39,12 @@ pr_above() {
     jq -r --arg b "$1" '[.[] | select(.baseRefName == $b)][0].number // empty'
 }
 
-# The integration branch or the release branch: what stacks sit on, never a layer.
-is_trunk() { [ "$1" = "$DEFAULT_BRANCH" ] || [ "$1" = "$RELEASE_BRANCH" ]; }
+# The integration, release or a personal branch: what stacks sit on, never a layer.
+is_trunk() {
+  [ "$1" = "$DEFAULT_BRANCH" ] || [ "$1" = "$RELEASE_BRANCH" ] && return 0
+  case " $PERSONAL_BRANCHES " in *" $1 "*) return 0 ;; esac
+  return 1
+}
 
 # A PR is in a stack when it does not target a trunk, or another open PR targets its branch.
 # A release PR (head is a trunk) is never a layer, even though every feature PR targets its head.
@@ -105,6 +113,8 @@ cmd_ready() {
   state="$(pr_field "$pr" state)"
   mergeable="$(pr_field "$pr" mergeable)"
   echo "state: $state"; [ "$state" = OPEN ] || ok=1
+  # ADR-0014: work is announced as a draft PR; `gh pr ready N` when it is done.
+  if [ "$(pr_field "$pr" isDraft)" = true ]; then echo "draft: yes (gh pr ready $pr)"; ok=1; fi
   base="$(pr_field "$pr" baseRefName)"
   is_trunk "$base" || echo "stack: on $base (sync with gh stack sync, not pr.sh sync)"
   echo "conflicts: $([ "$mergeable" = CONFLICTING ] && echo yes || echo no)"; [ "$mergeable" != CONFLICTING ] || ok=1
@@ -144,7 +154,7 @@ cmd_sync() {
   echo "note: local checkouts of updated branches must 'git pull' before their next push"
 }
 
-# The gate on every layer, from TOP down to the layer that targets the default branch.
+# The gate on every layer, from TOP down to the layer that targets a trunk.
 # Each layer prints its own READY line; the stack passes only if every layer does.
 cmd_ready_stack() {
   local pr="${1:?top PR number}" base ok=0 layers=0

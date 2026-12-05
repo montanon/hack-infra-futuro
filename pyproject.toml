@@ -1,5 +1,5 @@
 [project]
-name = "agentic-infra"
+name = "hack-infra-futuro"
 version = "0.1.0"
 description = "Python backend + TypeScript frontend starter with an agentic development setup."
 readme = "README.md"

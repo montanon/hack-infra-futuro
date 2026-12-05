@@ -8,7 +8,7 @@ description: Write a session hand-off so another person or agent can resume the 
 ## Steps
 
 1. Gather the state:
-   - `git status`, `git log --oneline origin/dev..HEAD`, `git branch -vv`
+   - `git status`, `git log --oneline origin/$(git config hif.person)..HEAD`, `git branch -vv`
    - `gh pr list --author @me --state open`, and `bash .agents/scripts/pr.sh ready N` for each
    - Linear: the issues touched this session (`list_issues` assigned to me, recently updated)
 2. Write `docs/handoffs/YYYY-MM-DD_<topic>.md`:

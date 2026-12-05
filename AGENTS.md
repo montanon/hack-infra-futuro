@@ -14,7 +14,8 @@ The repository is **public under MIT**: everything you commit is published.
 1. Read the Linear issue you are working on (Linear MCP `get_issue`, plus `list_comments`). No
    issue, no code: shape or split first (section 2).
 2. `git status` and `git log --oneline -5`: know which branch you are on and what is unpushed.
-   Never start work on `main` or `dev`: branch from `origin/dev` (ADR-0011).
+   Never start work on `main`, `dev` or a personal branch: branch from `origin/<person>`, where
+   `<person>` is `git config hif.person` (ask the person if it is empty) (ADR-0013).
 3. `git config core.hooksPath` must print `.githooks`. If it prints nothing, run `make setup`.
 4. Read the newest file in `docs/handoffs/` if the work continues someone else's.
 5. If the task touches the hackathon, a sponsor API, the SEIA, or a dependency version, open
@@ -78,6 +79,7 @@ Run the tests for what you changed first (`uv run pytest tests/test_items.py -q`
 | 8 | **Do not weaken a gate to pass it.** No new `noqa`, `type: ignore`, `eslint-disable` or rule ignore without a one-line reason; changing a rule needs an ADR | Review (`review-pr`) |
 | 9 | **One issue per branch and PR** (a swarm issue: one stack, one layer per task, ADR 0010). Note unrelated problems as new Linear issues | Review |
 | 10 | **Facts about the event, sponsors and the SEIA come from the corpus or a cited source**, never from memory | Review; `corpus` skill |
+| 11 | **Work in the open** (ADR-0014): before code, the Linear issue is In Progress, assigned, with a `Started:` comment; after the first commit, a **draft PR** is open; comment again when blocked and at hand-over | `pr.sh ready` refuses drafts; review |
 
 ## 5. Definition of done
 
@@ -146,9 +148,11 @@ confidence when you answer. When it is missing or stale, use `corpus-ingest`.
 
 - **One agent, one issue, one branch.** Claim the issue by moving it to In Progress and
   assigning it before you start; do not pick an issue someone else has in progress.
+- **See who is doing what**: `make who` lists the open PRs by person; a SessionStart hook
+  puts the same list in your context. Check it before picking work (ADR-0014).
 - **Never commit to another agent's branch** unless its owner hands it over in Linear.
 - Use separate working copies for parallel agents
-  (`git worktree add ../wt-<issue> -b <branch> origin/dev`).
+  (`git worktree add ../wt-<issue> -b <branch> origin/<person>`).
 - Keep PRs small and merge order explicit: if a PR depends on another, say so in its body and
   stack it on that branch.
 - Hand-offs go in `docs/handoffs/` (skill `handoff`) and as a comment on the Linear issue.

@@ -5,7 +5,7 @@ For automated reviewers (Devin Review reads this file) and people. The full chec
 
 In order:
 
-1. **Acceptance criteria** of the linked Linear issue (`Fixes ASI-NN` in the PR body),
+1. **Acceptance criteria** of the linked Linear issue (`Fixes HIF-NN` in the PR body),
    including error and empty cases.
 2. **Edge cases**: empty input, duplicates, retries, concurrent requests, timezones, limits.
 3. **Tests**: each behaviour has a test that would fail without the change; a `fix/*` branch

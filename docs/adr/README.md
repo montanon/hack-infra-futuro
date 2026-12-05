@@ -15,4 +15,6 @@
 | [0010](0010-swarm-delivers-a-stack.md) | Deliver a swarm issue as a stack of pull requests, one layer per task | Accepted |
 | [0011](0011-dev-integration-main-release.md) | Integrate in `dev`; release to `main` only through a `dev → main` pull request | Accepted |
 | [0012](0012-review-lens-on-every-change.md) | Run an independent review lens on every change, not only swarm issues | Accepted |
+| [0013](0013-personal-branches-feed-dev.md) | Give each person a branch of their own; it feeds `dev` through a release PR | Accepted |
+| [0014](0014-work-in-the-open.md) | Work in the open: every agent announces its work as a draft PR and on its Linear issue | Accepted |
 <!-- adr-index:end -->
