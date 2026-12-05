@@ -6,7 +6,7 @@ const load = () => listItems();
 export function App() {
   return (
     <main>
-      <h1>agentic-infra</h1>
+      <h1>hack-infra-futuro</h1>
       <ItemList load={load} />
     </main>
   );

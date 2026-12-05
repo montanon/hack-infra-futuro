@@ -13,7 +13,7 @@ so it would have passed before the fix too, and it proves nothing. CI enforces t
 
 1. **Reproduce by hand** (or from the Linear issue's steps). Write down the input, the actual
    result and the expected result.
-2. **Branch**: `git switch -c fix/team-123-slug origin/dev` (the `fix/` prefix is what makes CI
+2. **Branch**: `git switch -c fix/team-123-slug origin/$(git config hif.person)` (the `fix/` prefix is what makes CI
    run the red-first check; label the PR `bug` too).
 3. **Write the test** at the lowest layer that shows the bug (service before API, API before
    UI). Name it as the expected behaviour: `test_blank_name_is_rejected`.
@@ -32,7 +32,7 @@ so it would have passed before the fix too, and it proves nothing. CI enforces t
 9. Run the CI check locally if you want certainty:
 
    ```bash
-   uv run python -m scripts.checks.red_first --base origin/dev
+   uv run python -m scripts.checks.red_first --base origin/$(git config hif.person)
    ```
 
 ## Rules
