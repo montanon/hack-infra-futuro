@@ -12,6 +12,8 @@ handoff; a human approves them in a PR. One line each: the trap, then what to do
   regenerates its migration on top of its base branch (`make migration m="..."`), then `make check-migrations`.
 
 ## Running things
+- After any `<person> -> dev` release, every other personal branch is behind `dev`: run
+  `make sync-status` (Claude Code and Devin get it at session start) and follow its command.
 - `ModuleNotFoundError: No module named 'app'` from a script: run it as a module,
   `uv run python -m scripts.<name>`.
 - A new worktree has no `.env` and no `node_modules`: Claude Code copies what
