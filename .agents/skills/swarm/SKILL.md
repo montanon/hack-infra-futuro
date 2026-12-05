@@ -52,8 +52,10 @@ result a stack of small PRs, one layer per task, instead of one large PR. How st
 
 ## Steps
 
-1. **Load the issue** as in `implement-issue` (Linear `get_issue`, move to In Progress, assign).
-   `git fetch origin` and note the base: the SHA of `origin/dev` (ADR-0011).
+1. **Load the issue** as in `implement-issue` (Linear `get_issue`, move to In Progress, assign,
+   comment `Started: swarm for <person>`, ADR-0015). Post the plan's tasks on the issue once
+   approved, and comment each worker's handoff status as it arrives.
+   `git fetch origin` and note the base: the SHA of `origin/<person>`, where `<person>` is `git config hif.person` (ADR-0013).
 2. **Plan.** Run `swarm-planner` with the issue text. Show the plan to the human (size,
    decisions, layers, tasks, shared files) and get a yes. If it is S or M, switch to
    `implement-issue`.
@@ -94,7 +96,7 @@ result a stack of small PRs, one layer per task, instead of one large PR. How st
 9. **Hand over** with `ship`:
 
    ```bash
-   gh stack link --base dev --open feat/<issue>-1-<task> feat/<issue>-2-<task>   # bottom to top
+   gh stack link --base "$(git config hif.person)" --open feat/<issue>-1-<task> feat/<issue>-2-<task>   # bottom to top
    gh pr edit <layer PR> --title "<ISSUE>: <task> (k/n)" --body-file <body>
    bash .agents/scripts/pr.sh ready-stack <top PR>
    ```

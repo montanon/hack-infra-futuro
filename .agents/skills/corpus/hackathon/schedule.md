@@ -1,10 +1,15 @@
 # Schedule
-- Sources: https://hackinfrafuturo.cl/deck (slide 05, "Tentative event schedule", read in a browser 2026-11-29)
-- Last verified: 2026-11-29
+- Sources: https://platform.hackinfrafuturo.cl/dashboard#schedule (participant platform "Programa", read 2026-12-05), https://hackinfrafuturo.cl/welcome (opening deck slide 02, read 2026-12-05), https://hackinfrafuturo.cl/deck (slide 05, read 2026-11-29)
+- Last verified: 2026-12-05
 - Confidence: official
 
-The deck marks it as a **proposed** schedule: times, speakers and activities are subject to
-confirmation. Santiago time (UTC-3 in December).
+The participant platform's "Programa" (2026-12-05) matches the times below; it says the
+schedule "can change" and is kept up to date there, so check the platform for changes.
+Santiago time (UTC-3 in December).
+
+- **Teams can be formed or merged until Saturday 23:00** (platform; a team holds at most 4).
+- The opening deck (slide 02): hacking starts Saturday after the kickoff; **submissions close
+  Sunday 1:00 PM**; judging, final and awards Sunday 1:45-6:00 PM.
 
 ## Saturday 5 December (from 14:00)
 
@@ -23,20 +28,22 @@ confirmation. Santiago time (UTC-3 in December).
 |---|---|
 | 03:00-06:00 | Late-night food |
 | 08:00 | Breakfast |
-| **13:00** | **Project submission deadline.** Hacking ends; lunch until 13:45 |
-| 13:45-15:45 | Presentations from all teams: judges visit each table to see the projects |
-| 16:15-17:00 | Final presentations: finalists on stage |
+| **13:00** | **Project submission deadline.** The platform lists "Cierre de entrega de proyectos" as 13:00-13:45 |
+| 13:45-15:45 | Phase 1, table tournament: 1-2 judges visit each table for a live pitch and demo (`rules-and-judging.md`) |
+| 16:15-17:00 | Phase 2, stage final: finalists pitch to everyone; all judges score with the rubric |
 | 17:00-17:30 | Judges select the winners |
 | 17:30-18:00 | Awards ceremony and closing |
 
 ## What this means for planning
 
-- Building runs from Saturday 17:30 to Sunday 13:00: **19.5 hours**, and the challenge
-  details only arrive at 16:55, after the kickoff.
+- Building runs from Saturday 17:30 to Sunday 13:00: **19.5 hours**. The track briefs
+  were announced at the kickoff (`tracks.md`).
 - Judging is at the table, with the software running, then finalists demo on stage to
   "500 engineers and investors" (deck): a working demo beats slides. Keep the demo path
   tested end to end from the first hours (the walking skeleton).
 - Plan a feature freeze around Sunday 10:00, and keep the last three hours for the demo
   path and the submission.
+- The venue map (auditorium, outside, terrace, cafeteria, each table and its number) is on the
+  platform: find the team's table number there before 13:45 Sunday.
 - An earlier, unofficial transcription of the deck (participant notes) gave a 12:00 start
   and a 10:30 deadline. It is superseded by this version.

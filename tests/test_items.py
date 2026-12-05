@@ -27,7 +27,7 @@ def test_list_limit_is_clamped(session: Session) -> None:
 
 
 def test_name_that_fits_once_trimmed_is_accepted(client: TestClient) -> None:
-    # ASI-23: 202 characters as sent, 199 after trimming; it used to be rejected with 422.
+    # 202 characters as sent, 199 after trimming; it used to be rejected with 422.
     response = client.post("/api/items", json={"name": " " + "a" * 199 + "  "})
     assert response.status_code == 201
     assert response.json()["name"] == "a" * 199

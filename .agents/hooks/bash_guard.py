@@ -14,7 +14,7 @@ commands split on shell operators, ``bash -c``/``$(...)`` bodies recursed into),
 a commit message. A push is destructive when it forces (``-f`` in any short-flag cluster,
 ``--force``, ``--force-with-lease``, ``--force-if-includes``, a ``+refspec``), deletes
 (``--delete``/``-d``, ``:dst``), prunes, or mirrors. Destructive pushes to ``main``/``dev``/
-``master`` are blocked; force pushes to feature branches are not.
+``master`` and the personal branches (``PERSONAL``) are blocked; force pushes to feature branches are not.
 
 Merges: ``gh pr merge`` of a PR whose base is ``main`` (resolved with ``gh pr view``; an
 unresolvable base is refused), ``gh api`` writes to a PR's ``/merge`` or ``/merge-async``
@@ -38,7 +38,9 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Optional
 
-PROTECTED = ("main", "dev", "master")
+# ADR-0013: each person's branch is the trunk of their stacks. Keep in step with pr.sh.
+PERSONAL = ("ricky", "seba", "alonso", "trini")
+PROTECTED = ("main", "dev", "master", *PERSONAL)
 MERGE_PROTECTED = ("main", "master")
 
 _SEPARATORS = {";", ";;", "&", "&&", "|", "||", "|&", "(", ")", "\n"}

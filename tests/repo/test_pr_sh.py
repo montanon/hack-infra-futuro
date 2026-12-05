@@ -75,6 +75,7 @@ def _pr(number: int, head: str, base: str, behind: int = 0, red: bool = False) -
         "baseRefName": base,
         "state": "OPEN",
         "mergeable": "MERGEABLE",
+        "isDraft": False,
         "behind": behind,
         "checks": [{"name": "python", "bucket": "fail" if red else "pass"}],
     }
@@ -155,3 +156,38 @@ def test_ready_stack_stops_at_dev(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
     assert "2 layer(s)" in result.stdout
     assert "layer #30" not in result.stdout
+
+
+# ADR-0013: each person's branch (`ricky`, `seba`, `alonso`) is a trunk for that person's stacks;
+# it reaches `dev` through a `<person> -> dev` release PR, which is never a stack layer.
+PERSONAL_RELEASE = _pr(40, "seba", "dev", behind=1)
+ON_SEBA = _pr(41, "feat/s-1-api", "seba")
+ON_SEBA_TOP = _pr(42, "feat/s-2-ui", "feat/s-1-api")
+
+
+def test_a_personal_release_pr_is_not_a_stack_layer(tmp_path: Path) -> None:
+    prs = [PERSONAL_RELEASE, ON_SEBA, ON_SEBA_TOP]
+    result, _ = _run(tmp_path, prs, "ready", "40", default="dev")
+    assert "stack:" not in result.stdout, result.stdout + result.stderr
+
+
+def test_sync_merges_dev_into_a_personal_branch(tmp_path: Path) -> None:
+    result, log = _run(tmp_path, [PERSONAL_RELEASE, ON_SEBA, ON_SEBA_TOP], "sync", "40", default="dev")
+    assert "stacked" not in result.stdout, result.stdout + result.stderr
+    assert "pr update-branch 40" in log
+
+
+def test_ready_stack_stops_at_the_personal_branch(tmp_path: Path) -> None:
+    result, _ = _run(tmp_path, [PERSONAL_RELEASE, ON_SEBA, ON_SEBA_TOP], "ready-stack", "42", default="dev")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "2 layer(s)" in result.stdout
+    assert "layer #40" not in result.stdout
+
+
+def test_a_draft_pr_is_not_ready(tmp_path: Path) -> None:
+    # ADR-0015: work starts as a draft PR; hand-over means `gh pr ready` first.
+    draft = {**_pr(50, "feat/hif-50-x", "seba"), "isDraft": True}
+    result, _ = _run(tmp_path, [draft], "ready", "50", default="dev")
+    assert result.returncode != 0
+    assert "draft: yes" in result.stdout
+    assert "READY #50" not in result.stdout

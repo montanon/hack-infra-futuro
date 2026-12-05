@@ -1,5 +1,5 @@
 [project]
-name = "agentic-infra"
+name = "hack-infra-futuro"
 version = "0.1.0"
 description = "Python backend + TypeScript frontend starter with an agentic development setup."
 readme = "README.md"
@@ -31,7 +31,7 @@ package = false
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-extend-exclude = ["web"]
+extend-exclude = ["web", "data"]  # data/: private submodule (ADR-0014)
 force-exclude = true
 
 [tool.ruff.lint]

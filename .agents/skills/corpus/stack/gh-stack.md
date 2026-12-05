@@ -8,7 +8,8 @@ Why it matters here: a swarm issue ships as a stack, one layer per worker task (
 ## Traps first
 
 - **`gh stack link` assumes `main` as the trunk, not the repo's default branch** (seen with a
-  `dev` default, 2026-12-04): always pass `--base dev`. Once a PR is in a stack its base is
+  `dev` default, 2026-12-04): always pass `--base`. Here the trunk is your personal branch
+  (`--base "$(git config hif.person)"`, ADR-0013), never `dev`. Once a PR is in a stack its base is
   locked — `gh pr edit --base` fails — so a wrong trunk needs `gh stack unstack <N>`, fix the
   base, then re-link with `--base`.
 - **`gh stack merge` merges without a prompt** in a non-interactive terminal (or with `--yes`),

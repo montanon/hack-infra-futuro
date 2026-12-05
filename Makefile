@@ -75,8 +75,12 @@ contracts: ## ADRs, skills, agents, corpora, migrations, API types, swarm guards
 	uv run python scripts/checks/corpus_check.py
 	$(MAKE) -s check-migrations check-api-drift
 
+who: ## Who is working on what: open PRs grouped by person (ADR-0015)
+	python3 .agents/hooks/team_activity.py
+
 red-first: ## Prove this branch's new tests fail on the code before the fix
-	uv run python -m scripts.checks.red_first --base origin/dev
+	@person=$$(git config hif.person) || { echo "set your branch first: git config hif.person <ricky|seba|alonso|trini>"; exit 2; }; \
+	uv run python -m scripts.checks.red_first --base origin/$$person
 
 tla: ## Model-check every TLA+ spec (TLC in Docker; TLA_DOCKER=0 uses local Java)
 	TLA_DOCKER=$${TLA_DOCKER:-1} scripts/checks/tla_check.sh
@@ -93,4 +97,4 @@ check-fast: ## Quick pre-push loop
 	uv run pytest -x -q
 	$(WEB) npm run -s lint && npm run -s typecheck
 
-.PHONY: help setup link-agents sync-agents dev-api dev-web fmt lint test gen-api check-api-drift check-migrations migration adr-index contracts red-first tla secrets check check-fast
+.PHONY: who help setup link-agents sync-agents dev-api dev-web fmt lint test gen-api check-api-drift check-migrations migration adr-index contracts red-first tla secrets check check-fast

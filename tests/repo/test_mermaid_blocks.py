@@ -15,7 +15,7 @@ BLOCK = re.compile(r"```mermaid\n(.*?)```", re.DOTALL)
 BAD_ID = re.compile(r"(?:^|\s|-->)\s*([xXoO])(?=[\[({>\s]|$)", re.MULTILINE)
 # Labels ("..." and |...|) are text, not node ids: drop them before looking for ids.
 LABEL = re.compile(r'"[^"]*"|\|[^|]*\|')
-FILES = [p for p in ROOT.rglob("*.md") if not {"node_modules", ".venv", ".git"} & set(p.parts)]
+FILES = [p for p in ROOT.rglob("*.md") if not {"node_modules", ".venv", ".git", "data"} & set(p.parts)]
 
 
 def _blocks() -> list[tuple[str, str]]:
