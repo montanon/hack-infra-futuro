@@ -48,8 +48,10 @@ The law prevails in both.
 - **Competent court**: the Tribunal Ambiental of the place where the project was evaluated:
   Ley 20.600 art. 17 N° 5 for the general art. 20 claim (and revisión under art. 25 quinquies;
   not amended by Ley 21.850), N° 6 for PAC observers' claims (replaced by Ley 21.850 art. 14).
-  Against the sentencia definitiva only casación (fondo or forma) to the Corte Suprema; other
-  rulings appealable to the Corte de Apelaciones in 10 días (Ley 20.600 art. 26). The jurisdictions above come
+  Against the sentencia definitiva only casación (fondo or forma) to the Corte Suprema; the
+  listed interlocutory rulings (inadmissibility, injunctions and their renewals, the order to
+  receive evidence, rulings that end the case) are appealable to the Corte de Apelaciones in 10
+  días; nothing else is (Ley 20.600 art. 26). The jurisdictions above come
   from the Segundo Tribunal's FAQ, not from the text of Ley 20.600.
 - **Injunctions suspending an RCA** (new, Ley 20.600 art. 24): 30 días corridos, renewable,
   never more than 6 months in total, except a new one for grave and irreversible risk or

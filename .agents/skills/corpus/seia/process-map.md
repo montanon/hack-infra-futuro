@@ -122,7 +122,7 @@ flowchart TD
         START -->|"No"| CAD(["SMA verifies the lapse; SEA declares caducidad<br/>Ley art. 25 ter · RSEIA art. 73"])
         START -->|"Yes"| SMA["SMA inspects RCA conditions; may suspend<br/>the RCA temporarily with Tribunal authorisation<br/>LOSMA art. 3 g, h · SNIFA"]
         SMA --> SANC["Sanction procedure · leve / grave / gravísima<br/>fines up to 1,000 / 5,000 / 10,000 UTA, closure, RCA revocation<br/>LOSMA arts. 36, 38, 39 · claim to the Tribunal in 15 días hábiles (art. 56)"]
-        START -. "while executing: variables changed substantially,<br/>impact became significant, or climate change" .-> REV["RCA revisión by the SEA (RSEIA art. 74)<br/>ex officio or at request of proponent, directly affected or SMA<br/>Ley art. 25 quinquies · appealable under art. 20"]
+        LIFE -. "while executing: variables changed substantially,<br/>impact became significant, or climate change" .-> REV["RCA revisión by the SEA (RSEIA art. 74)<br/>ex officio or at request of proponent, directly affected or SMA<br/>Ley art. 25 quinquies · appealable under art. 20"]
         LIFE -. "new modification" .-> A0
     end
 

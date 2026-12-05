@@ -1,5 +1,5 @@
 # Sectoral environmental permits (PAS), RSEIA arts. 111-161
-- Sources: Ley 19.300 arts. 8, 15, 18, 24, Ley 21.770 art. 4, DS 40/2012 arts. 18, 19, 35, 47, 107-161 and 6º transitorio (version 2026-01-21), BCN consolidated text (idNorma 1053563) as of 2026-12-05; for the granting agency, the laws each permit cites, as consolidated by BCN on 2026-12-05: Código de Minería (idNorma 29668) art. 17, Ley de Caza (30840) arts. 5, 9, 25, Ley 17.288 (28892) arts. 11-12, 22-23, 30-31, Código de Aguas (5605) arts. 41, 58, 63, 66, 171, 294, LGUC (13560) art. 55, Ley 11.402 art. 11, Ley 18.378 art. 4, Ley 18.302 art. 67, Ley 20.551 art. 6, Ley 20.283 arts. 5, 19, 60, Ley 20.256 art. 11, LGPA art. 99, Código Sanitario arts. 71, 74, 79, 80, DS 148/2003, DS 1/1992 MINDEF arts. 4, 108-140, DS 43/1990, DS 13/1995, DS 248/2006, DS 132/2002, DS 4/2009, OGUC art. 4.14.2, Código de Aguas arts. 66 bis, 171, Ley 18.302 art. 4, Ley 20.283 art. 19, Ley 21.600 arts. 152, 4º-5º transitorios, Ley 21.770 art. 4 a, SEA guías trámite https://www.sea.gob.cl/guias-para-los-permisos-ambientales-sectoriales-pas, SEA Res. Ex. 202399101279, DS 189/2005 MINSAL art. 5, DS 297/2020 Interior arts. 1, 2, 4, 6 (BCN idNorma 1170705, version 2023-01-06); audited by an independent review on 2026-12-05
+- Sources: Ley 19.300 arts. 8, 15, 18, 24, Ley 21.770 art. 4 a, DS 40/2012 arts. 18, 19, 35, 38, 44, 46, 47, 50, 56, 58, 107-161 and 6º transitorio (version 2026-01-21), BCN consolidated text (idNorma 1053563) as of 2026-12-05; for the granting agency, the laws each permit cites, as consolidated by BCN on 2026-12-05: Código de Minería (idNorma 29668) art. 17, Ley de Caza (30840) arts. 5, 9, 25, Ley 17.288 (28892) arts. 11-12, 22-23, 30-31, Código de Aguas (5605) arts. 41, 58, 63, 66, 66 bis, 171, 294, LGUC (13560) art. 55, Ley 11.402 art. 11, Ley 18.378 art. 4, Ley 18.302 arts. 4, 67, Ley 20.551 art. 6, Ley 20.283 arts. 5, 19, 60, Ley 20.256 art. 11, LGPA art. 99, Código Sanitario arts. 71, 74, 79, 80, DS 148/2003, DS 1/1992 MINDEF arts. 4, 108-140, DS 43/1990, DS 13/1995, DS 248/2006, DS 132/2002, DS 4/2009, OGUC art. 4.14.2, Ley 21.600 arts. 152, 4º-5º transitorios, SEA guías trámite https://www.sea.gob.cl/guias-para-los-permisos-ambientales-sectoriales-pas, SEA Res. Ex. 202399101279, DS 189/2005 MINSAL art. 5, DS 297/2020 Interior arts. 1, 2, 4, 6 (BCN idNorma 1170705, version 2023-01-06); audited by an independent review on 2026-12-05
 - Last verified: 2026-12-05
 - Confidence: unverified
 
@@ -20,7 +20,8 @@ and SEA's guías trámite (RSEIA art. 110) on 2026-12-05; SEA publishes guides f
 - A missing PAS that keeps the Comisión or Director from ruling is required from the agency,
   then deemed granted after 15 (EIA) or 10 (DIA) días; a favourable RCA bars refusal on
   environmental grounds (Ley arts. 15, 18, 24; RSEIA arts. 46, 58).
-- **Ley 21.770 art. 4 a** (in force since 2025-09-29) has two regimes. Permits processed
+- **Ley 21.770 art. 4 a** (published in the Diario Oficial 2025-09-29; **its
+  effective date was not checked**: read its transitorios before relying on it) has two regimes. Permits processed
   entirely in the SEIA (únicamente ambientales): the agency must issue the terminal act inside
   the evaluation, conditioned on a favourable RCA; if it has not by the RCA, the 15/10-día rule
   applies and the RCA records the permit as granted. Mixtos: the sectoral procedure follows Ley
@@ -69,7 +70,8 @@ flowchart TD
 
 ## The permits
 
-Agency: **confirmed** = named in the cited law's text; *inferred* = not named, best reading.
+Agency: **confirmed** = named in the cited law's text, or, where the row says so, in the SEA's
+guía trámite for that PAS (RSEIA art. 110); *inferred* = not named, best reading.
 
 | Art. | Permit | Legal basis | Agency (id) |
 |---|---|---|---|
@@ -82,7 +84,7 @@ Agency: **confirmed** = named in the cited law's text; *inferred* = not named, b
 | 117 | Restocking and seeding of aquatic species (recreational fishing) | Ley 20.256 art. 11 | confirmed `subpesca` (or its Director Zonal) |
 | 118 | Aquaculture in management areas (AMERB) | DS 314/2004 MINECON art. 7 | `subpesca` under the last text (arts. 7, 11), but **DS 314/2004 is derogated** (see trap) |
 | 119 | Research fishing | DS 430/1991 (LGPA) art. 99 | confirmed `subpesca` |
-| 120 | Works in a Santuario de la Naturaleza | Ley 17.288 art. 31 | confirmed `sbap` by text ("autorización previa del Servicio"; RSEIA 6º transitorio kept it with `cmn` only until the SBAP law, published 2023-09-06). The repeal of art. 31 (Ley 21.600 art. 152 N° 3) takes effect only after the reclassification process (4º and 5º transitorios). SBAP began operating 2026-02-01 per press (second-hand). **Not verified:** when SBAP began ruling on PAS 120 |
+| 120 | Works in a Santuario de la Naturaleza | Ley 17.288 art. 31 | confirmed `sbap` by text ("autorización previa del Servicio"; RSEIA 6º transitorio kept it with `cmn` only until the SBAP law, published 2023-09-06). The repeal of art. 31 (Ley 21.600 art. 152 N° 3) takes effect only after the reclassification process (4º and 5º transitorios). The SEA reported taking part in the launch of SBAP's operations on 2026-02-02 (https://www.sea.gob.cl/noticias/servicio-de-evaluacion-ambiental-participa-en-lanzamiento-de-operaciones-de-sbap); no official text read gives the start date. **Not verified:** when SBAP began ruling on PAS 120 |
 | 121 | Mining in national parks, reserves or natural monuments | Código de Minería art. 17 N° 2 | **underlying permit repealed** (see trap) |
 | 122 | Mining in guano deposits or places of historical or scientific interest | Código de Minería art. 17 N° 6 | confirmed `presidente-republica` |
 | 123 | Releasing wildlife into the wild | Ley 19.473 art. 25 | confirmed `sag` jointly with `sbap` |
@@ -122,5 +124,5 @@ Agency: **confirmed** = named in the cited law's text; *inferred* = not named, b
 | 157 | Regulation or defence works on natural channels | Código de Aguas art. 171 | confirmed `dga`, which grants it; also needs `doh` approval, 30 días hábiles (Código de Aguas art. 171 N° 1; SEA guía PAS 157, 2022) |
 | 158 | Artificial aquifer recharge | Código de Aguas art. 66 (now art. 66 bis) | confirmed `dga`: now art. 66 bis, prior favourable DGA report (see trap) |
 | 159 | Gravel and sand extraction from riverbeds | Ley 11.402 art. 11 | confirmed `municipalidad`, after a favourable report of the Dirección General de Obras Públicas (`dgop`) |
-| 160 | Subdividing or building on rural land outside urban limits | DFL 458/1975 (LGUC) art. 55 incs. 3-4 | confirmed: subdivision authorised by `seremi-agricultura` after a favourable report of `seremi-minvu`; construction needs favourable reports of `seremi-minvu` and `sag` before the municipal works department (`dom`) approves. DS 297/2020 Interior moved the art. 55 reports to the `gobierno-regional` where a PRI/PRM regulates the area, but only **temporarily**: one year from the end of a 270-día period after publication (arts. 4, 6; published 2021-12-31), i.e. to about 2023-09; its consolidated text (version 2023-01-06) has no extension. The SEA's 2023 resolution (Res. Ex. 202399101279) still named both |
+| 160 | Subdividing or building on rural land outside urban limits | DFL 458/1975 (LGUC) art. 55 incs. 3-4 | confirmed: subdivision authorised by `seremi-agricultura` after a favourable report of `seremi-minvu`; construction needs favourable reports of `seremi-minvu` and `sag` before the municipal works department (`dom`) approves. DS 297/2020 Interior moved the art. 55 reports to the `gobierno-regional` where a PRI/PRM regulates the area, but only **temporarily**: one year from the end of a 270-día period after publication (arts. 4, 6; published 2021-12-31), i.e. to about 2023-09; BCN's consolidated text (version 2023-01-06, the latest read) has no extension; a later renewal was not checked. The SEA's 2023 resolution (Res. Ex. 202399101279) still named both |
 | 161 | Pronouncement on the industrial qualification of a facility (not a permit) | RSEIA art. 161 | confirmed `seremi-salud`, case by case (RSEIA art. 161; OGUC art. 4.14.2) |
