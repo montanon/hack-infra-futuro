@@ -22,7 +22,7 @@ only the geodata:
     GIT_LFS_SKIP_SMUDGE=1 git submodule update --init data/seia
     cd data/seia && git checkout main && git lfs pull --include "geodata/**"
 
- GeoJSON in EPSG:4326 is in
+GeoJSON in EPSG:4326 is in
 `layers/`; files as published are in `raw/`; licences and credit lines are in `SOURCES.md`. Keep
 it out of this public repo. Turning the downloader into a tested script here: Linear HIF-2.
 
