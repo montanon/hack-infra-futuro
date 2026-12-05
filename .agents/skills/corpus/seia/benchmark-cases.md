@@ -11,7 +11,7 @@ can be compared, and each ends differently, so together they cover the whole pro
 
 | # | Case | Outcome | Exercises |
 |---|---|---|---|
-| 1 | Cerrillos Data Center (Google, 2019) | Approved → reclamación → Tribunal Ambiental partially annuls → RCA renounced | Two ICSARA rounds, PAC request refused, appeals, judicial review, renuncia |
+| 1 | Cerrillos Data Center (Google, 2019) | Approved → invalidation requests rejected → Tribunal Ambiental partially annuls → RCA renounced | Two ICSARA rounds, PAC request refused (reposición rejected), invalidación, judicial review, renuncia |
 | 2 | Datacenter ST5 (Equinix, 2024) | Approved under the current rules | Two ICSARA rounds, field visit, PAC opened for a DIA, PAS, repeated suspensions |
 | 3 | Data Center EDCSCL11 (EdgeConneX, 2021) | Withdrawn 4 weeks after the ICSARA | The negative class: ICSARA observations with no adenda |
 
@@ -50,7 +50,7 @@ the water use is what the court later found under-assessed. Folio 2019-13-92; 10
 | 2019-08-09 → 09-10 | Pronouncements: ~17 "con observaciones" (municipalities, DGA, SEREMIs, CMN, SISS), a few "conforme", some "no participación" |
 | 2019-08-19 | PAC requested by a group of natural persons |
 | 2019-08-29 | **ICSARA** (No. 1552) |
-| 2019-09-09 | **Resolution: no PAC** (No. 0532); reposición filed 2019-09-11, rejected (appeals tab) |
+| 2019-09-09 | **Resolution: no PAC** (No. 0532); a reposición against it was rejected (Res. Ex. 0641, 2019-11-08) |
 | 2019-10-17 | Suspension extended at proponent's request (Res. 600/2019) |
 | 2019-10-30 | **Adenda** |
 | 2019-11-15 → 12-06 | Pronouncements on the adenda (several still "con observaciones": DGA, municipalities, CMN, SEREMI Salud) |
@@ -60,17 +60,21 @@ the water use is what the court later found under-assessed. Folio 2019-13-92; 10
 | 2020-02-04 | Comité Técnico; extra report requested from the DGA (aquifer) |
 | 2020-02-07 | **ICE** |
 | 2020-02-25 | **RCA 127/2020: approved** (Comisión de Evaluación) |
-| 2020-04-06, 04-07 | Two reclamaciones (Ley 19.300 art. 20), rejected (appeals tab) |
+| 2020-04-06, 04-07 | Two **solicitudes de invalidación** of the RCA (shown as "Recurso Administrativo" on the appeals tab; each is its own sub-file) |
+| 2020-05-04 | Both merged (Res. 247/2020) and invalidation proceedings opened (Res. 248/2020); the proponent's reposición against opening them rejected (Res. 293/2020, 2020-06-05) |
+| 2021-01-13 | **Invalidation rejected** (Res. Ex. 524/2020, SEA Región Metropolitana) |
 | 2021-07-02 | Rectification of a DIA document (Res. 463) |
 | 2024-02-26 | Segundo Tribunal Ambiental, roles R-270-2020 and R-271-2020 (joined): RCA and the Dirección Ejecutiva's decision partially annulled for lack of grounds on the aquifer and on climate change; RCA to be supplemented. **Second-hand** (press; the ruling PDF was not read) |
 | 2024-09-03 | Proponent's letter renouncing the RCA |
 | 2024-09-12 | **Renuncia RCA** accepted (Res. Ex. 202413001362) |
 
 **Second-hand (press, February and September 2024; La Tercera, BioBioChile, Emol):** the
-reclamaciones came from 14 neighbours and the Municipalidad de Cerrillos; the Dirección
-Ejecutiva rejected them by Res. Ex. 524/2020; Google said it would redesign with air cooling
-and start a new evaluation. **Not verified:** whether the ruling went to the Corte Suprema; who
-filed each reclamación (the appeals tab gives dates and outcomes only).
+court claims came from a group of neighbours and the Municipalidad de Cerrillos; Google said
+it would redesign with air cooling and start a new evaluation. Press attributes Res. Ex.
+524/2020 to the Dirección Ejecutiva, but the file shows it signed by **SEA Región
+Metropolitana**: trust the file. The invalidation route (Ley 19.880 art. 53, then the
+Tribunal Ambiental) is not the art. 20 reclamación route: an agent must tell them apart.
+**Not verified:** whether the ruling went to the Corte Suprema.
 
 ## 2. Datacenter ST5 (id_expediente 2161802015)
 
