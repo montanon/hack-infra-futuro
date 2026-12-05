@@ -225,7 +225,7 @@ hard rule or a gate needs an ADR.
 
 ## Code Review Rules
 
-Codex code review reads this section on every PR; the full checklist is `REVIEW.md`. Flag:
+Codex code review reads this section when it reviews a PR; the full checklist is `REVIEW.md`. Flag:
 
 - An acceptance criterion of the linked Linear issue unmet, including error and empty cases.
 - A behaviour with no test that fails without it; a `fix/*` branch with no red-first evidence.
@@ -233,6 +233,8 @@ Codex code review reads this section on every PR; the full checklist is `REVIEW.
   `web/src/api/schema.gen.ts`.
 - A layer break (`app/api` → `app/services` → `app/db`; frontend HTTP outside `web/src/api/`).
 - A secret, token, internal URL or personal data; a new `noqa`, `type: ignore` or
-  `eslint-disable` with no reason; a corpus fact with no source, date or confidence.
+  `eslint-disable` with no reason; a rule or gate loosened with no ADR; a corpus fact with no
+  source, date or confidence.
+- Calls to functions or endpoints that do not exist yet; one concept implemented twice.
 
 Each finding gives a concrete failure scenario. Skip style: the linters enforce it.
