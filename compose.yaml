@@ -8,7 +8,7 @@ services:
       POSTGRES_DB: ${DB_NAME:-hif}
       POSTGRES_USER: ${DB_USER:-hif}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env (cp .env.sample .env)}
-    ports: ["${DB_PORT:-5432}:5432"]
+    ports: ["127.0.0.1:${DB_PORT:-5432}:5432"]
     volumes:
       - db-data:/var/lib/postgresql # PG 18 images: mount here, not .../data
       - ./packages/db/initdb/20-create-test-db.sql:/docker-entrypoint-initdb.d/20-create-test-db.sql:ro
@@ -30,7 +30,7 @@ services:
       DB_NAME: ${DB_NAME:-hif}
       DB_USER: ${DB_USER:-hif}
       DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env (cp .env.sample .env)}
-    ports: ["${PLATFORM_API_PORT:-8000}:8000"]
+    ports: ["127.0.0.1:${PLATFORM_API_PORT:-8000}:8000"]
     depends_on:
       db:
         condition: service_healthy
@@ -45,7 +45,7 @@ services:
     build: apps/platform/web
     environment:
       API_UPSTREAM: platform-api:8000
-    ports: ["${PLATFORM_WEB_PORT:-5173}:8080"]
+    ports: ["127.0.0.1:${PLATFORM_WEB_PORT:-5173}:8080"]
     depends_on:
       platform-api:
         condition: service_healthy
@@ -66,7 +66,7 @@ services:
       DB_NAME: ${DB_NAME:-hif}
       DB_USER: ${DB_USER:-hif}
       DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env (cp .env.sample .env)}
-    ports: ["${CITIZEN_API_PORT:-8001}:8000"]
+    ports: ["127.0.0.1:${CITIZEN_API_PORT:-8001}:8000"]
     depends_on:
       db:
         condition: service_healthy
@@ -81,7 +81,7 @@ services:
     build: apps/citizen/web
     environment:
       API_UPSTREAM: citizen-api:8000
-    ports: ["${CITIZEN_WEB_PORT:-5174}:8080"]
+    ports: ["127.0.0.1:${CITIZEN_WEB_PORT:-5174}:8080"]
     depends_on:
       citizen-api:
         condition: service_healthy
