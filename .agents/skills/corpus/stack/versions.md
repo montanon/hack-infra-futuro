@@ -1,5 +1,5 @@
 # Versions and pins
-- Sources: `pyproject.toml`, `uv.lock`, `web/package.json`, `web/package-lock.json` in this repository; npm peer-dependency errors observed while installing (2026-11-29), https://docs.github.com/en/pull-requests/reference/stacked-prs-cli-commands, https://docs.github.com/en/pull-requests/get-started/stacked-prs-quickstart
+- Sources: `pyproject.toml`, `uv.lock`, `apps/*/web/package.json`, `apps/*/web/package-lock.json`, `compose.yaml` in this repository; npm peer-dependency errors observed while installing (2026-11-29), https://docs.github.com/en/pull-requests/reference/stacked-prs-cli-commands, https://docs.github.com/en/pull-requests/get-started/stacked-prs-quickstart
 - Last verified: 2026-12-03
 - Confidence: official
 
@@ -8,7 +8,8 @@
 | Python | 3.12 (`.python-version`) | yes | Target of ruff and mypy |
 | uv | any recent | no | `uv.lock` is the source of truth; CI runs `uv sync --locked` |
 | FastAPI, SQLAlchemy 2, Alembic, pydantic-settings | locked in `uv.lock` | lock only | — |
-| Node | 22 (`web/.node-version`) | yes | CI and local agree |
+| PostgreSQL + PostGIS | `postgis/postgis:18-3.7` (`compose.yaml`, CI) | yes | amd64-only image; ADR-0015 |
+| Node | 22 (`apps/*/web/.node-version`) | yes | CI and local agree |
 | TypeScript | `~5.9` | **yes** | TypeScript 7 and 6 exist, but `typescript-eslint` 8 accepts `<6.1` and `openapi-typescript` 7 requires `^5.x`. Move up when both allow it |
 | ESLint | 10 (flat config) | lock only | — |
 | Vite / Vitest | 8 / 5 | lock only | — |

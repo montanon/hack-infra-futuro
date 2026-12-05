@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GUIDE = ROOT / "docs" / "field-guide" / "index.md"
 MAX_LINES = 60
-PATH = re.compile(r"`((?:\.agents|\.claude|\.kiro|app|web|tests|scripts|specs|docs|alembic)/[^`\s*<>]*)`")
+PATH = re.compile(r"`((?:\.agents|\.claude|\.kiro|apps|packages|tests|scripts|specs|docs)/[^`\s*<>]*)`")
 
 
 def check(guide: Path = GUIDE, root: Path = ROOT) -> list[str]:

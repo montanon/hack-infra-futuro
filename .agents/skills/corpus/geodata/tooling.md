@@ -9,8 +9,8 @@ registries that day. The command lines were written from knowledge: check each f
 
 ## Traps first
 
-- **This repo uses SQLite (`app/settings.py`) and bans raw SQL** (`sqlalchemy.text`) in app
-  code. That rules out DuckDB and raw PostGIS SQL in `app/`. Use DuckDB only in offline scripts.
+- **This repo uses PostgreSQL 18 + PostGIS (ADR-0015) and bans raw SQL** (`sqlalchemy.text`) in
+  app code. Use DuckDB only in offline scripts.
 - **maplibre-gl v6 is ES-module only.** It has no default import, and the worker URL must be
   set for Vite:
   ```ts
@@ -46,7 +46,7 @@ registries that day. The command lines were written from knowledge: check each f
 3. **Frontend.**
    - Map library: react-map-gl 8 (`react-map-gl/maplibre`) with maplibre-gl 6.
    - Basemap: OpenFreeMap positron.
-   - Overlays: PMTiles from `web/public/`.
+   - Overlays: PMTiles from `apps/citizen/web/public/`.
    - Live WMS only for layers that cannot be downloaded.
 
 **Rejected options.**

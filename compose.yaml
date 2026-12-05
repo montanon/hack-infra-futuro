@@ -1,0 +1,24 @@
+name: hif
+
+services:
+  db:
+    image: postgis/postgis:18-3.7
+    platform: linux/amd64 # the image is published for amd64 only; Apple Silicon emulates it
+    environment:
+      POSTGRES_DB: ${DB_NAME:-hif}
+      POSTGRES_USER: ${DB_USER:-hif}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env (cp .env.sample .env)}
+    ports: ["${DB_PORT:-5432}:5432"]
+    volumes:
+      - db-data:/var/lib/postgresql # PG 18 images: mount here, not .../data
+      - ./packages/db/initdb/20-create-test-db.sql:/docker-entrypoint-initdb.d/20-create-test-db.sql:ro
+    healthcheck:
+      # TCP on purpose: during first init the server listens only on the socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+volumes:
+  db-data:

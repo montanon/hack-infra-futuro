@@ -15,10 +15,10 @@ ROOT = Path(__file__).resolve().parents[2]
 ADR_DIR = ROOT / "docs" / "adr"
 REF = re.compile(r"\bADR[- ](\d{4})\b")
 STATUS = re.compile(r"^- Status: (.+)$", re.MULTILINE)
-SCANNED_DIRS = ("app", "web/src", "scripts", "tests", ".agents", "docs/field-guide")
+SCANNED_DIRS = ("apps", "packages", "scripts", "tests", ".agents", "docs/field-guide")
 SCANNED_FILES = ("AGENTS.md", "ONBOARDING.md", "README.md", "REVIEW.md", "CLAUDE.md")
 SUFFIXES = {".py", ".ts", ".tsx", ".md", ".json", ".sh"}
-SKIP_PARTS = {"node_modules", "__pycache__", ".venv"}
+SKIP_PARTS = {"node_modules", "__pycache__", ".venv", "dist"}
 
 
 def adr_statuses(adr_dir: Path) -> dict[str, str]:

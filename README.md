@@ -12,10 +12,14 @@ Built for the Hack Infra Futuro 2026 hackathon (Santiago, 5-6 December).
 ## Quick start
 
 ```bash
-make setup        # deps, pre-push hook, .claude/ links, local .env
-make dev-api      # http://localhost:8000/docs
-make dev-web      # http://localhost:5173
-make check        # every gate CI runs
+make setup              # deps, pre-push hook, .claude/ links, local .env
+make db                 # PostgreSQL 18 + PostGIS (Docker Compose)
+make migrate            # apply the migrations
+make dev-platform-api   # http://localhost:8000/docs
+make dev-platform-web   # http://localhost:5173
+make dev-citizen-api    # http://localhost:8001/docs
+make dev-citizen-web    # http://localhost:5174
+make check              # every gate CI runs (needs make db)
 ```
 
 Requires git, uv, Node 22, the GitHub CLI 2.90+, jq and the `gh-stack` extension
@@ -66,10 +70,12 @@ Node 22 (also in non-interactive shells, which agents use), and Linear signed in
 ## Layout
 
 ```
-app/          api → services → db          web/       React + Vite; src/api/ is the HTTP boundary
-alembic/      migrations                   tests/     backend and tooling tests
-scripts/      checks and generators        specs/     TLA+ models
-docs/adr/     decisions                    .agents/   skills, rules, hooks, corpus (every agent)
+apps/platform/api/   operator API (api → services → db)  apps/platform/web/  its React + Vite frontend
+apps/citizen/api/    citizen API                          apps/citizen/web/   its React + Vite frontend
+packages/db/         shared models + migrations           compose.yaml        db, APIs and webs
+tests/               backend and tooling tests            scripts/            checks and generators
+specs/               TLA+ models                          docs/adr/           decisions
+.agents/             skills, rules, hooks, corpus (every agent)
 ```
 
 The `corpus` skill (`.agents/skills/corpus/`) holds the sourced facts about the hackathon,

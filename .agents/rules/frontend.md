@@ -1,6 +1,6 @@
 ---
 paths:
-  - "web/**"
+  - "apps/*/web/**"
 ---
 # Frontend rules
 
@@ -12,4 +12,5 @@ paths:
 4. Components stay under 300 lines and complexity 10 (lint errors). Split by responsibility.
 5. Data loading is passed in or lives in a hook, so components are testable without a server.
 6. Import with the `@/` alias; type-only imports use `import type`.
-7. Before pushing: `npm run lint && npm run typecheck && npm test` in `web/` (or `make check`).
+7. Before pushing: `npm run lint && npm run typecheck && npm test` in the app's web folder
+   (`apps/<app>/web`), or `make check`.

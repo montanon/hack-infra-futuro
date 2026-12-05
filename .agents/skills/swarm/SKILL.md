@@ -84,7 +84,7 @@ result a stack of small PRs, one layer per task, instead of one large PR. How st
 7. **Verify every layer yourself**: on each layer branch, bottom up, run its acceptance tests
    and `make check-fast`; on the top layer, `make check`. Do not rely on the handoffs.
    Check that no layer relaxed a gate:
-   `git diff <base> feat/<issue>-<n>-<task> -- pyproject.toml web/eslint.config.js web/tsconfig.json Makefile .github`
+   `git diff <base> feat/<issue>-<n>-<task> -- pyproject.toml apps/*/web/eslint.config.js apps/*/web/tsconfig.json Makefile .github`
    prints nothing, and `git diff <base> feat/<issue>-<n>-<task> | grep -E '^\+.*(noqa|type: ignore|eslint-disable)'`
    finds nothing the plan asked for. Undo any you find and fix the code instead.
 8. **Review**: one `review-diff` per layer (base: the layer below; for layer 1, the base SHA)

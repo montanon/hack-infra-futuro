@@ -6,7 +6,7 @@ Short, hard-won notes every agent reads at session start (Claude Code and Devin 
 handoff; a human approves them in a PR. One line each: the trap, then what to do.
 
 ## Generated files
-- `web/openapi.json` and `web/src/api/schema.gen.ts` conflict on almost every parallel merge:
+- `apps/<app>/web/openapi.json` and `apps/<app>/web/src/api/schema.gen.ts` conflict on almost every parallel merge:
   never resolve them by hand; take either side, then `make gen-api` and commit.
 - Two PRs that each add an Alembic migration leave two heads: the second to merge
   regenerates its migration on top of its base branch (`make migration m="..."`), then `make check-migrations`.
