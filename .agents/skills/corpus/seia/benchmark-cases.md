@@ -6,10 +6,10 @@
 <!-- Facts in your own words, each traceable to a source above. Mark gaps as **not in docs**. -->
 
 Confidence is mixed: the e-SEIA facts (timelines, documents, typologies, outcomes in the
-files) and the court ruling's text are **official**; the ruling was read from a copy hosted
-by El Mostrador that carries the Tribunal's e-signature code, not checked against
-tribunalambiental.cl. Google's ownership and plans come from the press and are
-**second-hand**, marked where they appear.
+files) are **official**. The court ruling is official text read from a **third-party copy**
+(hosted by El Mostrador, with the Tribunal's e-signature code, not checked against
+tribunalambiental.cl): treat it as second-hand until verified there. Google's ownership and
+plans come from the press and are **second-hand**. Hence the file's header says second-hand.
 
 Three real Declaraciones de Impacto Ambiental (DIA) for data centres, all in the Región
 Metropolitana, read from e-SEIA in a browser on 2026-12-05. They are of the same kind, so they
@@ -17,7 +17,7 @@ can be compared, and each ends differently, so together they cover the whole pro
 
 | # | Case | Outcome | Exercises |
 |---|---|---|---|
-| 1 | Cerrillos Data Center (Google per press, 2019) | Approved → invalidation requests rejected → Tribunal Ambiental partially annuls (press) → RCA renounced | Two ICSARA rounds, PAC request refused (reposición rejected), invalidación, judicial review, renuncia |
+| 1 | Cerrillos Data Center (Google per press, 2019) | Approved → invalidation requests rejected → Tribunal Ambiental partially annuls (ruling) → RCA renounced | Two ICSARA rounds, PAC request refused (reposición rejected), invalidación, judicial review, renuncia |
 | 2 | Datacenter ST5 (Equinix, 2024) | Approved under the current rules | Two ICSARA rounds, field visit, PAC opened for a DIA, PAS, repeated suspensions |
 | 3 | Data Center EDCSCL11 (EdgeConneX, 2021) | Withdrawn 4 weeks after the ICSARA | The negative class: ICSARA observations with no adenda |
 
@@ -70,15 +70,19 @@ the water use is what the court later found under-assessed. Folio 2019-13-92; 10
 | 2020-04-06, 04-07 | Two **solicitudes de invalidación** of the RCA (shown as "Recurso Administrativo" on the appeals tab; each is its own sub-file) |
 | 2020-05-04 | Both merged (Res. 247/2020) and invalidation proceedings opened (Res. 248/2020); the proponent's reposición against opening them rejected (Res. 293/2020, 2020-06-05) |
 | 2020-10-28 | **Invalidation rejected** by the SEA's Dirección Ejecutiva (Res. Ex. 524/2020, per the ruling). e-SEIA shows it uploaded on 2021-01-13 by SEA Región Metropolitana |
-| 2020-11-11 | Court claim (Ley 20.600 art. 17 Nº 8) against Res. Ex. 524/2020; first declared inadmissible, admitted after the Corte Suprema overturned that (2021-06-23); roles R-271-2020 and R-270-2020 joined |
+| 2020-11-11 | Court claims (Ley 20.600 art. 17 Nº 8) against Res. Ex. 524/2020: **R-271-2020** by the Municipalidad de Cerrillos and **R-270-2020** by a group of residents. R-270 was first declared inadmissible; after the Corte Suprema set that aside (its date is not in the ruling), the Tribunal admitted it on 2021-06-23 and joined it to R-271 |
+| 2022-06-07 | Pertinencia: the SEA rules that replacing water cooling towers with air-cooled chillers (no groundwater use) **needs no new evaluation** (Res. Ex. 202213101388). The municipality then withdrew R-271, and all but one R-270 claimant withdrew |
 | 2021-07-02 | Rectification of a DIA document (Res. 463) |
-| 2024-02-26 | **Segundo Tribunal Ambiental**, R-271-2020 (acum. R-270-2020): claim partly upheld; RCA 127/2020 **partially annulled**; the evaluation goes back to before the last ICSARA to assess climate-change effects on the water component (Acuífero Santiago Central), considering a change to the cooling system: new ICSARA, new adenda, new pronouncements, new ICE, then a complementary RCA. The rest of the RCA is suspended until then; no costs |
+| 2024-02-26 | **Segundo Tribunal Ambiental**, R-271-2020 (acum. R-270-2020): claim partly upheld; RCA 127/2020 **partially annulled**; the evaluation goes back to before the last ICSARA to assess climate-change effects on the water component (Acuífero Santiago Central) "si así fuere procedente", bearing in mind an eventual change to the cooling system: new ICSARA, new adenda, new pronouncements, new ICE, then a complementary RCA. The rest of the RCA is suspended until then; no costs |
 | 2024-09-03 | Proponent's letter renouncing the RCA |
 | 2024-09-12 | **Renuncia RCA** accepted (Res. Ex. 202413001362) |
 
-The ruling's reasoning examines, in order: the claimant's standing; air (emergency
-generators); cultural heritage; road impact; water (the water-treatment plant, and the
-Acuífero Santiago Central). It is the gold label for "what a court finds missing in a DIA".
+The ruling examines, in order: the claimant's standing (found sufficient); air (emergency
+generators), cultural heritage, road impact and the water-treatment plant, **all rejected**
+("se rechazará la alegación": the DIA had justified them); and the Acuífero Santiago Central,
+**the only ground upheld** (climate change not considered). As a gold label it says both
+what a court found missing and what it found adequately assessed: do not label the rejected
+grounds as defects.
 
 Traps the case teaches:
 - **e-SEIA's "Remitido por" is who uploaded a document, not who issued it.** Res. Ex.
@@ -90,8 +94,7 @@ Traps the case teaches:
 
 **Second-hand (press, February and September 2024; La Tercera, BioBioChile, Emol):** Google
 said it would not go ahead with this design, and would redesign with air cooling and start a
-new evaluation. **Not verified:** who filed R-271-2020. The ruling names the R-270-2020
-claimant, a private person, who is not named here.
+new evaluation. The remaining R-270-2020 claimant is a private person named in the ruling, not here.
 
 ## 2. Datacenter ST5 (id_expediente 2161802015)
 
