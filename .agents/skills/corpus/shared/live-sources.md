@@ -77,8 +77,8 @@ Endpoints for each layer are in `geodata/`; these are the roots.
 
 | What | URL | Automated fetch |
 |---|---|---|
-| Ley 19.300, consolidated (XML) | https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 | Yes (about 214,000 characters: read in parts). The bcn.cl HTML pages are browser only |
-| Reglamento DS 40/2012, consolidated (XML) | https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 | Yes (about 476,000 characters) |
+| Ley 19.300, consolidated (XML) | https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 | **No longer** (HTTP 401 on 2026-12-05: the API now asks for an API key). The JSON endpoint `https://nuevo.leychile.cl/servicios/Navegar/get_norma_json?idNorma=<id>&idVersion=<date>` answered earlier that day, then 401. Read the law on bcn.cl/leychile in a browser (HTML is browser only) |
+| Reglamento DS 40/2012, consolidated (XML) | https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 | No longer (HTTP 401, as above) |
 | SEA process page and diagrams | https://www.sea.gob.cl/evaluacion-de-impacto-ambiental/cual-es-el-proceso-de-evaluacion-de-impacto-ambiental | Text yes; diagrams are images (`/sites/default/files/imce/2.2.png`, `3.1.png`, `3.1v2.png`): view them in a browser |
 | SEA pages (SEIA, PAC, pertinencia, norms, guides, reports, terms) | https://www.sea.gob.cl/ | Yes |
 | SEIA project search | https://seia.sea.gob.cl/busqueda/buscarProyecto.php | Browser only (automated fetches got HTTP 500); results come from a POST form |
