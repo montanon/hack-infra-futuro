@@ -1,6 +1,6 @@
 # Citizen participation and indigenous consultation
-- Sources: https://www.sea.gob.cl/participacion-ciudadana-y-consulta-indigena, https://www.sea.gob.cl/que-es-el-seia-0, Ley 19.300 arts. 26-31 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (version in force 2026-11-01; arts. 29 and 30 bis checked 2026-12-05), DS 40 arts. 67, 92, 96 rechecked 2026-12-05, DS 40/2012 arts. 82-96 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21)
-- Last verified: 2026-11-29
+- Sources: https://www.sea.gob.cl/participacion-ciudadana-y-consulta-indigena, https://www.sea.gob.cl/que-es-el-seia-0, Ley 19.300 arts. 26-31 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (BCN version 2026-10-17, in force 2026-11-01; arts. 29 and 30 bis checked 2026-12-05), DS 40 arts. 67, 92, 96 rechecked 2026-12-05, DS 40/2012 arts. 82-96 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21)
+- Last verified: 2026-12-05
 - Confidence: official
 
 ## Citizen participation (PAC)
@@ -20,8 +20,9 @@ SEIA?" page says it happens when citizens request it and the SEA orders it. The 
 bis) requires both: burdens and a valid request, then the SEA orders it.
 
 **Publicity duties of the proponent**: publish the EIA extract in the Diario Oficial and a
-regional or national newspaper within 10 días of filing (Ley art. 28); announce on local radio
-at least five times, within five days after the extract (Ley art. 30 ter; RSEIA art. 87).
+regional or national newspaper within 10 días of admission (Ley art. 28; RSEIA art. 32). For
+both EIAs and DIAs, announce on local radio at least five times, on different days, within five
+días after the EIA extract or the monthly DIA list (Ley art. 30 ter; RSEIA art. 87).
 Anyone may read the file; the SEA keeps confidential the commercial or patentable data the
 proponent asks to protect (Ley art. 27).
 

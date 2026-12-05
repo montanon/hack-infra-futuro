@@ -59,12 +59,15 @@ recalled.
 | Tracks | Flyra track; "Agent-ready business"; then Agent-ready government, Agent infrastructure and Payku (site, 2026-11-29) | **Five tracks** (kickoff 2026-12-05): 01 Ciudades y Territorio (CChC, **ours**), 02 Digital Twins / movilidad (Patagónica), 03 Fintech (Payku), 04 Industrias Olvidadas, 05 Infra y Dev Tools |
 | Prize split | Unknown | USD 2,000 per track winner + USD 2,000 grand winner; no cash for 2nd/3rd |
 | Judging | Criteria announced at the kickoff | Impact 35%, Creativity 25%, Functionality 25%, Technical complexity 15%; table tournament then stage final |
-| Croma coverage | 9 countries (event site) | 11 countries, 92 sources, 10 Chilean (Croma docs) |
+| Croma coverage | 9 countries (event site); 11 countries, 92 sources (docs, Nov) | 145 sources in 11 countries (Croma's event guide, 2026-12-05) |
+| Croma API host | Unknown (docs only) | `https://api.croma.run`, every call a `POST` with a JSON body |
 | SEIA judicial review deadline | 30 días (Reglamento art. 81) | 20 días (Ley 19.300 art. 20 as replaced by Ley 21.850, in force 2026-11-01); confirm with a lawyer |
 | Ley 21.850 effective date | 2026-10-17 (publication) | **2026-11-01** (noveno transitorio); the art. 10 c change waits for the new RSEIA |
 | SEIA reform | Boletín 16552-12 enacted; Comité de Ministros abolished | **Not law** (Cámara, second stage, 2026-12-05); the changes in force 2026-11-01 came from **Ley 21.850**; Comité de Ministros still decides EIA appeals |
 | SEIA power plants | No threshold (Ley 21.850 text of art. 10 c) | **> 3 MW** until the new RSEIA is published (deferred) |
-| SEIA deadlines | Calendar days | Días hábiles (RSEIA art. 23) |
+| SEIA deadlines | Calendar days | Días hábiles (Ley 19.300 art. 88; RSEIA art. 23); RCA injunctions run in días corridos |
+| RSEIA thresholds | DS 40 as of DS 30/2023 (e.g. flammable storage 80,000 kg; lines > 23 kV) | **DS 17/2025**, version 2026-01-21: flammable storage ≥ 1,000 t; lines > 23 kV and > 2 km; about twenty thresholds changed |
+| Ley 19.300 version 2027-11-13 | Unknown norm | **Ley 21.813** (desalination, DO 2026-05-12) adds art. 10 t) |
 | Payku `Sign` encoding | `encodeURIComponent` on values (space → `%20`) | Form encoding (space → `+`); see `sponsors/payku.md` |
 | Payku rejection status | One value | `rejected` on the transaction, `failed` in the webhook example: handle both |
 | Payku errors | Non-2xx means failure | Many errors return HTTP 200: check the body's `status` |

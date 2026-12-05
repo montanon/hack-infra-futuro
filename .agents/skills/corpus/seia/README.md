@@ -1,7 +1,7 @@
 # SEIA (environmental assessment, Chile)
 
 Chile's Sistema de Evaluación de Impacto Ambiental, from the law (Ley 19.300, version in force
-2026-11-01), its regulation (DS 40/2012, consolidated 2026-01-21) and the SEA's own pages and
+2026-11-01), its regulation (DS 40/2012, version 2026-01-21 from DS 17/2025) and the SEA's own pages and
 diagrams. Relevant to the agent-ready government track: permitting is slow, public and
 document-heavy, and the construction chamber (CChC) sponsors the event.
 
@@ -10,7 +10,7 @@ document-heavy, and the construction chamber (CChC) sponsors the event.
 | What is the whole process, from "must it enter?" to the SMA's sanctions, with every branch, deadline and article? (master diagram) | [process-map.md](process-map.md) |
 | What is the SEIA, who decides, which laws apply, what do ICSARA, ICE and RCA mean? | [overview.md](overview.md) |
 | Who takes part, or can: every agency, court, party and system, with role, phase, legal basis and an entity id | [actors.md](actors.md) |
-| Which 50 sectoral permits (PAS) go through the SEIA, under which norm, and which agency likely grants each | [pas-permits.md](pas-permits.md) |
+| How a sectoral permit (PAS) moves through the SEIA (flow diagram), which 51 PAS exist (111-161), under which norm, and which agency likely grants each | [pas-permits.md](pas-permits.md) |
 | Must a project enter the SEIA, and as a DIA or an EIA? (decision diagram) | [entry.md](entry.md) |
 | What are the stages and deadlines of a DIA and an EIA? (both flow diagrams) | [procedure.md](procedure.md) |
 | When is there PAC or consulta indígena, and for how long? | [participation.md](participation.md) |
