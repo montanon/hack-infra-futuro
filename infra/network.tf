@@ -1,5 +1,5 @@
 # New VPC, two AZs. Public subnets hold the ALB and the NAT gateway; every ECS task runs in a private subnet.
-# One NAT gateway for the whole VPC (cost): egress depends on a single AZ. See ADR-0016.
+# One NAT gateway for the whole VPC (cost): egress depends on a single AZ. See ADR-0017.
 
 resource "aws_vpc" "main" {
   cidr_block           = var.vpc_cidr

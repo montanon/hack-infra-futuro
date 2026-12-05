@@ -6,11 +6,7 @@ __pycache__/
 .ruff_cache/
 .pytest_cache/
 .import_linter_cache/
-*.db
 # Web
-web/node_modules/
-web/dist/
-web/coverage/
 *.tsbuildinfo
 # Tooling caches (TLC jar, model-check state, scratch DBs)
 .cache/

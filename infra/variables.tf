@@ -137,7 +137,7 @@ variable "web_memory" {
 }
 
 variable "web_api_upstream" {
-  description = "Value of API_UPSTREAM in the frontend containers. HIF-6's nginx template needs it to start, but the ALB sends /api/* straight to the backend, so this proxy is never used. See ADR-0016."
+  description = "Value of API_UPSTREAM in the frontend containers. HIF-6's nginx template needs it to start, but the ALB sends /api/* straight to the backend, so this proxy is never used. See ADR-0017."
   type        = string
   default     = "127.0.0.1:8000"
 }

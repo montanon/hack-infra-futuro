@@ -100,7 +100,7 @@ resource "aws_ecs_task_definition" "db" {
 }
 
 # One task, stop before start: two postmasters must never share the data directory.
-# Every deploy or restart of the database therefore takes it down for a short time. See ADR-0016.
+# Every deploy or restart of the database therefore takes it down for a short time. See ADR-0017.
 resource "aws_ecs_service" "db" {
   name            = "db"
   cluster         = aws_ecs_cluster.main.id

@@ -1,5 +1,5 @@
 # Persistent storage for PostgreSQL. EFS rather than ECS-managed EBS: EBS volumes attached to tasks of a
-# service are deleted when the task ends. See ADR-0016.
+# service are deleted when the task ends. See ADR-0017.
 
 resource "aws_efs_file_system" "db" {
   creation_token   = "${local.name}-db"

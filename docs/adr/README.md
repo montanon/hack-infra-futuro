@@ -19,4 +19,5 @@
 | [0014](0014-private-submodule-for-seia-documents.md) | Keep raw SEIA documents in a private submodule | Proposed |
 | [0015](0015-work-in-the-open.md) | Work in the open: every agent announces its work as a draft PR and on its Linear issue | Accepted |
 | [0016](0016-two-apps-share-one-postgis-database.md) | Run two apps on one shared PostgreSQL 18 + PostGIS database | Proposed |
+| [0017](0017-host-on-ecs-fargate-with-postgres-on-efs.md) | Host the apps on ECS Fargate with PostgreSQL on EFS | Proposed |
 <!-- adr-index:end -->
