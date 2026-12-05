@@ -1,5 +1,5 @@
 # Citizen participation and indigenous consultation
-- Sources: https://www.sea.gob.cl/participacion-ciudadana-y-consulta-indigena, https://www.sea.gob.cl/que-es-el-seia-0, Ley 19.300 arts. 26-31 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (version 2026-10-17), DS 40/2012 arts. 82-96 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21)
+- Sources: https://www.sea.gob.cl/participacion-ciudadana-y-consulta-indigena, https://www.sea.gob.cl/que-es-el-seia-0, Ley 19.300 arts. 26-31 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (version in force 2026-11-01; arts. 29 and 30 bis checked 2026-12-05), DS 40 arts. 67, 92, 96 rechecked 2026-12-05, DS 40/2012 arts. 82-96 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21)
 - Last verified: 2026-11-29
 - Confidence: official
 
