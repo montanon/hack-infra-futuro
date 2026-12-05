@@ -1,5 +1,5 @@
 # Environmental and SEIA-relevant layers
-- Sources: https://ide.mma.gob.cl/servicios-de-interoperabilidad, https://snifa.sma.gob.cl/DatosAbiertos, https://sig.sea.gob.cl/, https://seia.sea.gob.cl/mapa/generarKMZ.php, https://www.sea.gob.cl/sites/default/files/imce/archivos/2025/09/04/Manual_Geoinformacion_V.16092025.pdf, https://clasificacionespecies.mma.gob.cl/, https://api.gbif.org/v1/occurrence/search, https://ideserver.sma.gob.cl/arcgis/rest/services/IDE, https://services2.arcgis.com/mQ0T5ijzGExuCc9o/arcgis/rest/services, https://ide-energia.minenergia.cl/server/rest/services/IDE_Energia, https://www.sernageomin.cl/catastro-relaves.html, https://esri.ciren.cl/server/rest/services, https://arclim.mma.gob.cl/api/attributos/comunas/, https://sinca.mma.gob.cl/
+- Sources: https://ide.mma.gob.cl/servicios-de-interoperabilidad, https://snifa.sma.gob.cl/DatosAbiertos, https://sig.sea.gob.cl/, https://seia.sea.gob.cl/mapa/generarKMZ.php, https://seia.sea.gob.cl/mapa/info.php, https://www.sea.gob.cl/sites/default/files/imce/archivos/2025/09/04/Manual_Geoinformacion_V.16092025.pdf, https://clasificacionespecies.mma.gob.cl/ (RCE xlsx of 2026-10-20), https://api.gbif.org/v1/occurrence/search, https://ideserver.sma.gob.cl/arcgis/rest/services/IDE, https://services2.arcgis.com/mQ0T5ijzGExuCc9o/arcgis/rest/services, https://ide-energia.minenergia.cl/server/rest/services/IDE_Energia, https://www.sernageomin.cl/catastro-relaves.html, https://esri.ciren.cl/server/rest/services, https://arclim.mma.gob.cl/api/attributos/comunas/, https://sinca.mma.gob.cl/
 - Last verified: 2026-12-05
 - Confidence: second-hand
 
@@ -21,14 +21,16 @@ the SEA's.
     coordinates and `info.php?id=<id_expediente>`.
   - Instrument and status are encoded in the style:
 
-    | Style | Projects | Meaning |
+    | `styleUrl` value | Projects | Meaning |
     |---|---|---|
-    | `diaAp` | 17,808 | DIA approved |
-    | `diaRe` | 10,013 | DIA, probably rejected or another outcome (meaning inferred) |
-    | `eiaAp` | 911 | EIA approved |
-    | `eiaRe` | 579 | EIA, probably rejected or another outcome (meaning inferred) |
-    | `Ca` | 34 | Probably caducado (meaning inferred) |
-    | empty | — | En calificación |
+    | `diaApDot` | 17,808 | DIA approved |
+    | `diaReDot` | 10,013 | DIA, rejected or another outcome (meaning inferred) |
+    | `eiaApDot` | 911 | EIA approved |
+    | `eiaReDot` | 579 | EIA, rejected or another outcome (meaning inferred) |
+    | `diaCaDot`, `eiaCaDot` | 18, 16 | Probably caducado (meaning inferred) |
+    | empty | 23 | Probably en calificación (meaning inferred) |
+
+    The counts come from the export downloaded on 2026-12-05.
 
   - Limits: points only, no polygons. Filtered searches work: `nombre=parque solar` returns 376.
   - Data is current: one project was filed on 2026-11-24. No licence is stated, so download once
@@ -129,9 +131,15 @@ the SEA's.
    SMA `Patrimonio_cultural` layers 0-2, tailings, and energy. Return "within X m of …"
    together with the art. 11 letter.
 2. **Load the e-SEIA KMZ at startup** as the "SEIA projects nearby" layer: it covers every
-   status. Link each project to `https://seia.sea.gob.cl/mapa/info.php?id=<id>`. Add the SNIFA
-   CSV for regulated facilities and the instruments in force.
+   status. Keep only the id, name, style and coordinates. Link out to
+   `https://seia.sea.gob.cl/mapa/info.php?id=<id>`, but never scrape or cache that page: it
+   names the titular. Add the SNIFA CSV for regulated facilities and their instruments in force.
 3. **Cache every response.** The ArcGIS Online services are fast; the ministries' own servers
    are not always up.
-4. **Do not republish personal data.** Some layers name people (titulares, owners). Show only
-   what the analysis needs.
+4. **Do not republish personal data.** Drop these fields at ingestion:
+   - the titular on e-SEIA pages;
+   - the SNIFA `Nombre` when the facility belongs to a natural person;
+   - the ECMPO `SOLICITANT`;
+   - the address in layer 0 of `Patrimonio_cultural`.
+
+   Show only what the analysis needs.

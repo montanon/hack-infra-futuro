@@ -54,7 +54,7 @@ Endpoints for each layer are in `geodata/`; these are the roots.
 | MMA GeoServer (per workspace) | https://ide.mma.gob.cl/geoserver/Medio_ambiente/wfs | Yes; the root `/geoserver/wfs` lists only demo layers |
 | SMA IDE ArcGIS | https://ideserver.sma.gob.cl/arcgis/rest/services/IDE | Yes; `f=json` only |
 | SNIFA open data | https://snifa.sma.gob.cl/DatosAbiertos | Yes (files on Google Drive) |
-| SEA SIG, project map | https://sig.sea.gob.cl/ | Layer needs a token: not usable |
+| SEA SIG, project map | https://sig.sea.gob.cl/ | Its ArcGIS layer needs a token (499): not usable. The token-free route is the e-SEIA KMZ export below |
 | CMN geoportal (ArcGIS Online) | https://services2.arcgis.com/mQ0T5ijzGExuCc9o/arcgis/rest/services | Yes |
 | IDE Energía | https://ide-energia.minenergia.cl/server/rest/services | Yes |
 | SENAPRED (Visor Chile Preparado) | https://services5.arcgis.com/i7S5PSnIJAUcWvSE/arcgis/rest/services | Yes |

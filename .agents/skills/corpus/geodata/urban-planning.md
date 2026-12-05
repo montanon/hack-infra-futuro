@@ -1,5 +1,5 @@
 # Urban planning, services and mobility
-- Sources: https://portalipt.minvu.cl (and its API https://portalipt-api.minvu.cl/instrumentos), https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1115067 (Ley 21.078), https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CRF_PE_v2/FeatureServer, https://files.mobilitydatabase.org/feeds_v2.csv, https://geoide.minvu.cl/server/rest/services/IPT, https://geoide.minvu.cl/server/rest/services/Catastros, https://services3.arcgis.com/cTnMkBRk4HWkUCRo/ArcGIS/rest/services, https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=13560, https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=8201, https://www.ine.gob.cl/estadisticas-por-tema/industria-energia-y-construccion/permisos-de-edificacion, https://datos.gob.cl/, https://datosabiertos.mineduc.cl/, https://www.dtpm.cl/index.php/gtfs-vigente, https://rest-sit.mop.gob.cl/arcgis/rest/services/VIALIDAD
+- Sources: https://portalipt.minvu.cl (and its API https://portalipt-api.minvu.cl/instrumentos), https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1115067 (Ley 21.078), https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CRF_PE_v2/FeatureServer, https://files.mobilitydatabase.org/feeds_v2.csv, https://instrumentosdeplanificacion.minvu.cl/files/maps/ (ordinance PDFs), https://services6.arcgis.com/QoM3UgCxXDQaDkj4/arcgis/rest/services (Lo Barnechea SIT), https://services1.arcgis.com/KQ7HRW2CHzmCJw0g/arcgis/rest/services (Constitución), Circular DDU 539 (MINVU, March 2026; no stable URL recorded), https://geoide.minvu.cl/server/rest/services/IPT, https://geoide.minvu.cl/server/rest/services/Catastros, https://services3.arcgis.com/cTnMkBRk4HWkUCRo/ArcGIS/rest/services, https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=13560, https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=8201, https://www.ine.gob.cl/estadisticas-por-tema/industria-energia-y-construccion/permisos-de-edificacion, https://datos.gob.cl/, https://datosabiertos.mineduc.cl/, https://www.dtpm.cl/index.php/gtfs-vigente, https://rest-sit.mop.gob.cl/arcgis/rest/services/VIALIDAD
 - Last verified: 2026-12-05
 - Confidence: second-hand
 
@@ -53,7 +53,7 @@ https://geoide.minvu.cl/server/rest/services/IPT/PRMS/FeatureServer/5/query
 
 ## Building norms: where a script can get them
 
-**Structured norms exist for about six communes** (ArcGIS point query, tested 2026-12-05).
+**Structured norms exist for five communes**, plus density in two intercommunal plans (ArcGIS point query, tested 2026-12-05).
 
 | Commune or plan | Endpoint | Fields |
 |---|---|---|
@@ -111,7 +111,7 @@ Legal text for citations, as LeyChile XML (fetchable). Ley 21.078 is `idNorma=11
 | **Building permits and final reception certificates, georeferenced** | INE | `https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CRF_PE_v2/FeatureServer` | Layer 1 `PE_NACIONAL`: 168,507 permit points from 2010 to the first half of 2026 (`COD_COMUNA`, `AÑO`, `NUM_PISOS`, `USO_DESTINO`, `SUPERFICIE`, `CANTIDAD_UNIDAD`, `PRECISION_`). Layer 2 `CRF_NACIONAL`: 18,800 polygons. These show what was built, not what the norms allow. *Tested* (117 permits of 5 or more storeys in Providencia) |
 | ICVU 2025 (99 communes) | CChC / PUC | PDF only (estudiosurbanos.uc.cl) | Use it for quoted figures |
 | CChC's own data, Revi | CChC | No public dataset found | — |
-| datos.gob.cl | Gobierno | CKAN API: `https://datos.gob.cl/api/3/action/package_search?q=...` | "plan regulador" returns 67 datasets, mostly stale. Default licence CC0 |
+| datos.gob.cl | Gobierno | CKAN API: `https://datos.gob.cl/api/3/action/package_search?q=...` | "plan regulador" returns 67 datasets, mostly stale. CC0 is the default in the rule, but per-dataset labels vary and are mostly cc-nc: see [tooling.md](tooling.md) |
 
 ## Mobility
 

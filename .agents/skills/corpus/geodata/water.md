@@ -1,5 +1,5 @@
 # Watersheds and water
-- Sources: https://dga.mop.gob.cl/mapoteca-digital/, https://dga.mop.gob.cl/derechos-de-agua/derechos-registrados/, https://rest-sit.mop.gob.cl/arcgis/rest/services/DGA, https://ideserver.sma.gob.cl/arcgis/rest/services/IDE, https://lineasdebasepublicas.mma.gob.cl/datos_abiertos/, https://doi.pangaea.de/10.1594/PANGAEA.894885, https://zenodo.org/records/7529682, https://snia.mop.gob.cl/BNAConsultas/reportes
+- Sources: https://dga.mop.gob.cl/mapoteca-digital/, https://dga.mop.gob.cl/derechos-de-agua/derechos-registrados/, https://rest-sit.mop.gob.cl/arcgis/rest/services/DGA, https://ideserver.sma.gob.cl/arcgis/rest/services/IDE, https://lineasdebasepublicas.mma.gob.cl/datos_abiertos/, https://doi.pangaea.de/10.1594/PANGAEA.894885, https://zenodo.org/records/7529682, https://snia.mop.gob.cl/BNAConsultas/reportes, https://mghydro.com/app/getwshed (Global Watersheds), https://data.hydrosheds.org/file/ (HydroBASINS, HydroRIVERS), https://services5.arcgis.com/ZicBg54zi1LBnun7/arcgis/rest/services (WWF Microcuencas 2023)
 - Last verified: 2026-12-05
 - Confidence: second-hand
 
