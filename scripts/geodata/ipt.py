@@ -10,6 +10,7 @@ from pathlib import Path
 
 from scripts.geodata import SOURCE_ERRORS
 from scripts.geodata.http import JSON, Fetcher
+from scripts.geodata.store import write_atomic
 
 logger = logging.getLogger(__name__)
 
@@ -17,7 +18,11 @@ TYPES = ("PRC", "PRI", "PRM", "PS", "PRDU")  # every type had instruments in for
 
 
 def download_index(fetch: Fetcher, api_url: str, out: Path) -> list[str]:
-    """Write the instruments in force as one JSON list; return the types that failed."""
+    """Write the instruments in force as one JSON list; return the types that failed.
+
+    Nothing is written unless every type answered: a partial index would look complete to the
+    next run, which skips files that exist.
+    """
     rows: list[JSON] = []
     failures: list[str] = []
     for kind in TYPES:
@@ -39,7 +44,8 @@ def download_index(fetch: Fetcher, api_url: str, out: Path) -> list[str]:
             if page >= int((answer.get("meta") or {}).get("lastPage") or 1):
                 break
             page += 1
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(rows, ensure_ascii=False))
+    if failures:
+        return failures
+    write_atomic(out, json.dumps(rows, ensure_ascii=False).encode())
     logger.info("ok   %s (%d instruments)", out, len(rows))
     return failures

@@ -18,7 +18,7 @@ from pathlib import Path
 
 from scripts.geodata.http import Fetcher
 from scripts.geodata.manifest import DEFAULT_MANIFEST, load_manifest
-from scripts.geodata.run import run
+from scripts.geodata.run import run, select
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = ROOT / "data" / "seia" / "geodata"
@@ -34,7 +34,10 @@ def _parse(argv: Sequence[str] | None) -> argparse.Namespace:
 
 def main(argv: Sequence[str] | None = None, fetcher: Fetcher | None = None) -> int:
     args = _parse(argv)
-    sources = load_manifest(args.manifest)
+    sources = select(load_manifest(args.manifest), args.prefixes)
+    if not sources:
+        print(f"no source id starts with any of {args.prefixes}; see {args.manifest}")
+        return 2
     args.out.mkdir(parents=True, exist_ok=True)
     package_logger = logging.getLogger("scripts.geodata")
     handlers: list[logging.Handler] = [
@@ -44,10 +47,12 @@ def main(argv: Sequence[str] | None = None, fetcher: Fetcher | None = None) -> i
     for handler in handlers:
         handler.setFormatter(logging.Formatter("%(asctime)s %(message)s", "%H:%M:%S"))
         package_logger.addHandler(handler)
+    previous_level = package_logger.level
     package_logger.setLevel(logging.INFO)
     try:
-        failures = run(fetcher or Fetcher(), sources, args.out, args.prefixes)
+        failures = run(fetcher or Fetcher(), sources, args.out)
     finally:
+        package_logger.setLevel(previous_level)
         for handler in handlers:
             package_logger.removeHandler(handler)
             handler.close()

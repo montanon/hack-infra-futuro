@@ -7,31 +7,35 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from scripts.geodata import SOURCE_ERRORS
-from scripts.geodata.arcgis import dump_layer, dump_service, exists, slug
+from scripts.geodata.arcgis import dump_layer, dump_service
 from scripts.geodata.http import Fetcher
 from scripts.geodata.ipt import download_index
 from scripts.geodata.manifest import Source
 from scripts.geodata.seia import download_projects
+from scripts.geodata.store import exists, slug, write_atomic
 from scripts.geodata.wfs import dump_workspace
 
 logger = logging.getLogger(__name__)
 
-MIN_FILE_BYTES = 10_000  # smaller than this and it is an error page or a leftover
+
+def _is_html(data: bytes) -> bool:
+    """A server's error or login page where a data file was expected, whatever its size."""
+    return b"<html" in data[:500].lower()
 
 
 def download_file(fetch: Fetcher, url: str, out: Path) -> None:
-    if exists(out, MIN_FILE_BYTES):
+    if exists(out):
         logger.info("skip %s (exists)", out)
         return
     data = fetch.get(url, timeout=1200)
-    if len(data) < MIN_FILE_BYTES and b"<html" in data[:500].lower():
+    if _is_html(data):
         raise RuntimeError(f"got an HTML page of {len(data)} bytes, not the file")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(data)
+    write_atomic(out, data)
     logger.info("ok   %s (%d MB)", out, len(data) >> 20)
 
 
 def extract(archive: Path) -> None:
+    """Unpack next to the archive into `extracted/`, which appears only once bsdtar succeeds."""
     target = archive.with_name("extracted")
     if not archive.exists() or target.exists():
         return
@@ -39,8 +43,15 @@ def extract(archive: Path) -> None:
     if bsdtar is None:
         logger.warning("bsdtar not found: %s left packed", archive)
         return
-    target.mkdir()
-    subprocess.run([bsdtar, "-xf", str(archive), "-C", str(target)], check=True)
+    partial = archive.with_name("extracted.part")
+    shutil.rmtree(partial, ignore_errors=True)
+    partial.mkdir()
+    try:
+        subprocess.run([bsdtar, "-xf", str(archive), "-C", str(partial)], check=True)
+    except subprocess.CalledProcessError:
+        shutil.rmtree(partial, ignore_errors=True)
+        raise
+    partial.rename(target)
     logger.info("ok   extracted %s", archive)
 
 
@@ -66,7 +77,7 @@ def _seia(fetch: Fetcher, source: Source, out: Path) -> list[str]:
     if exists(out / "layers" / "sea" / "seia_proyectos.geojson"):
         logger.info("skip %s (exists)", source.id)
     else:
-        download_projects(fetch, out)
+        download_projects(fetch, source.url, out)
     return []
 
 
@@ -87,18 +98,21 @@ RUNNERS: dict[str, Callable[[Fetcher, Source, Path], list[str]]] = {
 }
 
 
-def run(fetch: Fetcher, sources: Sequence[Source], out: Path, prefixes: Sequence[str] = ()) -> list[str]:
-    """Download the sources whose id starts with one of `prefixes` (all when empty).
+def select(sources: Sequence[Source], prefixes: Sequence[str]) -> list[Source]:
+    """The sources whose id starts with one of `prefixes`; all of them when there are none."""
+    return [s for s in sources if not prefixes or s.id.startswith(tuple(prefixes))]
 
-    Returns one line per failure, `<source id>: <what failed>`.
-    """
+
+def run(fetch: Fetcher, sources: Sequence[Source], out: Path) -> list[str]:
+    """Download each source; return one line per failure, `<source id>: <what failed>`."""
     failures: list[str] = []
     for source in sources:
-        if prefixes and not source.id.startswith(tuple(prefixes)):
-            continue
         try:
             failures += [f"{source.id}: {problem}" for problem in RUNNERS[source.kind](fetch, source, out)]
         except (*SOURCE_ERRORS, subprocess.CalledProcessError) as error:
             failures.append(f"{source.id}: {error}")
             logger.warning("FAIL %s: %s", source.id, error)
+        except Exception as error:
+            failures.append(f"{source.id}: unexpected {type(error).__name__}: {error}")
+            logger.exception("FAIL %s (unexpected)", source.id)
     return failures

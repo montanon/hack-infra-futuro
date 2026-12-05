@@ -7,8 +7,8 @@ import urllib.parse
 from pathlib import Path
 
 from scripts.geodata import SOURCE_ERRORS
-from scripts.geodata.arcgis import exists, slug
 from scripts.geodata.http import Fetcher
+from scripts.geodata.store import exists, slug, write_atomic
 
 logger = logging.getLogger(__name__)
 
@@ -41,9 +41,11 @@ def _dump(fetch: Fetcher, base_url: str, name: str, out: Path) -> None:
         ),
         timeout=1200,
     )
-    count = len(json.loads(data).get("features", []))
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(data)
+    collection = json.loads(data)
+    if not isinstance(collection, dict) or "features" not in collection:
+        raise RuntimeError(f"{name}: the answer is not a FeatureCollection")
+    count = len(collection["features"])
+    write_atomic(out, data)
     logger.info("ok   %s (%d features)", out, count)
 
 
@@ -51,6 +53,8 @@ def dump_workspace(fetch: Fetcher, base_url: str, pattern: str, out_dir: Path) -
     """Dump every layer of the workspace whose name matches `pattern`; return the failures."""
     capabilities = fetch.get(_query(base_url, request="GetCapabilities"), timeout=120).decode("utf-8", "replace")
     names = [n for n in re.findall(r"<Name>([^<]+)</Name>", capabilities) if ":" in n and re.search(pattern, n)]
+    if not names:
+        raise RuntimeError(f"no layer of {base_url} matches {pattern!r}")
     failures: list[str] = []
     for name in names:
         out = out_dir / f"{slug(name.split(':', 1)[1])}.geojson"

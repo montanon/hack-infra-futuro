@@ -3,9 +3,9 @@
 import urllib.error
 
 import pytest
+
 from scripts.geodata.esri import esri_geometry
 from scripts.geodata.http import USER_AGENT, Fetcher
-
 from tests.geodata.fakeweb import FakeWeb
 
 
@@ -65,3 +65,17 @@ def test_esri_polygon_with_two_outer_rings_becomes_two_polygons() -> None:
         "type": "MultiPolygon",
         "coordinates": [[OUTER_A, HOLE_A], [OUTER_B]],
     }
+
+
+def test_a_missing_page_is_not_retried() -> None:
+    web = FakeWeb().on("example.org", status=404)
+    with pytest.raises(urllib.error.HTTPError):
+        Fetcher(web, tries=3, sleep=lambda _: None).get("https://example.org/gone")
+    assert len(web.requests) == 1
+
+
+def test_rate_limiting_is_retried() -> None:
+    web = FakeWeb().on("example.org", status=429)
+    with pytest.raises(urllib.error.HTTPError):
+        Fetcher(web, tries=2, sleep=lambda _: None).get("https://example.org/busy")
+    assert len(web.requests) == 2

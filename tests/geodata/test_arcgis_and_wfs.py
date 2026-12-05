@@ -5,10 +5,10 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+
 from scripts.geodata.arcgis import dump_layer, dump_service
 from scripts.geodata.http import Fetcher
 from scripts.geodata.wfs import dump_workspace
-
 from tests.geodata.fakeweb import FakeWeb
 
 LAYER = "https://gis.example.org/arcgis/rest/services/S/FeatureServer/3"
@@ -184,3 +184,39 @@ def test_wfs_asks_for_every_property_except_the_web_mercator_geometry(tmp_path: 
     assert "srsName=EPSG:4326" in get_feature
     assert (tmp_path / "snaspe.geojson").exists()
     assert not any("otra_cosa" in u for u in web.urls())
+
+
+def test_geojson_refused_on_a_later_page_continues_in_esri_json_from_that_offset(tmp_path: Path) -> None:
+    web = (
+        FakeWeb()
+        .on(LAYER + "?f=json", body=layer_meta(page=2))
+        .on(
+            "resultOffset=0",
+            "f=geojson",
+            body={"features": [geo_feature(1), geo_feature(2)], "exceededTransferLimit": True},
+        )
+        .on("resultOffset=2", "f=geojson", status=500)
+        .on("resultOffset=2", "f=json", body={"features": [esri_feature(3)]})
+    )
+    out = tmp_path / "x.geojson"
+    assert dump_layer(fetcher(web), LAYER, out) == 3
+    assert object_ids(out) == [1, 2, 3]
+    assert all(f["type"] == "Feature" and "geometry" in f for f in read(out)["features"])
+
+
+def test_a_service_that_answers_with_an_error_is_a_failure(tmp_path: Path) -> None:
+    web = FakeWeb().on(SERVICE + "?f=json", body={"error": {"code": 499, "message": "Token Required"}})
+    with pytest.raises(RuntimeError, match="Token Required"):
+        dump_service(fetcher(web), SERVICE, tmp_path, ".*")
+
+
+def test_a_service_filter_that_matches_no_layer_is_a_failure(tmp_path: Path) -> None:
+    web = FakeWeb().on(SERVICE + "?f=json", body={"layers": [{"id": 0, "name": "Campamentos 2024"}]})
+    with pytest.raises(RuntimeError, match="no layer"):
+        dump_service(fetcher(web), SERVICE, tmp_path, "2026")
+
+
+def test_a_wfs_workspace_with_no_matching_layer_is_a_failure(tmp_path: Path) -> None:
+    web = FakeWeb().on("request=GetCapabilities", body="<ows:ExceptionReport>down</ows:ExceptionReport>")
+    with pytest.raises(RuntimeError, match="no layer"):
+        dump_workspace(fetcher(web), WFS, "snaspe", tmp_path)

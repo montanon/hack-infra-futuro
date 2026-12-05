@@ -11,18 +11,9 @@ from pathlib import Path
 from scripts.geodata import SOURCE_ERRORS
 from scripts.geodata.esri import esri_geometry
 from scripts.geodata.http import JSON, Fetcher
+from scripts.geodata.store import exists, slug, write_atomic
 
 logger = logging.getLogger(__name__)
-
-MIN_LAYER_BYTES = 100  # a layer file smaller than this is a leftover, not a download
-
-
-def slug(name: str) -> str:
-    return re.sub(r"[^A-Za-z0-9_-]+", "_", name).strip("_")
-
-
-def exists(out: Path, min_bytes: int = MIN_LAYER_BYTES) -> bool:
-    return out.exists() and out.stat().st_size > min_bytes
 
 
 def _object_id_field(meta: JSON) -> str:
@@ -90,9 +81,8 @@ def dump_layer(fetch: Fetcher, layer_url: str, out: Path) -> int | None:
         logger.info("skip %s (a %s, not a feature layer)", layer_url, meta.get("type"))
         return None
     features = _query_all(fetch, layer_url, meta)
-    out.parent.mkdir(parents=True, exist_ok=True)
     collection = {"type": "FeatureCollection", "name": meta.get("name"), "source": layer_url, "features": features}
-    out.write_text(json.dumps(collection, ensure_ascii=False))
+    write_atomic(out, json.dumps(collection, ensure_ascii=False).encode())
     logger.info("ok   %s (%d features)", out, len(features))
     return len(features)
 
@@ -103,10 +93,18 @@ def dump_service(fetch: Fetcher, service_url: str, out_dir: Path, pattern: str) 
     One failing layer does not stop the others; the failures are returned.
     """
     service = fetch.get_json(service_url, {"f": "json"})
+    if "error" in service:
+        raise RuntimeError(f"server error: {service['error']}")
+    # Group layers hold no features.
+    layers = [
+        layer
+        for layer in service.get("layers") or []
+        if not layer.get("subLayerIds") and re.search(pattern, layer["name"])
+    ]
+    if not layers:
+        raise RuntimeError(f"no layer of {service_url} matches {pattern!r}")
     failures: list[str] = []
-    for layer in service.get("layers") or []:
-        if layer.get("subLayerIds") or not re.search(pattern, layer["name"]):
-            continue  # group layers hold no features
+    for layer in layers:
         out = out_dir / f"{layer['id']:02d}_{slug(layer['name'])}.geojson"
         try:
             dump_layer(fetch, f"{service_url}/{layer['id']}", out)

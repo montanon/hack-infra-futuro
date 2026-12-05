@@ -123,6 +123,56 @@ def test_portal_ipt_pages_each_instrument_type(tmp_path: Path) -> None:
     )
     out = tmp_path / "ipt.json"
     failures = download_index(Fetcher(web, tries=1, sleep=lambda _: None), api, out)
-    assert [r["id"] for r in json.loads(out.read_text())] == [1, 2, 9, 9, 9]
     assert len(failures) == 1
     assert "PS" in failures[0]
+    assert not out.exists(), "a partial index would be skipped as complete on the next run"
+
+
+def test_portal_ipt_writes_the_index_when_every_type_answers(tmp_path: Path) -> None:
+    api = "https://api.example.org/instrumentos"
+    web = (
+        FakeWeb()
+        .on("tipo=PRC", "page=1", body={"data": [{"id": 1}], "meta": {"lastPage": 2}})
+        .on("tipo=PRC", "page=2", body={"data": [{"id": 2}], "meta": {"lastPage": 2}})
+        .on(api, body={"data": [{"id": 9}], "meta": {"lastPage": 1}})
+    )
+    out = tmp_path / "ipt.json"
+    assert download_index(Fetcher(web, tries=1, sleep=lambda _: None), api, out) == []
+    assert [r["id"] for r in json.loads(out.read_text())] == [1, 2, 9, 9, 9, 9]
+
+
+def test_a_prefix_that_matches_no_source_exits_two(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    web = web_where_bb_fails()
+    assert run(tmp_path, web, "zz-typo") == 2
+    assert web.requests == []
+    assert "no source" in capsys.readouterr().out
+
+
+def test_an_unexpected_error_in_one_source_does_not_stop_the_others(tmp_path: Path) -> None:
+    path = tmp_path / "manifest.json"
+    sources = [
+        {"id": "aa-seia", "kind": "seia", "url": "https://s.example.org", "dest": "sea"},
+        {"id": "bb-file", "kind": "file", "url": "https://c.example.org/c.zip", "dest": "c/c.zip"},
+    ]
+    path.write_text(json.dumps({"sources": sources}))
+    web = FakeWeb().on("s.example.org", body=b"PK" + b"\0" * 20_000).on("c.example.org", body=BIG)
+    code = main(
+        ["--out", str(tmp_path / "out"), "--manifest", str(path)], fetcher=Fetcher(web, tries=1, sleep=lambda _: None)
+    )
+    assert code == 1
+    assert (tmp_path / "out" / "raw" / "c" / "c.zip").exists()
+
+
+def test_a_large_html_page_instead_of_the_file_is_a_failure(tmp_path: Path) -> None:
+    web = FakeWeb().on("example.org", body=b"<!DOCTYPE html><html>" + b" " * 20_000 + b"</html>")
+    assert run(tmp_path, web, "aa") == 1
+    assert not (tmp_path / "out" / "raw" / "a" / "a.zip").exists()
+
+
+def test_a_small_file_that_exists_is_not_downloaded_again(tmp_path: Path) -> None:
+    small = tmp_path / "out" / "raw" / "a" / "a.zip"
+    small.parent.mkdir(parents=True)
+    small.write_bytes(b"tiny but complete")
+    web = web_where_bb_fails()
+    run(tmp_path, web, "aa")
+    assert web.requests == []

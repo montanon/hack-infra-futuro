@@ -15,6 +15,7 @@ import zipfile
 from pathlib import Path
 
 from scripts.geodata.http import JSON, Fetcher
+from scripts.geodata.store import write_atomic
 
 logger = logging.getLogger(__name__)
 
@@ -28,18 +29,27 @@ def _text(fragment: str) -> str:
 
 def _name(placemark: str) -> str | None:
     """`<name>` when filled; e-SEIA leaves it empty and puts the name in the description's `<b>`."""
-    for pattern in (r"<name>(.*?)</name>", r"<description>.*?<b>(.*?)</b>"):
-        found = re.search(pattern, placemark, re.DOTALL)
-        if found and _text(found.group(1)):
-            return _text(found.group(1))
-    return None
+    name = re.search(r"<name>(.*?)</name>", placemark, re.DOTALL)
+    if name and _text(name.group(1)):
+        return _text(name.group(1))
+    # Only the description's own <b>: free text elsewhere must never become the name.
+    description = re.search(r"<description>(.*?)</description>", placemark, re.DOTALL)
+    bold = re.search(r"<b>(.*?)</b>", description.group(1), re.DOTALL) if description else None
+    return (_text(bold.group(1)) or None) if bold else None
 
 
 def _kml_text(kmz: bytes) -> str:
     with zipfile.ZipFile(io.BytesIO(kmz)) as archive:
-        raw = archive.read(next(n for n in archive.namelist() if n.endswith(".kml")))
-    declared = re.match(rb'<\?xml[^>]*encoding="([^"]+)"', raw)
-    return raw.decode(declared.group(1).decode() if declared else "utf-8", "replace")
+        members = [n for n in archive.namelist() if n.endswith(".kml")]
+        if not members:
+            raise RuntimeError("the KMZ holds no .kml file")
+        raw = archive.read(members[0])
+    declared = re.match(rb"""<\?xml[^>]*encoding=["']([^"']+)["']""", raw)
+    encoding = declared.group(1).decode("ascii", "replace") if declared else "utf-8"
+    try:
+        return raw.decode(encoding, "replace")
+    except LookupError as error:
+        raise ValueError(f"the KML declares an unknown encoding {encoding!r}") from error
 
 
 def kmz_to_geojson(kmz: bytes) -> JSON:
@@ -64,19 +74,22 @@ def kmz_to_geojson(kmz: bytes) -> JSON:
     return {"type": "FeatureCollection", "source": f"{SEIA}/mapa/generarKMZ.php", "features": features}
 
 
-def download_projects(fetch: Fetcher, out: Path) -> int:
-    """Write raw/sea/seia_proyectos.kmz and layers/sea/seia_proyectos.geojson; return the count."""
-    fetch.get(f"{SEIA}/busqueda/buscarProyectoResumen.php?nombre=", timeout=120)
-    fetch.get(f"{SEIA}/busqueda/buscarProyectoResumenAction.php?offset=1&limit=10", timeout=120)
-    kmz = fetch.get(f"{SEIA}/mapa/generarKMZ.php?validado=1", timeout=300)
+def download_projects(fetch: Fetcher, site: str, out: Path) -> int:
+    """Write raw/sea/seia_proyectos.kmz and layers/sea/seia_proyectos.geojson; return the count.
+
+    The raw KMZ is kept as published. Checked 2026-12-05, it holds only names, styles, points
+    and popup links, no titular. It lands in the private data folder like everything else.
+    """
+    fetch.get(f"{site}/busqueda/buscarProyectoResumen.php?nombre=", timeout=120)
+    fetch.get(f"{site}/busqueda/buscarProyectoResumenAction.php?offset=1&limit=10", timeout=120)
+    kmz = fetch.get(f"{site}/mapa/generarKMZ.php?validado=1", timeout=300)
     if len(kmz) < MIN_KMZ_BYTES:
         raise RuntimeError(f"KMZ of {len(kmz)} bytes: the session search did not register")
     collection = kmz_to_geojson(kmz)
-    raw = out / "raw" / "sea" / "seia_proyectos.kmz"
+    if not collection["features"]:
+        raise RuntimeError("the export holds no projects: the KML format may have changed")
     layer = out / "layers" / "sea" / "seia_proyectos.geojson"
-    for path in (raw, layer):
-        path.parent.mkdir(parents=True, exist_ok=True)
-    raw.write_bytes(kmz)
-    layer.write_text(json.dumps(collection, ensure_ascii=False))
+    write_atomic(out / "raw" / "sea" / "seia_proyectos.kmz", kmz)
+    write_atomic(layer, json.dumps(collection, ensure_ascii=False).encode())
     logger.info("ok   %s (%d projects)", layer, len(collection["features"]))
     return len(collection["features"])

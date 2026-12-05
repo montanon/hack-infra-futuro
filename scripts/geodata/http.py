@@ -4,6 +4,7 @@ import http.cookiejar
 import json
 import logging
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable, Mapping
@@ -25,6 +26,11 @@ _SAFE = ":/?&=%,()*!$'+;@~#[]"
 # Any: parsed JSON from government servers, whose shape varies by server and is checked by
 # the code that reads it.
 JSON = dict[str, Any]
+
+
+def _permanent(error: BaseException) -> bool:
+    """A 4xx other than 429 will not change on a retry (a moved file, a refused script)."""
+    return isinstance(error, urllib.error.HTTPError) and 400 <= error.code < 500 and error.code != 429  # noqa: PLR2004 - the HTTP client-error range
 
 
 def quote_url(url: str) -> str:
@@ -61,7 +67,7 @@ class Fetcher:
                     body: bytes = response.read()
                     return body
             except SOURCE_ERRORS as error:
-                if attempt == self.tries:
+                if attempt == self.tries or _permanent(error):
                     raise
                 logger.info("  retry %d after %s: %s", attempt, type(error).__name__, error)
                 self.sleep(3.0 * attempt)
