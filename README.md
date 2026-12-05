@@ -24,7 +24,7 @@ Requires git, uv, Node 22, the GitHub CLI 2.90+, jq and the `gh-stack` extension
 ## Branches and releases
 
 ```
-feat/* and fix/* (stacks) → ricky | seba | alonso → dev → main → production
+feat/* and fix/* (stacks) → ricky | seba | alonso | trini → dev → main → production
 ```
 
 - Each person works on their own branch ([ADR 0013](docs/adr/0013-personal-branches-feed-dev.md)):

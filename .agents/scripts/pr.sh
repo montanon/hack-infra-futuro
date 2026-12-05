@@ -9,7 +9,7 @@
 #   pr.sh ready-stack TOP                    the gate on every layer of the stack under TOP, down to its trunk
 #
 # Branches (ADR-0011, ADR-0013): each person's stacks sit on their own branch (`ricky`, `seba`,
-# `alonso`), which reaches the default branch (`dev`) through a `<person> -> dev` release PR; `main`
+# `alonso`, `trini`), which reaches the default branch (`dev`) through a `<person> -> dev` release PR; `main`
 # only receives `dev -> main` release PRs. None of these is a stack layer.
 # PR_SH_RELEASE_BRANCH overrides `main`; PR_SH_PERSONAL_BRANCHES overrides the people's branches.
 #
@@ -27,7 +27,7 @@ IGNORE_CHECKS="${PR_SH_IGNORE_CHECKS:-}"
 DEFAULT_BRANCH="$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)"
 RELEASE_BRANCH="${PR_SH_RELEASE_BRANCH:-main}"
 # Keep in step with PERSONAL in .agents/hooks/bash_guard.py (tests/repo/test_claude_hooks.py checks it).
-PERSONAL_BRANCHES="${PR_SH_PERSONAL_BRANCHES:-ricky seba alonso}"
+PERSONAL_BRANCHES="${PR_SH_PERSONAL_BRANCHES:-ricky seba alonso trini}"
 
 die() { echo "error: $*" >&2; exit 2; }
 
