@@ -12,14 +12,17 @@ government sources it has web search, page extraction, research and an agent bro
 - **Base URL is `https://api.croma.run`**, not `usecroma.com` (that is the website; the
   dashboard is `platform.usecroma.com`).
 - **Every call in the guide is a `POST` with a JSON body**, even lookups (closing a browser
-  session is a `DELETE`). Responses are wrapped in `data`; extraction results are in
-  `data.result`.
-- **The hackathon plan is tied to the email you registered for the event with.** Create the
-  Croma account with that same email, or the free plan is not applied.
+  session is a `DELETE`). The guide shows responses wrapped in `data` for Ley Chile, Extract
+  (`data.result`) and Browser (`data.session_id`); for Research it names `report` and
+  `sources` without showing the wrapper. Log one real response before parsing.
+- **The hackathon plan is tied to the email you registered for the event with** (both the
+  guide and the platform's Cupones panel say so). Create the Croma account with that same
+  email; the plan is applied to it, with no code to redeem.
 - Keys look like `croma_live_...`: keep them in `.env` as `CROMA_API_KEY`, never in code.
 - Coverage numbers disagree between pages: the event site says 9 countries, the docs (Nov)
   said 11 countries and 92 sources, the guide (Dec) says **145 sources in 11 countries**.
-  Trust the guide; check the API reference for a given source.
+  For Chile the docs said 10 sources; the guide's table shows 11. Trust the guide, and treat
+  its table as a sample: check the API reference for a given source.
 
 ## Setup
 
@@ -30,7 +33,7 @@ government sources it has web search, page extraction, research and an agent bro
 | MCP server | `https://api.croma.run/mcp` (all endpoints as tools); setup per client: https://docs.usecroma.com/mcp-server.md |
 | Docs | https://docs.usecroma.com/ · for LLMs https://docs.usecroma.com/llms.txt · API reference https://docs.usecroma.com/api-reference/overview.md |
 | Credits | A live query costs **10 credits**, a dataset query **1**; cached answers and failed requests cost nothing. Hobby plan = 20,000 credits, about 2,000 live queries |
-| Help during the event | Croma's team is on site for the 24 hours and **can add a new source during the hack** if asked (reply to their email or write to their support address in the guide) |
+| Help during the event | Croma's team is on site for the 24 hours and **can add a new source during the hack** if asked (reply to Croma's email or write to support@usecroma.com) |
 
 ## Chilean sources (guide, 2026-12-05)
 
@@ -48,8 +51,9 @@ government sources it has web search, page extraction, research and an agent bro
 | Tribunales Tributarios y Aduaneros | Rulings | `tta` |
 | **Red Movilidad** (Santiago) | Bus, Metro and train stops, routes and timetables, and **live arrivals at a stop** | `red-movilidad` |
 
-**Not in the list:** SEIA/SEA, SMA/SNIFA, municipal zoning (PRC). Use Extract or Browser on
-their public pages, or ask Croma to add the source.
+**Not shown in the guide's list:** SEIA/SEA, SMA/SNIFA, municipal zoning (PRC), company
+registries or sanctions for Chile. Check the API reference's source list first; if they are
+missing, use Extract or Browser on their public pages, or ask Croma to add the source.
 
 ## Endpoints shown in the guide
 
@@ -76,6 +80,9 @@ already enabled on the hackathon plan. Expect bugs; Croma asks for feedback.
 | Open | `POST /browser/sessions` with `{"url": "...", "filter": "inputs"}` → `session_id` and the page's elements, each with a `ref`. Opening takes 10-15 s |
 | Act | `POST /browser/sessions/{id}/act` with `{"actions": [...]}`: up to **20 steps** per call, in order. Steps: `fill`, `click`, `wait_for`, `read`, `select`, `check`, `press`, `scroll`, `screenshot`, `navigate`, `back` |
 | Close | `DELETE /browser/sessions/{id}` |
+
+Paths are relative to `https://api.croma.run`, like the other endpoints. **Not in the guide:**
+the other `filter` values, the session lifetime, and the error and rate-limit formats.
 
 Limits: **3 open sessions at a time, 200 per day per organisation**; refs change on every page
 load (use the ones the last call returned); it does not work on pages that ask for a
