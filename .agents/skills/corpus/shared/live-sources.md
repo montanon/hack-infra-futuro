@@ -1,6 +1,6 @@
 # Live sources
 - Sources: the URLs below, each checked on the date given
-- Last verified: 2026-11-29
+- Last verified: 2026-12-05
 - Confidence: official
 
 The official page behind each topic. Fetch one when a corpus file does not cover what you
@@ -11,6 +11,8 @@ need, then fold what you learned back into the file.
 | What | URL | Automated fetch |
 |---|---|---|
 | Landing page and FAQ (dates, prizes, sponsors, tracks) | https://hackinfrafuturo.cl | Browser only. FAQ answers open one at a time; read them with a small script that clicks each question |
+| Opening deck from the kickoff (tracks, prize split, rubric, judging, submission) | https://hackinfrafuturo.cl/welcome | Browser only; one slide per URL hash (`#1` to `#32`): set `location.hash` and read `document.body.innerText` |
+| Participant platform (team, track selection, coupons, schedule, rubric, map) | https://platform.hackinfrafuturo.cl | Browser only, **signed in**. Never click "Inscribir a mi equipo" (it locks the team's track) |
 | Sponsor deck (schedule, organisers, tiers) | https://hackinfrafuturo.cl/deck | Browser only; one slide at a time (arrow keys), slides 1-9 |
 | Application and its conditions | https://hackinfrafuturo.cl/apply | Browser only. Do not accept the conditions on someone's behalf |
 | Application edits | https://hackinfrafuturo.cl/postulacion | Browser only |
@@ -19,7 +21,7 @@ need, then fold what you learned back into the file.
 | Earlier landing source (superseded, Nov dates) | https://github.com/indies-cl/infrastructure-hackathon | Yes (`gh api`) |
 | Participant notes (second-hand, partly superseded) | https://github.com/domingobarandar-lang/hack-infra-futuro | Yes |
 
-The rules and judging criteria are announced at the kickoff (Saturday from 16:00).
+The judging rubric was published at the kickoff (2026-12-05) in the opening deck and on the platform.
 
 ## Sponsors
 

@@ -25,6 +25,11 @@
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.agents/hooks/field_guide.py\"",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.agents/hooks/team_activity.py\" --hook",
+            "timeout": 15
           }
         ]
       }

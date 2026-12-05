@@ -33,6 +33,8 @@ feat/* and fix/* (stacks) → ricky | seba | alonso | trini → dev → main →
 - Release your slices with a `<person> → dev` PR; release `dev` with a `dev → main` PR. Both
   are merged with a **merge commit**, by a person, once CI is green.
 - After each release to `dev`, merge `dev` back into every personal branch.
+- Who is working on what: `make who` (open PRs by person; agents open draft PRs as soon as
+  they start, [ADR 0015](docs/adr/0015-work-in-the-open.md)).
 - A push to `main` deploys (`.github/workflows/deploy.yml`, through the `DEPLOY_HOOK_URL` secret).
 
 ## Swarm stacks

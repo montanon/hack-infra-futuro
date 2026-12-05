@@ -113,6 +113,8 @@ cmd_ready() {
   state="$(pr_field "$pr" state)"
   mergeable="$(pr_field "$pr" mergeable)"
   echo "state: $state"; [ "$state" = OPEN ] || ok=1
+  # ADR-0015: work is announced as a draft PR; `gh pr ready N` when it is done.
+  if [ "$(pr_field "$pr" isDraft)" = true ]; then echo "draft: yes (gh pr ready $pr)"; ok=1; fi
   base="$(pr_field "$pr" baseRefName)"
   is_trunk "$base" || echo "stack: on $base (sync with gh stack sync, not pr.sh sync)"
   echo "conflicts: $([ "$mergeable" = CONFLICTING ] && echo yes || echo no)"; [ "$mergeable" != CONFLICTING ] || ok=1
