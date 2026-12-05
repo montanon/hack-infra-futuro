@@ -1,6 +1,6 @@
 # Procedure and deadlines (with diagrams)
-- Sources: https://www.sea.gob.cl/evaluacion-de-impacto-ambiental/cual-es-el-proceso-de-evaluacion-de-impacto-ambiental (diagrams https://www.sea.gob.cl/sites/default/files/imce/3.1.png and https://www.sea.gob.cl/sites/default/files/imce/3.1v2.png), Ley 19.300 arts. 9 bis-19 bis and 25 septies via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (version 2026-10-17), DS 40/2012 arts. 12-19, 23, 31-70 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21)
-- Last verified: 2026-11-29
+- Sources: https://www.sea.gob.cl/evaluacion-de-impacto-ambiental/cual-es-el-proceso-de-evaluacion-de-impacto-ambiental (diagrams https://www.sea.gob.cl/sites/default/files/imce/3.1.png and https://www.sea.gob.cl/sites/default/files/imce/3.1v2.png), Ley 19.300 arts. 9 bis-19 bis and 25 septies via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (version in force 2026-11-01), DS 40/2012 arts. 12-19, 23, 31-70 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21)
+- Last verified: 2026-12-05
 - Confidence: official
 
 All Reglamento deadlines are **días hábiles** (RSEIA art. 23). The deadlines in both SEA
@@ -22,6 +22,9 @@ diagrams were checked against the Reglamento article by article and match.
 Redrawn from SEA's "Diagrama de Flujo de un Estudio de Impacto Ambiental"
 ([original image](https://www.sea.gob.cl/sites/default/files/imce/3.1.png)). The original's
 fourth box reads "evaluación de la DIA"; it is the EIA flow, so it is corrected here.
+SEA's image draws the agencies' 4-día visación after the 5-día ICE publication; RSEIA art. 44
+sends the ICE for visación at the same time it is published, so the redraw runs them in
+parallel.
 
 ```mermaid
 flowchart TD
@@ -41,8 +44,7 @@ flowchart TD
     K --> L["Titular presenta Adenda complementaria"]
     L --> M["SEA solicita a OAECA informar Adenda complementaria"]
     M -->|"15 días"| N["SEA elabora y publica ICE"]
-    N -->|"5 días"| VISA["OAECA visa ICE"]
-    VISA -->|"4 días"| P["Califica Comisión de Evaluación o Director Ejecutivo"]
+    N -->|"5 días · visación OAECA 4 días, en paralelo"| P["Califica Comisión de Evaluación o Director Ejecutivo"]
     P --> RCA(("RCA"))
 ```
 
@@ -95,7 +97,7 @@ flowchart TD
 | Agencies report on Adenda complementaria | 10 días (art. 55) | 15 días (art. 43) |
 | ICE published before the decision | at least 5 días (art. 56) | at least 5 días (art. 44) |
 | Agencies sign off (visación) on the ICE | — | 4 días (art. 44) |
-| Missing sectoral permit after the decision | 10 días, else deemed granted (Ley art. 18; RSEIA art. 58) | 15 días, else deemed granted (Ley art. 15; RSEIA art. 46) |
+| Decision blocked by a missing sectoral permit: agency required to issue it | 10 días, else deemed granted (Ley art. 18; RSEIA art. 58) | 15 días, else deemed granted (Ley art. 15; RSEIA art. 46) |
 | RCA issued after the qualification vote | 10 días (art. 59) | 10 días (art. 59) |
 
 **Not in docs:** a fixed number of days for the proponent's Adenda. The SEA sets it, and the
@@ -105,12 +107,12 @@ evaluation clock is suspended meanwhile (RSEIA arts. 38, 41, 50, 53).
 
 | Rule | What it does | Source |
 |---|---|---|
-| Urgency | Evaluation period halved for calamity or essential services; granted by the Director Ejecutivo | Ley art. 15; RSEIA art. 67 |
+| Urgency | **EIA only**: evaluation period halved for calamity or essential services, and the PAC period too; granted by the Director Ejecutivo | Ley art. 15; RSEIA art. 67 |
 | Positive silence | If the periods lapse with no decision (and Ley 19.880 art. 64 is met), the DIA/EIA is deemed approved; the Director issues a certificate | Ley art. 19 bis; RSEIA art. 66 |
 | Early termination | Returned without evaluation if essential information is missing; reposición within 5 días, resolved within 20 días | Ley arts. 15 bis, 18 bis; RSEIA arts. 36, 48 |
 | DIA with conformity certification | Qualified within 30 días; agencies have 10 días | Ley art. 18 ter; RSEIA art. 68 |
 | Small firms, DIA with certification | Verification within 10 días; registered DIA acts as RCA | Ley art. 18 quáter; RSEIA art. 69 |
-| Special regime (new in the 2026-10-17 version) | Opt-in when filing: a DIA gets clarification requests in one round only; an EIA in up to two (the second exceptional) | Ley art. 25 septies |
+| Special regime (Ley 21.850, in force 2026-11-01, no end date) | Opt-in when filing: a DIA gets clarification requests in one round only; an EIA in up to two (the second exceptional) | Ley art. 25 septies |
 | Decision basis | The Comisión or Director decides only on the ICE; otherwise it is an essential procedural defect | Ley art. 9 bis |
 
 ## What a DIA and an EIA must contain (SEA tables)
