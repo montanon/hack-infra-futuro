@@ -15,6 +15,7 @@ document-heavy, and the construction chamber (CChC) sponsors the event.
 | Who enforces RCAs, and where is enforcement data? | [enforcement.md](enforcement.md) |
 | How do I find projects and documents; is there an API? | [systems-and-data.md](systems-and-data.md) |
 | What changed recently, and which reforms are pending? | [reforms.md](reforms.md) |
+| Which real SEIA files are our ground truth and benchmark, what each one tests, and its full document timeline? | [benchmark-cases.md](benchmark-cases.md) |
 
 Traps: deadlines are **días hábiles**; the law changed on 2026-10-17 and the regulation has
 not caught up everywhere (judicial review: 20 días in the law, 30 in the regulation); there is
