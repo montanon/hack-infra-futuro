@@ -58,7 +58,8 @@ recalled.
 | Tracks | Flyra track; "Agent-ready business"; then Agent-ready government, Agent infrastructure and Payku (site, 2026-11-29) | **Five tracks** (kickoff 2026-12-05): 01 Ciudades y Territorio (CChC, **ours**), 02 Digital Twins / movilidad (Patagónica), 03 Fintech (Payku), 04 Industrias Olvidadas, 05 Infra y Dev Tools |
 | Prize split | Unknown | USD 2,000 per track winner + USD 2,000 grand winner; no cash for 2nd/3rd |
 | Judging | Criteria announced at the kickoff | Impact 35%, Creativity 25%, Functionality 25%, Technical complexity 15%; table tournament then stage final |
-| Croma coverage | 9 countries (event site) | 11 countries, 92 sources, 10 Chilean (Croma docs) |
+| Croma coverage | 9 countries (event site); 11 countries, 92 sources (docs, Nov) | 145 sources in 11 countries (Croma's event guide, 2026-12-05) |
+| Croma API host | `usecroma.com` | `https://api.croma.run`, every call a `POST` with a JSON body |
 | SEIA judicial review deadline | 30 días (Reglamento art. 81) | 20 días (Ley 19.300 art. 20 as replaced by Ley 21.850, in force 2026-11-01); confirm with a lawyer |
 | Ley 21.850 effective date | 2026-10-17 (publication) | **2026-11-01** (noveno transitorio); the art. 10 c change waits for the new RSEIA |
 | SEIA reform | Boletín 16552-12 enacted; Comité de Ministros abolished | **Not law** (Cámara, second stage, 2026-12-05); the changes in force 2026-11-01 came from **Ley 21.850**; Comité de Ministros still decides EIA appeals |
