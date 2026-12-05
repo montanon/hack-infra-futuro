@@ -1,12 +1,27 @@
 # Prizes
-- Sources: https://hackinfrafuturo.cl (prize and sponsor sections, read in a browser 2026-11-29), https://hackinfrafuturo.cl/deck (slides 01-02)
-- Last verified: 2026-11-29
+- Sources: https://hackinfrafuturo.cl/welcome (opening deck, slides 07, 09-12, read in a browser 2026-12-05), https://platform.hackinfrafuturo.cl/dashboard#coupons-panel (read 2026-12-05), https://hackinfrafuturo.cl (prize and sponsor sections, read in a browser 2026-11-29 and 2026-12-05), https://hackinfrafuturo.cl/deck (slides 01-02)
+- Last verified: 2026-12-05
 - Confidence: official
 
 ## Cash
 
-**USD 12,000** in cash prizes (about CLP 11.8 million). **Not stated:** the split by place or
-track; sponsor tracks include "the prize for the track's winners" (deck), amount unknown.
+**USD 12,000** in cash prizes (about CLP 11.8 million), split at the kickoff (slide 09):
+
+| Prize | Amount | Winners |
+|---|---|---|
+| Each of the 5 tracks | **USD 2,000** | 1 winner per track |
+| Grand winner (best project overall) | **+ USD 2,000** | 1, on top of its track prize |
+
+So a team can win **up to USD 4,000** (its track plus grand winner). There are no cash prizes
+for second or third place; "2nd and 3rd place" below refers to sponsor perks only.
+
+## Perks for everyone, announced at the kickoff (slides 07, 10)
+
+| Sponsor | Perk | How to get it |
+|---|---|---|
+| Velum Labs | "Unlimited tokens" on open-source models for the 24 hours, GPU inference | Ask the organisers; **not in the deck:** the endpoint or how to sign in |
+| Mistral AI | **USD 40** of API credits, one coupon per team, **first 150 teams** to claim it | Platform → Cupones. On 2026-12-05 ~18:10 it showed "Próximamente" (code not yet released): check again |
+| ElevenLabs, Firecrawl, Wispr Flow, Croma | As in the table below | Coupons or email; see the platform |
 
 ## Sponsor prizes and perks
 

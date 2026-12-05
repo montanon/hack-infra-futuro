@@ -16,7 +16,7 @@ answers what, and the facts live in those files. Open only what the question nee
 
 | Topic | Covers | Start at |
 |---|---|---|
-| Hackathon | Dates, venue, schedule, the Sunday 13:00 deadline, tracks, prizes, rules, judging, kickoff checklist | [hackathon/README.md](hackathon/README.md) |
+| Hackathon | Dates, venue, schedule, the Sunday 13:00 deadline, the five tracks (ours: 01), prizes, judging rubric, submission | [hackathon/README.md](hackathon/README.md) |
 | Sponsors | Organiser and sponsor profiles; sponsor APIs (auth, endpoints, statuses, sandbox data, documented gaps) and perks | [sponsors/README.md](sponsors/README.md) |
 | Stack | Pinned versions and why; errors already diagnosed and their fixes | [stack/README.md](stack/README.md) |
 | SEIA (environmental assessment, Chile) | How projects enter Chile's SEIA, DIA vs EIA, every stage and deadline, participation, appeals, enforcement, systems and data, reforms | [seia/README.md](seia/README.md) |
@@ -55,7 +55,9 @@ recalled.
 | Event dates | 7-8 November 2026 (an old landing page) | 5-6 December 2026 |
 | Submission deadline | Sunday 10:30 (participant notes) | **Sunday 13:00**; building starts Saturday 17:30; table judging 13:45-15:45 (official deck) |
 | Team size | 2 to 4 (old landing) | Solo or up to 4 |
-| Tracks | Flyra track; "Agent-ready business" | Agent-ready government, Agent infrastructure, and the **Payku** sponsor track only |
+| Tracks | Flyra track; "Agent-ready business"; then Agent-ready government, Agent infrastructure and Payku (site, 2026-11-29) | **Five tracks** (kickoff 2026-12-05): 01 Ciudades y Territorio (CChC, **ours**), 02 Digital Twins / movilidad (Patagónica), 03 Fintech (Payku), 04 Industrias Olvidadas, 05 Infra y Dev Tools |
+| Prize split | Unknown | USD 2,000 per track winner + USD 2,000 grand winner; no cash for 2nd/3rd |
+| Judging | Criteria announced at the kickoff | Impact 35%, Creativity 25%, Functionality 25%, Technical complexity 15%; table tournament then stage final |
 | Croma coverage | 9 countries (event site) | 11 countries, 92 sources, 10 Chilean (Croma docs) |
 | SEIA judicial review deadline | 30 días (Reglamento art. 81) | 20 días (Ley 19.300 art. 20, version 2026-10-17); confirm with a lawyer |
 | SEIA deadlines | Calendar days | Días hábiles (RSEIA art. 23) |

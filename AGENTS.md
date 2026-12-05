@@ -79,6 +79,7 @@ Run the tests for what you changed first (`uv run pytest tests/test_items.py -q`
 | 8 | **Do not weaken a gate to pass it.** No new `noqa`, `type: ignore`, `eslint-disable` or rule ignore without a one-line reason; changing a rule needs an ADR | Review (`review-pr`) |
 | 9 | **One issue per branch and PR** (a swarm issue: one stack, one layer per task, ADR 0010). Note unrelated problems as new Linear issues | Review |
 | 10 | **Facts about the event, sponsors and the SEIA come from the corpus or a cited source**, never from memory | Review; `corpus` skill |
+| 11 | **Work in the open** (ADR-0015): before code, the Linear issue is In Progress, assigned, with a `Started:` comment; after the first commit, a **draft PR** is open; comment again when blocked and at hand-over | `pr.sh ready` refuses drafts; review |
 
 ## 5. Definition of done
 
@@ -147,6 +148,8 @@ confidence when you answer. When it is missing or stale, use `corpus-ingest`.
 
 - **One agent, one issue, one branch.** Claim the issue by moving it to In Progress and
   assigning it before you start; do not pick an issue someone else has in progress.
+- **See who is doing what**: `make who` lists the open PRs by person; a SessionStart hook
+  puts the same list in your context. Check it before picking work (ADR-0015).
 - **Never commit to another agent's branch** unless its owner hands it over in Linear.
 - Use separate working copies for parallel agents
   (`git worktree add ../wt-<issue> -b <branch> origin/<person>`).
