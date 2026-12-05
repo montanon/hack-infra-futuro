@@ -18,7 +18,7 @@ description: Implement one Linear issue end-to-end, from branch to a pull reques
 ## 2. Branch
 
 ```bash
-person=$(git config hif.person)   # ricky, seba or alonso; ask the person if empty (ADR-0013)
+person=$(git config hif.person)   # ricky, seba, alonso or trini; ask the person if empty (ADR-0013)
 git fetch origin && git switch -c feat/TEAM-123-short-slug origin/$person    # features
 git switch -c fix/TEAM-123-short-slug origin/$person                          # bugs (red-first CI runs on fix/*)
 ```
@@ -38,7 +38,7 @@ concurrency on money or state, consider a TLA+ model (skill `tla-spec`). If no c
 corpus entry here shows how to do it (a new kind of feature, a sponsor API, a SEIA rule), run
 `research-first` before writing code and put its brief on the Linear issue.
 
-**Announce the work** (ADR-0014): comment on the issue (`save_comment`)
+**Announce the work** (ADR-0015): comment on the issue (`save_comment`)
 `Started: <agent> for <person>, branch <branch>` and these three lines.
 
 ## 4. Build test-first
@@ -49,7 +49,7 @@ corpus entry here shows how to do it (a new kind of feature, a sponsor API, a SE
 - Model change → `make migration m="..."`, read the migration, run `make check-migrations`.
 
 **Open a draft PR after your first commit** (usually the first failing test), so the team can
-see the work (ADR-0014):
+see the work (ADR-0015):
 
 ```bash
 git push -u origin HEAD

@@ -1,4 +1,4 @@
-"""``team_activity.py`` groups open PRs by person and never blocks a session (ADR-0014)."""
+"""``team_activity.py`` groups open PRs by person and never blocks a session (ADR-0015)."""
 
 from __future__ import annotations
 

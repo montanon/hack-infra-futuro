@@ -39,7 +39,7 @@ from pathlib import Path
 from typing import Optional
 
 # ADR-0013: each person's branch is the trunk of their stacks. Keep in step with pr.sh.
-PERSONAL = ("ricky", "seba", "alonso")
+PERSONAL = ("ricky", "seba", "alonso", "trini")
 PROTECTED = ("main", "dev", "master", *PERSONAL)
 MERGE_PROTECTED = ("main", "master")
 

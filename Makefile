@@ -75,11 +75,11 @@ contracts: ## ADRs, skills, agents, corpora, migrations, API types, swarm guards
 	uv run python scripts/checks/corpus_check.py
 	$(MAKE) -s check-migrations check-api-drift
 
-who: ## Who is working on what: open PRs grouped by person (ADR-0014)
+who: ## Who is working on what: open PRs grouped by person (ADR-0015)
 	python3 .agents/hooks/team_activity.py
 
 red-first: ## Prove this branch's new tests fail on the code before the fix
-	@person=$$(git config hif.person) || { echo "set your branch first: git config hif.person <ricky|seba|alonso>"; exit 2; }; \
+	@person=$$(git config hif.person) || { echo "set your branch first: git config hif.person <ricky|seba|alonso|trini>"; exit 2; }; \
 	uv run python -m scripts.checks.red_first --base origin/$$person
 
 tla: ## Model-check every TLA+ spec (TLC in Docker; TLA_DOCKER=0 uses local Java)

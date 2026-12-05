@@ -26,7 +26,7 @@ gate this turn is sent back (`ready_claim_gate.py`).
 4. **Review threads**: `bash .agents/scripts/pr.sh threads N`. For each: fix it (red-first
    if it reports a bug) or answer why not, then
    `bash .agents/scripts/pr.sh reply-resolve N THREAD_ID "Fixed in <sha>: ..."`.
-5. Still a draft? `gh pr ready N` once the work is complete (ADR-0014); a draft never passes.
+5. Still a draft? `gh pr ready N` once the work is complete (ADR-0015); a draft never passes.
    Repeat until `pr.sh ready N` prints `READY #N`.
 6. Report: `READY #N`, the PR link, and one line per thing that changed since the last
    report. Comment the hand-over on the Linear issue and move it to in-review if it is not

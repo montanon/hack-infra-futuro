@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Who is working on what: the team's open PRs, grouped by person (ADR-0014).
+"""Who is working on what: the team's open PRs, grouped by person (ADR-0015).
 
 Every agent opens a draft PR as soon as it has a first commit, so the open PRs are the
 public record of work in flight. This script groups them by lane: a PR belongs to the
@@ -62,7 +62,7 @@ def render(prs: Sequence[PR], now: datetime) -> str:
     groups: dict[str, list[PR]] = {}
     for pr in sorted(prs, key=lambda p: p["updatedAt"], reverse=True):
         groups.setdefault(lane(pr, by_head), []).append(pr)
-    lines = ["# Team activity: open PRs by person (ADR-0014)", ""]
+    lines = ["# Team activity: open PRs by person (ADR-0015)", ""]
     if not prs:
         lines.append("No open PRs: nobody has work in flight. Claim an issue and open a draft PR.")
     for name in (*PERSONAL, "releases", "other"):

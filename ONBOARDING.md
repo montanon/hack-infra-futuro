@@ -38,7 +38,7 @@ From nothing to your first merged pull request, in about 30 minutes. Agents: rea
 ```bash
 gh repo clone montanon/hack-infra-futuro
 cd hack-infra-futuro
-git config hif.person <your-name>   # ricky, seba or alonso (ADR 0013)
+git config hif.person <your-name>   # ricky, seba, alonso or trini (ADR 0013)
 make setup        # Python + web deps, the pre-push hook, the .claude/ links, a local .env
 make check        # every gate CI runs; it must pass on a fresh clone
 ```
@@ -99,7 +99,7 @@ bug  ──red-test-fix──▶ failing test first, then the fix (fix/<issue-id
 - **PR body** starts with `Fixes HIF-42` and follows the template.
 - **Ready** means `bash .agents/scripts/pr.sh ready <PR>` prints `READY #<PR>`: open, current with
   its base, every check green, every review thread resolved.
-- **Branches** (ADR 0013, ADR 0011): each person has a branch (`ricky`, `seba`, `alonso`).
+- **Branches** (ADR 0013, ADR 0011): each person has a branch (`ricky`, `seba`, `alonso`, `trini`).
   Every feature or fix branch starts from `origin/<person>` and its PR targets `<person>`.
   You release your slices to `dev` with a `<person> → dev` PR, and `main` only changes through a
   `dev → main` PR that a person opens when `dev` is green and the demo works. Both release PRs
@@ -114,7 +114,7 @@ bug  ──red-test-fix──▶ failing test first, then the fix (fix/<issue-id
   `gh stack merge <top PR>`): one merge lands the whole stack. Merging a lower layer first is
   optional; it lands that layer and the ones below, and the layers above are rebased and
   retargeted. Only people merge stacks; the hooks block agents from it.
-- **Work in the open** (ADR 0014): agents announce their work with a `Started:` comment on
+- **Work in the open** (ADR 0015): agents announce their work with a `Started:` comment on
   the Linear issue and a draft PR after the first commit. `make who` shows the open PRs
   grouped by person; every new agent session sees the same list.
 - **Size decides the tool**: S and M issues with one agent (`implement-issue`), L with `swarm`.

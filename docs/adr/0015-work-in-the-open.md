@@ -1,4 +1,4 @@
-# 0014. Work in the open: every agent announces its work as a draft PR and on its Linear issue
+# 0015. Work in the open: every agent announces its work as a draft PR and on its Linear issue
 - Status: Accepted
 - Date: 2026-12-05
 - Linear: none (decided at repository setup)

@@ -1,0 +1,152 @@
+# Benchmark cases: three real data-centre DIAs, end to end
+- Sources: https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2143763121, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2161802015, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2152236746, https://www.latercera.com/pulso/noticia/segundo-tribunal-ambiental-anula-parcialmente-aprobacion-de-proyecto-cerrillos-data-center-y-ordena-incorporar-efectos-del-cambio-climatico-en-la-evaluacion-ambiental/KWPRU6PQ2NDSPHXBXO3S6D4UAU/, https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2024/02/27/anulan-parcialmente-permiso-de-data-center-de-google-piden-que-incluya-efectos-de-cambio-climatico.shtml, https://www.emol.com/noticias/Economia/2024/09/17/1143027/google-data-center-grau.html
+- Last verified: 2026-12-05
+- Confidence: second-hand
+
+<!-- Facts in your own words, each traceable to a source above. Mark gaps as **not in docs**. -->
+
+Confidence is mixed: the e-SEIA facts (timelines, documents, typologies, outcomes in the
+files) are **official**; the court ruling, Google's ownership and its plans come from the
+press and are **second-hand**, marked where they appear.
+
+Three real Declaraciones de Impacto Ambiental (DIA) for data centres, all in the Región
+Metropolitana, read from e-SEIA in a browser on 2026-12-05. They are of the same kind, so they
+can be compared, and each ends differently, so together they cover the whole process:
+
+| # | Case | Outcome | Exercises |
+|---|---|---|---|
+| 1 | Cerrillos Data Center (Google per press, 2019) | Approved → invalidation requests rejected → Tribunal Ambiental partially annuls (press) → RCA renounced | Two ICSARA rounds, PAC request refused (reposición rejected), invalidación, judicial review, renuncia |
+| 2 | Datacenter ST5 (Equinix, 2024) | Approved under the current rules | Two ICSARA rounds, field visit, PAC opened for a DIA, PAS, repeated suspensions |
+| 3 | Data Center EDCSCL11 (EdgeConneX, 2021) | Withdrawn 4 weeks after the ICSARA | The negative class: ICSARA observations with no adenda |
+
+## Traps first
+
+- **A data centre is not itself a typology.** It enters the SEIA through its parts: diesel
+  storage for the emergency generators (RSEIA art. 3 letter **ñ3**, cases 2 and 3) or its
+  high-voltage line (letter **b1**, case 1). An entry classifier must find the triggering
+  component, not the building's use.
+- **Días legales are not calendar days.** "Días legales" is e-SEIA's counter of the
+  evaluation deadline, which runs in días hábiles (`procedure.md`). e-SEIA shows 72, 78 and 30 días legales
+  elapsed, while the calendar spans were about 7, 12.5 and 2.5 months, because the clock stops
+  while the proponent answers an ICSARA (`procedure.md`).
+- **Personal data.** These expedientes show names, e-mails and phone numbers of proponents'
+  staff, officials and citizens who asked for PAC. None is copied here; never copy them into
+  fixtures, logs or the repo (`systems-and-data.md`).
+- The document table on `expedientesEvaluacion.php` loads only after clicking **Buscar**, and
+  renders inside an iframe. The page offers a **"Descargar XML"** button per expediente:
+  a likely ingestion route, **not verified** (not downloaded).
+
+URLs: ficha `https://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?modo=normal&id_expediente=<id>`;
+documents `https://seia.sea.gob.cl/expediente/expedientesEvaluacion.php?modo=ficha&id_expediente=<id>`;
+appeals `https://seia.sea.gob.cl/expediente/expedientesRecursos.php?modo=ficha&id_expediente=<id>`.
+
+## 1. Cerrillos Data Center (id_expediente 2143763121)
+
+DIA, Cerrillos and San Bernardo, USD 200 M, typology b1, proponent Inversiones y Servicios
+Dataluna Ltda (a Google subsidiary per press). Two data-centre buildings, an on-site
+substation with a 2x110 kV line, diesel emergency generators and **water cooling towers**:
+the water use is what the court later found under-assessed. Folio 2019-13-92; 101 documents.
+
+| Date | Event (document) |
+|---|---|
+| 2019-07-17 | DIA filed |
+| 2019-07-19 | Admitted (Res. 394/2019); sectoral bodies asked to report (oficios to ~20 bodies, GORE and 3 municipalities) |
+| 2019-08-06 | Comité Técnico |
+| 2019-08-09 → 09-10 | Pronouncements: ~17 "con observaciones" (municipalities, DGA, SEREMIs, CMN, SISS), a few "conforme", some "no participación" |
+| 2019-08-19 | PAC requested by a group of natural persons |
+| 2019-08-29 | **ICSARA** (No. 1552) |
+| 2019-09-09 | **Resolution: no PAC** (No. 0532); a reposición against it was rejected (Res. Ex. 0641, 2019-11-08) |
+| 2019-10-17 | Suspension extended at proponent's request (Res. 600/2019) |
+| 2019-10-30 | **Adenda** |
+| 2019-11-15 → 12-06 | Pronouncements on the adenda (several still "con observaciones": DGA, municipalities, CMN, SEREMI Salud) |
+| 2019-12-09 | **ICSARA complementario** (No. 2141) |
+| 2020-01-22 | **Adenda complementaria** |
+| 2020-01-24 | Deadline extended (Res. 058/2020) |
+| 2020-02-04 | Comité Técnico; extra report requested from the DGA (aquifer) |
+| 2020-02-07 | **ICE** |
+| 2020-02-25 | **RCA 127/2020: approved** (Comisión de Evaluación) |
+| 2020-04-06, 04-07 | Two **solicitudes de invalidación** of the RCA (shown as "Recurso Administrativo" on the appeals tab; each is its own sub-file) |
+| 2020-05-04 | Both merged (Res. 247/2020) and invalidation proceedings opened (Res. 248/2020); the proponent's reposición against opening them rejected (Res. 293/2020, 2020-06-05) |
+| 2021-01-13 | **Invalidation rejected** (Res. Ex. 524/2020, SEA Región Metropolitana). The date is when it was uploaded to the file; numbered /2020, it was likely signed in late 2020 (**not verified**) |
+| 2021-07-02 | Rectification of a DIA document (Res. 463) |
+| 2024-02-26 | Segundo Tribunal Ambiental, roles R-270-2020 and R-271-2020 (joined): RCA and the decision rejecting invalidation (Res. Ex. 524/2020) partially annulled for lack of grounds on the aquifer and on climate change; RCA to be supplemented. **Second-hand** (press; the ruling PDF was not read) |
+| 2024-09-03 | Proponent's letter renouncing the RCA |
+| 2024-09-12 | **Renuncia RCA** accepted (Res. Ex. 202413001362) |
+
+**Second-hand (press, February and September 2024; La Tercera, BioBioChile, Emol):** the
+court claims came from a group of neighbours and the Municipalidad de Cerrillos; Google said
+it would redesign with air cooling and start a new evaluation. Press attributes Res. Ex.
+524/2020 to the Dirección Ejecutiva, but the file shows it signed by **SEA Región
+Metropolitana**: trust the file. The invalidation route (Ley 19.880 art. 53, then the
+Tribunal Ambiental) is not the art. 20 reclamación route: an agent must tell them apart.
+**Not verified:** whether the ruling went to the Corte Suprema.
+
+## 2. Datacenter ST5 (id_expediente 2161802015)
+
+DIA, Pudahuel, USD 130 M, typology ñ3 ("Ingreso por tipología (art. 3 del D.S. N°40)"),
+proponent Equinix Chile SpA. Four data modules on 42,409 m² of land, 17 diesel generators,
+337,500 L of diesel, chillers. Sectoral permits: **PAS 140, 142, 161**. Folio 2024-13-105;
+116 documents.
+
+| Date | Event (document) |
+|---|---|
+| 2024-04-11 | DIA filed |
+| 2024-04-18 | Admitted (Res. 202413001177) |
+| 2024-05-08 | Field visit record (acta de terreno) |
+| 2024-04-26 → 06-13 | Pronouncements: most "con observaciones" (SISS, SEREMI Energía, SAG, DGA, SEREMI MA, CONAF, DGAC, SEREMI Salud, SEREMI MOP, SEREMI MTT, Pudahuel, Sernageomin, CMN, GORE) |
+| 2024-05-28 → 06-14 | 16 PAC requests from natural persons |
+| 2024-06-03 | **ICSARA** (No. 202413103279) |
+| 2024-07-05 | Resolution deciding the PAC requests (No. 202413001287) |
+| 2024-07-30 | DIA sent to PAC; 2024-10-01 "Anexo Participación Ciudadana" to the proponent. That PAC was **opened** is inferred from these two documents |
+| 2024-07-01, 10-21 | Suspensions extended |
+| 2024-11-11 | **Adenda** |
+| 2024-11-14 → 12-17 | Pronouncements on the adenda (DGA, SEREMI MA, SEREMI Salud, CONAF, CMN, Pudahuel still with observations) |
+| 2024-12-16 | **ICSARA complementario** (No. 202413103678) |
+| 2025-01-06, 02-14 | Suspensions extended |
+| 2025-02-13 | Comité Técnico |
+| 2025-03-18 | **Adenda complementaria** |
+| 2025-03-19 | Deadline extended (Res. 202513001108) |
+| 2025-04-01 → 04-07 | Pronouncements: all "conforme" except Pudahuel |
+| 2025-04-10 | **ICE** |
+| 2025-04-30 | **RCA 202513001172: approved** |
+
+No administrative appeals tab is shown for this project.
+
+## 3. Data Center EDCSCL11 (id_expediente 2152236746)
+
+DIA, San Bernardo, USD 250 M, typology ñ3, proponent EdgeConneX Chile IV SpA. 34 diesel
+generators, 538,537 kg of diesel, 25,119 m² built. Folio 2021-13-113; 40 documents.
+
+| Date | Event (document) |
+|---|---|
+| 2021-07-19 | DIA filed |
+| 2021-07-23 | Admitted (Res. 534/2021) |
+| 2021-07-26 | "Solicitud especial de pronunciamiento" |
+| 2021-07-26 → 09-09 | Pronouncements: mostly "con observaciones" (SEREMI Energía, Salud, MA, MOP, MTT, MINVU, SISS, DGA, CMN, San Bernardo) |
+| 2021-08-16 | PAC requested by a group of natural persons (no resolution on it in the file) |
+| 2021-09-03 | **ICSARA** (No. 202113103264) |
+| 2021-10-01 | Proponent asks to withdraw |
+| 2021-10-04 | **Desistimiento** (Res. 20211300197) |
+
+Why it was withdrawn: **not in docs** (the letter was not read).
+
+## How to use them
+
+Each document type is a gold label for one task:
+
+| Task our system does | Input | Gold label in the file |
+|---|---|---|
+| Must it enter, and by which letter? | Project description | Typology (b1, ñ3) and "Razón de ingreso" |
+| What will the authorities ask? | DIA | Each body's pronouncement and the **ICSARA**; then the ICSARA complementario against the adenda |
+| Is the answer enough? | Adenda | Pronouncements on the adenda ("conforme" vs "con observaciones") |
+| Which permits apply? | DIA | The PAS list on the ficha (case 2: 140, 142, 161) |
+| What will be decided, with which conditions? | Whole file | ICE recommendation and RCA |
+| How long will it take? | Filing date | Días legales and the dated timeline above |
+| Will PAC open? | DIA + requests | Case 1 refused, case 2 opened |
+| What can go wrong afterwards? | RCA | Case 1: reclamación, court, renuncia |
+
+The whole population for comparison: an e-SEIA search for "Data Center" returns 26 projects,
+all DIAs: 18 approved, 6 withdrawn, 1 not admitted, 1 RCA renounced (Cerrillos).
+
+**Gap:** none of the three is an EIA, and none has consulta indígena or a Comité de Ministros
+appeal. If the product must handle EIAs, add a fourth case.

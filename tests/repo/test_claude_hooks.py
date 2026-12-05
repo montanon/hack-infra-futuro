@@ -110,7 +110,7 @@ def test_force_push_with_no_refspec_is_judged_by_the_current_branch() -> None:
     assert _refusal(f"{PUSH} --force", branch="feat/main-menu") is None
 
 
-@pytest.mark.parametrize("person", ["ricky", "seba", "alonso"])
+@pytest.mark.parametrize("person", ["ricky", "seba", "alonso", "trini"])
 def test_destructive_push_to_a_personal_branch_is_blocked(person: str) -> None:
     # ADR-0013: a personal branch is the trunk of that person's stacks.
     assert _refusal(f"{PUSH} --force origin {person}")

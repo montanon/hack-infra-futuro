@@ -41,6 +41,38 @@ The judging rubric was published at the kickoff (2026-12-05) in the opening deck
 | Firecrawl | Docs, OpenAPI | https://docs.firecrawl.dev , https://docs.firecrawl.dev/api-reference/v2-openapi.json | Yes |
 | Organisers and other sponsors | Own sites | see `sponsors/profiles.md` | Mostly yes; Payku, Alianza Emprende and Smart Plus Robotics render only in a browser |
 
+## Geodata (Chile)
+
+Endpoints for each layer are in `geodata/`; these are the roots.
+
+| What | URL | Automated fetch |
+|---|---|---|
+| INE Censo 2024 downloads (public bucket) | https://storage.googleapis.com/storage/v1/b/bktdescargascenso2024/o | Yes |
+| INE ArcGIS services (census, DPA, SIEDU) | https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services | Yes |
+| BCN mapas vectoriales | https://www.bcn.cl/siit/mapas_vectoriales/index_html | Yes, with a browser User-Agent (401 otherwise) |
+| MINVU GeoIDE (IPT zoning, urban limits, catastros) | https://geoide.minvu.cl/server/rest/services | Yes. GET only: some layers accept anonymous edits |
+| MOP ArcGIS (DGA, Vialidad, DPA) | https://rest-sit.mop.gob.cl/arcgis/rest/services | Yes, slow, occasional 500; no `f=geojson` |
+| DGA Mapoteca digital | https://dga.mop.gob.cl/mapoteca-digital/ | Yes, slow (about 150 KB/s) |
+| MMA GeoServer (per workspace) | https://ide.mma.gob.cl/geoserver/Medio_ambiente/wfs | Yes; the root `/geoserver/wfs` lists only demo layers |
+| SMA IDE ArcGIS | https://ideserver.sma.gob.cl/arcgis/rest/services/IDE | Yes; `f=json` only |
+| SNIFA open data | https://snifa.sma.gob.cl/DatosAbiertos | Yes (files on Google Drive) |
+| SEA SIG, project map | https://sig.sea.gob.cl/ | Its ArcGIS layer needs a token (499): not usable. The token-free route is the e-SEIA KMZ export below |
+| CMN geoportal (ArcGIS Online) | https://services2.arcgis.com/mQ0T5ijzGExuCc9o/arcgis/rest/services | Yes |
+| IDE Energía | https://ide-energia.minenergia.cl/server/rest/services | Yes |
+| SENAPRED (Visor Chile Preparado) | https://services5.arcgis.com/i7S5PSnIJAUcWvSE/arcgis/rest/services | Yes |
+| CIREN (CONAF land use, wildfires) | https://esri.ciren.cl/server/rest/services | Yes |
+| IDE Chile geoportal (catalogue) | https://www.geoportal.cl/catalog | Search is browser only |
+| OpenFreeMap basemap styles | https://tiles.openfreemap.org/styles/liberty | Yes, no key |
+| e-SEIA KMZ export (every SEIA project as a point) | https://seia.sea.gob.cl/mapa/generarKMZ.php?validado=1 | Yes, after a search in the same cookie session; see `geodata/environment-seia.md` |
+| Portal IPT API (planning instruments in force, ordinance PDFs) | https://portalipt-api.minvu.cl/instrumentos | Yes; undocumented; page by `tipo` (an unfiltered call returns 504) |
+| INE building permits, georeferenced | https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CRF_PE_v2/FeatureServer | Yes |
+| SERNAGEOMIN on ArcGIS Online (its own servers time out) | https://services1.arcgis.com/OyjvVdFTl5hfSdX3/arcgis/rest/services | Yes |
+| MMA RCE species list | https://clasificacionespecies.mma.gob.cl/ | Yes |
+| GBIF occurrences | https://api.gbif.org/v1/occurrence/search | Yes, no key |
+| Copernicus EMS activations | https://mapping.emergency.copernicus.eu/activations/api/activations/ | Yes |
+| SHOA CITSU file list | https://www.shoa.cl/php/citsu | Page lists the KMZ names; guessed names return 403 |
+| HydroSHEDS | https://data.hydrosheds.org/file/ | Yes |
+
 ## SEIA
 
 | What | URL | Automated fetch |
