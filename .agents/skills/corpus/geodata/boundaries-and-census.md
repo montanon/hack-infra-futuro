@@ -1,5 +1,5 @@
 # Boundaries, census geography and basemaps
-- Sources: https://storage.googleapis.com/storage/v1/b/bktdescargascenso2024/o (INE Censo 2024 bucket listing), https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services (INE ArcGIS org), https://www.bcn.cl/siit/mapas_vectoriales/index_html, https://rest-sit.mop.gob.cl/arcgis/rest/services/INTEROP/SERVICIO_DPA/MapServer, https://geoide.minvu.cl/server/rest/services/IPT/Limites_Urbanos/MapServer, https://data.humdata.org/dataset/cod-ab-chl, https://www.geoboundaries.org/api/current/gbOpen/CHL/ADM3/, https://download.geofabrik.de/south-america/chile.html, https://github.com/pachadotdev/chilemapas, https://ine.gob.cl/terminos-de-uso-y-licencia-de-datos-abiertos, https://openfreemap.org/quick_start/, https://operations.osmfoundation.org/policies/tiles/
+- Sources: https://storage.googleapis.com/storage/v1/b/bktdescargascenso2024/o (INE Censo 2024 bucket listing), https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services (INE ArcGIS org), https://www.bcn.cl/siit/mapas_vectoriales/index_html, https://rest-sit.mop.gob.cl/arcgis/rest/services/INTEROP/SERVICIO_DPA/MapServer, https://geoide.minvu.cl/server/rest/services/IPT/Limites_Urbanos/MapServer, https://data.humdata.org/dataset/cod-ab-chl, https://www.geoboundaries.org/api/current/gbOpen/CHL/ADM3/, https://download.geofabrik.de/south-america/chile.html, https://github.com/pachadotdev/chilemapas, https://ine.gob.cl/terminos-de-uso-y-licencia-de-datos-abiertos, https://www.subdere.gov.cl/node/76974 (CUT history), https://sinim.gov.cl/download/DTO-1115-SEPT_2018.pdf (D.S. 1.115/2018), https://openfreemap.org/quick_start/, https://operations.osmfoundation.org/policies/tiles/
 - Last verified: 2026-12-05
 - Confidence: second-hand
 
@@ -77,9 +77,27 @@ Google Cloud bucket that can be listed, and also as a live FeatureServer. The li
 
 ## Traps
 
-- **CUT codes changed twice.** In 2007 Arica y Parinacota became region 15 and Los Ríos
-  region 14. In 2018 Ñuble became region 16. Older datasets keep the old codes. This history
-  is second-hand; confirm it against SUBDERE.
+- **CUT codes have changed several times.** Older datasets keep the old codes.
+  - **The decree in force** is D.S. 1.115/2018 of the Ministerio del Interior (Diario Oficial
+    2018-09-21, BCN idNorma 1123248). Its art. 3 obliges State bodies to use these codes.
+  - It lists 346 commune codes: region XV = 15101-15202, XIV = 14101-14204, XVI = 16101-16305.
+  - **History**, from subdere.gov.cl/node/76974:
+
+    | Decree | Change |
+    |---|---|
+    | D.1439/2000 | Base list |
+    | D.1352/2004 | Alto Hospicio, Hualpén, Alto Biobío, Cholchol |
+    | D.910/2007 | Arica y Parinacota, Los Ríos |
+    | D.817/2010 | Marga Marga |
+    | D.204/2018 | Ñuble, in force from 2018-09-06 |
+
+  - **Ñuble mapping.** The old codes 08401 (Chillán) to 08421 (Yungay) became 161xx Diguillín,
+    162xx Itata and 163xx Punilla. The transitional article of D.S. 1.115 (p. 9) lists the
+    correspondence; map by commune name, for example 08401 → 16101.
+  - **Not verified:** the codes Arica and Valdivia had before 2007. No live download of
+    SUBDERE's code spreadsheet was found.
+  - Decree PDFs: `sinim.gov.cl/download/DTO-1115-SEPT_2018.pdf` and
+    `subdere.gov.cl/sites/default/files/noticias/archivos/do_dto-204_exento_11-ene-2018.pdf`.
 - **Some territories distort the map.** Isla de Pascua and Juan Fernández stretch bounding
   boxes, and Antártica is usually missing.
 - **Manzanas are heavy.** With 216,000 features they are too much to send raw to a browser:

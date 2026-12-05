@@ -22,7 +22,9 @@ server during judging.**
 | "Which zone is this point in, and which uses are allowed?" | MINVU GeoIDE `IPT` services (PRMS, and the PRC for each region), queried by point | [urban-planning.md](urban-planning.md) |
 | "Which basin is this point in?" | DGA Mapoteca `SubSubCuencas_BNA` shapefile (5 MB) | [water.md](water.md) |
 | "Is it near a protected area, wetland, heritage site or indigenous area?" (Ley 19.300 art. 11) | MMA GeoServer WFS (`DWITHIN`), CMN polygons, SMA IDE | [environment-seia.md](environment-seia.md) |
-| Approved SEIA projects with coordinates | SNIFA `UF_Instrumentos.csv`, which has `IdSea` (the SEA's own map needs a token) | [environment-seia.md](environment-seia.md) |
+| Every SEIA project with coordinates, instrument and status (29,368) | e-SEIA KMZ export, after a session search; SNIFA CSV for regulated facilities | [environment-seia.md](environment-seia.md) |
+| Building norms (constructibility, height, density) for a zone | Structured for about 6 communes; elsewhere the ordinance PDF via the Portal IPT API | [urban-planning.md](urban-planning.md) |
+| Threatened species near a point | GBIF occurrences joined to the MMA RCE list | [environment-seia.md](environment-seia.md) |
 | Tsunami, volcanic and wildfire threat | SENAPRED FeatureServers; MINVU copies | [hazards-and-imagery.md](hazards-and-imagery.md) |
 | A basemap without an API key, and how to load and query all of this | OpenFreeMap with MapLibre; a shapely STRtree in the backend | [tooling.md](tooling.md) |
 

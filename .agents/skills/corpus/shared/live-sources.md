@@ -61,6 +61,15 @@ Endpoints for each layer are in `geodata/`; these are the roots.
 | CIREN (CONAF land use, wildfires) | https://esri.ciren.cl/server/rest/services | Yes |
 | IDE Chile geoportal (catalogue) | https://www.geoportal.cl/catalog | Search is browser only |
 | OpenFreeMap basemap styles | https://tiles.openfreemap.org/styles/liberty | Yes, no key |
+| e-SEIA KMZ export (every SEIA project as a point) | https://seia.sea.gob.cl/mapa/generarKMZ.php?validado=1 | Yes, after a search in the same cookie session; see `geodata/environment-seia.md` |
+| Portal IPT API (planning instruments in force, ordinance PDFs) | https://portalipt-api.minvu.cl/instrumentos | Yes; undocumented; page by `tipo` (an unfiltered call returns 504) |
+| INE building permits, georeferenced | https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CRF_PE_v2/FeatureServer | Yes |
+| SERNAGEOMIN on ArcGIS Online (its own servers time out) | https://services1.arcgis.com/OyjvVdFTl5hfSdX3/arcgis/rest/services | Yes |
+| MMA RCE species list | https://clasificacionespecies.mma.gob.cl/ | Yes |
+| GBIF occurrences | https://api.gbif.org/v1/occurrence/search | Yes, no key |
+| Copernicus EMS activations | https://mapping.emergency.copernicus.eu/activations/api/activations/ | Yes |
+| SHOA CITSU file list | https://www.shoa.cl/php/citsu | Page lists the KMZ names; guessed names return 403 |
+| HydroSHEDS | https://data.hydrosheds.org/file/ | Yes |
 
 ## SEIA
 

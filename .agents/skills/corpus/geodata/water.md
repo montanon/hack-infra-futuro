@@ -117,6 +117,18 @@ largest and comes from the ministry that declares them.
 | CR2MET v2.5 (daily, 0.05°, 1960-2021) | NetCDF; CC-BY-4.0 | Zenodo record in Sources | 2.5 GB and 6.8 GB: skip for a hackathon |
 | DGA real-time hydrometeorology and water quality | HTML forms; no API | SNIA URL in Sources | Link to it; do not scrape |
 
+## Finer basins than BNA
+
+The DGA has nothing newer than BNA: the Mapoteca adds only `Cuencas_DARH*.zip`, and no
+official microcuencas were found (rechecked 2026-12-05).
+
+| Option | Endpoint | Notes |
+|---|---|---|
+| **Watershed of any point** (Global Watersheds, mghydro) | `https://mghydro.com/app/getwshed?task=watershed&lat=<lat>&lng=<lon>&precision=high&simplify=true&polygon=true` | Returns gzip JSON with `watershed` (a GeoJSON polygon), `rivers` and `outlet`. Built on MERIT-Hydro. *Tested*: a point near Viña del Mar snapped to the Marga Marga outlet, about 400 km². This is the endpoint the web app calls, with no published API page or rate limit. Cite "Heberger 2022, Global Watersheds", call it sparingly, or self-host `github.com/mheberger/delineator`. Second-hand |
+| HydroBASINS levels 1-12 (South America) | `https://data.hydrosheds.org/file/hydrobasins/standard/hybas_sa_lev12_v1c.zip`; rivers in `https://data.hydrosheds.org/file/HydroRIVERS/HydroRIVERS_v10_sa_shp.zip` | SHP, WGS84, built from 15-arc-second data. Free for scientific, educational and commercial use, with attribution. Level 12 is still coarse at street scale |
+| CAMELS-CL catchments | PANGAEA (see below) | 516 gauged catchments |
+| WWF Microcuencas 2023 | `services5.arcgis.com/ZicBg54zi1LBnun7/…/Microcuencas_WWF_2023/FeatureServer/0` | 3,203 polygons, Los Ríos area only. Unverified |
+
 ## Recommended for a 24-hour build
 
 1. **Name the basin.** Load SubSubCuencas BNA once, and use it to find the basin for any point.

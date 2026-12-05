@@ -1,5 +1,5 @@
 # Loading and serving geodata
-- Sources: https://maplibre.org/maplibre-gl-js/docs/, https://visgl.github.io/react-map-gl/docs/get-started, https://docs.protomaps.com/pmtiles/maplibre, https://developers.arcgis.com/rest/services-reference/enterprise/query-feature-service-layer/, https://gdal.org/en/stable/drivers/vector/esrijson.html, https://geoalchemy-2.readthedocs.io/en/latest/alembic.html, https://openfreemap.org/quick_start/, https://github.com/CartoDB/basemap-styles, https://operations.osmfoundation.org/policies/tiles/, https://ine.gob.cl/terminos-de-uso-y-licencia-de-datos-abiertos, registry.npmjs.org and pypi.org (versions read 2026-12-05)
+- Sources: https://maplibre.org/maplibre-gl-js/docs/, https://visgl.github.io/react-map-gl/docs/get-started, https://docs.protomaps.com/pmtiles/maplibre, https://developers.arcgis.com/rest/services-reference/enterprise/query-feature-service-layer/, https://gdal.org/en/stable/drivers/vector/esrijson.html, https://geoalchemy-2.readthedocs.io/en/latest/alembic.html, https://openfreemap.org/quick_start/, https://github.com/CartoDB/basemap-styles, https://operations.osmfoundation.org/policies/tiles/, https://ine.gob.cl/terminos-de-uso-y-licencia-de-datos-abiertos, https://ide.mma.gob.cl/condiciones-de-uso, https://datos.gob.cl/api/3/action/package_search (license facets), datos.gob.cl terms (SGD Res. Ex. 469/2024), ArcGIS Online item licenseInfo for the CMN and SENAPRED orgs, registry.npmjs.org and pypi.org (versions read 2026-12-05)
 - Last verified: 2026-12-05
 - Confidence: second-hand
 
@@ -114,14 +114,42 @@ Python: `gpd.read_file(p, engine="pyogrio", encoding="latin1", use_arrow=True).t
 
 ## Licences and attribution
 
-| Source | Terms |
+**The rule and the reality disagree.**
+
+- **The rule.** SGD Resolución Exenta 469/2024 (datos.gob.cl terms, 2024-10-04) makes CC0 the
+  default licence; PDDL, CC-BY-4.0 and ODC-By are also allowed.
+- **The reality.** The labels on the portal itself (CKAN `license_id` facet, 2026-12-05):
+
+  | Label | Datasets |
+  |---|---|
+  | cc-nc | 1,290 |
+  | cc-by | 879 |
+  | cc-zero | 513 |
+  | pddl | 349 |
+
+  The INE, SUBDERE, MINVU, SMA, SERNAGEOMIN, Energía and CMN datasets are labelled cc-nc (DGA
+  and CNE are cc-by).
+- Most publishers' own services state no licence at all.
+
+| Source | Terms found (2026-12-05) |
 |---|---|
-| INE (census, cartography) | CC BY-SA 4.0: give attribution, link the licence, say what changed. Derived data must carry the same licence |
-| datos.gob.cl | Defaults to CC0; per-dataset alternatives are PDDL, CC-BY-4.0 and ODC-By. Check each dataset |
+| INE | CC BY-SA 4.0, commercial use allowed. Derived data must carry the same licence. Credit: "Fuente: INE, <producto>, <año>". The datos.gob.cl cc-nc label is wrong; the INE terms page governs |
 | BCN mapas vectoriales | No named licence. Free use, citing "Biblioteca del Congreso Nacional de Chile" |
-| DGA Mapoteca | The zip metadata says free use, with no limitations |
-| MMA, CMN, SMA, MINVU, SENAPRED | No explicit licence found; "referencial". Cite them and show a disclaimer |
-| OSM, OpenFreeMap, Protomaps | ODbL: keep "© OpenStreetMap contributors" visible, plus "© OpenMapTiles" when using OpenFreeMap |
+| DGA Mapoteca | "Sin Limitaciones, información de uso libre" (zip metadata); cc-by on datos.gob.cl |
+| MMA IDE | A disclaimer only ("de carácter referencial"); the WFS capabilities say AccessConstraints NONE. The CSW returned 502 |
+| CMN | Of 560 ArcGIS Online items, 431 have an empty `licenseInfo`; the rest are disclaimers ("referencial", "bajo estricta responsabilidad") |
+| SENAPRED | About 95% empty. Some items say "Cítese la fuente original y a SENAPRED"; two say CC0 |
+| SMA, MINVU GeoIDE | Attribution only (`copyrightText`); cc-nc on datos.gob.cl |
+| SERNAGEOMIN, Energía | No terms page; cc-nc on datos.gob.cl |
+| OSM, OpenFreeMap, Protomaps | ODbL: keep "© OpenStreetMap contributors" visible, plus "© OpenMapTiles" with OpenFreeMap |
+
+**For this public MIT repository:**
+
+- Do not commit raw or derived government layers unless they are CC0, CC BY or "uso libre".
+  Fetch them at build or run time, or keep them outside the repo with a NOTICE.
+- Anything derived from INE stays CC BY-SA 4.0.
+- Layers labelled cc-nc are fine for a non-commercial demo, but keep them out of the MIT tree.
+- Credit every publisher in the UI and show the "referencial" disclaimer.
 
 ## Prior art
 
