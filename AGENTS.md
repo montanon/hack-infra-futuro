@@ -203,7 +203,8 @@ adapter stops pointing there.
 
 - **Claude Code**: `/skills` lists the skills; `/mcp` signs in to Linear.
 - **Codex**: the project config and hooks load only once you trust the project; approve the
-  hooks with `/hooks`; `/skills` lists the skills.
+  hooks with `/hooks`; `/skills` lists the skills. Codex code review on GitHub follows the
+  `Code Review Rules` section below.
 - **Devin**: skills and subagents load from `.agents/`; rules load from the generated
   `.devin/rules/` globs; Devin Review reads `REVIEW.md`. In the cloud, run the `swarm`
   workers as managed Devins on the Lite tier.
@@ -221,3 +222,19 @@ not gates. Submission is **Sunday 13:00**; see `.agents/skills/corpus/hackathon/
 
 This file, the rules and the skills change through a PR like any code. A change that loosens a
 hard rule or a gate needs an ADR.
+
+## Code Review Rules
+
+Codex code review reads this section when it reviews a PR; the full checklist is `REVIEW.md`. Flag:
+
+- An acceptance criterion of the linked Linear issue unmet, including error and empty cases.
+- A behaviour with no test that fails without it; a `fix/*` branch with no red-first evidence.
+- A model change with no migration; an API change with no regenerated `web/openapi.json` and
+  `web/src/api/schema.gen.ts`.
+- A layer break (`app/api` → `app/services` → `app/db`; frontend HTTP outside `web/src/api/`).
+- A secret, token, internal URL or personal data; a new `noqa`, `type: ignore` or
+  `eslint-disable` with no reason; a rule or gate loosened with no ADR; a corpus fact with no
+  source, date or confidence.
+- Calls to functions or endpoints that do not exist yet; one concept implemented twice.
+
+Each finding gives a concrete failure scenario. Skip style: the linters enforce it.

@@ -59,7 +59,10 @@ recalled.
 | Prize split | Unknown | USD 2,000 per track winner + USD 2,000 grand winner; no cash for 2nd/3rd |
 | Judging | Criteria announced at the kickoff | Impact 35%, Creativity 25%, Functionality 25%, Technical complexity 15%; table tournament then stage final |
 | Croma coverage | 9 countries (event site) | 11 countries, 92 sources, 10 Chilean (Croma docs) |
-| SEIA judicial review deadline | 30 días (Reglamento art. 81) | 20 días (Ley 19.300 art. 20, version 2026-10-17); confirm with a lawyer |
+| SEIA judicial review deadline | 30 días (Reglamento art. 81) | 20 días (Ley 19.300 art. 20 as replaced by Ley 21.850, in force 2026-11-01); confirm with a lawyer |
+| Ley 21.850 effective date | 2026-10-17 (publication) | **2026-11-01** (noveno transitorio); the art. 10 c change waits for the new RSEIA |
+| SEIA reform | Boletín 16552-12 enacted; Comité de Ministros abolished | **Not law** (Cámara, second stage, 2026-12-05); the changes in force 2026-11-01 came from **Ley 21.850**; Comité de Ministros still decides EIA appeals |
+| SEIA power plants | No threshold (Ley 21.850 text of art. 10 c) | **> 3 MW** until the new RSEIA is published (deferred) |
 | SEIA deadlines | Calendar days | Días hábiles (RSEIA art. 23) |
 | Payku `Sign` encoding | `encodeURIComponent` on values (space → `%20`) | Form encoding (space → `+`); see `sponsors/payku.md` |
 | Payku rejection status | One value | `rejected` on the transaction, `failed` in the webhook example: handle both |

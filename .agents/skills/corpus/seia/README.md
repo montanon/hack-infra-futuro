@@ -1,22 +1,25 @@
 # SEIA (environmental assessment, Chile)
 
-Chile's Sistema de Evaluación de Impacto Ambiental, from the law (Ley 19.300, consolidated
-2026-10-17), its regulation (DS 40/2012, consolidated 2026-01-21) and the SEA's own pages and
+Chile's Sistema de Evaluación de Impacto Ambiental, from the law (Ley 19.300, version in force
+2026-11-01), its regulation (DS 40/2012, consolidated 2026-01-21) and the SEA's own pages and
 diagrams. Relevant to the agent-ready government track: permitting is slow, public and
 document-heavy, and the construction chamber (CChC) sponsors the event.
 
 | Question | Read |
 |---|---|
+| What is the whole process, from "must it enter?" to the SMA's sanctions, with every branch, deadline and article? (master diagram) | [process-map.md](process-map.md) |
 | What is the SEIA, who decides, which laws apply, what do ICSARA, ICE and RCA mean? | [overview.md](overview.md) |
+| Who takes part, or can: every agency, court, party and system, with role, phase, legal basis and an entity id | [actors.md](actors.md) |
+| Which 50 sectoral permits (PAS) go through the SEIA, under which norm, and which agency likely grants each | [pas-permits.md](pas-permits.md) |
 | Must a project enter the SEIA, and as a DIA or an EIA? (decision diagram) | [entry.md](entry.md) |
 | What are the stages and deadlines of a DIA and an EIA? (both flow diagrams) | [procedure.md](procedure.md) |
 | When is there PAC or consulta indígena, and for how long? | [participation.md](participation.md) |
 | How is a decision appealed, and what does an RCA do? | [appeals-and-rca.md](appeals-and-rca.md) |
 | Who enforces RCAs, and where is enforcement data? | [enforcement.md](enforcement.md) |
 | How do I find projects and documents; is there an API? | [systems-and-data.md](systems-and-data.md) |
-| What changed recently, and which reforms are pending? | [reforms.md](reforms.md) |
+| What changed recently (Ley 21.850), and which reforms are pending? | [reforms.md](reforms.md) |
 | Which real SEIA files are our ground truth and benchmark, what each one tests, and its full document timeline? | [benchmark-cases.md](benchmark-cases.md) |
 
-Traps: deadlines are **días hábiles**; the law changed on 2026-10-17 and the regulation has
-not caught up everywhere (judicial review: 20 días in the law, 30 in the regulation); there is
+Traps: deadlines are **días hábiles**; Ley 21.850 (published 2026-10-17, in force 2026-11-01) changed the law and the regulation has
+not caught up (judicial review: 20 días in the law, 30 in the regulation; new RSEIA due by 2027-10-17); there is
 **no SEIA API**. Each SEA diagram appears twice: redrawn as Mermaid (searchable, diffable) and as SEA's original image in `images/`, with attribution.

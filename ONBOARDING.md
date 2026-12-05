@@ -69,6 +69,12 @@ for trusted projects). Then `/hooks` to approve the project hooks (the push and 
 the Python formatter), and `/skills` to check the skills are listed. Sign in to the Linear MCP
 server declared in `.codex/config.toml`.
 
+**Codex code review (once per repository, by an admin).** In Codex, connect the GitHub
+repository, then at chatgpt.com/settings/code-review turn on **Automatic review** for it.
+Codex then reviews every PR against the `Code Review Rules` section of `AGENTS.md`; comment
+`@codex review` on a PR to ask for one by hand. It only flags P0 and P1 issues and never
+replaces the `review-diff` lens (ADR-0012).
+
 **Devin.** It reads `AGENTS.md`, the skills in `.agents/skills/` and, in the CLI, the
 subagents in `.agents/agents/`, the hooks in `.claude/settings.json` and `.devin/hooks.v1.json`,
 and the MCP server in `.mcp.json` (`devin mcp login linear` to sign in). Devin keeps Claude's
