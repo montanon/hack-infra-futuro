@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class ItemCreate(BaseModel):
-    # Trim before the length check, so what is validated is what is stored (ASI-23).
+    # Trim before the length check, so what is validated is what is stored.
     model_config = ConfigDict(str_strip_whitespace=True)
 
     name: str = Field(min_length=1, max_length=200)

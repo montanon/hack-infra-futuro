@@ -18,13 +18,14 @@ description: Implement one Linear issue end-to-end, from branch to a pull reques
 ## 2. Branch
 
 ```bash
-git fetch origin && git switch -c feat/TEAM-123-short-slug origin/dev    # features
-git switch -c fix/TEAM-123-short-slug origin/dev                          # bugs (red-first CI runs on fix/*)
+person=$(git config hif.person)   # ricky, seba or alonso; ask the person if empty (ADR-0013)
+git fetch origin && git switch -c feat/TEAM-123-short-slug origin/$person    # features
+git switch -c fix/TEAM-123-short-slug origin/$person                          # bugs (red-first CI runs on fix/*)
 ```
 
 The issue id in the branch name makes Linear link the branch and PR automatically. Do **not** use
-Linear's suggested branch name as is (`user/asi-23-...`): red-first CI only runs on `fix/*`
-branches (or PRs labelled `bug`). Keep the id, change the prefix: `fix/asi-23-short-slug`.
+Linear's suggested branch name as is (`user/hif-23-...`): red-first CI only runs on `fix/*`
+branches (or PRs labelled `bug`). Keep the id, change the prefix: `fix/hif-23-short-slug`.
 
 Before the first push, check the pre-push hook is installed: `git config core.hooksPath` must
 print `.githooks`. If it prints nothing, run `make setup`.
@@ -57,7 +58,7 @@ the PR and propose an ADR.
 
 ```bash
 git push -u origin HEAD
-gh pr create --base dev --title "TEAM-123: <what changed>" --body-file <(cat <<'MD'
+gh pr create --base "$person" --title "TEAM-123: <what changed>" --body-file <(cat <<'MD'
 Fixes TEAM-123
 
 ## What

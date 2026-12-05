@@ -1,0 +1,33 @@
+name: Deploy
+
+# Production is whatever `main` holds (ADR-0011, ADR-0013). Kept light on purpose: one POST to the
+# host's deploy hook (Render, Railway, Vercel and Fly all offer one). Until the repository secret
+# DEPLOY_HOOK_URL exists, the job only says so and passes.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Trigger the host's deploy hook
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "::notice::DEPLOY_HOOK_URL is not set: nothing deployed."
+            exit 0
+          fi
+          curl -fsS -X POST "$DEPLOY_HOOK_URL" > /dev/null
+          echo "Deploy of ${GITHUB_SHA::7} requested."

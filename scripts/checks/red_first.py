@@ -12,7 +12,7 @@ does, not what was broken). This check makes the order mechanical:
 Python tests run with this interpreter (``python -m pytest``); web tests run with vitest, using
 the main checkout's ``web/node_modules``.
 
-Usage: ``python scripts/checks/red_first.py --base origin/dev``
+Usage: ``python scripts/checks/red_first.py --base origin/<person>`` (``make red-first`` fills it in)
 """
 
 from __future__ import annotations
@@ -144,7 +144,7 @@ def judge(s: Split, results: list[tuple[str, Verdict]]) -> tuple[int, list[str]]
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Red-first check: a fix's tests must fail on the code before the fix.")
-    parser.add_argument("--base", default="origin/dev")
+    parser.add_argument("--base", required=True, help="the PR's base, e.g. origin/seba (ADR-0013)")
     parser.add_argument("--head", default="HEAD")
     args = parser.parse_args(argv)
     try:
