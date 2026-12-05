@@ -76,7 +76,8 @@ contracts: ## ADRs, skills, agents, corpora, migrations, API types, swarm guards
 	$(MAKE) -s check-migrations check-api-drift
 
 red-first: ## Prove this branch's new tests fail on the code before the fix
-	uv run python -m scripts.checks.red_first --base origin/$$(git config hif.person || echo dev)
+	@person=$$(git config hif.person) || { echo "set your branch first: git config hif.person <ricky|seba|alonso>"; exit 2; }; \
+	uv run python -m scripts.checks.red_first --base origin/$$person
 
 tla: ## Model-check every TLA+ spec (TLC in Docker; TLA_DOCKER=0 uses local Java)
 	TLA_DOCKER=$${TLA_DOCKER:-1} scripts/checks/tla_check.sh
