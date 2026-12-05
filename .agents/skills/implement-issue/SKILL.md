@@ -30,14 +30,6 @@ branches (or PRs labelled `bug`). Keep the id, change the prefix: `fix/hif-23-sh
 Before the first push, check the pre-push hook is installed: `git config core.hooksPath` must
 print `.githooks`. If it prints nothing, run `make setup`.
 
-**Announce the work** (ADR-0014): comment on the issue (`save_comment`)
-`Started: <agent> for <person>, branch <branch>` plus the plan from step 3. After your first
-commit (usually the failing test), push and open a **draft** PR so the team can see it:
-
-```bash
-git push -u origin HEAD && gh pr create --draft --base "$person" --title "TEAM-123: <what changes>" --body "Fixes TEAM-123"
-```
-
 ## 3. Plan in three lines
 
 Which layers change, which tests prove it, and whether a decision is expensive to reverse
@@ -46,12 +38,23 @@ concurrency on money or state, consider a TLA+ model (skill `tla-spec`). If no c
 corpus entry here shows how to do it (a new kind of feature, a sponsor API, a SEIA rule), run
 `research-first` before writing code and put its brief on the Linear issue.
 
+**Announce the work** (ADR-0014): comment on the issue (`save_comment`)
+`Started: <agent> for <person>, branch <branch>` and these three lines.
+
 ## 4. Build test-first
 
 - For each acceptance criterion: write the test, see it fail, make it pass.
 - For a bug, follow `red-test-fix` exactly.
 - Backend change to the API → `make gen-api` and commit the regenerated frontend types.
 - Model change → `make migration m="..."`, read the migration, run `make check-migrations`.
+
+**Open a draft PR after your first commit** (usually the first failing test), so the team can
+see the work (ADR-0014):
+
+```bash
+git push -u origin HEAD
+gh pr create --draft --base "$person" --title "TEAM-123: <what changes>" --body "Fixes TEAM-123"
+```
 
 ## 5. Verify
 
@@ -64,7 +67,7 @@ the PR and propose an ADR.
 
 ## 6. Fill in the PR
 
-The draft PR from step 2 already exists: write its body now, and keep it a draft until
+The draft PR you opened in step 4 already exists: write its body now, and keep it a draft until
 hand-over (`ship` turns it ready).
 
 ```bash

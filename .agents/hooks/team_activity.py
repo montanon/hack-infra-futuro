@@ -22,7 +22,7 @@ import json
 import subprocess
 import sys
 from collections.abc import Mapping, Sequence
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
@@ -49,7 +49,9 @@ def lane(pr: PR, by_head: Mapping[str, PR]) -> str:
 
 
 def ago(stamp: str, now: datetime) -> str:
-    minutes = int((now - datetime.fromisoformat(stamp)).total_seconds() // 60)
+    # macOS /usr/bin/python3 is 3.9: fromisoformat does not take a trailing Z there.
+    start = datetime.fromisoformat(stamp.replace("Z", "+00:00"))  # noqa: FURB162 (Python 3.9)
+    minutes = int((now - start).total_seconds() // 60)
     if minutes < 60:
         return f"{max(minutes, 0)}m ago"
     return f"{minutes // 60}h ago" if minutes < 48 * 60 else f"{minutes // 1440}d ago"
@@ -97,7 +99,13 @@ def main(argv: Sequence[str] = (), prs: Optional[list[PR]] = None, now: Optional
         if "--hook" not in argv:
             print("team activity: could not list PRs (is gh installed and signed in?)", file=sys.stderr)
         return 0
-    text = render(prs, now or datetime.now(UTC))
+    try:
+        text = render(prs, now or datetime.now(timezone.utc))  # noqa: UP017 (datetime.UTC is 3.11+)
+    except (KeyError, TypeError, ValueError, AttributeError):
+        # Malformed gh output must never break a session; the hook stays silent.
+        if "--hook" not in argv:
+            print("team activity: unexpected PR data from gh", file=sys.stderr)
+        return 0
     if "--hook" in argv:
         payload = {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}}
         sys.stdout.write(json.dumps(payload))

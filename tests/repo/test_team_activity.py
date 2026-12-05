@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -91,3 +92,35 @@ def test_the_hook_stays_silent_and_passes_when_gh_fails(
 def test_claude_code_runs_the_hook_at_session_start() -> None:
     settings = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
     assert ".agents/hooks/team_activity.py" in json.dumps(settings["hooks"]["SessionStart"])
+
+
+@pytest.mark.parametrize(
+    "prs",
+    [
+        [{"number": 1}],
+        [{**_pr(2, "feat/a", "seba"), "updatedAt": None}],
+        ["x"],
+    ],
+)
+def test_the_hook_stays_silent_on_malformed_pr_data(prs: list[Any], capsys: pytest.CaptureFixture[str]) -> None:
+    assert activity.main(["--hook"], prs=prs, now=NOW) == 0
+    assert capsys.readouterr().out == ""
+
+
+def test_the_hook_runs_under_the_oldest_python3_a_mac_ships(tmp_path: Path) -> None:
+    # macOS /usr/bin/python3 is 3.9: no datetime.UTC, no "Z" in fromisoformat.
+    system = Path("/usr/bin/python3")
+    if not system.exists():
+        pytest.skip("no system python3")
+    code = (
+        "import importlib.util, sys, datetime;"
+        f"spec = importlib.util.spec_from_file_location('ta', {str(HOOK)!r});"
+        "m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m);"
+        "pr = {'number': 1, 'title': 't', 'headRefName': 'feat/a', 'baseRefName': 'seba', 'isDraft': True,"
+        " 'author': {}, 'updatedAt': '2026-12-05T21:50:00Z', 'url': ''};"
+        "now = datetime.datetime(2026, 12, 5, 22, 0, tzinfo=datetime.timezone.utc);"
+        "print(m.render([pr], now))"
+    )
+    result = subprocess.run([str(system), "-c", code], capture_output=True, text=True, check=False)
+    assert result.returncode == 0, result.stderr
+    assert "10m ago" in result.stdout

@@ -27,7 +27,7 @@ so it would have passed before the fix too, and it proves nothing. CI enforces t
    If it passes, the test does not capture the bug: change the test, not the code.
 5. **Commit the red test on its own**: `git commit -m "test: reproduce TEAM-123 (red)"`.
    Then push and open a **draft** PR against the person's branch, and comment `Started:` on
-   the issue (ADR-0014): `gh pr create --draft --base "$(git config hif.person)" --label bug`.
+   the issue (ADR-0014): `gh pr create --draft --base "$(git config hif.person)" --label bug --title "TEAM-123: <what is fixed>" --body "Fixes TEAM-123"`.
 6. **Fix** the smallest thing that makes it pass. Run the test, then `make check`.
 7. **Commit the fix**: `git commit -m "fix: <what> (TEAM-123)"`.
 8. **PR body**: paste the failing output from step 4 under "Red-first evidence".
