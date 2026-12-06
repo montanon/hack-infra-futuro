@@ -9,7 +9,9 @@ decides, only on the ICE (Ley 19.300 art. 9 bis); the RCA follows within 10 día
 D 10 días), `art_161_pronouncement`, `decision_period_lapsed`, `denuncia_plus_5_dias` (5 días
 since the denuncia, Ley 19.880 art. 64) and its complement `within_5_dias_of_denuncia`,
 `pas_requested`, `pas_environmental_only` (RSEIA arts. 111-130), `pas_mixed` (arts. 131-160),
-`rca_not_suspended` (no injunction or suspension in force).
+`rca_not_suspended` (no injunction or suspension in force), `reversal_in_effect` (before a court:
+the decision under review is not a reversal still short of firmness, Ley 19.300 art. 20 e; the
+app reads it from the log, since a case sued from `reversedTo*` reaches the same court states).
 
 A favourable RCA "with conditions" is its own event, so the log keeps it; the state is the same.
 The corpus says nothing on challenging a deemed approval: `deemedApproved` has no appeal rows.
@@ -38,6 +40,15 @@ deadline (Ley 19.300 art. 20 e). Phase 5 (HIF-17) starts from these. -/
 def inForceFavourable : List State :=
   [.rcaFavourable, .reclamacionOnFavourable, .decidedOnFavourable, .tribunalOnFavourable,
    .sentencedOnFavourable, .cassationOnFavourable, .rcaFirmFavourable, .deemedApproved]
+
+/-- The court states: in force only if the case did not reach the court from a reversal. -/
+def beforeTheCourts : List State :=
+  [.tribunalOnFavourable, .sentencedOnFavourable, .cassationOnFavourable,
+   .tribunalOnUnfavourable, .sentencedOnUnfavourable, .cassationOnUnfavourable]
+
+/-- The guards for acting on an RCA in force in state `s`. -/
+def inForceGuards (s : State) : List String :=
+  ["rca_not_suspended"] ++ (if beforeTheCourts.contains s then ["reversal_in_effect"] else [])
 
 /-- The same for an unfavourable RCA, under which agencies must deny the related permits. -/
 def inForceUnfavourable : List State :=
@@ -82,10 +93,12 @@ def phase3 : List Transition :=
     { source := s, event := .withdraw, actor := .titular, target := .withdrawn,
       legalSource := "Ley 19.880 art. 42" }) ++
   -- permits after the RCA (pas-permits.md): the two regimes of Ley 21.770 art. 4 a
-  stays inForceFavourable .grantPasEnvironmental .oaeca "Ley 21.770 art. 4 a; RSEIA art. 108"
-    ["pas_requested", "pas_environmental_only", "rca_not_suspended"] ++
-  stays inForceFavourable .grantPasMixed .oaeca "Ley 21.770 art. 4 a; RSEIA art. 108"
-    ["pas_requested", "pas_mixed", "rca_not_suspended"] ++
-  stays inForceUnfavourable .denyRelatedPermits .oaeca "Ley 19.300 art. 24; RSEIA art. 108"
+  (inForceFavourable.flatMap fun s =>
+    stays [s] .grantPasEnvironmental .oaeca "Ley 21.770 art. 4 a; RSEIA art. 108"
+      (["pas_requested", "pas_environmental_only"] ++ inForceGuards s) ++
+    stays [s] .grantPasMixed .oaeca "Ley 21.770 art. 4 a; RSEIA art. 108"
+      (["pas_requested", "pas_mixed"] ++ inForceGuards s)) ++
+  (inForceUnfavourable.flatMap fun s =>
+    stays [s] .denyRelatedPermits .oaeca "Ley 19.300 art. 24; RSEIA art. 108" (inForceGuards s))
 
 end Seia

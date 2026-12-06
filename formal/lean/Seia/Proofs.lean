@@ -113,8 +113,16 @@ theorem actors_phases_3_4 :
         || (t.actor == .sea && t.guards.contains "is_dia")
         || (t.actor == .ministers && t.guards.contains "is_eia")) &&
       (!([.fileReclamacion, .sueInTribunal, .fileCasacion, .appealInterlocutory].contains t.event)
-        || t.actor == .titular || (t.actor == .citizen && t.guards.contains "actor_has_standing")) &&
-      (t.actor != .clock || [.becomesFirm, .deemedRejection, .permitDeemedGranted].contains t.event)) = true := by
+        || t.actor == .titular || (t.actor == .citizen && t.guards.contains "actor_has_standing"))) = true := by
+  decide
+
+/-- The clock is system-only: across the whole table it fires only lapse events, and every
+clock row names the period whose lapse it records. -/
+theorem clock_fires_only_on_a_lapse :
+    table.all (fun t => t.actor != .clock ||
+      ([Event.becomesFirm, .deemedRejection, .permitDeemedGranted].contains t.event &&
+        t.guards.any (fun g => ["permit_period_lapsed", "decision_period_lapsed",
+          "reclamacion_period_lapsed", "court_period_lapsed", "casacion_period_lapsed"].contains g))) = true := by
   decide
 
 /-- Only those who filed the reclamación may sue (Ley 20.600 art. 18 N° 5). -/
@@ -165,10 +173,20 @@ theorem every_appeal_outcome_leads_somewhere :
 /-- No permit is granted under an annulled RCA, nor on a reversal not yet in effect
 (Ley 19.300 art. 20 e). -/
 theorem permits_only_under_an_rca_in_force :
+    -- every permit row starts from a state where its RCA is in force, unsuspended, and, before a
+    -- court, not a pending reversal
     table.all (fun t =>
-      ![Event.grantPasEnvironmental, .grantPasMixed, .denyRelatedPermits].contains t.event ||
-      ![State.annulledOnFavourable, .annulledOnUnfavourable, .cassationOnAnnulmentFavourable,
-        .cassationOnAnnulmentUnfavourable, .reversedToFavourable, .reversedToUnfavourable].contains t.source) = true := by
+      (![Event.grantPasEnvironmental, .grantPasMixed].contains t.event ||
+        (inForceFavourable.contains t.source && (inForceGuards t.source).all t.guards.contains)) &&
+      (t.event != .denyRelatedPermits ||
+        (inForceUnfavourable.contains t.source && (inForceGuards t.source).all t.guards.contains))) = true ∧
+    -- not vacuous: every state in force has its permit rows
+    inForceFavourable.all (fun s => table.any (fun t => t.source == s && t.event == .grantPasEnvironmental)) = true ∧
+    inForceUnfavourable.all (fun s => table.any (fun t => t.source == s && t.event == .denyRelatedPermits)) = true ∧
+    -- and the in-force states leave out the annulled ones and the pending reversals
+    ([State.annulledOnFavourable, .annulledOnUnfavourable, .cassationOnAnnulmentFavourable,
+      .cassationOnAnnulmentUnfavourable, .reversedToFavourable, .reversedToUnfavourable].all
+        fun s => !(inForceFavourable ++ inForceUnfavourable).contains s) = true := by
   decide
 
 /-- A reversal flips the direction of the RCA; every other outcome keeps it. -/

@@ -220,3 +220,26 @@ def test_rows_resting_on_inferred_facts_in_phases_3_4_are_the_court_states_exits
         if row.inferred and row.source.value.startswith(("sentenced", "annulled", "cassation"))
     }
     assert len(inferred) == 12
+
+
+def test_a_reversal_taken_to_the_tribunal_is_not_in_force_until_it_takes_effect() -> None:
+    sued = fsm.transition(
+        S.REVERSED_TO_UNFAVOURABLE,
+        E.SUE_IN_TRIBUNAL,
+        A.CITIZEN,
+        frozenset({"actor_has_standing", "actor_filed_reclamacion", "within_court_period"}),
+    )
+    assert sued is S.TRIBUNAL_ON_UNFAVOURABLE
+
+    pending = fsm.transition(sued, E.DENY_RELATED_PERMITS, A.OAECA, frozenset({"rca_not_suspended"}))
+    assert isinstance(pending, fsm.Rejection)
+    assert "reversal_in_effect" in pending.reason
+
+
+def test_no_permit_is_denied_while_an_injunction_suspends_the_rca() -> None:
+    result = fsm.transition(S.RCA_UNFAVOURABLE, E.DENY_RELATED_PERMITS, A.OAECA)
+
+    assert isinstance(result, fsm.Rejection)
+    assert "rca_not_suspended" in result.reason
+    unsuspended = frozenset({"rca_not_suspended"})
+    assert fsm.transition(S.RCA_UNFAVOURABLE, E.DENY_RELATED_PERMITS, A.OAECA, unsuspended) is S.RCA_UNFAVOURABLE
