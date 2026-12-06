@@ -9,6 +9,7 @@ from collections.abc import Sequence
 from typing import Any, Final
 
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 from sqlmodel import col
 
@@ -85,7 +86,12 @@ def store_rows(session: Session, fetch_id: int, seia_id: int, expediente: int, r
             session.flush()
             session.add(ProceedingDocument(proceeding_id=proceeding.id, document_id=document.id, role="index"))
             if row.url and _DOCUMENT_PAGE not in row.url:
-                session.add(DocumentFile(document_id=document.id, storage=SEIA_URL, path=row.url))
+                # The e-SEIA links one resolution PDF from several expedientes: the first keeps the file row.
+                session.execute(
+                    insert(DocumentFile)
+                    .values(document_id=document.id, storage=SEIA_URL, path=row.url)
+                    .on_conflict_do_nothing(index_elements=["storage", "path"])
+                )
             inserted += 1
         fetches.increment_done(fetch_id)
         session.commit()
