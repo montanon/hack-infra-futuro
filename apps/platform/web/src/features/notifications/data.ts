@@ -23,6 +23,9 @@ export function useProfileSync() {
     queryFn: syncProfile,
     staleTime: Infinity,
     retry: false,
+    // Once per load, even after a failure: every other route syncs the profile anyway.
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
 }
 

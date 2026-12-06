@@ -10,12 +10,16 @@ import { NotificationBell } from "./NotificationBell";
 const api = vi.hoisted(() => ({
   notices: [] as Notice[],
   unread: 0,
+  unreadCalls: 0,
   markNoticeRead: vi.fn<(id: number) => Promise<void>>(() => Promise.resolve()),
 }));
 
 vi.mock("@/api/client", () => ({
   syncProfile: () => Promise.resolve(),
-  unreadCount: () => Promise.resolve(api.unread),
+  unreadCount: () => {
+    api.unreadCalls += 1;
+    return Promise.resolve(api.unread);
+  },
   listNotices: () => Promise.resolve(api.notices),
   markNoticeRead: api.markNoticeRead,
   markAllNoticesRead: () => Promise.resolve(),
@@ -43,6 +47,7 @@ beforeEach(() => {
 afterEach(() => {
   api.notices = [];
   api.unread = 0;
+  api.unreadCalls = 0;
   vi.clearAllMocks();
   vi.unstubAllGlobals();
 });
@@ -60,6 +65,8 @@ describe("appHref", () => {
   it("opens a case link on the evaluador screen", () => {
     expect(appHref("/casos/42")).toBe("?screen=evaluador&caso=42");
     expect(appHref("/otra")).toBe("/otra");
+    expect(appHref("javascript:alert(1)")).toBe("?");
+    expect(appHref("//evil.example")).toBe("?");
   });
 });
 
@@ -75,8 +82,10 @@ describe("NotificationBell", () => {
     renderWithQuery(<NotificationBell />);
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Notificaciones" })).toBeInTheDocument();
+      expect(api.unreadCalls).toBeGreaterThan(0);
     });
+    expect(screen.getByRole("button", { name: "Notificaciones" })).toBeInTheDocument();
+    expect(screen.queryByText("0")).toBeNull();
   });
 
   it("says so when the inbox is empty", async () => {
