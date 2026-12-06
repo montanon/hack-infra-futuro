@@ -18,6 +18,11 @@ export interface Screen {
 
 export const SCREENS: Screen[] = [
   {
+    id: "inicio",
+    label: "Inicio",
+    view: lazy(() => import("@/features/landing").then((m) => ({ default: m.LandingScreen }))),
+  },
+  {
     id: "mapa",
     label: "Mapa",
     bleed: true,
