@@ -14,6 +14,8 @@ interface Props {
   onClose: () => void;
   /** Opens the project in the app; without it the ficha shows no "Ver el proyecto". */
   onOpenProject?: OpenProject;
+  /** Whether the visitor is signed in, so may ask for the e-SEIA fetch again. */
+  canRetryFetch: boolean;
 }
 
 const NO_DATA = "sin dato";
@@ -66,7 +68,13 @@ function Observation({ problem }: { problem: Problem }) {
   );
 }
 
-function FichaTimeline({ ficha, seiaId }: { ficha: ExpedienteFicha; seiaId: number }) {
+interface TimelineProps {
+  ficha: ExpedienteFicha;
+  seiaId: number;
+  canRetryFetch: boolean;
+}
+
+function FichaTimeline({ ficha, seiaId, canRetryFetch }: TimelineProps) {
   // The mined pack wins; otherwise the actuaciones the database holds (HIF-227); otherwise
   // say plainly we lack them and keep only the two dates the inventory carries (HIF-183).
   if (ficha.pack !== null) {
@@ -78,7 +86,9 @@ function FichaTimeline({ ficha, seiaId }: { ficha: ExpedienteFicha; seiaId: numb
     );
   }
   const progress =
-    ficha.fetch !== null ? <FetchProgress seiaId={seiaId} fetch={ficha.fetch} /> : null;
+    ficha.fetch !== null ? (
+      <FetchProgress seiaId={seiaId} fetch={ficha.fetch} canRetry={canRetryFetch} />
+    ) : null;
   return (
     <>
       <h4>Línea de tiempo</h4>
@@ -125,7 +135,7 @@ function FichaObservations({ ficha }: { ficha: ExpedienteFicha }) {
  * timeline: the mined hitos when we have the expediente's documents, the two inventory
  * dates when we do not, with an honest empty state instead of an invented history.
  */
-export function ProjectFicha({ seiaId, onClose, onOpenProject }: Props) {
+export function ProjectFicha({ seiaId, onClose, onOpenProject, canRetryFetch }: Props) {
   const query = useExpedienteFicha(seiaId);
   return (
     <section className="project-ficha" aria-label="Ficha del proyecto">
@@ -141,7 +151,7 @@ export function ProjectFicha({ seiaId, onClose, onOpenProject }: Props) {
             <h3 className="project-ficha-name">{ficha.expediente.name}</h3>
             <FichaFields expediente={ficha.expediente} />
             {onOpenProject !== undefined && <OpenButton seiaId={seiaId} open={onOpenProject} />}
-            <FichaTimeline ficha={ficha} seiaId={seiaId} />
+            <FichaTimeline ficha={ficha} seiaId={seiaId} canRetryFetch={canRetryFetch} />
             <FichaObservations ficha={ficha} />
           </>
         )}

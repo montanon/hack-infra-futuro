@@ -12,11 +12,10 @@ from fastapi import APIRouter, Depends, HTTPException, Path, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from platform_api.api.auth import CallerDep
-from platform_api.api.deps import UNAUTHENTICATED, DbDep, ReadDep
+from platform_api.api.deps import UNAUTHENTICATED, CaseId, DbDep, ReadDep
 from platform_api.services import cases, participation
 
 router = APIRouter(tags=["participation"])
-CaseId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 ProcessId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 
 

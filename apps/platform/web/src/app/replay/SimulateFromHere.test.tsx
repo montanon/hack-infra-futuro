@@ -68,7 +68,7 @@ describe("«Simular desde aquí» on a real expediente", () => {
     expect(start).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "Simular" }));
-    expect(start).toHaveBeenCalledWith(31, 7);
+    expect(start).toHaveBeenCalledWith(31, 7, expect.any(String));
     await waitFor(() => {
       expect(window.location.search).toBe("?screen=evaluador&caso=77");
     });
@@ -107,6 +107,33 @@ describe("«Simular desde aquí» on a real expediente", () => {
     expect(
       await screen.findByText("Solo quien evalúa puede iniciar una simulación.")
     ).toBeInTheDocument();
+  });
+
+  it("retries a failed call with the same key, so a fork the server did open is not opened twice", async () => {
+    const start = show(
+      REAL,
+      vi
+        .fn<StartSimulation>()
+        .mockRejectedValueOnce(new Error("HTTP 502"))
+        .mockResolvedValueOnce({ ok: true, id: 78 })
+        .mockResolvedValueOnce({ ok: true, id: 79 })
+    );
+    const open = async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Recién admitido/ }));
+      fireEvent.click(screen.getByRole("button", { name: "Simular" }));
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog")).toBeNull();
+      });
+    };
+
+    await open();
+    await open();
+    await open();
+
+    const keys = vi.mocked(start).mock.calls.map((call) => call[2]);
+    expect(keys[0]).toMatch(/.+/);
+    expect(keys[1]).toBe(keys[0]); // the retry of the failed call
+    expect(keys[2]).not.toBe(keys[0]); // a new simulation once the first opened
   });
 
   it("says it could not open the simulation when the call fails", async () => {

@@ -9,7 +9,7 @@ import type { Case } from "../data";
 import { AWAITING, ICSARA } from "../fixtures";
 import { IcsaraWorkspace } from "./IcsaraWorkspace";
 import { IcsaraSummary } from "./Summary";
-import { REPLAY } from "./testData";
+import { FILED, REPLAY } from "./testData";
 
 const api = vi.hoisted(() => ({
   getCase: vi.fn(),
@@ -225,6 +225,31 @@ describe("the titular's answers on the server", () => {
     expect(await screen.findByText("Aclare el trazado.")).toBeInTheDocument();
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(api.saveIcsaraAnswer).not.toHaveBeenCalled();
+  });
+
+  it("never sends a kept draft once the Adenda is filed: the server takes no more answers", async () => {
+    window.localStorage.setItem(localCopy, JSON.stringify({ "101": "Del navegador." }));
+    show(FILED);
+
+    expect(await screen.findByText("Aclare el trazado.")).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(api.saveIcsaraAnswer).not.toHaveBeenCalled();
+    expect(screen.queryByText("No se pudo guardar.")).not.toBeInTheDocument();
+  });
+
+  it("says the answers are closed when the server refuses a save (409), with no retry", async () => {
+    api.saveIcsaraAnswer.mockRejectedValue(
+      new Error("Could not save the answer to observation 101 (HTTP 409)")
+    );
+    show();
+    await screen.findByText("Respondiste 0 de 2");
+    type(1, "Tarde.");
+
+    expect(
+      await screen.findByText(/ya no recibe respuestas/, {}, { timeout: 3000 })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reintentar" })).not.toBeInTheDocument();
+    expect(box(1)).toHaveValue("Tarde.");
   });
 
   it("says when the saved answers could not be loaded, and offers a retry", async () => {
