@@ -57,3 +57,19 @@ ENGLISH = re.compile(r"\b(the|norms|silent|state|fix|start|court|ruling|complian
 def test_every_legal_source_is_a_citation_with_no_english_note() -> None:
     leaks = sorted({t.legal_source for t in fsm.TABLE if ENGLISH.search(t.legal_source)})
     assert leaks == []
+
+
+def offered(history: list[CaseEvent], facts: frozenset[str]) -> list[fsm.Event]:
+    known = cases.guard_facts(history, facts)
+    return [e.event for e in cases.offered_events(S.ADENDA_REVIEW, A.SEA, known)]
+
+
+def test_the_case_view_does_not_offer_closing_a_closed_pac() -> None:
+    # The evaluador's moves come from offered_events: a closed PAC has nothing to close, so no button.
+    assert E.CLOSE_PAC in offered(log("issue_icsara", "file_adenda"), EIA)
+    assert E.CLOSE_PAC not in offered(log("issue_icsara", "file_adenda", "close_pac"), EIA)
+
+
+def test_the_case_view_still_offers_a_move_the_kernel_would_refuse_for_another_reason() -> None:
+    # The ICE waits for participation to close: shown with what is missing, so the refusal is explained.
+    assert E.ISSUE_ICE in offered(log("issue_icsara", "file_adenda"), EIA)

@@ -385,7 +385,7 @@ The write path for a case:
     `no_art_11_effect`, `indigenous_land_nearby`, `pas_mixed`; given to `open_case(facts)` or
     added by the step that establishes them), *per party* (`actor_has_standing`,
     `actor_filed_reclamacion`; computed from that party's events) and *derived*
-    (`icsara_rounds_left`, `participation_closed`, `adenda_deadline_lapsed`; computed at each
+    (`icsara_rounds_left`, `participation_closed`, `pac_open`, `adenda_deadline_lapsed`; computed at each
     step from `case_event` and the deadlines, never stored).
   - **Current case.** `CaseWriter` sets `current` when a replay completes or a live case opens,
     unsetting the previous one in the same transaction; a live case wins over a replay of the
