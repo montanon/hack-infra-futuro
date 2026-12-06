@@ -8,9 +8,9 @@ the ArcGIS layer catalog and one expedition's timeline to build against. The fil
 (largest: `proyectos_seia.geojson`, 34 MB). They come from the SEA's public ArcGIS service, snapshot
 2026-12-02.
 
-ADR-0014 keeps raw SEIA *documents* in a private submodule because they name citizens and
-officials. The inventory is a different kind of data: public registry rows, with the project owner
-and the SEA usernames that appear to have edited points. The corpus (`geodata/README.md`) advises keeping
+ADR-0014 keeps raw SEIA *documents* in a separate data repository because they are large. The
+inventory is smaller: public registry rows, with the project owner and the SEA usernames that appear
+to have edited points. The corpus (`geodata/README.md`) advises keeping
 large geodata out of this public repository and in the private submodule; that advice was written
 for the 2 GB geodata download, not for this snapshot.
 

@@ -14,7 +14,7 @@ the round-2 citations are read directly from the two ICSARAs.
 ## Traps first
 
 - **No text here.** The CSV holds ids, labels and locators only. The observation text, which
-  names officials, lives in the private `data/seia` submodule (commit dad3397):
+  names officials, lives in the `data/seia` submodule (commit dad3397):
   `gold/st5-icsara-observations.csv` (125 round-1 and 46 round-2 texts, keyed by `obs_id`; an
   earlier version had 58, counting a template's headings as items)
   and `gold/st5-icsara2-items.csv` (the round-2 items with `parent_obs_id`).
