@@ -1,0 +1,141 @@
+"""Spatial helpers on BaseRepository, on a geography point column with a GiST index (real PostGIS)."""
+
+from typing import Any
+
+import pytest
+from sqlalchemy import Select, insert
+from sqlalchemy.orm import Session
+from sqlmodel import col
+
+from tests.db.probe import GeoProbe, GeoProbeRepository, ProbeBase, ProbeRepository
+
+# Plaza de Armas, Santiago, and points due north of it. One degree of latitude is about 111 km.
+PLAZA = (-70.6506, -33.4378)
+
+
+def _at(name: str, lon: float, lat: float, quality: str = "surveyed") -> GeoProbe:
+    return GeoProbe(name=name, quality=quality, location=f"SRID=4326;POINT({lon} {lat})")
+
+
+@pytest.fixture
+def geo(session: Session) -> GeoProbeRepository:
+    ProbeBase.metadata.create_all(session.connection())
+    repo = GeoProbeRepository(session)
+    lon, lat = PLAZA
+    for name, dlat in [("far", 0.05), ("plaza", 0.0), ("near", 0.001), ("mid", 0.01)]:
+        repo.add(_at(name, lon, lat + dlat))
+    return repo
+
+
+def test_within_radius_returns_nearest_first_with_distances(geo: GeoProbeRepository) -> None:
+    found = geo.within_radius(*PLAZA, radius_m=2_000, limit=10)
+
+    assert [p.name for p, _ in found] == ["plaza", "near", "mid"]
+    distances = [d for _, d in found]
+    assert distances[0] == pytest.approx(0, abs=0.01)
+    assert distances[1] == pytest.approx(111, rel=0.02)  # 0.001 degrees of latitude
+    assert distances[2] == pytest.approx(1_109, rel=0.02)
+
+
+def test_within_radius_respects_the_limit(geo: GeoProbeRepository) -> None:
+    assert [p.name for p, _ in geo.within_radius(*PLAZA, radius_m=100_000, limit=2)] == ["plaza", "near"]
+
+
+def test_within_radius_applies_an_extra_filter(geo: GeoProbeRepository) -> None:
+    lon, lat = PLAZA
+    geo.add(_at("guessed", lon, lat + 0.0005, quality="comuna_centroid"))
+
+    found = geo.within_radius(*PLAZA, radius_m=2_000, limit=10, where=[col(GeoProbe.quality) == "surveyed"])
+
+    assert "guessed" not in [p.name for p, _ in found]
+    assert len(found) == 3
+
+
+def test_within_radius_breaks_distance_ties_by_id(geo: GeoProbeRepository) -> None:
+    lon, lat = PLAZA
+    first = geo.add(_at("twin-a", lon, lat - 0.02))
+    second = geo.add(_at("twin-b", lon, lat - 0.02))
+
+    found = [p for p, _ in geo.within_radius(lon, lat - 0.02, radius_m=10, limit=10)]
+
+    assert [p.id for p in found] == [first.id, second.id]
+
+
+def test_within_radius_finds_nothing_far_away(geo: GeoProbeRepository) -> None:
+    assert geo.within_radius(-109.35, -27.11, radius_m=5_000, limit=10) == []  # Rapa Nui
+
+
+def test_in_bbox_returns_what_is_inside(geo: GeoProbeRepository) -> None:
+    lon, lat = PLAZA
+
+    found = geo.in_bbox(west=lon - 0.01, south=lat - 0.001, east=lon + 0.01, north=lat + 0.02, limit=10)
+
+    assert sorted(p.name for p in found) == ["mid", "near", "plaza"]
+
+
+def test_in_bbox_respects_the_limit_and_the_filter(geo: GeoProbeRepository) -> None:
+    lon, lat = PLAZA
+    box: dict[str, Any] = {"west": lon - 1, "south": lat - 1, "east": lon + 1, "north": lat + 1}
+
+    assert len(geo.in_bbox(**box, limit=2)) == 2
+    assert geo.in_bbox(**box, limit=10, where=[col(GeoProbe.quality) == "none"]) == []
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "message"),
+    [
+        ({"lon": -200.0, "lat": 0.0, "radius_m": 10, "limit": 1}, "longitude"),
+        ({"lon": 0.0, "lat": 91.0, "radius_m": 10, "limit": 1}, "latitude"),
+        ({"lon": 0.0, "lat": 0.0, "radius_m": 0, "limit": 1}, "radius"),
+        ({"lon": 0.0, "lat": 0.0, "radius_m": 10, "limit": 0}, "limit"),
+    ],
+)
+def test_within_radius_refuses_bad_input(geo: GeoProbeRepository, kwargs: dict[str, Any], message: str) -> None:
+    with pytest.raises(ValueError, match=message):
+        geo.within_radius(**kwargs)
+
+
+@pytest.mark.parametrize(
+    ("box", "message"),
+    [
+        ({"west": 1.0, "south": 0.0, "east": 0.0, "north": 1.0}, "west"),
+        ({"west": 0.0, "south": 1.0, "east": 1.0, "north": 0.0}, "south"),
+        ({"west": -181.0, "south": 0.0, "east": 0.0, "north": 1.0}, "longitude"),
+        ({"west": 0.0, "south": -91.0, "east": 1.0, "north": 1.0}, "latitude"),
+    ],
+)
+def test_in_bbox_refuses_bad_boxes(geo: GeoProbeRepository, box: dict[str, Any], message: str) -> None:
+    with pytest.raises(ValueError, match=message):
+        geo.in_bbox(**box, limit=1)
+
+
+def test_a_repository_without_a_geography_column_refuses(session: Session) -> None:
+    with pytest.raises(TypeError, match="geo_column"):
+        ProbeRepository(session).within_radius(*PLAZA, radius_m=10, limit=1)
+
+
+def _plan(session: Session, statement: Select[*tuple[Any, ...]]) -> str:
+    compiled = statement.compile(dialect=session.get_bind().dialect)
+    rows = session.connection().exec_driver_sql("EXPLAIN " + str(compiled), compiled.params).all()
+    return "\n".join(row[0] for row in rows)
+
+
+def test_radius_and_box_queries_use_the_gist_index(geo: GeoProbeRepository, session: Session) -> None:
+    lon, lat = PLAZA
+    grid = [
+        {
+            "name": f"g{i}-{j}",
+            "quality": "surveyed",
+            "location": f"SRID=4326;POINT({lon - 1 + i / 30} {lat - 1 + j / 30})",
+        }
+        for i in range(60)
+        for j in range(60)
+    ]
+    session.execute(insert(GeoProbe), grid)
+    session.connection().exec_driver_sql("ANALYZE geo_probe")
+
+    radius_plan = _plan(session, geo.within_radius_stmt(*PLAZA, radius_m=1_000, limit=10))
+    box_plan = _plan(session, geo.in_bbox_stmt(west=lon, south=lat, east=lon + 0.05, north=lat + 0.05, limit=10))
+
+    assert "idx_geo_probe_location" in radius_plan, radius_plan
+    assert "idx_geo_probe_location" in box_plan, box_plan
