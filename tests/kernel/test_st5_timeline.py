@@ -1,25 +1,27 @@
 """ST5 end to end through the kernel and the legal clock, against the public record (HIF-22).
 
-Differences between the clock and the record, each with its reason:
-- The PAC: the record's PAC ended on 2024-08-22, 20 días hábiles after 2024-07-24, not after the
-  resolution that opened it (2024-07-05, which gives 2024-08-05). The 20 días of Ley 19.300
-  art. 30 bis count from a later act, likely the PAC notice; the corpus does not say from which
-  (`participation.md`). The replay counts from the opening resolution (HIF-128), which ends ST5's
-  PAC 12 días hábiles early. That does not change ST5's outcome.
-- The evaluation clock matches exactly: with the clock stopped from each ICSARA to its Adenda
-  (ADR-0031), admission to the "Plazo Evaluación" runs 78 días hábiles, the record's figure.
+What matches, and what does not:
+- The evaluation clock. With the clock stopped from each ICSARA to its Adenda (ADR-0031), the días
+  hábiles in which it runs, from admission to the record's "Plazo Evaluación" (2025-04-21), are 78:
+  the record's "78 legales". Counted forward, the 23 that remain after the Adenda complementaria end
+  on that very day. The ICE came 6 días hábiles before it, on 2025-04-10; the deadline had been
+  extended on 2025-03-19 (Res. 202513001108).
+- The PAC: unexplained. The record's "Fin Participación Ciudadana" is 2024-08-22, 32 días hábiles
+  after the resolution that opened it (2024-07-05); Ley 19.300 art. 30 bis gives 20 días. The corpus
+  dates no act 20 días before 08-22 ("DIA sent to PAC" on 07-30 gives 08-28), and lists observations
+  up to 09-02 and the Informe final on 09-06, after that end. The start of ST5's PAC is not in the
+  corpus (`scripts/seia_replay/seed.py` keeps it unknown too). The replay (HIF-128) counts from the
+  opening resolution, which ends it on 2024-08-05; ST5's outcome does not change.
 """
 
 import itertools
-from datetime import date, timedelta
+from datetime import date
 
 from platform_api.services import seia_fsm_gen as fsm
 from tests.kernel.st5_timeline import (
-    DAYS_ELAPSED,
     DIAS_LEGALES,
     EVALUATION_DEADLINE,
     PAC_ENDED,
-    PRESENTED,
     ST5,
 )
 
@@ -55,12 +57,15 @@ def test_the_running_clock_stops_during_each_adenda_and_matches_the_records_78_d
         end = EVALUATION_DEADLINE if after is fsm.State.ICE_ISSUED else until
         running += fsm.dias_habiles_between(since, end)
     assert running == DIAS_LEGALES
-    assert timedelta(days=DAYS_ELAPSED) == (EVALUATION_DEADLINE - PRESENTED)
 
 
-def test_the_records_pac_ran_20_dias_from_a_later_act_than_its_opening_resolution() -> None:
+def test_the_evaluation_deadline_is_the_running_clock_counted_forward() -> None:
+    adenda_complementaria = next(s.day for s in reversed(ST5) if s.event is fsm.Event.FILE_ADENDA)
+    before = 30 + 25  # admission to the ICSARA, and the first Adenda to the ICSARA complementario
+    assert fsm.add_dias_habiles(adenda_complementaria, DIAS_LEGALES - before) == EVALUATION_DEADLINE
+
+
+def test_the_records_pac_end_is_not_20_dias_from_its_opening_resolution() -> None:
     opened = next(s.day for s in ST5 if s.event is fsm.Event.OPEN_PAC)
-    from_opening = fsm.add_dias_habiles(opened, 20)
-    assert from_opening < PAC_ENDED  # the replay's count (HIF-128) ends early
-    assert fsm.dias_habiles_between(from_opening, PAC_ENDED) == 12  # the difference, listed above
-    assert fsm.add_dias_habiles(PAC_ENDED - timedelta(days=29), 20) == PAC_ENDED  # from 2024-07-24
+    assert fsm.add_dias_habiles(opened, 20) < PAC_ENDED  # the replay's count (HIF-128)
+    assert fsm.dias_habiles_between(opened, PAC_ENDED) == 32  # unexplained: see the module docstring

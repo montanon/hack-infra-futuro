@@ -5,8 +5,14 @@ Every step cites its document as the corpus gives it: `.agents/skills/corpus/sei
 private data. The demo seeds a richer version of the same case, replayed from the full record
 (`scripts/seia_replay/seed.py`, HIF-155): this fixture is the public subset the tests pin.
 
-Agency pronouncements, publications and the 16 PAC requests are left out but one: none of them
-moves the case. Every act is before Ley 21.850, so each carries `law_before_21850` (ADR-0033).
+Agency pronouncements, publications and all but the first of the 16 PAC requests are left out:
+none of them moves the case. Every act is before Ley 21.850, so each carries `law_before_21850`
+(ADR-0033).
+
+Facts the corpus does not state, assumed so the kernel's guards hold (each is what the record's
+outcome implies, not a fact read in it): `no_art_11_effect` (a DIA the SEA admitted and approved),
+`pac_due` and `pac_period_lapsed` (the corpus infers the PAC opened), `icsara_rounds_left` (a second
+ICSARA was issued), `participation_closed` from the Adenda on (the record's PAC end, 2024-08-22).
 """
 
 from dataclasses import dataclass
@@ -31,7 +37,13 @@ def _facts(*names: str) -> frozenset[str]:
 CORPUS = "corpus seia/benchmark-cases.md §2"
 
 ST5: tuple[TimelineStep, ...] = (
-    TimelineStep(date(2024, 4, 11), Event.FILE_DIA, Actor.TITULAR, _facts("no_art_11_effect"), f"{CORPUS}: DIA filed"),
+    TimelineStep(
+        date(2024, 4, 11),
+        Event.FILE_DIA,
+        Actor.TITULAR,
+        _facts("no_art_11_effect"),
+        "corpus seia/expediente-anatomy.md: DIA form, idDocumento=2161802019, filed 2024-04-11",
+    ),
     TimelineStep(date(2024, 4, 18), Event.ADMIT, Actor.SEA, _facts(), f"{CORPUS}: admitted, Res. 202413001177"),
     TimelineStep(
         date(2024, 5, 28),
@@ -89,8 +101,6 @@ ST5: tuple[TimelineStep, ...] = (
 )
 
 # The record's own clock (corpus §2, "ST5 in numbers": e-SEIA Plazos view)
-PRESENTED = date(2024, 4, 18)
 EVALUATION_DEADLINE = date(2025, 4, 21)  # "Plazo Evaluación"
-DAYS_ELAPSED = 368  # "368 días transcurridos"
 DIAS_LEGALES = 78  # "78 legales"
 PAC_ENDED = date(2024, 8, 22)  # "Fin Participación Ciudadana"
