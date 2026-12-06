@@ -1,12 +1,13 @@
-"""The Velum model layer: config, retries, fallback and typed output, all without the network.
+"""The model layer: config, retries, fallback and typed output, all without the network.
 
-Inkling is reached through a mocked HTTP transport that speaks OpenAI's Chat Completions wire format,
-so these tests exercise the real provider, SDK retries and Pydantic AI parsing.
+Inkling is reached through a mocked HTTP transport that speaks OpenAI's Responses wire format, so these
+tests exercise the real provider, SDK retries and Pydantic AI parsing. The OpenAI endpoint and the
+provider selector are in ``test_llm_endpoints.py``.
 """
 
 import asyncio
 import json
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import httpx2
@@ -20,6 +21,7 @@ from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from platform_api.services.llm import velum_agent, velum_model
 from platform_api.settings import LLMNotConfiguredError, VelumSettings, get_velum_settings
+from tests.platform.llm_wire import function_call, responses_body
 
 KEY = "rk_test_not_a_real_key"
 Handler = Callable[[httpx2.Request], httpx2.Response]
@@ -46,23 +48,15 @@ def settings() -> VelumSettings:
     return VelumSettings(api_key=KEY, max_retries=2, _env_file=None)  # type: ignore[arg-type,call-arg]  # str coerces to SecretStr; _env_file is pydantic-settings' init kwarg
 
 
-def completion(message: Mapping[str, object], finish_reason: str = "stop") -> httpx2.Response:
-    """A Chat Completions response body, as an OpenAI-compatible server returns it."""
-    return httpx2.Response(
-        200,
-        json={
-            "id": "chatcmpl-test",
-            "object": "chat.completion",
-            "created": 0,
-            "model": "inkling-2-mini",
-            "choices": [{"index": 0, "message": {"role": "assistant", **message}, "finish_reason": finish_reason}],
-            "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2},
-        },
-    )
-
-
 def text_completion(text: str) -> httpx2.Response:
-    return completion({"content": text})
+    message = {
+        "type": "message",
+        "id": "msg_1",
+        "role": "assistant",
+        "status": "completed",
+        "content": [{"type": "output_text", "text": text, "annotations": []}],
+    }
+    return responses_body([message])
 
 
 def unavailable() -> httpx2.Response:
@@ -142,15 +136,31 @@ def test_out_of_range_values_are_rejected_by_name(
 # ── The wire: endpoint, auth, model ─────────────────────────────────────────────
 
 
-def test_requests_go_to_chat_completions_with_bearer_key_and_model(settings: VelumSettings) -> None:
+def test_requests_go_to_the_responses_api_with_bearer_key_and_model(settings: VelumSettings) -> None:
     recorder = Recorder(iter([text_completion("OK")]))
     result = text_agent(settings, recorder).run_sync("Reply with exactly: OK")
 
     assert result.output == "OK"
     (request,) = recorder.requests
-    assert str(request.url) == "https://inkling.velum.sh/v1/chat/completions"
+    assert str(request.url) == "https://inkling.velum.sh/v1/responses"
     assert request.headers["authorization"] == f"Bearer {KEY}"
     assert json.loads(request.content)["model"] == "inkling-2-mini"
+
+
+def test_velum_gets_no_openai_only_features(settings: VelumSettings) -> None:
+    """No stored responses, no continuation of one, no encrypted reasoning, no item ids sent back."""
+    recorder = Recorder(iter([function_call("{}"), function_call('{"comuna": "Quilicura", "hectares": 3}')]))
+    agent = Agent(velum_model(settings, client_for(recorder)), output_type=Footprint)
+
+    agent.run_sync("Quilicura, 3 ha")
+
+    first, retry = (json.loads(request.content) for request in recorder.requests)
+    for body in (first, retry):
+        assert body["store"] is False
+        assert "previous_response_id" not in body
+        assert "include" not in body
+        assert "reasoning" not in body
+    assert all("id" not in item for item in retry["input"] if item.get("type") == "function_call")
 
 
 # ── Retries ─────────────────────────────────────────────────────────────────────
@@ -265,16 +275,8 @@ def test_fallback_is_not_used_when_velum_answers(settings: VelumSettings) -> Non
 
 
 def test_structured_output_arrives_as_a_validated_model(settings: VelumSettings) -> None:
-    def respond(request: httpx2.Request) -> httpx2.Response:
-        (tool,) = json.loads(request.content)["tools"]
-        call = {
-            "id": "call_1",
-            "type": "function",
-            "function": {"name": tool["function"]["name"], "arguments": '{"comuna": "Quilicura", "hectares": 12.5}'},
-        }
-        return completion({"content": None, "tool_calls": [call]}, finish_reason="tool_calls")
-
-    agent = Agent(velum_model(settings, client_for(respond)), output_type=Footprint)
+    recorder = Recorder(iter([function_call('{"comuna": "Quilicura", "hectares": 12.5}')]))
+    agent = Agent(velum_model(settings, client_for(recorder)), output_type=Footprint)
 
     assert agent.run_sync("Where is it, and how big?").output == Footprint(comuna="Quilicura", hectares=12.5)
 
