@@ -449,6 +449,11 @@ export interface components {
     };
     /** MapProjectsOut */
     MapProjectsOut: {
+      /**
+       * Offshore
+       * @description Expedientes in the box whose point lies off Chile's territory (HIF-70's rule): never drawn.
+       */
+      offshore: number;
       /** Projects */
       projects: components["schemas"]["MapProjectOut"][];
       /**

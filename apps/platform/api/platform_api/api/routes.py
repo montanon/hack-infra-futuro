@@ -95,7 +95,7 @@ def list_map_projects(
     """Projects with a surveyed expediente inside the box (degrees, west < east, south < north), one point
     per project at its newest expediente there, for a map view; ``truncated`` says the limit cut it."""
     try:
-        found, truncated = projects.in_box(session, west=west, south=south, east=east, north=north, limit=limit)
+        view = projects.in_box(session, west=west, south=south, east=east, north=north, limit=limit)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     return MapProjectsOut(
@@ -111,9 +111,10 @@ def list_map_projects(
                 comunas_text=p.expediente.comunas_text,
                 filed_on=p.expediente.filed_on,
             )
-            for p in found
+            for p in view.points
         ],
-        truncated=truncated,
+        truncated=view.truncated,
+        offshore=view.offshore,
     )
 
 

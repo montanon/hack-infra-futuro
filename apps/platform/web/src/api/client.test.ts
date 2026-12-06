@@ -33,11 +33,11 @@ describe("the projects calls", () => {
   });
 
   it("asks for the map's projects inside the box", async () => {
-    answer(200, { projects: [], truncated: false });
+    answer(200, { projects: [], truncated: false, offshore: 0 });
 
     await expect(
       listMapProjects({ west: -110, south: -56.5, east: -66, north: -17 })
-    ).resolves.toEqual({ projects: [], truncated: false });
+    ).resolves.toEqual({ projects: [], truncated: false, offshore: 0 });
 
     const url = sent();
     expect(url.pathname).toBe("/api/map/projects");

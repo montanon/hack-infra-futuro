@@ -216,7 +216,22 @@ def test_the_limit_cuts_the_map_and_says_so(client: TestClient, seeded: Seeded) 
 
 def test_an_empty_box_is_an_empty_map(client: TestClient, seeded: Seeded) -> None:
     body = _map(client, west=10.0, south=10.0, east=11.0, north=11.0)
-    assert body == {"projects": [], "truncated": False}
+    assert body == {"projects": [], "truncated": False, "offshore": 0}
+
+
+def test_an_offshore_point_is_left_off_the_map_and_counted(
+    client: TestClient, session: Session, seeded: Seeded
+) -> None:
+    at_sea = Project(key="seia:6", name="Proyecto 6")
+    session.add(at_sea)
+    session.flush()
+    _expediente(session, at_sea, 6, dlat=0.03, quality="offshore", filed=date(2022, 1, 1))
+
+    body = _map(client)
+
+    assert at_sea.id not in _ids(body)
+    assert body["offshore"] == 1
+    assert at_sea.id not in {p["id"] for p in _near(client, radius_m=50_000)}
 
 
 @pytest.mark.parametrize(

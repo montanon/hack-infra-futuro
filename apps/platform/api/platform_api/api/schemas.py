@@ -67,6 +67,9 @@ class MapProjectOut(BaseModel):
 class MapProjectsOut(BaseModel):
     projects: list[MapProjectOut]
     truncated: bool = Field(description="True when more projects are in the box than the limit returned.")
+    offshore: int = Field(
+        description="Expedientes in the box whose point lies off Chile's territory (HIF-70's rule): never drawn."
+    )
 
 
 class ExpedienteOut(ExpedienteSummary):

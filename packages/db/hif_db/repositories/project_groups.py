@@ -117,6 +117,13 @@ class ProjectGroupQueries:
         )
         return [MapPoint(gid_, e, float(x), float(y)) for gid_, e, x, y in self.session.execute(stmt)]
 
+    def offshore_in_box(self, west: float, south: float, east: float, north: float) -> int:
+        """How many expedientes inside the box have a point graded offshore (HIF-144): left off the map, and
+        counted so the map can say so."""
+        offshore = col(Expediente.location_quality) == "offshore"
+        inside = ExpedienteRepository(self.session).in_bbox_stmt(west, south, east, north, where=[offshore]).subquery()
+        return self.session.scalar(select(func.count()).select_from(inside)) or 0
+
     def group(self, project_id: int) -> ProjectGroup | None:
         """The group the project belongs to (a folded project resolves to its root), or None if no project
         has that id."""
