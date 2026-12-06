@@ -1,7 +1,8 @@
 /* Scene: the solution, as before and after (hub diagram in the Oneleet style, Territoria in the
    middle). Left, "Hoy": three actor cards, each with its own version of the expediente, and red
    dashed lines crossing BEHIND the cards. Right: the same actors plus the agent around one
-   Territoria card, grey dashed spokes behind. Third beat: the "Hoy" side gives way to the agent's
+   Territoria card, grey dashed spokes behind. On the left, documents bounce along the red lines
+   like a ping-pong. Third beat: the "Hoy" side gives way to the agent's
    steps (01..04), one click per step, in the same list style as the previous slide. A proposal, tagged so. */
 (function () {
   "use strict";
@@ -86,7 +87,26 @@
       tl.at(BEATS[1] + 500, 600, fade(steps, 24), { ease: "cubicOut" });
       rows.forEach(function (r, i) { tl.at(ROW_AT[i], 400, function (e) { r.className = "nx" + (e > 0.5 ? " done" : ""); }); });
       tl.at(ROW_AT[3] + 900, 700, fade(capR));
-      return { timeline: tl, destroy: function () {} };
+      /* Ping-pong: documents keep bouncing along the red lines while the "Sin Territoria" side is
+         on screen, also while the deck waits for a click (the timeline is paused then). */
+      var layer = U.el("div", { class: "tokens" }, root);
+      var balls = mess.map(function (pth, i) {
+        return { p: pth, len: pth.getTotalLength(), off: i * 0.37, el: U.el("i", { class: "tok " + (i % 2 ? "obs" : "doc"), style: "opacity:0" }, layer) };
+      });
+      var raf = 0, PERIOD = 2400;
+      function frame(now) {
+        var side = before.style.opacity === "" ? 1 : parseFloat(before.style.opacity);
+        balls.forEach(function (b) {
+          var vis = Math.min(1, (parseFloat(b.p.getAttribute("opacity")) || 0) / 0.7) * side;
+          var u = ((now / PERIOD + b.off) % 2 + 2) % 2, k = u < 1 ? u : 2 - u;
+          var pt = b.p.getPointAtLength(b.len * (0.12 + 0.76 * (Pitch.motion.reduced ? 0.5 : k)));
+          b.el.style.opacity = vis;
+          b.el.style.transform = "translate(" + (pt.x - 14) + "px," + (pt.y - 16) + "px)";
+        });
+        raf = requestAnimationFrame(frame);
+      }
+      raf = requestAnimationFrame(frame);
+      return { timeline: tl, destroy: function () { cancelAnimationFrame(raf); } };
     },
   });
 })();

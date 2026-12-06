@@ -59,10 +59,10 @@ Pitch.data.notes = {
         "real_val_es": "{n} días",
         "real_sub_es": "≈ {m} meses: más de 2 años",
         "late_es": "de los proyectos, <b>fuera de plazo</b>",
-        "cost_kicker_es": "Costo de esperar, cada año",
-        "cost_es": "US$ {lo} – {hi} M",
+        "cost_kicker_es": "Lo que nos cuesta hoy esperar, cada año",
+        "cost_es": "US$ {hi} M",
         "cost_sub_es": "≈ US$ {day} M cada día (cálculo propio con la cifra de la USS)",
-        "foot_es": "Días: tiempo medio de un EIA en días corridos (USS, 2026); el plazo legal se suspende mientras se espera al titular. Costo: U. de Chile (OTEI) y USS, dos metodologías.",
+        "foot_es": "Días: tiempo medio de un EIA en días corridos (USS, 2026); el plazo legal se suspende mientras se espera al titular. Costo: U. San Sebastián (USS).",
         "late_k_es": "Proyectos fuera de plazo"
       },
       "section_es": "El problema"

@@ -1,6 +1,6 @@
 /* Scene 3: we are losing money. Three parts the presenter clicks through: the legal deadline
    against the real time of an EIA (numbers only, T1, T2), three in four projects late (T6), and
-   the yearly cost of waiting as a range (C1, C2, never one number). The jobs (C5) are on the
+   the yearly cost of waiting today (C1, USS). The jobs (C5) are on the
    solution side, scene "jobs". */
 (function () {
   "use strict";
@@ -25,7 +25,7 @@
     transition: { in: "push" },
     mount: function (root) {
       var law = Pitch.fig("T1"), real = Pitch.fig("T2"), late = Pitch.fig("T6");
-      var lo = Pitch.fig("C2"), hi = Pitch.fig("C1"), wait = Pitch.fig("N3");
+      var hi = Pitch.fig("C1"), wait = Pitch.fig("N3");
       var title = U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.subtitle_es + "</small>" }, root);
       var realM = Math.round(real.value / DAYS_PER_MONTH);
       var a = stat(root, 110, C.law_es, "blue", C.law_sub_es);
@@ -52,7 +52,7 @@
 
       tl.at(BEATS[1] + 100, 700, show(card), { ease: "cubicOut" });
       tl.at(BEATS[1] + 400, 2600, function (e) {
-        money.textContent = C.cost_es.replace("{lo}", U.int(lo.value * Math.min(1, e * 2))).replace("{hi}", U.int(lo.value + (hi.value - lo.value) * e));
+        money.textContent = C.cost_es.replace("{hi}", U.int(hi.value * e));
       }, { ease: "cubicInOut" });
 
       tl.at(BEATS[1] + 3200, 900, function (e) { foot.style.opacity = e; });
