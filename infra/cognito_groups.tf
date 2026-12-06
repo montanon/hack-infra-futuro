@@ -7,16 +7,18 @@ locals {
     titular   = { precedence = 2, description = "Titular de un proyecto" }
     vecino    = { precedence = 3, description = "Vecino o vecina" }
   }
-  # One demo user per role, for the rehearsal and the judges. The repository is public, so their e-mails are not in
-  # it: each is an SSM parameter /<project>/cognito-demo-users/<role> set by hand (infra/README.md). Reading them here
-  # means every apply, a laptop's or the deploy workflow's, sees the same users; no parameter, no demo user.
-  # Parameters under the path whose last segment is not a role are ignored.
+  # One demo user per role, for the rehearsal and the judges. Their e-mails are not committed: each is an SSM parameter
+  # /<project>/cognito-demo-users/<role> set by hand (infra/README.md). Reading them here means every apply, a laptop's
+  # or the deploy workflow's, sees the same users; no parameter, no demo user. Parameters under the path whose last
+  # segment is not a role are ignored. The pool signs in by e-mail, so each address is also the username and ends up
+  # in the resource IDs, which plan and apply print in plain text (the deploy workflow's logs are public): use team
+  # addresses only (for example plus-addresses of a shared inbox), never a person's own.
   cognito_demo_emails = {
     for i, path in data.aws_ssm_parameters_by_path.cognito_demo_users.names :
     basename(path) => data.aws_ssm_parameters_by_path.cognito_demo_users.values[i]
     if contains(keys(local.cognito_roles), basename(path))
   }
-  # The roles alone drive for_each; the addresses stay sensitive, so plans (and the public workflow logs) hide them.
+  # The roles alone drive for_each; the attribute values stay sensitive, but the IDs above still show the addresses.
   cognito_demo_roles = toset(keys(local.cognito_demo_emails))
 }
 
@@ -50,4 +52,10 @@ resource "aws_cognito_user_in_group" "demo" {
   user_pool_id = aws_cognito_user_pool.main.id
   group_name   = aws_cognito_user_group.role[each.key].name
   username     = aws_cognito_user.demo[each.key].username
+}
+
+# Lists the roles that got a demo user, so a missing or misspelled parameter (names are case-sensitive) shows up.
+output "cognito_demo_roles" {
+  description = "Roles with a demo user; each needs an SSM parameter /<project>/cognito-demo-users/<role>."
+  value       = sort(tolist(local.cognito_demo_roles))
 }

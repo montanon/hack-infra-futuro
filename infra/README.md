@@ -105,9 +105,15 @@ secret. Reads stay public; writes need a signed-in user.
 - **Demo users** (one per role): the addresses are not in the repository (it is public) nor in a tfvars file (the
   deploy workflow has none, so its next apply would delete the users). Store each once as an SSM parameter, then apply:
   `aws ssm put-parameter --type String --name /hif/cognito-demo-users/<role> --value '<e-mail>'` for `vecino`,
-  `evaluador` and `titular`. Terraform creates each user in its group and Cognito e-mails a temporary password; sign
-  in once, set the password and keep it in the team's password manager. Terraform never holds a password. Deleting a
-  parameter deletes that user at the next apply.
+  `evaluador` and `titular` (lower case; `terraform output cognito_demo_roles` lists the roles that got a user).
+  Use team addresses only, such as plus-addresses of a shared inbox, never a person's own: the address is the
+  username, so it appears in plain text in plan and apply output, including the public deploy workflow logs.
+  Every apply reads the path, so the deploy workflow's IAM user (and yours) needs `ssm:GetParametersByPath` on
+  `arn:aws:ssm:<region>:<account>:parameter/hif/cognito-demo-users`; without it the plan fails. Terraform creates each
+  user in its group and Cognito e-mails a temporary password, valid 7 days and sent once; sign in once, set the
+  password and keep it in the team's password manager. While SES is in sandbox, verify each address in SES first. A
+  lost or expired invitation: `aws cognito-idp admin-create-user --user-pool-id <pool> --username <e-mail>
+  --message-action RESEND`. Terraform never holds a password. Deleting a parameter deletes that user at the next apply.
 - **App secrets** (`app_secrets`, `app_secrets.tf`): the env vars the app reads from `.env` that must not live in the
   repository. Today `RESEND_API_KEY` (`hif/resend-api-key`, set), `PLATFORM_VELUM_API_KEY` (secret `hif/velum-labs-api-key`) and `PLATFORM_OPENAI_API_KEY` (secret `hif/openai-api-key`), the last two for the deployed agents only: production, not in `.env` or Compose; set each once, then roll the api. The model provider is `PLATFORM_LLM_PROVIDER=velum` (OpenAI only to compare) with `PLATFORM_OPENAI_MODEL=gpt-6-luna`, plain env vars in `app_env.tf`. Terraform creates each secret with a placeholder,
   ECS injects it into the api container under the same env var name, and the execution role may read it; Terraform never
