@@ -242,9 +242,7 @@ def test_the_service_omits_unset_optional_fields(session: Session, monkeypatch: 
 
 
 def test_the_response_schema_mirrors_the_contract() -> None:
-    body = SimilaresResultOut.model_validate(
-        similares_service.to_payload(_contract_result())
-    ).model_dump(mode="json")
+    body = SimilaresResultOut.model_validate(similares_service.to_payload(_contract_result())).model_dump(mode="json")
 
     full, without = body["similars"]
     assert full["id_expediente"] == "2161802015"
