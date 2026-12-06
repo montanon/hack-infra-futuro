@@ -90,6 +90,48 @@ def test_a_prediction_with_one_citation_is_none_and_says_why(
     assert result.prediction.note
 
 
+def test_mined_problems_of_a_matched_candidate_without_a_pack_enter_the_catalog(
+    session: Session, make_project: Callable[..., Expediente]
+) -> None:
+    """HIF-148: a matched candidate with a committed, non-empty problems artifact (HIF-129)
+    but no expediente pack stays ``sin_expediente`` for the timeline, yet its mined problems
+    must reach the catalog and the prediction's cited problems."""
+    subject_row = make_project()
+    make_project(id_expediente="2152236746", letra_tipologia="x.1", comunas="Pudahuel")
+    # 2152904629 (EDCSCL01): 43 mined problems committed, no expediente pack
+    make_project(id_expediente="2152904629", letra_tipologia="x.1", comunas="Pudahuel")
+    result = similar_projects_for_expediente(session, str(subject_row.seia_id))
+
+    similar = next(s for s in result.similars if s.scored.id_expediente == "2152904629")
+    assert similar.expediente is None
+    assert similar.expediente_coverage == "sin_expediente"
+    assert "2152904629" in result.coverage.sin_expediente
+
+    cited = {citation.expediente for entry in result.catalog for citation in entry.citations}
+    assert "2152904629" in cited
+    assert sum(entry.n_problems for entry in result.catalog) == 43
+    predicted = {citation.expediente for entry in result.prediction.problemas_esperados for citation in entry.citations}
+    assert "2152904629" in predicted
+
+
+def test_a_full_expediente_with_unmined_icsara_rounds_contributes_nothing_and_says_why(
+    session: Session, make_project: Callable[..., Expediente]
+) -> None:
+    """HIF-148 pin: EDCSCL11's committed problems artifact is a non-empty file with zero mined
+    problems (level ``none``: its ICSARA PDFs were never fetched, ADR-0014). Its catalog
+    contribution is correctly empty and ``coverage.sin_problemas`` says why."""
+    subject_row = make_project()
+    make_project(id_expediente="2152236746", letra_tipologia="x.1", comunas="Pudahuel")
+    result = similar_projects_for_expediente(session, str(subject_row.seia_id))
+
+    similar = next(s for s in result.similars if s.scored.id_expediente == "2152236746")
+    assert similar.expediente_coverage == "full"
+    assert similar.expediente is not None
+    assert similar.expediente.problems == ()
+    assert result.catalog == ()
+    assert result.coverage.sin_problemas == ("2152236746",)
+
+
 def test_coverage_lists_the_similars_whose_expediente_is_not_available(
     session: Session, make_project: Callable[..., Expediente]
 ) -> None:
