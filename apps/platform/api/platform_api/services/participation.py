@@ -2,7 +2,11 @@
 
 A window's status is read from its dates against today's date in Chile: ``open`` from its opening day
 to its closing day inclusive, ``upcoming`` before, ``closed`` after, ``unscheduled`` when no opening day
-is known. An observation is accepted only while its window is open. A retry with the same idempotency
+is known. An open window is ``closed`` once the SEA closed its kind of participation: the case's history
+holds ``close_pac`` (for PAC windows) or ``close_pcpi`` (for PCPI windows) dated on or after the window
+opened (HIF-168). The close is read from the recorded steps, not from a stored fact: ``participation_closed``
+is a derived guard (data-model.md), and a later round opened after the close is open again. An
+observation is accepted only while its window is open. A retry with the same idempotency
 key returns the first observation; the same key with other text is a conflict. The service only
 flushes: the caller owns the transaction.
 """
@@ -19,9 +23,17 @@ from sqlalchemy.orm import Session
 from hif_db.models import ParticipationProcess
 from hif_db.repositories.participation import FiledObservation, ParticipationRepository
 from platform_api.services import cases
+from platform_api.services import seia_fsm_gen as fsm
 
 CHILE = ZoneInfo("America/Santiago")
 UNIQUE_VIOLATION = "23505"
+# The kernel step that closes each kind of window. Indigenous meetings have no close step.
+CLOSED_BY = {
+    "pac": fsm.Event.CLOSE_PAC,
+    "pac_new_round": fsm.Event.CLOSE_PAC,
+    "pcpi": fsm.Event.CLOSE_PCPI,
+    "pcpi_new_round": fsm.Event.CLOSE_PCPI,
+}
 
 WindowStatus = Literal["open", "upcoming", "closed", "unscheduled"]
 
@@ -58,14 +70,36 @@ def today_in_chile() -> date:
     return datetime.now(CHILE).date()
 
 
-def status_on(process: ParticipationProcess, today: date) -> WindowStatus:
+def status_on(process: ParticipationProcess, today: date, closes: Sequence[date] = ()) -> WindowStatus:
+    """``closes``: the days the SEA closed this kind of participation on the case."""
     if process.opens_on is None:
         return "unscheduled"
     if today < process.opens_on:
         return "upcoming"
     if process.closes_on is not None and today > process.closes_on:
         return "closed"
+    if _closed_by_sea(process, closes):
+        return "closed"
     return "open"
+
+
+def _closed_by_sea(process: ParticipationProcess, closes: Sequence[date]) -> bool:
+    return process.opens_on is not None and any(day >= process.opens_on for day in closes)
+
+
+def sea_closes(session: Session, case_id: int) -> dict[fsm.Event, list[date]]:
+    """The days, in Chile, the case's history closed participation, per closing event."""
+    found: dict[fsm.Event, list[date]] = {}
+    for step in cases.history(session, case_id):
+        if step.kind == "step" and step.event in (fsm.Event.CLOSE_PAC.value, fsm.Event.CLOSE_PCPI.value):
+            when = step.occurred_at or step.recorded_at
+            found.setdefault(fsm.Event(step.event), []).append(when.astimezone(CHILE).date())
+    return found
+
+
+def _closes_of(process: ParticipationProcess, closes: dict[fsm.Event, list[date]]) -> list[date]:
+    event = CLOSED_BY.get(process.kind)
+    return closes.get(event, []) if event is not None else []
 
 
 def for_case(session: Session, case_id: int, today: date) -> CaseParticipation:
@@ -76,8 +110,13 @@ def for_case(session: Session, case_id: int, today: date) -> CaseParticipation:
     repo = ParticipationRepository(session)
     found = repo.expediente_with_project(case.expediente_id)
     expediente, project = found if found is not None else (None, None)
+    closes = sea_closes(session, case.id)
     windows = [
-        WindowView(process=w.process, status=status_on(w.process, today), observations=w.observations)
+        WindowView(
+            process=w.process,
+            status=status_on(w.process, today, _closes_of(w.process, closes)),
+            observations=w.observations,
+        )
         for w in repo.windows(case.expediente_id)
     ]
     return CaseParticipation(
@@ -106,9 +145,10 @@ def submit(
     earlier = repo.by_key(process.expediente_id, idempotency_key)
     if earlier is not None:
         return _same_or_conflict(earlier, process, text)
-    status = status_on(process, now.astimezone(CHILE).date())
+    closes = _closes_of(process, sea_closes(session, case.id))
+    status = status_on(process, now.astimezone(CHILE).date(), closes)
     if status != "open":
-        raise WindowNotOpenError(_not_open_reason(process, status))
+        raise WindowNotOpenError(_not_open_reason(process, status, closed_by_sea=_closed_by_sea(process, closes)))
     try:
         # A savepoint: a concurrent retry with the same key that commits first makes this insert hit
         # the document's unique key; only the savepoint rolls back and the first observation answers.
@@ -129,7 +169,9 @@ def _same_or_conflict(earlier: FiledObservation, process: ParticipationProcess, 
     return earlier
 
 
-def _not_open_reason(process: ParticipationProcess, status: WindowStatus) -> str:
+def _not_open_reason(process: ParticipationProcess, status: WindowStatus, *, closed_by_sea: bool) -> str:
+    if closed_by_sea and status == "closed":
+        return "the SEA closed this participation on the case"
     if status == "upcoming":
         return f"the window opens on {process.opens_on}"
     if status == "closed":
