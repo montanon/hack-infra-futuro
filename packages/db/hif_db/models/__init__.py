@@ -31,7 +31,7 @@ from hif_db.models.proceedings import (
 )
 from hif_db.models.project import Expediente, ExpedienteComuna, ExpedienteLink, Project, Typology
 from hif_db.models.provenance import DataSource, ImportRun, SourceRecord, SourceRecordEntity
-from hif_db.models.territory import Comuna, ComunaAlias, Holiday, Region
+from hif_db.models.territory import Comuna, ComunaAlias, Holiday, Provincia, Region
 
 __all__ = [
     "Adenda",
@@ -66,6 +66,7 @@ __all__ = [
     "Project",
     "Pronouncement",
     "PronouncementPas",
+    "Provincia",
     "Qualification",
     "RcaCommitment",
     "Region",
