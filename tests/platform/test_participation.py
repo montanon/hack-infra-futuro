@@ -1,6 +1,6 @@
 """HIF-140: a case's participation windows, and a citizen filing an observation in an open one."""
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 
 import httpx2
 import pytest
@@ -46,7 +46,10 @@ def expediente(session: Session) -> Expediente:
 
 @pytest.fixture
 def case(session: Session, expediente: Expediente) -> SeiaCase:
-    return cases.open_case(session, expediente_id=expediente.id, mode="live", state=fsm.State.ADMITTED)
+    # An EIA, as its expediente: its PAC is open from admission (pac_open, derived), so the SEA may close it.
+    return cases.open_case(
+        session, expediente_id=expediente.id, mode="live", state=fsm.State.ADMITTED, facts={"is_eia"}
+    )
 
 
 def window(
@@ -282,3 +285,82 @@ def test_a_case_owned_by_a_project_alone_names_it_and_has_no_windows(
         "Línea Sintética",
         [],
     )
+
+
+# HIF-168: the SEA closing participation (close_pac, close_pcpi) closes that kind of window, whatever its
+# dates. A step's day is when it was recorded, so these tests pin "now" to the real date.
+def _real_now(client: TestClient, days: int = 0) -> date:
+    now = datetime.now(UTC) + timedelta(days=days)
+    app = client.app
+    assert isinstance(app, FastAPI)
+    app.dependency_overrides[utc_now] = lambda: now
+    return now.astimezone(participation.CHILE).date()
+
+
+def _sea_closes(session: Session, case: SeiaCase, event: fsm.Event) -> None:
+    cases.apply_event(session, case.id, event, fsm.Actor.SEA, idempotency_key=f"close-{event.value}")
+
+
+def test_a_pac_window_still_in_its_dates_is_closed_once_the_sea_closed_the_pac(
+    client: TestClient, session: Session, expediente: Expediente, case: SeiaCase
+) -> None:
+    today = _real_now(client)
+    process_id = window(session, expediente, today - timedelta(days=10), today + timedelta(days=20), 1)
+    _sea_closes(session, case, fsm.Event.CLOSE_PAC)
+
+    [listed] = client.get(f"/api/cases/{case.id}/participation").json()["windows"]
+    response = observe(client, case.id, process_id)
+
+    assert (listed["id"], listed["status"], listed["closed_by_sea"]) == (process_id, "closed", True)
+    assert response.status_code == 409
+    assert response.json()["detail"] == "the SEA closed this participation on the case"
+    assert session.scalars(select(CitizenObservation)).all() == []
+
+
+def test_closing_the_pac_leaves_a_pcpi_window_open(
+    client: TestClient, session: Session, expediente: Expediente, case: SeiaCase
+) -> None:
+    today = _real_now(client)
+    pcpi = ParticipationProcess(
+        expediente_id=expediente.id, kind="pcpi", round=1, opens_on=today - timedelta(days=5), closes_on=None
+    )
+    session.add(pcpi)
+    session.flush()
+    _sea_closes(session, case, fsm.Event.CLOSE_PAC)
+
+    def status() -> str:
+        [listed] = client.get(f"/api/cases/{case.id}/participation").json()["windows"]
+        return str(listed["status"])
+
+    assert status() == "open"
+    _sea_closes(session, case, fsm.Event.CLOSE_PCPI)
+    assert status() == "closed"
+
+
+def test_a_new_round_opened_after_the_close_is_open(
+    client: TestClient, session: Session, expediente: Expediente, case: SeiaCase
+) -> None:
+    today = _real_now(client)
+    first = window(session, expediente, today - timedelta(days=30), today + timedelta(days=5), 1)
+    _sea_closes(session, case, fsm.Event.CLOSE_PAC)  # recorded today
+    second = window(session, expediente, today + timedelta(days=1), today + timedelta(days=30), 2)
+
+    _real_now(client, days=1)  # tomorrow: round 2 has opened since the close
+    listed = client.get(f"/api/cases/{case.id}/participation").json()["windows"]
+
+    assert [(w["id"], w["status"]) for w in listed] == [(first, "closed"), (second, "open")]
+    assert observe(client, case.id, second).status_code == 201
+
+
+def test_a_retry_of_an_observation_filed_before_the_close_still_returns_it(
+    client: TestClient, session: Session, expediente: Expediente, case: SeiaCase
+) -> None:
+    today = _real_now(client)
+    process_id = window(session, expediente, today - timedelta(days=1), today + timedelta(days=20), 1)
+    first = observe(client, case.id, process_id).json()
+    _sea_closes(session, case, fsm.Event.CLOSE_PAC)
+
+    again = observe(client, case.id, process_id)
+
+    assert again.status_code == 201
+    assert again.json()["id"] == first["id"]

@@ -1016,6 +1016,11 @@ export interface components {
     };
     /** ParticipationWindowOut */
     ParticipationWindowOut: {
+      /**
+       * Closed By Sea
+       * @description Closed by the SEA's step on the case (close_pac, close_pcpi...) before closes_on had passed.
+       */
+      closed_by_sea: boolean;
       /** Closes On */
       closes_on: string | null;
       /** Id */
