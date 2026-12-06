@@ -6,8 +6,8 @@ ADR-0014) and committed so the app and CI work without access to that pipeline.
 
 - `projects.json` — one row per project: id, name, position, instrument, status, comuna,
   sector, filing year, and `location_suspect`. Unknowns are `null`, never invented. The column
-  order is fixed; the frontend loader in `apps/platform/web/src/map/dataset.ts` validates it,
-  and `make check-map-data` fails if the artefact and the code drift apart.
+  order is fixed, and `make check-map-data` fails if the artefact and the code that writes it
+  drift apart. The platform's map no longer reads this file: it reads the projects API (HIF-131).
 - `location_suspect` is `true` when the coordinate could not be reconciled with Chile's
   territory plus a 100 km marine buffer (the SEA's "validated" export ships some continental
   projects in the open Pacific — HIF-70). The row stays, coordinates unmodified; the map does

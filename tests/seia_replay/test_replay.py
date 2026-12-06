@@ -13,36 +13,9 @@ from platform_api.services.seia_fsm_gen import State
 from scripts.seia_replay.doc_types import Skip, UnmappedDocTypeError
 from scripts.seia_replay.manifest import read_case
 from scripts.seia_replay.replay import CASES, Outcome, format_report, replay
+from tests.seia_replay.manifests import DIA_HAPPY, EIA_START, row, write_manifest
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
-def write_manifest(tmp_path: Path, name: str, lines: list[str]) -> Path:
-    folder = tmp_path / "manifests"
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return tmp_path
-
-
-def row(no: int, doc_type: str, date: str) -> str:
-    return f"{no} ¦  ¦  ¦ {doc_type} ¦ Sender ¦  ¦ {date} ¦ documento:{1000 + no}"
-
-
-DIA_HAPPY = [
-    row(1, "Declaración de impacto ambiental (DIA)", "01/02/2024 10:00:00"),
-    row(2, "Resolución de Admisibilidad", "05/02/2024 10:00:00"),
-    row(3, "Oficio pronunciamiento con observaciones a la DIA", "01/03/2024 10:00:00"),
-    row(
-        4,
-        "Informe consolidado de solicitud de aclaraciones, rectificaciones y/o ampliaciones a la DIA (ICSARA)",
-        "10/03/2024 10:00:00",
-    ),
-    row(5, "Notificación de documento", "10/03/2024 11:00:00"),
-    row(6, "Adenda", "10/05/2024 10:00:00"),
-    row(7, "Oficio pronunciamiento conforme sobre adenda", "01/06/2024 10:00:00"),
-    row(8, "Informe consolidado de la evaluación de impacto ambiental (ICE)", "01/07/2024 10:00:00"),
-    row(9, "Resolución de Calificación Ambiental (RCA)", "01/08/2024 10:00:00"),
-]
 
 
 def test_a_dia_that_follows_the_law_replays_to_a_favourable_rca(tmp_path: Path) -> None:
@@ -52,16 +25,6 @@ def test_a_dia_that_follows_the_law_replays_to_a_favourable_rca(tmp_path: Path) 
     assert report.rejections == []
     assert report.accepted == 8
     assert report.skipped == 1
-
-
-def test_a_late_agency_report_while_the_adenda_is_pending_is_recorded_not_rejected(tmp_path: Path) -> None:
-    # HIF-114: every real case has one (Cerrillos 4, ST5 3, EDCSCL11 1, Kimal 50).
-    late = row(10, "Oficio pronunciamiento con observaciones a la DIA", "01/04/2024 10:00:00")
-    data = write_manifest(tmp_path, "100.txt", [*DIA_HAPPY, late])
-    report = replay("100", read_case(data, "100"), kind="dia", rca=Outcome.FAVOURABLE)
-
-    assert report.rejections == []
-    assert report.final_state is State.RCA_FAVOURABLE
 
 
 def test_documents_replay_in_date_order_not_row_order(tmp_path: Path) -> None:
@@ -142,11 +105,12 @@ def real_data() -> Path:
 
 # Pinned from PR #95's table: a rule change that moves a result fails here, locally.
 # HIF-114 (agency reports while the Adenda is pending or in a new round): +4, +3, +1, +50 accepted.
+# HIF-116 (an EIA's ICE visación, RSEIA art. 44): Kimal +71; Cerrillos is a DIA, which has none.
 REAL = {
     "2143763121": (State.RCA_FAVOURABLE, 63, 20, 39),
     "2161802015": (State.ADENDA_REVIEW, 51, 18, 47),
     "2152236746": (State.WITHDRAWN, 28, 0, 12),
-    "2160211381": (State.DECIDED_ON_FAVOURABLE, 243, 89, 1343),
+    "2160211381": (State.DECIDED_ON_FAVOURABLE, 314, 18, 1343),
 }
 
 
@@ -160,11 +124,6 @@ def test_every_real_case_replays_to_its_pinned_result() -> None:
 
 
 # Review findings (HIF-103 review lens)
-
-EIA_START = [
-    row(1, "Estudio de impacto ambiental", "01/02/2024 10:00:00"),
-    row(2, "Resolución de Admisibilidad", "05/02/2024 10:00:00"),
-]
 
 
 def test_every_rule_that_can_be_printed_matches_a_whole_type_so_no_name_can_ride_along() -> None:

@@ -2,6 +2,8 @@
 // To add a screen: `npm run new:feature <name>`, then add one entry here.
 import { lazy, type ComponentType } from "react";
 
+import type { Role } from "./roles";
+
 export interface Screen {
   /** Its address: `?screen=<id>`. Lowercase, no spaces. */
   id: string;
@@ -14,6 +16,16 @@ export interface Screen {
    * never slow down the other screens.
    */
   view: ComponentType;
+  /**
+   * The roles that see it. Leave it out for a screen everyone sees, signed in or not; with it, only
+   * a signed-in user of one of these roles finds it in the top bar or can open it by address.
+   */
+  roles?: readonly Role[];
+}
+
+/** The screens a user of `role` sees (null: signed out or in no role group), in their order. */
+export function visibleScreens(screens: readonly Screen[], role: Role | null): Screen[] {
+  return screens.filter((s) => s.roles === undefined || (role !== null && s.roles.includes(role)));
 }
 
 export const SCREENS: Screen[] = [
@@ -22,11 +34,6 @@ export const SCREENS: Screen[] = [
     label: "Mapa",
     bleed: true,
     view: lazy(() => import("@/features/map").then((m) => ({ default: m.MapScreen }))),
-  },
-  {
-    id: "proyectos",
-    label: "Proyectos",
-    view: lazy(() => import("@/features/proyectos").then((m) => ({ default: m.ProyectosScreen }))),
   },
   {
     id: "evaluador",

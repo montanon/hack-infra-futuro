@@ -37,6 +37,14 @@ theorem dia_needs_no_art_11_effect :
 theorem agency_reports_never_move_a_case :
     table.all (fun t => t.event != .agencyReport || t.target == t.source) = true := by decide +kernel
 
+/-- The ICE visación (RSEIA art. 44) is an agency's, for an EIA only, before the vote, and it
+never moves the case, so it can never block or decide the vote (HIF-116). -/
+theorem ice_visacion_is_an_eia_only_self_loop_before_the_vote :
+    table.all (fun t => t.event != .visaIce ||
+      (t.target == t.source && t.actor == .oaeca && t.guards.contains "is_eia" &&
+       [State.iceIssued, .awaitingPermit, .delayDenounced].contains t.source)) = true ∧
+    (table.filter (·.event == .visaIce)).length = 3 := by decide +kernel
+
 /-- Every row cites a legal source. -/
 theorem every_row_cites_a_source : table.all (fun t => t.legalSource != "") = true := by decide +kernel
 
