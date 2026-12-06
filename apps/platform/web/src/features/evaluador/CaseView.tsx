@@ -132,6 +132,7 @@ function ObservationsTab({ caseData }: { caseData: Case }) {
     >
       {(list) => (
         <IcsaraObservations
+          simulation={isSimulation(caseData)}
           history={caseData.history}
           icsaras={list}
           windows={participation.data?.windows ?? []}

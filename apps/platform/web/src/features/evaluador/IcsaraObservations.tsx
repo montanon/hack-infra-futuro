@@ -123,6 +123,11 @@ const received = (n: number) =>
   n === 1 ? "1 observación ciudadana recibida" : `${String(n)} observaciones ciudadanas recibidas`;
 
 interface Props {
+  /**
+   * A simulation lists every real ICSARA of its project, so only the rounds its own steps issued
+   * are shown. A real (replay) case has no steps of its own and lists only its own ICSARAs.
+   */
+  simulation: boolean;
   history: Case["history"];
   icsaras: readonly Icsara[];
   /** The participation windows, each with the citizen observations it received. */
@@ -136,6 +141,7 @@ interface Props {
  * chapter, and how many citizen observations each participation window received.
  */
 export function IcsaraObservations({
+  simulation,
   history,
   icsaras,
   windows = [],
@@ -143,14 +149,14 @@ export function IcsaraObservations({
 }: Props) {
   const issued = issuedRounds(history);
   const rounds = icsaras
-    .filter((r) => r.sequence <= issued)
+    .filter((r) => !simulation || r.sequence <= issued)
     .sort((a, b) => a.sequence - b.sequence);
   const total = rounds.reduce((n, r) => n + r.observations.length, 0);
   const counted = windows.filter((w) => WINDOW_KIND[w.kind] !== undefined);
   return (
     <Stack gap={4}>
       <Card title="Observaciones del SEA (ICSARA)">
-        {issued === 0 ? (
+        {(simulation ? issued : rounds.length) === 0 ? (
           <Text tone="muted">El SEA aún no emite un ICSARA en este caso.</Text>
         ) : (
           <Stack gap={4}>

@@ -76,6 +76,7 @@ describe("IcsaraObservations", () => {
   it("shows the issued round's observations by chapter, numbering only where the text is not loaded", () => {
     render(
       <IcsaraObservations
+        simulation
         history={[issued(2)]}
         icsaras={[ROUND_1, ROUND_2]}
         expedienteUrl="https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=1"
@@ -99,14 +100,42 @@ describe("IcsaraObservations", () => {
   });
 
   it("shows nothing of the project's ICSARAs before the SEA issues one in the case", () => {
-    render(<IcsaraObservations history={FILED.history} icsaras={[ROUND_1]} />);
+    render(<IcsaraObservations simulation history={FILED.history} icsaras={[ROUND_1]} />);
 
     expect(screen.getByText("El SEA aún no emite un ICSARA en este caso.")).toBeInTheDocument();
     expect(screen.queryByText(/Observación N°/)).not.toBeInTheDocument();
   });
 
+  it("shows every ICSARA of a real case, which has no kernel steps of its own", () => {
+    // A replay opens at its SEIA state: its history is only the assumption row.
+    render(
+      <IcsaraObservations simulation={false} history={FILED.history} icsaras={[ROUND_2, ROUND_1]} />
+    );
+
+    expect(
+      screen.queryByText("El SEA aún no emite un ICSARA en este caso.")
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("3 observaciones cargadas")).toBeInTheDocument();
+    expect(screen.getByText("Observación N° 1 · Capítulo 1 · Descripción")).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "ICSARA complementario (ronda 2)" })
+    ).toBeInTheDocument();
+  });
+
+  it("says a real case without ICSARAs has none yet", () => {
+    render(<IcsaraObservations simulation={false} history={FILED.history} icsaras={[]} />);
+
+    expect(screen.getByText("El SEA aún no emite un ICSARA en este caso.")).toBeInTheDocument();
+  });
+
   it("says a round without loaded observations points to the expediente", () => {
-    render(<IcsaraObservations history={[issued(2), issued(3)]} icsaras={[ROUND_1, ROUND_2]} />);
+    render(
+      <IcsaraObservations
+        simulation
+        history={[issued(2), issued(3)]}
+        icsaras={[ROUND_1, ROUND_2]}
+      />
+    );
 
     const second = screen.getByRole("region", { name: "ICSARA complementario (ronda 2)" });
     expect(within(second).getByText(/^0 observaciones cargadas/)).toBeInTheDocument();
@@ -114,7 +143,7 @@ describe("IcsaraObservations", () => {
   });
 
   it("counts the citizen observations each participation window received", () => {
-    render(<IcsaraObservations history={[]} icsaras={[]} windows={[PAC]} />);
+    render(<IcsaraObservations simulation={false} history={[]} icsaras={[]} windows={[PAC]} />);
 
     const list = screen.getByRole("list", { name: "Observaciones ciudadanas por proceso" });
     expect(list).toHaveTextContent(
@@ -123,7 +152,7 @@ describe("IcsaraObservations", () => {
   });
 
   it("leaves out the participation card when the API gives no window", () => {
-    render(<IcsaraObservations history={[]} icsaras={[]} />);
+    render(<IcsaraObservations simulation={false} history={[]} icsaras={[]} />);
 
     expect(screen.queryByText("Participación ciudadana")).not.toBeInTheDocument();
   });
