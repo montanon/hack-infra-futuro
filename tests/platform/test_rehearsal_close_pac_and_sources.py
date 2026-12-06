@@ -89,8 +89,9 @@ def test_open_pac_is_not_offered_while_the_pac_is_open() -> None:
     assert E.OPEN_PAC not in offered(log("issue_icsara", "file_adenda"), EIA)
 
 
-def test_open_pac_is_offered_to_a_dia_whose_pac_has_not_started() -> None:
-    assert E.OPEN_PAC in offered(log("issue_icsara", "file_adenda"), DIA)
+def test_open_pac_is_not_offered_to_a_dia_with_no_pac_order() -> None:
+    # open_pac needs the order (`pac_due`), which no request can give: offered, it could only be refused.
+    assert E.OPEN_PAC not in offered(log("issue_icsara", "file_adenda"), DIA)
 
 
 def test_an_ordered_dia_pac_counts_as_open_so_it_is_closed_not_opened() -> None:

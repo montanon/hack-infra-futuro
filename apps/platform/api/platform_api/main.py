@@ -21,6 +21,7 @@ from platform_api.api.routers import (
     llm,
     notifications,
     participation,
+    precedentes,
     projects,
     similares,
     simulations,
@@ -92,6 +93,7 @@ def create_app(*, worker: bool) -> FastAPI:
     app.include_router(notifications.router, prefix="/api")
     app.add_exception_handler(inbox.InactiveUserError, notifications.inactive_to_403)
     app.include_router(participation.router, prefix="/api")
+    app.include_router(precedentes.router, prefix="/api")
     add_llm_error_handlers(app)
     add_voice_error_handlers(app)
     return app

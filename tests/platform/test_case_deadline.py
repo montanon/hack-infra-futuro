@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import event
 from sqlalchemy.orm import Session
 
 from hif_db.models import Expediente, ParticipationProcess, Project, SeiaCase
@@ -157,3 +158,39 @@ def test_a_window_with_no_last_day_and_a_case_with_no_expediente_give_no_deadlin
     draft = cases.open_case(session, project_id=expediente.project_id, mode="simulation", state=fsm.State.IDEA)
 
     assert (listed(client, case)["next_deadline"], listed(client, draft)["next_deadline"]) == (None, None)
+
+
+def test_the_list_reads_deadlines_in_a_constant_number_of_queries(client: TestClient, session: Session) -> None:
+    """Deadlines for the whole page come from one windows query and one history query, not two per row."""
+    pin(client, NOW)
+
+    def add_live_case(seia_id: int) -> None:
+        project = Project(key=f"seia:{seia_id}", name=f"Proyecto {seia_id}")
+        session.add(project)
+        session.flush()
+        exp = Expediente(project_id=project.id, seia_id=seia_id, name=f"Expediente {seia_id}", instrument="EIA")
+        session.add(exp)
+        session.flush()
+        cases.open_case(session, expediente_id=exp.id, mode="live", state=fsm.State.ADMITTED, facts={"is_eia"})
+        window(session, exp, TODAY - timedelta(days=5), date(2026, 12, 20))
+
+    def count_queries() -> int:
+        seen: list[str] = []
+
+        def record(_conn: Any, _cursor: Any, statement: str, *_rest: Any) -> None:
+            seen.append(statement)
+
+        engine = session.get_bind().engine
+        event.listen(engine, "before_cursor_execute", record)
+        try:
+            rows = client.get("/api/cases").json()
+        finally:
+            event.remove(engine, "before_cursor_execute", record)
+        assert all(r["next_deadline"] == "2026-12-20" for r in rows if r["mode"] == "live")
+        return len(seen)
+
+    add_live_case(7401)
+    baseline = count_queries()
+    for seia_id in range(7402, 7408):
+        add_live_case(seia_id)
+    assert count_queries() == baseline

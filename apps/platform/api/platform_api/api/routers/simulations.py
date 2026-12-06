@@ -28,7 +28,8 @@ router = APIRouter()
 )
 def start_simulation(payload: SimulationIn, db: DbDep, caller: CallerDep, now: NowDep) -> SimulationOut | JSONResponse:
     """Open a new simulation at the real expediente's state after step ``upto_seq``, by taking its steps up
-    to that one through the kernel. The real expediente does not change. All or nothing: a step the kernel
+    to that one through the kernel. The real expediente does not change. A retry with the same
+    ``idempotency_key`` returns the simulation the first request opened. All or nothing: a step the kernel
     refuses opens nothing (409, with the step, the reason and its legal source)."""
     if not auth.may_act_as(caller, "sea"):
         raise HTTPException(
@@ -38,7 +39,9 @@ def start_simulation(payload: SimulationIn, db: DbDep, caller: CallerDep, now: N
     today = now.astimezone(participation.CHILE).date()
     try:
         with db.transaction() as session:
-            made = simulations.fork(session, payload.replay_case_id, payload.upto_seq, today=today)
+            made = simulations.fork(
+                session, payload.replay_case_id, payload.upto_seq, today=today, idempotency_key=payload.idempotency_key
+            )
             return SimulationOut(
                 id=made.case.id,
                 state=State(made.case.state),

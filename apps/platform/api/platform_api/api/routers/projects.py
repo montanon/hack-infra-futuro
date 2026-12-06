@@ -126,10 +126,13 @@ def get_expediente(
 @router.post(
     "/expedientes/{seia_id}/fetch",
     operation_id="retryExpedienteFetch",
-    responses={404: {"description": "No fetch was ever queued for that expediente"}},
+    responses={**UNAUTHENTICATED, 404: {"description": "No fetch was ever queued for that expediente"}},
 )
-def retry_expediente_fetch(seia_id: Annotated[int, Path(ge=1, le=2**63 - 1)], db: DbDep) -> ExpedienteFetchOut:
-    """Put a failed or blocked fetch of the expediente's document index back in the queue."""
+def retry_expediente_fetch(
+    seia_id: Annotated[int, Path(ge=1, le=2**63 - 1)], db: DbDep, _caller: CallerDep
+) -> ExpedienteFetchOut:
+    """Put a failed or blocked fetch of the expediente's document index back in the queue. Needs a signed-in
+    caller: the map is public, re-queuing fetches of the SEIA is not."""
     fetch = expedientes.retry_fetch(db, seia_id)
     if fetch is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"no fetch for expediente {seia_id}")

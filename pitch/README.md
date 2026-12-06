@@ -27,8 +27,17 @@ cd pitch/tools && npm install   # Playwright; no es parte del repo ni del CI
 node verify.mjs                 # capturas por escena, errores de consola, peticiones externas, desbordes
 node check-timing.mjs           # el guion cabe en 2:00-3:00
 ```
-Los clips de demo los generará un script de Playwright que lista sus escenas en `demos/manifest.js`
-(pendiente). No se simula ninguna función que no exista.
+Los clips de demo (`demos/clips/*.webm` y `.mp4`) son grabaciones de la aplicación real; no se simula
+ninguna función. Para volver a grabarlos, con una base de demo (`make demo-up`), la API en modo `dev`
+(`make dev-platform-api`), la web (`make dev-platform-web`) y `ffmpeg` en el PATH:
+```bash
+make demo-reset CASE=kimal                       # imprime "simulation case <N>"
+cd pitch/tools && node record-demos.mjs --case <N> --web http://localhost:5173
+```
+El script graba cuatro clips (mapa, titular, observaciones, evaluador), hace avanzar el caso `N`
+(ICSARA, una respuesta, la Adenda, cierre de la participación, ICE) y reescribe `demos/manifest.js`.
+Úsalo sobre una simulación recién creada; `--only mapa,titular` graba solo esos clips y no toca el
+manifiesto. En un clon público las observaciones del ICSARA no traen texto (solo su número y capítulo).
 
 ## Mantener la rama al día con `dev`
 ```bash
