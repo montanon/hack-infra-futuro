@@ -310,3 +310,19 @@ def test_every_stored_kernel_value_is_a_member_of_the_enums(session: Session, ca
         )
     )
     assert cases.unknown_kernel_values(session) == ["event 'not_an_event'"]
+
+
+@pytest.mark.parametrize(
+    ("method", "path"),
+    [
+        ("get", "/api/cases/99999999999999999999"),
+        ("post", "/api/cases/99999999999999999999/events"),
+        ("get", "/api/cases/99999999999999999999/follow"),
+        ("put", "/api/cases/99999999999999999999/follow"),
+        ("delete", "/api/cases/99999999999999999999/follow"),
+    ],
+)
+def test_a_case_id_past_bigint_is_422_not_500(client: TestClient, method: str, path: str) -> None:
+    body = {"event": "issue_icsara", "actor": "sea", "idempotency_key": "k-1"} if method == "post" else None
+    response = client.request(method, path, json=body)
+    assert response.status_code == 422, response.text
