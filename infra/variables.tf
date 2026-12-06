@@ -284,7 +284,13 @@ variable "extra_dns_records" {
 }
 
 variable "notify_from_local_part" {
-  description = "Local part of the From address of notification e-mails: <notify_from_local_part>@<domain_name>. domain_name must be verified in Resend."
+  description = "Local part of the From address of notification e-mails (see notify_from_subdomain)."
   type        = string
   default     = "notificaciones"
+}
+
+variable "notify_from_subdomain" {
+  description = "Subdomain of domain_name verified in Resend; notification e-mails are sent from <notify_from_local_part>@<notify_from_subdomain>.<domain_name>."
+  type        = string
+  default     = "notifications"
 }
