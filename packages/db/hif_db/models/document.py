@@ -5,6 +5,11 @@ kernel. A document or a party belongs to exactly one owner, an expediente or (fo
 expediente, such as a pertinencia) a project, so no copy of a project id can go stale when expedientes
 are merged into one project. Natural persons are never named: a party holds a role, an ``appearance_ref``
 (where it first appears, plus an ordinal) and a non-identifying label.
+
+The schema does not check that a document's sender, recipients and parent share its owner: the importer
+builds all of them from one expediente's index, and its tests check that. "Everything of a project" reads
+``project_id = :p OR expediente_id IN (the project's expedientes)``, following merges one hop. File and
+attachment names stay in the redacted ``source_record`` payload: they can name a person.
 """
 
 from datetime import datetime
@@ -58,7 +63,7 @@ class DocumentType(Timestamped, table=True):
         one_of("category", DOCUMENT_CATEGORIES, "category"),
     )
 
-    id: int | None = id_field()
+    id: int = id_field()  # set by the database at flush; never read before
     slug: str = Field(max_length=100)
     name: str
     category: str = Field(max_length=20)
@@ -86,7 +91,7 @@ class Party(Timestamped, table=True):
         CheckConstraint("member_count IS NULL OR (kind = 'group' AND member_count >= 2)", name="member_count_group"),
     )
 
-    id: int | None = id_field()
+    id: int = id_field()  # set by the database at flush; never read before
     expediente_id: int | None = fk_field("expediente.id", nullable=True)
     project_id: int | None = fk_field("project.id", nullable=True)
     kind: str = Field(max_length=20)
@@ -112,7 +117,7 @@ class Document(Timestamped, table=True):
         Index(None, "expediente_id", "part", "index_seia_id", "row_no"),
     )
 
-    id: int | None = id_field()
+    id: int = id_field()  # set by the database at flush; never read before
     expediente_id: int | None = fk_field("expediente.id", nullable=True)
     project_id: int | None = fk_field("project.id", nullable=True)
     source_ref: str = Field(max_length=300)  # evaluacion/40, recursos/2146311207/7, judicial/<file stem>
@@ -154,7 +159,7 @@ class DocumentFile(Timestamped, table=True):
         CheckConstraint("bytes IS NULL OR bytes >= 0", name="bytes_non_negative"),
     )
 
-    id: int | None = id_field()
+    id: int = id_field()  # set by the database at flush; never read before
     document_id: int = fk_field("document.id")
     storage: str = Field(max_length=20)
     path: str  # a repo-relative path, an object key, or the e-SEIA file URL when not downloaded

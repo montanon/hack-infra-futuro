@@ -39,7 +39,6 @@ def expediente(session: Session) -> Expediente:
     project = Project(key="seia:1", name="Synthetic")
     session.add(project)
     session.flush()
-    assert project.id is not None
     e = Expediente(project_id=project.id, seia_id=1, name="Synthetic DIA")
     session.add(e)
     session.flush()
@@ -147,8 +146,6 @@ def test_files_and_recipients(session: Session, expediente: Expediente, org: Org
     p = Party(expediente_id=expediente.id, kind="organization", role="destinatario", organization_id=org.id)
     session.add_all([d, p])
     session.flush()
-    assert d.id is not None
-    assert p.id is not None
     session.add(DocumentRecipient(document_id=d.id, party_id=p.id))
     session.add(DocumentFile(document_id=d.id, storage="seed", path="a.pdf", locator="dia-cap1"))
     session.flush()
@@ -166,7 +163,6 @@ def test_the_seed_expediente_fits(session: Session) -> None:
     project = Project(key=f"seia:{SEED_ID}", name="Seed")
     session.add(project)
     session.flush()
-    assert project.id is not None
     e = Expediente(project_id=project.id, seia_id=SEED_ID, name="Seed EIA")
     session.add(e)
     session.flush()
@@ -201,7 +197,6 @@ def test_the_seed_expediente_fits(session: Session) -> None:
         files = list(csv.DictReader(fh))
     for f in files:
         owner = (by_seia_doc[f["id_documento"]] if f["id_documento"] else by_url[f["url"]]).id
-        assert owner is not None
         session.add(DocumentFile(document_id=owner, storage="seia-url", path=f["url"]))
     session.flush()
     assert session.scalar(select(func.count()).select_from(Document)) == len(rows)
@@ -209,3 +204,45 @@ def test_the_seed_expediente_fits(session: Session) -> None:
     distinct_folios = session.scalar(select(func.count(col(Document.folio).distinct())))
     assert distinct_folios is not None
     assert distinct_folios < sum(1 for r in rows if r["identificador_expediente"])
+
+
+def test_the_seed_timeline_points_at_index_rows() -> None:
+    """The timeline is the index again, with the seed pipeline's event label: every row resolves to an index
+    row by document id or URL, so it needs no table of its own (its label stays in source_record)."""
+    with (SEED / f"expediente_{SEED_ID}_documentos.csv").open(encoding="utf-8") as fh:
+        index = list(csv.DictReader(fh))
+    with (SEED / f"expediente_{SEED_ID}_timeline.csv").open(encoding="utf-8") as fh:
+        timeline = list(csv.DictReader(fh))
+    ids = {r["id_documento"] for r in index if r["id_documento"]}
+    urls = {r["documento_url"] for r in index}
+    assert timeline
+    assert all(t["id_documento"] in ids or t["url_fuente"] in urls for t in timeline)
+
+
+def test_an_index_row_with_many_files(session: Session, expediente: Expediente) -> None:
+    """data/seia's index.csv shape: up to 15 files on one index row, each with its own path and scorer locator."""
+    d = Document(expediente_id=expediente.id, source_ref="evaluacion/3")
+    session.add(d)
+    session.flush()
+    session.add_all(
+        DocumentFile(
+            document_id=d.id, storage="data-seia", path=f"x/evaluacion/3/{n:02d}.pdf", locator=f"dia-anexo-{n}"
+        )
+        for n in range(15)
+    )
+    session.add(DocumentFile(document_id=d.id, storage="data-seia", path="x/evaluacion/3/form.pdf"))  # no locator
+    session.add(DocumentFile(document_id=d.id, storage="data-seia", path="x/evaluacion/3/extra.pdf"))  # nor this one
+    session.flush()
+    assert session.scalar(select(func.count()).select_from(DocumentFile)) == 17
+
+
+def test_one_organisation_party_per_owner(session: Session, expediente: Expediente, org: Organization) -> None:
+    session.add(Party(expediente_id=expediente.id, kind="organization", role="destinatario", organization_id=org.id))
+    session.add(
+        Party(project_id=expediente.project_id, kind="organization", role="destinatario", organization_id=org.id)
+    )
+    session.flush()
+    rejects(
+        session,
+        Party(project_id=expediente.project_id, kind="organization", role="destinatario", organization_id=org.id),
+    )
