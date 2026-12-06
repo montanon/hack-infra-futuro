@@ -1,5 +1,5 @@
 # Optional. Copy to terraform.tfvars (git-ignored) to override defaults; every variable has a default.
-domain_name = "infrafuturo.hedgie.cl"
+domain_name = "territoria.hedgie.cl"
 
 # apps = {
 #   platform = { priority = 10 }

@@ -14,8 +14,10 @@ the other's context. Both apps need the same data, and the team prefers speed ov
 
 Citizens will say where they live and which geographic features (rivers, for example) are near
 them, and be notified when a project affects them: that is spatial data, so PostGIS is needed
-from the start. The image `postgis/postgis:18-3.7` is the latest tag; Docker Hub publishes it
-for amd64 only, so Apple Silicon machines run it emulated. PostgreSQL 18 images keep their data
+from the start. The official `postgis/postgis:18-3.7` image is amd64 only (Docker Hub, 2026-12-06),
+which would force emulation on the team's Apple Silicon machines and rule out Graviton on ECS, so
+`packages/db/postgis/Dockerfile` builds PostgreSQL 18 + PostGIS 3.7 for both architectures from
+PGDG packages (CI keeps the official image as its service container). PostgreSQL 18 images keep their data
 under `/var/lib/postgresql`, not `/var/lib/postgresql/data` as before.
 
 ## Decision
@@ -61,7 +63,7 @@ their decisions still hold.
 
 ## Consequences
 - Tests and `make check` need Postgres: `make db` starts it (Docker).
-- Apple Silicon emulates the amd64 image, so the first start is slow.
+- We maintain a small Dockerfile for the database image instead of pulling the official one.
 - A hosted Postgres (ECS later) must have `CREATE EXTENSION postgis` run once.
 - Two apps writing the same tables can step on each other: conventions, not the database,
   keep them apart for now.
