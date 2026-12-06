@@ -125,10 +125,12 @@ secret. Reads stay public; writes need a signed-in user.
   on purpose: they are public DNS data, and CI applies with no local tfvars), as `{ name = "<host>", type = "<TXT, MX or
   CNAME>", records = ["<value>"] }`, then apply. Resend only sends the app's notifications; Cognito's own mails (invitation,
   verification, forgot password) go through Cognito's sender (next point).
-- **Cognito's mails** come from `no-responder@<domain_name>` (`cognito_email.tf`): an SES identity for the apex domain
-  (verification TXT and DKIM CNAMEs in Route 53) and a sending authorization policy for Cognito. The pool stays on
-  `COGNITO_DEFAULT`, so the account's SES sandbox does not apply, but Cognito's small daily quota does. To invite many
-  people at once, switch the pool to `DEVELOPER` after SES production access is granted.
+- **Cognito's mails** still come from Cognito's default sender, `no-reply@verificationemail.com`: the pool is on
+  `COGNITO_DEFAULT`, which rejects a custom From address ("Cannot configure From email address for default email
+  configuration"). The account's SES sandbox does not apply, but Cognito's small daily quota does. `cognito_email.tf`
+  keeps a verified SES identity for the apex domain (verification TXT and DKIM CNAMEs in Route 53); to send from
+  `no-responder@<domain_name>` or invite many people at once, switch the pool to `DEVELOPER` with that identity as
+  `source_arn` (plus a sending authorization policy) after SES production access is granted.
 - **Sign in from the dev server against the real pool**: `http://localhost:5173/` is an allowed redirect
   (`cognito_local_redirect_urls`). Run the API with `PLATFORM_AUTH_MODE=cognito` and `PLATFORM_COGNITO_REGION`,
   `PLATFORM_COGNITO_USER_POOL_ID`, `PLATFORM_COGNITO_CLIENT_ID`, `PLATFORM_COGNITO_DOMAIN` from the outputs.

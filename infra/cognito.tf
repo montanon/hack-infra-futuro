@@ -73,12 +73,11 @@ resource "aws_cognito_user_pool" "main" {
     }
   }
 
-  # Cognito's own sender (no SES sandbox, small daily quota), from our verified SES domain (cognito_email.tf).
-  # source_arn goes through the policy so the pool changes only after Cognito may use the identity.
+  # Cognito's own sender (no SES sandbox, small daily quota), from no-reply@verificationemail.com. COGNITO_DEFAULT
+  # rejects a custom From ("Cannot configure From email address for default email configuration"); sending from our
+  # domain (cognito_email.tf) needs DEVELOPER, which in the SES sandbox reaches only verified recipients.
   email_configuration {
     email_sending_account = "COGNITO_DEFAULT"
-    source_arn            = aws_ses_identity_policy.cognito.identity
-    from_email_address    = local.cognito_email_from
   }
 
   # Deleting the pool deletes every account.
