@@ -1,7 +1,13 @@
 // The feature's data: the only file here that may call @/api (ADR-0021).
 import { queryOptions, useQuery } from "@hif/web/query";
 
-import { getProject, listMapProjects, type Box, type MapProject } from "@/api/client";
+import {
+  getProject,
+  listMapProjects,
+  listSimilares,
+  type Box,
+  type MapProject,
+} from "@/api/client";
 import type { Outcome } from "@/map/outcomes";
 import type { Instrument, Project } from "@/map/project";
 
@@ -75,3 +81,6 @@ export function useMapProjects(box: Box = CHILE) {
 export function useProject(id: number) {
   return useQuery(projectQuery(id));
 }
+
+// The similares consulta's loader (HIF-46), handed to SimilaresConsulta by MapScreen.
+export { listSimilares as loadSimilares };

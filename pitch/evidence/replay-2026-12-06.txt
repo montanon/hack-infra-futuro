@@ -1,0 +1,60 @@
+warning: `VIRTUAL_ENV=/Users/alonsoutreras/Desktop/infrafuturo/hack-infra-futuro/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+no manifests for expediente 2160211381 under /Users/alonsoutreras/Desktop/infrafuturo/hack-infra-futuro/data/seia/manifests
+## 2143763121 Cerrillos Data Center
+122 documents: 63 accepted, 20 rejected, 39 skipped
+final state: rca_favourable
+path: filed > admitted > awaiting_adenda > adenda_review > awaiting_adenda > adenda_review > ice_issued > rca_favourable
+first rejection: step 53 (2019-11-07) 'Recurso de Reposición': no kernel event: a recurso de reposición outside early termination (Ley 19.880 art. 59) is not modelled [no rule]
+all rejections, by document type and reason:
+  4 x 'Solicita lo que indica': no kernel event: invalidación (Ley 19.880 art. 53) or another administrative recourse is not modelled
+  3 x 'Resuelve lo que Indica': no kernel event: invalidación (Ley 19.880 art. 53) or another administrative recourse is not modelled
+  2 x 'Recurso de Reposición': no kernel event: a recurso de reposición outside early termination (Ley 19.880 art. 59) is not modelled
+  2 x 'Recurso de Invalidación': no kernel event: invalidación (Ley 19.880 art. 53) or another administrative recourse is not modelled
+  2 x 'Resolución Inicia proceso de invalidación': no kernel event: invalidación (Ley 19.880 art. 53) or another administrative recourse is not modelled
+  2 x 'Rechaza solicitud de invalidación': no kernel event: invalidación (Ley 19.880 art. 53) or another administrative recourse is not modelled
+  2 x 'Resolución rechaza recurso administrativo': no kernel event: invalidación (Ley 19.880 art. 53) or another administrative recourse is not modelled
+  1 x 'Resolución rechaza recurso administrativo': no kernel event: a recurso de reposición outside early termination (Ley 19.880 art. 59) is not modelled
+  1 x 'Oficio pronunciamiento conforme sobre adenda': agency_report is not allowed in state ice_issued
+  1 x 'Resolución rechaza recurso de reposición': no kernel event: a recurso de reposición outside early termination (Ley 19.880 art. 59) is not modelled
+inferred rows used: admitted --publish_dia_list--> admitted (2), awaiting_adenda --agency_report--> awaiting_adenda (4), awaiting_adenda --publish_dia_list--> awaiting_adenda (2)
+guards a document asserted: no_art_11_effect (1), icsara_rounds_left (1)
+skipped, by reason:
+  18 x SEA forwards, notifies or asks for something; the case does not change
+  9 x a paper inside a larger act that another document records
+  8 x a meeting, a site visit or its minutes
+  3 x a suspension or extension of the legal period: the legal clock (HIF-18), not the kernel
+  1 x SEA declined to open a PAC: nothing opens
+RCA outcome: favourable (RCA 127/2020, resuelvo: calificar favorablemente)
+
+## 2161802015 Datacenter ST5
+116 documents: 51 accepted, 18 rejected, 47 skipped
+final state: adenda_review
+path: filed > admitted > awaiting_adenda > adenda_review > awaiting_adenda > adenda_review
+first rejection: step 46 (2024-06-13) 'Solicitud de inicio de PAC persona natural': request_pac is not allowed in state awaiting_adenda [no rule]
+all rejections, by document type and reason:
+  15 x 'Solicitud de inicio de PAC persona natural': request_pac is not allowed in state awaiting_adenda
+  1 x 'Resolución que Resuelve Solicitud de Inicio de PAC': open_pac is not allowed in state awaiting_adenda
+  1 x 'Informe consolidado de la evaluación de impacto ambiental (ICE)': issue_ice in state adenda_review requires: participation_closed
+  1 x 'Resolución de Calificación Ambiental (RCA)': qualify_favourably is not allowed in state adenda_review
+inferred rows used: admitted --publish_dia_list--> admitted (2), awaiting_adenda --agency_report--> awaiting_adenda (3)
+guards a document asserted: no_art_11_effect (1), icsara_rounds_left (1)
+skipped, by reason:
+  22 x SEA forwards, notifies or asks for something; the case does not change
+  9 x a meeting, a site visit or its minutes
+  9 x a suspension or extension of the legal period: the legal clock (HIF-18), not the kernel
+  7 x a paper inside a larger act that another document records
+RCA outcome: favourable (RCA 202513001172, resuelvo: calificar favorablemente)
+
+## 2152236746 Data Center EDCSCL11
+40 documents: 28 accepted, 0 rejected, 12 skipped
+final state: withdrawn
+path: filed > admitted > awaiting_adenda > withdrawn
+first rejection: none
+inferred rows used: admitted --publish_dia_list--> admitted (2), awaiting_adenda --agency_report--> awaiting_adenda (1)
+guards a document asserted: no_art_11_effect (1)
+skipped, by reason:
+  9 x SEA forwards, notifies or asks for something; the case does not change
+  2 x a paper inside a larger act that another document records
+  1 x SEA records the withdrawal the titular's letter made
+RCA outcome: unrecorded (withdrawn before an RCA)
+

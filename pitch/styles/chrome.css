@@ -1,0 +1,26 @@
+#chrome { position: fixed; inset: 0; pointer-events: none; z-index: 50; font-size: 14px; }
+#chrome .progress { position: absolute; left: 0; right: 0; top: 0; height: 6px; display: flex; gap: 3px; pointer-events: auto; opacity: .85; }
+#chrome .seg { background: var(--c-line); position: relative; overflow: hidden; cursor: pointer; }
+#chrome .seg i { position: absolute; inset: 0; background: var(--c-accent); transform: scaleX(0); transform-origin: left; }
+#chrome .pg-count { position: absolute; right: 16px; bottom: 10px; color: var(--c-muted); font-variant-numeric: tabular-nums; }
+#chrome .hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 6px 16px; border-radius: 999px;
+  background: var(--c-shade); color: var(--c-muted); }
+#chrome .help { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--c-shade); border: 1px solid var(--c-line);
+  border-radius: var(--radius); padding: 28px 36px; font-size: 18px; pointer-events: auto; min-width: 560px; }
+#chrome .help h2 { font-size: 24px; margin-bottom: 12px; }
+#chrome .help .row { display: flex; gap: 20px; padding: 4px 0; }
+#chrome .help kbd { min-width: 200px; font-family: var(--font-mono); color: var(--c-yellow); }
+body.idle #chrome .progress, body.idle #chrome .pg-count { opacity: .25; }
+#presenter { position: fixed; right: 0; top: 6px; bottom: 0; width: 420px; display: none; z-index: 60; padding: 18px 22px; overflow: auto;
+  background: var(--c-shade); border-left: 1px solid var(--c-line); font-size: 17px; backdrop-filter: blur(6px); }
+#presenter h2 { font-size: 22px; margin-bottom: 10px; color: var(--c-blue); }
+#presenter .notes { font-size: 22px; line-height: 1.4; margin-bottom: 14px; }
+#presenter .next { color: var(--c-muted); margin-bottom: 12px; }
+#presenter .clock { font-size: 40px; font-family: var(--font-mono); margin-bottom: 10px; }
+#presenter .ok { color: var(--c-green); } #presenter .warn { color: var(--c-yellow); } #presenter .bad { color: var(--c-red); }
+#presenter ol { margin: 0; padding: 0; list-style: none; }
+#presenter li { display: flex; justify-content: space-between; padding: 3px 8px; border-radius: 6px; color: var(--c-muted); }
+#presenter li.now { background: var(--c-surface); color: var(--c-fg); }
+body.presenter-only #stage, body.presenter-only #chrome .progress { display: none; }
+body.presenter-only #presenter { width: auto; left: 0; font-size: 24px; }
+body.presenter-only #presenter .notes { font-size: 34px; }

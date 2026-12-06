@@ -10,7 +10,12 @@ import type { ProjectSelection } from "@/map/projectLayers";
 import { CHILE, toMapProject } from "./data";
 import { MapScreen } from "./MapScreen";
 
-const api = vi.hoisted(() => ({ listMapProjects: vi.fn(), getProject: vi.fn() }));
+const api = vi.hoisted(() => ({
+  listMapProjects: vi.fn(),
+  getProject: vi.fn(),
+  listSimilares: vi.fn(),
+}));
+const { STAND_IN_MAP } = vi.hoisted(() => ({ STAND_IN_MAP: {} }));
 vi.mock("@/api/client", () => api);
 
 // jsdom has no WebGL: the 3D map hands over a stand-in map at once, and the deck.gl overlay is
@@ -18,7 +23,7 @@ vi.mock("@/api/client", () => api);
 vi.mock("@/components/ChileMap", () => ({
   ChileMap: ({ onMapReady }: { onMapReady: (map: object) => void }) => {
     useEffect(() => {
-      onMapReady({});
+      onMapReady(STAND_IN_MAP);
     }, [onMapReady]);
     return null;
   },
@@ -43,6 +48,14 @@ vi.mock("@/components/ProjectOverlay", () => ({
           </button>
         ))}
     </div>
+  ),
+}));
+
+// The similares consulta rides on the same map; its own suite and MapScreen.consulta.test.tsx
+// drive it on a fake maplibre. Here it only says it was mounted on the screen's map.
+vi.mock("@/components/SimilaresConsulta", () => ({
+  SimilaresConsulta: ({ map }: { map: object }) => (
+    <p>consulta {map === STAND_IN_MAP ? "en el mapa" : "en otro mapa"}</p>
   ),
 }));
 
@@ -87,6 +100,13 @@ describe("MapScreen", () => {
     renderWithQuery(<MapScreen />);
 
     expect(await screen.findByText("estado: error")).toBeInTheDocument();
+  });
+
+  it("mounts the similares consulta on the screen's one map (HIF-46)", async () => {
+    api.listMapProjects.mockResolvedValue({ projects: [], truncated: false, offshore: 0 });
+    renderWithQuery(<MapScreen />);
+
+    expect(await screen.findByText("consulta en el mapa")).toBeInTheDocument();
   });
 
   it("opens the project's detail panel from the API when its symbol is clicked", async () => {
