@@ -36,14 +36,16 @@ under Ley 20.600 art. 17 N° 8.
 
 | | Invalidación (Ley 19.880 art. 53) | Reposición (Ley 19.880 art. 59) |
 |---|---|---|
-| Who | The authority that issued the act, **ex officio or at a party's request** | An interesado (art. 21), before the organ that issued the act; jerárquico may be added in subsidy |
+| Who | "La autoridad administrativa", **ex officio or at a party's request** | The interested party (standing: art. 15's general principle of impugnación; interesados are defined in art. 21), before the organ that issued the act; jerárquico may be added in subsidy, but not against acts of Ministers or jefes superiores de servicio (art. 59 inc. 4) |
 | When | Within **1 año** from the act's notification or publication (the authority must invalidate within it) | File within **5 días**; decided within **30 días** |
 | Hearing | Always "previa audiencia del interesado" | For a jerárquico, the organ appealed against is heard first |
 | Scope | Acts "contrarios a derecho"; total or partial (the independent parts survive) | The decision may modify, replace or annul the act |
 | Effect on the act | **Not in docs:** a suspension rule of its own | Does not suspend, unless the authority orders it on a reasoned request (art. 57) |
-| Then | "Siempre impugnable" before the courts, procedimiento breve y sumario; for an environmental act, the Tribunal Ambiental within **30 días** (Ley 20.600 art. 17 N° 8; standing: whoever requested the invalidación or is directly affected, art. 18 N° 7), **except the RCA** | Ordinary courts; filing an administrative claim interrupts the judicial term until it is decided (art. 54) |
+| Then | "Siempre impugnable" before the courts, procedimiento breve y sumario; for an environmental act, the Tribunal Ambiental within **30 días** (Ley 20.600 art. 17 N° 8; standing: whoever requested the invalidación or is directly affected, art. 18 N° 7), **except the RCA** | **Not in docs:** art. 59 names no court. Filing an administrative claim interrupts the judicial term until it is decided (art. 54) |
 
-All periods are días hábiles (Ley 19.880 art. 25). Ley 20.600 art. 17 N° 8 defines an
+The Ley 19.880 periods (5 and 30 días) are días hábiles (Ley 19.880 art. 25); the 1 año is
+not a día count. **Not in docs:** whether the 30 días of Ley 20.600 art. 17 N° 8 are hábiles or
+corridos; Ley 20.600 does not say. Count conservatively (corridos) and ask a lawyer. Ley 20.600 art. 17 N° 8 defines an
 environmental act as a formal decision of an agency with environmental competence that is, or
 is directly tied to, an environmental management instrument.
 
@@ -57,7 +59,8 @@ is directly tied to, an environmental management instrument.
 | Any of the above | Aclaración or rectificación of clerical errors (Ley 19.880 art. 62) is always available | | Ley art. 24 bis |
 | Early termination of a DIA or EIA | — | Only reposición, **5 días**, decided in **20** (special rule) | Ley arts. 15 bis, 18 bis |
 
-So the only route to the Tribunal Ambiental against an RCA is the art. 20 reclamación, then
+So the only route to the Tribunal Ambiental against the RCA's original calificación is the
+art. 20 reclamación (a later revisión under Ley art. 25 quinquies has its own route), then
 Ley 20.600 art. 17 N° 5 (or N° 6 for PAC observers), and only for those who filed the
 reclamación (art. 18 N° 5).
 
