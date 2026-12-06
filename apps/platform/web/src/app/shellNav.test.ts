@@ -85,7 +85,7 @@ describe("the application bar", () => {
       expect(labels(b)).toEqual(names);
       expect(ids(b)).toEqual(screenIds);
       expect(b.home).toBe(home);
-      expect(b.link).toEqual({ id: "inicio", label: "Sitio público", leavesRole: true });
+      expect(b.link).toBeNull();
     }
   });
 
