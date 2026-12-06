@@ -54,6 +54,16 @@ def test_a_dia_that_follows_the_law_replays_to_a_favourable_rca(tmp_path: Path) 
     assert report.skipped == 1
 
 
+def test_a_late_agency_report_while_the_adenda_is_pending_is_recorded_not_rejected(tmp_path: Path) -> None:
+    # HIF-114: every real case has one (Cerrillos 4, ST5 3, EDCSCL11 1, Kimal 50).
+    late = row(10, "Oficio pronunciamiento con observaciones a la DIA", "01/04/2024 10:00:00")
+    data = write_manifest(tmp_path, "100.txt", [*DIA_HAPPY, late])
+    report = replay("100", read_case(data, "100"), kind="dia", rca=Outcome.FAVOURABLE)
+
+    assert report.rejections == []
+    assert report.final_state is State.RCA_FAVOURABLE
+
+
 def test_documents_replay_in_date_order_not_row_order(tmp_path: Path) -> None:
     shuffled = [DIA_HAPPY[1], DIA_HAPPY[0], *DIA_HAPPY[2:]]
     shuffled[0] = shuffled[0].replace("2 ¦", "1 ¦", 1)
