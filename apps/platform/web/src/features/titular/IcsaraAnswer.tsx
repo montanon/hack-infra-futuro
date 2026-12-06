@@ -32,8 +32,10 @@ export function IcsaraAnswer({ caseId, filing }: Props) {
       errorTitle="No se pudo cargar el ICSARA"
     >
       {(list) => {
-        const [latest] = list;
-        return latest && <AdendaForm caseId={caseId} icsara={latest} filing={filing} />;
+        // The newest round with observations: a newer round may be issued before its
+        // observations are loaded (the Kimal simulation's round 2).
+        const round = list.find((i) => i.observations.length > 0) ?? list[0];
+        return round && <AdendaForm caseId={caseId} icsara={round} filing={filing} />;
       }}
     </QueryView>
   );
