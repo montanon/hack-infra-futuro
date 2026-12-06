@@ -118,7 +118,7 @@ result a stack of small PRs, one layer per task, instead of one large PR. How st
 - **Devin CLI.** The same files are read from `.agents/agents/`. Devin subagents share your
   checkout (no worktree of their own), so create one per worker before starting it:
   `git worktree add ../wt-<issue>-<task> swarm/<issue>-<task>-tests`, then
-  `cp .env ../wt-<issue>-<task>/ && (cd ../wt-<issue>-<task>/web && npm ci)`. Give each worker
+  `cp .env ../wt-<issue>-<task>/ && (cd ../wt-<issue>-<task> && npm ci)`. Give each worker
   its worktree path and tell it to `cd` there first and work only inside it. Start them as
   background subagents so they run in parallel. Remove the worktrees after step 6
   (`git worktree remove ../wt-<issue>-<task>`).
