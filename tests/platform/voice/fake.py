@@ -21,7 +21,7 @@ class Reply:
     headers: dict[str, str] = field(default_factory=dict)
 
 
-Step = Reply | type[httpx.TransportError]
+Step = Reply | type[httpx.TransportError] | Callable[[httpx.Request], httpx.Response]
 
 
 class FakeElevenLabs:
@@ -43,7 +43,9 @@ class FakeElevenLabs:
             if step.json is not None:
                 return httpx.Response(step.status, json=step.json, headers=step.headers)
             return httpx.Response(step.status, content=step.content, headers=step.headers)
-        raise step("scripted transport failure", request=request)
+        if isinstance(step, type):
+            raise step("scripted transport failure", request=request)
+        return step(request)
 
 
 def error_body(type_: str, code: str, *, request_id: str = "req-err", param: str | None = None) -> object:

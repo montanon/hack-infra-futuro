@@ -5,6 +5,7 @@ returns ``DisabledVoice``, whose every call raises ``VoiceNotConfiguredError``: 
 runs without ElevenLabs, and a route can map that error to 503.
 """
 
+import threading
 from contextlib import AbstractContextManager
 from functools import lru_cache
 
@@ -94,7 +95,16 @@ def voice_from_settings(settings: ElevenLabsSettings) -> Voice:
     return ElevenLabsVoice(http_client_for(settings, httpx.HTTPTransport()), settings)
 
 
+_creating = threading.Lock()
+
+
 @lru_cache
-def get_voice() -> Voice:
-    """The process-wide voice client (one connection pool, one set of concurrency slots)."""
+def _voice() -> Voice:
     return voice_from_settings(get_elevenlabs_settings())
+
+
+def get_voice() -> Voice:
+    """The process-wide voice client (one connection pool, one set of concurrency slots).
+    The lock keeps two first calls from building two clients, which would double the limits."""
+    with _creating:
+        return _voice()

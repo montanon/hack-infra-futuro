@@ -232,3 +232,28 @@ def test_text_and_speech_pools_are_separate() -> None:
         release.set()
         holder.join()
     assert len(r.fake.requests) == 2  # the refused synthesis never reached ElevenLabs
+
+
+@pytest.mark.parametrize(
+    ("reply", "error"),
+    [
+        (Reply(400, json=error_body("payment_required", "anything")), VoiceOutOfCreditsError),
+        (Reply(401, json=error_body("authentication_error", "insufficient_credits")), VoiceOutOfCreditsError),
+        (Reply(400, json=error_body("rate_limit_error", "rate_limit_exceeded")), VoiceRateLimitedError),
+        (Reply(418, json=error_body("brand_new_type", "x")), VoiceRejectedError),  # unknown type: by status
+    ],
+)
+def test_the_documented_type_and_code_decide_before_the_status(reply: Reply, error: type[VoiceApiError]) -> None:
+    r = rig(FakeElevenLabs().then(reply), max_attempts=1)
+    with pytest.raises(VoiceApiError) as raised:
+        r.voice.synthesize("Hola", voice_id="v")
+    assert type(raised.value) is error
+
+
+def test_a_retry_after_longer_than_the_cap_gives_up_at_once() -> None:
+    busy = Reply(429, json=error_body("rate_limit_error", "rate_limit_exceeded"), headers={"retry-after": "60"})
+    r = rig(FakeElevenLabs().then(busy), backoff_cap_s=8.0)
+    with pytest.raises(VoiceBusyError):
+        r.voice.synthesize("Hola", voice_id="v")
+    assert len(r.fake.requests) == 1
+    assert r.sleeps == []

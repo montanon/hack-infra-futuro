@@ -129,17 +129,41 @@ def failure_of(response: httpx.Response) -> ApiFailure:
     )
 
 
+# The errors page's type table, checked before the status.
+_BY_TYPE: dict[str, type[VoiceApiError]] = {
+    "authentication_error": VoiceAuthError,
+    "authorization_error": VoiceAuthError,
+    "payment_required": VoiceOutOfCreditsError,
+    "validation_error": VoiceRejectedError,
+    "invalid_request": VoiceRejectedError,
+    "not_found": VoiceRejectedError,
+    "conflict": VoiceRejectedError,
+    "rate_limit_error": VoiceRateLimitedError,
+    "internal_error": VoiceServerError,
+    "service_unavailable": VoiceServerError,
+}
+
+
 def error_for(failure: ApiFailure) -> VoiceApiError:
-    status = failure.status
+    """By the documented ``detail.type`` (or the ``insufficient_credits`` code) first; by the
+    HTTP status when the type is missing or new."""
+    if failure.code == "insufficient_credits":
+        kind: type[VoiceApiError] = VoiceOutOfCreditsError
+    else:
+        kind = _BY_TYPE.get(failure.type) or _by_status(failure.status)
+    return kind(failure)
+
+
+def _by_status(status: int) -> type[VoiceApiError]:
     if status in {401, 403}:
-        return VoiceAuthError(failure)
+        return VoiceAuthError
     if status == _HTTP_PAYMENT_REQUIRED:
-        return VoiceOutOfCreditsError(failure)
+        return VoiceOutOfCreditsError
     if status == _HTTP_TOO_MANY_REQUESTS:
-        return VoiceRateLimitedError(failure)
+        return VoiceRateLimitedError
     if status in _HTTP_CLIENT_ERRORS:
-        return VoiceRejectedError(failure)
-    return VoiceServerError(failure)
+        return VoiceRejectedError
+    return VoiceServerError
 
 
 def is_retryable(failure: ApiFailure) -> bool:

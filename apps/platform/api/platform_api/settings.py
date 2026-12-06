@@ -5,7 +5,7 @@ The database connection is configured in ``hif_db.settings`` (``DB_*``), shared 
 
 from functools import lru_cache
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -22,7 +22,8 @@ def get_settings() -> Settings:
 
 class ElevenLabsSettings(BaseSettings):
     """The ElevenLabs client (``platform_api.services.voice``). An empty key turns voice off:
-    the factory then returns a client whose every call raises ``VoiceNotConfigured``.
+    the factory then returns a client whose every call raises ``VoiceNotConfiguredError``.
+    The key is stripped, so a blank or whitespace-only key also means voice is off.
 
     Concurrency defaults stay under the Creator plan's limits (5 Multilingual v2, 10 Flash,
     20 speech-to-text; https://elevenlabs.io/docs/overview/models, read 2026-12-06).
@@ -45,6 +46,11 @@ class ElevenLabsSettings(BaseSettings):
     max_attempts: int = Field(default=3, ge=1)
     backoff_base_s: float = Field(default=0.5, gt=0)
     backoff_cap_s: float = Field(default=8.0, gt=0)
+
+    @field_validator("api_key")
+    @classmethod
+    def _strip_key(cls, key: SecretStr) -> SecretStr:
+        return SecretStr(key.get_secret_value().strip())
 
 
 @lru_cache

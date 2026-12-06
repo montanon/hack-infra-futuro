@@ -2,12 +2,13 @@
 refused before any request is made."""
 
 import json
+from collections.abc import Iterator
 
 import httpx
 import pytest
 
 from platform_api.services.voice import VoiceInputError, VoiceUnavailableError
-from tests.platform.voice.fake import TEST_KEY, FakeElevenLabs, Reply, rig
+from tests.platform.voice.fake import TEST_KEY, FakeElevenLabs, Reply, error_body, rig
 
 RECEIPT_HEADERS = {
     "content-type": "audio/mpeg",
@@ -98,11 +99,42 @@ def test_stream_uses_the_stream_endpoint_and_yields_the_audio() -> None:
     assert speech.receipt.request_id == "req-1"
 
 
-def test_a_read_cut_after_sending_is_not_retried_and_flags_a_possible_charge() -> None:
+class _CutStream(httpx.SyncByteStream):
+    """Sends one chunk, then the connection drops."""
 
-    r = rig(FakeElevenLabs().then(httpx.ReadTimeout))
-    with pytest.raises(VoiceUnavailableError) as raised:
-        r.voice.synthesize("Hola", voice_id="v")
+    def __iter__(self) -> Iterator[bytes]:
+        yield b"first"
+        raise httpx.ReadError("connection reset")
+
+
+def test_a_stream_cut_midway_raises_unavailable_with_a_possible_charge() -> None:
+    r = rig(FakeElevenLabs().then(lambda _: httpx.Response(200, stream=_CutStream())))
+    with r.voice.stream("Hola", voice_id="v") as speech:
+        chunks = iter(speech.chunks)
+        assert next(chunks) == b"first"
+        with pytest.raises(VoiceUnavailableError) as raised:
+            next(chunks)
     assert raised.value.possible_charge is True
     assert len(r.fake.requests) == 1
-    assert r.sleeps == []
+
+
+def test_a_stream_refused_before_the_first_byte_is_retried() -> None:
+    busy = Reply(429, json=error_body("rate_limit_error", "system_busy"))
+    r = rig(FakeElevenLabs().then(busy).then(Reply(content=b"audio")))
+    with r.voice.stream("Hola", voice_id="v") as speech:
+        assert b"".join(speech.chunks) == b"audio"
+    assert speech.receipt.attempts == 2
+
+
+def test_leaving_a_stream_early_or_by_an_exception_gives_its_slot_back() -> None:
+    r = rig(
+        FakeElevenLabs().then(Reply(content=b"a")).then(Reply(content=b"b")).then(Reply(content=b"c")),
+        tts_concurrency=1,
+        slot_timeout_s=0.01,
+    )
+    with r.voice.stream("Hola", voice_id="v") as speech:
+        next(iter(speech.chunks))  # read one chunk, then leave
+    with pytest.raises(RuntimeError), r.voice.stream("Hola", voice_id="v"):
+        raise RuntimeError("the caller failed")
+    r.voice.stream("Hola", voice_id="v")  # built but never entered: holds nothing
+    assert r.voice.synthesize("Hola", voice_id="v").audio == b"c"

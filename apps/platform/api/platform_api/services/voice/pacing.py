@@ -23,6 +23,10 @@ class Backoff:
     cap_s: float
     rand: Callable[[], float] = random.random
 
+    def asks_too_long(self, headers: httpx.Headers) -> bool:
+        """The server asks for a longer wait than the cap: retrying sooner would only be refused."""
+        return _retry_after_s(headers) > self.cap_s
+
     def delay(self, attempt: int, headers: httpx.Headers) -> float:
         ceiling = min(self.cap_s, self.base_s * 2.0 ** (attempt - 1))
         jittered = self.rand() * ceiling

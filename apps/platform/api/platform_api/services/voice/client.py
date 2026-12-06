@@ -58,7 +58,8 @@ def http_client_for(settings: ElevenLabsSettings, transport: httpx.BaseTransport
 
 
 class ElevenLabsVoice:
-    """Thread-safe; share one per process (``get_voice``)."""
+    """Thread-safe; share one per process (``get_voice``). The concurrency slots are per
+    process: with N workers the account sees up to N times the configured limits."""
 
     def __init__(
         self,
@@ -76,6 +77,10 @@ class ElevenLabsVoice:
         self._backoff = Backoff(settings.backoff_base_s, settings.backoff_cap_s, rand)
         self._tts = Slots("text-to-speech", settings.tts_concurrency, settings.slot_timeout_s)
         self._stt = Slots("speech-to-text", settings.stt_concurrency, settings.slot_timeout_s)
+
+    def close(self) -> None:
+        """Close the connection pool (app shutdown)."""
+        self._http.close()
 
     # ── Text to speech ────────────────────────────────────────────────────────────────────
 
@@ -184,7 +189,8 @@ class ElevenLabsVoice:
             if response.is_success:
                 return response, attempt
             failure = _failure(response)
-            if attempt == attempts or not is_retryable(failure):
+            give_up = not is_retryable(failure) or self._backoff.asks_too_long(response.headers)
+            if attempt == attempts or give_up:
                 logger.warning(
                     "elevenlabs %s failed status=%d code=%s request_id=%s attempts=%d",
                     op,
