@@ -88,10 +88,9 @@ const summary = (screens: typeof SCREENS) =>
   screens.map((s) => ({ id: s.id, label: s.label, roles: s.roles }));
 
 describe("each role's wiring", () => {
-  it("gives the evaluador Casos, Vista por actor and Guía de revisión", () => {
+  it("gives the evaluador Casos and Guía de revisión", () => {
     expect(summary(EVALUADOR_SCREENS)).toEqual([
       { id: "evaluador", label: "Casos", roles: ["evaluador"] },
-      { id: "vista-actores", label: "Vista por actor", roles: ["evaluador"] },
       { id: "guia-revision", label: "Guía de revisión", roles: ["evaluador"] },
     ]);
   });
@@ -120,11 +119,10 @@ describe("each role's wiring", () => {
   });
 
   it("keeps the screen list's order: public screens, then evaluador, vecino, titular, then ingresar", () => {
-    expect(SCREENS.map((s) => s.id).slice(0, 10)).toEqual([
+    expect(SCREENS.map((s) => s.id).slice(0, 9)).toEqual([
       "inicio",
       "mapa",
       "evaluador",
-      "vista-actores",
       "guia-revision",
       "vecino",
       "titular",

@@ -21,11 +21,7 @@ function SessionView({ session, offerSignIn }: { session: Session; offerSignIn: 
     case "disabled":
       return <Badge>Solo lectura</Badge>;
     case "dev":
-      return (
-        <Badge tone="warning" dot>
-          dev · {session.email}
-        </Badge>
-      );
+      return null;
     case "signInFailed":
     case "signedOut":
       return (
