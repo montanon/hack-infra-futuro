@@ -17,6 +17,7 @@ document-heavy, and the construction chamber (CChC) sponsors the event.
 | How is a decision appealed, and what does an RCA do? | [appeals-and-rca.md](appeals-and-rca.md) |
 | Who enforces RCAs, and where is enforcement data? | [enforcement.md](enforcement.md) |
 | How do I find projects and documents; is there an API? | [systems-and-data.md](systems-and-data.md) |
+| What do LETRA_TIPOLOGIA values mean, and why does one letter have two meanings? | [tipologia-lists.md](tipologia-lists.md) |
 | What changed recently (Ley 21.850), and which reforms are pending? | [reforms.md](reforms.md) |
 | Which real SEIA files are our ground truth and benchmark, what each one tests, and its full document timeline? | [benchmark-cases.md](benchmark-cases.md) |
 | What happened in the HVDC Kimal - Lo Aguirre EIA (benchmark case 4): ficha, milestones, days, Indigenous consultation and appeals? | [benchmark-kimal-lo-aguirre.md](benchmark-kimal-lo-aguirre.md) |

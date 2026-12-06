@@ -632,6 +632,28 @@
             "title": "Id Expediente",
             "type": "string"
           },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
           "reasons": {
             "items": {
               "type": "string"
@@ -650,6 +672,8 @@
           "reasons",
           "expediente_coverage",
           "estado",
+          "lon",
+          "lat",
           "expediente"
         ],
         "title": "SimilarOut",
