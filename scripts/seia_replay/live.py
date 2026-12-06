@@ -15,7 +15,10 @@ document of the record, oldest first, is one beat:
 2. the kernel steps the offline replay (``replay.replay``) took for it are taken on the case with
    ``cases.apply_event``, each with the document's date as ``occurred_at``, and the clock steps that lapsed
    before it first;
-3. one commit, then ``--pace`` seconds, so the vecino, evaluador and titular screens show each step.
+3. the first time a citizen participation window of the record (``seed.WINDOWS``, copied onto the live
+   expediente when it opens) is open on the document's date, one demo observation is sent to it
+   (``participation.submit``, dated that day), so the vecino's side has something to show;
+4. one commit, then ``--pace`` seconds, so the vecino, evaluador and titular screens show each step.
 
 The steps and files are keyed by document and by content, so ``--case N`` on a case already played continues
 where it stopped (after ``--until``, or an interrupted run) and repeats nothing.
@@ -28,29 +31,38 @@ import argparse
 import hashlib
 import sys
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
 
 from pydantic import ValidationError
+from sqlalchemy import select
 from sqlalchemy.orm import Session
+from sqlmodel import col
 
-from hif_db.models import Expediente
+from hif_db.models import Expediente, ParticipationProcess
+from hif_db.repositories.participation import ParticipationRepository
 from hif_db.service import DatabaseService
 from hif_documents.settings import S3Settings, load_object_store_settings, make_object_store
 from hif_documents.storage import ObjectStore
-from platform_api.services import case_documents, cases
+from platform_api.services import case_documents, cases, participation
 from platform_api.services import seia_fsm_gen as fsm
 from scripts.seia_replay.demos import DEMOS
 from scripts.seia_replay.manifest import SANTIAGO, Doc, read_case
 from scripts.seia_replay.replay import CASES, AcceptedStep, CaseReport, replay
-from scripts.seia_replay.seed import SeedError, _expediente
+from scripts.seia_replay.seed import WINDOWS, SeedError, Window, _expediente, _window
 
 ROOT = Path(__file__).resolve().parents[2]
 MODE = "simulation"
 REASON = "reproducción en vivo del expediente real, documento por documento"
 BUF = 1024 * 1024
+# One citizen observation per play, so the vecino's side of the record is not empty. Plainly a demo's:
+# no real person's words, and it says who sent it.
+OBSERVATION = (
+    "Observación de demostración, enviada por la reproducción en vivo: ¿qué medidas tomará el proyecto para el "
+    "ruido, el polvo y el tránsito de camiones durante la construcción, y cómo se informará a los vecinos?"
+)
 
 
 @dataclass(frozen=True)
@@ -71,6 +83,7 @@ class PlayReport:
     uploaded: int = 0  # files recorded on the case by this run (a file already there is not counted)
     not_pdf: int = 0  # files named .pdf whose bytes are not a PDF (an error page saved by the download)
     too_large: int = 0
+    observations: int = 0  # citizen observations this run sent (0 or 1)
     without_files: list[int] = field(default_factory=list)  # the record numbers of documents with no PDF to upload
 
 
@@ -118,8 +131,9 @@ def _key(expediente: str, doc: Doc, event: fsm.Event) -> str:
     return f"live:{expediente}:{doc.part}:{doc.group or '-'}:{doc.no}:{event.value}"
 
 
-def open_live(db: DatabaseService, expediente: str) -> int:
-    """A new simulation case at "to be filed", on a new platform expediente under the real project."""
+def open_live(db: DatabaseService, expediente: str, windows: Mapping[str, Sequence[Window]] = WINDOWS) -> int:
+    """A new simulation case at "to be filed", on a new platform expediente under the real project, with the
+    real record's participation windows (their real dates)."""
     if expediente not in CASES:
         raise SeedError(f"unknown expediente {expediente}; known: {', '.join(CASES)}")
     with db.transaction() as session:
@@ -132,6 +146,8 @@ def open_live(db: DatabaseService, expediente: str) -> int:
         )
         session.add(sim)
         session.flush()
+        for window in windows.get(expediente, ()):
+            _window(session, sim.id, window)
         case = cases.open_case(
             session,
             mode=MODE,
@@ -200,6 +216,48 @@ def _step(db: DatabaseService, case_id: int, expediente: str, beat: Beat) -> int
         return cases.get_case(session, case_id).version - before
 
 
+def _observation_key(expediente: str, case_id: int) -> str:
+    return f"live:{expediente}:{case_id}:observation"
+
+
+def _observed(db: DatabaseService, case_id: int, expediente: str) -> bool:
+    """The case got the play's observation on an earlier run."""
+    with db.read() as session:
+        expediente_id = cases.get_case(session, case_id).expediente_id
+        if expediente_id is None:
+            return False
+        found = ParticipationRepository(session).by_key(expediente_id, _observation_key(expediente, case_id))
+        return found is not None
+
+
+def _observe(db: DatabaseService, case_id: int, expediente: str, beat: Beat) -> bool:
+    """Send the play's observation to the first citizen window open on the document's date; False if none is."""
+    day = beat.doc.date.astimezone(SANTIAGO).date()
+    with db.transaction() as session:
+        expediente_id = cases.get_case(session, case_id).expediente_id
+        windows = session.scalars(
+            select(ParticipationProcess)
+            .where(col(ParticipationProcess.expediente_id) == expediente_id)
+            .order_by(col(ParticipationProcess.opens_on))
+        ).all()
+        for window in windows:
+            if window.kind not in participation.CITIZEN_KINDS or participation.status_on(window, day) != "open":
+                continue
+            try:
+                participation.submit(
+                    session,
+                    case_id,
+                    window.id,
+                    text=OBSERVATION,
+                    idempotency_key=_observation_key(expediente, case_id),
+                    now=beat.doc.date,
+                )
+            except participation.WindowNotOpenError:
+                continue  # the SEA closed it by then (the case's history says so)
+            return True
+    return False
+
+
 def _check_owned(session: Session, case_id: int, expediente: str) -> None:
     """``case_id`` must be a case ``open_live`` opened for this expediente: its seq-1 row is that assumption.
     Checked before any upload, so a wrong ``--case`` attaches nothing to another case."""
@@ -231,6 +289,7 @@ def play(
         _check_owned(session, case_id, expediente)
     report = PlayReport(case_id, fsm.State.TO_BE_FILED)
     say(f"case {case_id}: {meta.name}, {len(plan)} documents")
+    observed = _observed(db, case_id, expediente)
     for n, beat in enumerate(plan, start=1):
         if beat.doc.date.astimezone(SANTIAGO).date() > until:
             break
@@ -241,6 +300,9 @@ def play(
             _upload(db, store, case_id, beat, report)
         taken = _step(db, case_id, expediente, beat)
         report.steps += taken
+        if not observed and _observe(db, case_id, expediente, beat):
+            observed, report.observations = True, 1
+            say(f"[{n}/{len(plan)}] {beat.doc.date:%Y-%m-%d}: a vecino sent an observation")
         if taken or (files and beat.files):
             events = ", ".join(s.event.value for s in beat.steps) or "no step"
             files_note = f"{len(beat.files)} files" if beat.files else "no file in data/seia"
@@ -294,7 +356,7 @@ def main(argv: list[str] | None = None) -> int:
     print(
         f"case {report.case_id} in {report.final.value}: {report.documents} documents, {report.steps} steps, "
         f"{report.uploaded} files uploaded ({report.not_pdf} not a PDF, {report.too_large} too large, "
-        f"{len(report.without_files)} documents with no file), "
+        f"{len(report.without_files)} documents with no file), {report.observations} observation sent, "
         f"{(datetime.now(SANTIAGO) - started).seconds} s"
     )
     return 0

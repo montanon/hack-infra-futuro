@@ -66,11 +66,15 @@ to the case, then takes the kernel steps the replay takes for it, dated with the
 | `UNTIL=2024-03-01` | Stop after that day, for example just before the ICSARA, and talk |
 | `LIVE_CASE=N` | Continue case `N` from where it stopped: nothing is taken or uploaded twice |
 
+The role screens follow the case on their own. An open simulation re-reads itself every 2 seconds, and a
+role's own views (ICSARAs, timeline) refresh when the case moves, so there's no need to reload. The case gets
+the real record's participation windows with their real dates. When the record's PAC opens, a vecino sends
+one observation, plainly labelled as a demo, dated that day (for Kimal, 2023-11-13). While the play is inside
+the PAC, the window shows "Abierta" and you can send your own from the vecino screen too.
+
 The PDFs are SEA's documents from the private submodule, so the command refuses AWS S3 (a deployed bucket),
 and it does nothing on a public clone. Kimal has about 450 PDFs (about 900 MB), so a full play with files takes
-a while: use `UNTIL`, or `uv run python -m scripts.seia_replay.live --no-files kimal` for the steps alone. The
-simulation has no participation window of its own, so the vecino sees the case but cannot send an
-observation on it. Use the seeded simulation (section 2) for that.
+a while: use `UNTIL`, or `uv run python -m scripts.seia_replay.live --no-files kimal` for the steps alone.
 
 ## 2. Click path on the Kimal simulation
 
