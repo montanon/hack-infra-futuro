@@ -33,6 +33,10 @@ theorem dia_needs_no_art_11_effect :
     step table .toBeFiled .fileDia .titular [] = none ∧
     step table .toBeFiled .fileDia .titular ["no_art_11_effect"] = some .filed := by decide +kernel
 
+/-- An agency report never moves a case: every `agency_report` row is a self-loop (HIF-114). -/
+theorem agency_reports_never_move_a_case :
+    table.all (fun t => t.event != .agencyReport || t.target == t.source) = true := by decide +kernel
+
 /-- Every row cites a legal source. -/
 theorem every_row_cites_a_source : table.all (fun t => t.legalSource != "") = true := by decide +kernel
 
@@ -223,12 +227,12 @@ the return to execution after a sanction, and what follows a rejected compliance
 a consulta the Tribunal does not approve. -/
 theorem inferred_rows :
     ((table.filter (·.inferred)).map (·.event)).eraseDups =
-      [.complianceProgrammeSendsIn, .courtOrdersEntry, .terminationFirm, .publishDiaList,
+      [.complianceProgrammeSendsIn, .courtOrdersEntry, .terminationFirm, .publishDiaList, .agencyReport,
        .becomesFirm, .supremeCourtRejectsCasacion, .reopenAfterAnnulment,
        .supremeCourtUpholdsCasacion, .orderProvisionalSuspension, .liftProvisionalSuspension,
        .rejectComplianceProgramme, .consultaRejects, .payFineWithDiscount,
        .tribunalUpholdsSanction, .tribunalAnnulsSanction] ∧
-    (table.filter (·.inferred)).length = 34 ∧
+    (table.filter (·.inferred)).length = 36 ∧
     -- in phases 3-4, only rows out of the court states are inferred
     (phase3 ++ phase4).all (fun t => !t.inferred || needsInferredRows.contains t.source) = true := by
   decide +kernel
