@@ -42,6 +42,9 @@ import-seed: ## Load the territory (needs the private data/seia submodule), the 
 seed-kimal: ## Replay the Kimal - Lo Aguirre case into the dev database through the kernel (after import-seed; needs data/seia)
 	uv run python -m scripts.seia_replay.seed
 
+import-cases: ## Open an imported case for every SEIA expediente in a kernel end state (after import-seed; idempotent)
+	uv run python -m scripts.seia_replay.import_cases
+
 dev-platform-api: ## Run the platform API with reload on :8000, as the dev user unless PLATFORM_AUTH_MODE is set (ADR-0029)
 	PLATFORM_AUTH_MODE=$${PLATFORM_AUTH_MODE:-dev} uv run uvicorn platform_api.main:app --reload --port 8000
 
@@ -152,4 +155,4 @@ check-fast: ## Quick pre-push loop
 	$(WEB_PKG) npm run -s lint && npm run -s typecheck
 	$(PLATFORM_WEB) npm run -s lint && npm run -s typecheck
 
-.PHONY: who sync-status help setup link-agents sync-agents db up down migrate import-seed seed-kimal dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla tla-behaviours secrets check check-fast expediente-pack check-expediente-data
+.PHONY: who sync-status help setup link-agents sync-agents db up down migrate import-seed seed-kimal import-cases dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla tla-behaviours secrets check check-fast expediente-pack check-expediente-data
