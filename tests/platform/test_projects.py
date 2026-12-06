@@ -203,6 +203,7 @@ def test_a_folded_project_is_drawn_once_at_its_newest_expediente(client: TestCli
     assert isinstance(found, list)
     (group,) = [p for p in found if p["id"] == seeded.near.id]
     assert group["name"] == "Expediente 5"
+    assert group["seia_id"] == 5  # the ficha opens the expediente the point is drawn at
     assert group["filed_on"] == "2023-06-01"
     assert group["lat"] == pytest.approx(LAT + 0.002)
     assert group["listing_status"] == "Aprobado"

@@ -1,4 +1,4 @@
-"""Projects near a point and one project with its expedientes, comunas and regions."""
+"""Projects near a point, one project with its expedientes, comunas and regions, and one expediente's ficha."""
 
 from typing import Annotated
 
@@ -8,6 +8,7 @@ from hif_db.repositories import Located, ProjectGroup
 from platform_api.api.deps import SessionDep
 from platform_api.api.schemas import (
     ComunaOut,
+    ExpedienteFichaOut,
     ExpedienteOut,
     ExpedienteSummary,
     MapProjectOut,
@@ -16,7 +17,8 @@ from platform_api.api.schemas import (
     ProjectOut,
     RegionOut,
 )
-from platform_api.services import projects
+from platform_api.api.similares_schemas import ExpedientePackOut
+from platform_api.services import expedientes, projects, similares
 
 router = APIRouter()
 
@@ -65,6 +67,7 @@ def list_map_projects(
         projects=[
             MapProjectOut(
                 id=p.project_id,
+                seia_id=p.expediente.seia_id,
                 name=p.expediente.name,
                 lon=p.lon,
                 lat=p.lat,
@@ -78,6 +81,27 @@ def list_map_projects(
         ],
         truncated=view.truncated,
         offshore=view.offshore,
+    )
+
+
+@router.get(
+    "/expedientes/{seia_id}",
+    operation_id="getExpediente",
+    responses={404: {"description": "No expediente carries that e-SEIA id"}},
+)
+def get_expediente(seia_id: Annotated[int, Path(ge=1, le=2**63 - 1)], session: SessionDep) -> ExpedienteFichaOut:
+    """One expediente for the ficha: its listing data, and its document pack when mined."""
+    try:
+        found = expedientes.ficha(session, seia_id)
+    except expedientes.ExpedienteNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return ExpedienteFichaOut(
+        expediente=_expediente_out(found.located),
+        pack=(
+            ExpedientePackOut.model_validate(similares.expediente_payload(found.pack))
+            if found.pack is not None
+            else None
+        ),
     )
 
 

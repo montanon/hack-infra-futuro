@@ -55,7 +55,7 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run mypy
       - run: uv run lint-imports
-      - run: uv run pytest
+      - run: uv run pytest -n auto
 
   web-app:
     # One npm workspace at the root (ADR-0021): the shared packages/web and the app.

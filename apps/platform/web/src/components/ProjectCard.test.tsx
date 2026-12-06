@@ -14,6 +14,7 @@ function project(partial: Partial<Project> = {}): Project {
     sector: "Energía",
     instrument: "DIA",
     year: 2020,
+    seiaId: 1,
     ...partial,
   };
 }

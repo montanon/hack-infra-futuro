@@ -55,7 +55,7 @@ Load a skill before doing what it covers; follow it instead of improvising.
 | `make db` / `make migrate` | Start only the database (Compose); apply migrations to it |
 | `make dev-platform-api` | Run the API on :8000 (docs at `/docs`) |
 | `make dev-platform-web` | Run the web app on :5173 |
-| `make check-fast` | Quick loop: ruff, mypy, tests stopping at the first failure, web lint and types |
+| `make check-fast` | Pre-push loop: ruff, then parallel pytest `-x` (xdist, one DB per worker) while mypy and web lint/types run alongside |
 | `make check` | Every gate CI runs: lint, types, tests, contracts |
 | `make fmt` | Format and auto-fix |
 | `make gen-api` | Regenerate the frontend's API types after a backend API change |

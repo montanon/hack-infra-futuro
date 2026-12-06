@@ -1,18 +1,18 @@
-/* The similares consulta on the map view (HIF-46): the tipología selector floats as a strip
-   at the bottom centre (the corners are taken by the project filters, the relief box and the
-   camera readout) and the report slides over the right edge, beside the point it came from. */
+/* The similares consulta on the map view, by gesture (HIF-169): no permanent controls strip.
+   A double-click opens the tipología selector as a small card anchored at the clicked point;
+   choosing in it fires the consulta, and the report slides over the right edge beside the
+   point it came from. */
 
-.similares-consulta__controls {
+.similares-consulta__picker {
   position: absolute;
-  bottom: var(--space-3);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
+  z-index: 11;
+  /* The card floats just above the point it consults. */
+  transform: translate(-50%, calc(-100% - var(--space-2)));
   display: flex;
-  align-items: flex-end;
-  gap: var(--space-3);
-  max-width: 92%;
-  padding: var(--space-2) var(--space-4);
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: 24rem;
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   background: var(--color-surface-overlay);
   backdrop-filter: blur(var(--blur-overlay)) saturate(1.4);
@@ -20,14 +20,20 @@
   font-size: var(--text-sm);
 }
 
-.similares-consulta__controls label {
+.similares-consulta__picker-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.similares-consulta__picker-body label {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
   font-weight: var(--weight-medium);
 }
 
-.similares-consulta__controls input {
+.similares-consulta__picker-body input {
   padding: var(--space-1) var(--space-2);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-sm);
@@ -35,8 +41,8 @@
   color: inherit;
 }
 
-/* The tipología combobox (HIF-133): the catalog drops upwards, because the strip it opens
-   from already sits at the bottom edge of the map. */
+/* The tipología combobox (HIF-133): the catalog drops downwards — the picker floats wherever
+   the double-click landed, so there is no fixed screen edge to open away from. */
 
 .tipologia-combobox {
   position: relative;
@@ -48,7 +54,7 @@
 
 .tipologia-combobox__list {
   position: absolute;
-  bottom: calc(100% + var(--space-1));
+  top: calc(100% + var(--space-1));
   left: 0;
   margin: 0;
   padding: var(--space-1) 0;
@@ -91,13 +97,13 @@
   cursor: pointer;
 }
 
-.similares-consulta__controls [role="alert"] {
+.similares-consulta__report [role="alert"] {
   margin: 0;
   color: var(--color-danger);
   font-weight: var(--weight-medium);
 }
 
-.similares-consulta__controls [role="status"] {
+.similares-consulta__report [role="status"] {
   margin: 0;
 }
 
@@ -114,4 +120,12 @@
   background: var(--color-surface-overlay);
   backdrop-filter: blur(var(--blur-overlay)) saturate(1.4);
   box-shadow: var(--shadow-md);
+}
+
+.similares-consulta__report-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
 }
