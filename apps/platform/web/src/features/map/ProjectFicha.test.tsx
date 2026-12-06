@@ -312,7 +312,7 @@ describe("ProjectFicha", () => {
     });
 
     it.each([
-      ["failed", "No pudimos traer el expediente desde el e-SEIA."],
+      ["failed", "No pudimos traer el expediente desde el e-SEIA en este momento."],
       ["blocked", "El e-SEIA pidió una verificación; lo intentaremos más tarde."],
     ] as const)("%s shows its text and Reintentar retries then refetches", async (status, text) => {
       getExpediente.mockClear();
@@ -333,7 +333,7 @@ describe("ProjectFicha", () => {
       getExpediente.mockResolvedValue(withFetch({ status: "failed", error: "boom" }));
       renderFicha();
       expect(
-        await screen.findByText("No pudimos traer el expediente desde el e-SEIA.")
+        await screen.findByText("No pudimos traer el expediente desde el e-SEIA en este momento.")
       ).toBeVisible();
       expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
       expect(screen.getByText("Inicia sesión para pedirlo de nuevo.")).toBeVisible();

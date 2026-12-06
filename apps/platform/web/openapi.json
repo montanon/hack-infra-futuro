@@ -1058,12 +1058,14 @@
             "title": "Error"
           },
           "status": {
+            "description": "`stalled` is reported, never stored: still pending 5 minutes after it was requested while no worker has run anything for as long (HIF-253).",
             "enum": [
               "pending",
               "running",
               "done",
               "failed",
-              "blocked"
+              "blocked",
+              "stalled"
             ],
             "title": "Status",
             "type": "string"

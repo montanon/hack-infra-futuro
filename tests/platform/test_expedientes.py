@@ -3,12 +3,12 @@ document pack when the expediente was mined. Synthetic rows on real PostGIS; the
 use the real committed artifact 2161802015 (packages/similares data), never an invented one.
 """
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 from sqlmodel import col
 
@@ -237,3 +237,73 @@ def test_retrying_a_failed_fetch_queues_it_again(client: TestClient, session: Se
 
 def test_retrying_with_no_fetch_is_404(client: TestClient) -> None:
     assert client.post("/api/expedientes/999/fetch").status_code == 404
+
+
+def _age_fetch(session: Session, seia_id: int, age: timedelta) -> None:
+    """Pretend the fetch was requested ``age`` ago."""
+    session.execute(
+        update(ExpedienteFetch)
+        .where(col(ExpedienteFetch.seia_id) == seia_id)
+        .values(requested_at=datetime.now(UTC) - age)
+    )
+
+
+def test_a_pending_fetch_nobody_picked_up_reports_stalled(client: TestClient, session: Session, seeded: None) -> None:
+    ExpedienteFetchRepository(session).request(999)
+    _age_fetch(session, 999, timedelta(minutes=6))
+
+    assert client.get("/api/expedientes/999").json()["fetch"]["status"] == "stalled"
+    # Only a reported status: the row is still pending.
+    row = ExpedienteFetchRepository(session).get(999)
+    assert row is not None
+    assert row.status == "pending"
+
+
+def test_a_fresh_pending_fetch_stays_pending(client: TestClient, session: Session, seeded: None) -> None:
+    ExpedienteFetchRepository(session).request(999)
+    _age_fetch(session, 999, timedelta(minutes=4))
+
+    assert client.get("/api/expedientes/999").json()["fetch"]["status"] == "pending"
+
+
+def test_a_running_fetch_is_never_stalled(client: TestClient, session: Session, seeded: None) -> None:
+    repo = ExpedienteFetchRepository(session)
+    repo.request(999)
+    repo.claim_next()
+    _age_fetch(session, 999, timedelta(hours=2))
+
+    assert client.get("/api/expedientes/999").json()["fetch"]["status"] == "running"
+
+
+def test_retrying_an_old_failed_fetch_starts_a_fresh_wait(client: TestClient, session: Session) -> None:
+    repo = ExpedienteFetchRepository(session)
+    repo.finish(repo.request(999).id, "failed", "boom")
+    _age_fetch(session, 999, timedelta(hours=2))
+
+    assert client.post("/api/expedientes/999/fetch").json()["status"] == "pending"
+
+
+def test_a_fetch_queued_behind_a_running_one_is_not_stalled(client: TestClient, session: Session, seeded: None) -> None:
+    """The worker takes one expediente at a time: a backlog behind a live download is waiting, not stalled."""
+    repo = ExpedienteFetchRepository(session)
+    repo.request(1)
+    repo.claim_next()
+    repo.request(999)
+    _age_fetch(session, 999, timedelta(minutes=6))
+
+    assert client.get("/api/expedientes/999").json()["fetch"]["status"] == "pending"
+
+
+def test_a_fetch_queued_behind_a_recent_finish_is_not_stalled(
+    client: TestClient, session: Session, seeded: None
+) -> None:
+    """Between two expedientes nothing runs, but a fetch that finished moments ago shows the worker is alive."""
+    repo = ExpedienteFetchRepository(session)
+    repo.request(1)
+    claimed = repo.claim_next()
+    assert claimed is not None
+    repo.finish(claimed.id, "done")
+    repo.request(999)
+    _age_fetch(session, 999, timedelta(minutes=6))
+
+    assert client.get("/api/expedientes/999").json()["fetch"]["status"] == "pending"
