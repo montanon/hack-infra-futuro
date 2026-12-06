@@ -18,7 +18,8 @@ region. This one is the other end of the SEIA:
 | | Cases 1-3 | Kimal - Lo Aguirre |
 |---|---|---|
 | Instrument | DIA | **EIA** (Estudio de Impacto Ambiental) |
-| Evaluated in | one region (all three in the Región Metropolitana) | the SEA's **Dirección Ejecutiva** (interregional) |
+| Evaluated by | the SEA's Región Metropolitana office (all three) | the SEA's **Dirección Ejecutiva** (interregional) |
+| Decided by | the Comisión de Evaluación of the Región Metropolitana for Cerrillos and ST5: each index has a "Registro de Acta Comisión de Evaluación" after the RCA (Cerrillos 2020-03-18, ST5 2025-05-07). EdgeConneX was never decided: withdrawn (Res. 20211300197) | the Director Ejecutivo: the ficha lists the Dirección Ejecutiva as the RCA's author, and none of the 448 documents is a Commission or Comité Técnico act |
 | Project | a building and its equipment | an HVDC line of about 1,342 km with two converter substations, across 5 regions (per the ficha) |
 | Indigenous consultation (PCPI) | no | **yes**, about 17 months |
 | Documents in the index | 40 to 116 | 448 |

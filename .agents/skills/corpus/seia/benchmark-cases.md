@@ -26,6 +26,11 @@ Case 4 is a different class (an interregional EIA for a transmission line). Use 
 
 ## Traps first
 
+- **The ficha's "Autor" is the office that publishes a resolution, not the body that
+  decided it.** All three DIA fichas list "Servicio Evaluación Ambiental Región
+  Metropolitana" as the RCA's author, yet the Comisión de Evaluación decided Cerrillos and
+  ST5: look for a "Registro de Acta Comisión de Evaluación" in the index, after the RCA
+  (checked 2026-12-05). Res. 524/2020 below shows the same trap for the Dirección Ejecutiva.
 - **A data centre is not itself a typology.** It enters the SEIA through its parts: diesel
   storage for the emergency generators (RSEIA art. 3 letter **ñ3**, cases 2 and 3) or its
   high-voltage line (letter **b1**, case 1). An entry classifier must find the triggering
