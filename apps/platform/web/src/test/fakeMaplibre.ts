@@ -174,11 +174,8 @@ export class FakeMap {
     return this;
   }
 
-  /** Camera the fake reports back; the readout reads it after every `move`. */
+  /** Camera the fake reports back; overlays read the zoom and centre from it. */
   camera = { lng: -70.6693, lat: -33.4489, zoom: 6.2345, pitch: 45.4, bearing: 12.6 };
-
-  /** How many times the camera has actually been read, to prove a burst is coalesced. */
-  cameraReads = 0;
 
   /** Listeners still attached for an event, to prove the cleanup detached them. */
   listenerCount(type: string): number {
@@ -193,7 +190,6 @@ export class FakeMap {
   }
 
   getCenter(): { lng: number; lat: number } {
-    this.cameraReads += 1;
     return { lng: this.camera.lng, lat: this.camera.lat };
   }
 

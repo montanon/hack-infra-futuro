@@ -103,11 +103,13 @@ resource "aws_ecs_task_definition" "db" {
 # One task, stop before start: two postmasters must never share the data directory.
 # Every deploy or restart of the database therefore takes it down for a short time. See ADR-0017.
 resource "aws_ecs_service" "db" {
-  name            = "db"
-  cluster         = aws_ecs_cluster.main.id
-  task_definition = aws_ecs_task_definition.db.arn
-  launch_type     = "FARGATE"
-  desired_count   = 1
+  propagate_tags          = "SERVICE" # the running tasks carry the service's tags (Project, ManagedBy)
+  enable_ecs_managed_tags = true
+  name                    = "db"
+  cluster                 = aws_ecs_cluster.main.id
+  task_definition         = aws_ecs_task_definition.db.arn
+  launch_type             = "FARGATE"
+  desired_count           = 1
 
   deployment_minimum_healthy_percent = 0
   deployment_maximum_percent         = 100

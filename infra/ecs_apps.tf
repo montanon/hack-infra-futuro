@@ -14,8 +14,8 @@ locals {
     essential = true
 
     portMappings = [{ containerPort = var.api_port, protocol = "tcp" }]
-    environment  = local.db_env
-    secrets      = local.db_password_secret
+    environment  = concat(local.db_env, local.auth_env, local.notify_env)
+    secrets      = concat(local.db_password_secret, local.app_secret_env)
 
     healthCheck = {
       command     = ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:${var.api_port}${var.api_health_path}', timeout=3)"]
@@ -82,7 +82,9 @@ resource "aws_ecs_task_definition" "app" {
 }
 
 resource "aws_ecs_service" "app" {
-  for_each = local.app_services
+  propagate_tags          = "SERVICE" # the running tasks carry the service's tags (Project, ManagedBy)
+  enable_ecs_managed_tags = true
+  for_each                = local.app_services
 
   name            = each.key
   cluster         = aws_ecs_cluster.main.id

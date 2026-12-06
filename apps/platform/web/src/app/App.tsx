@@ -2,6 +2,8 @@ import { QueryProvider } from "@hif/web/query";
 import { AppShell, Nav, Skeleton, ThemeToggle } from "@hif/web/ui";
 import { Suspense } from "react";
 
+import { AuthControl } from "@/features/auth";
+
 import { SCREENS, type Screen } from "./screens";
 import { useScreen } from "./useScreen";
 
@@ -21,7 +23,12 @@ export function App({ screens = SCREENS }: Props) {
       <AppShell
         brand="Hack Infra Futuro"
         nav={<Nav label="Pantallas" items={items} current={current?.id ?? ""} onNavigate={go} />}
-        actions={<ThemeToggle />}
+        actions={
+          <>
+            <AuthControl />
+            <ThemeToggle />
+          </>
+        }
         bleed={current?.bleed === true}
       >
         <Suspense fallback={<Skeleton lines={4} />}>{View && <View />}</Suspense>
