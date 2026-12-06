@@ -24,3 +24,7 @@ paths:
    `packages/db/hif_db/settings.py` (`DB_*`). Never read `os.environ`
    elsewhere; never hardcode a URL, key or path that differs between machines.
 9. **Ignores**: a `# noqa: RULE` or `# type: ignore[code]` always carries a one-line reason.
+10. **Language models** (ADR-0026): every model call goes through `platform_api.services.llm`
+    (`velum_agent`, `velum_model`); never instantiate an OpenAI or Pydantic AI client or model
+    elsewhere. Agents return a Pydantic model, not free text. Tests use a mocked transport or
+    `agent.override(model=FunctionModel(...))`, never the network.
