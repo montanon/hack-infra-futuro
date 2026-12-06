@@ -152,3 +152,67 @@ verbatim gold text, no personal names), and what was changed to fix them.
   label in the developer guide's split-decision text, which the task requires, and one corpus
   gold file path in a code comment); 0 hits in the definition; 0 hits in the lines added this
   iteration (`git diff -U0 | grep '^+' | grep -ciF -f <terms>`).
+
+### Iteration 2
+
+- **Date:** 2026-12-06 (run 06:59-07:21 UTC, 1,338 s, exit 0).
+- **Tested commit:** `5c4cc2e5a3134dd05fe7d936f0d134238a4d52e7`.
+- **Model:** Velum `inkling-2-mini` (live), default settings.
+- **Input sha256:** `01654d4468ed1749a5b7658be09a5a4c679c86aed81d4991c3cf866000a6474c` (check OK).
+- **Metrics** (field-visit excluded: 2 rows):
+
+  | Metric | Iteration 1 | Iteration 2 |
+  |---|---|---|
+  | Gold detectable / judgement | 26 / 97 | 26 / 97 |
+  | Agent observations | 16 | 64 |
+  | Matched (detectable + judgement) | 3 (2 + 1) | 15 (7 + 8) |
+  | Invented (duplicates included) | 13 | 49 (19 duplicates) |
+  | **Detectable recall** | 0.077 | **0.269** (7/26) |
+  | Judgement recall | 0.010 | 0.082 (8/97) |
+  | **Precision** | 0.188 | **0.234** (15/64) |
+  | Category / chapter / legal-basis accuracy (matched) | 0.667 / 1.000 / 0.667 | 0.533 / 0.867 / 1.000 |
+  | Detectable recall on input-visible rows (diagnostic) | 0.091 | 0.318 (7/22) |
+
+  Target met: no. Four matches are partial (one request of a multi-request row); without them
+  detectable recall would be 0.231 and precision 0.172.
+- **Evaluator's errors** (paraphrased, E1-E74):
+  - *Missed formal defects (19 of 26 detectable).* An unclear floor count between the brief
+    description and the surface table; a building level shown only in an annex map; an access
+    street described as existing but drawn unbuilt, with no builder or public status; temporary
+    works described in the text but missing from the temporary-works table; permanent works
+    without location, surface, level and use; construction actions incomplete against the SEA
+    guide plus a self-contradiction on natural-resource use; an unintelligible sentence; an
+    emission standard of one vehicle class applied to another; a water-quality norm of other
+    basins analysed instead of the project's own; two contingency tables with the same risk
+    name; a second spill table limited to one phase; a superseded national policy version; a
+    utility named differently across chapters plus a cited certificate not attached; empty annex
+    maps and a file pointing to another territory; four annex-only defects not in the input.
+  - *Missed judgement requests (89 of 97).* Project description 27 (climate risk method,
+    green and impervious areas, routes, utility feasibility, spill containment design, water
+    balance, waste handling, landscaping, toilets, dust, closure soil management); applicable
+    norms 4 (aviation authority consultation, noise plan, generator applicability, chance-find
+    reminder); art. 11 evidence 12 (heritage and paleontology survey, emission and noise method,
+    social fieldwork, protected trees, flora, tree replacement, traffic analyses); contingency
+    plan 6; communal plans 3; regional plans 1; territorial compatibility 2; voluntary
+    commitments 17 (many separate agency-specific commitments, not one generic list); other
+    considerations 17 (mostly agency regulatory reminders).
+  - *Invented, distinct (30).* Fifteen supported by the text but not raised (typos, name
+    variants, speed limits, permit wording, a missing negation, phone formats); eight
+    unsupported or misread (units compared across apparent and active power, a count
+    contradiction that is not there, a subdivision count read as a contradiction, values not in
+    the filing, a fixed-source noise norm proposed for road traffic, a table with content called
+    empty, an annex that is in the index called missing); four extraction artefacts or
+    blank-by-design forms reported as empty; three near misses to real requests.
+  - *Duplicates (19 of 64).* The same request repeated in a second ICSARA chapter.
+  - *Wrong category (7 of 15 matched).* Missing mandatory items and cross-chapter mismatches
+    filed as `aclaracion_o_estudio`; judgement requests filed as `inconsistencia` or
+    `informacion_erronea`; an annex-index defect not filed as `informacion_erronea`.
+  - *Wrong chapter (2).* A traffic-access request under project description instead of art. 11
+    evidence; a permit-applicability request under applicable regulation instead of sectoral
+    permits.
+  - *Format.* Effort concentrated on numeric and textual cross-checks in chapters 1 to 3 while
+    the chapters where the SEA asks most get few or generic observations.
+  - *Summary.* Names the agent's own findings as main themes and omits the main review themes
+    (emission, noise and traffic methods, water supply and sanitary feasibility, stormwater,
+    heritage and paleontology, agency voluntary commitments).
+- **Changes:** pending (next commits).
