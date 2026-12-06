@@ -3793,7 +3793,7 @@
     },
     "/api/map/projects": {
       "get": {
-        "description": "Projects with a surveyed expediente inside the box (degrees, west < east, south < north), one point\nper project at its newest expediente there, for a map view; ``truncated`` says the limit cut it.",
+        "description": "Projects with a surveyed expediente inside the box (degrees, west < east, south < north), one point\nper project at its newest expediente there, for a map view; ``truncated`` says the limit cut it.\nCoordinates carry 5 decimals. The answer is cached until the inventory changes and carries an ETag: send\nit back as ``If-None-Match`` for a 304.",
         "operationId": "listMapProjects",
         "parameters": [
           {
@@ -3863,6 +3863,9 @@
               }
             },
             "description": "Successful Response"
+          },
+          "304": {
+            "description": "The If-None-Match ETag is still current"
           },
           "422": {
             "description": "A malformed box"

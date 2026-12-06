@@ -280,6 +280,8 @@ export interface paths {
      * List Map Projects
      * @description Projects with a surveyed expediente inside the box (degrees, west < east, south < north), one point
      *     per project at its newest expediente there, for a map view; ``truncated`` says the limit cut it.
+     *     Coordinates carry 5 decimals. The answer is cached until the inventory changes and carries an ETag: send
+     *     it back as ``If-None-Match`` for a 304.
      */
     get: operations["listMapProjects"];
     put?: never;
@@ -2421,6 +2423,13 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["MapProjectsOut"];
         };
+      };
+      /** @description The If-None-Match ETag is still current */
+      304: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description A malformed box */
       422: {
