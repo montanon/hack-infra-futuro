@@ -6,13 +6,14 @@ A demo is one benchmark case with its record in ``data/seia`` (``benchmark-cases
 ``seed.seed_case`` from the tables in ``seed.py``: the real expediente replayed through the kernel (steps the
 kernel refuses are left out, as the replay reports), its ICSARA rounds and gold observations, its real
 participation windows, and a simulation on its own platform expediente. No slug means every demo; one
-transaction per demo, so a missing record stops only its own.
+transaction per demo, so a demo that fails (a missing record) leaves the others seeded, and the exit status says so.
 
-**Which simulation is current.** The newest simulation case of the demo. ``--reset`` (``make demo-reset``)
-changes nothing that exists, because ``case_event`` is append-only (#105) and a rehearsal's steps stay in the
-old case's history. It opens a fresh simulation expediente and case instead, which becomes the newest.
-``GET /api/cases?mode=simulation`` lists cases newest step first, and a fresh case's assumption row is its
-newest step, so the first row of each project there is its current simulation.
+**Which simulation is current.** The demo's simulation case with the highest id: the newest opened.
+``--reset`` (``make demo-reset``) changes nothing that exists, because ``case_event`` is append-only (#105) and
+a rehearsal's steps stay in the old case's history. It opens a fresh simulation expediente and case instead,
+which gets the highest id. In ``GET /api/cases?mode=simulation`` that is the row with the highest ``id`` per
+project. The list's order is newest step first, so a step on an old case (a stale tab) moves it up; do not
+take its first row.
 """
 
 import argparse
@@ -83,14 +84,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("slugs", nargs="*", metavar="SLUG", help=f"one or more of {', '.join(DEMOS)}; none: all")
     args = parser.parse_args(argv)
     db = DatabaseService()
-    try:
-        for slug in args.slugs or list(DEMOS):
+    failed = 0
+    for slug in args.slugs or list(DEMOS):
+        try:
             with db.transaction() as session:
                 print(_summary(slug, seed_demo(session, args.data, slug, reset=args.reset)))
-    except SeedError as error:
-        print(error, file=sys.stderr)
-        return 2
-    return 0
+        except SeedError as error:
+            print(f"{slug}: {error}", file=sys.stderr)
+            failed += 1
+    return 2 if failed else 0
 
 
 if __name__ == "__main__":
