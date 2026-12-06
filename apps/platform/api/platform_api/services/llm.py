@@ -4,7 +4,9 @@ Every agent gets its model here, so retries, timeouts and fallbacks are decided 
 
 - Transient failures (408, 409, 429, 5xx, timeouts, dropped connections) are retried by the OpenAI
   SDK with exponential backoff that honours ``Retry-After``; any other 4xx fails at once.
-- When fallback models are given, a request that still fails moves on to the next model.
+- When fallback models are given, a request that still fails for one of those transient reasons
+  moves on to the next model. A rejected request (bad key, bad input) fails instead: a fallback
+  must not hide a misconfiguration.
 - Output is a Pydantic model; output that fails validation is sent back to the model to fix.
 
 Tests replace the model with ``agent.override(model=TestModel())`` and never touch the network.
@@ -14,6 +16,12 @@ from collections.abc import Sequence
 
 import httpx2
 from pydantic_ai import Agent, AgentRetries
+from pydantic_ai.exceptions import (
+    ModelConnectionError,
+    ModelRateLimitError,
+    ModelServerError,
+    ModelUnavailableError,
+)
 from pydantic_ai.models import Model, create_async_httpx2_client
 from pydantic_ai.models.fallback import FallbackModel
 from pydantic_ai.models.openai import OpenAIChatModel
@@ -23,6 +31,10 @@ from pydantic_ai.settings import ModelSettings
 from platform_api.settings import VelumSettings
 
 PROVIDER_NAME = "velum"
+
+# The failures a fallback model answers for: Velum is busy, down or unreachable. Timeouts are
+# connection errors. Rejections (401, 400, 404, context too long) are not here, so they surface.
+TRANSIENT_FAILURES = (ModelRateLimitError, ModelUnavailableError, ModelServerError, ModelConnectionError)
 
 
 def velum_model(settings: VelumSettings, http_client: httpx2.AsyncClient, fallbacks: Sequence[Model] = ()) -> Model:
@@ -43,7 +55,7 @@ def velum_model(settings: VelumSettings, http_client: httpx2.AsyncClient, fallba
         provider=provider,
         settings=ModelSettings(timeout=settings.timeout_seconds, max_retries=settings.max_retries),
     )
-    return FallbackModel(model, *fallbacks) if fallbacks else model
+    return FallbackModel(model, *fallbacks, fallback_on=TRANSIENT_FAILURES) if fallbacks else model
 
 
 def velum_agent[OutputT](
@@ -55,8 +67,10 @@ def velum_agent[OutputT](
 ) -> Agent[None, OutputT]:
     """An agent on Inkling that returns a validated ``output_type``.
 
-    Take ``settings`` from ``platform_api.settings.get_velum_settings()`` (a FastAPI dependency in
-    routes), which raises ``LLMNotConfiguredError`` when the key is missing.
+    Build each agent once (at module level, or behind ``functools.cache``) and reuse it, never per
+    request: it owns an HTTP connection pool that lives as long as the agent. Take ``settings`` from
+    ``platform_api.settings.get_velum_settings()``, which raises ``LLMNotConfiguredError`` when the
+    key is missing.
     """
     http_client = create_async_httpx2_client(timeout=settings.timeout_seconds)
     return Agent(

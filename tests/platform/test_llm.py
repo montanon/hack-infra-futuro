@@ -10,7 +10,7 @@ from pathlib import Path
 
 import httpx2
 import pytest
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 from pydantic_ai import Agent
 from pydantic_ai.exceptions import ModelHTTPError
 from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart, ToolCallPart
@@ -103,6 +103,26 @@ def test_key_is_read_from_the_environment_and_never_shown(monkeypatch: pytest.Mo
     assert loaded.model == "inkling-2-mini"
 
 
+@pytest.mark.parametrize(
+    ("variable", "value"),
+    [
+        ("PLATFORM_VELUM_MAX_RETRIES", "-1"),
+        ("PLATFORM_VELUM_TIMEOUT_SECONDS", "0"),
+        ("PLATFORM_VELUM_OUTPUT_RETRIES", "-2"),
+    ],
+)
+def test_out_of_range_values_are_rejected_by_name(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, variable: str, value: str
+) -> None:
+    monkeypatch.setenv("PLATFORM_VELUM_API_KEY", KEY)
+    monkeypatch.setenv(variable, value)
+    monkeypatch.chdir(tmp_path)
+    get_velum_settings.cache_clear()
+    with pytest.raises(ValidationError, match=variable.removeprefix("PLATFORM_VELUM_").lower()):
+        get_velum_settings()
+    get_velum_settings.cache_clear()
+
+
 # ── The wire: endpoint, auth, model ─────────────────────────────────────────────
 
 
@@ -162,6 +182,20 @@ def test_dropped_connections_are_retried(settings: VelumSettings) -> None:
     assert calls == 2
 
 
+def test_timeouts_are_retried(settings: VelumSettings) -> None:
+    calls = 0
+
+    def slow_then_fine(request: httpx2.Request) -> httpx2.Response:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise httpx2.ReadTimeout("read timed out", request=request)
+        return text_completion("OK")
+
+    assert text_agent(settings, slow_then_fine).run_sync("hi").output == "OK"
+    assert calls == 2
+
+
 # ── Fallback ────────────────────────────────────────────────────────────────────
 
 
@@ -175,6 +209,31 @@ def test_fallback_answers_when_velum_stays_down(settings: VelumSettings) -> None
 
     assert agent.run_sync("hi").output == "from the fallback"
     assert len(recorder.requests) == 1 + settings.max_retries
+
+
+def test_fallback_answers_when_velum_is_unreachable(settings: VelumSettings) -> None:
+    def unreachable(request: httpx2.Request) -> httpx2.Response:
+        raise httpx2.ConnectError("no route to host", request=request)
+
+    def backup(_messages: list[ModelMessage], _info: AgentInfo) -> ModelResponse:
+        return ModelResponse(parts=[TextPart("from the fallback")])
+
+    agent = text_agent(settings, unreachable, fallbacks=[FunctionModel(backup)])
+
+    assert agent.run_sync("hi").output == "from the fallback"
+
+
+@pytest.mark.parametrize("status", [400, 401, 404])
+def test_rejections_surface_instead_of_falling_back(settings: VelumSettings, status: int) -> None:
+    def backup(_messages: list[ModelMessage], _info: AgentInfo) -> ModelResponse:
+        raise AssertionError("a rejected request must not reach the fallback")
+
+    recorder = Recorder(iter([httpx2.Response(status, json={"error": {"message": "no"}})]))
+    agent = text_agent(settings, recorder, fallbacks=[FunctionModel(backup)])
+
+    with pytest.raises(ModelHTTPError) as caught:
+        agent.run_sync("hi")
+    assert caught.value.status_code == status
 
 
 def test_fallback_is_not_used_when_velum_answers(settings: VelumSettings) -> None:
