@@ -41,6 +41,8 @@ def _near(session: Session, radius_m: float, pt: str = SANTIAGO) -> list[int]:
 def test_near_a_point_uses_the_gist_index(session: Session) -> None:
     _seed(session)
     session.connection().exec_driver_sql("ANALYZE expediente")
+    # The index must be usable for this predicate; forbidding seq scans keeps the test off cost estimates.
+    session.connection().exec_driver_sql("SET LOCAL enable_seqscan = off")
     plan = "\n".join(
         row[0]
         for row in session.connection().exec_driver_sql("EXPLAIN " + NEAR_QUERY, {"pt": SANTIAGO, "radius": 2000})

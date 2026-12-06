@@ -23,6 +23,7 @@ from hif_db.models import (
     Project,
     Region,
     SourceRecord,
+    SourceRecordEntity,
     Typology,
 )
 
@@ -169,7 +170,10 @@ def test_organization_keys_and_rut(session: Session) -> None:
     session.flush()
     rejects(session, Organization(slug="dga-rm", name="Duplicate", kind="agency"))
     rejects(session, Organization(slug="x", name="X", kind="person"))
-    rejects(session, Organization(slug="y", name="Y", kind="company", rut="761234567"))
+    for bad in ("761234567", "76123456-k", "123456-7"):  # no dash, lower-case K, six digits
+        rejects(session, Organization(slug=f"bad-{bad}", name="Y", kind="company", rut=bad))
+    session.add(Organization(slug="ok", name="OK", kind="company", rut="76123456-K"))
+    session.flush()
 
 
 def test_one_alias_per_scheme(session: Session) -> None:
@@ -230,3 +234,71 @@ def test_project_key_is_unique_and_typed(session: Session) -> None:
     rejects(session, Project(key="42", name="No scheme"))
     session.add(Project(key="pertinencia:PERTI-2024-123", name="Pertinencia with no expediente"))
     session.flush()
+
+
+def test_data_source_slug_and_kind(session: Session) -> None:
+    session.add(DataSource(slug="snap", title="Snapshot", kind="file"))
+    session.flush()
+    rejects(session, DataSource(slug="snap", title="Again", kind="file"))
+    rejects(session, DataSource(slug="other", title="Other", kind="rumour"))
+
+
+def test_region_roman_is_unique(session: Session, region: Region) -> None:
+    rejects(session, Region(code=5, name="Valparaíso", roman="RM"))
+
+
+def test_holiday_scope_vocabulary(session: Session) -> None:
+    rejects(session, Holiday(day=date(2026, 1, 1), name="X", scope="local"))
+
+
+def test_import_run_counts_are_non_negative(session: Session) -> None:
+    src = DataSource(slug="counts", title="Counts", kind="file")
+    session.add(src)
+    session.flush()
+    assert src.id is not None
+    for field in ("inserted", "updated", "unchanged", "rejected"):
+        rejects(session, ImportRun.model_validate({"data_source_id": src.id, "adapter_version": "1", field: -1}))
+
+
+def test_source_record_entity_key(session: Session) -> None:
+    src = DataSource(slug="ent", title="Ent", kind="file")
+    session.add(src)
+    session.flush()
+    assert src.id is not None
+    run = ImportRun(data_source_id=src.id, adapter_version="1")
+    session.add(run)
+    session.flush()
+    assert run.id is not None
+    rec = SourceRecord(
+        data_source_id=src.id,
+        source_ref="r",
+        payload={},
+        payload_sha256="c" * 64,
+        first_run_id=run.id,
+        last_run_id=run.id,
+    )
+    session.add(rec)
+    session.flush()
+    assert rec.id is not None
+    session.add(SourceRecordEntity(source_record_id=rec.id, entity_type="comuna", entity_key="13101"))
+    session.flush()
+    rejects(session, SourceRecordEntity(source_record_id=rec.id, entity_type="comuna", entity_key="13101"))
+
+
+def test_expediente_link_key_and_kind(session: Session, project: Project) -> None:
+    a, b = expediente(project, seia_id=1), expediente(project, seia_id=2)
+    session.add_all([a, b])
+    session.flush()
+    assert a.id is not None
+    assert b.id is not None
+    session.add(ExpedienteLink(from_expediente_id=a.id, to_expediente_id=b.id, kind="modification_of"))
+    session.flush()
+    rejects(session, ExpedienteLink(from_expediente_id=a.id, to_expediente_id=b.id, kind="modification_of"))
+    rejects(session, ExpedienteLink(from_expediente_id=b.id, to_expediente_id=a.id, kind="same_as"))
+
+
+def test_typology_validity_window(session: Session) -> None:
+    rejects(
+        session,
+        Typology(code="b.1", regulation="DS40-2012", title="X", valid_from=date(2020, 1, 1), valid_to=date(2019, 1, 1)),
+    )
