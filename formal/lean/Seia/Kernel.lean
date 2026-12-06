@@ -35,17 +35,36 @@ def rowsFor (table : List Transition) (s : State) (e : Event) : List Transition 
 /-- The row's guards all hold among the case's facts. -/
 def Transition.holds (t : Transition) (facts : List String) : Bool := t.guards.all facts.contains
 
-/-- One step: the first row matching state, event and actor whose guards hold. The generated
-Python mirrors it. -/
+/-- The two regime facts (ADR-0033): the law before Ley 21.850, and from it (2026-11-01). -/
+def lawBefore21850 : String := "law_before_21850"
+def lawFrom21850 : String := "law_from_21850"
+
+/-- The day Ley 21.850 came into force (corpus `seia/reforms.md`): year, month, day. -/
+def law21850InForce : Nat × Nat × Nat := (2026, 11, 1)
+
+/-- Facts that name both regimes: no act is under both laws, so no step is taken on them. -/
+def regimeConflict (facts : List String) : Bool :=
+  facts.contains lawBefore21850 && facts.contains lawFrom21850
+
+/-- One step: the first row matching state, event and actor whose guards hold, unless the facts
+name both regimes (ADR-0033). The generated Python mirrors it. -/
 def step (table : List Transition) (s : State) (e : Event) (a : Actor) (facts : List String := []) :
     Option State :=
+  if regimeConflict facts then none else
   (table.find? fun t => t.source == s && t.event == e && t.actor == a && t.holds facts).map (·.target)
+
+/-- No step is taken on facts that name both regimes (ADR-0033). -/
+theorem step_needs_one_regime (table : List Transition) (s : State) (e : Event) (a : Actor)
+    (facts : List String) (h : regimeConflict facts = true) : step table s e a facts = none := by
+  simp [step, h]
 
 /-- A step only ever follows a row of the table. -/
 theorem step_follows_a_row (table : List Transition) (s : State) (e : Event) (a : Actor)
     (facts : List String) (s' : State) (h : step table s e a facts = some s') :
     ∃ t ∈ table, t.source = s ∧ t.event = e ∧ t.actor = a ∧ t.target = s' ∧ t.holds facts = true := by
   unfold step at h
+  split at h
+  · exact absurd h (by simp)
   simp only [Option.map_eq_some_iff] at h
   obtain ⟨t, hf, rfl⟩ := h
   have hmem := List.mem_of_find?_eq_some hf

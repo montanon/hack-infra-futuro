@@ -189,6 +189,7 @@ def test_rows_resting_on_inferred_facts_are_flagged() -> None:
         E.LIFT_PROVISIONAL_SUSPENSION,
         E.REJECT_COMPLIANCE_PROGRAMME,
         E.CONSULTA_REJECTS,
+        E.SUE_ON_INVALIDACION,  # Recursos: its reach over an RCA is unverified (ADR-0033)
         E.PAY_FINE_WITH_DISCOUNT,
         E.TRIBUNAL_UPHOLDS_SANCTION,
         E.TRIBUNAL_ANNULS_SANCTION,
