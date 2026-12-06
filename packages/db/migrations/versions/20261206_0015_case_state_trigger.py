@@ -17,8 +17,8 @@ it), and other columns of ``seia_case`` (``facts``, ``kernel_sha256`` alone). Th
 looked up by ``seq``, not by transaction: UNIQUE (case_id, seq) means an older row at that seq
 already belongs to an earlier version.
 
-Revision ID: 0007
-Revises: 0006
+Revision ID: 0015
+Revises: 0013
 Create Date: 2026-12-06
 """
 
@@ -26,8 +26,8 @@ from collections.abc import Sequence
 
 from alembic import op
 
-revision: str = "0007"
-down_revision: str | None = "0006"
+revision: str = "0015"
+down_revision: str | None = "0013"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
