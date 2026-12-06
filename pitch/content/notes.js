@@ -76,7 +76,7 @@ Pitch.data.notes = {
         "Y un agente que conoce el SEIA lo revisa como lo haría el Estado:",
         "anticipa observaciones,",
         "guía las respuestas",
-        "y avisa los plazos."
+        "y muestra el estado del proyecto."
       ],
       "copy_es": {
         "subtitle_es": "El problema que resolvemos y cómo",
@@ -90,7 +90,7 @@ Pitch.data.notes = {
           "Revisa el expediente antes de ingresarlo",
           "Anticipa las observaciones",
           "Guía las respuestas",
-          "Avisa los plazos"
+          "Muestra el estado del proyecto"
         ],
         "after_cap_es": "Menos rondas, menos espera.",
         "version_es": "versión {n}",
@@ -110,18 +110,35 @@ Pitch.data.notes = {
       "section_es": "La solución"
     },
     "jobs": {
-      "title_es": "Proyectos que avanzan, empleos que llegan",
-      "slotMs": 8000,
+      "title_es": "Proyectos que avanzan, beneficios que llegan",
+      "slotMs": 13000,
       "notes_es": [
-        "Proyectos que avanzan traen empleo: cuarenta mil de construcción y veintitrés mil permanentes esperan."
+        "Proyectos que avanzan traen empleo: cuarenta mil de construcción y veintitrés mil permanentes esperan. Y también agua y energía a tiempo, y comunidades con respuesta."
       ],
       "section_es": "La solución",
       "copy_es": {
-        "subtitle_es": "Empleos que hoy esperan que sus proyectos se aprueben",
+        "subtitle_es": "Empleos que hoy esperan · cada figura = 1.000 empleos",
         "build_es": "empleos de construcción",
         "oper_es": "empleos permanentes",
-        "legend_es": "Cada figura = 1.000 empleos",
-        "foot_es": "Proyección de la U. San Sebastián (USS, mayo 2026) si se aprobaran los proyectos atrasados. Es lo que espera, no lo que crea Territoria."
+        "legend_es": "",
+        "foot_es": "Proyección de la U. San Sebastián (USS, mayo 2026) si se aprobaran los proyectos atrasados. Es lo que espera, no lo que crea Territoria.",
+        "more_es": [
+          [
+            "drop",
+            "Agua a tiempo",
+            "blue"
+          ],
+          [
+            "bolt",
+            "Energía a tiempo",
+            "green"
+          ],
+          [
+            "people",
+            "Comunidades con respuesta",
+            "yellow"
+          ]
+        ]
       }
     },
     "savings": {
@@ -141,7 +158,7 @@ Pitch.data.notes = {
     },
     "demo": {
       "title_es": "La plataforma hoy",
-      "slotMs": 30000,
+      "slotMs": 20000,
       "notes_es": [
         "Y no es una maqueta: es Territoria, con los treinta mil proyectos reales del SEIA. Se los muestro."
       ],
@@ -252,6 +269,36 @@ Pitch.data.notes = {
         "years_es": "años",
         "open_es": "y sigue",
         "source_es": "Cada hoja es un año en el SEIA, del ingreso a la decisión. Fuente: SEA (servicio de mapas del SEIA, dic 2026); Dominga: sources.md D11."
+      }
+    },
+    "team": {
+      "title_es": "El equipo",
+      "slotMs": 8000,
+      "notes_es": [
+        "Somos un equipo de energía, informática y mecánica. ¿Quieres tu propio agente? Escríbenos. ¡Muchas gracias!"
+      ],
+      "copy_es": {
+        "subtitle_es": "Energía, informática y mecánica",
+        "people_es": [
+          [
+            "Ricardo Olalquiaga",
+            "media/team/ricardo.jpg"
+          ],
+          [
+            "Sebastián Montagna",
+            "media/team/sebastian.jpg"
+          ],
+          [
+            "Alonso Utreras",
+            "media/team/alonso.jpg"
+          ],
+          [
+            "Trinidad Valenzuela",
+            "media/team/trinidad.jpg"
+          ]
+        ],
+        "cta_es": "¿Quieres tu propio agente? Escríbenos.",
+        "thanks_es": "¡Muchas gracias!"
       }
     },
     "sources": {

@@ -16,10 +16,10 @@ node pitch/tools/serve.mjs        # opcional: http://127.0.0.1:8765/ (modo de do
 ## Escenas (3:00, lo presenta Trini)
 Cuatro partes, marcadas arriba a la izquierda de cada diapo (`section_es` en `content/notes.js`):
 **1 · El problema** `zoom` (globo a Dominga) → `dominga` (13 años, un clic por sello) → `cost` (días y plata, 2 clics);
-**2 · La solución** `solution` (la frase de Territoria y el agente, un clic por tarea) → `jobs` (empleos que esperan) → `demo` (muro de capturas y demo en vivo);
+**2 · La solución** `solution` (la frase de Territoria y el agente, un clic por tarea) → `jobs` (empleos, agua, energía y comunidades) → `demo` (muro de capturas y demo en vivo);
 **3 · Lo innovador** `compare` (en qué nos diferenciamos, 2 clics) → `platform` (lo difícil: el agente, medido);
 **4 · Qué sigue** `savings` (llevarlo a todo el SEIA: el ahorro estimado);
-luego `close` (la frase otra vez) y `sources` (siempre última). Guion hablado: [GUION.md](GUION.md).
+luego `close` (la frase otra vez), `team` (fotos del equipo en `media/team/`, llamado y gracias) y `sources` (siempre última). Guion hablado: [GUION.md](GUION.md).
 `scenes/s06b-benchmark.js` y `scenes/diagram.js` siguen en el repositorio pero fuera de este corte de 3 minutos.
 Los íconos de los dibujos están en `scenes/icons.js`.
 Guion y tiempos en `content/notes.js`; cifras en `content/figures.js` (IDs de `sources.md`).

@@ -1,4 +1,4 @@
-// Builds one self-contained HTML of the deck: every stylesheet, script and wall image inlined.
+// Builds one self-contained HTML of the deck: every stylesheet, script and image (app wall, team) inlined.
 // Usage: node tools/build-single.mjs  ->  territoria-pitch.html (open it with a double click).
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -12,8 +12,10 @@ let html = read("index.html");
 html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, p) => `<style>/* ${p} */\n${safe(read(p))}\n</style>`);
 
 const media = {};
-for (const f of readdirSync(join(root, "media/app")).filter((f) => f.endsWith(".jpg")).sort()) {
-  media[`media/app/${f}`] = "data:image/jpeg;base64," + readFileSync(join(root, "media/app", f)).toString("base64");
+for (const dir of ["media/app", "media/team"]) {
+  for (const f of readdirSync(join(root, dir)).filter((f) => f.endsWith(".jpg")).sort()) {
+    media[`${dir}/${f}`] = "data:image/jpeg;base64," + readFileSync(join(root, dir, f)).toString("base64");
+  }
 }
 const mediaTag = `<script>/* media */\nwindow.Pitch.media = ${JSON.stringify(media)};\n</script>`;
 

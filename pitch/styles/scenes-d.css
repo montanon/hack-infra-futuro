@@ -223,7 +223,22 @@
 .pl-jobs-h { display: flex; align-items: baseline; gap: 18px; }
 .pl-jobs-h .big { font-size: 96px; }
 .pl-grid.big { height: 200px; }
-.pl-grid.big .ppl-fig { width: 60px; height: 86px; }
+.pl-grid.big { height: 180px; }
+.pl-grid.big .ppl-fig { width: 48px; height: 70px; }
 .pl-jobs-l { font-size: var(--text-md); }
 .pl-grid { position: relative; height: 120px; margin-top: 10px; }
 .pl-grid.yellow { color: var(--c-yellow); } .pl-grid.green { color: var(--c-green); }
+
+/* team: round photos with names, call to action, thanks */
+.team-brand { top: 70px; }
+.team-sub { left: 0; right: 0; top: 160px; text-align: center; font-size: var(--text-md); color: var(--c-muted); }
+.team-p { top: 260px; width: 300px; text-align: center; }
+.team-p img { display: block; width: 300px; height: 300px; border-radius: 50%; object-fit: cover; border: 6px solid var(--c-surface); box-shadow: var(--shadow); }
+.team-p b { display: block; margin: 22px -60px 0; white-space: nowrap; font: 700 32px var(--font-display); color: var(--c-fg); }
+.team-cta { left: 0; right: 0; top: 720px; text-align: center; font: 700 44px var(--font-display); color: var(--c-green); }
+.team-thanks { left: 0; right: 0; top: 830px; text-align: center; font: 700 72px var(--font-display); color: var(--c-blue); }
+
+/* jobs: the other benefits, to the right of the figures */
+.more { left: 1300px; width: 510px; height: 150px; display: flex; align-items: center; gap: 26px; box-sizing: border-box; }
+.more .ico { position: relative; width: 72px; height: 72px; flex: none; }
+.more b { font: 700 34px var(--font-display); line-height: 1.2; }

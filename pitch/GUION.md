@@ -40,12 +40,12 @@ No competimos con el SEIA: lo usamos. Territoria prepara a la empresa para llega
 | Parte | Diapos | Qué pasa | Tiempo |
 |---|---|---|---|
 | **1 · El problema** | 1 a 3 | Dominga, 13 años. No es la excepción: más de 2 años en vez de 6 meses, US$ 8 M perdidos cada día. La señora Juanita espera | 0:00 – 0:42 |
-| **2 · La solución y la demo** | 4 a 6 | Sin Territoria, un ping-pong. La frase. Un expediente compartido y un agente. Proyectos que avanzan traen empleo: 40.000 + 23.000. Demo en vivo | 0:42 – 1:49 |
-| **3 · Lo innovador** | 7 y 8 | En qué nos diferenciamos (hasta la señora Juanita ve el expediente). Lo difícil: un agente que revisa como el Estado, medido | 1:49 – 2:26 |
-| **4 · Qué sigue** | 9 | Medirlo en más proyectos y llevarlo a todo el SEIA: hasta US$ 680 M al año | 2:26 – 2:39 |
-| **5 · La frase otra vez** | 10 | "Para terminar: hicimos Territoria para que…" y la señora Juanita | 2:39 – 2:55 |
+| **2 · La solución y la demo** | 4 a 6 | Sin Territoria, un ping-pong. La frase. Un expediente compartido y un agente. Proyectos que avanzan: 40.000 + 23.000 empleos, agua y energía a tiempo, comunidades con respuesta. Demo en vivo | 0:42 – 1:44 |
+| **3 · Lo innovador** | 7 y 8 | En qué nos diferenciamos (hasta la señora Juanita ve el expediente). Lo difícil: un agente que revisa como el Estado, medido | 1:44 – 2:21 |
+| **4 · Qué sigue** | 9 | Medirlo en más proyectos y llevarlo a todo el SEIA: hasta US$ 680 M al año | 2:21 – 2:34 |
+| **5 · La frase otra vez** | 10 y 11 | "Para terminar: hicimos Territoria para que…" y la señora Juanita. El equipo: "¿Quieres tu propio agente? Escríbenos. ¡Muchas gracias!" | 2:34 – 2:58 |
 
-Las diapos suman 2:55; la narración dura unos **2:42** a ritmo tranquilo, así que tienes un poco de aire. Incluye unos 22 s de demo en vivo.
+Las diapos suman 2:58; la narración dura unos **2:55** a ritmo tranquilo: no agregues frases. 
 
 ## Cómo responde a la rúbrica
 
@@ -92,28 +92,28 @@ Sin Territoria, el expediente va y viene entre todos: **un ping-pong.** *(Apunta
 
 **[→ clic]** guía las respuestas
 
-**[→ clic]** y avisa los plazos.
+**[→ clic]** y muestra el estado del proyecto.
 
 > La frase es lo más importante del pitch: dila completa, sin apuro, mirando al jurado.
 
-### 5. Proyectos que avanzan, empleos que llegan · La solución · 8 s (de 1:11 a 1:19)
-Proyectos que avanzan traen empleo: cuarenta mil de construcción y veintitrés mil permanentes esperan.
+### 5. Proyectos que avanzan, beneficios que llegan · La solución · 13 s (de 1:11 a 1:24)
+Proyectos que avanzan traen empleo: cuarenta mil de construcción y veintitrés mil permanentes esperan. Y también agua y energía a tiempo, y comunidades con respuesta.
 
 > Es lo que se gana cuando los proyectos avanzan. Ojo: son empleos que *esperan*, no empleos que crea Territoria.
 
-### 6. La plataforma hoy · La solución, en vivo · 30 s (de 1:19 a 1:49)
+### 6. La plataforma hoy · La solución, en vivo · 20 s (de 1:24 a 1:44)
 Y no es una maqueta: es Territoria, con los treinta mil proyectos reales del SEIA. Se los muestro.
 
-> Cambia a la app: tienes unos 22 s de demo en vivo. Muestra una sola cosa.
+> Cambia a la app: tienes unos 12 s de demo en vivo. Muestra una sola cosa.
 
-### 7. ¿En qué nos diferenciamos? · Lo innovador · 13 s (de 1:49 a 2:02)
+### 7. ¿En qué nos diferenciamos? · Lo innovador · 13 s (de 1:44 a 1:57)
 ¿La diferencia? Hoy, la empresa sabe qué corregir después de ingresar.
 
 **[→ clic]** Con Territoria, lo sabe antes.
 
 **[→ clic]** Y todos ven el mismo expediente. Sí: hasta la señora Juanita.
 
-### 8. Lo difícil · Lo innovador · 24 s (de 2:02 a 2:26)
+### 8. Lo difícil · Lo innovador · 24 s (de 1:57 a 2:21)
 Lo difícil: un agente que revisa como el Estado. En un caso real, el SEA tardó cincuenta y tres días en observar; el agente, menos de un minuto.
 
 **[→ clic]** Anticipa una de cada cuatro observaciones, y cerca de la mitad de lo que dice coincide con una real. Por tres centavos.
@@ -122,15 +122,20 @@ Lo difícil: un agente que revisa como el Estado. En un caso real, el SEA tardó
 
 > Si preguntan: es el caso con que desarrollamos el agente; falta medirlo en uno nuevo (está escrito abajo en la diapo).
 
-### 9. Qué sigue · Qué sigue · 13 s (de 2:26 a 2:39)
+### 9. Qué sigue · Qué sigue · 13 s (de 2:21 a 2:34)
 ¿Qué sigue? Medirlo en más proyectos y llevarlo a todo el SEIA: unos doscientos sesenta millones de dólares ahorrados al año.
 
 **[→ clic]** Revisando en cada ronda, hasta seiscientos ochenta millones.
 
-### 10. Cierre: la frase otra vez · 16 s (de 2:39 a 2:55)
+### 10. Cierre: la frase otra vez · 16 s (de 2:34 a 2:50)
 **Para terminar: hicimos Territoria para que quien quiere construir en Chile pueda corregir su proyecto antes de entrar al SEIA, sin perder meses en idas y vueltas.** Y la señora Juanita, por fin, sabe qué va a pasar.
 
 > Detrás crecen las pilas de hojas: cada hoja es un año en el SEIA, Dominga en rojo. Termina y quédate en silencio un segundo.
+
+### 11. El equipo · 8 s (de 2:50 a 2:58)
+Somos un equipo de energía, informática y mecánica. ¿Quieres tu propio agente? Escríbenos. **¡Muchas gracias!**
+
+> Las fotos aparecen una a una: Ricardo Olalquiaga, Sebastián Montagna, Alonso Utreras y Trinidad Valenzuela. Termina con "¡Muchas gracias!" y sonríe.
 
 ## La demo en vivo (diapo 6, unos 13 s)
 
