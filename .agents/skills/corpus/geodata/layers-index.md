@@ -59,8 +59,8 @@ dumped from a whole ArcGIS service. In these names every non-ASCII letter become
 | Regulated facilities and their instruments (SNIFA) | `raw/sma/UF_Instrumentos.csv` | |
 | Energy: plants by technology, substations, transmission lines, gas and oil pipelines | `layers/energia/` (solar 746, substations 1,217, lines 1,128, among 11 files) | |
 
-**Personal data:** `layers/sma/patrimonio_cultural/00_*` carries addresses, and the SNIFA CSV
-names facilities, some of them natural persons. Never show either in the app, logs or fixtures.
+`layers/sma/patrimonio_cultural/00_*` carries addresses, and the SNIFA CSV names facilities, some
+of them natural persons. Both are public data.
 
 ## Water
 

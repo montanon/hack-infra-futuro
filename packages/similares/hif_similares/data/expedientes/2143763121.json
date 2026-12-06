@@ -1,0 +1,1241 @@
+{
+  "id": "2143763121",
+  "source": "montanon/seia-benchmark-data (private submodule, ADR-0014)",
+  "captured": "2026-12-05",
+  "actuaciones": [
+    {
+      "row": 1,
+      "doc_type": "Declaración de impacto ambiental (DIA)",
+      "date": "2019-07-17",
+      "folio": "2019-13-92-1",
+      "numero_oficial": null,
+      "emisor_kind": "titular",
+      "agency": null,
+      "hito": "presentacion"
+    },
+    {
+      "row": 2,
+      "doc_type": "Carta de envío texto radiodifusión",
+      "date": "2019-07-17",
+      "folio": "2019-13-92-2",
+      "numero_oficial": null,
+      "emisor_kind": "titular",
+      "agency": null,
+      "hito": null
+    },
+    {
+      "row": 3,
+      "doc_type": "Resolución de Admisibilidad",
+      "date": "2019-07-19",
+      "folio": "2019-13-92-3",
+      "numero_oficial": "394/2019",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": "admision"
+    },
+    {
+      "row": 4,
+      "doc_type": "Notificación de documento",
+      "date": "2019-07-22",
+      "folio": "2019-13-92-4",
+      "numero_oficial": null,
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 5,
+      "doc_type": "Solicitud de evaluación de DIA a municipalidad",
+      "date": "2019-07-22",
+      "folio": "2019-13-92-5",
+      "numero_oficial": "1269",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 6,
+      "doc_type": "Oficio solicitud de evaluación DIA",
+      "date": "2019-07-22",
+      "folio": "2019-13-92-6",
+      "numero_oficial": "1267",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 7,
+      "doc_type": "Solicitud de evaluación de DIA a gobierno regional",
+      "date": "2019-07-22",
+      "folio": "2019-13-92-7",
+      "numero_oficial": "1268",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 8,
+      "doc_type": "Carta de visación del texto para difusión",
+      "date": "2019-07-22",
+      "folio": "2019-13-92-8",
+      "numero_oficial": "1270",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 9,
+      "doc_type": "Notificación de documento",
+      "date": "2019-07-22",
+      "folio": "2019-13-92-9",
+      "numero_oficial": null,
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 10,
+      "doc_type": "Registro de publicación en Diario Oficial",
+      "date": "2019-08-01",
+      "folio": "2019-13-92-10",
+      "numero_oficial": null,
+      "emisor_kind": "oaeca",
+      "agency": "Servicio de Evaluación Ambiental Dirección Ejecutiva",
+      "hito": null
+    },
+    {
+      "row": 11,
+      "doc_type": "Registro de publicación en diario de circulación nacional o regional",
+      "date": "2019-08-01",
+      "folio": "2019-13-92-11",
+      "numero_oficial": null,
+      "emisor_kind": "oaeca",
+      "agency": "Servicio de Evaluación Ambiental Dirección Ejecutiva",
+      "hito": null
+    },
+    {
+      "row": 12,
+      "doc_type": "Oficio de distribución para municipalidades y direcciones regionales SEA",
+      "date": "2019-08-01",
+      "folio": "2019-13-92-12",
+      "numero_oficial": "190843",
+      "emisor_kind": "oaeca",
+      "agency": "Servicio de Evaluación Ambiental Dirección Ejecutiva",
+      "hito": null
+    },
+    {
+      "row": 13,
+      "doc_type": "Invitación a Reunión Comité Técnico",
+      "date": "2019-08-01",
+      "folio": "2019-13-92-13",
+      "numero_oficial": "1341",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 14,
+      "doc_type": "Oficio no participación en la evaluación",
+      "date": "2019-08-02",
+      "folio": "2019-13-92-14",
+      "numero_oficial": "590",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Agricultura",
+      "hito": null
+    },
+    {
+      "row": 15,
+      "doc_type": "Registro acta de Comité Técnico",
+      "date": "2019-08-06",
+      "folio": "2019-13-92-15",
+      "numero_oficial": "03/2019",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 16,
+      "doc_type": "Lista de Asistencia a Reunión",
+      "date": "2019-08-06",
+      "folio": "2019-13-92-16",
+      "numero_oficial": "S/N",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 17,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2019-08-09",
+      "folio": "2019-13-92-17",
+      "numero_oficial": "100/187/2019",
+      "emisor_kind": "oaeca",
+      "agency": "Ilustre Municipalidad de Cerrillos",
+      "hito": null
+    },
+    {
+      "row": 18,
+      "doc_type": "Oficio no participación en la evaluación",
+      "date": "2019-08-09",
+      "folio": "2019-13-92-18",
+      "numero_oficial": "17285",
+      "emisor_kind": "oaeca",
+      "agency": "SEC",
+      "hito": null
+    },
+    {
+      "row": 19,
+      "doc_type": "Oficio pronunciamiento conforme sobre DIA",
+      "date": "2019-08-12",
+      "folio": "2019-13-92-19",
+      "numero_oficial": "2016",
+      "emisor_kind": "oaeca",
+      "agency": "SAG",
+      "hito": null
+    },
+    {
+      "row": 20,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2019-08-12",
+      "folio": "2019-13-92-20",
+      "numero_oficial": "45",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Energía",
+      "hito": null
+    },
+    {
+      "row": 21,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2019-08-13",
+      "folio": "2019-13-92-21",
+      "numero_oficial": "1290",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Desarrollo Social y Familia",
+      "hito": null
+    },
+    {
+      "row": 22,
+      "doc_type": "Oficio pronunciamiento conforme sobre DIA",
+      "date": "2019-08-13",
+      "folio": "2019-13-92-22",
+      "numero_oficial": "840",
+      "emisor_kind": "oaeca",
+      "agency": "DOH",
+      "hito": null
+    },
+    {
+      "row": 23,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2019-08-13",
+      "folio": "2019-13-92-23",
+      "numero_oficial": "4829",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Salud",
+      "hito": null
+    },
+    {
+      "row": 24,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2019-08-14",
+      "folio": "2019-13-92-24",
+      "numero_oficial": "SRM RMS N° 197/2019 (sea - seia - dia)",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI MOP Región Metropolitana de Santiago",
+      "hito": null
+    },
+    {
+      "row": 25,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2019-08-16",
+      "folio": "2019-13-92-25",
+      "numero_oficial": "1800/44/2019",
+      "emisor_kind": "oaeca",
+      "agency": "Ilustre Municipalidad de Maipú",
+      "hito": null
+    },
+    {
+      "row": 26,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2019-08-16",
+      "folio": "2019-13-92-26",
+      "numero_oficial": "1021",
+      "emisor_kind": "oaeca",
+      "agency": "Ilustre Municipalidad de San Bernardo",
+      "hito": null
+    },
+    {
+      "row": 27,
+      "doc_type": "Solicitud de inicio de PAC grupo de personas naturales",
+      "date": "2019-08-19",
+      "folio": "2019-13-92-27",
+      "numero_oficial": "S/N",
+      "emisor_kind": "unknown",
+      "agency": null,
+      "hito": null
+    },
+    {
+      "row": 28,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2019-08-19",
+      "folio": "2019-13-92-28",
+      "numero_oficial": "1024",
+      "emisor_kind": "oaeca",
+      "agency": "DGA",
+      "hito": null
+    },
+    {
+      "row": 29,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2019-08-19",
+      "folio": "2019-13-92-29",
+      "numero_oficial": "692",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI Medio Ambiente",
+      "hito": null
+    },
+    {
+      "row": 30,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2019-08-20",
+      "folio": "2019-13-92-30",
+      "numero_oficial": "423",
+      "emisor_kind": "oaeca",
+      "agency": "Superintendencia de Servicios Sanitarios",
+      "hito": null
+    },
+    {
+      "row": 31,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2019-08-21",
+      "folio": "2019-13-92-31",
+      "numero_oficial": "7977",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Transportes y Telecomunicaciones",
+      "hito": null
+    },
+    {
+      "row": 32,
+      "doc_type": "Oficio no participación en la evaluación",
+      "date": "2019-08-21",
+      "folio": "2019-13-92-32",
+      "numero_oficial": "3299",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Bienes Nacionales",
+      "hito": null
+    },
+    {
+      "row": 33,
+      "doc_type": "Acreditación aviso radial",
+      "date": "2019-08-22",
+      "folio": "2019-13-92-33",
+      "numero_oficial": null,
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 34,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2019-08-23",
+      "folio": "2019-13-92-34",
+      "numero_oficial": "3962",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Vivienda y Urbanismo",
+      "hito": null
+    },
+    {
+      "row": 35,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2019-08-23",
+      "folio": "2019-13-92-35",
+      "numero_oficial": "3962",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Vivienda y Urbanismo",
+      "hito": null
+    },
+    {
+      "row": 36,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2019-08-27",
+      "folio": "2019-13-92-36",
+      "numero_oficial": "3685",
+      "emisor_kind": "oaeca",
+      "agency": "Consejo de Monumentos Nacionales",
+      "hito": null
+    },
+    {
+      "row": 37,
+      "doc_type": "Informe consolidado de solicitud de aclaraciones, rectificaciones y/o ampliaciones a la DIA (ICSARA)",
+      "date": "2019-08-29",
+      "folio": "2019-13-92-37",
+      "numero_oficial": "1552",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": "icsara_1"
+    },
+    {
+      "row": 38,
+      "doc_type": "Notificación de documento",
+      "date": "2019-08-29",
+      "folio": "2019-13-92-38",
+      "numero_oficial": null,
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 39,
+      "doc_type": "Oficio pronunciamiento conforme sobre DIA",
+      "date": "2019-08-30",
+      "folio": "2019-13-92-39",
+      "numero_oficial": "08460",
+      "emisor_kind": "oaeca",
+      "agency": "Servicio de Vivienda y Urbanización SERVIU",
+      "hito": null
+    },
+    {
+      "row": 40,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2019-09-02",
+      "folio": "2019-13-92-40",
+      "numero_oficial": "3526",
+      "emisor_kind": "oaeca",
+      "agency": "Gobierno Regional",
+      "hito": null
+    },
+    {
+      "row": 41,
+      "doc_type": "Resolución de NO Inicio de PAC",
+      "date": "2019-09-09",
+      "folio": "2019-13-92-41",
+      "numero_oficial": "0532",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 42,
+      "doc_type": "Of. Complementario al Pronunciamiento con Observaciones",
+      "date": "2019-09-09",
+      "folio": "2019-13-92-42",
+      "numero_oficial": "100/214/2019",
+      "emisor_kind": "oaeca",
+      "agency": "Ilustre Municipalidad de Cerrillos",
+      "hito": null
+    },
+    {
+      "row": 43,
+      "doc_type": "Notificación de documento",
+      "date": "2019-09-09",
+      "folio": "2019-13-92-43",
+      "numero_oficial": null,
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 44,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2019-09-10",
+      "folio": "2019-13-92-44",
+      "numero_oficial": "3728",
+      "emisor_kind": "oaeca",
+      "agency": "Gobierno Regional",
+      "hito": null
+    },
+    {
+      "row": 45,
+      "doc_type": "Registro de publicación en Diario Oficial",
+      "date": "2019-09-24",
+      "folio": "2019-13-92-45",
+      "numero_oficial": "1",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 46,
+      "doc_type": "Registro de publicación en diario de circulación nacional o regional",
+      "date": "2019-09-24",
+      "folio": "2019-13-92-46",
+      "numero_oficial": "1",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 47,
+      "doc_type": "Carta solicitud de extensión de suspensión de plazo",
+      "date": "2019-10-16",
+      "folio": "2019-13-92-47",
+      "numero_oficial": null,
+      "emisor_kind": "titular",
+      "agency": null,
+      "hito": null
+    },
+    {
+      "row": 48,
+      "doc_type": "Resolución de Extensión de la Suspensión de Plazo",
+      "date": "2019-10-17",
+      "folio": "2019-13-92-48",
+      "numero_oficial": "600/2019",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 49,
+      "doc_type": "Notificación de documento",
+      "date": "2019-10-18",
+      "folio": "2019-13-92-49",
+      "numero_oficial": null,
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 50,
+      "doc_type": "Resolución Exenta",
+      "date": "2019-10-21",
+      "folio": "2019-13-92-50",
+      "numero_oficial": "1036",
+      "emisor_kind": "oaeca",
+      "agency": "Servicio de Evaluación Ambiental Dirección Ejecutiva",
+      "hito": null
+    },
+    {
+      "row": 51,
+      "doc_type": "Adenda",
+      "date": "2019-10-30",
+      "folio": "2019-13-92-51",
+      "numero_oficial": null,
+      "emisor_kind": "titular",
+      "agency": null,
+      "hito": null
+    },
+    {
+      "row": 52,
+      "doc_type": "Solicitud de evaluación de Adenda",
+      "date": "2019-11-04",
+      "folio": "2019-13-92-52",
+      "numero_oficial": "1903",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 53,
+      "doc_type": "Recurso de Reposición",
+      "date": "2019-11-07",
+      "folio": null,
+      "numero_oficial": "22.371/19",
+      "emisor_kind": "citizen",
+      "agency": null,
+      "hito": null
+    },
+    {
+      "row": 54,
+      "doc_type": "Resolución rechaza recurso administrativo",
+      "date": "2019-11-08",
+      "folio": null,
+      "numero_oficial": "0641",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 55,
+      "doc_type": "Oficio pronunciamiento con observaciones sobre adenda",
+      "date": "2019-11-15",
+      "folio": "2019-13-92-53",
+      "numero_oficial": "100/266/2019",
+      "emisor_kind": "oaeca",
+      "agency": "Ilustre Municipalidad de Cerrillos",
+      "hito": null
+    },
+    {
+      "row": 56,
+      "doc_type": "Oficio pronunciamiento con observaciones sobre adenda",
+      "date": "2019-11-18",
+      "folio": "2019-13-92-54",
+      "numero_oficial": "999",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI Medio Ambiente",
+      "hito": null
+    },
+    {
+      "row": 57,
+      "doc_type": "Oficio pronunciamiento con observaciones sobre adenda",
+      "date": "2019-11-19",
+      "folio": "2019-13-92-55",
+      "numero_oficial": "SRM RMS N° 289/2019 (sea - seia -adenda)",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI MOP Región Metropolitana de Santiago",
+      "hito": null
+    },
+    {
+      "row": 58,
+      "doc_type": "Oficio pronunciamiento conforme sobre adenda",
+      "date": "2019-11-20",
+      "folio": "2019-13-92-56",
+      "numero_oficial": "079",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Energía",
+      "hito": null
+    },
+    {
+      "row": 59,
+      "doc_type": "Oficio pronunciamiento conforme sobre adenda",
+      "date": "2019-11-21",
+      "folio": "2019-13-92-57",
+      "numero_oficial": "6450",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Salud",
+      "hito": null
+    },
+    {
+      "row": 60,
+      "doc_type": "Oficio pronunciamiento con observaciones sobre adenda",
+      "date": "2019-11-22",
+      "folio": "2019-13-92-58",
+      "numero_oficial": "1516",
+      "emisor_kind": "oaeca",
+      "agency": "DGA",
+      "hito": null
+    },
+    {
+      "row": 61,
+      "doc_type": "Oficio pronunciamiento conforme sobre adenda",
+      "date": "2019-11-25",
+      "folio": "2019-13-92-59",
+      "numero_oficial": "573",
+      "emisor_kind": "oaeca",
+      "agency": "Superintendencia de Servicios Sanitarios",
+      "hito": null
+    },
+    {
+      "row": 62,
+      "doc_type": "Oficio pronunciamiento conforme sobre adenda",
+      "date": "2019-11-25",
+      "folio": "2019-13-92-60",
+      "numero_oficial": "4577",
+      "emisor_kind": "oaeca",
+      "agency": "Gobierno Regional",
+      "hito": null
+    },
+    {
+      "row": 63,
+      "doc_type": "Oficio pronunciamiento con observaciones sobre adenda",
+      "date": "2019-11-26",
+      "folio": "2019-13-92-61",
+      "numero_oficial": "1439",
+      "emisor_kind": "oaeca",
+      "agency": "Ilustre Municipalidad de San Bernardo",
+      "hito": null
+    },
+    {
+      "row": 64,
+      "doc_type": "Oficio pronunciamiento con observaciones sobre adenda",
+      "date": "2019-11-26",
+      "folio": "2019-13-92-62",
+      "numero_oficial": "1800/66/2019",
+      "emisor_kind": "oaeca",
+      "agency": "Ilustre Municipalidad de Maipú",
+      "hito": null
+    },
+    {
+      "row": 65,
+      "doc_type": "Oficio no participación en la evaluación",
+      "date": "2019-11-27",
+      "folio": "2019-13-92-63",
+      "numero_oficial": "5968",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Bienes Nacionales",
+      "hito": null
+    },
+    {
+      "row": 66,
+      "doc_type": "Oficio pronunciamiento con observaciones sobre adenda",
+      "date": "2019-11-28",
+      "folio": "2019-13-92-64",
+      "numero_oficial": "5311",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Vivienda y Urbanismo",
+      "hito": null
+    },
+    {
+      "row": 67,
+      "doc_type": "Oficio pronunciamiento con observaciones sobre adenda",
+      "date": "2019-12-03",
+      "folio": "2019-13-92-65",
+      "numero_oficial": "6666",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Salud",
+      "hito": null
+    },
+    {
+      "row": 68,
+      "doc_type": "Oficio pronunciamiento conforme sobre adenda",
+      "date": "2019-12-03",
+      "folio": "2019-13-92-66",
+      "numero_oficial": "2145",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Desarrollo Social y Familia",
+      "hito": null
+    },
+    {
+      "row": 69,
+      "doc_type": "Oficio pronunciamiento conforme sobre adenda",
+      "date": "2019-12-05",
+      "folio": "2019-13-92-67",
+      "numero_oficial": "4719",
+      "emisor_kind": "oaeca",
+      "agency": "Gobierno Regional",
+      "hito": null
+    },
+    {
+      "row": 70,
+      "doc_type": "Oficio pronunciamiento conforme sobre adenda",
+      "date": "2019-12-06",
+      "folio": "2019-13-92-68",
+      "numero_oficial": "11634",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Transportes y Telecomunicaciones",
+      "hito": null
+    },
+    {
+      "row": 71,
+      "doc_type": "Oficio pronunciamiento con observaciones sobre adenda",
+      "date": "2019-12-06",
+      "folio": "2019-13-92-69",
+      "numero_oficial": "5157",
+      "emisor_kind": "oaeca",
+      "agency": "Consejo de Monumentos Nacionales",
+      "hito": null
+    },
+    {
+      "row": 72,
+      "doc_type": "Informe consolidado de solicitud de aclaraciones, rectificaciones y/o ampliaciones complementario (ICSARA)",
+      "date": "2019-12-09",
+      "folio": "2019-13-92-70",
+      "numero_oficial": "2141",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": "icsara_2"
+    },
+    {
+      "row": 73,
+      "doc_type": "Notificación de documento",
+      "date": "2019-12-09",
+      "folio": "2019-13-92-71",
+      "numero_oficial": null,
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 74,
+      "doc_type": "Adenda complementaria",
+      "date": "2020-01-22",
+      "folio": "2019-13-92-72",
+      "numero_oficial": null,
+      "emisor_kind": "titular",
+      "agency": null,
+      "hito": null
+    },
+    {
+      "row": 75,
+      "doc_type": "Solicitud de evaluación de Adenda",
+      "date": "2020-01-22",
+      "folio": "2019-13-92-73",
+      "numero_oficial": "0130",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 76,
+      "doc_type": "Resolución de ampliación de plazo",
+      "date": "2020-01-24",
+      "folio": "2019-13-92-74",
+      "numero_oficial": "058/2020",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 77,
+      "doc_type": "Notificación de documento",
+      "date": "2020-01-24",
+      "folio": "2019-13-92-75",
+      "numero_oficial": null,
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 78,
+      "doc_type": "Oficio pronunciamiento conforme sobre adenda",
+      "date": "2020-01-30",
+      "folio": "2019-13-92-76",
+      "numero_oficial": "87",
+      "emisor_kind": "oaeca",
+      "agency": "Ilustre Municipalidad de San Bernardo",
+      "hito": null
+    },
+    {
+      "row": 79,
+      "doc_type": "Oficio pronunciamiento conforme sobre adenda",
+      "date": "2020-01-30",
+      "folio": "2019-13-92-77",
+      "numero_oficial": "79",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI Medio Ambiente",
+      "hito": null
+    },
+    {
+      "row": 80,
+      "doc_type": "Oficio pronunciamiento conforme sobre adenda",
+      "date": "2020-01-31",
+      "folio": "2019-13-92-78",
+      "numero_oficial": "SRM RMS N°034/2020 (sea - seia - adenda c)",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI MOP Región Metropolitana de Santiago",
+      "hito": null
+    },
+    {
+      "row": 81,
+      "doc_type": "Oficio pronunciamiento conforme sobre adenda",
+      "date": "2020-01-31",
+      "folio": "2019-13-92-79",
+      "numero_oficial": "549",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Salud",
+      "hito": null
+    },
+    {
+      "row": 82,
+      "doc_type": "Oficio pronunciamiento con observaciones sobre adenda",
+      "date": "2020-01-31",
+      "folio": "2019-13-92-80",
+      "numero_oficial": "135",
+      "emisor_kind": "oaeca",
+      "agency": "DGA",
+      "hito": null
+    },
+    {
+      "row": 83,
+      "doc_type": "Oficio pronunciamiento con observaciones sobre adenda",
+      "date": "2020-02-03",
+      "folio": "2019-13-92-81",
+      "numero_oficial": "100/031/2020",
+      "emisor_kind": "oaeca",
+      "agency": "Ilustre Municipalidad de Cerrillos",
+      "hito": null
+    },
+    {
+      "row": 84,
+      "doc_type": "Invitación a Reunión Comité Técnico",
+      "date": "2020-02-04",
+      "folio": "2019-13-92-82",
+      "numero_oficial": "0169",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 85,
+      "doc_type": "Solicitud de informe adicional",
+      "date": "2020-02-04",
+      "folio": "2019-13-92-83",
+      "numero_oficial": "0203",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 86,
+      "doc_type": "Registro acta de Comité Técnico",
+      "date": "2020-02-04",
+      "folio": "2019-13-92-84",
+      "numero_oficial": "01/2020",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 87,
+      "doc_type": "Lista de Asistencia a Reunión",
+      "date": "2020-02-04",
+      "folio": "2019-13-92-85",
+      "numero_oficial": "S/N",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 88,
+      "doc_type": "Oficio pronunciamiento conforme sobre adenda",
+      "date": "2020-02-05",
+      "folio": "2019-13-92-86",
+      "numero_oficial": "526",
+      "emisor_kind": "oaeca",
+      "agency": "Consejo de Monumentos Nacionales",
+      "hito": null
+    },
+    {
+      "row": 89,
+      "doc_type": "Oficio pronunciamiento con observaciones sobre adenda",
+      "date": "2020-02-07",
+      "folio": "2019-13-92-87",
+      "numero_oficial": "1800/03/2020",
+      "emisor_kind": "oaeca",
+      "agency": "Ilustre Municipalidad de Maipú",
+      "hito": null
+    },
+    {
+      "row": 90,
+      "doc_type": "Oficio entrega informe adicional",
+      "date": "2020-02-07",
+      "folio": "2019-13-92-88",
+      "numero_oficial": "158",
+      "emisor_kind": "oaeca",
+      "agency": "DGA",
+      "hito": null
+    },
+    {
+      "row": 91,
+      "doc_type": "Oficio pronunciamiento conforme sobre adenda",
+      "date": "2020-02-07",
+      "folio": "2019-13-92-89",
+      "numero_oficial": "679",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Vivienda y Urbanismo",
+      "hito": null
+    },
+    {
+      "row": 92,
+      "doc_type": "Informe consolidado de la evaluación de impacto ambiental (ICE)",
+      "date": "2020-02-07",
+      "folio": "2019-13-92-90",
+      "numero_oficial": null,
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 93,
+      "doc_type": "Oficio pronunciamiento conforme sobre adenda",
+      "date": "2020-02-10",
+      "folio": "2019-13-92-91",
+      "numero_oficial": "679",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Vivienda y Urbanismo",
+      "hito": null
+    },
+    {
+      "row": 94,
+      "doc_type": "Oficio envío de RCA",
+      "date": "2020-02-25",
+      "folio": "2019-13-92-92",
+      "numero_oficial": "0361",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 95,
+      "doc_type": "Carta titular RCA",
+      "date": "2020-02-25",
+      "folio": "2019-13-92-93",
+      "numero_oficial": "0362",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 96,
+      "doc_type": "Resolución de Calificación Ambiental (RCA)",
+      "date": "2020-02-25",
+      "folio": "2019-13-92-94",
+      "numero_oficial": "127/2020",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": "rca"
+    },
+    {
+      "row": 97,
+      "doc_type": "Notificación de documento",
+      "date": "2020-02-25",
+      "folio": "2019-13-92-95",
+      "numero_oficial": null,
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 98,
+      "doc_type": "Registro de Acta Comisión de Evaluación",
+      "date": "2020-03-18",
+      "folio": "2019-13-92-96",
+      "numero_oficial": null,
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 99,
+      "doc_type": "Recurso de Invalidación",
+      "date": "2020-04-12",
+      "folio": null,
+      "numero_oficial": "6149",
+      "emisor_kind": "citizen",
+      "agency": null,
+      "hito": null
+    },
+    {
+      "row": 100,
+      "doc_type": "Documento de Apoyo",
+      "date": "2020-04-12",
+      "folio": null,
+      "numero_oficial": "6149-B",
+      "emisor_kind": "citizen",
+      "agency": null,
+      "hito": null
+    },
+    {
+      "row": 101,
+      "doc_type": "Recurso de Invalidación",
+      "date": "2020-04-12",
+      "folio": null,
+      "numero_oficial": "6179",
+      "emisor_kind": "citizen",
+      "agency": null,
+      "hito": null
+    },
+    {
+      "row": 102,
+      "doc_type": "Resuelve lo que Indica",
+      "date": "2020-05-04",
+      "folio": null,
+      "numero_oficial": "247/2020",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 103,
+      "doc_type": "Resolución Inicia proceso de invalidación",
+      "date": "2020-05-04",
+      "folio": null,
+      "numero_oficial": "248/2020",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 104,
+      "doc_type": "Resuelve lo que Indica",
+      "date": "2020-05-04",
+      "folio": null,
+      "numero_oficial": "247/2020",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 105,
+      "doc_type": "Resolución Inicia proceso de invalidación",
+      "date": "2020-05-04",
+      "folio": null,
+      "numero_oficial": "248/2020",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 106,
+      "doc_type": "Solicita lo que indica",
+      "date": "2020-05-26",
+      "folio": null,
+      "numero_oficial": "005",
+      "emisor_kind": "titular",
+      "agency": null,
+      "hito": null
+    },
+    {
+      "row": 107,
+      "doc_type": "Resuelve lo que Indica",
+      "date": "2020-05-26",
+      "folio": null,
+      "numero_oficial": "260",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 108,
+      "doc_type": "Informe de Titular",
+      "date": "2020-05-26",
+      "folio": null,
+      "numero_oficial": "007",
+      "emisor_kind": "titular",
+      "agency": null,
+      "hito": null
+    },
+    {
+      "row": 109,
+      "doc_type": "Recurso de Reposición",
+      "date": "2020-05-27",
+      "folio": null,
+      "numero_oficial": "08",
+      "emisor_kind": "titular",
+      "agency": null,
+      "hito": null
+    },
+    {
+      "row": 110,
+      "doc_type": "Solicita lo que indica",
+      "date": "2020-06-03",
+      "folio": null,
+      "numero_oficial": "009",
+      "emisor_kind": "citizen",
+      "agency": null,
+      "hito": null
+    },
+    {
+      "row": 111,
+      "doc_type": "Resolución rechaza recurso de reposición",
+      "date": "2020-06-05",
+      "folio": null,
+      "numero_oficial": "293/2020",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 112,
+      "doc_type": "Solicita lo que indica",
+      "date": "2020-06-22",
+      "folio": null,
+      "numero_oficial": "011",
+      "emisor_kind": "citizen",
+      "agency": null,
+      "hito": null
+    },
+    {
+      "row": 113,
+      "doc_type": "Solicita lo que indica",
+      "date": "2020-06-22",
+      "folio": null,
+      "numero_oficial": "012",
+      "emisor_kind": "citizen",
+      "agency": null,
+      "hito": null
+    },
+    {
+      "row": 114,
+      "doc_type": "Rechaza solicitud de invalidación",
+      "date": "2021-01-13",
+      "folio": null,
+      "numero_oficial": "524-2020",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 115,
+      "doc_type": "Rechaza solicitud de invalidación",
+      "date": "2021-01-13",
+      "folio": null,
+      "numero_oficial": "524-2020",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 116,
+      "doc_type": "Resolución rechaza recurso administrativo",
+      "date": "2021-01-13",
+      "folio": null,
+      "numero_oficial": "524-2020",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 117,
+      "doc_type": "Resolución rechaza recurso administrativo",
+      "date": "2021-01-13",
+      "folio": null,
+      "numero_oficial": "524-2020",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 118,
+      "doc_type": "Resolución de rectificación de documento DIA",
+      "date": "2021-07-02",
+      "folio": "2019-13-92-97",
+      "numero_oficial": "463",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 119,
+      "doc_type": "Carta titular",
+      "date": "2024-09-03",
+      "folio": "2019-13-92-98",
+      "numero_oficial": "2024133031024",
+      "emisor_kind": "titular",
+      "agency": null,
+      "hito": null
+    },
+    {
+      "row": 120,
+      "doc_type": "Resolución Exenta",
+      "date": "2024-09-12",
+      "folio": "2019-13-92-99",
+      "numero_oficial": "202413001362",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 121,
+      "doc_type": "Notificación de documento",
+      "date": "2024-09-13",
+      "folio": "2019-13-92-100",
+      "numero_oficial": null,
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 122,
+      "doc_type": "Registro de Acta Comisión de Evaluación",
+      "date": "2024-09-13",
+      "folio": "2019-13-92-101",
+      "numero_oficial": ".",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    }
+  ],
+  "hitos": {
+    "presentacion": 1,
+    "admision": 3,
+    "icsara_1": 37,
+    "icsara_2": 72,
+    "rca": 96
+  },
+  "coverage": {
+    "rows": 122,
+    "rows_with_date": 122,
+    "senders_unclassified": 1,
+    "level": "full",
+    "missing": []
+  }
+}
