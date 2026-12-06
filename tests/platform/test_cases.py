@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, insert, select
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 from sqlmodel import col
@@ -271,5 +271,21 @@ def test_every_stored_kernel_value_is_a_member_of_the_enums(session: Session, ca
     cases.apply_event(session, case.id, E.ADMIT, A.SEA, idempotency_key="v")
     assert cases.unknown_kernel_values(session) == []
 
-    session.execute(update(CaseEvent).where(col(CaseEvent.case_id) == case.id).values(event="not_an_event"))
+    # The log is append-only (HIF-106), so a value from an older kernel arrives as a new row.
+    session.execute(
+        insert(CaseEvent).values(
+            case_id=case.id,
+            seq=2,
+            kind="step",
+            event="not_an_event",
+            actor="sea",
+            from_state="admitted",
+            to_state="admitted",
+            guards=[],
+            inferred=False,
+            legal_source="none",
+            kernel_sha256=fsm.KERNEL_SHA256,
+            idempotency_key="old",
+        )
+    )
     assert cases.unknown_kernel_values(session) == ["event 'not_an_event'"]
