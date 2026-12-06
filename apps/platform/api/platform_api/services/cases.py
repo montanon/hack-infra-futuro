@@ -177,6 +177,14 @@ FORK_KEY_PREFIX = "simulation:fork:"
 """A fork's assumption row (``services/simulations``) carries an idempotency key with this prefix."""
 
 
+def opened_once(session: Session, assumption_key: str) -> SeiaCase | None:
+    """Serialise the callers opening a case with this assumption key (until their transaction ends),
+    then the case one of them already opened with it, if any: a retried request returns that one."""
+    repo = CaseRepository(session)
+    repo.serialize_on(assumption_key)
+    return repo.opened_with(assumption_key)
+
+
 def forked(session: Session, case_ids: Iterable[int]) -> set[int]:
     """Which of these cases are forks of a real expediente ("reproducir desde aquí"), not a seeded demo."""
     ids = list(case_ids)
@@ -204,6 +212,15 @@ def find_case(session: Session, *, expediente_id: int, mode: str) -> SeiaCase | 
 
 def get_case(session: Session, case_id: int) -> SeiaCase:
     case = CaseRepository(session).get(case_id)
+    if case is None:
+        raise CaseNotFoundError(f"no case {case_id}")
+    return case
+
+
+def lock_case(session: Session, case_id: int) -> SeiaCase:
+    """The case, share-locked until the caller's transaction ends: no kernel step on it commits in
+    between, so a check on its state or history still holds when the caller writes."""
+    case = CaseRepository(session).get_for_share(case_id)
     if case is None:
         raise CaseNotFoundError(f"no case {case_id}")
     return case

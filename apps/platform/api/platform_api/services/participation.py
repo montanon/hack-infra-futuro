@@ -184,6 +184,9 @@ def submit(
         return _same_or_conflict(earlier, process, text)
     if process.kind not in CITIZEN_KINDS:
         raise NotCitizenWindowError("Esta consulta es con pueblos indígenas: no recibe observaciones del público")
+    # Share-lock the case before reading whether the SEA closed the PAC: a close_pac (its compare-and-set
+    # updates the row) cannot commit between this check and the insert below.
+    case = cases.lock_case(session, case_id)
     closed = closed_by_sea(process, cases.history(session, case.id), case.facts)
     status = status_on(process, now.astimezone(CHILE).date(), closed_by_sea=closed)
     if status != "open":

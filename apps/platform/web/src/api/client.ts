@@ -102,16 +102,18 @@ export type Simulation = components["schemas"]["SimulationOut"];
 export type SimulationRejected = components["schemas"]["SimulationRejectedOut"];
 
 /**
- * Open a new simulation at a real expediente's state after its step `uptoSeq`. A 409 (the kernel
- * refuses one of its steps; nothing is opened) resolves to the step, the reason and the legal source;
- * any other failure throws with its status.
+ * Open a new simulation at a real expediente's state after its step `uptoSeq`. `idempotencyKey` is
+ * one per click intent (`newIdempotencyKey`): a retry with it returns the simulation already opened.
+ * A 409 (the kernel refuses one of its steps; nothing is opened) resolves to the step, the reason and
+ * the legal source; any other failure throws with its status.
  */
 export async function startSimulation(
   replayCaseId: number,
-  uptoSeq: number
+  uptoSeq: number,
+  idempotencyKey: string
 ): Promise<{ ok: true; simulation: Simulation } | { ok: false; rejected: SimulationRejected }> {
   const { data, error, response } = await api.POST("/api/simulations", {
-    body: { replay_case_id: replayCaseId, upto_seq: uptoSeq },
+    body: { replay_case_id: replayCaseId, upto_seq: uptoSeq, idempotency_key: idempotencyKey },
   });
   if (response.status === 409 && error !== undefined && "step" in error) {
     return { ok: false, rejected: error };
