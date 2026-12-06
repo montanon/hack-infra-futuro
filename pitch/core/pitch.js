@@ -29,7 +29,7 @@
     (handlers[name] || []).forEach(function (fn) { fn(payload); });
   };
 
-  /* Figures are keyed by the IDs of docs/pitch/sources.md. Scenes never hold numbers as literals. */
+  /* Figures are keyed by the IDs of pitch/sources.md. Scenes never hold numbers as literals. */
   Pitch.fig = function (id) {
     var f = Pitch.data.figures && Pitch.data.figures[id];
     if (!f) throw new Error("Cifra desconocida: " + id);

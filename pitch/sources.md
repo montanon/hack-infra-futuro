@@ -1,7 +1,7 @@
 # Pitch sources: every on-slide number and where it comes from
 
 HIF-105. Research read on 2026-12-06. Every figure here is also written, with its context and
-traps, in the corpus topic [`.agents/skills/corpus/economy/`](../../.agents/skills/corpus/economy/README.md)
+traps, in the corpus topic [`pitch/sources-economy/`](sources-economy/README.md)
 (column "Corpus"). AGENTS.md rule 10: a number that is not in this file does not go on a slide.
 The repository is public: all sources are public web pages.
 
@@ -93,7 +93,7 @@ to about 1 km. The flight can end on G1; the project's port is on the coast at G
 
 ## F. Savings model (scene 5): formula and inputs
 
-`Ahorro anual ≈ C × σ × q`. Full text, traps and the cross-check in the corpus file [`savings-model`](../../.agents/skills/corpus/economy/savings-model.md).
+`Ahorro anual ≈ C × σ × q`. Full text, traps and the cross-check in the corpus file [`savings-model`](sources-economy/savings-model.md).
 
 | ID | Input | Value | Kind | Source |
 |---|---|---|---|---|
@@ -117,7 +117,7 @@ to about 1 km. The flight can end on G1; the project's port is on the coast at G
 - **Not searched in depth:** Horizontal, Espacio Público, Libertad y Desarrollo, OECD country notes, Banco Central tables (GDP and investment come from the World Bank API, built on national accounts).
 
 ## H. Coverage: every number on a slide, by scene
-Generated reading of `evidence/numbers.md` (last frame of each scene) mapped by hand to the IDs above. `tests/repo/test_pitch_deck.py` checks that every `Pitch.fig("ID")` and every `src` in `content/` is an ID of this file.
+Generated reading of `evidence/numbers.md` (last frame of each scene) mapped by hand to the IDs above. Check that every `Pitch.fig("ID")` and every `src` in `content/` is an ID of this file.
 | Scene | Number on the slide | ID | How it is shown |
 |---|---|---|---|
 | 1 `zoom` | -29,36 / -71,14 (centre readout at arrival); marker | G4 | decimal degrees, 2 decimals |

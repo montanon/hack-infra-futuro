@@ -1,5 +1,5 @@
 /* Savings model of slide 6: Ahorro anual ≈ C × σ × q. Inputs and scenarios; the scene computes
-   the results, tests/repo/test_pitch_deck.py recomputes them. Strict JSON after the `=`. */
+   the results, recompute them by hand if you change an input. Strict JSON after the `=`. */
 Pitch.data.savings = {
   "C": {"fig": "C1", "src": "M1", "tag_es": "USS, 2025"},
   "sigma": {"value": 0.68, "src": "M2", "tag_es": "e-SEIA, 2 expedientes"},

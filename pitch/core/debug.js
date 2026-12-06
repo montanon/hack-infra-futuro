@@ -1,4 +1,4 @@
-/* Debug and verification API (used by docs/pitch/tools only):
+/* Debug and verification API (used by pitch/tools only):
    Pitch.debug.seek("zoom", 8000) shows a scene at a time, paused, without transitions. */
 (function () {
   "use strict";

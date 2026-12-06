@@ -1,5 +1,5 @@
 // Tiny static server for the deck (needed only for the two-window presenter mode over http).
-// Usage: node docs/pitch/tools/serve.mjs [port]   ->   http://127.0.0.1:8765/
+// Usage: node pitch/tools/serve.mjs [port]   ->   http://127.0.0.1:8765/
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { dirname, extname, join, normalize } from "node:path";
@@ -14,7 +14,7 @@ export function serve(port = 8765) {
     const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^(\.\.[/\\])+/, "");
     try {
       const file = join(root, path.endsWith("/") ? path + "index.html" : path);
-      if (!file.startsWith(root)) throw new Error("fuera de docs/pitch");
+      if (!file.startsWith(root)) throw new Error("fuera de pitch");
       const body = await readFile(file);
       res.writeHead(200, { "content-type": types[extname(file)] || "application/octet-stream" });
       res.end(body);

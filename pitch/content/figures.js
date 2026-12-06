@@ -1,4 +1,4 @@
-/* Every figure shown on a slide. Keys are the IDs of docs/pitch/sources.md; scenes read them
+/* Every figure shown on a slide. Keys are the IDs of pitch/sources.md; scenes read them
    with Pitch.fig("N1"). Strict JSON after the `=` (tests parse it). */
 Pitch.data.figures = {
   "N1": {"value": 41530, "unit": "US$ M", "count": 356, "label_es": "aprobados en 2025", "conf": "official", "calc": null},

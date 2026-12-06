@@ -54,7 +54,7 @@ for (const [w, h] of viewports) {
         const file = `${tag}-${s.id}-${String(t).padStart(5, "0")}.png`;
         await page.screenshot({ path: join(evidence, "raw", file) });
         (shots[tag] ||= []).push({ file, scene: s.id, last: t === length });
-        const c = await page.evaluate(frameChecks);
+        const c = await page.evaluate(frameChecks, t === length);
         c.overflow.forEach((m) => problems.push(`${tag} ${s.id}@${t}: fuera del escenario: ${m}`));
         c.overlap.forEach((m) => problems.push(`${tag} ${s.id}@${t}: texto superpuesto: ${m}`));
         totalOverflow += c.overflow.length; totalOverlap += c.overlap.length;
@@ -97,7 +97,7 @@ writeFileSync(join(evidence, "report.md"), [
   `Totales: ${totalErr} errores de consola, ${totalExt} peticiones externas, ${totalOverflow} textos fuera del escenario, ${totalOverlap} textos superpuestos.`, "",
   problems.length ? "## Hallazgos\n\n" + problems.slice(0, 80).map((p) => "- " + p).join("\n") : "Sin hallazgos.", ""].join("\n"));
 writeFileSync(join(evidence, "numbers.md"), ["# Números visibles en el último cuadro de cada escena", "",
-  "Generado por `tools/verify.mjs`; cada número debe estar en `docs/pitch/sources.md` (ver la tabla de cobertura allí).", "",
+  "Generado por `tools/verify.mjs`; cada número debe estar en `pitch/sources.md` (ver la tabla de cobertura allí).", "",
   ...Object.entries(numbers).map(([id, n]) => `- **${id}**: ${n.join(" · ")}`), ""].join("\n"));
 
 // Contact sheets: first, middle and last frame of each scene, 4 columns.

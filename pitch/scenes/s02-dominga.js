@@ -4,7 +4,7 @@
   "use strict";
   var U = Pitch.util;
   var D = Pitch.data.dominga, N = Pitch.data.notes.scenes.dominga, C = N.copy_es;
-  var AX = 640, X0 = 150, X1 = 1770, LEN = 24000, SWEEP = [1200, 19800];
+  var DOT = 42, AX = 640, X0 = 150, X1 = 1770, LEN = 24000, SWEEP = [1200, 19800];
   var t0 = Date.parse(D.filed), span = Date.parse(D.asOf) - t0;
   var DAYS = span / 86400000;
   function frac(d) { return (Date.parse(d) - t0) / span; }
@@ -30,6 +30,7 @@
         return p;
       });
 
+      var over = U.svg("svg", { width: 1920, height: 1080, viewBox: "0 0 1920 1080", style: "left:0;top:0" }, root); // dots and leaders above the page tiles
       var counters = [
         { key: "years", label: C.years_es, cls: "blue" }, { key: "rej", label: C.rejections_es, cls: "red" },
         { key: "obs", label: C.obs_es, cls: "yellow" }, { key: "usd", label: C.usd_es, cls: "green" },
@@ -43,18 +44,19 @@
       var byKey = {}; counters.forEach(function (c) { byKey[c.key] = c; });
 
       var evs = D.events.map(function (e) {
-        var f = frac(e.date), x = xOf(f), up = e.side === "up", cy = up ? 525 : 740;
+        var f = frac(e.date), x = xOf(f), up = e.side === "up", cy = up ? 525 : 740, dy = up ? -DOT : DOT, w = e.w || 310;
         var color = "var(" + COLOR[e.kind] + ")";
-        var lead = U.svg("line", { x1: x, y1: AX, x2: e.cx, y2: cy, stroke: color, "stroke-width": 3, "stroke-dasharray": "600", "stroke-dashoffset": 600, opacity: 0.8 }, svg);
-        var dot = U.svg("circle", { cx: x, cy: AX, r: 13, fill: color, stroke: "var(--c-bg)", "stroke-width": 4, opacity: 0 }, svg);
-        var card = U.el("div", { class: "card ev " + e.kind, style: "left:" + (e.cx - 155) + "px;width:310px;opacity:0;border-color:" + color + ";" + (up ? "bottom:" + (1080 - 525) + "px" : "top:740px") }, root);
+        var lead = U.svg("line", { x1: x, y1: AX + dy, x2: e.cx, y2: cy, stroke: color, "stroke-width": 3, "stroke-dasharray": "600", "stroke-dashoffset": 600, opacity: 0.8 }, over);
+        var stem = U.svg("line", { x1: x, y1: AX, x2: x, y2: AX + dy, stroke: color, "stroke-width": 3, opacity: 0 }, over);
+        var dot = U.svg("circle", { cx: x, cy: AX + dy, r: 12, fill: color, stroke: "var(--c-bg)", "stroke-width": 4, opacity: 0, "data-mark": "" }, over);
+        var card = U.el("div", { class: "card ev " + e.kind, style: "left:" + (e.cx - w / 2) + "px;width:" + w + "px;opacity:0;border-color:" + color + ";" + (up ? "bottom:" + (1080 - 525) + "px" : "top:740px") }, root);
         U.el("div", { class: "ev-date", style: "color:" + color, text: e.short_es }, card);
         U.el("div", { class: "ev-text", text: e.text_es }, card);
-        return { e: e, f: f, x: x, up: up, lead: lead, dot: dot, card: card };
+        return { e: e, f: f, x: x, up: up, lead: lead, stem: stem, dot: dot, card: card };
       });
       var banner = U.el("div", { class: "dispute-banner", html: '<span class="tag">' + C.tag_es + "</span> " + C.dispute_es, style: "opacity:0" }, root);
       U.el("div", { class: "src", style: "left:110px;bottom:28px", text: C.source_es }, root);
-      var head = U.svg("circle", { cx: X0, cy: AX, r: 11, fill: "var(--c-yellow)", opacity: 0 }, svg);
+      var head = U.svg("circle", { cx: X0, cy: AX, r: 11, fill: "var(--c-yellow)", opacity: 0 }, over);
       head.setAttribute("style", "filter:drop-shadow(0 0 12px var(--c-yellow))");
 
       var tl = Pitch.timeline({ lengthMs: LEN });
@@ -69,7 +71,7 @@
         var rej = 0;
         evs.forEach(function (v) {
           var a = Math.min(v.f, 0.965), r = d3.easeCubicOut(U.sub(u, a, a + 0.035));
-          v.dot.setAttribute("opacity", r > 0 ? 1 : 0); v.dot.setAttribute("r", 13 * (r > 0 ? 0.6 + 0.4 * d3.easeBackOut(r) : 0));
+          v.dot.setAttribute("opacity", r > 0 ? 1 : 0); v.stem.setAttribute("opacity", r > 0 ? 1 : 0); v.dot.setAttribute("r", 12 * (r > 0 ? 0.6 + 0.4 * d3.easeBackOut(r) : 0));
           v.lead.setAttribute("stroke-dashoffset", 600 * (1 - r));
           v.card.style.opacity = r;
           v.card.style.transform = "translateY(" + (v.up ? 1 : -1) * (1 - r) * 24 + "px) scale(" + U.lerp(0.92, 1, r) + ")";

@@ -1,6 +1,6 @@
 # Números visibles en el último cuadro de cada escena
 
-Generado por `tools/verify.mjs`; cada número debe estar en `docs/pitch/sources.md` (ver la tabla de cobertura allí).
+Generado por `tools/verify.mjs`; cada número debe estar en `pitch/sources.md` (ver la tabla de cobertura allí).
 
 - **zoom**: 
 - **dominga**: 13 · 2013 · 2026 · 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 · 9 · 10 · 11 · 12 · 13,2 · 1.231 · 2.500 · 2017 · 21 · 16 · 2021 · 18 · 2023 · 2024 · 2025

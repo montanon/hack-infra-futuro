@@ -1,5 +1,5 @@
 # Economy of the SEIA (figures for the pitch)
-Sourced numbers behind the HIF-105 pitch (`docs/pitch/sources.md` maps each on-slide figure to a row here). Traps: the SEIA has **no official share of GDP** (the ratios are ours, capex versus one year of output); studies of the cost of delay give a **range**, not one number; Dominga is **contested**, not simply approved or rejected. Every file is second-hand or unverified: say "según X, fecha" on a slide.
+Sourced numbers behind the HIF-105 pitch (`pitch/sources.md` maps each on-slide figure to a row here). Traps: the SEIA has **no official share of GDP** (the ratios are ours, capex versus one year of output); studies of the cost of delay give a **range**, not one number; Dominga is **contested**, not simply approved or rejected. Every file is second-hand or unverified: say "según X, fecha" on a slide.
 
 | Question | Read |
 |---|---|

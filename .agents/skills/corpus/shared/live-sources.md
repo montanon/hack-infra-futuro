@@ -92,16 +92,6 @@ Endpoints for each layer are in `geodata/`; these are the roots.
 | Tribunales Ambientales | https://tribunalambiental.cl/ , https://www.1ta.cl/ , https://3ta.cl/ | Yes |
 | Bill status (reforms) | https://tramitacion.senado.cl , https://www.camara.cl | Senado partial; Cámara refuses (403). Use a browser |
 
-## Economy of the SEIA
-| What | URL | Automated fetch |
-|---|---|---|
-| SEA statistics panels (submitted, finished, deadlines, PAC) | https://www.sea.gob.cl/informacion-estadistica-del-seia | The page yes; the panels are interactive dashboards: not readable (2026-12-06). Ask the SEA by transparency portal, or read them in a browser |
-| SEA news with yearly figures (approved investment, Cuenta Pública) | https://www.sea.gob.cl/noticias | Yes (2026-12-06) |
-| World Bank API (GDP, gross fixed capital formation) | https://api.worldbank.org/v2/country/CHL/indicator/NY.GDP.MKTP.CD?format=json | Yes (2026-12-06) |
-| USS Centro de Políticas Públicas (ICEP, cost of permitting delay) | https://politicaspublicas.uss.cl/ | Yes, news pages; the full report PDF was not fetched |
-| Sofofa Prisma (SEIA durations, ICSARA observations) | https://prisma.sofofa.cl/ | Yes (articles) |
-| OTEI, Facultad de Economía y Negocios, U. de Chile | https://fen.uchile.cl/ | Yes (news pages) |
-| OpenStreetMap Nominatim (place coordinates, ODbL) | https://nominatim.openstreetmap.org/search?q=<place>&format=json | Yes (2026-12-06); keep to a few requests, set a user agent |
 ## Reference products
 
 | What | URL | Automated fetch |
