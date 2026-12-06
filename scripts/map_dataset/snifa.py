@@ -5,9 +5,8 @@ expediente id written as a float (``"2130833670.0"``); several SNIFA rows can sh
 expediente, so this module picks the row with the lowest ``UnidadFiscalizableId`` — the file's own
 sort order — deterministically, never the last row seen while iterating.
 
-The ``Nombre`` column is never read here: the data repo's README warns it is a facility name that
-is sometimes a natural person's, and the map shows the KMZ's project name instead (AGENTS.md
-hard rule 4).
+The ``Nombre`` column is never read here: it is a facility name, and the map shows the KMZ's
+project name instead.
 """
 
 import csv
