@@ -38,7 +38,7 @@ describe("ChileMap", () => {
 
   it("shows a loading state before the map finishes loading", () => {
     render(<ChileMap />);
-    expect(screen.getByRole("status")).toHaveTextContent("Loading map");
+    expect(screen.getByRole("status")).toHaveTextContent("Cargando mapa");
   });
 
   it("builds the map on the keyless basemap, fitted to Chile at the initial pitch", () => {
@@ -95,7 +95,7 @@ describe("ChileMap", () => {
     expect(map.sky).toBeTruthy();
     expect(map.projection).toEqual({ type: "globe" });
     expect(onMapReady).toHaveBeenCalledWith(map);
-    expect(screen.getByRole("button", { name: "Fly Chile" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Volar por Chile" })).toBeInTheDocument();
   });
 
   it("shades the terrain from a DEM source of its own, under the basemap's buildings", () => {
@@ -173,7 +173,7 @@ describe("ChileMap", () => {
     });
 
     expect(screen.getByRole("alert")).toHaveTextContent("HTTP 404 on style");
-    expect(screen.queryByRole("button", { name: "Fly Chile" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Volar por Chile" })).not.toBeInTheDocument();
   });
 
   it("shows an explicit error when the map cannot start at all", async () => {
@@ -193,18 +193,18 @@ describe("ChileMap", () => {
       map.emit("error", { error: { message: "tile 500" } });
     });
 
-    expect(screen.getByRole("button", { name: "Fly Chile" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Volar por Chile" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("tile 500");
   });
 
-  it("flies fitBounds then each waypoint when Fly Chile is pressed", async () => {
+  it("flies fitBounds then each waypoint when Volar por Chile is pressed", async () => {
     render(<ChileMap />);
     const map = lastMap();
     act(() => {
       map.emit("load");
     });
 
-    screen.getByRole("button", { name: "Fly Chile" }).click();
+    screen.getByRole("button", { name: "Volar por Chile" }).click();
     await waitFor(() => {
       expect(map.flyToCalls).toHaveLength(CHILE_FLY_WAYPOINTS.length);
     });
@@ -219,7 +219,7 @@ describe("ChileMap", () => {
       CHILE_FLY_WAYPOINTS.map((waypoint) => waypoint.center)
     );
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Fly Chile" })).not.toBeDisabled();
+      expect(screen.getByRole("button", { name: "Volar por Chile" })).not.toBeDisabled();
     });
   });
 
