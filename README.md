@@ -20,6 +20,8 @@ written and proved in Lean 4, and each step cites its article of law. Built at
 | The rules of the procedure, proved | [`formal/lean/`](formal/lean/) (74 theorems, no `sorry`), the Python generated from them, and CI failing on drift |
 | The kernel against real expedientes | [`pitch/evidence/replay-2026-12-06.txt`](pitch/evidence/replay-2026-12-06.txt): 142 of 180 real steps accepted |
 | Why each decision was taken | [`docs/adr/`](docs/adr/README.md) |
+| The numbers behind the claims | [Results](#results) |
+| The platform working, recorded | [Videos](#videos) |
 
 ## The problem
 
@@ -46,6 +48,35 @@ expediente, and nothing checks that a step is legal before it is taken.
 | **Evaluador** (SEA, agencies) | The case's stage and the moves the law allows from it, each with its "Fundamento"; a move the law forbids is refused with its reason |
 | **Ciudadanía** (vecinos) | Projects on a map, the case's stage in plain words, and an observation sent while a participation window is open |
 
+## How it works
+
+A case moves through five layers, each one a part of this repository:
+
+1. **Data in.** The SEA's public ArcGIS inventory (29,519 projects, `data/seed/seia/`) feeds the map.
+   Public e-SEIA expedientes are mined into facts for the similar-projects matcher
+   (`packages/similares/`, ADR-0025), and their documents go to the object store, where `docparse` reads them
+   (ADR-0027, ADR-0032).
+2. **One shared case.** A titular files a project. The case, its documents and its history live in
+   PostgreSQL + PostGIS (`packages/db/`), and the titular, the evaluador and the vecinos all read the same case.
+3. **The kernel decides every step.** A step (admit, issue an ICSARA, file the Adenda, close the
+   participation, issue the ICE) is an event sent to the SEIA state machine. The machine is a table in Lean 4
+   (`formal/lean/`), and the Python the API runs is generated from it (ADR-0018). The kernel either accepts
+   the step, citing its article of law, or refuses it and names the guard still missing ("Falta acreditar:
+   …"). Nothing else changes a case's state.
+4. **Each role sees what it can do.**
+   - The **evaluador** sees only the moves the law allows from the current stage, each with its
+     "Fundamento".
+   - The **titular** answers the real ICSARA observations one by one and files the Adenda.
+   - **Vecinos** follow the stage in plain words and send observations while the participation
+     window is open.
+5. **Help from precedents.** Before filing, the titular can run an agent that reads the draft DIA against
+   what the SEA asked comparable projects in their first ICSARA. The evaluador gets an independent review
+   guide for the same case. Model calls go through one layer, `platform_api.services.llm` (ADR-0026).
+
+Around them: a step that concerns someone queues an e-mail in the same transaction (a Postgres outbox,
+ADR-0028), sign-in is Amazon Cognito (ADR-0029), and the whole stack runs on AWS ECS from `main`
+([Architecture](#architecture)).
+
 ## What works today
 
 On `main`, with the demo database loaded (see [Demo](#demo-in-5-steps)):
@@ -62,8 +93,30 @@ On `main`, with the demo database loaded (see [Demo](#demo-in-5-steps)):
   TLA+ model-checks the parallel steps (`specs/seia_procedure/`).
 - **Replay against real cases:** 142 of 180 real steps from three public expedientes are accepted
   by the kernel ([`pitch/evidence/replay-2026-12-06.txt`](pitch/evidence/replay-2026-12-06.txt)).
+- **Precedent review before filing** (HIF-246): the "Nuevo ingreso" form reviews a draft DIA chapter by
+  chapter, against the first ICSARA of comparable projects. The evaluador gets a review guide
+  ("Guía de revisión"), and "Prueba ciega ST5" replays the blind test ([Results](#results);
+  [runbook §6](docs/demo/runbook.md)).
+- **A real expediente played live** (HIF-248): `make demo-live CASE=kimal` replays a real record onto a new
+  simulation case, one document at a time, with its PDFs, while the three role screens follow it (local only:
+  the PDFs come from the private submodule).
 - **Sign-in** with Amazon Cognito (ADR-0029), **document upload** with parsing (ADR-0027,
   ADR-0032) and **notifications** from a Postgres outbox (ADR-0028).
+
+## Results
+
+Measured on 2026-12-06. Each figure links to the file or command it comes from.
+
+| What | Result | Source |
+|---|---|---|
+| Backend tests (pytest) | **2,450** tests, green in CI on every PR | `uv run pytest --collect-only -q`; [CI](https://github.com/montanon/hack-infra-futuro/actions/workflows/ci.yml) |
+| Frontend tests (Vitest) | **829** tests, green in CI | `cd apps/platform/web && npx vitest list` |
+| Proofs of the procedure | **74** Lean 4 theorems, no `sorry`; CI rebuilds them and fails if the generated Python drifts | [`formal/lean/`](formal/lean/) |
+| Model checking | 2 TLA+ specs (`seia_procedure`, `case_writer`) pass, and each one's planted-bug variant fails, as it should | [`specs/`](specs/), `make tla` |
+| Kernel against real expedientes | **142 of 180** real steps accepted (79%): Cerrillos 63/83, ST5 51/69, EDCSCL11 28/28. The final state equals the real outcome in **2 of 3** cases. ST5 stops at the Adenda review, because PAC requests are not modelled yet | [`pitch/evidence/replay-2026-12-06.txt`](pitch/evidence/replay-2026-12-06.txt), `uv run python -m scripts.seia_replay.replay`; [`pitch/sources.md`](pitch/sources.md) B1 |
+| What the kernel refuses, and why | Every rejection is a procedure outside the model, named with its article: invalidación (Ley 19.880 art. 53), or a recurso de reposición outside early termination (art. 59) | the same replay file |
+| Precedent review, blind test on ST5 | The agent never saw ST5's real ICSARA. Its warnings matched **18 of the 125** real observations of the first ICSARA: a second model proposed 20 matches, and we discarded 2 by hand. Of the 26 observations our gold set rates as detectable from the DIA, it matched **2**. Only one comparable project had a first ICSARA, so n is small, and the screen says so | `measured` in [`fixture.json`](apps/platform/web/src/features/precedents/fixture.json); [runbook §6](docs/demo/runbook.md) |
+| Pitch | 10 scenes at 1920x1080 and 1366x768: 0 console errors, 0 external requests, 0 overflowing texts | [`pitch/evidence/report.md`](pitch/evidence/report.md) |
 
 ## Demo in 5 steps
 
@@ -82,6 +135,20 @@ fallbacks are in [`docs/demo/runbook.md`](docs/demo/runbook.md). Start with
    not issue the ICE while the PAC is open. "Cerrar participación ciudadana", then "Emitir ICE".
 5. **Vecino**: reload. The timeline says "Se cerró la participación ciudadana", the window reads
    "Cerrada", and a late observation is refused.
+
+## Videos
+
+Clips recorded from the running platform, with no mock-ups (`pitch/tools/record-demos.mjs`, see
+[`pitch/README.md`](pitch/README.md)):
+
+| Clip | What it shows | Length |
+|---|---|---|
+| [Mapa de proyectos](pitch/demos/clips/mapa.mp4) | Filter the SEIA's projects, fly to Kimal and open its card | 14 s |
+| [Vista del titular](pitch/demos/clips/titular.mp4) | The case's stage and what the titular must do next, with the law | 14 s |
+| [Observaciones del ICSARA](pitch/demos/clips/observaciones.mp4) | Answering the real ICSARA, chapter by chapter | 15 s |
+| [Vista del evaluador](pitch/demos/clips/evaluador.mp4) | The ICE waits until the citizen participation closes | 15 s |
+
+Longer walkthroughs of the whole platform will be added here.
 
 ## What exists, and what we do differently
 
