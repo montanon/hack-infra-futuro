@@ -14,7 +14,7 @@ const PROMISES = [
     title: "Cada paso cita su ley",
     text: "Cada movimiento del caso lleva el artículo que lo permite.",
   },
-  { title: "Días por etapa", text: "Cuánto tomó cada paso, incluidas las rondas repetidas." },
+  { title: "Plazos a la vista", text: "El próximo plazo de cada caso, en días hábiles." },
 ];
 
 function Hero() {

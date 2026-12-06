@@ -19,12 +19,12 @@ export const AUDIENCES: Audience[] = [
     number: "01",
     name: "Empresas con proyectos",
     role: "Titulares",
-    moment: "Antes de ingresar",
-    summary: "Llega a la evaluación sabiendo qué te van a pedir.",
+    moment: "Antes y durante la evaluación",
+    summary: "Responde lo que te piden, sabiendo qué recibieron otros.",
     points: [
-      "Qué exigencias le aplican a tu proyecto, antes de ingresarlo.",
+      "Las observaciones del ICSARA, para responderlas una por una.",
       "Las observaciones que recibieron proyectos parecidos, para anticiparlas.",
-      "Los días que toma cada etapa del proceso.",
+      "El próximo plazo de cada caso, y la Adenda con sus documentos.",
     ],
   },
   {
