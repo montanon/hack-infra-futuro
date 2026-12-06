@@ -1,0 +1,143 @@
+"""Projects and expedientes (design §5.4).
+
+An **expediente** is what e-SEIA records under one ``id_expediente``: its titular, location, typology,
+status as e-SEIA states it. Importers write it, never the kernel. A **project** is the undertaking one
+or more expedientes evaluate (a modification re-enters, a withdrawn DIA is re-filed): a thin group,
+repointed when a link is found. Where a case *is* in the process lives in ``seia_case`` only (§5.5).
+"""
+
+from datetime import date
+from decimal import Decimal
+from typing import Any
+
+from geoalchemy2 import Geography, WKBElement
+from pydantic import ConfigDict
+from sqlalchemy import CHAR, BigInteger, CheckConstraint, Index, Numeric, UniqueConstraint
+from sqlmodel import Field
+
+from hif_db.models._base import (
+    SRID,
+    Timestamped,
+    content_hash_field,
+    fk_field,
+    id_field,
+    import_run_field,
+    jsonb_field,
+    one_of,
+)
+
+# The e-SEIA project search's status list (corpus seia/systems-and-data.md, official, 2026-11-29).
+LISTING_STATUSES = (
+    "En Admisión",
+    "En Calificación",
+    "Aprobado",
+    "Rechazado",
+    "No Admitido a Tramitación",
+    "No calificado",
+    "Desistido",
+    "Abandonado",
+    "Caducado",
+    "Revocado",
+    "Renuncia RCA",
+)
+INSTRUMENTS = ("DIA", "EIA")
+LOCATION_QUALITIES = ("surveyed", "placeholder", "missing")
+
+
+class Project(Timestamped, table=True):
+    """A group of expedientes about one undertaking; no source gives project identity, so no natural key."""
+
+    __tablename__ = "project"
+
+    id: int | None = id_field()
+    name: str
+
+
+class Expediente(Timestamped, table=True):
+    __tablename__ = "expediente"
+    __table_args__ = (
+        UniqueConstraint("seia_id"),
+        one_of("origin", ("seia", "platform"), "origin"),
+        CheckConstraint("(origin = 'seia') = (seia_id IS NOT NULL)", name="origin_seia_id"),
+        CheckConstraint("seia_id > 0", name="seia_id_positive"),
+        one_of("instrument", INSTRUMENTS, "instrument"),
+        one_of("listing_status", LISTING_STATUSES, "listing_status"),
+        one_of("location_quality", LOCATION_QUALITIES, "location_quality"),
+        CheckConstraint("(location IS NULL) = (location_quality = 'missing')", name="location_quality_matches"),
+        CheckConstraint("investment_usd >= 0", name="investment_non_negative"),
+        Index(None, "location", postgresql_using="gist"),
+        Index(None, "listing_status"),
+        Index(None, "instrument"),
+        Index(None, "filed_on"),
+    )
+    model_config = ConfigDict(arbitrary_types_allowed=True)  # type: ignore[assignment]  # geography values are WKBElement
+
+    id: int | None = id_field()
+    project_id: int = fk_field("project.id")
+    seia_id: int | None = Field(default=None, sa_type=BigInteger, description="e-SEIA id_expediente (exceeds int4).")
+    origin: str = Field(default="seia", max_length=10)
+    name: str
+    instrument: str | None = Field(default=None, sa_type=CHAR(3))
+    listing_status: str | None = Field(default=None, max_length=40, description="As e-SEIA states it; never inferred.")
+    titular_name: str | None = Field(default=None, description="As e-SEIA publishes it (HIF-26).")
+    titular_id: int | None = fk_field("organization.id", nullable=True)
+    location: WKBElement | None = Field(default=None, sa_type=Geography("POINT", srid=SRID, spatial_index=False))
+    location_quality: str = Field(default="missing", max_length=12)
+    typology_letter: str | None = Field(default=None, max_length=10)
+    typology_name: str | None = None
+    region_label: str | None = Field(default=None, max_length=20)
+    comunas_text: str | None = None
+    evaluating_office_id: int | None = fk_field("organization.id", nullable=True)
+    filed_on: date | None = None
+    qualified_on: date | None = None
+    modified_on: date | None = None
+    investment_usd: Decimal | None = Field(default=None, sa_type=Numeric(18, 2))
+    url: str | None = None
+    attributes: dict[str, Any] = jsonb_field()
+    content_sha256: str | None = content_hash_field()
+    import_run_id: int | None = import_run_field()
+
+
+class ExpedienteComuna(Timestamped, table=True):
+    """A comuna an expediente lies in: ``listed`` by the source, or found from the ``point``."""
+
+    __tablename__ = "expediente_comuna"
+    __table_args__ = (one_of("basis", ("listed", "point"), "basis"),)
+
+    expediente_id: int = Field(primary_key=True, foreign_key="expediente.id", ondelete="RESTRICT", sa_type=BigInteger)
+    comuna_cut: str = Field(
+        primary_key=True, foreign_key="comuna.cut", ondelete="RESTRICT", sa_type=CHAR(5), index=True
+    )
+    basis: str = Field(primary_key=True, max_length=10)
+
+
+class ExpedienteLink(Timestamped, table=True):
+    __tablename__ = "expediente_link"
+    __table_args__ = (
+        UniqueConstraint("from_expediente_id", "to_expediente_id", "kind"),
+        one_of("kind", ("modification_of", "refiling_of"), "kind"),
+        CheckConstraint("from_expediente_id <> to_expediente_id", name="not_self"),
+    )
+
+    id: int | None = id_field()
+    from_expediente_id: int = fk_field("expediente.id")
+    to_expediente_id: int = fk_field("expediente.id")
+    kind: str = Field(max_length=20)
+
+
+class Typology(Timestamped, table=True):
+    """An RSEIA art. 3 typology under one regulation version (thresholds change: DS 17/2025)."""
+
+    __tablename__ = "typology"
+    __table_args__ = (
+        UniqueConstraint("code", "regulation"),
+        CheckConstraint("valid_to IS NULL OR valid_to > valid_from", name="validity"),
+    )
+
+    id: int | None = id_field()
+    code: str = Field(max_length=10)
+    regulation: str = Field(max_length=20)
+    title: str
+    threshold_text: str | None = None
+    valid_from: date | None = None
+    valid_to: date | None = None
