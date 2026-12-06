@@ -51,6 +51,11 @@ def _bigint(*, index: bool = True) -> Any:
     return Field(sa_type=BigInteger, index=index)
 
 
+def _leading_fk(target: str) -> Any:
+    """A foreign key that leads a unique key or composite index, which serves as its index."""
+    return Field(foreign_key=target, ondelete="RESTRICT", sa_type=BigInteger)
+
+
 def _counter(sa_type: Any = Integer) -> Any:
     return Field(default=0, sa_type=sa_type, sa_column_kwargs={"server_default": "0", "nullable": False})
 
@@ -130,7 +135,7 @@ class GoldItem(Timestamped, table=True):
     )
 
     id: int = id_field()  # set by the database at flush; never read before
-    gold_set_id: int = fk_field("gold_set.id")
+    gold_set_id: int = _leading_fk("gold_set.id")
     item_key: str = Field(max_length=40)  # the CSV's row key: R1-C1-001, K1-I-0005
     observation_id: int | None = fk_field("observation.id", nullable=True)  # null until its ICSARA is imported
     chapter_no: str = Field(max_length=10)  # as observation.chapter_no prints it: "1", "XVII"
@@ -154,7 +159,7 @@ class GoldLink(Timestamped, table=True):
     )
 
     id: int = id_field()  # set by the database at flush; never read before
-    gold_item_id: int = fk_field("gold_item.id")
+    gold_item_id: int = _leading_fk("gold_item.id")
     relation: str = Field(max_length=30)
     target_type: str = Field(max_length=20)
     target_key: str = Field(max_length=60)  # a text key, so it can name a row the database does not hold
@@ -187,7 +192,7 @@ class CheckerRun(Timestamped, table=True):
 
     id: int = id_field()  # set by the database at flush; never read before
     checker_id: int = fk_field("checker.id")
-    expediente_id: int = fk_field("expediente.id")
+    expediente_id: int = _leading_fk("expediente.id")
     case_id: int | None = fk_field("seia_case.id", nullable=True)  # the kernel case it ran inside, if any
     model: str = Field(max_length=100)
     params: dict[str, Any] = jsonb_field()
@@ -220,7 +225,7 @@ class CheckerRunAttempt(Timestamped, table=True):
     )
 
     id: int = id_field()  # set by the database at flush; never read before
-    checker_run_id: int = fk_field("checker_run.id")
+    checker_run_id: int = _leading_fk("checker_run.id")
     attempt_no: int = Field(sa_type=SmallInteger)
     lease_until: datetime = Field(sa_type=DateTime(timezone=True))
     tokens_in: int = _counter(BigInteger)
@@ -260,7 +265,7 @@ class Finding(Timestamped, table=True):
     )
 
     id: int = id_field()  # set by the database at flush; never read before
-    checker_run_id: int = fk_field("checker_run.id")
+    checker_run_id: int = _leading_fk("checker_run.id")
     finding_key: str = Field(max_length=40)  # f1
     refs: list[str] = _text_array()
     summary: str = Field(sa_type=Text)  # the checker's own words
@@ -282,7 +287,7 @@ class RunScore(Timestamped, table=True):
     )
 
     id: int = id_field()  # set by the database at flush; never read before
-    checker_run_id: int = fk_field("checker_run.id")
+    checker_run_id: int = _leading_fk("checker_run.id")
     gold_set_id: int = fk_field("gold_set.id")
     scorer_version: str = Field(max_length=40)
     gold_total: int = Field(sa_type=Integer)
