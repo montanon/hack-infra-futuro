@@ -266,7 +266,12 @@ export class FakeLngLat {
  * Messages mirror MapLibre's own so failures read like the real thing.
  */
 function assertValidLngLat(lng: unknown, lat: unknown): void {
-  if (typeof lng !== "number" || typeof lat !== "number" || Number.isNaN(lng) || Number.isNaN(lat)) {
+  if (
+    typeof lng !== "number" ||
+    typeof lat !== "number" ||
+    Number.isNaN(lng) ||
+    Number.isNaN(lat)
+  ) {
     throw new Error(`Invalid LngLat object: (${String(lng)}, ${String(lat)})`);
   }
   if (lat > 90 || lat < -90) {
@@ -277,7 +282,8 @@ function assertValidLngLat(lng: unknown, lat: unknown): void {
 function assertValidBounds(bounds: unknown): void {
   if (!Array.isArray(bounds)) throw new Error("Invalid LngLatBounds object");
   for (const corner of bounds) {
-    if (!Array.isArray(corner) || corner.length !== 2) throw new Error("Invalid LngLatBounds object");
+    if (!Array.isArray(corner) || corner.length !== 2)
+      throw new Error("Invalid LngLatBounds object");
     assertValidLngLat(corner[0], corner[1]);
   }
 }
