@@ -10,7 +10,7 @@ import type { ProjectSelection } from "@/map/projectLayers";
 
 import { loadSimilares, useMapProjects } from "./data";
 import { ProjectFicha } from "./ProjectFicha";
-import { ProjectPanel } from "./ProjectPanel";
+import { type OpenProject, ProjectPanel } from "./ProjectPanel";
 
 import "@/map/projects.css";
 import "./similares-consulta.css";
@@ -20,7 +20,9 @@ import "./similares-consulta.css";
 // input (HIF-46): a double-click on any point fires the report, which renders beside the point
 // over this map. Its parts still live in components/ and map/ until HIF-78 moves them here.
 // Picking a project opens its ficha (HIF-51); picking a hexagon bin shows its outcome breakdown.
-export function MapScreen() {
+export function MapScreen({ onOpenProject }: { onOpenProject?: OpenProject } = {}) {
+  // "Ver el proyecto" on the panel and the ficha, when app/ supplies where to open it.
+  const open = onOpenProject === undefined ? {} : { onOpenProject };
   const [map, setMap] = useState<MaplibreMap | null>(null);
   const [selection, setSelection] = useState<ProjectSelection>({ kind: "none" });
   // The ficha opened from a similar's "Ver ficha"; a map pick replaces it.
@@ -66,17 +68,28 @@ export function MapScreen() {
       ) : null}
       {/* One project opens its e-SEIA ficha; a project from another origin has none and opens its
           detail; a hexagon of many keeps the card. */}
-      {similarFicha !== null ? (
-        <ProjectFicha seiaId={similarFicha} onClose={close} />
-      ) : selection.kind === "project" && selection.project.seiaId !== null ? (
-        <ProjectFicha seiaId={selection.project.seiaId} onClose={close} />
-      ) : selection.kind === "project" ? (
-        <div className="project-card">
-          <ProjectPanel id={selection.project.id} onClose={close} />
-        </div>
-      ) : (
-        <ProjectCard selection={selection} onClose={close} />
-      )}
+      <MapDetail selection={selection} similarFicha={similarFicha} onClose={close} open={open} />
+    </div>
+  );
+}
+
+interface DetailProps {
+  selection: ProjectSelection;
+  similarFicha: number | null;
+  onClose: () => void;
+  open: { onOpenProject?: OpenProject };
+}
+
+function MapDetail({ selection, similarFicha, onClose, open }: DetailProps) {
+  if (similarFicha !== null)
+    return <ProjectFicha seiaId={similarFicha} onClose={onClose} {...open} />;
+  if (selection.kind !== "project") return <ProjectCard selection={selection} onClose={onClose} />;
+  if (selection.project.seiaId !== null) {
+    return <ProjectFicha seiaId={selection.project.seiaId} onClose={onClose} {...open} />;
+  }
+  return (
+    <div className="project-card">
+      <ProjectPanel id={selection.project.id} onClose={onClose} {...open} />
     </div>
   );
 }

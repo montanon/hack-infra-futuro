@@ -4,6 +4,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@hif/web/qu
 import {
   getExpediente,
   getProject,
+  listCases,
   listMapProjects,
   listSimilares,
   retryExpedienteFetch,
@@ -117,4 +118,10 @@ export function useRetryExpedienteFetch(seiaId: number) {
     mutationFn: () => retryExpedienteFetch(seiaId),
     onSuccess: () => client.invalidateQueries({ queryKey: expedienteFichaQuery(seiaId).queryKey }),
   });
+}
+
+/** The case replaying a project's real expediente, by its e-SEIA id; null when there is none. */
+export async function findProjectCase(seiaId: number): Promise<number | null> {
+  const [found] = await listCases({ seia_id: seiaId, mode: "replay", limit: 1 });
+  return found?.id ?? null;
 }

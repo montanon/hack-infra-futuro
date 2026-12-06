@@ -4,13 +4,72 @@ import type { ReactNode } from "react";
 import type { Case, ParticipationWindow, Project } from "./data";
 import {
   expedienteOf,
+  INSTRUMENT,
+  instrumentOf,
+  investmentText,
   MAP,
   participationNow,
-  whatLines,
   whereLine,
+  type Expediente,
   type ParticipationNow,
 } from "./summary";
 import { day, STAGE } from "./words";
+
+/**
+ * The expediente e-SEIA lists (it has a seia_id), which carries the project's facts: a simulation's
+ * own expediente on the platform has none, so the listed one speaks for the project.
+ */
+function listedOf(project: Project | undefined, name: string | null): Expediente | null {
+  const listed = project?.expedientes.filter((e) => e.seia_id !== null) ?? [];
+  return listed.find((e) => e.name === name) ?? listed[0] ?? expedienteOf(project, name);
+}
+
+/** "b.1) Líneas de transmisión eléctrica" → "Líneas de transmisión eléctrica". */
+function typologyOf(name: string | null): string | null {
+  const plain = (name ?? "").replace(/^\s*[a-zñ](?:\.\d+)*\)\s*/i, "").trim();
+  return plain === "" ? null : plain;
+}
+
+/**
+ * What the project is, in one sentence from the facts the listing has: "Líneas de transmisión
+ * eléctrica de alto voltaje, de Transelec S.A. Inversión US$ 1.480 millones." Null when it has none.
+ */
+function whatItIs(listed: Expediente | null): string | null {
+  const typology = typologyOf(listed?.typology_name ?? null);
+  const titular = listed?.titular_name ?? null;
+  const investment = investmentText(listed?.investment_usd ?? null);
+  const parts = [whoIs(typology, titular), investment === null ? null : `Inversión ${investment}`];
+  const sentences = parts.filter((part) => part !== null).map(sentence);
+  return sentences.length === 0 ? null : sentences.join(" ");
+}
+
+/** "Líneas de transmisión, de Transelec S.A.", or the part it has: "Proyecto de Transelec S.A.". */
+function whoIs(typology: string | null, titular: string | null): string | null {
+  if (titular === null) return typology;
+  return typology === null ? `Proyecto de ${titular}` : `${typology}, de ${titular}`;
+}
+
+/** Ends a sentence with a period, unless it already has one ("S.A."). */
+const sentence = (text: string) => (text.endsWith(".") ? text : `${text}.`);
+
+const PARTICLES = new Set(["de", "del", "la", "las", "los", "y"]);
+
+/** "METROPOLITANA DE SANTIAGO" as the API names it → "Metropolitana de Santiago"; accents kept. */
+function placeName(name: string): string {
+  return name
+    .trim()
+    .toLocaleLowerCase("es-CL")
+    .split(/\s+/)
+    .map((word, i) =>
+      i > 0 && PARTICLES.has(word)
+        ? word
+        : word.replace(/(^|[-'’])(\p{L})/gu, (_, sep: string, c: string) => sep + c.toUpperCase())
+    )
+    .join(" ");
+}
+
+const placeNames = (places: readonly { name: string }[]) =>
+  places.map((p) => placeName(p.name)).join(", ");
 
 /** A closed citizen participation, with the way to other projects on the map. */
 export function ClosedParticipation({
@@ -71,8 +130,13 @@ export function Resumen({
   windows,
   onParticipate,
 }: ResumenProps) {
-  const expediente = expedienteOf(project, expedienteName);
-  const what = whatLines(caseData, expediente);
+  const listed = listedOf(project, expedienteName);
+  const sentence = whatItIs(listed);
+  const instrument =
+    instrumentOf(caseData, expedienteOf(project, expedienteName)) ?? instrumentOf(caseData, listed);
+  const what = [sentence, instrument === undefined ? null : INSTRUMENT[instrument]].filter(
+    (line) => line !== null
+  );
   return (
     <Stack gap={6}>
       {what.length > 0 && (
@@ -80,7 +144,7 @@ export function Resumen({
           {what.map((line) => (
             <Text key={line}>{line}</Text>
           ))}
-          <Source url={expediente?.url} />
+          <Source url={listed?.url} />
         </Section>
       )}
       {project !== undefined && <Where project={project} />}
@@ -94,7 +158,7 @@ export function Resumen({
           onParticipate={onParticipate}
         />
       </Section>
-      <Commitments state={caseData.state} url={expediente?.url} />
+      <Commitments state={caseData.state} url={listed?.url} />
     </Stack>
   );
 }
@@ -105,8 +169,16 @@ function Where({ project }: { project: Project }) {
   return (
     <Section title="¿Dónde pasa?">
       <Text>{line}</Text>
-      {project.regions.length > 0 && (
-        <Text tone="muted">{project.regions.map((r) => r.name).join(", ")}</Text>
+      {project.regions.length > 0 && <Text tone="muted">{placeNames(project.regions)}</Text>}
+      {project.comunas.length > 0 && (
+        <details>
+          <summary>
+            {project.comunas.length === 1
+              ? "Ver la comuna"
+              : `Ver las ${String(project.comunas.length)} comunas`}
+          </summary>
+          <Text>{placeNames(project.comunas)}</Text>
+        </details>
       )}
       <Text>
         ¿Pasa cerca de mí? <a href={MAP}>Buscar en el mapa</a>

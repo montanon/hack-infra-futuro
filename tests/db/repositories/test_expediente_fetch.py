@@ -1,4 +1,4 @@
-"""HIF-228: the expediente fetch queue (ADR-0035): one row per expediente, claimed by one worker."""
+"""HIF-228: the expediente fetch queue (ADR-0036): one row per expediente, claimed by one worker."""
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session

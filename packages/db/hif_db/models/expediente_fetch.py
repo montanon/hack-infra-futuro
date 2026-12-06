@@ -1,4 +1,4 @@
-"""The queue of on-demand expediente fetches (HIF-228, ADR-0035).
+"""The queue of on-demand expediente fetches (HIF-228, ADR-0036).
 
 The API enqueues one row per e-SEIA expediente; a separate browser worker claims it, reads the
 expediente's document index and reports progress here. The queue is this table: one row per ``seia_id``.
@@ -34,5 +34,5 @@ class ExpedienteFetch(SQLModel, table=True):
 
 
 # The source_ref of the container proceeding the on-demand fetcher files an e-SEIA document
-# index under (ADR-0035). The ficha lists its documents, not the container itself.
+# index under (ADR-0036). The ficha lists its documents, not the container itself.
 INDEX_PROCEEDING_REF = "evaluacion-index"

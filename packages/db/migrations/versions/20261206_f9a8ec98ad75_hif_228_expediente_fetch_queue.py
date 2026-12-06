@@ -1,7 +1,7 @@
 """HIF-228: expediente fetch queue
 
 Revision ID: f9a8ec98ad75
-Revises: 0017
+Revises: 0020
 Create Date: 2026-12-06 06:46:14.922318
 """
 
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "f9a8ec98ad75"
-down_revision: str | None = "0018"
+down_revision: str | None = "0020"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

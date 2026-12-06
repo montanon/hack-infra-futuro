@@ -30,10 +30,11 @@ export const VECINO_SCREENS: Screen[] = [
                 actions={<a href="?screen=mapa">Buscar en el mapa</a>}
               />
             )}
-            frame={({ caseId, onBack, children }) => (
+            frame={({ caseId, onBack, projectInRail, children }) => (
               <LoadedCaseFrame
                 caseId={caseId}
                 loaders={caseFrameLoaders}
+                projectInRail={projectInRail}
                 breadcrumb={[{ label: "Proyectos que sigo", onClick: onBack }]}
                 follow={<FollowButton caseId={caseId} label="Seguir este proyecto" />}
               >

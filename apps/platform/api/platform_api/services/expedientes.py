@@ -40,7 +40,7 @@ def _records(session: Session, expediente_id: int) -> list[Record]:
     records = [
         Record(p.filed_on, p.kind, p.outcome_stated or p.legal_source or p.source_ref, None)
         for p in found.proceedings
-        # The fetched index's container proceeding is not an event of its own (ADR-0035).
+        # The fetched index's container proceeding is not an event of its own (ADR-0036).
         if p.source_ref != INDEX_PROCEEDING_REF
     ]
     for row in found.documents:
@@ -95,7 +95,7 @@ def request_if_room(repo: ExpedienteFetchRepository, seia_id: int) -> Expediente
 
 
 def fetch_state(db: DatabaseService, found: ExpedienteFicha, seia_id: int) -> FetchState | None:
-    """The on-demand fetch of the expediente's index (ADR-0035). An expediente with neither pack nor
+    """The on-demand fetch of the expediente's index (ADR-0036). An expediente with neither pack nor
     records is enqueued (unless the queue is full); one with a fetch row reports it; else ``None``."""
     needs = found.pack is None and not found.records
     with db.transaction() as session:

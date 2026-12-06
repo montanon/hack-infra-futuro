@@ -6,11 +6,14 @@ import { isFetching, useExpedienteFicha } from "./data";
 import { ExpedienteTimeline } from "./ExpedienteTimeline";
 import { FetchProgress } from "./FetchProgress";
 import { inventoryEvents, packEvents } from "./fichaEvents";
+import { OpenButton, type OpenProject } from "./ProjectPanel";
 
 interface Props {
   /** The e-SEIA id of the expediente the map point is drawn at (`Project.seiaId`). */
   seiaId: number;
   onClose: () => void;
+  /** Opens the project in the app; without it the ficha shows no "Ver el proyecto". */
+  onOpenProject?: OpenProject;
 }
 
 const NO_DATA = "sin dato";
@@ -122,7 +125,7 @@ function FichaObservations({ ficha }: { ficha: ExpedienteFicha }) {
  * timeline: the mined hitos when we have the expediente's documents, the two inventory
  * dates when we do not, with an honest empty state instead of an invented history.
  */
-export function ProjectFicha({ seiaId, onClose }: Props) {
+export function ProjectFicha({ seiaId, onClose, onOpenProject }: Props) {
   const query = useExpedienteFicha(seiaId);
   return (
     <section className="project-ficha" aria-label="Ficha del proyecto">
@@ -137,6 +140,7 @@ export function ProjectFicha({ seiaId, onClose }: Props) {
           <>
             <h3 className="project-ficha-name">{ficha.expediente.name}</h3>
             <FichaFields expediente={ficha.expediente} />
+            {onOpenProject !== undefined && <OpenButton seiaId={seiaId} open={onOpenProject} />}
             <FichaTimeline ficha={ficha} seiaId={seiaId} />
             <FichaObservations ficha={ficha} />
           </>

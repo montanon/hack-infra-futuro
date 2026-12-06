@@ -218,8 +218,8 @@ Rough us-east-1 list prices; check current pricing. With the defaults the stack 
 
 - NAT gateway: about US$0.045 an hour plus data processed.
 - ALB: about US$0.0225 an hour plus load balancer capacity units.
-- Fargate x86: about US$0.0405 per vCPU-hour and US$0.0044 per GB-hour. Defaults: db 0.5 vCPU / 1 GB, two app
-  tasks of 0.25 vCPU / 0.5 GB.
+- Fargate ARM (Graviton): about US$0.032 per vCPU-hour and US$0.0036 per GB-hour. Defaults: db 1 vCPU / 2 GB, the
+  api and the web 0.5 vCPU / 1 GB each (2 vCPU and 4 GB in total, about US$57 a month).
 - EFS: per GB-month stored, plus AWS Backup storage. Route 53: US$0.50 a month for the zone.
 
 ## Destroy

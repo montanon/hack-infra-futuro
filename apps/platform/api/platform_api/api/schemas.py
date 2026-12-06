@@ -106,7 +106,7 @@ class ExpedienteRecordOut(BaseModel):
 
 
 class ExpedienteFetchOut(BaseModel):
-    """Where the on-demand fetch of the expediente's document index stands (HIF-228, ADR-0035)."""
+    """Where the on-demand fetch of the expediente's document index stands (HIF-228, ADR-0036)."""
 
     status: Literal["pending", "running", "done", "failed", "blocked"]
     documents_total: int | None

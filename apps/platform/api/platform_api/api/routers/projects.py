@@ -1,12 +1,14 @@
 """Projects near a point, one project with its expedientes, comunas and regions, and one expediente's ficha."""
 
 from dataclasses import asdict
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Path, Query, Request, Response, status
+from pydantic import BaseModel, Field, field_validator
 
 from hif_db.repositories import Located, ProjectGroup
-from platform_api.api.deps import DbDep, SessionDep
+from platform_api.api.auth import CallerDep
+from platform_api.api.deps import UNAUTHENTICATED, DbDep, SessionDep
 from platform_api.api.schemas import (
     ComunaOut,
     ExpedienteFetchOut,
@@ -20,7 +22,8 @@ from platform_api.api.schemas import (
     RegionOut,
 )
 from platform_api.api.similares_schemas import ExpedientePackOut
-from platform_api.services import expedientes, map_cache, projects, similares
+from platform_api.services import auth, expedientes, map_cache, projects, registration, similares
+from platform_api.services.seia_fsm_gen import State
 
 router = APIRouter()
 
@@ -173,3 +176,60 @@ def _expediente_out(located: Located) -> ExpedienteOut:
         lon=lon,
         lat=lat,
     )
+
+
+class ProjectRegistrationIn(BaseModel):
+    name: str = Field(min_length=1, max_length=300, description="The project's name, as the titular gives it.")
+    instrument: Literal["DIA", "EIA"] = Field(description="The instrument the titular will file.")
+    idempotency_key: str = Field(
+        min_length=1, max_length=200, description="A retry with the same key returns the same project."
+    )
+
+    @field_validator("name")
+    @classmethod
+    def _not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("el nombre no puede estar vacío")
+        return value.strip()
+
+
+class ProjectRegistrationOut(BaseModel):
+    project_id: int
+    expediente_id: int
+    case_id: int
+    name: str
+    instrument: str = Field(description="DIA or EIA, as registered (a retry returns the first registration's).")
+    state: State = Field(description="The case's kernel state: IDEA, until the titular moves it.")
+
+
+@router.post(
+    "/projects",
+    operation_id="registerProject",
+    status_code=status.HTTP_201_CREATED,
+    responses={**UNAUTHENTICATED, 403: {"description": "Only the titular (or a dev session) registers a project"}},
+)
+def register_project(payload: ProjectRegistrationIn, db: DbDep, caller: CallerDep) -> ProjectRegistrationOut:
+    """Register a project on the platform (HIF-40): a live case at the kernel's start, IDEA. The titular then
+    moves it only through kernel steps (``assess_listed``, then ``file_dia`` or ``file_eia``) and uploads the
+    DIA or EIA to the case. A retry with the same key returns the same project."""
+    if not auth.may_act_as(caller, "titular"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Solo el titular (grupo «titular») puede registrar un proyecto.",
+        )
+    with db.transaction() as session:
+        made = registration.register(
+            session,
+            name=payload.name,
+            instrument=payload.instrument,
+            idempotency_key=payload.idempotency_key,
+            caller_sub=caller.sub,
+        )
+        return ProjectRegistrationOut(
+            project_id=made.project.id,
+            expediente_id=made.expediente.id,
+            case_id=made.case.id,
+            name=made.project.name,
+            instrument=made.expediente.instrument or payload.instrument,
+            state=State(made.case.state),
+        )

@@ -60,7 +60,7 @@ services:
       retries: 12
       start_period: 60s
 
-  # On-demand e-SEIA index fetcher (HIF-228, ADR-0035): a real headless Firefox, one expediente at a
+  # On-demand e-SEIA index fetcher (HIF-228, ADR-0036): a real headless Firefox, one expediente at a
   # time, at most one page every 4 s. No ports; it only talks to the database and to seia.sea.gob.cl.
   seia-fetcher:
     build:

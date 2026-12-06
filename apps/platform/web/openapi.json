@@ -100,6 +100,45 @@
         "title": "ActuacionOut",
         "type": "object"
       },
+      "AnswerIn": {
+        "properties": {
+          "text": {
+            "description": "Blank text clears the answer.",
+            "maxLength": 20000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "AnswerIn",
+        "type": "object"
+      },
+      "AnswerOut": {
+        "properties": {
+          "observation_id": {
+            "title": "Observation Id",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "observation_id",
+          "text",
+          "updated_at"
+        ],
+        "title": "AnswerOut",
+        "type": "object"
+      },
       "CaseDocumentOut": {
         "properties": {
           "bytes": {
@@ -941,7 +980,7 @@
         "type": "object"
       },
       "ExpedienteFetchOut": {
-        "description": "Where the on-demand fetch of the expediente's document index stands (HIF-228, ADR-0035).",
+        "description": "Where the on-demand fetch of the expediente's document index stands (HIF-228, ADR-0036).",
         "properties": {
           "documents_done": {
             "title": "Documents Done",
@@ -1453,6 +1492,23 @@
           "date"
         ],
         "title": "HitoDateOut",
+        "type": "object"
+      },
+      "IcsaraAnswersOut": {
+        "properties": {
+          "answers": {
+            "description": "The case's answers, in the observations' order; unanswered ones are absent.",
+            "items": {
+              "$ref": "#/components/schemas/AnswerOut"
+            },
+            "title": "Answers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "answers"
+        ],
+        "title": "IcsaraAnswersOut",
         "type": "object"
       },
       "IcsaraOut": {
@@ -2299,6 +2355,79 @@
           "regions"
         ],
         "title": "ProjectOut",
+        "type": "object"
+      },
+      "ProjectRegistrationIn": {
+        "properties": {
+          "idempotency_key": {
+            "description": "A retry with the same key returns the same project.",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "instrument": {
+            "description": "The instrument the titular will file.",
+            "enum": [
+              "DIA",
+              "EIA"
+            ],
+            "title": "Instrument",
+            "type": "string"
+          },
+          "name": {
+            "description": "The project's name, as the titular gives it.",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "instrument",
+          "idempotency_key"
+        ],
+        "title": "ProjectRegistrationIn",
+        "type": "object"
+      },
+      "ProjectRegistrationOut": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "integer"
+          },
+          "expediente_id": {
+            "title": "Expediente Id",
+            "type": "integer"
+          },
+          "instrument": {
+            "description": "DIA or EIA, as registered (a retry returns the first registration's).",
+            "title": "Instrument",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "integer"
+          },
+          "state": {
+            "$ref": "#/components/schemas/State",
+            "description": "The case's kernel state: IDEA, until the titular moves it."
+          }
+        },
+        "required": [
+          "project_id",
+          "expediente_id",
+          "case_id",
+          "name",
+          "instrument",
+          "state"
+        ],
+        "title": "ProjectRegistrationOut",
         "type": "object"
       },
       "ReadAllOut": {
@@ -3450,6 +3579,176 @@
         ]
       }
     },
+    "/api/cases/{case_id}/icsara/{icsara_id}/answers": {
+      "get": {
+        "description": "The titular's answers to one of the case's ICSARAs (HIF-213): the titular's draft, and what the\nevaluador reads.",
+        "operationId": "listIcsaraAnswers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Case Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "icsara_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Icsara Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IcsaraAnswersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No valid Cognito access token"
+          },
+          "403": {
+            "description": "Only the titular writes the answers; the titular and the evaluador read them"
+          },
+          "404": {
+            "description": "No such case, or the ICSARA or observation is not the case's"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Authentication is not configured, or Cognito is unreachable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Icsara Answers",
+        "tags": [
+          "icsara"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/icsara/{icsara_id}/answers/{observation_id}": {
+      "put": {
+        "description": "Save the titular's answer to one observation, replacing any earlier one; blank text clears it.\nReturns all the case's answers to the ICSARA, as the GET would.",
+        "operationId": "saveIcsaraAnswer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Case Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "icsara_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Icsara Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "observation_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Observation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IcsaraAnswersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No valid Cognito access token"
+          },
+          "403": {
+            "description": "Only the titular writes the answers; the titular and the evaluador read them"
+          },
+          "404": {
+            "description": "No such case, or the ICSARA or observation is not the case's"
+          },
+          "409": {
+            "description": "The case is a real expediente (replay), which is read-only"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Authentication is not configured, or Cognito is unreachable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Icsara Answer",
+        "tags": [
+          "icsara"
+        ]
+      }
+    },
     "/api/cases/{case_id}/participation": {
       "get": {
         "description": "The case's project and its participation windows, each open, upcoming, closed or unscheduled.",
@@ -4271,6 +4570,57 @@
           }
         },
         "summary": "List Projects Near"
+      },
+      "post": {
+        "description": "Register a project on the platform (HIF-40): a live case at the kernel's start, IDEA. The titular then\nmoves it only through kernel steps (``assess_listed``, then ``file_dia`` or ``file_eia``) and uploads the\nDIA or EIA to the case. A retry with the same key returns the same project.",
+        "operationId": "registerProject",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectRegistrationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectRegistrationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No valid Cognito access token"
+          },
+          "403": {
+            "description": "Only the titular (or a dev session) registers a project"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Authentication is not configured, or Cognito is unreachable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Register Project"
       }
     },
     "/api/projects/{project_id}": {

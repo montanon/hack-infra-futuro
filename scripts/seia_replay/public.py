@@ -11,6 +11,7 @@ from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
+from scripts.seia_replay.chapters import CHAPTER_TITLES
 from scripts.seia_replay.manifest import SANTIAGO, Doc
 from scripts.seia_replay.seed import (
     GOLD,
@@ -73,7 +74,7 @@ def seed_public(
     for sequence, doc in enumerate(PUBLIC_ICSARAS[expediente], start=1):
         icsara = _icsara(session, stored.id, sequence, doc)
         if (path := GOLD.get((expediente, sequence))) is not None:
-            observations += _observations(session, icsara, path)
+            observations += _observations(session, icsara, path, CHAPTER_TITLES.get((expediente, sequence), {}))
     for window in WINDOWS.get(expediente, ()):
         _window(session, stored.id, window)
     simulation = _simulation(

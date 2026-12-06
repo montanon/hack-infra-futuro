@@ -1,7 +1,7 @@
 [project]
 name = "hif-seia-fetch"
 version = "0.1.0"
-description = "On-demand e-SEIA expediente index fetcher: a Playwright Firefox worker that fills the document index (HIF-228, ADR-0035)."
+description = "On-demand e-SEIA expediente index fetcher: a Playwright Firefox worker that fills the document index (HIF-228, ADR-0036)."
 requires-python = ">=3.12"
 dependencies = ["hif-db", "playwright>=1.49"]
 

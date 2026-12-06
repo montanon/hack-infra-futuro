@@ -1,4 +1,4 @@
-# 0035. Fetch an expediente's document index on demand with a separate browser worker
+# 0036. Fetch an expediente's document index on demand with a separate browser worker
 - Status: Accepted
 - Date: 2026-12-06
 - Linear: HIF-228

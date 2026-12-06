@@ -46,7 +46,7 @@ export function ProjectCard({ project, history, expedienteName, documents }: Pro
           {facts.comunas !== "" && <Line term="Comunas">{facts.comunas}</Line>}
           {facts.regions !== "" && <Line term="Región">{facts.regions}</Line>}
         </dl>
-        {documents !== undefined && (
+        {documents !== undefined && documents > 0 && (
           <Text size="sm">
             {documents === 1 ? "1 documento" : `${String(documents)} documentos`}
           </Text>

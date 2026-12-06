@@ -1,4 +1,4 @@
-# seia-fetcher image (HIF-228, ADR-0035). Build context is the repo root:
+# seia-fetcher image (HIF-228, ADR-0036). Build context is the repo root:
 #   docker build -f packages/seia_fetch/Dockerfile .
 # The official Playwright image carries the system libraries; only Firefox is installed.
 FROM mcr.microsoft.com/playwright/python:v1.65.3-noble

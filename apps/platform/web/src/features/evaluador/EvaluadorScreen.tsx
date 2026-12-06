@@ -18,6 +18,8 @@ export interface EvaluadorSlots {
   }) => ReactNode;
   /** The history in the evaluador's words (app/case's CaseTimeline). */
   timeline: (parts: TimelineParts) => ReactNode;
+  /** What app/ adds under the moves in "Ahora te toca" (on a real expediente: "Simular desde aquí"). */
+  nowExtra?: (caseData: Case) => ReactNode;
 }
 
 /** The case on show, kept in the address (`?caso=`) so back, a reload or a link opens it again. */
@@ -46,7 +48,7 @@ function useOpenCase() {
  * The evaluador's desk: the cases, "Te toca" first, or any case by its number; an open case shows
  * what the kernel lets me decide now, the ICSARA observations, its history and its documents.
  */
-export function EvaluadorScreen({ workspace, caseFrame, timeline }: EvaluadorSlots) {
+export function EvaluadorScreen({ workspace, caseFrame, timeline, nowExtra }: EvaluadorSlots) {
   const actor = useEvaluatorActor();
   const [open, go] = useOpenCase();
 
@@ -60,7 +62,14 @@ export function EvaluadorScreen({ workspace, caseFrame, timeline }: EvaluadorSlo
         onBack: () => {
           go(null);
         },
-        children: (caseData) => <CaseTabs caseData={caseData} actor={actor} timeline={timeline} />,
+        children: (caseData) => (
+          <CaseTabs
+            caseData={caseData}
+            actor={actor}
+            timeline={timeline}
+            nowExtra={nowExtra?.(caseData)}
+          />
+        ),
       })}
     </div>
   );

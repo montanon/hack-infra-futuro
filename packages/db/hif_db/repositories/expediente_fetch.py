@@ -1,4 +1,4 @@
-"""The on-demand expediente fetch queue (HIF-228, ADR-0035): the API enqueues, one worker claims."""
+"""The on-demand expediente fetch queue (HIF-228, ADR-0036): the API enqueues, one worker claims."""
 
 from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert

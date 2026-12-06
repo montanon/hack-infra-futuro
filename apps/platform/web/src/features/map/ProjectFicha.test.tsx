@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { renderWithQuery } from "@hif/web/testing";
@@ -59,6 +59,23 @@ function renderFicha() {
 }
 
 describe("ProjectFicha", () => {
+  it("offers «Ver el proyecto» when the app says where to open it, and opens that expediente", async () => {
+    getExpediente.mockResolvedValue(inventoryOnly());
+    const open = vi.fn(() => Promise.resolve(true));
+    renderWithQuery(<ProjectFicha seiaId={999} onClose={() => undefined} onOpenProject={open} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Ver el proyecto" }));
+    expect(open).toHaveBeenCalledWith(999);
+  });
+
+  it("shows no «Ver el proyecto» without a place to open it", async () => {
+    getExpediente.mockResolvedValue(inventoryOnly());
+    renderFicha();
+
+    expect(await screen.findByRole("heading", { level: 3 })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Ver el proyecto" })).toBeNull();
+  });
+
   it("shows a loading state while the ficha loads, never a fake empty one", () => {
     getExpediente.mockImplementation(() => new Promise<ExpedienteFicha>(() => undefined));
     renderFicha();
