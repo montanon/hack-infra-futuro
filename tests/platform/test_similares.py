@@ -42,11 +42,7 @@ QUERY = {"lon": "-70.66", "lat": "-33.44", "letra_tipologia": "x.1", "comuna": "
 
 @dataclass(frozen=True)
 class OutcomePrevalence:
-    """Stand-in for the corrected contract's hif_similares.predict.OutcomePrevalence (HIF-37).
-
-    The in-branch stub still annotates outcome_prevalence as plain pairs; the schema validates
-    by attributes, so this stand-in serializes exactly like the real dataclass will.
-    """
+    """Stand-in for hif_similares.predict.OutcomePrevalence (the schema validates by attributes)."""
 
     label: str
     fraction: float
@@ -262,14 +258,18 @@ def test_the_response_schema_mirrors_the_contract() -> None:
     assert entry["kind"] == "permiso faltante"
     assert entry["n_expedientes"] == 1
     assert entry["n_problems"] == 1
-    assert entry["citations"] == [{"expediente": "2161802015", "actuacion_row": 2, "problem_id": "P1"}]
+    assert entry["citations"] == [
+        {"expediente": "2161802015", "actuacion_row": 2, "problem_id": "P1", "source": "expediente"}
+    ]
 
     prediction = body["prediction"]
     assert prediction["dias_hasta_rca"]["value"] == 253.0
     assert len(prediction["dias_hasta_rca"]["citations"]) == 2
     assert prediction["icsara_rounds"]["value"] == 2.0
     assert prediction["problemas_esperados"][0]["theme"] == "pas"
-    assert prediction["outcome_prevalence"] == [{"label": "approved", "fraction": 1.0, "citations": ["2161802015"]}]
+    assert prediction["outcome_prevalence"] == [
+        {"label": "approved", "label_es": "Aprobado", "fraction": 1.0, "citations": ["2161802015"]}
+    ]
 
     coverage = body["coverage"]
     assert coverage["stage"] == 1

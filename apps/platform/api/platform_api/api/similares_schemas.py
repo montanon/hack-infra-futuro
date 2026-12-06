@@ -74,7 +74,9 @@ class SimilarOut(BaseModel):
     presented_year: int | None = None
     score: int
     reasons: list[str]
+    # "full" (mined pack), "indice_descargado" (stored e-SEIA documents) or "sin_expediente".
     expediente_coverage: str
+    index_documents: int = 0
     # None only when the inventory row itself carries no listing status.
     estado: str | None
     # The inventory row's surveyed point; null when the row has no surveyed location.
@@ -85,8 +87,11 @@ class SimilarOut(BaseModel):
 
 class CitationOut(BaseModel):
     expediente: str
-    actuacion_row: int
+    # Null for an inventory or downloaded-documents citation, which has no pack row.
+    actuacion_row: int | None
     problem_id: str | None
+    # "expediente" (mined pack), "inventario" or "documentos" (downloaded e-SEIA index).
+    source: str = "expediente"
 
 
 class HitoDateOut(BaseModel):
@@ -114,6 +119,7 @@ class CatalogEntryOut(BaseModel):
 
 class CitedNumberOut(BaseModel):
     value: float
+    source: str = "expediente"
     citations: list[CitationOut]
 
 
@@ -122,7 +128,8 @@ class OutcomePrevalenceOut(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
-    label: str
+    label: str  # stable machine key: "approved" | "rejected"
+    label_es: str  # the Spanish display label ("Aprobado" | "Rechazado")
     fraction: float
     citations: list[str]
 

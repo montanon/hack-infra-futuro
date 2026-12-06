@@ -82,15 +82,25 @@ def _state(row: ExpedienteFetch) -> FetchState:
     return FetchState(row.status, row.documents_total, row.documents_done, row.error)
 
 
+def request_if_room(repo: ExpedienteFetchRepository, seia_id: int) -> ExpedienteFetch | None:
+    """The expediente's fetch row, enqueuing it when it has none and the queue has room (HIF-228).
+
+    Idempotent: an expediente that already has a row (any status) is returned unchanged. ``None``
+    means there is no row and the queue is full.
+    """
+    row = repo.get(seia_id)
+    if row is None and repo.pending_count() < MAX_PENDING_FETCHES:
+        row = repo.request(seia_id)
+    return row
+
+
 def fetch_state(db: DatabaseService, found: ExpedienteFicha, seia_id: int) -> FetchState | None:
     """The on-demand fetch of the expediente's index (ADR-0035). An expediente with neither pack nor
     records is enqueued (unless the queue is full); one with a fetch row reports it; else ``None``."""
     needs = found.pack is None and not found.records
     with db.transaction() as session:
         repo = ExpedienteFetchRepository(session)
-        row = repo.get(seia_id)
-        if row is None and needs and repo.pending_count() < MAX_PENDING_FETCHES:
-            row = repo.request(seia_id)
+        row = request_if_room(repo, seia_id) if needs else repo.get(seia_id)
         return _state(row) if row is not None else None
 
 
