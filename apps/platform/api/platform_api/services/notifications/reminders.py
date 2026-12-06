@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 from sqlmodel import col
 
 from hif_db.models import CaseEvent, Expediente, SeiaCase
-from hif_db.repositories import CaseAudienceQueries
+from hif_db.repositories import CaseAudienceQueries, CaseMember
 from platform_api.services import seia_fsm_gen as fsm
 from platform_api.services.cases import moves_from
 from platform_api.services.notifications.fanout import Action, Notice, project_name, write_notice
@@ -54,13 +54,26 @@ def evaluation_clock(history: Sequence[CaseEvent]) -> fsm.Clock | None:
         if day is None:
             continue
         target = fsm.State(row.to_state)
+        stopped_before = fsm.State(row.from_state) in fsm.CLOCK_STOPPED
         if row.event == fsm.Event.ADMIT.value:
             clock = fsm.Clock.start(day)
-        elif clock is not None and target in fsm.CLOCK_STOPPED:
-            clock = clock.stop(day, target) or clock
-        elif clock is not None and fsm.State(row.from_state) in fsm.CLOCK_STOPPED:
-            clock = clock.resume(day) or clock
+            continue
+        if clock is None or stopped_before == (target in fsm.CLOCK_STOPPED):
+            continue
+        clock = clock.resume(day) if stopped_before else clock.stop(day, target)
+        if clock is None:  # the kernel refused: the step is dated before the clock's last change
+            log.warning("case %s: step %s is dated before the clock's last change; no reminder", row.case_id, row.seq)
+            return None
     return clock
+
+
+def state_entered_seq(history: Sequence[CaseEvent], state: fsm.State) -> int:
+    """The seq of the step that brought the case into ``state``: steps that stay in it do not count."""
+    entered = 0
+    for row in history:
+        if row.kind == "step" and row.to_state == state.value and row.from_state != row.to_state:
+            entered = row.seq
+    return entered
 
 
 @dataclass(frozen=True)
@@ -99,11 +112,14 @@ def sweep(session: Session, *, now: datetime | None = None) -> int:
         )
     )
     written = 0
-    for case, expediente in session.execute(stmt):
+    for case, expediente in session.execute(stmt).all():
         try:
-            written += _remind(session, case, expediente, today, moment)
+            with session.begin_nested():  # one case's failure rolls back only its own reminders
+                written += _remind(session, case, expediente, today, moment)
         except fsm.CalendarRangeError:
             log.warning("case %s: its plazo falls outside the holiday calendar; no reminder", case.id)
+        except Exception:  # one bad case must not cost every other case its reminders this hour
+            log.exception("case %s: deadline reminder failed", case.id)
     return written
 
 
@@ -116,21 +132,32 @@ def _remind(session: Session, case: SeiaCase, expediente: Expediente, today: dat
     if clock is None or instrument not in PLAZO:
         return 0
     left = remaining(clock, PLAZO[instrument], today)
-    if left is None or left.days not in REMIND_AT:
+    threshold = _threshold(left.days) if left is not None else None
+    if left is None or threshold is None:
         return 0
     state = fsm.State(case.state)
     moves = moves_from(state)
-    written = 0
-    seen: set[int] = set()
+    by_user: dict[int, list[CaseMember]] = {}
     for member in CaseAudienceQueries(session).members(case.id):
-        todo = moves(member.role)
-        if not todo or member.user_id in seen:
+        by_user.setdefault(member.user_id, []).append(member)
+    project = project_name(session, case)
+    entered = state_entered_seq(history, state)
+    written = 0
+    for user_id, roles in by_user.items():
+        todo = list(dict.fromkeys(a for m in roles for a in moves(m.role)))
+        if not todo:
             continue
-        seen.add(member.user_id)
-        notice = compose(project_name(session, case), state, left, LEGAL_SOURCE[instrument], todo)
-        key = f"case:{case.id}:deadline:{state.value}:{case.version}:T-{left.days}"
-        written += write_notice(session, member.user_id, case.id, notice, key, email=not member.email_opt_out, due=now)
+        notice = compose(project, state, left, LEGAL_SOURCE[instrument], todo)
+        key = f"case:{case.id}:deadline:{state.value}:{entered}:T-{threshold}"
+        written += write_notice(session, user_id, case.id, notice, key, email=not roles[0].email_opt_out, due=now)
     return written
+
+
+def _threshold(days: int) -> int | None:
+    """The reminder due with ``days`` left: the nearest of ``REMIND_AT`` at or above it, so a sweep that
+    missed the exact day (the worker was down) still sends it once, late, instead of never."""
+    due = [t for t in REMIND_AT if t >= days]
+    return min(due) if due else None
 
 
 def compose(project: str, state: fsm.State, left: Remaining, source: str, todo: Sequence[Action]) -> Notice:
