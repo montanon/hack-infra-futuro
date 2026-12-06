@@ -28,8 +28,15 @@ export function windowDates(w: ParticipationWindow): string {
         ? "Aún no abre."
         : `Abre el ${day(w.opens_on)}${w.closes_on === null ? "" : ` y cierra el ${day(w.closes_on)}`}.`;
     case "closed":
-      return `Cerró el ${w.closes_on === null ? "—" : day(w.closes_on)}${w.opens_on === null ? "" : `; abrió el ${day(w.opens_on)}`}.`;
+      return closedDates(w);
     case "unscheduled":
       return "Aún no tiene fecha de apertura.";
   }
+}
+
+/** A closed window: when it closed, or that the SEA closed it before its last day (HIF-168). */
+function closedDates(w: ParticipationWindow): string {
+  const opened = w.opens_on === null ? "" : `; abrió el ${day(w.opens_on)}`;
+  if (w.closed_by_sea) return `El SEA cerró esta etapa antes de su plazo${opened}.`;
+  return `Cerró el ${w.closes_on === null ? "—" : day(w.closes_on)}${opened}.`;
 }

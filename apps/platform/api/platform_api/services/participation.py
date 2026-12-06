@@ -2,21 +2,24 @@
 
 A window's status is read from its dates against today's date in Chile: ``open`` from its opening day
 to its closing day inclusive, ``upcoming`` before, ``closed`` after, ``unscheduled`` when no opening day
-is known. An observation is accepted only while its window is open. A retry with the same idempotency
+is known. An open window is ``closed`` once the SEA closed its kind of participation on the case: the
+case's history closes that window (``cases.participation_closed``, the kernel's own derivation) with a
+step on or after the window opened (HIF-168). A later round, opened after the close, is open again.
+An observation is accepted only while its window is open. A retry with the same idempotency
 key returns the first observation; the same key with other text is a conflict. The service only
 flushes: the caller owns the transaction.
 """
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, time
 from typing import Literal
 from zoneinfo import ZoneInfo
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from hif_db.models import ParticipationProcess
+from hif_db.models import CaseEvent, ParticipationProcess
 from hif_db.repositories.participation import FiledObservation, ParticipationRepository
 from platform_api.services import cases
 
@@ -25,6 +28,14 @@ UNIQUE_VIOLATION = "23505"
 # The rounds where anyone may file an observation (corpus: seia/participation.md); a PCPI is a consultation
 # with indigenous groups through their institutions, not an open call.
 CITIZEN_KINDS = frozenset({"pac", "pac_new_round"})
+# The kernel window each kind of process is; a new round of either kind is the kernel's new round.
+# indigenous_meetings is deliberately unmapped: the kernel has no window for it, and it takes no observations.
+WINDOW_OF = {
+    "pac": cases.Window.PAC,
+    "pcpi": cases.Window.PCPI,
+    "pac_new_round": cases.Window.NEW_ROUND,
+    "pcpi_new_round": cases.Window.NEW_ROUND,
+}
 
 WindowStatus = Literal["open", "upcoming", "closed", "unscheduled"]
 
@@ -50,6 +61,7 @@ class WindowView:
     process: ParticipationProcess
     status: WindowStatus
     observations: int
+    closed_by_sea: bool = False  # closed by the case's steps, not by reaching closes_on
 
 
 @dataclass(frozen=True)
@@ -65,14 +77,31 @@ def today_in_chile() -> date:
     return datetime.now(CHILE).date()
 
 
-def status_on(process: ParticipationProcess, today: date) -> WindowStatus:
+def status_on(process: ParticipationProcess, today: date, *, closed_by_sea: bool = False) -> WindowStatus:
+    """``closed_by_sea``: the case's history closed this window since it opened (``closed_by_sea``)."""
     if process.opens_on is None:
         return "unscheduled"
     if today < process.opens_on:
         return "upcoming"
-    if process.closes_on is not None and today > process.closes_on:
+    if (process.closes_on is not None and today > process.closes_on) or closed_by_sea:
         return "closed"
     return "open"
+
+
+def closed_by_sea(process: ParticipationProcess, history: Sequence[CaseEvent], facts: Iterable[str]) -> bool:
+    """The case's steps closed this window on or after its opening day, in Chile."""
+    window = WINDOW_OF.get(process.kind)
+    if window is None or process.opens_on is None:
+        return False
+    # A process has a day, not a time: a close earlier on the day a later round opens also counts (rare).
+    opened = datetime.combine(process.opens_on, time.min, tzinfo=CHILE)
+    return cases.participation_closed(history, facts, window, opened)
+
+
+def _view(process: ParticipationProcess, observations: int, today: date, *, closed: bool) -> WindowView:
+    status = status_on(process, today, closed_by_sea=closed)
+    early = closed and status == "closed" and (process.closes_on is None or today <= process.closes_on)
+    return WindowView(process=process, status=status, observations=observations, closed_by_sea=early)
 
 
 def for_case(session: Session, case_id: int, today: date) -> CaseParticipation:
@@ -85,8 +114,9 @@ def for_case(session: Session, case_id: int, today: date) -> CaseParticipation:
         return CaseParticipation(case.id, case.project_id, owner.name if owner is not None else None, None, [])
     found = repo.expediente_with_project(case.expediente_id)
     expediente, project = found if found is not None else (None, None)
+    history = cases.history(session, case.id)
     windows = [
-        WindowView(process=w.process, status=status_on(w.process, today), observations=w.observations)
+        _view(w.process, w.observations, today, closed=closed_by_sea(w.process, history, case.facts))
         for w in repo.windows(case.expediente_id)
     ]
     return CaseParticipation(
@@ -117,9 +147,10 @@ def submit(
         return _same_or_conflict(earlier, process, text)
     if process.kind not in CITIZEN_KINDS:
         raise NotCitizenWindowError(f"a {process.kind} round takes no citizen observations")
-    status = status_on(process, now.astimezone(CHILE).date())
+    closed = closed_by_sea(process, cases.history(session, case.id), case.facts)
+    status = status_on(process, now.astimezone(CHILE).date(), closed_by_sea=closed)
     if status != "open":
-        raise WindowNotOpenError(_not_open_reason(process, status))
+        raise WindowNotOpenError(_not_open_reason(process, status, closed_by_sea=closed))
     try:
         # A savepoint: a concurrent retry with the same key that commits first makes this insert hit
         # the document's unique key; only the savepoint rolls back and the first observation answers.
@@ -140,7 +171,9 @@ def _same_or_conflict(earlier: FiledObservation, process: ParticipationProcess, 
     return earlier
 
 
-def _not_open_reason(process: ParticipationProcess, status: WindowStatus) -> str:
+def _not_open_reason(process: ParticipationProcess, status: WindowStatus, *, closed_by_sea: bool) -> str:
+    if closed_by_sea and status == "closed":
+        return "the SEA closed this participation on the case"
     if status == "upcoming":
         return f"the window opens on {process.opens_on}"
     if status == "closed":
