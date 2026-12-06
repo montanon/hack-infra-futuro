@@ -1,0 +1,1241 @@
+{
+  "run": {
+    "recorded_at": "2026-12-06T09:13:57-03:00",
+    "model": "inkling-2-mini",
+    "input": "La DIA original de ST5 (capítulos 1 a 7 y 10) y 84 observaciones del primer ICSARA de Data Center SCL02-SCL03"
+  },
+  "subject": {
+    "expediente": "2161802015",
+    "name": "Datacenter ST5",
+    "tipologia": "ñ.3",
+    "comuna": "Pudahuel",
+    "instrument": "DIA",
+    "filed_on": "2024-04-18",
+    "lon": -70.785885,
+    "lat": -33.438927,
+    "icsara1_total": 125,
+    "icsara_rounds": 2,
+    "days_to_rca": 368
+  },
+  "funnel": [
+    {
+      "label": "centros de datos en el SEIA",
+      "count": 26
+    },
+    {
+      "label": "en la RM, presentados antes que ST5",
+      "count": 22
+    },
+    {
+      "label": "con ICSARA analizado",
+      "count": 3
+    },
+    {
+      "label": "con primer ICSARA",
+      "count": 1
+    }
+  ],
+  "precedents": [
+    {
+      "expediente": "2155167505",
+      "name": "Data Center SCL02-SCL03",
+      "comuna": "Colina",
+      "filed_on": "2022-02-24",
+      "outcome": "Aprobado",
+      "lon": -70.705881,
+      "lat": -33.297339,
+      "icsara": "primer ICSARA",
+      "used": true,
+      "n_obs": 96
+    },
+    {
+      "expediente": "2152904629",
+      "name": "Data Center EDCSCL01",
+      "comuna": "Colina",
+      "filed_on": "2021-08-17",
+      "outcome": "Aprobado",
+      "lon": -70.703233,
+      "lat": -33.297023,
+      "icsara": "solo segunda ronda",
+      "used": false,
+      "n_obs": 43
+    },
+    {
+      "expediente": "2152920300",
+      "name": "SCALA DATA CENTER CAMPUS",
+      "comuna": "Lampa",
+      "filed_on": "2021-09-10",
+      "outcome": "Aprobado",
+      "lon": -70.73915,
+      "lat": -33.292982,
+      "icsara": "solo segunda ronda",
+      "used": false,
+      "n_obs": 48
+    }
+  ],
+  "chapters": [
+    {
+      "id": "descripcion_proyecto",
+      "number": 1,
+      "title": "Descripción de proyecto"
+    },
+    {
+      "id": "normativa",
+      "number": 2,
+      "title": "Normativa ambiental aplicable"
+    },
+    {
+      "id": "pas",
+      "number": 3,
+      "title": "Permisos ambientales sectoriales"
+    },
+    {
+      "id": "art11",
+      "number": 4,
+      "title": "Antecedentes art. 11 (inexistencia de ECC)"
+    },
+    {
+      "id": "contingencias",
+      "number": 5,
+      "title": "Plan de contingencias y emergencias"
+    },
+    {
+      "id": "ficha_resumen",
+      "number": 6,
+      "title": "Ficha resumen"
+    },
+    {
+      "id": "pladeco",
+      "number": 7,
+      "title": "Relación con planes de desarrollo comunal"
+    },
+    {
+      "id": "planes_regionales",
+      "number": 8,
+      "title": "Relación con PPP de desarrollo regional"
+    },
+    {
+      "id": "compatibilidad_territorial",
+      "number": 9,
+      "title": "Compatibilidad territorial"
+    },
+    {
+      "id": "compromisos_voluntarios",
+      "number": 10,
+      "title": "Compromisos Voluntarios"
+    },
+    {
+      "id": "otras",
+      "number": 11,
+      "title": "Otras consideraciones"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F01",
+      "theme": "compatibilidad_territorial",
+      "status": "parcial",
+      "advice": "La DIA aborda el Certificado de Informaciones Previas (Cap. 1, 1.6.5), pero no acredita la coincidencia entre la ubicación declarada y la registrada ni adjunta los CIP vigentes con sus ROL. Complementa con la actualización del CIP y el anexo con los CIP y ROL vigentes.",
+      "where": "Cap. 1, 1.6.5",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C8-8.1",
+        "quote": "Se solicita revisar y actualizar Certificado de Informaciones Previas, en caso de que sea necesario, ya que según lo indicado por la I. Municipalidad de Colina en oficio Ord. N° N°207/2022 del 16 marzo de 2022, la ubicación del proyecto no representa la ubicación presentada en el CIP. En caso…"
+      },
+      "weight": 2
+    },
+    {
+      "id": "F02",
+      "theme": "compatibilidad_territorial",
+      "status": "parcial",
+      "advice": "La DIA aborda los instrumentos de planificación territorial (Cap. 1, 1.6.5; Cap. 4, 4.3.1), pero no presenta un plano que relacione el proyecto con el PRMS y el PRC ni sus restricciones de zonificación. Indica la figura de ubicación respecto de ambos instrumentos.",
+      "where": "Cap. 1, 1.6.5; Cap. 4, 4.3.1",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C8-8.2",
+        "quote": "Se solicita al titular presentar plano que relaciones el proyecto con el IPT y sus restricciones."
+      },
+      "weight": 2
+    },
+    {
+      "id": "F03",
+      "theme": "compromisos_voluntarios",
+      "status": "parcial",
+      "advice": "La DIA aborda el monitoreo de aguas subterráneas (Cap. 1, 1.9.1.4), pero no indica qué monitoreo de niveles y calidad realizarás durante la fase de operación considerando el almacenamiento de combustible. Complementa con ese plan de monitoreo.",
+      "where": "Cap. 1, 1.9.1.4",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C10-10.1",
+        "quote": "En atención al almacenamiento de combustible, punto 1.9.1.4 de la DIA, se solicita al Titular un pronunciamiento respecto de implementar el monitoreo de niveles y calidad de las aguas subterráneas en Fase de Operación. Ello, a fin de conocer cómo evolucionan estas variables en el tiempo,…"
+      },
+      "weight": 7
+    },
+    {
+      "id": "F04",
+      "theme": "compromisos_voluntarios",
+      "status": "parcial",
+      "advice": "La DIA aborda el monitoreo de aguas subterráneas (Cap. 1, 1.9.1.4), pero no indica qué monitoreo y medidas de contención aplicarás al desarme y retiro de los estanques de combustible en la fase de cierre. Complementa con esas medidas.",
+      "where": "Cap. 1, 1.9.1.4",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C10-10.2",
+        "quote": "En atención a las actividades de desarme de la Fase de Cierre, punto 1.10.3 de la DIA, y en consideración a que se planifica un proyecto con almacenamiento de combustible en un área con acuífero somero, se solicita al Titular proponer compromiso voluntario, que al momento de efectuar el…"
+      },
+      "weight": 7
+    },
+    {
+      "id": "F05",
+      "theme": "compromisos_voluntarios",
+      "status": "no_encontrado",
+      "advice": "La DIA no indica qué maquinaria fuera de ruta usarás ni su nivel de emisión (Tier 4/Stage V), ni presenta ese compromiso a la SMA. Incorpora la lista de maquinaria, su categoría de emisión y el compromiso ante la SMA.",
+      "where": null,
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C10-10.3",
+        "quote": "Se solicita al titular, incluir como compromiso voluntario la utilización de maquinaria fuera de ruta Tier 4/Stage V, como se puede observar en la Tabla 10 Anexo 1.4 de la DIA. Además, presentar a la Superintendencia del Medio Ambiente, con copia a la Secretaría Regional del Medio Ambiente Región…"
+      },
+      "weight": 7
+    },
+    {
+      "id": "F06",
+      "theme": "compromisos_voluntarios",
+      "status": "no_encontrado",
+      "advice": "La DIA no indica si el tránsito de camiones desde y hacia las obras se realizará fuera del horario de mayor congestión en tu comuna. Indica si ese tránsito se hará fuera de ese horario.",
+      "where": null,
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C10-10.4",
+        "quote": "Se solicita al titular considerar un compromiso voluntario que considere que el tránsito de camiones desde y hacia la obras se realice fuera del horario de mayor cogestión en la comuna."
+      },
+      "weight": 7
+    },
+    {
+      "id": "F07",
+      "theme": "compromisos_voluntarios",
+      "status": "no_encontrado",
+      "advice": "La DIA no indica si tu proyecto implementará iluminación tipo LED en sus instalaciones para disminuir el consumo energético. Indica si lo hará.",
+      "where": null,
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C10-10.5",
+        "quote": "Se solicita al titular considerar un compromiso voluntario que considere que en sus instalaciones se implemente iluminación tipo led con el objetivo de disminuir el consumo energético."
+      },
+      "weight": 7
+    },
+    {
+      "id": "F08",
+      "theme": "compromisos_voluntarios",
+      "status": "no_encontrado",
+      "advice": "La DIA no indica un plan de mediciones, monitoreos y homologación de mediciones para corroborar las estimaciones de emisiones atmosféricas, ni qué harás si las emisiones medidas sobrepasan las proyectadas. Incluye ese plan y las acciones ante esa superación.",
+      "where": null,
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C10-10.6",
+        "quote": "Se solicita al titular implementar compromiso voluntario asociado a las emisiones atmosféricas, que considere un plan de mediciones, monitoreos y homologación de mediciones que permitan corroborar las estimaciones presentadas en esta DIA. En caso de que las emisiones medidas sobrepasen las…"
+      },
+      "weight": 7
+    },
+    {
+      "id": "F09",
+      "theme": "compromisos_voluntarios",
+      "status": "cubierto",
+      "advice": "La DIA consolida y presenta los compromisos voluntarios del proyecto en un formato único y completo, con objetivo, descripción, justificación, lugar, forma, oportunidad, indicador y forma de control y seguimiento, en Cap. 7.",
+      "where": "Cap. 7",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C10-10.7",
+        "quote": "En relación a los compromisos voluntarios propuestos en la DIA y sugeridos en el presente ICSARA, se solicita consolidar y complementar la información referente a cada uno de ellos en el formato de la tabla 6.12 del presente ICSARA, con la finalidad de poder contar con un compromiso ambiental…"
+      },
+      "weight": 7
+    },
+    {
+      "id": "F10",
+      "theme": "descripcion_proyecto",
+      "status": "cubierto",
+      "advice": "La DIA indica un esquema con la distribución de los estacionamientos al interior del proyecto, diferenciando los de camiones y los de personas con movilidad reducida (Cap. 1, 1.5.1).",
+      "where": "Cap. 1, 1.5.1",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.3",
+        "quote": "Se solicita incorporar un esquema con la distribución de los estacionamientos al interior del proyecto detallando aquellos asociados al Data Center SCL02 y SCL03, diferenciado aquellos estacionamientos para camiones, señalados en la descripción del proyecto, punto 1.5.1 de la DIA."
+      },
+      "weight": 32
+    },
+    {
+      "id": "F11",
+      "theme": "descripcion_proyecto",
+      "status": "parcial",
+      "advice": "La DIA aborda la distribución de estacionamientos (Cap. 1, 1.5.1), pero no adjunta la tabla resumen con los números requeridos y proyectados (vehiculares, de camiones y de personas con movilidad reducida) según la normativa vigente. Complementa con esa tabla.",
+      "where": "Cap. 1, 1.5.1",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.4",
+        "quote": "Según lo señalado en el punto 1.5.1 de la DIA, se solicita al Titular adjuntar tabla resumen con el número de estacionamientos requeridos y proyectados, tanto para estacionamientos vehiculares, de camiones, para personas con discapacidad, según corresponda, de acuerdo a la normativa vigente."
+      },
+      "weight": 32
+    },
+    {
+      "id": "F12",
+      "theme": "descripcion_proyecto",
+      "status": "parcial",
+      "advice": "La DIA aborda el cierre perimetral de la bodega de residuos no peligrosos (Cap. 1, 1.7.1.3), pero no indica de dónde provendría el polvo ni la altura de la malla rachel. Indica ambas.",
+      "where": "Cap. 1, 1.7.1.3",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.5",
+        "quote": "En el punto 1.7.1.1 de la DIA, Tabla 1-11, el Titular señala “Se colocará un cierre perimetral con malla rachel para evitar la dispersión de polvo” al respecto, se solicita aclarar de donde provendría el polvo y la altura de la malla."
+      },
+      "weight": 32
+    },
+    {
+      "id": "F13",
+      "theme": "descripcion_proyecto",
+      "status": "parcial",
+      "advice": "La DIA aborda la movilización de material (Cap. 1, 1.6.4.1), pero no señala el horario de transporte de material de carga ni la cantidad de vueltas diarias por tipo de transporte. Indica ambos.",
+      "where": "Cap. 1, 1.6.4.1",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.6",
+        "quote": "Sobre los caminos de acceso señalados en el punto 1.6.4.1 de la DIA, se solicita al titular señalar el horario de transporte de material de carga, y cantidad de vueltas diarias, ya que la vía de acceso corresponde a una vía principal de circulación, la cual tiene una carga ocupacional alta, en…"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F14",
+      "theme": "descripcion_proyecto",
+      "status": "parcial",
+      "advice": "La DIA aborda la factibilidad sanitaria (Cap. 1, 1.7.1.2), pero no acredita con documento vigente la factibilidad de agua potable y alcantarillado. Acredita con el documento vigente.",
+      "where": "Cap. 1, 1.7.1.2",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.7",
+        "quote": "El Titular señala que el suministro de agua y alcantarillado será a través de empresa sanitaria Aguas Maquehue S.A., sin embargo, el certificado de factibilidad presentado en Anexo 1.2 de la DIA, ha perdido su vigencia (12 meses). Al respecto, se solicita al Titular acreditar con documento vigente,…"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F15",
+      "theme": "descripcion_proyecto",
+      "status": "cubierto",
+      "advice": "La DIA declara si existirán entidades especialistas encargadas de certificar los elementos asociados al almacenamiento de combustible y qué tipo de certificación requerirán (Cap. 1, 1.9.1.4).",
+      "where": "Cap. 1, 1.9.1.4",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.8",
+        "quote": "Con relación al punto 1.9.1.4 de la DIA, se solicita al Titular declarar si existirán entidades especialistas encargadas de certificar los elementos asociados al almacenamiento de combustible, en el proyecto en evaluación. De acuerdo con lo anterior, se solicita al titular ampliar la presentación…"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F16",
+      "theme": "descripcion_proyecto",
+      "status": "parcial",
+      "advice": "La DIA aborda el almacenamiento de combustible (Cap. 1, 1.9.1.4), pero no describe la impermeabilización de la zona de descarga ni marca en plano las zonas de recepción y descarga de sustancias peligrosas y combustible. Complementa con ambas.",
+      "where": "Cap. 1, 1.9.1.4",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.9",
+        "quote": "Según lo señalado en el punto 1.9.1.4, se solicita al Titular describir la impermeabilización de la zona de descarga y almacenamiento de combustible en el área de proyecto. Además, deberá indicar en plano y claramente, las zonas de recepción y descarga de sustancias peligrosas y combustible, en…"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F17",
+      "theme": "descripcion_proyecto",
+      "status": "cubierto",
+      "advice": "La DIA declara si el pavimento radier afinado de los electrógenos asegura que no se verá afectado el recurso hídrico por derrame de hidrocarburos o canales cercanos (Cap. 1, 1.9.1.4).",
+      "where": "Cap. 1, 1.9.1.4",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.10",
+        "quote": "En complemento al punto 1.9.1.4 de la DIA, donde el titular señala “Los equipos electrógenos se encuentran sobre pavimento radier afinado, e: 15 cm (Hormigón) y por tanto no se verá afectado el recurso hídrico por derrame de hidrocarburos y/o los canales cercanos” se solicita al Titular declarar…"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F18",
+      "theme": "descripcion_proyecto",
+      "status": "parcial",
+      "advice": "La DIA aborda el requerimiento de recurso hídrico (Cap. 1, 1.9.6.1), pero no presenta una tabla resumen con la cantidad (l/s), origen y periodo en todas sus fases, para los usos doméstico e industrial (refrigeración). Complementa con esa tabla.",
+      "where": "Cap. 1, 1.9.6.1",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.11",
+        "quote": "En complemento a lo señalado en el punto 1.9.1.9 de la DIA, se solicita al Titular aclarar en una Tabla Resumen, cuál es la cantidad (l/s), origen y periodo en que el recurso hídrico es requerido para materializar su proyecto, en todas sus Fases, para los usos: doméstico, industrial (refrigeración,…"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F19",
+      "theme": "descripcion_proyecto",
+      "status": "parcial",
+      "advice": "La DIA aborda la gestión de aguas (Cap. 1, 1.6.5.1), pero no describe la solución de aguas lluvias ni cómo hace cargo de los efectos generados por la construcción de superficies impermeables. Describe esa solución.",
+      "where": "Cap. 1, 1.6.5.1",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.12",
+        "quote": "En complemento al punto 1.9.1 de la DIA, se solicita describir la solución de aguas lluvias que considera el proyecto, la que se debe hacer cargo de los efectos generados por la construcción de superficies impermeables y que producirían una afectación del escurrimiento superficial y la recarga…"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F20",
+      "theme": "descripcion_proyecto",
+      "status": "cubierto",
+      "advice": "La DIA confirma si existirá lavado de ruedas y canoas de camiones mixer y describe dicho sistema y las medidas que aseguren que la calidad de las aguas no provoque un detrimento del suelo y las posibles napas (Cap. 1, 1.7.1.3).",
+      "where": "Cap. 1, 1.7.1.3",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.13",
+        "quote": "En complemento al punto 1.8.9.1 se solicita al Titular aclarar si existirá lavado de ruedas y canoas de camiones mixer. En caso de existir, se solicita describir dicho sistema de lavado y las medidas que aseguren que la calidad de las aguas no provoque un detrimento del suelo y las posibles napas,…"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F21",
+      "theme": "descripcion_proyecto",
+      "status": "parcial",
+      "advice": "La DIA aborda los residuos generados por el proyecto (Cap. 1, 1.8.9), pero no amplía la presentación sobre su transporte y destino conforme a la normativa aplicable. Amplía esa información.",
+      "where": "Cap. 1, 1.8.9",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.14",
+        "quote": "A objeto de acreditar que se encuentran debidamente identificados los residuos generados por el proyecto, su transporte y destino, en especial su disposición o eliminación conforme lo establece la normativa aplicable a esta materia, se solicita: 1.14.1. Ampliar la presentación respecto de la…"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F22",
+      "theme": "descripcion_proyecto",
+      "status": "parcial",
+      "advice": "La DIA aborda los residuos peligrosos en la etapa de operación (Cap. 1, 1.9.10.2), pero no evalúa si existe capacidad técnica para el retiro diario o si se contempla una frecuencia mayor. Evalúa esta posibilidad.",
+      "where": "Cap. 1, 1.9.10.2",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.15",
+        "quote": "Considerando lo anterior y debido a la cantidad generada de residuos peligrosos en etapa de operación, punto 1.9.10.3 de la DIA y cierre, punto 1.10.7.2 de la DIA, se solicita al titular evaluar si existe capacidad técnica para el retiro diario de estos residuos o la posibilidad de contar con una…"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F23",
+      "theme": "descripcion_proyecto",
+      "status": "parcial",
+      "advice": "La DIA aborda la gestión de residuos en la fase de construcción y cierre (Cap. 1, 1.8.9.2), pero no implementa un registro con cantidades mensuales enviadas a destino autorizado. Implementa ese registro.",
+      "where": "Cap. 1, 1.8.9.2",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.16",
+        "quote": "Ampliar la presentación de los puntos 1.8.9.2 y 1.10.7.2 de la DIA, implementando un registro que dé cuenta de los residuos generados en la fase de construcción y cierre, indicando cantidades mensuales generadas que son enviadas a destino autorizado, conforme al listado de “Actividades Autorizadas…"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F24",
+      "theme": "descripcion_proyecto",
+      "status": "parcial",
+      "advice": "La DIA aborda las mantenciones de las maquinarias o vehículos (Cap. 1, 1.8.5), pero no precisa las actividades con carácter mensual y las que se realizarán anualmente. Precisa ambas.",
+      "where": "Cap. 1, 1.8.5",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.17",
+        "quote": "Se solicita al titular precisar las actividades de mantención de las maquinarias o vehículos que se realizarán indicadas en la sección 1.8.5. de la DIA, singularizando aquellas acciones que se realizarán con carácter mensual de aquellas que se realizarán anualmente."
+      },
+      "weight": 32
+    },
+    {
+      "id": "F25",
+      "theme": "descripcion_proyecto",
+      "status": "parcial",
+      "advice": "La DIA aborda las mantenciones (Cap. 1, 1.9.5), pero no declara el manejo y destino de las aguas residuales y residuos sólidos provenientes de ellas, para asegurar que no se ocasione un detrimento del recurso hídrico del área del proyecto. Declara ese manejo y destino.",
+      "where": "Cap. 1, 1.9.5",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.18",
+        "quote": "Respecto de las actividades de Mantenimiento, punto 1.9.5 de la DIA, se solicita al Titular declarar el manejo y destino de las aguas residuales y residuos sólidos provenientes de éstos, a fin de asegurar que no se ocasionará un detrimento del recurso hídrico del área del proyecto. Sistema de…"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F26",
+      "theme": "descripcion_proyecto",
+      "status": "cubierto",
+      "advice": "La DIA declara el origen del agua de uso en el sistema de extinción de incendios y si confirma o descarta el uso del recurso hídrico mediante su extracción (Cap. 1, 1.9.1.8).",
+      "where": "Cap. 1, 1.9.1.8",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.19",
+        "quote": "En específico, dada la tipología de proyecto y el almacenamiento de combustible, se solicita al Titular aclarar cuál será el origen del agua de uso en el sistema de extinción de incendios, punto 1.9.1.8 de la DIA, declarando si confirma o descarta el uso del recurso hídrico mediante su extracción…"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F27",
+      "theme": "descripcion_proyecto",
+      "status": "parcial",
+      "advice": "La DIA aborda las estructuras y el equipamiento (Cap. 1, 1.7.2), pero no presenta planos de planta y elevación en escala 1:1000 de cada estructura/sala, estanques de combustible, equipos (electrógenos incluidos) y bodegas de sustancias peligrosas. Presenta esos planos.",
+      "where": "Cap. 1, 1.7.2",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.20",
+        "quote": "Para cada Estructura/Salas, Estanques de Combustible y Equipos (Electrógenos incluidos), Bodegas de Sustancias Peligrosas y respecto del recurso hídrico subterráneo y superficial del área de influencia del proyecto, se solicita al Titular presentar: a) Plano de planta y elevación en escala 1:1000 y…"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F28",
+      "theme": "descripcion_proyecto",
+      "status": "cubierto",
+      "advice": "La DIA indica la cantidad de viajes generados por día y hora en específico, según tipo de transporte (Cap. 1, 1.6.4.1).",
+      "where": "Cap. 1, 1.6.4.1",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.21",
+        "quote": "En punto 1.6.4.1 de la DIA, Caminos de Acceso, específicamente en tabla 1-7 “Estimación del número de viajes (ida y vuelta) según tipo de transporte”, se define la cantidad de viajes, pero, no se determina la cantidad de viajes generados por día y hora en específico, se solicita presentar los…"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F29",
+      "theme": "descripcion_proyecto",
+      "status": "no_encontrado",
+      "advice": "La DIA no menciona de quién es la tuición de la ruta de acceso mencionada y graficada en el plan. Indica la entidad a cargo de la tuición.",
+      "where": null,
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.22",
+        "quote": "Se solicita mencionar de quién es la tuición de la ruta de acceso mencionada y graficada en la figura l-3 del punto 1.6.4.1 de la DIA. Fase de cierre"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F30",
+      "theme": "descripcion_proyecto",
+      "status": "parcial",
+      "advice": "La DIA aborda la fase de cierre (Cap. 1, 1.10), pero no refiere el desmantelamiento de estanques de combustibles, la gestión de suelos contaminados ni las medidas de gestión ambiental frente a un detrimento del recurso hídrico subterráneo y superficial. Incorpora estas medidas.",
+      "where": "Cap. 1, 1.10",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.23",
+        "quote": "Respecto de la Fase de Cierre, punto 1.10 de la DIA, se solicita al Titular referirse al desmantelamiento de estaques de combustibles, la gestión de suelos contaminados con hidrocarburos y las medidas de gestión ambiental para evitar un detrimento del recurso hídrico subterráneo y superficial del…"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F31",
+      "theme": "descripcion_proyecto",
+      "status": "parcial",
+      "advice": "La DIA aborda la restauración en la fase de cierre (Cap. 1, 1.10.8), pero no amplía la información al respecto. Amplía la información sobre la restauración que se efectuará en la fase de cierre.",
+      "where": "Cap. 1, 1.10.8",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.24",
+        "quote": "Ampliar con información sobre la restauración que se efectuará en la fase de cierre del proyecto, dado que el titular señala que \"El Proyecto no realizará actividades que generen un impacto al suelo, considerando que se mantendrá la estructura del bloque y pavimentos que utiliza el Proyecto. Las…"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F32",
+      "theme": "descripcion_proyecto",
+      "status": "cubierto",
+      "advice": "La DIA incorpora en el Plan de Prevención de Contingencias y Emergencias las medidas para el acuífero somero con potencial afloramiento de agua subterránea (Cap. 2, 2.8).",
+      "where": "Cap. 2, 2.8",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.25",
+        "quote": "El acuífero del área de proyecto corresponde a un acuífero somero con potencial afloramiento de agua subterránea (artículo 8.2.1.1 letra a.2) del PRMS) por lo que teniendo en consideración el principio preventivo de la evaluación ambiental de proyectos, se solicita al Titular incorporar en un Plan…"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F33",
+      "theme": "descripcion_proyecto",
+      "status": "cubierto",
+      "advice": "La DIA incorpora en el Plan de Prevención de Contingencias y Emergencias la medida a aplicar en caso de accidente o derrame que comprometa los recursos hídricos subterráneos y/o superficiales del área del proyecto (Cap. 1, 1.9.1.4).",
+      "where": "Cap. 1, 1.9.1.4",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.26",
+        "quote": "Se solicita al Titular incorporar en el Plan de Prevención de Contingencia y Emergencia, la siguiente medida a ser aplicada en caso de accidente/derrame que comprometa los recursos hídricos subterráneos y/o superficiales del área de proyecto, en atención a que esta medida resulta relevante para la…"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F34",
+      "theme": "descripcion_proyecto",
+      "status": "cubierto",
+      "advice": "La DIA presenta antecedentes y medidas para el acuífero somero con potencial afloramiento de agua subterránea (Cap. 2, 2.8).",
+      "where": "Cap. 2, 2.8",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.27",
+        "quote": "De acuerdo con el artículo 8.2.1.1 lera a.2) del PRMS y de Acuífero Somero, se solicita al Titular presentar antecedentes y medidas que se hagan cargo de esta situación."
+      },
+      "weight": 32
+    },
+    {
+      "id": "F35",
+      "theme": "descripcion_proyecto",
+      "status": "cubierto",
+      "advice": "La DIA presenta el Plan de Prevención de Contingencias y Emergencias en que se acojan las medidas señaladas en materias de recursos hídricos (Cap. 2).",
+      "where": "Cap. 2",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.28",
+        "quote": "Se solicita al Titular presentar el Plan de Prevención de Contingencias y Emergencias en que se acojan las medidas señaladas en materias de recursos hídricos."
+      },
+      "weight": 32
+    },
+    {
+      "id": "F36",
+      "theme": "descripcion_proyecto",
+      "status": "cubierto",
+      "advice": "La DIA tiene presente lo establecido en la resolución sobre reporte de avisos, contingencias e incidentes vía SSA en las medidas de prevención de contingencias y emergencias (Cap. 2, 2.8).",
+      "where": "Cap. 2, 2.8",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.29",
+        "quote": "Respecto de las medidas de prevención de contingencias y emergencias descrito en el punto2.8 de la DIA, el titular deberá tener presente lo establecido en la Resolución N° 885/2016 que establece “Normas de carácter general sobre deberes de reporte de avisos, contingencias e incidentes a través del…"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F37",
+      "theme": "descripcion_proyecto",
+      "status": "no_encontrado",
+      "advice": "La DIA no incluye en el Plan de Contingencias y Emergencias a los organismos de vialidad y concesiones correspondientes a la vía de acceso del proyecto. Incluye a esos organismos.",
+      "where": null,
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.30",
+        "quote": "Dada la proximidad de la ruta 57 (Los Libertadores); incluir en el Plan de Contingencias y Emergencias a la Inspección Fiscal de la Dirección General de Concesiones de la Ruta, a la Sociedad Concesionaria de la vía, y, a la Dirección Regional de Vialidad del MOP RMS (Jefatura Provincial de Vialidad…"
+      },
+      "weight": 32
+    },
+    {
+      "id": "F38",
+      "theme": "descripcion_proyecto",
+      "status": "cubierto",
+      "advice": "La DIA entrega, para cada situación de riesgo/contingencia y situación de emergencia, la información correspondiente al formato exigido (fase, emplazamiento, acciones, control, comunicación y seguimiento) (Cap. 2, 2.8).",
+      "where": "Cap. 2, 2.8",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C1-1.31",
+        "quote": "Se solicita al titular actualizar la información y entregar para cada situación de riesgo/contingencia y situación de emergencia la información de acuerdo a la tabla 6.8 del presente ICSARA."
+      },
+      "weight": 32
+    },
+    {
+      "id": "F39",
+      "theme": "normativa",
+      "status": "parcial",
+      "advice": "La DIA aborda la estimación de emisiones atmosféricas de la fase de construcción (Cap. 1, 1.8.8.1), pero no incluye todas las actividades, como la construcción de las bodegas y la urbanización. Complementa con estas actividades.",
+      "where": "Cap. 1, 1.8.8.1",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C2-2.1",
+        "quote": "En base a lo señalado en el punto 1.2 de este ICSARA, se solicita al titular que incorpore todas las actividades asociadas a la fase de construcción que no fueron contempladas en las estimación de emisiones atmosféricas, asociado a la construcción de las bodegas y urbanización de proyecto,…"
+      },
+      "weight": 9
+    },
+    {
+      "id": "F40",
+      "theme": "normativa",
+      "status": "cubierto",
+      "advice": "La DIA identifica y cuantifica las emisiones de cada actividad del proyecto y analiza si corresponde compensarlas (Cap. 1, 1.9.9.1).",
+      "where": "Cap. 1, 1.9.9.1",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C2-2.2",
+        "quote": "A objeto de acreditar que se encuentren debidamente identificadas las actividades asociadas al proyecto y la cuantificación de sus emisiones, Anexo 1.4 de la DIA, en función de determinar si corresponde compensar emisiones conforme lo establece la normativa aplicable a esta materia, se solicita:…"
+      },
+      "weight": 9
+    },
+    {
+      "id": "F41",
+      "theme": "normativa",
+      "status": "parcial",
+      "advice": "La DIA aborda la estimación de emisiones atmosféricas de los grupos electrógenos (Cap. 1, 1.9.5), pero no incorpora la ficha técnica ni los parámetros de los factores de emisión con carga del 100%. Complementa con estos elementos.",
+      "where": "Cap. 1, 1.9.5",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C2-2.3",
+        "quote": "Ampliar el informe de estimación de emisiones atmosféricas con la ficha técnica de los grupos electrógenos a utilizar en el proyecto, en donde se especifiquen los parámetros utilizados para determinar sus factores de emisión. Además, explicitar en el informe de estimación de emisiones atmosféricas,…"
+      },
+      "weight": 9
+    },
+    {
+      "id": "F42",
+      "theme": "normativa",
+      "status": "parcial",
+      "advice": "La DIA aborda las emisiones de los grupos electrógenos (Cap. 1, 1.9.9.1), pero no indica cómo asegurarás que no superen los límites normativos. Indica las medidas o controles que aplicarás.",
+      "where": "Cap. 1, 1.9.9.1",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C2-2.5",
+        "quote": "Ampliar el informe de estimación de emisiones atmosféricas indicando cómo asegurarán que la emisión de los grupos electrógenos no superará lo indicado en la Tabla VI-17 del DS 31/2016 del MMA (PPDA RM), ya que estos valores son los límites máximos para grupos electrógenos nuevos a partir del año…"
+      },
+      "weight": 9
+    },
+    {
+      "id": "F43",
+      "theme": "normativa",
+      "status": "parcial",
+      "advice": "La DIA aborda la estimación de emisiones de ruido y vibraciones (Cap. 1, 1.8.8.1), pero no incluye todas las actividades de la fase de construcción, como la construcción de las bodegas y la urbanización. Complementa con estas actividades.",
+      "where": "Cap. 1, 1.8.8.1",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C2-2.7",
+        "quote": "En base a lo señalado en el punto 1.2 de este ICSARA, se solicita al titular que incorpore todas las actividades asociadas a la fase de construcción que no fueron contempladas en las estimación de emisiones de ruido y vibraciones, asociado a la construcción de las bodegas y urbanización de…"
+      },
+      "weight": 9
+    },
+    {
+      "id": "F44",
+      "theme": "normativa",
+      "status": "cubierto",
+      "advice": "La DIA indica los procedimientos ante un hallazgo arqueológico o paleontológico durante las excavaciones, incluyendo la paralización inmediata de las obras y el aviso a las autoridades (Cap. 6, 6.2.1).",
+      "where": "Cap. 6, 6.2.1",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C2-2.8",
+        "quote": "En caso de efectuarse un hallazgo arqueológico o paleontológico durante las excavaciones del proyecto, y a fin de evitar incurrir en el delito de daño en Monumento Nacional establecido en el artículo 38° de la Ley N° 17.288, se deberá proceder según lo establecido en los artículos 26° y 27° del…"
+      },
+      "weight": 9
+    },
+    {
+      "id": "F45",
+      "theme": "normativa",
+      "status": "parcial",
+      "advice": "La DIA presenta la normativa ambiental aplicable en el capítulo 6 (Cap. 6, 6.2), pero no la actualiza conforme a la normativa vigente. Actualiza la información con las normas vigentes.",
+      "where": "Cap. 6, 6.2",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C2-2.9",
+        "quote": "En relación a la normativa aplicable y presentada en el capítulo 6 de la DIA, se solicita actualizar la información conforme a la tabla 6.10 del presente ICSARA."
+      },
+      "weight": 9
+    },
+    {
+      "id": "F46",
+      "theme": "otras",
+      "status": "parcial",
+      "advice": "La DIA aborda la calificación de instalaciones industriales (Cap. 6, 6.3), pero no indica si se obtendrá durante el proceso de evaluación ni justifica por qué no te resulta aplicable. Indica una de ambas opciones.",
+      "where": "Cap. 6, 6.3",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C7-7.1",
+        "quote": "Téngase presente que el titular deberá obtener la calificación de instalaciones industriales a que se refiere el art. 4.14.2 de la OGUC (art. 161 del Título VII del Decreto Supremo Nº 40/12 MMA) durante el proceso de evaluación del proyecto en cuestión, la cual deberá corresponder a industria…"
+      },
+      "weight": 20
+    },
+    {
+      "id": "F47",
+      "theme": "otras",
+      "status": "parcial",
+      "advice": "La DIA aborda la restricción para nuevas extracciones de aguas subterráneas (Cap. 1, 1.8.7), pero no indica qué medidas aplicas frente a esa restricción. Complementa con esas medidas.",
+      "where": "Cap. 1, 1.8.7",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C7-7.3",
+        "quote": "Debido a que el área de proyecto corresponde a un Área de Restricción para nuevas extracciones de aguas subterráneas, Sector Colina Sur (Acuífero Maipo), de acuerdo con la Resolución D.G.A N° 286, del 01 de septiembre de 2005 modificada por Resolución D.G.A N° 231, del 11 de octubre de 2011, el…"
+      },
+      "weight": 20
+    },
+    {
+      "id": "F48",
+      "theme": "otras",
+      "status": "cubierto",
+      "advice": "La DIA indica que los residuos sólidos de construcción (excavaciones y escombros) solo se envían a sitios autorizados y que llevas registro de la cantidad retirada y las boletas o facturas del receptor final (Cap. 1, 1.8.1.1).",
+      "where": "Cap. 1, 1.8.1.1",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C7-7.4",
+        "quote": "Se solicita al Titular un pronunciamiento respecto de que los residuos sólidos de la construcción provenientes de excavaciones y los catalogados como escombros, generados en la Fase de Construcción y Cierre del proyecto que sean enviados a un sitio autorizado para su disposición final, no podrán…"
+      },
+      "weight": 20
+    },
+    {
+      "id": "F49",
+      "theme": "otras",
+      "status": "cubierto",
+      "advice": "La DIA indica que los residuos asimilables a domiciliarios se disponen en rellenos sanitarios autorizados y los inertes o no peligrosos en destinatarios autorizados (Cap. 1, 1.8.9.2).",
+      "where": "Cap. 1, 1.8.9.2",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C7-7.5",
+        "quote": "En relación a los residuos generados durante la fase de construcción, se hace presente al titular que: Los residuos sólidos asimilables a domiciliarios, deberán ser dispuestos en rellenos sanitarios autorizados por esta Secretaría Ministerial de Salud. Los residuos sólidos inertes generados,…"
+      },
+      "weight": 20
+    },
+    {
+      "id": "F50",
+      "theme": "otras",
+      "status": "cubierto",
+      "advice": "La DIA indica cómo manejas los residuos peligrosos (bodega RESPEL, retiro inmediato por los contratistas) en cada fase del proyecto (Cap. 1, 1.8.9.2).",
+      "where": "Cap. 1, 1.8.9.2",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C7-7.6",
+        "quote": "El titular señala que no se contempla almacenamiento de residuos peligrosos en ninguna de las fases del proyecto, indicando que en caso de generarse este tipo de residuos los contratistas que realicen mantenciones deberán retirar los RESPEL que estos generen. Al respecto se informa que el titular…"
+      },
+      "weight": 20
+    },
+    {
+      "id": "F51",
+      "theme": "otras",
+      "status": "cubierto",
+      "advice": "La DIA indica que el transporte de desechos se realizará conforme a la Ley N°20.879 y a la ordenanza municipal que regula el transporte de basuras y escombros (Cap. 6, 6.2.1).",
+      "where": "Cap. 6, 6.2.1",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C7-7.7",
+        "quote": "Se debe tener presente que se encuentra vigente la Ley 20.879 del Ministerio de Transporte y Telecomunicaciones, que “SANCIONA EL TRANSPORTE DE DESECHOS HACIA VERTEDEROS CLANDESTINOS”, cuyo objetivo es sancionar a quien encargue o realice, el transporte, traslado o depósito de basuras, desechos o…"
+      },
+      "weight": 20
+    },
+    {
+      "id": "F52",
+      "theme": "otras",
+      "status": "cubierto",
+      "advice": "La DIA indica el material que ingresará y saldrá del predio, con rutas, destinatarios y cantidades o viajes (Cap. 1, 1.6.4.1).",
+      "where": "Cap. 1, 1.6.4.1",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C7-7.8",
+        "quote": "Para efectos de posibilitar evaluar más adecuadamente la pertinencia de la aplicación del artículo 53 del DFL MOP 850/97, vinculado a aspectos del transporte y de residuos sólidos de la construcción, se solicita ampliar la información del material que ingresará y que saldrá del predio, con motivo…"
+      },
+      "weight": 20
+    },
+    {
+      "id": "F53",
+      "theme": "otras",
+      "status": "cubierto",
+      "advice": "La DIA indica que declararás las emisiones, residuos y transferencias de contaminantes en el RETC y que designarás un encargado para informarlos (Cap. 6, 6.2.1).",
+      "where": "Cap. 6, 6.2.1",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C7-7.9",
+        "quote": "El titular deberá declarar las emisiones, residuos y transferencias de contaminantes generados por su proyecto, además de dar cumplimiento a todas aquellas exigencias contenidas en el Decreto N°1/2013 “Reglamento del Registro de Emisiones y Transferencias de Contaminantes (RETC)”, a través del…"
+      },
+      "weight": 20
+    },
+    {
+      "id": "F54",
+      "theme": "otras",
+      "status": "cubierto",
+      "advice": "La DIA indica la instalación, mantención, limpieza y transporte de los baños químicos al inicio de la construcción, junto con el número mínimo de artefactos (Cap. 1, 1.8.6.3).",
+      "where": "Cap. 1, 1.8.6.3",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C7-7.10",
+        "quote": "Dado que al inicio de la fase de construcción será necesario utilizar baños químicos, se hace presente que será responsabilidad del titular la instalación, mantención, limpieza y transporte de estos servicios higiénicos provisorios, considerando además que: 7.10.1. · El número mínimo de artefactos,…"
+      },
+      "weight": 20
+    },
+    {
+      "id": "F55",
+      "theme": "otras",
+      "status": "parcial",
+      "advice": "La DIA aborda los estudios de accesibilidad y conectividad vial (Cap. 1, 1.8.6.6), pero no considera el Manual de Carreteras Volumen 9 de la Dirección de Vialidad del MOP. Indica cómo lo considerarás.",
+      "where": "Cap. 1, 1.8.6.6",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C7-7.11",
+        "quote": "Se estima conveniente que todas las temáticas relacionadas a la Accesibilidad y Conectividad Vial descritas en la DIA, deben desarrollarse teniendo siempre en consideración, entre otros antecedentes concernientes, el Manual de Carreteras Volumen 9 de la Dirección de Vialidad del MOP, sobre Estudios…"
+      },
+      "weight": 20
+    },
+    {
+      "id": "F56",
+      "theme": "otras",
+      "status": "cubierto",
+      "advice": "La DIA indica que toda intervención en vialidad de tuición del MOP será presentada y aprobada por los servicios competentes (Cap. 6, 6.2.1).",
+      "where": "Cap. 6, 6.2.1",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C7-7.12",
+        "quote": "Tener presente que cualquier iniciativa o acción que producto del presente proyecto pudiere eventualmente implicar algún tipo de intervención en vialidad de tuición del MOP, debe ser previamente presentada y aprobada por los Servicios competentes del MOP."
+      },
+      "weight": 20
+    },
+    {
+      "id": "F57",
+      "theme": "otras",
+      "status": "no_encontrado",
+      "advice": "La DIA no indica cómo restaurarás o repondrás las vías, espacios públicos u otras infraestructuras afectadas por las faenas de construcción. Incorpora estas medidas.",
+      "where": null,
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C7-7.13",
+        "quote": "Restaurar a su estado original (o reponer en caso de que resultasen destruidas) cualquier vía, espacio público, u otra infraestructura que resultasen afectadas por faenas de construcción del proyecto"
+      },
+      "weight": 20
+    },
+    {
+      "id": "F58",
+      "theme": "otras",
+      "status": "no_encontrado",
+      "advice": "La DIA no indica si tu proyecto debe ingresar al SEIM ni qué tipo de IMIV debes desarrollar conforme a la Ley N°20.958. Indica si corresponde el ingreso y el tipo de IMIV.",
+      "where": null,
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C7-7.14",
+        "quote": "El Titular deberá ingresar el proyecto al SEIM del Ministerio de Transporte y Telecomunicaciones, para consultar qué tipo de IMIV deberá desarrollar, en base los requerimientos de la Ley N°20.958."
+      },
+      "weight": 20
+    },
+    {
+      "id": "F59",
+      "theme": "otras",
+      "status": "cubierto",
+      "advice": "La DIA indica el ingreso y permanencia de vehículos mayores y menores en la obra, así como la planificación de la carga (Cap. 1, 1.8.6.6).",
+      "where": "Cap. 1, 1.8.6.6",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C7-7.15",
+        "quote": "En la fase de construcción se debe considerar: a) El ingreso y permanencia de vehículos al interior del proyecto, tanto para vehículos mayores como para menores. No se considera utilizar el Bien Nacional de Uso Público para efectuar esta labor. b) Se realizará una planificación de la carga y…"
+      },
+      "weight": 20
+    },
+    {
+      "id": "F60",
+      "theme": "otras",
+      "status": "no_encontrado",
+      "advice": "La DIA no indica las medidas de señalización transitoria y seguridad para trabajos en vía pública, conforme al Manual de Señalización de Tránsito. Incorpora estas medidas.",
+      "where": null,
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C7-7.16",
+        "quote": "En relación a las obras que se realicen en la vía pública, se solicita considerar lo dispuesto en Capítulo Nº 5 \"Señalización Transitoria y Medidas de Seguridad para Trabajos en la Vía\" del Manual de Señalización de Tránsito y sus Anexos."
+      },
+      "weight": 20
+    },
+    {
+      "id": "F61",
+      "theme": "otras",
+      "status": "cubierto",
+      "advice": "La DIA indica que el acceso permanente a la vía pública requiere los permisos correspondientes de vialidad (Cap. 1, 1.6.4.1).",
+      "where": "Cap. 1, 1.6.4.1",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C7-7.18",
+        "quote": "En el numeral 1.6.4.1 de la DIA, Caminos de acceso el titular indica que la conexión vial durante la fase de construcción, operación y cierre será a la caletera General San Martín Nueva (EN9) N°8400, comuna de Colina, caletera que es de tuición del MOP, se solicita al titular presentar el permiso…"
+      },
+      "weight": 20
+    },
+    {
+      "id": "F62",
+      "theme": "otras",
+      "status": "parcial",
+      "advice": "La DIA aborda el acceso, paralelismo o atravieso en la faja vial de rutas MOP (Cap. 6, 6.2.1), pero no indica que todo acceso será revisado, aprobado y autorizado por la Dirección Regional de Vialidad MOP. Complementa con esta disposición.",
+      "where": "Cap. 6, 6.2.1",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C7-7.19",
+        "quote": "El titular debe tener en cuenta que todo acceso, paralelismo y atravieso que se verifique en la faja vial de rutas MOP, debe ser revisado, aprobado y autorizado, -en este caso-, por la Dirección Regional de Vialidad MOP RMS, bajo las condiciones que ella establezca, de acuerdo a los Arts 40 y 41…"
+      },
+      "weight": 20
+    },
+    {
+      "id": "F63",
+      "theme": "otras",
+      "status": "cubierto",
+      "advice": "La DIA indica que reportarás avisos, contingencias e incidentes a través del Sistema de Seguimiento Ambiental (SSA) conforme a la Resolución N°885/2016 (Cap. 1, 1.9.1.4).",
+      "where": "Cap. 1, 1.9.1.4",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C7-7.20",
+        "quote": "Respecto de las medidas de prevención de contingencias y emergencias descrito en el punto2.8 de la DIA, el titular deberá tener presente lo establecido en la Resolución N° 885/2016 que establece “Normas de carácter general sobre deberes de reporte de avisos, contingencias e incidentes a través del…"
+      },
+      "weight": 20
+    },
+    {
+      "id": "F64",
+      "theme": "pas",
+      "status": "parcial",
+      "advice": "La DIA aborda los residuos peligrosos en el Cap. 6, 6.4.2, pero no la capacidad técnica de retiro diario ni los detalles técnicos de la bodega. Complementa con capacidad, retención de derrames, características constructivas, residuos y frecuencias.",
+      "where": "Cap. 6, 6.4.2",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C3-3.1",
+        "quote": "Considerando lo señalado en el punto 1.15 del presente ICSARA, se solicita al titular evaluar si existe capacidad técnica para el retiro diario de los residuos peligrosos o la posibilidad de contar con una bodega de Respel. En caso de contar con bodega para estos residuos, deberá presentar los…"
+      },
+      "weight": 3
+    },
+    {
+      "id": "F65",
+      "theme": "pas",
+      "status": "no_encontrado",
+      "advice": "La DIA no indica el distanciamiento de los cauces o canales cercanos a tu predio. Incorpora esas distancias y las medidas que adoptas para evitar su afectación.",
+      "where": null,
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C3-3.2",
+        "quote": "Respecto de los cauces presentados en la Figura 3-5 de la DIA, se observa y se solicita: a) Declarar el distanciamiento del “Canal Regadío Menor S/N Límite Norte Predio Proyecto” (Figura 3-5) respecto del predio en que se localizará el Data Center SCL02-SCL03, pues este se presenta inmediatamente…"
+      },
+      "weight": 3
+    },
+    {
+      "id": "F66",
+      "theme": "pas",
+      "status": "cubierto",
+      "advice": "La DIA presenta el pronunciamiento del artículo 161 del Reglamento del SEIA sobre la calificación de instalaciones industriales o de bodegaje en el Cap. 6, 6.3.",
+      "where": "Cap. 6, 6.3",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C3-3.3",
+        "quote": "En relación al pronunciamiento contenido en el artículo 161 del Reglamento del SEIA, presentado en el punto 6.4.2 del Capítulo 6 de la DIA, relacionado con la Calificación de los establecimientos industriales o de bodegaje a que se refiere el art. 4.14.2 del D.S. 47/92 del MINVU, Ordenanza General…"
+      },
+      "weight": 3
+    },
+    {
+      "id": "F67",
+      "theme": "planes_regionales",
+      "status": "no_encontrado",
+      "advice": "La DIA no argumenta la relación de tu proyecto con cada objetivo estratégico de la ERD, sino que repite frases genéricas de “no se evidencia relación”. Indica, objetivo por objetivo, el vínculo concreto del proyecto.",
+      "where": null,
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C9-9.1",
+        "quote": "En el Capítulo 4 de la DIA, se descarta las relaciones del proyecto con Objetivos Estratégicos de la ERD señalando “De acuerdo a la tipología del Proyecto, no se evidencia una relación con el objetivo planteado”, sin argumentar tales aseveraciones. Al respecto se solicita ampliar la presentación…"
+      },
+      "weight": 11
+    },
+    {
+      "id": "F68",
+      "theme": "planes_regionales",
+      "status": "parcial",
+      "advice": "La DIA aborda el compromiso de información (Cap. 7, Tabla 7-1, Compromiso 3), pero no la entrega de cartillas o folletos a los cuadrantes que rodean el proyecto durante la construcción y el cierre. Complementa indicando qué población recibe esa información y en qué fases.",
+      "where": "Cap. 7, Tabla 7-1 (Compromiso 3)",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C9-9.2",
+        "quote": "En relación con el Compromiso Ambiental Voluntario 3 del capítulo 7 de la DIA - Plan de difusión a la comunidad de las actividades de la fase de construcción y cierre, se solicita completar lo indicado por Titular con la entrega de cartillas o folletos a los menos en los cuadrantes que rodean el…"
+      },
+      "weight": 11
+    },
+    {
+      "id": "F69",
+      "theme": "planes_regionales",
+      "status": "no_encontrado",
+      "advice": "La DIA no indica aproximadamente cuántos puestos de trabajo equivale el “mínimo de un 20% sobre el promedio de trabajadores” del compromiso de mano de obra local. Incluye esa estimación.",
+      "where": null,
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C9-9.3",
+        "quote": "En vista del Compromiso Ambiental Voluntario N°2 del Capítulo 7 de la DIA, sobre Contratación de mano de obra local, se le solicita al Titular especificar aproximadamente a cuantos puestos de trabajo son equivalentes un “mínimo de un 20% sobre el promedio de trabajadores” para cada una de sus…"
+      },
+      "weight": 11
+    },
+    {
+      "id": "F70",
+      "theme": "planes_regionales",
+      "status": "parcial",
+      "advice": "La DIA aborda el plan de emergencia (Cap. 7, Tabla 7-1, Compromiso 4), pero no acredita la reunión con bomberos ni la evaluación de riesgos, rutas de acceso, costos y efectos de emergencias. Complementa con esas recomendaciones y cómo las incorporas.",
+      "where": "Cap. 7, Tabla 7-1 (Compromiso 4)",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C9-9.4",
+        "quote": "Se solicita al Titular suscribir como Compromiso Ambiental Voluntario, sostener con bomberos reuniones de coordinación a fin de evaluar potenciales riesgos, rutas de acceso, costos posibles, consecuencias y efectos de emergencias, a fin de incluir dichas recomendaciones en el “Plan de Emergencia y…"
+      },
+      "weight": 11
+    },
+    {
+      "id": "F71",
+      "theme": "planes_regionales",
+      "status": "parcial",
+      "advice": "La DIA aborda el compromiso con bomberos (Cap. 7, Tabla 7-1, Compromiso 4), pero no evidencia la coordinación al inicio de cada fase ni la certificación de accesos y puntos de evacuación del personal. Complementa indicando cómo se coordinará y cómo se certificará.",
+      "where": "Cap. 7, Tabla 7-1 (Compromiso 4)",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C9-9.5",
+        "quote": "Se solicita al titular que suscriba un Compromiso Ambiental Voluntario con bomberos al inicio de cada fase del proyecto, con el objetivo de coordinar posibles emergencias, establecer los puntos de accesos, puntos de evacuación del personal. Dicha coordinación se deberá certificar a través de un…"
+      },
+      "weight": 11
+    },
+    {
+      "id": "F72",
+      "theme": "planes_regionales",
+      "status": "no_encontrado",
+      "advice": "La DIA no evalúa la incorporación de techos verdes con especies vegetales y/o paneles fotovoltaicos en el proyecto. Indica si se consideran y justifica esa evaluación.",
+      "where": null,
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C9-9.6",
+        "quote": "Atendiendo a la modificación de la Ordenanza General de Urbanismo y Construcciones que fomenta la construcción de techos verdes que contemplen especies vegetales y/o paneles fotovoltaicos, se solicita al Titular evaluar la incorporación de este tipo de tratamiento, considerando que las macro…"
+      },
+      "weight": 11
+    },
+    {
+      "id": "F73",
+      "theme": "planes_regionales",
+      "status": "no_encontrado",
+      "advice": "La DIA no incluye un proyecto paisajístico para cierres, espacios comunes, accesos y estacionamientos. Incluye ese proyecto con especies nativas en las zonas de áreas verdes.",
+      "where": null,
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C9-9.7",
+        "quote": "Se solicita al Titular suscribir como Compromiso Ambiental Voluntario un Proyecto Paisajístico aplicado en cierres, espacios comunes, accesos y estacionamientos incluyendo especies nativas en las zonas de áreas verdes, como por ejemplo Peumo (Cryptocarya alba), Quillay (Quillaja saponaria) y…"
+      },
+      "weight": 11
+    },
+    {
+      "id": "F74",
+      "theme": "planes_regionales",
+      "status": "parcial",
+      "advice": "La DIA aborda el uso sustentable del agua (Cap. 4, 4.2.2, Tabla 4-2, obj. 4.1), pero no detalla el funcionamiento del sistema de enfriamiento ni el uso de agua durante la fase de operación. Complementa con ambos elementos.",
+      "where": "Cap. 4, 4.2.2 (Tabla 4-2, obj. 4.1)",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C9-9.8",
+        "quote": "Sobre el uso de agua durante la fase de operación se solicita aportar información de los siguientes puntos a fin de contar con antecedentes para definir el tipo de relación que se establece con el Objetivo Estratégico en cuestión: a. Se solicita al Titular aclarar que el sistema de enfriamiento del…"
+      },
+      "weight": 11
+    },
+    {
+      "id": "F75",
+      "theme": "planes_regionales",
+      "status": "no_encontrado",
+      "advice": "La DIA no incorpora un compromiso de acumulación de aguas lluvias (estanques y canales) para riego de áreas verdes al interior del proyecto. Indica cómo se almacenarán y reutilizarán esas aguas.",
+      "where": null,
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C9-9.9",
+        "quote": "Se solicita al Titular adoptar un Compromiso Ambiental Voluntario orientado a la acumulación de aguas lluvias, a través de la instalación de estanques y canales adecuados, para uso de riego de áreas verdes al interior del Proyecto. Objetivo Estratégico: Incentivar el uso de energías limpias"
+      },
+      "weight": 11
+    },
+    {
+      "id": "F76",
+      "theme": "planes_regionales",
+      "status": "no_encontrado",
+      "advice": "La DIA no certifica que toda la energía consumida en la operación proviene 100% de fuentes renovables. Acredita esa condición.",
+      "where": null,
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C9-9.10",
+        "quote": "Se sugiere al Titular suscribir un Compromiso Ambiental Voluntario de Certificación de energía limpias, en el cual certificará que toda la energía consumida en su operación será suministrada 100% proveniente de energías renovables de acuerdo al Protocolo de Gases de Efecto Invernadero…"
+      },
+      "weight": 11
+    },
+    {
+      "id": "F77",
+      "theme": "planes_regionales",
+      "status": "parcial",
+      "advice": "La DIA aborda los compromisos ambientales voluntarios (Cap. 7, Tabla 7-1), pero no los consolida en una tabla con objetivo, descripción, lugar, forma, oportunidad, indicador y forma de control. Complementa con ese formato.",
+      "where": "Cap. 7, Tabla 7-1",
+      "precedent": {
+        "expediente": "2155167505",
+        "project": "Data Center SCL02-SCL03",
+        "problem_id": "R1-C9-9.11",
+        "quote": "En relación a los compromisos voluntarios sugeridos en el presente ICSARA y que el titular decida acoger, se solicita consolidar y complementar la información referente a cada uno de ellos en el formato de la tabla 6.12 del presente ICSARA, con la finalidad de poder contar con un compromiso…"
+      },
+      "weight": 11
+    }
+  ],
+  "reveal": [
+    {
+      "finding_id": "F30",
+      "sea_obs_id": "R1-C1-040",
+      "sea_text": "Respecto de la Fase de Cierre indicado en el numeral 1.10 Descripción de la Fase de Cierre del Capítulo 1 de la DIA, se solicita al Titular referirse al desmantelamiento de estanques de combustibles, la gestión de suelos contaminados con hidrocarburos y las medidas de gestión ambiental para evitar…"
+    },
+    {
+      "finding_id": "F72",
+      "sea_obs_id": "R1-C10-093",
+      "sea_text": "Atendiendo a la modificación de la Ordenanza General de Urbanismo y Construcciones que fomenta la construcción de techos verdes que contemplen especies vegetales y/o paneles fotovoltaicos, se solicita al Titular evaluar la incorporación de este tipo de tecnologías, a través de un compromiso…"
+    }
+  ],
+  "dia_excerpts": {
+    "compatibilidad_territorial": "1.6.5 Justificación de la localización del Proyecto La localización del Proyecto se justifica dada la regulación de la zona según el Plan Regulador Metropolitano de Santiago, bajo la categoría de Zona Exclusiva Actividades Productivas y de Servicio de carácter industrial de según artículo 6.1.3.1 del PRMS (Zona K del Plan Regulador Comunal de Pudahuel). Se adjunta CIP N°1506 de fecha 20.12.20223 asociado al ROL 1085-27, y CIP N°1507, N°1508, N°1509, N°1510, N°1511, N°1512 y N°1513 de fecha 05.02.2024 asociado al ROL 1085-28, 1085-29, 1085- 30,1085-31, 1085-32, 1085-33 y 1085-34 en el Anexo 1.2 de la DIA. La siguiente figura identifica el emplazamiento del Proyecto respecto del PRMS Figura…",
+    "compromisos_voluntarios": "7 COMPROMISOS AMBIENTALES VOLUNTARIOS De acuerdo con lo establecido en el literal d) del artículo 19 del D.S. N°40/2012 del Ministerio del Medio Ambiente, sobre la descripción del contenido de aquellos compromisos ambientales voluntarios, no exigidos por la legislación vigente, que el titular del proyecto o actividad contemple realizar, con la indicación precisa del lugar y momento en que se verificarán, así como los indicadores de cumplimiento, si corresponde. Entre dichos compromisos, se podrá considerar los que se hacen cargo de los impactos no significativos y los asociados a verificar que no se generan impactos significativos. Teniendo en cuenta lo expuesto, se indica que el Titular…",
+    "descripcion_proyecto": "1.5.1 Breve descripción del Proyecto El Proyecto corresponde a la construcción y operación de un centro de almacenamiento de datos de alta tecnología - también denominado “Data Center ST5”, diseñado con una infraestructura acorde para alojar distintos sistemas de tecnología de información (TI), los que tienen como función el procesamiento y almacenamiento de datos de diversas empresas. El proyecto denominado “Data Center ST5” contempla una superficie útil construida total de 24.4118,27 m2 sobre una superficie de terreno bruta de 42.408,85 m2. Este estará compuesto de 4 Megachip y un módulo de oficinas (FOH y BOH). Se contará con un total de 16 grupos electrógenos de emergencia de 3.500 kVA…",
+    "normativa": "6.2.1 Marco jurídico general Para el análisis de la normativa ambiental sectorial que a continuación se efectúa, se consideraron las reglamentaciones existentes para la protección de los distintos componentes y variables ambientales que pueden verse afectados por la actividad que implica el Proyecto, por tratarse de la operación del proyecto de denominado “Data Center ST5”. Dado lo anterior, el presente numeral entrega las medidas que permiten dar cumplimiento a la legislación ambiental sectorial, las cuales permiten vislumbrar alternativas para la solución de aquellas situaciones en que el cumplimiento de éstas se vea amenazado de no mediar medidas de control. A continuación, se detalla…",
+    "otras": "6.3 LISTADO DE LOS PERMISOS Y PRONUNCIAMIENTOS AMBIENTALES SECTORIALES APLICABLES AL PROYECTO O ACTIVIDAD A continuación, se evalúan la aplicabilidad de los Permisos Ambientales Sectoriales requeridos por el Proyecto, de acuerdo con el D.S. Nº40/2012 del Ministerio del Medio Ambiente. Indicador de Art N° Permiso Tipo Permiso Aplicabilidad Cumplimiento Permiso para el vertimiento en las aguas sometidas a jurisdicción nacional desde naves, Ambiental 111 No aplica No aplica aeronaves, artefactos navales, construcciones y Exclusivo obras portuarias. Permiso para emplazar instalaciones terrestres Ambiental 112 de recepción de mezclas oleosas, en los puertos y No aplica No aplica Exclusivo…",
+    "pas": "6.4.2 Permiso Ambiental Sectorial Mixto Nº142 Permiso para todo sitio destinado al almacenamiento de residuos peligrosos. El permiso para los sitios de almacenamiento de residuos peligrosos será el establecido en el artículo 29 del Decreto Supremo Nº148, de 2003, del Ministerio de Salud, Reglamento sanitario sobre manejo de residuos peligrosos. El requisito para su otorgamiento consiste en que el almacenamiento de residuos en un sitio no afecte la calidad de las aguas, suelo y aire que pueda poner en riesgo la salud de la población. Los contenidos técnicos y formales que deben presentarse para acreditar su cumplimiento son los siguientes: Tabla 6-4. Permiso Ambiental Sectorial Mixto Nº142…",
+    "planes_regionales": "4.2.2 Estrategia Regional de Desarrollo Región Metropolitana 2012-2021 La Región Metropolitana de Santiago (RMS) tiene una situación administrativa diferente al resto de las regiones, donde se refuerza su condición de centro histórico y capital del país y donde la institucionalidad pública se organiza de manera adecuada a su realidad demográfica y necesidades de coordinación. La RMS exige al nivel central las competencias que requiere en el marco legal institucional. La RMS planifica su desarrollo a través de la formulación de instrumentos que le permiten materializar la inversión regional, con la participación de la ciudadanía organizada y de los distintos actores públicos y privados de…"
+  },
+  "measured": {
+    "total": 125,
+    "detectable_total": 26,
+    "matched": 18,
+    "matched_detectable": 2,
+    "method": "Un segundo modelo propuso 20 coincidencias entre las advertencias del agente y las 125 observaciones reales del primer ICSARA de ST5; al revisarlas una por una descartamos 2, quedan 18. Las etiquetas de detectabilidad vienen del gold del equipo."
+  }
+}

@@ -1430,6 +1430,138 @@
         "title": "ExpedienteSummary",
         "type": "object"
       },
+      "FieldFindingOut": {
+        "properties": {
+          "advice": {
+            "description": "A generalised observation for the titular, in Spanish (never a question).",
+            "title": "Advice",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "precedent": {
+            "$ref": "#/components/schemas/PrecedentRefOut"
+          },
+          "status": {
+            "enum": [
+              "cubierto",
+              "parcial",
+              "no_encontrado"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "theme": {
+            "enum": [
+              "descripcion_proyecto",
+              "normativa",
+              "pas",
+              "art11",
+              "contingencias",
+              "ficha_resumen",
+              "pladeco",
+              "planes_regionales",
+              "compatibilidad_territorial",
+              "compromisos_voluntarios",
+              "otras"
+            ],
+            "title": "Theme",
+            "type": "string"
+          },
+          "weight": {
+            "description": "The precedent's rows in this theme.",
+            "title": "Weight",
+            "type": "integer"
+          },
+          "where": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A quote of the titular's text where it is treated; null if not found.",
+            "title": "Where"
+          }
+        },
+        "required": [
+          "id",
+          "theme",
+          "status",
+          "advice",
+          "where",
+          "precedent",
+          "weight"
+        ],
+        "title": "FieldFindingOut",
+        "type": "object"
+      },
+      "FieldReviewIn": {
+        "properties": {
+          "text": {
+            "maxLength": 8000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "theme": {
+            "enum": [
+              "descripcion_proyecto",
+              "normativa",
+              "pas",
+              "art11",
+              "contingencias",
+              "ficha_resumen",
+              "pladeco",
+              "planes_regionales",
+              "compatibilidad_territorial",
+              "compromisos_voluntarios",
+              "otras"
+            ],
+            "title": "Theme",
+            "type": "string"
+          }
+        },
+        "required": [
+          "theme",
+          "text"
+        ],
+        "title": "FieldReviewIn",
+        "type": "object"
+      },
+      "FieldReviewOut": {
+        "properties": {
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/FieldFindingOut"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The model that reviewed the text; null when none was called.",
+            "title": "Model"
+          }
+        },
+        "required": [
+          "findings",
+          "model"
+        ],
+        "title": "FieldReviewOut",
+        "type": "object"
+      },
       "FollowOut": {
         "properties": {
           "following": {
@@ -2101,6 +2233,35 @@
           "closed_by_sea"
         ],
         "title": "ParticipationWindowOut",
+        "type": "object"
+      },
+      "PrecedentRefOut": {
+        "properties": {
+          "expediente": {
+            "title": "Expediente",
+            "type": "string"
+          },
+          "problem_id": {
+            "title": "Problem Id",
+            "type": "string"
+          },
+          "project": {
+            "title": "Project",
+            "type": "string"
+          },
+          "quote": {
+            "description": "The SEA's request as mined (may be truncated).",
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expediente",
+          "project",
+          "problem_id",
+          "quote"
+        ],
+        "title": "PrecedentRefOut",
         "type": "object"
       },
       "PredictionOut": {
@@ -4559,6 +4720,65 @@
         "summary": "Read One",
         "tags": [
           "notifications"
+        ]
+      }
+    },
+    "/api/precedentes/revision-campo": {
+      "post": {
+        "description": "What the SEA asked a comparable project in this chapter, and whether the text answers it.\n\nEmpty findings when the precedent has no rows for the theme (no model is called then).",
+        "operationId": "reviewPrecedentField",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FieldReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No valid Cognito access token"
+          },
+          "403": {
+            "description": "The account has no verified e-mail"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "description": "The language model failed"
+          },
+          "503": {
+            "description": "The language model is not configured, unavailable or too slow"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Review Field",
+        "tags": [
+          "precedentes"
         ]
       }
     },

@@ -118,7 +118,7 @@ describe("the application", () => {
     at("?screen=mapa");
     render(<App screens={STUBBED} me={known(["evaluador"])} />);
     expect(await screen.findByText("pantalla mapa")).toBeInTheDocument();
-    expect(navLabels()).toEqual(["Casos", "Vista por actor", "Mapa"]);
+    expect(navLabels()).toEqual(["Casos", "Vista por actor", "Guía de revisión", "Mapa"]);
   });
 
   it("goes back to the public site from the bar", async () => {
@@ -156,7 +156,7 @@ describe("demo mode (the API's auth in dev mode)", () => {
     render(<App screens={STUBBED} />);
     expect(await screen.findByText("pantalla mapa")).toBeInTheDocument();
     expect(await screen.findByRole("link", { name: "Casos" })).toBeInTheDocument();
-    expect(navLabels()).toEqual(["Casos", "Vista por actor", "Mapa"]);
+    expect(navLabels()).toEqual(["Casos", "Vista por actor", "Guía de revisión", "Mapa"]);
   });
 
   it("still takes ?rol= from the address, and keeps it", async () => {
