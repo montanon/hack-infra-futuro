@@ -118,6 +118,9 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
     A document's asserted facts hold for its own step only. Participation (PAC, PCPI) is open from
     the document that opens it to the one that closes it, as the record shows, even when the kernel
     rejected either: the guard `participation_closed` then reflects the record, not a gap.
+    The live app derives the same guard from the case's steps instead
+    (`platform_api.services.cases.participation_closed`); the seed's `apply_event` re-derives it, so a
+    record whose participation documents disagree with its steps is refused there, not here.
     """
     report = CaseReport(expediente, documents=len(docs))
     state = State.TO_BE_FILED

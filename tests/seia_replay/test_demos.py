@@ -153,8 +153,9 @@ def test_every_demo_seeds_its_replay_windows_and_simulation(
             "platform",
             real.project_id,
         )
-        fact = "is_eia" if CASES[seia_id].kind == "eia" else "is_dia"
-        assert (sim.mode, sim.state, sim.facts) == ("simulation", "admitted", [fact])
+        # A DIA simulation assumes its PAC was ordered (`pac_due`, HIF-168); an EIA's opens with it.
+        facts = ["is_eia"] if CASES[seia_id].kind == "eia" else ["is_dia", "pac_due"]
+        assert (sim.mode, sim.state, sim.facts) == ("simulation", "admitted", facts)
         assert current_simulation(session, slug) == sim.id
 
 
