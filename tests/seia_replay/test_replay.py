@@ -106,11 +106,12 @@ def real_data() -> Path:
 # Pinned from PR #95's table: a rule change that moves a result fails here, locally.
 # HIF-114 (agency reports while the Adenda is pending or in a new round): +4, +3, +1, +50 accepted.
 # HIF-116 (an EIA's ICE visación, RSEIA art. 44): Kimal +71; Cerrillos is a DIA, which has none.
+# HIF-118 (a DIA's PAC and an EIA's PCPI after the first ICSARA): ST5 +16, Kimal +1; ST5's PAC ends by the clock (HIF-128).
 REAL = {
     "2143763121": (State.RCA_FAVOURABLE, 63, 20, 39),
-    "2161802015": (State.ADENDA_REVIEW, 51, 18, 47),
+    "2161802015": (State.ADENDA_REVIEW, 67, 2, 47),
     "2152236746": (State.WITHDRAWN, 28, 0, 12),
-    "2160211381": (State.DECIDED_ON_FAVOURABLE, 314, 18, 1343),
+    "2160211381": (State.DECIDED_ON_FAVOURABLE, 315, 17, 1343),
 }
 
 
@@ -176,11 +177,18 @@ def test_an_open_pac_blocks_the_ice_until_its_final_report(tmp_path: Path) -> No
 
 
 def test_a_pac_the_kernel_refused_to_open_still_counts_as_open(tmp_path: Path) -> None:
-    late_open = row(5, "Resolución que Resuelve Solicitud de Inicio de PAC", "20/03/2024 10:00:00")
-    docs = [*DIA_HAPPY[:4], late_open, *DIA_HAPPY[5:]]
-    report = replay(
-        "100", read_case(write_manifest(tmp_path, "100.txt", docs), "100"), kind="dia", rca=Outcome.FAVOURABLE
+    # HIF-118 lets a DIA's PAC open after the first ICSARA; an EIA's PAC opens with its extract,
+    # so a request-driven opening after the ICSARA is still refused.
+    icsara = row(
+        3,
+        "Informe consolidado de solicitud de aclaraciones, rectificaciones y/o ampliaciones al EIA",
+        "10/03/2024 10:00:00",
     )
+    late_open = row(4, "Resolución que Resuelve Solicitud de Inicio de PAC", "20/03/2024 10:00:00")
+    adenda = row(5, "Adenda", "10/05/2024 10:00:00")
+    ice = row(6, "Informe consolidado de la evaluación de impacto ambiental (ICE)", "01/07/2024 10:00:00")
+    docs = [*EIA_START, icsara, late_open, adenda, ice]
+    report = replay("100", read_case(write_manifest(tmp_path, "100.txt", docs), "100"), kind="eia")
     reasons = [r.reason for r in report.rejections]
     assert any("open_pac" in r for r in reasons)
     assert any("participation_closed" in r for r in reasons)

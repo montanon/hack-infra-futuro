@@ -87,6 +87,21 @@ def phase1_2 : List Transition := [
   stays [.admitted] .openPac .sea "Ley 19.300 arts. 29, 30 bis; RSEIA arts. 90, 94" ["pac_due"] ++
   stays evaluating .closePac .sea "Ley 19.300 arts. 29, 30 bis" ++
   stays [.admitted] .openPcpi .sea "RSEIA art. 85" ["is_eia", "indigenous_directly_affected"] ++
+  -- HIF-118: a DIA's PAC is not tied to admission; the list of DIAs comes out the next month and
+  -- the request window runs 30 días from it, so it often opens after the first ICSARA, whose
+  -- complementary round carries the observations admitted later (RSEIA art. 53).
+  stays [.awaitingAdenda, .adendaReview] .requestPac .citizen
+    "Ley 19.300 art. 30 bis; RSEIA arts. 53, 93, 94" ["is_dia"] ++
+  stays [.awaitingAdenda, .adendaReview] .openPac .sea
+    "Ley 19.300 art. 30 bis; RSEIA arts. 53, 94" ["is_dia", "pac_due"] ++
+  -- A DIA's PAC lasts 20 días and ends with them; no act closes it (Ley 19.300 art. 30 bis).
+  stays [.admitted, .awaitingAdenda, .adendaReview] .pacPeriodEnds .clock
+    "Ley 19.300 art. 30 bis; RSEIA art. 94" ["is_dia", "pac_period_lapsed"] ++
+  -- The norms fix no start for the PCPI; in SEA practice it runs alongside the ICSARA rounds and
+  -- must end before the ICE (SEA PCPI instructivo 2025, §§ 1.4, 4.1.1).
+  stays [.awaitingAdenda, .adendaReview] .openPcpi .sea
+    "RSEIA art. 85; DS 66/2013 art. 8 (the norms fix no start)"
+    ["is_eia", "indigenous_directly_affected"] (inferred := true) ++
   stays evaluating .closePcpi .sea "RSEIA art. 85" ++
   stays [.admitted] .holdIndigenousMeetings .sea "RSEIA art. 86" ["indigenous_land_nearby"]
 
