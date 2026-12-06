@@ -160,7 +160,7 @@ Strings marked *(check at rehearsal)* were not on screen yet when this was writt
 | 2 | Same | "Revisar todo con el agente" *(check at rehearsal)* | Each field shows "En espera de revisión…", then a spinner line, then its verdict: ✓ "Sin observaciones según precedentes", ◐ "Cubierto en parte" or ✗ "El SEA pidió esto a un proyecto similar y no lo encontramos en este texto". Cards appear under each ✗ |
 | 3 | Same, two ✗ cards | "Lo corregí" on one, "No aplica" on another | The cards collapse to "Lo corregiste" and "Marcaste que no aplica" |
 | 4 | Same | "Presentar al SEA" *(check at rehearsal)* | Until every ✗ is answered, the screen lists what is left: "Responde N temas que no encontramos («Lo corregí» o «No aplica»)…" |
-| 5 | Evaluador, "Guía de revisión" | (look) | "Ingreso recibido" *(check at rehearsal)*; the agent's own verdict per chapter, ordered by how often comparable expedientes were asked, not by the titular's answers; the titular's answers collapsed under "Declarado por el titular (no verificado)"; "Información adicional del agente" *(check at rehearsal)* |
+| 5 | Evaluador, "Guía de revisión" | (look) | "Ingreso recibido" *(check at rehearsal)*; the agent's own verdict per chapter, ordered by how often comparable expedientes were asked, not by the titular's answers; the titular's answers collapsed under "Declarado por el titular (no verificado)"; "Información adicional del agente" *(check at rehearsal)*; "Evaluador multipaso SEIA · corrida grabada" with model, date (`6 de diciembre de 2026`) and metrics from the offline ST5 benchmark |
 
 ### Talking points, one per step
 
@@ -169,7 +169,7 @@ Strings marked *(check at rehearsal)* were not on screen yet when this was writt
 - **2. The review:** each verdict cites a precedent: "Lo que el SEA pidió a {proyecto} (extracto)". The advice is the agent's generalised question, shown apart from the quote.
 - **3. Answers:** one click per topic. The titular decides; the agent never blocks filing on its own.
 - **4. Filing:** this is a simulation; nothing reaches the SEA.
-- **5. Evaluador:** the guide is the agent's independent reading. What the titular declared is collapsed and labelled unverified.
+- **5. Evaluador:** the guide is the agent's independent reading. What the titular declared is collapsed and labelled unverified. Below the brief, "Evaluador multipaso SEIA · corrida grabada" shows the recorded 2026-12-06 CLI benchmark on ST5 (`GPT-6 Luna` vs `Velum inkling-2-mini`, best variant `Sin duplicados`, full multi-pass comparison, and the caveat that ST5 is a development case; details in `docs/research/hif-147-seia-evaluator-results.md`).
 - **Evidence (say it, it is not a screen):** ST5 got 125 observations in its first ICSARA; we hid them from the agent and compared afterwards. The backtest lives in `scripts/precedentes` and its result goes in the pitch deck; the app no longer shows it (HIF-251).
 
 Questions to expect:

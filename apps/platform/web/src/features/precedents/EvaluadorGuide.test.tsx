@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EvaluadorGuide } from "./EvaluadorGuide";
@@ -57,5 +57,35 @@ describe("EvaluadorGuide", () => {
     ).toBeInTheDocument();
     for (const p of fixture.precedents) expect(screen.getByText(p.name)).toBeInTheDocument();
     expect(screen.getByText("Temas frecuentes en expedientes comparables")).toBeInTheDocument();
+  });
+
+  it("shows the recorded SEIA evaluator benchmark with model, date and metrics", () => {
+    render(<EvaluadorGuide fixture={fixture} prepareMs={0} />);
+    const section = screen.getByRole("region", {
+      name: "Evaluador multipaso SEIA · corrida grabada",
+    });
+    const bench = within(section);
+    expect(
+      bench.getByText(/Corrida offline ejecutada el 6 de diciembre de 2026/)
+    ).toBeInTheDocument();
+    expect(bench.getAllByText(/GPT-6 Luna/).length).toBeGreaterThan(0);
+    expect(bench.getAllByText("0,279").length).toBeGreaterThan(0);
+    expect(bench.getAllByText("0,235").length).toBeGreaterThan(0);
+    expect(bench.getAllByText("0,431").length).toBeGreaterThan(0);
+    expect(bench.getAllByText("0,565").length).toBeGreaterThan(0);
+    expect(bench.getAllByText("0,023").length).toBeGreaterThan(0);
+    expect(
+      bench.getByText("Sin duplicados + chequeos + consenso de 3 + verificación")
+    ).toBeInTheDocument();
+    expect(bench.getByText("falló")).toBeInTheDocument();
+    expect(bench.getByText("ST5 es un caso de desarrollo, no de test limpio.")).toBeInTheDocument();
+  });
+
+  it("shows a fallback notice when no evaluator benchmark snapshot is available", () => {
+    render(<EvaluadorGuide fixture={fixture} prepareMs={0} benchmark={null} />);
+    expect(screen.getByText("Sin corrida grabada del evaluador multipaso.")).toBeInTheDocument();
+    expect(
+      screen.queryByText("Variantes medidas en Datacenter ST5 (ronda 1, 6 de diciembre de 2026)")
+    ).not.toBeInTheDocument();
   });
 });
