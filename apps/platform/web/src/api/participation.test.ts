@@ -76,7 +76,7 @@ describe("submitObservation", () => {
   });
 
   it("resolves a 409 as a window that is not open", async () => {
-    answer(409, { detail: "El plazo de participación ciudadana cerró el 5 de marzo de 2026" });
+    answer(409, { detail: "the window closed on 2026-03-05" });
     await expect(submitObservation(5, 31, "Me preocupa el agua.", "k-1")).resolves.toEqual({
       ok: false,
       reason: "not_open",
