@@ -60,8 +60,11 @@ class SourceRecord:
 
 
 class Adapter(Protocol):
-    data_source_slug: str
-    version: str
+    @property
+    def data_source_slug(self) -> str: ...
+
+    @property
+    def version(self) -> str: ...
 
     def records(self) -> Iterable[SourceRecord]: ...
 
