@@ -25,6 +25,7 @@ export function MapScreen() {
   const [selection, setSelection] = useState<ProjectSelection>({ kind: "none" });
   // The ficha opened from a similar's "Ver ficha"; a map pick replaces it.
   const [similarFicha, setSimilarFicha] = useState<number | null>(null);
+  const [reportOpen, setReportOpen] = useState(false);
   const query = useMapProjects();
   const projects: ProjectsState =
     query.status === "pending"
@@ -38,7 +39,8 @@ export function MapScreen() {
   };
 
   return (
-    <>
+    // display: contents keeps the children laid out against the map's own container.
+    <div className={reportOpen ? "map-screen map-screen--report-open" : "map-screen"}>
       <ChileMap onMapReady={setMap} />
       {map !== null ? (
         <ProjectOverlay
@@ -59,6 +61,7 @@ export function MapScreen() {
             setSelection({ kind: "none" });
             setSimilarFicha(seiaId);
           }}
+          onReportOpenChange={setReportOpen}
         />
       ) : null}
       {/* One project opens its e-SEIA ficha; a project from another origin has none and opens its
@@ -74,6 +77,6 @@ export function MapScreen() {
       ) : (
         <ProjectCard selection={selection} onClose={close} />
       )}
-    </>
+    </div>
   );
 }

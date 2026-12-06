@@ -27,6 +27,8 @@ interface Props {
   onConsulta?: () => void;
   /** Opens the e-SEIA ficha of a similar. */
   onOpenFicha?: (seiaId: number) => void;
+  /** Called with true when the right-hand report panel shows and false when it goes away. */
+  onReportOpenChange?: (open: boolean) => void;
 }
 
 function formatPoint(point: Point): string {
@@ -42,7 +44,13 @@ function formatPoint(point: Point): string {
  * selector there; choosing again redoes the consulta. The report renders beside the point,
  * over the same map the user double-clicked.
  */
-export function SimilaresConsulta({ map, load, onConsulta, onOpenFicha }: Props) {
+export function SimilaresConsulta({
+  map,
+  load,
+  onConsulta,
+  onOpenFicha,
+  onReportOpenChange,
+}: Props) {
   // The open selector: the point the user double-clicked, or null when no consulta is being
   // prepared. Transient by design — outside the double-click the combobox takes no space.
   const [picker, setPicker] = useState<Point | null>(null);
@@ -54,6 +62,7 @@ export function SimilaresConsulta({ map, load, onConsulta, onOpenFicha }: Props)
   // The loader and the live picker are read through refs so neither re-attaches a listener.
   const loadRef = useRef(load);
   const onConsultaRef = useRef(onConsulta);
+  const onReportOpenChangeRef = useRef(onReportOpenChange);
   // The last consulta run, so "Reintentar" repeats it after a failure (J-21).
   const lastRef = useRef<{ point: Point; tipologia: Tipologia } | null>(null);
   const pickerRef = useRef<Point | null>(null);
@@ -64,6 +73,7 @@ export function SimilaresConsulta({ map, load, onConsulta, onOpenFicha }: Props)
   useEffect(() => {
     loadRef.current = load;
     onConsultaRef.current = onConsulta;
+    onReportOpenChangeRef.current = onReportOpenChange;
     pickerRef.current = picker;
   });
 
@@ -77,6 +87,14 @@ export function SimilaresConsulta({ map, load, onConsulta, onOpenFicha }: Props)
       map.off("move", onMove);
     };
   }, [map]);
+
+  const reportOpen = consulta.kind !== "idle" && picker === null;
+  useEffect(() => {
+    onReportOpenChangeRef.current?.(reportOpen);
+    return () => {
+      onReportOpenChangeRef.current?.(false);
+    };
+  }, [reportOpen]);
 
   const clearConsulta = () => {
     requestRef.current += 1;
@@ -187,7 +205,7 @@ export function SimilaresConsulta({ map, load, onConsulta, onOpenFicha }: Props)
           </button>
         </div>
       ) : null}
-      {consulta.kind !== "idle" && picker === null ? (
+      {reportOpen ? (
         <div className="similares-consulta__report">
           {consulta.kind !== "ready" && (
             <header className="similares-consulta__report-head">
