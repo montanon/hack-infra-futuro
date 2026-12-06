@@ -75,6 +75,12 @@ export const SCREENS: Screen[] = [
     ),
   },
   {
+    id: "vecino",
+    label: "Vecino",
+    roles: ["vecino"],
+    view: lazy(() => import("@/features/vecino").then((m) => ({ default: m.VecinoScreen }))),
+  },
+  {
     id: "titular",
     label: "Titular",
     roles: ["titular"],

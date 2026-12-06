@@ -3,7 +3,7 @@
 // breaks the contract fails `npm run typecheck` instead of failing at runtime.
 import createClient from "openapi-fetch";
 
-import type { components, paths } from "./schema.gen";
+import type { components, operations, paths } from "./schema.gen";
 
 export type Item = components["schemas"]["ItemOut"];
 export type Me = components["schemas"]["MeOut"];
@@ -185,12 +185,15 @@ export async function uploadCaseDocument(
 
 export type CaseSummary = components["schemas"]["CaseSummaryOut"];
 
-/** The cases where `actor` has a move from the current state: what is waiting on them (HIF-139). */
-export async function listCases(
-  actor: CaseEventRequest["actor"],
-  limit = 50
-): Promise<CaseSummary[]> {
-  const { data } = await api.GET("/api/cases", { params: { query: { actor, limit } } });
+export type CaseFilters = NonNullable<operations["listCases"]["parameters"]["query"]>;
+
+/**
+ * Cases, newest step first (HIF-139). `actor`: only those where that actor has a move from the
+ * current state, what is waiting on them; `seia_id`, `project_id` and `mode` narrow to one
+ * expediente, one project or one kind of run. `limit` defaults to 50.
+ */
+export async function listCases(filters: CaseFilters): Promise<CaseSummary[]> {
+  const { data } = await api.GET("/api/cases", { params: { query: { limit: 50, ...filters } } });
   if (data === undefined) throw new Error("No se pudieron cargar los casos.");
   return data;
 }

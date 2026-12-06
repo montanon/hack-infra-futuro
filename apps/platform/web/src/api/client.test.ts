@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getProject, listMapProjects } from "./client";
+import { getProject, listCases, listMapProjects } from "./client";
 
 // openapi-fetch keeps the fetch it finds when the client is created, so the stub goes in first.
 const fetch = vi.hoisted(() => {
@@ -72,5 +72,24 @@ describe("the projects calls", () => {
 
     answer(500, { detail: "boom" });
     await expect(getProject(7)).rejects.toThrow("No se pudo cargar el proyecto.");
+  });
+});
+
+describe("listCases", () => {
+  it("sends the filters, with a default limit", async () => {
+    answer(200, []);
+    await expect(listCases({ seia_id: 2160211381, mode: "replay" })).resolves.toEqual([]);
+    const url = sent();
+    expect(url.pathname).toBe("/api/cases");
+    expect(url.searchParams.get("seia_id")).toBe("2160211381");
+    expect(url.searchParams.get("mode")).toBe("replay");
+    expect(url.searchParams.get("limit")).toBe("50");
+  });
+
+  it("throws when the API fails", async () => {
+    answer(500, {});
+    await expect(listCases({ actor: "titular" })).rejects.toThrow(
+      "No se pudieron cargar los casos."
+    );
   });
 });

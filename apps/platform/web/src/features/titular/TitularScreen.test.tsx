@@ -38,7 +38,7 @@ describe("TitularScreen", () => {
     renderWithQuery(<TitularScreen />);
 
     const list = await screen.findByRole("list", { name: "Mis proyectos" });
-    expect(api.listCases).toHaveBeenCalledWith("titular");
+    expect(api.listCases).toHaveBeenCalledWith({ actor: "titular" });
     const [kimal, solar, simulated] = within(list).getAllByRole("listitem");
     expect(kimal).toHaveTextContent("ICSARA emitido: debes presentar la Adenda");
     expect(kimal).toHaveTextContent("Último paso: 20 de noviembre de 2026");
