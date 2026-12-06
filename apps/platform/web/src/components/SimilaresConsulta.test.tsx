@@ -3,7 +3,6 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SimilaresQuery, SimilaresResult } from "@/api/client";
-import { SIMILARES_SOURCE_ID } from "@/map/similaresLayers";
 import { FakeMap, FakeMarker, instances } from "@/test/fakeMaplibre";
 import { emptyReport, fullReport } from "@/test/similaresFixtures";
 
@@ -20,6 +19,11 @@ vi.mock("maplibre-gl", async () => {
     Marker: fake.FakeMarker,
     setWorkerUrl: vi.fn(),
   };
+});
+// The similares are drawn by a deck.gl overlay, which needs WebGL; the fake keeps its layers.
+vi.mock("@deck.gl/maplibre", async () => {
+  const fake = await import("@/test/fakeMaplibre");
+  return { MapLibreOverlay: fake.FakeMapLibreOverlay };
 });
 
 type Load = (q: SimilaresQuery) => Promise<SimilaresResult>;
@@ -311,8 +315,8 @@ describe("SimilaresConsulta", () => {
 
     expect(await screen.findByText("Proyectos similares")).toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
-    // Nothing could be drawn: no source added, no frame forced.
-    expect(map.getSource(SIMILARES_SOURCE_ID)).toBeUndefined();
+    // Nothing could be drawn: no overlay added, no frame forced.
+    expect(map.controls).toEqual([]);
     expect(map.fitBoundsCalls).toHaveLength(0);
   });
 

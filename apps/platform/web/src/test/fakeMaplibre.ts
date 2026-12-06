@@ -204,6 +204,16 @@ export class FakeMap {
     return this.camera.zoom;
   }
 
+  /**
+   * What `queryTerrainElevation` answers, in metres (exaggeration included, like MapLibre).
+   * `null` is MapLibre's answer with no terrain; set it per test.
+   */
+  terrainElevation: number | null = null;
+
+  queryTerrainElevation(): number | null {
+    return this.terrainElevation;
+  }
+
   getPitch(): number {
     return this.camera.pitch;
   }
@@ -361,3 +371,30 @@ export class FakeNavigationControl {
 
 /** Every map the component has built, newest last. Reset it in `beforeEach`. */
 export const instances = FakeMap.instances;
+
+/**
+ * deck.gl's `MapLibreOverlay` without WebGL: it keeps the props it is handed, so a test reads
+ * the deck.gl layers an overlay would draw. Mock `@deck.gl/maplibre` with it.
+ */
+export class FakeMapLibreOverlay {
+  static instances: FakeMapLibreOverlay[] = [];
+
+  props: Record<string, unknown>;
+  setPropsCalls = 0;
+
+  constructor(props: Record<string, unknown> = {}) {
+    this.props = { ...props };
+    FakeMapLibreOverlay.instances.push(this);
+  }
+
+  setProps(props: Record<string, unknown>): void {
+    this.props = { ...this.props, ...props };
+    this.setPropsCalls += 1;
+  }
+
+  /** The deck.gl layers the overlay currently draws. */
+  get layers(): unknown[] {
+    const layers = this.props.layers;
+    return Array.isArray(layers) ? (layers as unknown[]) : [];
+  }
+}
