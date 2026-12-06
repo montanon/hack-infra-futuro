@@ -171,14 +171,16 @@ def test_upsert_many_with_nothing_is_a_no_op(repo: ProbeRepository) -> None:
     assert repo.upsert_many([]) == UpsertResult(inserted=0, updated=0, unchanged=0)
 
 
-def test_upsert_without_a_content_hash_always_updates(session: Session) -> None:
+def test_upsert_without_a_content_hash_compares_the_columns(session: Session) -> None:
     ProbeBase.metadata.create_all(session.connection())
     unhashed = UnhashedProbeRepository(session)
     unhashed.upsert_many([UnhashedProbe(source_ref="1", name="a")])
 
-    result = unhashed.upsert_many([UnhashedProbe(source_ref="1", name="a")])
+    same = unhashed.upsert_many([UnhashedProbe(source_ref="1", name="a")])
+    changed = unhashed.upsert_many([UnhashedProbe(source_ref="1", name="b")])
 
-    assert result == UpsertResult(inserted=0, updated=1, unchanged=0)
+    assert same == UpsertResult(inserted=0, updated=0, unchanged=1)
+    assert changed == UpsertResult(inserted=0, updated=1, unchanged=0)
 
 
 def test_upsert_without_a_natural_key_is_refused(session: Session) -> None:

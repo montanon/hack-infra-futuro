@@ -55,6 +55,12 @@ def point(lon: float, lat: float) -> Any:
     return cast(func.ST_SetSRID(func.ST_MakePoint(lon, lat), WGS84), Geography(srid=WGS84))
 
 
+def planar_point(lon: float, lat: float) -> Any:
+    """``ST_SetSRID(ST_MakePoint(lon, lat), 4326)`` as geometry, for tables stored as geometry
+    (comuna outlines), where a point-in-polygon test is planar on purpose."""
+    return func.ST_SetSRID(func.ST_MakePoint(lon, lat), WGS84)
+
+
 def box(west: float, south: float, east: float, north: float) -> Any:
     """``ST_MakeEnvelope(west, south, east, north, 4326)::geography``."""
     return cast(func.ST_MakeEnvelope(west, south, east, north, WGS84), Geography(srid=WGS84))
