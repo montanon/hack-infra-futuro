@@ -102,6 +102,33 @@ describe("the frame with its data", () => {
     };
   }
 
+  it("keeps each viewer's copy of the case apart, so a role switch never shows another role's moves", async () => {
+    const asTitular = {
+      ...loaders(),
+      viewer: "titular",
+      getCase: vi.fn(() => Promise.resolve(aCase({ id: 5, state: "awaiting_adenda" }))),
+    };
+    const asEvaluador = {
+      ...loaders(),
+      viewer: "evaluador",
+      getCase: vi.fn(() => Promise.resolve(aCase({ id: 5, state: "admitted" }))),
+    };
+    renderWithQuery(
+      <>
+        <LoadedCaseFrame caseId={5} loaders={asTitular}>
+          {(c) => <p>{`titular ve ${c.state}`}</p>}
+        </LoadedCaseFrame>
+        <LoadedCaseFrame caseId={5} loaders={asEvaluador}>
+          {(c) => <p>{`evaluador ve ${c.state}`}</p>}
+        </LoadedCaseFrame>
+      </>
+    );
+    expect(await screen.findByText("titular ve awaiting_adenda")).toBeInTheDocument();
+    expect(await screen.findByText("evaluador ve admitted")).toBeInTheDocument();
+    expect(asTitular.getCase).toHaveBeenCalledWith(5);
+    expect(asEvaluador.getCase).toHaveBeenCalledWith(5);
+  });
+
   it("loads the case, its participation, its project and its documents", async () => {
     const api = loaders();
     renderWithQuery(
