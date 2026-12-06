@@ -37,14 +37,16 @@ describe("ExpedienteTimeline", () => {
     render(<ExpedienteTimeline records={records} />);
     const markers = within(axis()).getAllByRole("button");
     expect(markers).toHaveLength(3);
-    expect(markers[0]).toHaveAccessibleName("23 oct 2013 · DIA");
+    expect(markers[0]).toHaveAccessibleName("23 oct 2013 · DIA · Otro");
     expect(markers[0]).toHaveAttribute("aria-current", "true");
-    expect(markers[2]).toHaveAccessibleName("10 may 2016 · Resolución");
+    expect(markers[2]).toHaveAccessibleName("10 may 2016 · Resolución · Hito del SEA");
   });
 
   it("clicking a marker selects it", () => {
     render(<ExpedienteTimeline records={records} />);
-    fireEvent.click(screen.getByRole("button", { name: "10 may 2016 · Resolución" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "10 may 2016 · Resolución · Hito del SEA" })
+    );
     expect(screen.getByText("RCA 12")).toBeInTheDocument();
     expect(screen.getByText("3 de 3")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Siguiente" })).toBeDisabled();
@@ -106,5 +108,59 @@ describe("ExpedienteTimeline", () => {
     expect(screen.getByRole("button", { name: "Anterior" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Siguiente" })).toBeDisabled();
     expect(within(axis()).getAllByRole("button")).toHaveLength(1);
+  });
+
+  describe("categories", () => {
+    const mixed = [
+      rec("2020-01-01", "Adenda", "A1"),
+      rec("2020-02-01", "Oficio pronunciamiento con observaciones al EIA", "O1"),
+      rec("2020-03-01", "Oficio pronunciamiento con observaciones sobre adenda", "O2"),
+      rec("2020-04-01", "Oficio pronunciamiento conforme sobre EIA", "C1"),
+    ];
+    const legend = () => screen.getByRole("group", { name: "Categorías" });
+    const obs = () => screen.getByRole("button", { name: /Observaciones o rechazo \(/ });
+
+    it("shows the category on the card and a legend in fixed order", () => {
+      render(<ExpedienteTimeline records={mixed} />);
+      expect(
+        within(screen.getByRole("article")).getByText("Presentación del titular")
+      ).toBeInTheDocument();
+      const items = within(legend()).getAllByRole("button");
+      expect(items.map((b) => b.textContent)).toEqual([
+        "Observaciones o rechazo (2)",
+        "Conforme (1)",
+        "Presentación del titular (1)",
+      ]);
+      items.forEach((b) => {
+        expect(b).toHaveAttribute("aria-pressed", "true");
+      });
+    });
+
+    it("hiding a category removes its markers and steps only through visible events", () => {
+      render(<ExpedienteTimeline records={mixed} />);
+      fireEvent.click(obs());
+      expect(within(axis()).getAllByRole("button")).toHaveLength(2);
+      expect(screen.getByText("1 de 2")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
+      expect(screen.getByText("C1")).toBeInTheDocument();
+      expect(obs()).toHaveAttribute("aria-pressed", "false");
+    });
+
+    it("selects the nearest visible event when the selected one gets hidden", () => {
+      render(<ExpedienteTimeline records={mixed} />);
+      fireEvent.click(screen.getByRole("button", { name: /^1 feb 2020/ }));
+      fireEvent.click(obs());
+      expect(screen.getByText("A1")).toBeInTheDocument();
+    });
+
+    it("disables the toggle of the only shown category", () => {
+      render(<ExpedienteTimeline records={mixed} />);
+      fireEvent.click(obs());
+      fireEvent.click(screen.getByRole("button", { name: /Presentación del titular \(/ }));
+      expect(screen.getByRole("button", { name: /Conforme \(/ })).toBeDisabled();
+      expect(within(axis()).getAllByRole("button")).toHaveLength(1);
+      fireEvent.click(obs());
+      expect(within(axis()).getAllByRole("button")).toHaveLength(3);
+    });
   });
 });
