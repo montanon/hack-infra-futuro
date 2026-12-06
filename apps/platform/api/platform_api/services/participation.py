@@ -146,7 +146,7 @@ def submit(
     if earlier is not None:
         return _same_or_conflict(earlier, process, text)
     if process.kind not in CITIZEN_KINDS:
-        raise NotCitizenWindowError(f"a {process.kind} round takes no citizen observations")
+        raise NotCitizenWindowError("Esta consulta es con pueblos indígenas: no recibe observaciones del público")
     closed = closed_by_sea(process, cases.history(session, case.id), case.facts)
     status = status_on(process, now.astimezone(CHILE).date(), closed_by_sea=closed)
     if status != "open":
@@ -174,8 +174,29 @@ def _same_or_conflict(earlier: FiledObservation, process: ParticipationProcess, 
 def _not_open_reason(process: ParticipationProcess, status: WindowStatus, *, closed_by_sea: bool) -> str:
     if closed_by_sea and status == "closed":
         return "El SEA cerró la participación ciudadana de este caso"
-    if status == "upcoming":
-        return f"the window opens on {process.opens_on}"
-    if status == "closed":
-        return f"the window closed on {process.closes_on}"
-    return "the window has no opening date yet"
+    if status == "upcoming" and process.opens_on is not None:
+        return f"El plazo de participación ciudadana abre el {_spanish_day(process.opens_on)}"
+    if status == "closed" and process.closes_on is not None:
+        return f"El plazo de participación ciudadana cerró el {_spanish_day(process.closes_on)}"
+    return "El plazo de participación ciudadana aún no tiene fecha de apertura"
+
+
+MONTHS = (
+    "enero",
+    "febrero",
+    "marzo",
+    "abril",
+    "mayo",
+    "junio",
+    "julio",
+    "agosto",
+    "septiembre",
+    "octubre",
+    "noviembre",
+    "diciembre",
+)
+
+
+def _spanish_day(day: date) -> str:
+    """A date as people read it in Chile: 5 de marzo de 2026."""
+    return f"{day.day} de {MONTHS[day.month - 1]} de {day.year}"

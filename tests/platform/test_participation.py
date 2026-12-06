@@ -153,22 +153,27 @@ def test_the_same_key_with_other_text_is_409(
 
 
 @pytest.mark.parametrize(
-    "bounds",
-    [(date(2026, 1, 5), date(2026, 3, 5)), (date(2027, 1, 10), date(2027, 2, 10)), (None, None)],
+    "refusal",
+    [
+        (date(2026, 1, 5), date(2026, 3, 5), "El plazo de participación ciudadana cerró el 5 de marzo de 2026"),
+        (date(2027, 1, 10), date(2027, 2, 10), "El plazo de participación ciudadana abre el 10 de enero de 2027"),
+        (None, None, "El plazo de participación ciudadana aún no tiene fecha de apertura"),
+    ],
     ids=["closed", "upcoming", "unscheduled"],
 )
-def test_an_observation_outside_an_open_window_is_409_and_nothing_is_written(
+def test_an_observation_outside_an_open_window_is_409_in_spanish_and_nothing_is_written(
     pinned: TestClient,
     session: Session,
     expediente: Expediente,
     case: SeiaCase,
-    bounds: tuple[date | None, date | None],
+    refusal: tuple[date | None, date | None, str],  # the window's opening and closing day, the 409's detail
 ) -> None:
-    process_id = window(session, expediente, *bounds, 1)
+    opens, closes, detail = refusal
+    process_id = window(session, expediente, opens, closes, 1)
 
     response = observe(pinned, case.id, process_id)
 
-    assert response.status_code == 409
+    assert (response.status_code, response.json()["detail"]) == (409, detail)
     assert session.scalars(select(CitizenObservation)).all() == []
 
 
@@ -244,7 +249,10 @@ def test_an_open_indigenous_consultation_takes_no_citizen_observation(
 ) -> None:
     process_id = window(session, expediente, date(2026, 11, 20), date(2026, 12, 20), 1, kind="pcpi")
 
-    assert observe(pinned, case.id, process_id).status_code == 409
+    response = observe(pinned, case.id, process_id)
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Esta consulta es con pueblos indígenas: no recibe observaciones del público"
     assert session.scalars(select(CitizenObservation)).all() == []
 
 
