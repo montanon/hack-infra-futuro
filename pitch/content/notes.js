@@ -107,7 +107,8 @@ Pitch.data.notes = {
       "title_es": "El expediente va y viene",
       "slotMs": 22000,
       "notes_es": [
-        "¿Por qué pasa? El titular ingresa su estudio al SEA.",
+        "¿Por qué pasa?",
+        "El titular ingresa su estudio al SEA.",
         "El SEA lo envía a decenas de servicios y a la ciudadanía.",
         "Vuelven las observaciones.",
         "El titular responde con una adenda, y empieza otra ronda.",

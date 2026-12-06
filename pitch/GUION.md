@@ -67,7 +67,9 @@ Y no es solo plata: son cuarenta mil empleos esperando, energía y agua que lleg
 ### 5. El expediente va y viene · El problema · 22 s (de 0:47 a 1:09)
 *Rúbrica: Creatividad: entendimos el problema de raíz*
 
-¿Por qué pasa? El titular ingresa su estudio al SEA.
+¿Por qué pasa? *(Aparecen los actores; tómate tu tiempo, el documento aún no se mueve.)*
+
+**[→ clic]** El titular ingresa su estudio al SEA.
 
 **[→ clic]** El SEA lo envía a decenas de servicios y a la ciudadanía.
 

@@ -15,7 +15,7 @@
   ];
   /* [from, to, start ms, travel ms, kind, copies]: every move goes through the expediente */
   var MOVES = [
-    ["titular", "sea", 900, 1600, "doc", 1], ["sea", "services", 2800, 1500, "doc", 3], ["sea", "people", 3300, 1500, "doc", 2],
+    ["titular", "sea", 1200, 1600, "doc", 1], ["sea", "services", 2800, 1500, "doc", 3], ["sea", "people", 3300, 1500, "doc", 2],
     ["services", "sea", 8000, 1500, "obs", 4], ["people", "sea", 8400, 1500, "obs", 3], ["sea", "titular", 10200, 1500, "obs", 5],
     ["titular", "sea", 12200, 1500, "doc", 1], ["sea", "services", 13900, 1300, "doc", 3], ["services", "sea", 15300, 1200, "obs", 3],
     ["sea", "titular", 16100, 900, "obs", 3],
@@ -24,6 +24,9 @@
   var STEP_AT = [400, 2600, 7800, 11900, 17400].map(function (t) { return t * K; }), FACTS_AT = 19600 * K;
   /* One pause before each new step and one before the facts: the presenter explains each step. */
   var BEATS = STEP_AT.slice(1).concat([FACTS_AT]).map(function (t) { return t - 60; });
+  /* The first pause comes once the cards are up, before the titular sends its study: the
+     presenter first says why the expediente goes back and forth. */
+  var FIRST_AT = 1300;
 
   function pos(id) {
     var a = ACT.filter(function (x) { return x[0] === id; })[0], r = (a[2] * Math.PI) / 180;
@@ -34,7 +37,7 @@
     id: "seia-delay",
     title: N.title_es,
     slotMs: N.slotMs,
-    beats: ["Consulta a servicios y ciudadanía", "Observaciones", "Adenda y otra ronda", "Comité y tribunales", "Los datos"].map(function (l, i) { return { id: "paso" + (i + 2), label: l, atMs: BEATS[i] }; }),
+    beats: [{ id: "paso1", label: "El titular ingresa su estudio", atMs: FIRST_AT }].concat(["Consulta a servicios y ciudadanía", "Observaciones", "Adenda y otra ronda", "Comité y tribunales", "Los datos"].map(function (l, i) { return { id: "paso" + (i + 2), label: l, atMs: BEATS[i] }; })),
     transition: { in: "fade" },
     mount: function (root) {
       var title = U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.subtitle_es + "</small>" }, root);
@@ -102,7 +105,7 @@
           t.el.style.transform = "translate(" + (p[0] - 14 + off) + "px," + (p[1] - 16) + "px)";
         }, { ease: "linear" });
       });
-      tl.at(500, 18500 * K, function (e) { days.textContent = U.int(real * e); clock.style.opacity = U.sub(e, 0, 0.03); }, { ease: "linear" });
+      tl.at(1380, 18500 * K, function (e) { days.textContent = U.int(real * e); clock.style.opacity = U.sub(e, 0, 0.03); }, { ease: "linear" });
       facts.forEach(function (f, i) {
         tl.at(FACTS_AT + i * 1000, 700, function (e) { f.style.opacity = e; f.style.transform = "translateY(" + (1 - e) * 20 + "px)"; }, { ease: "cubicOut" });
       });
