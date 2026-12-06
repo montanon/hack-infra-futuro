@@ -59,10 +59,11 @@ def store_rows(session: Session, fetch_id: int, seia_id: int, expediente: int, r
     for row in rows:
         source_ref = f"{PART}/{row.row_no}"
         exists = session.scalar(
-            select(col(Document.id)).where(
-                col(Document.expediente_id) == expediente, col(Document.source_ref) == source_ref
-            )
+            select(Document).where(col(Document.expediente_id) == expediente, col(Document.source_ref) == source_ref)
         )
+        if exists is not None and exists.generated_at is None and row.generated_at is not None:
+            # A re-run completes a date an earlier run could not read (HIF-230).
+            exists.generated_at = row.generated_at
         if exists is None:
             attributes: dict[str, Any] = {}
             if row.url and _DOCUMENT_PAGE in row.url:

@@ -83,11 +83,17 @@ class _Table(HTMLParser):
             self._cell.append(data)
 
 
+# The live index prints either a full timestamp or only the day (HIF-230).
+_TIME_FORMATS = ("%d/%m/%Y %H:%M:%S", "%d/%m/%Y %H:%M", "%d/%m/%Y")
+
+
 def _time(value: str) -> datetime | None:
-    try:
-        return datetime.strptime(value, "%d/%m/%Y %H:%M:%S").replace(tzinfo=LOCAL_TIME)
-    except ValueError:
-        return None
+    for fmt in _TIME_FORMATS:
+        try:
+            return datetime.strptime(value, fmt).replace(tzinfo=LOCAL_TIME)
+        except ValueError:
+            continue
+    return None
 
 
 def parse_index(html: str) -> list[IndexRow]:
