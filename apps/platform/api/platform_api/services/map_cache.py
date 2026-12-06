@@ -38,6 +38,9 @@ class MapAnswer:
 
 
 _lock = threading.Lock()
+# One build at a time: the start-up warm-up and the first visitor (or several visitors after an import)
+# would otherwise each spend ~2 s building the same answer. Builds are rare; a hit never waits on this.
+_build_lock = threading.Lock()
 _entries: dict[tuple[str, float, float, float, float, int], MapAnswer] = {}
 
 
@@ -60,6 +63,25 @@ def get(
         hit = _entries.get(key)
     if hit is not None:
         return hit
+    with _build_lock:
+        with _lock:
+            hit = _entries.get(key)  # built while this request waited for the build lock
+        if hit is not None:
+            return hit
+        return _build(session, key, west=west, south=south, east=east, north=north, limit=limit, version=version)
+
+
+def _build(
+    session: Session,
+    key: tuple[str, float, float, float, float, int],
+    *,
+    west: float,
+    south: float,
+    east: float,
+    north: float,
+    limit: int,
+    version: str,
+) -> MapAnswer:
     view = projects.in_box(session, west=west, south=south, east=east, north=north, limit=limit)
     body = json.dumps(encode(view), separators=(",", ":"), ensure_ascii=False).encode()
     answer = MapAnswer(etag_for(version, west=west, south=south, east=east, north=north, limit=limit), body)

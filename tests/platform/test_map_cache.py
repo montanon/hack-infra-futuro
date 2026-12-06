@@ -1,9 +1,13 @@
 """GET /api/map/projects: the cached encoded answer, its ETag, invalidation and the compact contract."""
 
 import json
+import re
+import threading
+import time
 from collections.abc import Iterator
 from contextlib import AbstractContextManager, contextmanager
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -169,3 +173,37 @@ def test_a_malformed_box_is_422_and_not_cached(client: TestClient, session: Sess
     response = client.get("/api/map/projects", params={**BOX, "west": LON + 1})
     assert response.status_code == 422
     assert not map_cache._entries
+
+
+def test_the_warm_up_box_is_the_box_the_web_map_asks_for() -> None:
+    # A drift here makes the warm-up build an answer no browser requests: the 2 s first visit returns.
+    data_ts = Path(__file__).parents[2] / "apps/platform/web/src/features/map/data.ts"
+    found = re.search(r"export const CHILE: Box = \{([^}]*)\}", data_ts.read_text())
+    assert found is not None, "CHILE moved: point this test at the box the map requests"
+    box = {key: float(value) for key, value in re.findall(r"(\w+): (-?[\d.]+)", found.group(1))}
+    assert box == map_cache.NATIONAL_BOX
+
+
+def test_concurrent_misses_build_the_answer_once(session: Session, monkeypatch: pytest.MonkeyPatch) -> None:
+    # The start-up warm-up and the first visitor overlap: one ~2 s build, not two side by side.
+    builds: list[int] = []
+
+    def slow_in_box(_session: Session, **_box: float | int) -> projects.MapView:
+        builds.append(1)
+        time.sleep(0.2)
+        return projects.MapView([], False, 0)
+
+    monkeypatch.setattr(projects, "in_box", slow_in_box)
+    answers: list[map_cache.MapAnswer] = []
+
+    def ask() -> None:
+        answers.append(map_cache.get(session, **map_cache.NATIONAL_BOX, limit=10, version="v1"))
+
+    threads = [threading.Thread(target=ask) for _ in range(4)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert len(builds) == 1
+    assert len({id(answer) for answer in answers}) == 1
