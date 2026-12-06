@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 from hif_db.models import CaseEvent, SeiaCase
 from hif_db.repositories.cases import CaseRepository
 from platform_api.services import seia_fsm_gen as fsm
+from platform_api.services.notifications import fanout
 
 SYSTEM_ACTORS = frozenset({fsm.Actor.CLOCK})
 UNIQUE_VIOLATION = "23505"
@@ -102,9 +103,11 @@ def apply_event(
     idempotency_key: str,
     facts: Iterable[str] = (),
     system: bool = False,
+    triggered_by: str | None = None,
 ) -> SeiaCase:
     """Take one kernel step on the case, inside the caller's transaction. ``system`` is set only by
-    the app's own timers (the clock)."""
+    the app's own timers (the clock). ``triggered_by`` is the Cognito ``sub`` of the person who fired
+    the step: everyone else on the case is told, in this transaction (ADR-0028)."""
     if actor in SYSTEM_ACTORS and not system:
         raise SystemActorError(f"{actor.value} is system-only and cannot be sent in a request")
     repo = CaseRepository(session)
@@ -118,26 +121,34 @@ def apply_event(
     version = case.version
     try:
         with session.begin_nested():
-            repo.append_event(
-                CaseEvent(
-                    case_id=case_id,
-                    seq=version + 1,
-                    kind="step",
-                    event=result.event.value,
-                    actor=result.actor.value,
-                    from_state=result.source.value,
-                    to_state=result.target.value,
-                    guards=list(result.guards),
-                    inferred=result.inferred,
-                    legal_source=result.legal_source,
-                    kernel_sha256=fsm.KERNEL_SHA256,
-                    idempotency_key=idempotency_key,
-                )
+            step = CaseEvent(
+                case_id=case_id,
+                seq=version + 1,
+                kind="step",
+                event=result.event.value,
+                actor=result.actor.value,
+                from_state=result.source.value,
+                to_state=result.target.value,
+                guards=list(result.guards),
+                inferred=result.inferred,
+                legal_source=result.legal_source,
+                kernel_sha256=fsm.KERNEL_SHA256,
+                idempotency_key=idempotency_key,
             )
+            repo.append_event(step)
             if not repo.compare_and_set(
                 case_id, expected_version=version, state=result.target.value, kernel_sha256=fsm.KERNEL_SHA256
             ):
                 raise StaleCaseError(f"case {case_id} changed since version {version}; reload and retry")
+            known = frozenset(case.facts) | frozenset(facts)
+            actions = {
+                actor.value: [
+                    fanout.Action(e.event, e.legal_source) for e in enabled_events(result.target, actor, known)
+                ]
+                for actor in fsm.Actor
+                if actor not in SYSTEM_ACTORS
+            }
+            fanout.on_step(session, case, step, result, actions=actions, triggered_by=triggered_by)
     except IntegrityError as exc:
         # Only the unique keys of case_event mean another writer got there first; any other
         # violation is a bug, not a conflict.

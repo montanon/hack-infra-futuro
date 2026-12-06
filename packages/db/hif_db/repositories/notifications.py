@@ -5,19 +5,23 @@ already there and changes nothing, so a step can never notify anyone twice.
 """
 
 from collections.abc import Iterable
+from dataclasses import dataclass
 from typing import Any, ClassVar, NoReturn
 
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session
 from sqlmodel import SQLModel, col
 
 from hif_db.models import (
     AppUser,
     CaseAssignment,
     CaseFollower,
+    Expediente,
     Notification,
     NotificationDelivery,
     OrganizationMember,
+    SeiaCase,
 )
 from hif_db.repository import BaseRepository
 
@@ -104,3 +108,54 @@ class NotificationDeliveryRepository(_WriteOnce[NotificationDelivery]):
     def add_once(self, delivery: NotificationDelivery) -> bool:
         """Queue the delivery unless it is already queued; True if this call queued it."""
         return self._insert_if_missing(delivery)
+
+
+FOLLOWER_ROLE = "citizen"
+"""A follower acts, if at all, as the kernel's ``citizen`` (observations in a participation process)."""
+
+
+@dataclass(frozen=True)
+class CaseMember:
+    """An active user who hears about a case, and the kernel role they play on it."""
+
+    user_id: int
+    role: str
+    email_opt_out: bool
+
+
+class CaseAudienceQueries:
+    """Who a case's steps are told to (ADR-0028): members of the expediente's titular (``titular``) and
+    evaluating office (``sea``), members of organisations assigned to the case in a role, and followers
+    (``citizen``). Inactive users are left out. A user may appear once per role."""
+
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def members(self, case_id: int) -> list[CaseMember]:
+        case = self.session.get_one(SeiaCase, case_id)
+        orgs: list[tuple[int, str]] = []
+        if case.expediente_id is not None:
+            expediente = self.session.get_one(Expediente, case.expediente_id)
+            if expediente.titular_id is not None:
+                orgs.append((expediente.titular_id, "titular"))
+            if expediente.evaluating_office_id is not None:
+                orgs.append((expediente.evaluating_office_id, "sea"))
+        assigned = select(col(CaseAssignment.organization_id), col(CaseAssignment.role)).where(
+            col(CaseAssignment.case_id) == case_id
+        )
+        orgs += [(org, role) for org, role in self.session.execute(assigned)]
+        found: set[CaseMember] = set()
+        for org, role in orgs:
+            stmt = (
+                select(col(AppUser.id), col(AppUser.email_opt_out))
+                .join(OrganizationMember, col(OrganizationMember.user_id) == col(AppUser.id))
+                .where(col(OrganizationMember.organization_id) == org, col(AppUser.active))
+            )
+            found |= {CaseMember(user_id, role, opt_out) for user_id, opt_out in self.session.execute(stmt)}
+        followers = (
+            select(col(AppUser.id), col(AppUser.email_opt_out))
+            .join(CaseFollower, col(CaseFollower.user_id) == col(AppUser.id))
+            .where(col(CaseFollower.case_id) == case_id, col(AppUser.active))
+        )
+        found |= {CaseMember(user_id, FOLLOWER_ROLE, opt_out) for user_id, opt_out in self.session.execute(followers)}
+        return sorted(found, key=lambda m: (m.user_id, m.role))
