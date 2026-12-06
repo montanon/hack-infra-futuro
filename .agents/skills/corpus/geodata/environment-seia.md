@@ -1,6 +1,6 @@
 # Environmental and SEIA-relevant layers
-- Sources: https://ide.mma.gob.cl/servicios-de-interoperabilidad, https://snifa.sma.gob.cl/DatosAbiertos, https://sig.sea.gob.cl/, https://seia.sea.gob.cl/mapa/generarKMZ.php, https://seia.sea.gob.cl/mapa/info.php, https://www.sea.gob.cl/sites/default/files/imce/archivos/2025/09/04/Manual_Geoinformacion_V.16092025.pdf, https://clasificacionespecies.mma.gob.cl/ (RCE xlsx of 2026-10-20), https://api.gbif.org/v1/occurrence/search, https://ideserver.sma.gob.cl/arcgis/rest/services/IDE, https://services2.arcgis.com/mQ0T5ijzGExuCc9o/arcgis/rest/services, https://ide-energia.minenergia.cl/server/rest/services/IDE_Energia, https://www.sernageomin.cl/catastro-relaves.html, https://esri.ciren.cl/server/rest/services, https://arclim.mma.gob.cl/api/attributos/comunas/, https://sinca.mma.gob.cl/
-- Last verified: 2026-12-05
+- Sources: https://ide.mma.gob.cl/servicios-de-interoperabilidad, https://snifa.sma.gob.cl/DatosAbiertos, https://sig.sea.gob.cl/, https://seia.sea.gob.cl/mapa/generarKMZ.php, https://seia.sea.gob.cl/mapa/info.php, https://www.sea.gob.cl/sites/default/files/imce/archivos/2025/09/04/Manual_Geoinformacion_V.16092025.pdf, https://clasificacionespecies.mma.gob.cl/ (RCE xlsx of 2026-10-20), https://api.gbif.org/v1/occurrence/search, https://ideserver.sma.gob.cl/arcgis/rest/services/IDE, https://services2.arcgis.com/mQ0T5ijzGExuCc9o/arcgis/rest/services, https://ide-energia.minenergia.cl/server/rest/services/IDE_Energia, https://www.sernageomin.cl/catastro-relaves.html, https://esri.ciren.cl/server/rest/services, https://arclim.mma.gob.cl/api/attributos/comunas/, https://sinca.mma.gob.cl/, https://sbap.gob.cl/sobre-el-sbap/quienes-somos
+- Last verified: 2026-12-06
 - Confidence: second-hand
 
 Research agents compiled this file on 2026-12-05. The MMA GeoServer layer list was checked a
@@ -40,8 +40,8 @@ the SEA's.
   - Limits: points only, no polygons. Filtered searches work: `nombre=parque solar` returns 376.
   - Data is current: one project was filed on 2026-11-24. No licence is stated, so download once
     and cache.
-  - The popup page, `/mapa/info.php?id=<id>` (latin-1), shows the titular, which can be a
-    natural person. **Do not store or show it.**
+  - The popup page, `/mapa/info.php?id=<id>` (latin-1), shows the titular. The layer keeps
+    id, name and style only.
 - **The SEA's ArcGIS map layer is not an alternative.**
   `https://arcgisv11.sea.gob.cl/server/rest/services/Produccion/EdicionPuntoRepresentativo/MapServer/0`
   answers "499 Token Required", and the services root serves an anti-bot page. Do not reuse the
@@ -69,7 +69,10 @@ the SEA's.
 - **CMN layers are approximate.** CMN calls its layers "representación cartográfica
   referencial", and polygons exist only for 734 monuments; fall back to the points layer. Keep
   the disclaimer in the UI.
-- **No CONADI service of its own was reachable** (rechecked 2026-12-05).
+- **SNASPE is now SNAP** (Ley 21.600, SBAP operating since 2026-02-01), though the MMA layers
+  keep their `snaspe` names. Which official source to pick per topic, with formats, licences
+  and a PostGIS load test: [conservation-indigenous.md](conservation-indigenous.md).
+- **No CONADI service of its own was reachable** (rechecked 2026-12-06).
   - siti.conadi.cl refuses ports 80 and 443, the other `*.conadi.cl` map hosts do not resolve,
     and datos.gob.cl has no CONADI dataset.
   - No Registro Público de Tierras polygons were found anywhere.
@@ -89,8 +92,8 @@ the SEA's.
 | **MMA GeoServer, workspace `Medio_ambiente`** | MMA | `snaspe` (105), `parques_nacionales`, `reservas_nacionales`, `monumentos_naturales`, `santuarios_de_la_naturaleza` (98), `sitios_prioritarios_ley_n19300` (63), `sitios_ramsar`, `reserva_de_la_biosfera`, `paisaje_de_conservacin`, marine parks and reserves, `depsitos_de_relaves` (741), Gran Santiago noise maps 2023 | WFS/WMS. GeoJSON via `outputFormat=application/json`. Served in 4326 | `https://ide.mma.gob.cl/geoserver/Medio_ambiente/wfs` | yes. `CQL_FILTER=DWITHIN(geom,POINT(lon lat),5000,meters)` and `INTERSECTS` work | d |
 | MMA GeoServer, other workspaces | MMA | `Aguas_continentales`: `humedales_urbanos_declarados` (137: the largest of the three urban-wetland sources; see [water.md](water.md)), wetlands, protected aquifers, vegas and bofedales. `Clima_atmosfera`: zones under a decontamination or prevention plan (21, with the decree and a BCN link), point-source emissions. `Flora_fauna`: Pliscoff vegetation belts, Gajardo formations. `Oceanos_costa`: coastal and marine protected areas | WFS/WMS | `https://ide.mma.gob.cl/geoserver/{Workspace}/wfs` | yes | d, a (saturated zones), b |
 | **SNIFA `UF_Instrumentos.csv`** | SMA | 34,009 rows covering 22,515 regulated facilities, 22,265 of them with coordinates. Columns include `Nombre`, `RegionNombre`, `ComunaNombre`, `Latitud`, `Longitud`, `CategoriaEconomicaNombre`, `IdSea` (the SEIA expediente id), `SiglaInstrumento` (RCA, NE, PPDA…), `LinkDocumentoExterno` (SEIA ficha), `FechaActualizacion` | CSV, WGS84 | Landing page in Sources. Direct, 13 MB: `https://drive.google.com/uc?export=download&id=1kihw_FskVY4bVLCBHyHn22MrA2en4cy4` | yes. Refreshed daily (2026-12-05) | Projects already approved nearby (cumulative context) |
-| SMA IDE `Patrimonio_cultural` | SMA, republishing CONADI | Layer 0: indigenous communities (4,311 points; RNAI March 2024; excludes Araucanía and Los Lagos; it has an address field, do not use it). Layer 1: ADI 2024, all 11 official ADIs (`NOMBRE`, `ETNIA`, `HA`, `REGION`, `COMUNAS`). Layer 2: Catastro de Tierras y Aguas Indígenas 2022, títulos de merced (2,916 polygons, Biobío to Los Ríos; `COMUNIDAD`, `TM`) | MapServer, 4326, JSON | `https://ideserver.sma.gob.cl/arcgis/rest/services/IDE/Patrimonio_cultural/MapServer` | yes (`distance` and `units=esriSRUnit_Meter`) | c, d |
-| ECMPO (coastal marine spaces of indigenous peoples) | SMA, republishing SUBPESCA | 147 polygons with name, status (`ESTADO`), decree, commune and hectares. `SOLICITANT` may hold personal names: drop it | MapServer | `https://ideserver.sma.gob.cl/arcgis/rest/services/IDE/Otras_bajo_proteccion/MapServer/4` | yes | c |
+| SMA IDE `Patrimonio_cultural` | SMA, republishing CONADI | Layer 0: indigenous communities (4,311 points; RNAI March 2024; excludes Araucanía and Los Lagos; it has an address field). Layer 1: ADI 2024, all 11 official ADIs (`NOMBRE`, `ETNIA`, `HA`, `REGION`, `COMUNAS`). Layer 2: Catastro de Tierras y Aguas Indígenas 2022, títulos de merced (2,916 polygons, Biobío to Los Ríos; `COMUNIDAD`, `TM`) | MapServer, 4326, JSON | `https://ideserver.sma.gob.cl/arcgis/rest/services/IDE/Patrimonio_cultural/MapServer` | yes (`distance` and `units=esriSRUnit_Meter`) | c, d |
+| ECMPO (coastal marine spaces of indigenous peoples) | SMA, republishing SUBPESCA | 147 polygons with name, status (`ESTADO`), decree, commune and hectares. `SOLICITANT` holds applicant names | MapServer | `https://ideserver.sma.gob.cl/arcgis/rest/services/IDE/Otras_bajo_proteccion/MapServer/4` | yes | c |
 | **e-SEIA KMZ export** | SEA | 29,368 SEIA projects as points, with instrument and status (see the first trap above) | KMZ | `https://seia.sea.gob.cl/mapa/generarKMZ.php?validado=1` (session search first) | yes | Projects already filed nearby, all statuses |
 | SMA IDE, other services | SMA | `Areas_proteccion_oficial2` (SNASPE, Ramsar, urban wetlands, CMN points), `Otras_bajo_proteccion` (ECMPO, private protected areas), `UF_total` (23,948), `Energia` | MapServer | same root | yes | d, f |
 | **CMN official monuments** | CMN | Polygons for monumentos históricos, zonas típicas and santuarios (734); official points (1,438); archaeological monuments 2025 (4,718) | FeatureServer, `outSR=4326` works | `https://services2.arcgis.com/mQ0T5ijzGExuCc9o/arcgis/rest/services/Polígonos_Oficiales_Monumentos_Nacionales_1/FeatureServer/0`, `…/Puntos_Oficiales_Monumentos_Nacionales_(Vista)/FeatureServer/0`, `…/monumentos_arqueo_2025/FeatureServer` | yes (a 500 m buffer around central Santiago returned zonas típicas with decree links) | f |
@@ -137,14 +140,7 @@ the SEA's.
    together with the art. 11 letter.
 2. **Load the e-SEIA KMZ at startup** as the "SEIA projects nearby" layer: it covers every
    status. Keep only the id, name, style and coordinates. Link out to
-   `https://seia.sea.gob.cl/mapa/info.php?id=<id>`, but never scrape or cache that page: it
-   names the titular. Add the SNIFA CSV for regulated facilities and their instruments in force.
+   `https://seia.sea.gob.cl/mapa/info.php?id=<id>`, but do not scrape that page: the layer does
+   not need it. Add the SNIFA CSV for regulated facilities and their instruments in force.
 3. **Cache every response.** The ArcGIS Online services are fast; the ministries' own servers
    are not always up.
-4. **Do not republish personal data.** Drop these fields at ingestion:
-   - the titular on e-SEIA pages;
-   - the SNIFA `Nombre` when the facility belongs to a natural person;
-   - the ECMPO `SOLICITANT`;
-   - the address in layer 0 of `Patrimonio_cultural`.
-
-   Show only what the analysis needs.
