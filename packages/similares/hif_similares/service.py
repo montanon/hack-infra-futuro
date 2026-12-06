@@ -7,7 +7,13 @@ from sqlalchemy.orm import Session
 from sqlmodel import col
 
 from hif_db.models import Expediente as ExpedienteRow
-from hif_similares.expediente import Expediente, ExpedienteNotAvailableError, load_expediente
+from hif_similares.expediente import (
+    Expediente,
+    ExpedienteNotAvailableError,
+    ProblemsArtifact,
+    load_expediente,
+    load_problems,
+)
 from hif_similares.matching import MatchCoverage, ScoredSimilar, Subject, find_similars, subject_from_expediente
 from hif_similares.predict import Prediction, predict
 from hif_similares.unify import CatalogEntry, UnifiedHito, unify_problems, unify_timeline
@@ -79,12 +85,18 @@ def similar_projects(session: Session, subject: Subject, *, limit: int = 5) -> S
 
     similars: list[Similar] = []
     loaded_expedientes: list[Expediente] = []
+    problems_only: list[ProblemsArtifact] = []
     sin_expediente: list[str] = []
     sin_problemas: list[str] = []
     for candidate in scored:
         try:
             expediente = load_expediente(candidate.id_expediente)
         except ExpedienteNotAvailableError:
+            # No full pack: the candidate stays sin_expediente, but a committed problems
+            # artifact (HIF-129) still feeds the catalog with its citations (HIF-148).
+            artifact = load_problems(candidate.id_expediente)
+            if artifact is not None and artifact.problems:
+                problems_only.append(artifact)
             similars.append(
                 Similar(
                     scored=candidate,
@@ -109,8 +121,8 @@ def similar_projects(session: Session, subject: Subject, *, limit: int = 5) -> S
         )
 
     timeline = unify_timeline(tuple(loaded_expedientes))
-    catalog = unify_problems(tuple(loaded_expedientes))
-    prediction = predict(tuple(similars))
+    catalog = unify_problems(tuple(loaded_expedientes), tuple(problems_only))
+    prediction = predict(tuple(similars), tuple(problems_only))
 
     coverage = ResultCoverage(
         stage=match_coverage.stage,

@@ -6,7 +6,7 @@ import statistics
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from hif_similares.expediente import Expediente, Hito, dias_entre
+from hif_similares.expediente import Expediente, Hito, ProblemsArtifact, dias_entre
 from hif_similares.unify import CatalogEntry, Citation, unify_problems
 
 if TYPE_CHECKING:
@@ -102,12 +102,14 @@ def _outcome_prevalence(similars: tuple[Similar, ...]) -> tuple[OutcomePrevalenc
     )
 
 
-def predict(similars: tuple[Similar, ...]) -> Prediction:
+def predict(similars: tuple[Similar, ...], artifacts: tuple[ProblemsArtifact, ...] = ()) -> Prediction:
     expedientes = tuple(similar.expediente for similar in similars if similar.expediente is not None)
 
     dias_hasta_rca = _dias_hasta_rca(expedientes)
     icsara_rounds = _icsara_rounds(expedientes)
-    problemas_esperados = unify_problems(expedientes)
+    # Pack-less mined artifacts cite expediente + actuación, so they also back the
+    # prediction's expected problems (HIF-148); timeline numbers above stay pack-only.
+    problemas_esperados = unify_problems(expedientes, artifacts)
     outcome_prevalence = _outcome_prevalence(similars)
 
     missing_notes: list[str] = []

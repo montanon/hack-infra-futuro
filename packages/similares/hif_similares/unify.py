@@ -4,7 +4,7 @@ import statistics
 from dataclasses import dataclass
 from datetime import date
 
-from hif_similares.expediente import Expediente, Hito, dias_entre, hito_date
+from hif_similares.expediente import Expediente, Hito, ProblemsArtifact, dias_entre, hito_date
 from hif_similares.themes import Theme
 
 
@@ -64,17 +64,26 @@ def unify_timeline(expedientes: tuple[Expediente, ...]) -> tuple[UnifiedHito, ..
     return tuple(entries)
 
 
-def unify_problems(expedientes: tuple[Expediente, ...]) -> tuple[CatalogEntry, ...]:
-    """One entry per (theme, kind) across every matched expediente's mined problems."""
+def unify_problems(
+    expedientes: tuple[Expediente, ...], artifacts: tuple[ProblemsArtifact, ...] = ()
+) -> tuple[CatalogEntry, ...]:
+    """One entry per (theme, kind) across every matched expediente's mined problems.
+
+    ``artifacts`` carry problems mined from corpus expedientes whose pack is not committed
+    (HIF-129): they cite expediente + actuación, so they enter the catalog even though the
+    expediente itself is reported ``sin_expediente`` (HIF-148).
+    """
     grouped: dict[tuple[Theme, str | None], list[Citation]] = {}
     expedientes_by_key: dict[tuple[Theme, str | None], set[str]] = {}
-    for expediente in expedientes:
-        for problem in expediente.problems:
+    sources = [(expediente.id, expediente.problems) for expediente in expedientes]
+    sources += [(artifact.id, artifact.problems) for artifact in artifacts]
+    for expediente_id, problems in sources:
+        for problem in problems:
             key = (problem.theme, problem.kind)
             grouped.setdefault(key, []).append(
-                Citation(expediente=expediente.id, actuacion_row=problem.actuacion_row, problem_id=problem.id)
+                Citation(expediente=expediente_id, actuacion_row=problem.actuacion_row, problem_id=problem.id)
             )
-            expedientes_by_key.setdefault(key, set()).add(expediente.id)
+            expedientes_by_key.setdefault(key, set()).add(expediente_id)
 
     theme_order = {theme: index for index, theme in enumerate(Theme)}
     entries = [
