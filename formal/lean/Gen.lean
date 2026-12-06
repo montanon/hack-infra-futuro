@@ -63,7 +63,7 @@ def body : String :=
   "    return result if isinstance(result, Rejection) else result.target\n"
 
 
-/-! ## The legal clock (HIF-18, ADR-0022): `Seia.Calendar`, mirrored -/
+/-! ## The legal clock (HIF-18, ADR-0023): `Seia.Calendar`, mirrored -/
 
 def holidayRow (h : Holiday) : String :=
   s!"    Holiday(date({h.year}, {h.month}, {h.dayOfMonth}), {pyStr h.name}, {pyStr h.legalSource}, " ++
