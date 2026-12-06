@@ -16,7 +16,7 @@ from platform_api.services import cases
 from platform_api.services.seia_fsm_gen import Actor, Event, State
 from scripts.seia_replay.replay import CASES, Case, Outcome
 from scripts.seia_replay.seed import SIMULATION_REASON, SeedError, Simulation, Window, seed_case
-from tests.seia_replay.test_replay import DIA_HAPPY, write_manifest
+from tests.seia_replay.manifests import DIA_HAPPY, write_manifest
 
 SEIA_ID = "100"
 
