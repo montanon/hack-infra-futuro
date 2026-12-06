@@ -42,5 +42,5 @@ export function useScreen(screens: Screen[]) {
     [screens, current]
   );
 
-  return { current, go };
+  return { current, go, requested };
 }

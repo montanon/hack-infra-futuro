@@ -1,0 +1,1 @@
+export { ProponentsScreen } from "./ProponentsScreen";

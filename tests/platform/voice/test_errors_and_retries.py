@@ -239,6 +239,8 @@ def test_text_and_speech_pools_are_separate() -> None:
     [
         (Reply(400, json=error_body("payment_required", "anything")), VoiceOutOfCreditsError),
         (Reply(401, json=error_body("authentication_error", "insufficient_credits")), VoiceOutOfCreditsError),
+        # The account has credits; the plan cannot use this voice (seen live, 2026-12-06).
+        (Reply(402, json=error_body("payment_required", "paid_plan_required")), VoiceRejectedError),
         (Reply(400, json=error_body("rate_limit_error", "rate_limit_exceeded")), VoiceRateLimitedError),
         (Reply(418, json=error_body("brand_new_type", "x")), VoiceRejectedError),  # unknown type: by status
     ],
