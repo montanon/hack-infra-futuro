@@ -20,7 +20,7 @@ export const CATEGORY_LABEL: Record<TimelineCategory, string> = {
   otro: "Otro",
 };
 
-const normalize = (text: string) =>
+export const normalize = (text: string) =>
   text
     .toLowerCase()
     .normalize("NFD")

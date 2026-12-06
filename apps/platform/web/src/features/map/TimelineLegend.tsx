@@ -1,5 +1,5 @@
-import { CATEGORY_LABEL, CATEGORY_ORDER } from "./timelineCategories";
-import type { TimelineCategory } from "./timelineCategories";
+import { CATEGORY_LABEL, CATEGORY_ORDER } from "@/lib/timelineCategories";
+import type { TimelineCategory } from "@/lib/timelineCategories";
 
 interface TimelineLegendProps {
   counts: Partial<Record<TimelineCategory, number>>;
