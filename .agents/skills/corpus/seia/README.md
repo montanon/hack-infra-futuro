@@ -21,6 +21,7 @@ document-heavy, and the construction chamber (CChC) sponsors the event.
 | Which real SEIA files are our ground truth and benchmark, what each one tests, and its full document timeline? | [benchmark-cases.md](benchmark-cases.md) |
 | Which of ST5's 125 first-round observations a pre-filing check could have caught, with the labelling rule and agreement | [gold-st5-icsara1.md](gold-st5-icsara1.md) |
 | Which agency raised each of ST5's first-round ICSARA observations, what the SEA filtered out, and letter dates versus index dates | [gold-st5-attribution.md](gold-st5-attribution.md) |
+| How ST5's titular answered each observation, which round-2 items were catchable in the Adenda, and where the 253 suspended days went (estimate) | [gold-st5-adenda.md](gold-st5-adenda.md) |
 | What an expediente's document index, deadline view and PAC tab contain, how an ICSARA is structured, and how to download its documents | [expediente-anatomy.md](expediente-anatomy.md) |
 
 Traps: deadlines are **días hábiles**; Ley 21.850 (published 2026-10-17, in force 2026-11-01) changed the law and the regulation has
