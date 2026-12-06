@@ -15,6 +15,7 @@ from hif_db.models import (
     ImportRun,
     Organization,
     OrganizationAlias,
+    Project,
     SourceRecord,
 )
 from hif_db.repositories import (
@@ -24,6 +25,7 @@ from hif_db.repositories import (
     ExpedienteRepository,
     OrganizationAliasRepository,
     OrganizationRepository,
+    ProjectRepository,
     SourceRecordRepository,
 )
 from hif_db.repository import MAX_BIND_PARAMS, UpsertResult
@@ -293,13 +295,29 @@ def test_expedientes_near_a_point_come_nearest_first_with_distances(session: Ses
             expediente(2, p, **_at(-70.65, -33.46), instrument="EIA"),
             expediente(3, p, **_at(-71.62, -33.05)),  # Valparaíso, about 100 km away
             expediente(4, p),  # no location
+            expediente(5, p, location="SRID=4326;POINT(-71 -33)", location_quality="placeholder"),
         ]
     )
 
     near = repo.near(-70.65, -33.45, 5_000, limit=10)
+    around_the_placeholder = repo.near(-71.0, -33.0, 5_000, limit=10)
     eia = repo.near(-70.65, -33.45, 5_000, where=ExpedienteFilter(instrument="EIA"), limit=10)
 
     assert [(e.seia_id, round(d, -1)) for e, d in near] == [(1, 0.0), (2, 1110.0)]
     assert [e.seia_id for e, _ in eia] == [2]
+    assert around_the_placeholder == []  # a placeholder point is not a location
     with pytest.raises(ValueError, match="limit"):
         repo.near(-70.65, -33.45, 5_000, limit=501)
+
+
+def test_a_reimport_never_undoes_a_project_merge(session: Session) -> None:
+    projects = ProjectRepository(session)
+    survivor, absorbed = project(session, "seia:1"), project(session, "seia:2")
+    absorbed.merged_into_id, absorbed.merge_basis = survivor.id, "curated"
+    session.flush()
+
+    result = projects.upsert_many([Project(key="seia:2", name="Renamed upstream")])
+
+    assert result == UpsertResult(inserted=0, updated=1, unchanged=0)
+    stored = projects.one_by_key(key="seia:2")
+    assert (stored.name, stored.merged_into_id, stored.merge_basis) == ("Renamed upstream", survivor.id, "curated")

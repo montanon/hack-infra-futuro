@@ -14,11 +14,17 @@ from hif_db.repository import BaseRepository
 from hif_db.spatial_repository import SpatialRepository
 
 MAX_PAGE = 500
+# The seed's rule: placeholder points are not locations, so distance queries never use them.
+SURVEYED = col(Expediente.location_quality) == "surveyed"
 
 
 class ProjectRepository(BaseRepository[Project]):
+    """A project's fold (``merged_into_id``, ``merge_basis``) is a curation decision, never an import's:
+    both are insert-only, so re-running a source never undoes a merge."""
+
     model = Project
     natural_key: ClassVar[tuple[str, ...]] = ("key",)
+    insert_only: ClassVar[frozenset[str]] = frozenset({"id", "created_at", "merged_into_id", "merge_basis"})
 
 
 @dataclass(frozen=True)
@@ -86,9 +92,10 @@ class ExpedienteRepository(SpatialRepository[Expediente]):
         limit: int,
     ) -> list[tuple[Expediente, float]]:
         """Expedientes located within ``radius_m`` metres, nearest first, with their distance in metres.
-        One without a location is never near anything."""
+        Only surveyed points count: a placeholder (a whole-degree point standing in for an unknown
+        location) or a missing one is never near anything."""
         _check_page(limit, 0)
-        return self.within_radius(lon, lat, radius_m, limit=limit, where=where.conditions())
+        return self.within_radius(lon, lat, radius_m, limit=limit, where=[*where.conditions(), SURVEYED])
 
     def in_region(
         self, code: int, *, where: ExpedienteFilter = ExpedienteFilter(), limit: int, offset: int = 0
