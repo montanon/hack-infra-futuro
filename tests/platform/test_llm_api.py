@@ -14,18 +14,20 @@ from fastapi.testclient import TestClient
 
 from platform_api.api.llm import VelumClientDep, VelumSettingsDep, get_velum_client
 from platform_api.main import create_app
-from platform_api.services.llm import velum_agent
+from platform_api.services.llm import velum_agent, velum_model
 from platform_api.settings import get_velum_settings
 from tests.platform.test_llm import KEY, Footprint, Handler, client_for, completion
 
 PATH = "/api/test-footprint"
 
 
-def footprint_app() -> FastAPI:
+def footprint_app(fallback: Handler | None = None) -> FastAPI:
+    """A route running a real agent; ``fallback``, when given, answers for a second Velum-like model."""
     app = create_app()
 
     async def footprint(settings: VelumSettingsDep, client: VelumClientDep) -> Footprint:
-        agent = velum_agent(settings, client, Footprint, "Extract the project's footprint.")
+        fallbacks = [] if fallback is None else [velum_model(settings, client_for(fallback))]
+        agent = velum_agent(settings, client, Footprint, "Extract the project's footprint.", fallbacks=fallbacks)
         return (await agent.run("Quilicura, 12.5 ha")).output
 
     app.add_api_route(PATH, footprint, methods=["POST"], operation_id="test_footprint")
@@ -41,8 +43,8 @@ def _isolated_settings(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Itera
     get_velum_settings.cache_clear()
 
 
-def call(handler: Handler) -> httpx2.Response:
-    app = footprint_app()
+def call(handler: Handler, fallback: Handler | None = None) -> httpx2.Response:
+    app = footprint_app(fallback)
     app.dependency_overrides[get_velum_client] = lambda: client_for(handler)
     with TestClient(app) as http:
         return http.post(PATH)
@@ -83,6 +85,39 @@ def test_a_missing_key_is_503_naming_the_variable(monkeypatch: pytest.MonkeyPatc
 @pytest.mark.parametrize(("upstream", "expected"), [(503, 503), (429, 503), (500, 503), (401, 502), (400, 502)])
 def test_model_failures_map_to_gateway_statuses(monkeypatch: pytest.MonkeyPatch, upstream: int, expected: int) -> None:
     monkeypatch.setenv("PLATFORM_VELUM_API_KEY", KEY)
-    response = call(lambda _request: httpx2.Response(upstream, json={"error": {"message": "no"}}))
+    response = call(status(upstream))
     assert response.status_code == expected
     assert KEY not in response.text
+
+
+def status(code: int) -> Handler:
+    return lambda _request: httpx2.Response(code, json={"error": {"message": "no"}})
+
+
+def test_output_that_never_validates_is_502(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PLATFORM_VELUM_API_KEY", KEY)
+
+    def wrong_shape(request: httpx2.Request) -> httpx2.Response:
+        (tool,) = json.loads(request.content)["tools"]
+        function = {"name": tool["function"]["name"], "arguments": '{"comuna": 1}'}
+        return completion({"content": None, "tool_calls": [{"id": "c", "type": "function", "function": function}]})
+
+    assert call(wrong_shape).status_code == 502
+
+
+@pytest.mark.parametrize(
+    ("primary", "backup", "expected"),
+    [(503, 503, 503), (503, 429, 503), (503, 401, 502)],
+)
+def test_when_every_model_fails_the_status_follows_their_failures(
+    monkeypatch: pytest.MonkeyPatch, primary: int, backup: int, expected: int
+) -> None:
+    monkeypatch.setenv("PLATFORM_VELUM_API_KEY", KEY)
+    assert call(status(primary), fallback=status(backup)).status_code == expected
+
+
+def test_the_fallback_answers_through_the_route(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PLATFORM_VELUM_API_KEY", KEY)
+    response = call(status(503), fallback=tool_call_answer)
+    assert response.status_code == 200
+    assert response.json() == {"comuna": "Quilicura", "hectares": 12.5}

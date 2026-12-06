@@ -38,7 +38,7 @@ model from `platform_api.services.llm`:
 
 ## Consequences
 - Agents are one call: `velum_agent(settings, client, OutputType, instructions)`. The caller owns
-  the HTTP client (`velum_http_client(settings)`, used with `async with`; in the API, one per app
+  the HTTP client (`velum_http_client()`, used with `async with`; in the API, one per app
   lifespan), so no connection outlives its use.
 - Tests never hit the network: `agent.override(model=FunctionModel(...))` or a mocked transport
   (`tests/platform/test_llm.py`). A live check runs with `HIF_LIVE_LLM=1`.

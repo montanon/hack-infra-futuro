@@ -27,6 +27,7 @@ from pydantic_ai import Agent, AgentRetries
 from pydantic_ai.exceptions import (
     ModelConnectionError,
     ModelRateLimitError,
+    ModelRequestTimeout,
     ModelServerError,
     ModelUnavailableError,
 )
@@ -40,9 +41,16 @@ from platform_api.settings import VelumSettings
 
 PROVIDER_NAME = "velum"
 
-# The failures a fallback model answers for: Velum is busy, down or unreachable. Timeouts are
-# connection errors. Rejections (401, 400, 404, context too long) are not here, so they surface.
-TRANSIENT_FAILURES = (ModelRateLimitError, ModelUnavailableError, ModelServerError, ModelConnectionError)
+# The failures a fallback model answers for: Velum is busy, down, unreachable or too slow (an HTTP
+# timeout is a connection error; ModelRequestTimeout is Pydantic AI's own deadline). Rejections (401,
+# 400, 404, quota, context too long) are not here, so they surface.
+TRANSIENT_FAILURES = (
+    ModelRateLimitError,
+    ModelUnavailableError,
+    ModelServerError,
+    ModelConnectionError,
+    ModelRequestTimeout,
+)
 
 
 def velum_model(settings: VelumSettings, http_client: httpx2.AsyncClient, fallbacks: Sequence[Model] = ()) -> Model:
@@ -85,8 +93,9 @@ def velum_agent[OutputT](
 ) -> Agent[None, OutputT]:
     """An agent on Inkling that returns a validated ``output_type``, sending through ``http_client``.
 
-    Take ``settings`` from ``platform_api.settings.get_velum_settings()``, which raises
-    ``LLMNotConfiguredError`` when the key is missing, and the client from ``velum_http_client``.
+    In a route, take both from ``platform_api.api.llm`` (``VelumSettingsDep``, ``VelumClientDep``);
+    elsewhere, ``get_velum_settings()`` (raises ``LLMNotConfiguredError`` without a key) and
+    ``async with velum_http_client() as client``.
     """
     return Agent(
         velum_model(settings, http_client, fallbacks),

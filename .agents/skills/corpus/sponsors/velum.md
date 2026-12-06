@@ -33,7 +33,7 @@ Pi and Claude Code. It tells the agent to ask for the key in chat: do not; the k
 - `apps/platform/api/platform_api/services/llm.py`: `velum_agent(settings, client, OutputType, instructions)`
   builds a Pydantic AI agent over Chat Completions with SDK retries (408, 409, 429, 5xx, timeouts,
   connection errors; Retry-After honoured), fallback models for transient failures only, and
-  validated output. Open the client with `async with velum_http_client(settings) as client:`.
+  validated output. Open the client with `async with velum_http_client() as client:`.
 - Routes take `VelumSettingsDep` and `VelumClientDep` from `platform_api/api/llm.py`; the app opens
   one client for its lifetime and maps model failures to 503 (transient) or 502, and a missing key
   to 503.
