@@ -9,12 +9,13 @@ import asyncio
 import contextlib
 import logging
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from functools import partial
 
 from hif_db.service import get_database_service
 from platform_api.services.notifications.delivery import deliver_due
-from platform_api.services.notifications.mailer import mailer_from_settings
+from platform_api.services.notifications.mailer import ResendMailer, mailer_from_settings
 from platform_api.services.notifications.settings import NotifySettings
 
 log = logging.getLogger(__name__)
@@ -30,13 +31,29 @@ async def run_worker(pass_fn: Callable[[], object], *, interval: float, stop: as
             await asyncio.wait_for(stop.wait(), timeout=interval)
 
 
-def delivery_pass(settings: NotifySettings) -> Callable[[], object]:
-    """The pass the app runs: real database, the configured mailer, the wall clock."""
-    return partial(
+@dataclass(frozen=True)
+class DeliveryPass:
+    """The pass the app runs, and what to close when the app stops."""
+
+    run: Callable[[], object]
+    close: Callable[[], None]
+
+
+def delivery_pass(settings: NotifySettings, stop: asyncio.Event) -> DeliveryPass:
+    """Real database, the configured mailer, the wall clock; a pass ends early once ``stop`` is set."""
+    mailer = mailer_from_settings(settings)
+    run = partial(
         deliver_due,
         get_database_service(),
-        mailer_from_settings(settings),
+        mailer,
         now=lambda: datetime.now(UTC),
         base_url=settings.app_base_url,
         limit=settings.batch_size,
+        should_stop=stop.is_set,  # a plain flag read; safe from the pass's thread
     )
+    close = mailer.close if isinstance(mailer, ResendMailer) else _nothing
+    return DeliveryPass(run=run, close=close)
+
+
+def _nothing() -> None:
+    return None

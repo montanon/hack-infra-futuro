@@ -6,6 +6,10 @@ from pathlib import Path
 
 import httpx
 import pytest
+from pydantic import SecretStr
+from sqlalchemy.orm import Session
+
+from hif_db.models import Notification
 from platform_api.services.notifications.mailer import (
     EmailMessage,
     FileMailer,
@@ -15,10 +19,6 @@ from platform_api.services.notifications.mailer import (
 )
 from platform_api.services.notifications.messages import build_email
 from platform_api.services.notifications.settings import NotifySettings
-from pydantic import SecretStr
-from sqlalchemy.orm import Session
-
-from hif_db.models import Notification
 from tests.platform.notifications.fakes import make_case, make_user, queue_notice
 
 SENDER = "Territoria <notificaciones@example.org>"
@@ -71,7 +71,9 @@ def test_resend_gets_the_key_the_agent_and_the_payload() -> None:
     [request] = seen
     assert (request.method, str(request.url)) == ("POST", "https://api.resend.com/emails")
     assert request.headers["Authorization"] == "Bearer re_test"
-    assert request.headers["Idempotency-Key"] == "notification-delivery/9"
+    key = request.headers["Idempotency-Key"]
+    assert key.startswith("notification-delivery/9/")  # the delivery, then a hash of the payload
+    assert len(key) <= 256
     assert request.headers["User-Agent"].startswith("hif-platform")
     body = json.loads(request.content)
     assert body == {
@@ -92,8 +94,8 @@ def test_resend_gets_the_key_the_agent_and_the_payload() -> None:
         (409, "concurrent_idempotent_requests", True),
         (409, "invalid_idempotent_request", False),
         (422, "invalid_parameter", False),
-        (403, "validation_error", False),
-        (401, "missing_api_key", False),
+        (403, "validation_error", True),  # unverified domain or inactive key: an operator fixes config
+        (401, "missing_api_key", True),  # a bad key must not fail the whole outbox in one pass
     ],
 )
 def test_resend_errors_are_transient_or_permanent(status: int, name: str, transient: bool) -> None:
@@ -121,3 +123,33 @@ def test_the_file_mailer_is_the_default_and_resend_needs_a_key(tmp_path: Path) -
     configured = NotifySettings(outbox_dir=tmp_path, resend_api_key=SecretStr("re_x"))
     assert isinstance(mailer_from_settings(configured), ResendMailer)
     assert "re_x" not in repr(configured)
+
+
+def test_the_same_payload_keeps_its_key_and_a_changed_one_gets_a_new_key() -> None:
+    keys: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        keys.append(request.headers["Idempotency-Key"])
+        return httpx.Response(200, json={"id": "x"})
+
+    mailer = resend(httpx.MockTransport(handler))
+    mailer.send(MESSAGE, idempotency_key="notification-delivery/9")
+    mailer.send(MESSAGE, idempotency_key="notification-delivery/9")
+    renamed = EmailMessage(to=MESSAGE.to, subject=MESSAGE.subject, text="Hola Ana", html=MESSAGE.html)
+    mailer.send(renamed, idempotency_key="notification-delivery/9")
+    assert keys[0] == keys[1] != keys[2]
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        httpx.Response(200, text="<html>oops</html>"),
+        httpx.Response(200, json={"no": "id"}),
+        httpx.Response(502, json=["not", "an", "object"]),
+        httpx.Response(500, text="not json"),
+    ],
+)
+def test_a_malformed_response_is_a_transient_mailer_error(response: httpx.Response) -> None:
+    with pytest.raises(MailerError) as caught:
+        resend(httpx.MockTransport(lambda _: response)).send(MESSAGE, idempotency_key="k")
+    assert caught.value.transient

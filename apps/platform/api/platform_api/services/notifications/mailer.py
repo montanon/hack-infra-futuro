@@ -6,12 +6,18 @@ could succeed. Resend's API, as documented at resend.com/docs (read 2026-12-06):
 - ``POST https://api.resend.com/emails`` with ``Authorization: Bearer``; a request without a
   ``User-Agent`` is refused with 403.
 - ``Idempotency-Key`` (1-256 characters) is kept 24 hours: a repeat with the same key and payload
-  returns the first response without sending again. The worker's key is per delivery, not per attempt,
-  so a retry after an unknown outcome is deduplicated.
+  returns the first response without sending again; the same key with another payload is a 409. The
+  key sent is the delivery's key plus a hash of the payload: a retry of the same email is deduplicated,
+  and an email whose content changed between attempts (a renamed user) is a new request, not a 409.
 - Retryable: 429 (rate or quota), 5xx, and 409 ``concurrent_idempotent_requests`` or
-  ``resource_locked``. Any other 4xx needs a change to the request, so it fails the delivery at once.
+  ``resource_locked``. 401 and 403 (a bad or inactive key, an unverified domain) are retried too: they
+  are configuration an operator fixes, and a permanent failure would fail the whole outbox in one pass.
+  Any other 4xx needs a change to the request, so it fails the delivery at once. A response that cannot
+  be read is retried.
 """
 
+import hashlib
+import json
 import re
 from dataclasses import dataclass
 from email.message import EmailMessage as MimeMessage
@@ -30,6 +36,7 @@ RETRYABLE_CONFLICTS = frozenset({"concurrent_idempotent_requests", "resource_loc
 TIMEOUT_SECONDS = 15.0
 TOO_MANY_REQUESTS = 429
 SERVER_ERROR = 500
+CONFIGURATION_ERRORS = frozenset({401, 403})
 
 
 @dataclass(frozen=True)
@@ -90,31 +97,43 @@ class ResendMailer:
             "text": message.text,
             "html": message.html,
         }
+        digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:16]
         headers = {
             "Authorization": f"Bearer {self._api_key.get_secret_value()}",
-            "Idempotency-Key": idempotency_key,
+            "Idempotency-Key": f"{idempotency_key}/{digest}",
             "User-Agent": USER_AGENT,
         }
         try:
             response = self.client.post(RESEND_URL, json=payload, headers=headers, timeout=TIMEOUT_SECONDS)
-        except httpx.TransportError as exc:  # connection refused, DNS, timeouts
+        except httpx.HTTPError as exc:  # connection refused, DNS, timeouts, decoding
             raise MailerError(f"network: {type(exc).__name__}", transient=True) from exc
+        body = _json_object(response)
         if response.is_success:
-            return str(response.json()["id"])
-        name = _error_name(response)
+            message_id = body.get("id")
+            if not isinstance(message_id, str) or not message_id:
+                raise MailerError(f"{response.status_code} without a message id", transient=True)
+            return message_id
+        name = str(body.get("name", "unknown"))
+        status = response.status_code
         transient = (
-            response.status_code == TOO_MANY_REQUESTS
-            or response.status_code >= SERVER_ERROR
+            status == TOO_MANY_REQUESTS
+            or status >= SERVER_ERROR
+            or status in CONFIGURATION_ERRORS
             or name in RETRYABLE_CONFLICTS
         )
-        raise MailerError(f"{response.status_code} {name}", transient=transient)
+        raise MailerError(f"{status} {name}", transient=transient)
+
+    def close(self) -> None:
+        self.client.close()
 
 
-def _error_name(response: httpx.Response) -> str:
+def _json_object(response: httpx.Response) -> dict[str, object]:
+    """The response body as a JSON object, or an empty one when it is not (HTML, a list, garbage)."""
     try:
-        return str(response.json().get("name", "unknown"))
+        body = response.json()
     except ValueError:
-        return "unknown"
+        return {}
+    return body if isinstance(body, dict) else {}
 
 
 def mailer_from_settings(settings: NotifySettings) -> Mailer:

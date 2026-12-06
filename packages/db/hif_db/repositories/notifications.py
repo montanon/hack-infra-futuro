@@ -137,7 +137,14 @@ class NotificationDeliveryRepository(_WriteOnce[NotificationDelivery]):
         return DueDelivery(delivery=delivery, notice=notice, user=user)
 
     def mark_sent(self, delivery_id: int, *, at: datetime, attempts: int, provider_message_id: str) -> None:
-        self._settle(delivery_id, status="sent", attempts=attempts, sent_at=at, provider_message_id=provider_message_id)
+        self._settle(
+            delivery_id,
+            status="sent",
+            attempts=attempts,
+            sent_at=at,
+            provider_message_id=provider_message_id,
+            last_error=None,
+        )
 
     def mark_retry(self, delivery_id: int, *, attempts: int, next_attempt_at: datetime, error: str) -> None:
         self._settle(

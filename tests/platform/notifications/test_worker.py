@@ -125,3 +125,18 @@ def test_the_app_does_not_start_the_worker_in_tests() -> None:
     from platform_api.main import create_app
 
     assert create_app(worker=False).state.notify_worker is False
+
+
+def test_a_pass_stops_between_deliveries_when_asked(committed: tuple[DatabaseService, list[int]]) -> None:
+    db, _ = committed
+    sent: list[str] = []
+
+    class CountingMailer:
+        def send(self, _message: EmailMessage, *, idempotency_key: str) -> str:
+            sent.append(idempotency_key)
+            return idempotency_key
+
+    outcomes = deliver_due(
+        db, CountingMailer(), now=lambda: NOW, base_url=BASE, limit=10, should_stop=lambda: len(sent) >= 1
+    )
+    assert len(outcomes) == 1  # the second delivery waits for the next process

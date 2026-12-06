@@ -21,12 +21,14 @@ async def _notification_worker(app: FastAPI) -> AsyncGenerator[None]:
         return
     settings = get_notify_settings()
     stop = asyncio.Event()
-    task = asyncio.create_task(run_worker(delivery_pass(settings), interval=settings.interval_seconds, stop=stop))
+    deliveries = delivery_pass(settings, stop)
+    task = asyncio.create_task(run_worker(deliveries.run, interval=settings.interval_seconds, stop=stop))
     try:
         yield
     finally:
-        stop.set()
+        stop.set()  # the pass in flight finishes its current send, then returns
         await task
+        deliveries.close()
 
 
 def create_app(*, worker: bool) -> FastAPI:

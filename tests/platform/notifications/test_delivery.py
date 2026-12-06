@@ -3,11 +3,11 @@
 from datetime import timedelta
 
 import pytest
-from platform_api.services.notifications.delivery import MAX_ATTEMPTS, RETRY_DELAYS, Outcome, deliver_next
-from platform_api.services.notifications.mailer import MailerError
 from sqlalchemy.orm import Session
 
 from hif_db.models import NotificationDelivery
+from platform_api.services.notifications.delivery import MAX_ATTEMPTS, RETRY_DELAYS, Outcome, deliver_next
+from platform_api.services.notifications.mailer import MailerError
 from tests.platform.notifications.fakes import NOW, FakeMailer, make_case, make_user, queue_notice
 
 BASE = "https://territoria.example"
@@ -88,3 +88,33 @@ def test_an_ineligible_recipient_is_skipped_and_never_emailed(
     assert d.last_error is not None
     assert reason in d.last_error
     assert mailer.sent == []
+
+
+class ExplodingMailer:
+    """A mailer bug or an unexpected library error: not a MailerError."""
+
+    def send(self, _message: object, *, idempotency_key: str) -> str:
+        raise RuntimeError(f"boom {idempotency_key}")
+
+
+def test_an_unexpected_mailer_error_counts_as_a_failed_attempt_not_a_stuck_queue(session: Session) -> None:
+    case = make_case(session, 307)
+    head = queue_notice(session, make_user(session, "u7"), case, key="head")
+    behind = queue_notice(session, make_user(session, "u8"), case, key="behind")
+    assert deliver_next(session, ExplodingMailer(), now=NOW, base_url=BASE) is Outcome.RETRY
+    h = reload(session, head)
+    assert (h.status, h.attempts) == ("pending", 1)
+    assert h.last_error is not None
+    assert "RuntimeError" in h.last_error
+    mailer = FakeMailer()
+    assert deliver_next(session, mailer, now=NOW, base_url=BASE) is Outcome.SENT  # the next row is not starved
+    assert reload(session, behind).status == "sent"
+
+
+def test_a_sent_delivery_keeps_no_stale_error(session: Session) -> None:
+    delivery = queue_notice(session, make_user(session, "u9"), make_case(session, 308))
+    mailer = FakeMailer(fail=[MailerError("503 service_unavailable", transient=True)])
+    deliver_next(session, mailer, now=NOW, base_url=BASE)
+    deliver_next(session, mailer, now=NOW + RETRY_DELAYS[0], base_url=BASE)
+    d = reload(session, delivery)
+    assert (d.status, d.last_error) == ("sent", None)
