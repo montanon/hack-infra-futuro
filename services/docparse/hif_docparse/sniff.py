@@ -119,3 +119,27 @@ def _ooxml_file(path: Path) -> Kind:
     except zipfile.BadZipFile as exc:
         raise UnsupportedError("unreadable zip") from exc
     return _ooxml_kind(names)
+
+
+ZIP = Kind("application/zip", ".zip")
+RAR = Kind("application/vnd.rar", ".rar")
+SEVEN_Z = Kind("application/x-7z-compressed", ".7z")
+ARCHIVES = (ZIP, RAR, SEVEN_Z)
+
+
+def archive_kind(path: Path) -> Kind | None:
+    """The archive kind of a stored file, for ``/unpack``; None for anything else. A zip that is an Office
+    document or a KMZ is a document, not an archive."""
+    with path.open("rb") as handle:
+        head = handle.read(8)
+    if head.startswith(b"Rar!\x1a\x07"):
+        return RAR
+    if head.startswith(b"7z\xbc\xaf\x27\x1c"):
+        return SEVEN_Z
+    if head.startswith((b"PK\x03\x04", b"PK\x05\x06")):
+        try:
+            sniff_file(path)
+        except UnsupportedError:
+            return ZIP  # unreadable zips too: unpacking reports them as damaged
+        return None
+    return None

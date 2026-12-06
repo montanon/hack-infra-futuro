@@ -30,6 +30,7 @@ DOCPARSE_ARTIFACTS_PATH=models HF_HUB_OFFLINE=1 uv run python -m hif_docparse pa
 | Endpoint | What |
 |---|---|
 | `POST /parse` | The file as the raw body. Query: `first_page` (default 1) and `max_pages` (up to the setting) select a window, so a huge PDF can be parsed in parts; `include_document` adds the lossless DoclingDocument. Optional header `X-Content-SHA256` is checked against the body. Returns a `ParseResult` |
+| `POST /unpack` | An archive (ZIP, RAR, 7z) as the raw body. Returns a stored ZIP: `manifest.json` first (every entry: normalized path, bytes, sha256, media type, `parseable`, `included`, `skipped_reason`; plus `source`, `docparse_output`, `config_sha256`, `complete`), then `members/<sha256>` for each member `/parse` supports. Nested archives are unpacked to depth 3. 413 past 2 GiB expanded or 5,000 entries; 400 `encrypted` or `unparseable`; 415 for anything that is not an archive; 503 while another unpack runs (ADR-0034) |
 | `GET /health` | Liveness. 503 only when the engine cannot start at all |
 | `GET /ready` | 200 once the models are loaded and warm |
 | `GET /version` | The engine fingerprint and config hash |
@@ -41,7 +42,7 @@ A failure is never an empty 200. Every error body is `{"error": code, "detail": 
 | 400 | `empty`, `unparseable` (damaged), `encrypted`, `page_out_of_range`, `sha256_mismatch`, `client_disconnected` | no |
 | 408 | `upload_timeout`: the body arrived slower than `UPLOAD_TIMEOUT_S` | yes |
 | 413 | `too_large` | no |
-| 415 | `unsupported_format` (archives: see HIF-153; XML other than a signed e-SEIA act or KML; plain text; legacy or password-protected Office) | no |
+| 415 | `unsupported_format` (archives on `/parse`: use `/unpack`; XML other than a signed e-SEIA act or KML; plain text; legacy or password-protected Office) | no |
 | 500 | `internal` | once |
 | 502 | `engine_died`: the engine was restarted | once |
 | 503 | `starting`, `busy`, `engine_failed`, with `Retry-After` | yes, after the delay |

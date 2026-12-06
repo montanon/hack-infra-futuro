@@ -34,6 +34,7 @@ from docling_core.types.doc.labels import DocItemLabel
 
 from hif_docparse import formats
 from hif_docparse.engine import (
+    OUTPUT_REVISION,
     EncryptedError,
     EngineOutput,
     Page,
@@ -47,9 +48,6 @@ from hif_docparse.settings import Settings
 _PACKAGES = ("docling", "docling-core", "docling-parse", "docling-ibm-models", "torch")
 _GUARD = Path(__file__).with_name("tesseract-osd-guard")
 _TIMEOUT_MARGIN_S = 30.0  # docling's own timeout fires first and returns the pages it has (status partial)
-# Bump when docparse's own code changes what a parse returns, so the fingerprint (part of a parse's identity)
-# tells old results from new. 2: a paragraph across a page break is split by page. 3: signed acts, KML and KMZ.
-_OUTPUT_REVISION = "3"
 
 
 class DoclingEngine:
@@ -93,7 +91,7 @@ class DoclingEngine:
         """What the output depends on besides the bytes and the config: part of a parse's identity."""
         versions = {name: importlib.metadata.version(name) for name in _PACKAGES}
         return versions | {
-            "docparse_output": _OUTPUT_REVISION,
+            "docparse_output": OUTPUT_REVISION,
             "tesseract": _tesseract_version(),
             "ocr_langs": ",".join(self._settings.ocr_langs),
             "models_sha256": _models_sha256(self._settings.artifacts_path),
