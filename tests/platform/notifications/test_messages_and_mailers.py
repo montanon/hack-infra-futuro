@@ -118,7 +118,9 @@ def test_a_network_error_is_transient() -> None:
     assert caught.value.transient
 
 
-def test_the_file_mailer_is_the_default_and_resend_needs_a_key(tmp_path: Path) -> None:
+def test_the_file_mailer_is_the_default_and_resend_needs_a_key(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)  # no .env: the host's RESEND_API_KEY must not pick the mailer
+    monkeypatch.delenv("RESEND_API_KEY", raising=False)
     assert isinstance(mailer_from_settings(NotifySettings(outbox_dir=tmp_path)), FileMailer)
     configured = NotifySettings(outbox_dir=tmp_path, resend_api_key=SecretStr("re_x"))
     assert isinstance(mailer_from_settings(configured), ResendMailer)
