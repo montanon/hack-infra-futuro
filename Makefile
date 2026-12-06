@@ -133,6 +133,9 @@ check-fsm-drift: gen-fsm ## Fail if the committed kernel does not match the Lean
 tla: ## Model-check every TLA+ spec (TLC in Docker; TLA_DOCKER=0 uses local Java)
 	TLA_DOCKER=$${TLA_DOCKER:-1} scripts/checks/tla_check.sh
 
+tla-behaviours: ## Regenerate the TLC behaviours of specs/seia_procedure that the kernel replay test reads (Docker; HIF-21)
+	uv run python -m scripts.tla_replay.simulate
+
 secrets: ## Scan git history and the working tree for secrets
 	gitleaks git --redact --no-banner .
 	gitleaks dir --redact --no-banner .
@@ -146,4 +149,4 @@ check-fast: ## Quick pre-push loop
 	$(WEB_PKG) npm run -s lint && npm run -s typecheck
 	$(PLATFORM_WEB) npm run -s lint && npm run -s typecheck
 
-.PHONY: who sync-status help setup link-agents sync-agents db up down migrate import-seed dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla secrets check check-fast expediente-pack check-expediente-data
+.PHONY: who sync-status help setup link-agents sync-agents db up down migrate import-seed dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla tla-behaviours secrets check check-fast expediente-pack check-expediente-data
