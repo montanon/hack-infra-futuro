@@ -1,0 +1,104 @@
+"""HIF-164: the demo database's check passes on a built demo database and fails loudly on what is missing."""
+
+from datetime import date, timedelta
+from pathlib import Path
+
+import pytest
+from sqlalchemy import update
+from sqlalchemy.orm import Session
+from sqlmodel import col
+
+from hif_db import spatial
+from hif_db.models import Expediente, ParticipationProcess, Project
+from hif_db.models.project import LOCATION_QUALITIES
+from platform_api.services import cases
+from platform_api.services.seia_fsm_gen import State
+from scripts.demo_check import counts
+from scripts.seia_replay.seed import SIMULATION_DAYS
+from tests.seia_replay.test_demos import TODAY, seed_all, store_demo_expedientes, write_demo_records
+
+
+def _expediente(session: Session, seia_id: int, quality: str) -> Expediente:
+    project = Project(key=f"seia:{seia_id}", name=f"Proyecto {seia_id}")
+    session.add(project)
+    session.flush()
+    expediente = Expediente(
+        project_id=project.id,
+        seia_id=seia_id,
+        name=project.name,
+        location=spatial.point(-70.65, -33.45),
+        location_quality=quality,
+    )
+    session.add(expediente)
+    session.flush()
+    return expediente
+
+
+def _import_case(session: Session, expediente: Expediente) -> None:
+    """A case opened at the snapshot's status, as ``make import-cases`` opens it: no kernel step."""
+    cases.open_case(
+        session,
+        mode="replay",
+        state=State.RCA_FAVOURABLE,
+        expediente_id=expediente.id,
+        assumption=cases.Assumption("SEIA snapshot 2026-12-02: ESTADO_EVALUACION=Aprobado", f"test:{expediente.id}"),
+    )
+
+
+# Until HIF-144 (#135) is in this branch's base, the database has no offshore grade to store.
+NEEDS_OFFSHORE = pytest.mark.skipif(
+    "offshore" not in LOCATION_QUALITIES, reason="needs the offshore location grade of HIF-144 (#135)"
+)
+
+
+@pytest.fixture
+def built(session: Session, tmp_path: Path) -> Session:
+    """A demo database as ``make demo-up`` leaves it, at the test's size, but with no point at sea."""
+    _import_case(session, _expediente(session, 1, "surveyed"))
+    store_demo_expedientes(session)
+    seed_all(session, write_demo_records(tmp_path))
+    return session
+
+
+def _wrong(session: Session, today: date = TODAY) -> list[str]:
+    return [c.what for c in counts(session, today) if not c.ok]
+
+
+@NEEDS_OFFSHORE
+def test_a_built_demo_database_passes(built: Session) -> None:
+    _expediente(built, 2, "offshore")
+
+    found = counts(built, TODAY)
+
+    assert [c.what for c in found if not c.ok] == []
+    by_what = {c.what: c.value for c in found}
+    assert (by_what["projects on the map"], by_what["points left off the map as offshore"]) == (1, 1)
+    assert by_what["imported cases"] == 1  # the demos' replay cases have steps, so they are not counted
+
+
+def test_an_empty_database_fails_on_every_count(session: Session) -> None:
+    assert len(_wrong(session)) == len(counts(session, TODAY)) == 3 + 3 * 4
+
+
+def test_no_offshore_points_means_the_snapshot_came_before_the_territory(built: Session) -> None:
+    assert _wrong(built) == ["points left off the map as offshore"]
+
+
+def test_a_closed_simulation_window_fails_until_the_demo_is_reseeded(built: Session) -> None:
+    later = TODAY + timedelta(days=SIMULATION_DAYS + 1)
+
+    assert _wrong(built, later) == [
+        "points left off the map as offshore",
+        *(f"{slug}: open PAC windows on the simulation" for slug in ("kimal", "cerrillos", "st5", "edcscl11")),
+    ]
+
+
+def test_a_window_that_has_not_opened_yet_is_not_open(built: Session) -> None:
+    # The simulations' windows open today; the real ones closed long ago.
+    built.execute(
+        update(ParticipationProcess)
+        .where(col(ParticipationProcess.opens_on) == TODAY)
+        .values(opens_on=TODAY + timedelta(days=1))
+    )
+
+    assert "kimal: open PAC windows on the simulation" in _wrong(built)

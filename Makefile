@@ -49,6 +49,17 @@ seed-demo: ## Seed one demo: make seed-demo CASE=kimal|cerrillos|st5|edcscl11
 	@test -n "$(CASE)" || { echo "usage: make seed-demo CASE=kimal|cerrillos|st5|edcscl11"; exit 2; }
 	uv run python -m scripts.seia_replay.demos $(CASE)
 
+demo-up: ## Build the demo database from scratch, in order, then check its counts (idempotent; needs the private data/seia submodule)
+	@test -f data/seia/geodata/layers/ine/ine-comunas-2024.geojson || { echo "demo-up: data/seia is missing; it is a private submodule: git submodule update --init data/seia (needs access)"; exit 2; }
+	$(MAKE) migrate
+	$(MAKE) import-seed
+	$(MAKE) import-cases
+	$(MAKE) seed-demos
+	$(MAKE) demo-check
+
+demo-check: ## Print the demo database's counts and fail loudly if any is wrong (the last step of demo-up)
+	uv run python -m scripts.demo_check
+
 demo-reset: ## Open a fresh simulation for every demo, or for CASE=<slug>; old cases keep their history
 	uv run python -m scripts.seia_replay.demos --reset $(CASE)
 
@@ -162,4 +173,4 @@ check-fast: ## Quick pre-push loop
 	$(WEB_PKG) npm run -s lint && npm run -s typecheck
 	$(PLATFORM_WEB) npm run -s lint && npm run -s typecheck
 
-.PHONY: who sync-status help setup link-agents sync-agents db up down migrate import-seed seed-kimal seed-demos seed-demo demo-reset dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla tla-behaviours secrets check check-fast expediente-pack check-expediente-data
+.PHONY: who sync-status help setup link-agents sync-agents db up down migrate import-seed seed-kimal seed-demos seed-demo demo-reset dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla tla-behaviours secrets check check-fast expediente-pack check-expediente-data demo-up demo-check
