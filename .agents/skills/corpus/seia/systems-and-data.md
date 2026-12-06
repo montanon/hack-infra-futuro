@@ -1,6 +1,6 @@
 # Systems, search and data
 - Sources: https://seia.sea.gob.cl/busqueda/buscarProyecto.php (form read in a browser, 2026-11-29), https://www.sea.gob.cl/soporte/preguntas-frecuentes-e-seia, https://www.sea.gob.cl/consulta-de-pertinencia, https://www.sea.gob.cl/documentacion/reportes, https://www.sea.gob.cl/documentacion/guias-y-criterios, https://www.sea.gob.cl/terminos-y-condiciones
-- Last verified: 2026-11-29
+- Last verified: 2026-12-06
 - Confidence: official
 
 ## Traps first
@@ -73,6 +73,25 @@ change in the SEIA (2024), early citizen participation (2023). PDFs live under
 
 ## Other public data
 
+- **The "validated location" export is not actually validated** (found 2026-12-06, measured on
+  the export captured 2026-12-05; confidence: official for the export's contents — it is the
+  SEA's own file — while the corruption mechanism is our inference).
+  - The `generarKMZ.php?validado=1` export is labelled "Proyectos con información de
+    localización validada", yet at least 17 continental land-use projects sit in the open
+    Pacific, hundreds of kilometres offshore.
+  - The signature is a corrupted second longitude digit: lon -76.x/-77.x where -70.x/-71.x is
+    expected. Evidence: expedientes 2149274883 (Mirador Santa Sofía, lon -76.547776 lat
+    -33.361024, some 500 km offshore), 2152000654 (División Andina, lon -76.268825 lat
+    -33.138314) and 2141535007 (Edificio Estacionamientos Plaza Gabriela, lon -77.33772 lat
+    -29.952331). One further row carries projected metre coordinates in the lon/lat fields
+    (expediente 2147991491).
+  - Our map pipeline therefore re-validates every coordinate against the INE comuna polygons
+    plus a 25 km marine buffer and flags failures `location_suspect` (HIF-70); flagged rows
+    stay in the dataset with their coordinates unmodified. Beware a false-positive class:
+    legitimately marine aquaculture centres in the Los Lagos–Aysén inner sea often sit more
+    than 25 km from the nearest comuna coastline (the INE polygons end at the coast), so a
+    plain 25 km buffer flags hundreds of real projects — the buffer width or the reference
+    geometry is a tuning decision, not a fact about the data.
 - Enforcement and RCAs as enforced: SNIFA and its open-data downloads (`enforcement.md`).
 - **Not verified:** SEIA datasets on datos.gob.cl (the catalogue refused automated requests).
 - The Ley and the Reglamento as XML, which an agent can fetch:
