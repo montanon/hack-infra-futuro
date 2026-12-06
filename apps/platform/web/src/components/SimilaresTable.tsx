@@ -1,6 +1,6 @@
 import type { Similar } from "@/api/client";
 
-import { SIN_EVIDENCIA } from "./similaresReportMarkdown";
+import { SIN_EVIDENCIA, coverageLabel } from "./similaresReportMarkdown";
 
 interface Props {
   similars: Similar[];
@@ -16,7 +16,7 @@ export function SimilaresTable({ similars }: Props) {
       <thead>
         <tr>
           <th>Expediente</th>
-          <th>Score</th>
+          <th>Puntaje</th>
           <th>Razones</th>
           <th>Cobertura</th>
         </tr>
@@ -27,7 +27,7 @@ export function SimilaresTable({ similars }: Props) {
             <td>{similar.id_expediente}</td>
             <td>{similar.score}</td>
             <td>{similar.reasons.join(", ")}</td>
-            <td>{similar.expediente_coverage}</td>
+            <td>{coverageLabel(similar.expediente_coverage)}</td>
           </tr>
         ))}
       </tbody>

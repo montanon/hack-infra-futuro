@@ -22,7 +22,9 @@ describe("reportToMarkdown", () => {
 
   it("carries the similars, their ordered actuaciones, the timeline and the citations", () => {
     const markdown = reportToMarkdown(fullReport());
-    expect(markdown).toContain("| 2161802015 | 42 | misma comuna, misma tipología exacta | full |");
+    expect(markdown).toContain(
+      "| 2161802015 | 42 | misma comuna, misma tipología exacta | completa |"
+    );
     expect(markdown).toContain("| 2 | 2024-04-12 | Presentación EIA | titular | presentacion |");
     expect(markdown).toContain("| 41 | sin fecha | Oficio sin fecha | DGA | — |");
     // ordered by row, not by the order they were listed in
