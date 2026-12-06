@@ -71,6 +71,12 @@ gen-api: ## Regenerate each app's web/openapi.json and frontend API types from i
 	$(PLATFORM_WEB) npm run -s gen:api
 	$(CITIZEN_WEB) npm run -s gen:api
 
+map-data: ## Rebuild packages/map-data from the SEIA pipeline (skips cleanly without data, ADR-0014)
+	uv run python -m scripts.build_map_dataset
+
+check-map-data: ## Fail if the committed map dataset drifted from the code that writes/reads it
+	uv run python -m scripts.checks.map_data_check
+
 check-api-drift: gen-api ## Fail if the committed frontend types do not match the backend
 	git diff --exit-code -- apps/platform/web/openapi.json apps/platform/web/src/api/schema.gen.ts apps/citizen/web/openapi.json apps/citizen/web/src/api/schema.gen.ts
 
@@ -96,6 +102,7 @@ contracts: ## ADRs, skills, agents, corpora, migrations, API types, swarm guards
 	uv run python scripts/checks/decision_refs_check.py
 	uv run python scripts/checks/field_guide_check.py
 	uv run python scripts/checks/corpus_check.py
+	uv run python -m scripts.checks.map_data_check
 	$(MAKE) -s check-migrations check-api-drift
 
 who: ## Who is working on what: open PRs grouped by person (ADR-0015)
@@ -133,4 +140,4 @@ check-fast: ## Quick pre-push loop
 	$(PLATFORM_WEB) npm run -s lint && npm run -s typecheck
 	$(CITIZEN_WEB) npm run -s lint && npm run -s typecheck
 
-.PHONY: who sync-status help setup link-agents sync-agents db up down migrate dev-platform-api dev-citizen-api dev-platform-web dev-citizen-web fmt lint test gen-api check-api-drift check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla secrets check check-fast
+.PHONY: who sync-status help setup link-agents sync-agents db up down migrate dev-platform-api dev-citizen-api dev-platform-web dev-citizen-web fmt lint test gen-api check-api-drift map-data check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla secrets check check-fast
