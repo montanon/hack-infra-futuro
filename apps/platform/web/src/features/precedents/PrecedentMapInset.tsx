@@ -26,7 +26,8 @@ function reducedMotion(): boolean {
 
 interface PrecedentMapInsetProps {
   fixture: PrecedentsFixture;
-  playback: Playback;
+  /** Only the phase matters: the precedents show from the funnel on (Nuevo ingreso passes its own). */
+  playback: Pick<Playback, "phase">;
 }
 
 export function PrecedentMapInset({ fixture, playback }: PrecedentMapInsetProps) {
