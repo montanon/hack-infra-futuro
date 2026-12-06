@@ -2,7 +2,6 @@
 .DEFAULT_GOAL := help
 SHELL := /bin/bash
 PLATFORM_WEB := cd apps/platform/web &&
-CITIZEN_WEB := cd apps/citizen/web &&
 WEB_PKG := cd packages/web &&
 TEST_DB := DB_NAME=hif_test
 
@@ -26,7 +25,7 @@ sync-agents: ## Regenerate Kiro's subagents and Devin's rules from .agents/
 db: ## Start only the database (Compose)
 	docker compose up -d --wait db
 
-up: ## Build and start the whole stack (Compose): db, both APIs, both web apps
+up: ## Build and start the whole stack (Compose): db, platform API, platform web
 	docker compose up -d --build --wait
 
 down: ## Stop the stack (Compose); the database volume is kept
@@ -38,21 +37,16 @@ migrate: ## Apply migrations to the dev database
 dev-platform-api: ## Run the platform API with reload on :8000
 	uv run uvicorn platform_api.main:app --reload --port 8000
 
-dev-citizen-api: ## Run the citizen API with reload on :8001
-	uv run uvicorn citizen_api.main:app --reload --port 8001
 
 dev-platform-web: ## Run the platform web app on :5173 (proxies /api to :8000)
 	$(PLATFORM_WEB) npm run dev
 
-dev-citizen-web: ## Run the citizen web app on :5174 (proxies /api to :8001)
-	$(CITIZEN_WEB) npm run dev
 
 fmt: ## Format and auto-fix everything
 	uv run ruff format .
 	uv run ruff check . --fix
 	$(WEB_PKG) npx prettier --write . && npx eslint . --fix
 	$(PLATFORM_WEB) npx prettier --write . && npx eslint . --fix
-	$(CITIZEN_WEB) npx prettier --write . && npx eslint . --fix
 
 lint: ## Lint + types, backend and web
 	uv run ruff check .
@@ -61,18 +55,15 @@ lint: ## Lint + types, backend and web
 	uv run lint-imports
 	$(WEB_PKG) npm run -s lint && npm run -s format:check && npm run -s typecheck
 	$(PLATFORM_WEB) npm run -s lint && npm run -s format:check && npm run -s typecheck
-	$(CITIZEN_WEB) npm run -s lint && npm run -s format:check && npm run -s typecheck
 
 test: ## All tests, backend and web
 	uv run pytest
 	$(WEB_PKG) npm test
 	$(PLATFORM_WEB) npm test
-	$(CITIZEN_WEB) npm test
 
-gen-api: ## Regenerate each app's web/openapi.json and frontend API types from its backend
+gen-api: ## Regenerate the platform's web/openapi.json and frontend API types from its backend
 	uv run python -m scripts.export_openapi
 	$(PLATFORM_WEB) npm run -s gen:api
-	$(CITIZEN_WEB) npm run -s gen:api
 
 map-data: ## Rebuild packages/map-data from the SEIA pipeline (skips cleanly without data, ADR-0014)
 	uv run python -m scripts.build_map_dataset
@@ -81,7 +72,7 @@ check-map-data: ## Fail if the committed map dataset drifted from the code that 
 	uv run python -m scripts.checks.map_data_check
 
 check-api-drift: gen-api ## Fail if the committed frontend types do not match the backend
-	git diff --exit-code -- apps/platform/web/openapi.json apps/platform/web/src/api/schema.gen.ts apps/citizen/web/openapi.json apps/citizen/web/src/api/schema.gen.ts
+	git diff --exit-code -- apps/platform/web/openapi.json apps/platform/web/src/api/schema.gen.ts
 
 check-migrations: ## One Alembic head, upgrade/downgrade round-trip, and models match the migrations (on hif_test)
 	uv run python scripts/checks/alembic_single_head.py
@@ -142,6 +133,5 @@ check-fast: ## Quick pre-push loop
 	uv run pytest -x -q
 	$(WEB_PKG) npm run -s lint && npm run -s typecheck
 	$(PLATFORM_WEB) npm run -s lint && npm run -s typecheck
-	$(CITIZEN_WEB) npm run -s lint && npm run -s typecheck
 
-.PHONY: who sync-status help setup link-agents sync-agents db up down migrate dev-platform-api dev-citizen-api dev-platform-web dev-citizen-web fmt lint test gen-api check-api-drift map-data check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla secrets check check-fast
+.PHONY: who sync-status help setup link-agents sync-agents db up down migrate dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla secrets check check-fast

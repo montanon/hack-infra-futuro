@@ -5,7 +5,6 @@
 !packages/web/**
 !packages/map-data/**
 !apps/platform/web/package.json
-!apps/citizen/web/package.json
 !apps/platform/web/**
 **/node_modules
 **/dist

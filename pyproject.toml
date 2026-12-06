@@ -1,11 +1,11 @@
 [project]
 name = "hack-infra-futuro"
 version = "0.1.0"
-description = "Two-app monorepo (operator and citizen platforms) on a shared PostgreSQL + PostGIS database, with an agentic development setup."
+description = "Operator platform monorepo (API and web) on a PostgreSQL + PostGIS database, with an agentic development setup."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
-dependencies = ["hif-db", "platform-api", "citizen-api"]
+dependencies = ["hif-db", "platform-api"]
 
 [dependency-groups]
 dev = [
@@ -20,12 +20,11 @@ dev = [
 package = false
 
 [tool.uv.workspace]
-members = ["packages/db", "apps/platform/api", "apps/citizen/api"]
+members = ["packages/db", "apps/platform/api"]
 
 [tool.uv.sources]
 hif-db = { workspace = true }
 platform-api = { workspace = true }
-citizen-api = { workspace = true }
 
 # ── Ruff ────────────────────────────────────────────────────────────────────────
 # A broad rule set from day one: it is cheap to hold a line you never crossed and
@@ -33,8 +32,8 @@ citizen-api = { workspace = true }
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-src = [".", "packages/db", "apps/platform/api", "apps/citizen/api"]
-extend-exclude = ["apps/*/web", "data"]  # data/: private submodule (ADR-0014)
+src = [".", "packages/db", "apps/platform/api"]
+extend-exclude = ["apps/*/web", "data", "archive"]  # data/: private submodule (ADR-0014); archive/: parked citizen app (ADR-0022)
 force-exclude = true
 
 [tool.ruff.lint]
@@ -101,7 +100,7 @@ ban-relative-imports = "all"
 python_version = "3.12"
 strict = true
 warn_unreachable = true
-files = ["packages/db/hif_db", "apps/platform/api/platform_api", "apps/citizen/api/citizen_api", "scripts", "tests"]
+files = ["packages/db/hif_db", "apps/platform/api/platform_api", "scripts", "tests"]
 plugins = []
 
 [[tool.mypy.overrides]]
@@ -125,9 +124,9 @@ filterwarnings = [
 ]
 
 # ── import-linter: the layer contracts ──────────────────────────────────────────
-# api → services → db, per app; the apps share only `hif_db`. A lower layer never imports a higher one.
+# api → services → db. A lower layer never imports a higher one.
 [tool.importlinter]
-root_packages = ["platform_api", "citizen_api", "hif_db"]
+root_packages = ["platform_api", "hif_db"]
 
 [[tool.importlinter.contracts]]
 name = "Platform layers: api -> services -> db"
@@ -135,17 +134,7 @@ type = "layers"
 layers = ["platform_api.api", "platform_api.services", "hif_db"]
 
 [[tool.importlinter.contracts]]
-name = "Citizen layers: api -> services -> db"
-type = "layers"
-layers = ["citizen_api.api", "citizen_api.services", "hif_db"]
-
-[[tool.importlinter.contracts]]
-name = "The apps never import each other"
-type = "independence"
-modules = ["platform_api", "citizen_api"]
-
-[[tool.importlinter.contracts]]
 name = "The shared db package never imports an app"
 type = "forbidden"
 source_modules = ["hif_db"]
-forbidden_modules = ["platform_api", "citizen_api"]
+forbidden_modules = ["platform_api"]
