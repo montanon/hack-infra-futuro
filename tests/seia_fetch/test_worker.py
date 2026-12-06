@@ -148,3 +148,19 @@ def test_the_ficha_lists_the_fetched_documents_with_their_page_or_file_link(sess
     assert len(records) == 3
     # Row 1 links its document page, row 2 a direct file; row 3 has no link in the index.
     assert sorted(r.url is not None for r in records) == [False, True, True]
+
+
+def test_rerunning_fills_a_date_the_first_run_missed(session: Session) -> None:
+    expediente = _expediente(session)
+    repo = ExpedienteFetchRepository(session)
+    job = repo.request(SEIA_ID)
+    undated = _html("index_current.html").replace("11/04/2024 09:15:30", "")
+    process_next(session, FakePageSource(undated))
+    job.status = "failed"
+    repo.retry(SEIA_ID)
+
+    process_next(session, FakePageSource(_html("index_current.html")))
+
+    docs = DocumentRepository(session).proceeding_records(expediente.id).documents
+    first = next(d.document for d in docs if d.document.source_ref == "evaluacion/1")
+    assert first.generated_at is not None
