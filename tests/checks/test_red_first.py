@@ -22,14 +22,14 @@ def test_split_sorts_tests_from_code() -> None:
             "apps/platform/api/platform_api/x.py",
             "tests/test_x.py",
             "tests/conftest.py",
-            "apps/citizen/web/src/a.test.tsx",
-            "apps/citizen/web/src/a.tsx",
+            "apps/platform/web/src/a.test.tsx",
+            "apps/platform/web/src/a.tsx",
             "README.md",
         ]
     )
     assert s.py_tests == ["tests/test_x.py"]
-    assert s.web_tests == ["apps/citizen/web/src/a.test.tsx"]
-    assert s.code == ["apps/platform/api/platform_api/x.py", "apps/citizen/web/src/a.tsx"]
+    assert s.web_tests == ["apps/platform/web/src/a.test.tsx"]
+    assert s.code == ["apps/platform/api/platform_api/x.py", "apps/platform/web/src/a.tsx"]
 
 
 @pytest.mark.parametrize(

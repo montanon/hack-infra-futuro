@@ -34,36 +34,24 @@ jobs:
       - run: uv run lint-imports
       - run: uv run pytest
 
-  web-app:
-    name: web (${{ matrix.app }})
+  web:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        app: [platform, citizen]
     defaults:
       run:
-        working-directory: apps/${{ matrix.app }}/web
+        working-directory: apps/platform/web
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version-file: apps/${{ matrix.app }}/web/.node-version
+          node-version-file: apps/platform/web/.node-version
           cache: npm
-          cache-dependency-path: apps/${{ matrix.app }}/web/package-lock.json
+          cache-dependency-path: apps/platform/web/package-lock.json
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-
-  # The `protect-dev` ruleset requires a check named exactly `web`; a matrix only reports `web (<app>)`.
-  web:
-    needs: web-app
-    if: ${{ always() }}
-    runs-on: ubuntu-latest
-    steps:
-      - run: test "${{ needs.web-app.result }}" = "success"
   contracts:
     # ADR index, skill files, one migration head + round-trip, frontend types match the backend.
     runs-on: ubuntu-latest
@@ -83,12 +71,9 @@ jobs:
         with:
           node-version-file: apps/platform/web/.node-version
           cache: npm
-          cache-dependency-path: |
-            apps/platform/web/package-lock.json
-            apps/citizen/web/package-lock.json
+          cache-dependency-path: apps/platform/web/package-lock.json
       - run: uv sync --locked
       - run: cd apps/platform/web && npm ci
-      - run: cd apps/citizen/web && npm ci
       - run: make contracts
 
   red-first:
@@ -115,12 +100,9 @@ jobs:
         with:
           node-version-file: apps/platform/web/.node-version
           cache: npm
-          cache-dependency-path: |
-            apps/platform/web/package-lock.json
-            apps/citizen/web/package-lock.json
+          cache-dependency-path: apps/platform/web/package-lock.json
       - run: uv sync --locked
       - run: cd apps/platform/web && npm ci
-      - run: cd apps/citizen/web && npm ci
       - run: uv run python -m scripts.checks.red_first --base "origin/${{ github.base_ref }}" --head HEAD
 
   tla:

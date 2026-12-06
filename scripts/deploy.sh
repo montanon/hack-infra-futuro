@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Deploy to AWS (ECS Fargate, ARM64): terraform apply, build and push the images to ECR, roll the services,
-# smoke-test the public URLs. The same script runs in GitHub Actions (.github/workflows/deploy.yml) and on a
+# smoke-test the public URL. The same script runs in GitHub Actions (.github/workflows/deploy.yml) and on a
 # laptop. Credentials: AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY from the environment (GitHub secrets), or, when
 # they are unset, from the git-ignored `.awscredentials` file at the repo root (lines of `export NAME=value`).
 #
@@ -16,7 +16,7 @@ cd "$ROOT"
 REGION="${AWS_REGION:-us-east-1}"
 PROJECT="${PROJECT:-hif}"
 CLUSTER="${CLUSTER:-$PROJECT}"
-APP_SERVICES=(platform-api platform-web citizen-api citizen-web)
+APP_SERVICES=(platform-api platform-web)
 RUN_TERRAFORM=1
 RUN_IMAGES=1
 RUN_DB=0
@@ -75,7 +75,7 @@ if [[ "$RUN_IMAGES" == 1 ]]; then
     push "${PROJECT}-db:build" "${PROJECT}-db"
   fi
 
-  log "Roll the services (they pull :latest; each backend migrates on start)"
+  log "Roll the services (they pull :latest; the API migrates on start)"
   for service in "${APP_SERVICES[@]}"; do
     aws ecs update-service --cluster "$CLUSTER" --service "$service" --force-new-deployment >/dev/null
   done
@@ -92,5 +92,5 @@ while read -r app url; do
   code="$(curl -s -o /dev/null -m 20 -w '%{http_code}' "${url}/api/health" || true)"
   echo "${app}: ${url}/api/health -> ${code}"
   [[ "$code" == 200 ]] || FAILED=1
-done < <(terraform -chdir=infra output -json app_urls | python3 -c 'import json,sys; [print(k, v) for k, v in json.load(sys.stdin).items()]')
+done < <(terraform -chdir=infra output -json app_urls | python3 -c 'import json,sys; print("platform", json.load(sys.stdin)["platform"])')
 exit "$FAILED"
