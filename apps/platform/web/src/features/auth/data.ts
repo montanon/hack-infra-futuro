@@ -1,0 +1,75 @@
+// The feature's data: the only file here that may call @/api (ADR-0021). How this deploy signs
+// people in comes from the API (ADR-0026): Cognito's managed login, a dev user, or nobody.
+import { queryOptions, useQuery } from "@hif/web/query";
+
+import { getAuthConfig, setAccessTokenSource } from "@/api/client";
+import {
+  authorizeUrl,
+  type CognitoConfig,
+  completeSignIn,
+  emailOf,
+  hasCallback,
+  SignInError,
+  signOutUrl,
+  storedTokens,
+  validAccessToken,
+  withoutCallback,
+} from "@/api/cognito";
+
+export type Session =
+  | { kind: "disabled" }
+  | { kind: "dev"; email: string }
+  | { kind: "signedOut"; config: CognitoConfig }
+  | { kind: "signInFailed"; config: CognitoConfig; message: string }
+  | { kind: "signedIn"; config: CognitoConfig; email: string };
+
+async function cognitoSession(config: CognitoConfig): Promise<Session> {
+  setAccessTokenSource(() => validAccessToken(config));
+  const { location, history } = window;
+  if (hasCallback(location.search)) {
+    try {
+      await completeSignIn(config, location.search, location.origin);
+    } catch (error) {
+      if (!(error instanceof SignInError)) throw error;
+      return { kind: "signInFailed", config, message: error.message };
+    } finally {
+      // The code is single-use: a reload must not try it again.
+      history.replaceState(history.state, "", withoutCallback(location.pathname + location.search));
+    }
+  }
+  const tokens = storedTokens();
+  return tokens === null
+    ? { kind: "signedOut", config }
+    : { kind: "signedIn", config, email: emailOf(tokens.idToken) };
+}
+
+async function loadSession(): Promise<Session> {
+  const config = await getAuthConfig();
+  switch (config.mode) {
+    case "disabled":
+      return { kind: "disabled" };
+    case "dev":
+      return { kind: "dev", email: config.email };
+    case "cognito":
+      return cognitoSession(config);
+  }
+}
+
+export const sessionQuery = queryOptions({
+  queryKey: ["auth", "session"],
+  queryFn: loadSession,
+  staleTime: Infinity,
+  retry: false,
+});
+
+export function useSession() {
+  return useQuery(sessionQuery);
+}
+
+export async function signIn(config: CognitoConfig): Promise<void> {
+  window.location.assign(await authorizeUrl(config, window.location.origin));
+}
+
+export function signOut(config: CognitoConfig): void {
+  window.location.assign(signOutUrl(config, window.location.origin));
+}
