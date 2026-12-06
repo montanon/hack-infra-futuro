@@ -9,10 +9,18 @@ import os
 import pytest
 from pydantic import BaseModel
 
-from platform_api.services.llm import velum_agent
+from platform_api.services.llm import velum_agent, velum_http_client
 from platform_api.settings import get_velum_settings
 
-pytestmark = pytest.mark.skipif(os.environ.get("HIF_LIVE_LLM") != "1", reason="live model test: set HIF_LIVE_LLM=1")
+pytestmark = [
+    pytest.mark.skipif(os.environ.get("HIF_LIVE_LLM") != "1", reason="live model test: set HIF_LIVE_LLM=1"),
+    pytest.mark.anyio,
+]
+
+
+@pytest.fixture
+def anyio_backend() -> str:
+    return "asyncio"
 
 
 class Footprint(BaseModel):
@@ -20,13 +28,18 @@ class Footprint(BaseModel):
     hectares: float
 
 
-def test_inkling_answers_text() -> None:
-    agent = velum_agent(get_velum_settings(), str, "Follow the user's instruction exactly.")
-    assert "OK" in agent.run_sync("Reply with exactly: OK").output
+async def test_inkling_answers_text() -> None:
+    settings = get_velum_settings()
+    async with velum_http_client(settings) as client:
+        agent = velum_agent(settings, client, str, "Follow the user's instruction exactly.")
+        result = await agent.run("Reply with exactly: OK")
+    assert "OK" in result.output
 
 
-def test_inkling_returns_structured_output() -> None:
-    agent = velum_agent(get_velum_settings(), Footprint, "Extract the project's comuna and area in hectares.")
-    result = agent.run_sync("El proyecto ocupa 12,5 hectáreas en la comuna de Quilicura.")
+async def test_inkling_returns_structured_output() -> None:
+    settings = get_velum_settings()
+    async with velum_http_client(settings) as client:
+        agent = velum_agent(settings, client, Footprint, "Extract the project's comuna and area in hectares.")
+        result = await agent.run("El proyecto ocupa 12,5 hectáreas en la comuna de Quilicura.")
     assert result.output.comuna == "Quilicura"
     assert result.output.hectares == pytest.approx(12.5)

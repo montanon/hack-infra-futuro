@@ -70,6 +70,10 @@ class Recorder:
         return next(self.responses)
 
 
+def unreachable_transport(request: httpx2.Request) -> httpx2.Response:
+    raise AssertionError(f"the model was overridden; nothing should reach {request.url}")
+
+
 def client_for(handler: Handler) -> httpx2.AsyncClient:
     return create_async_httpx2_client(transport=httpx2.MockTransport(handler))
 
@@ -274,7 +278,7 @@ def test_invalid_output_is_sent_back_and_corrected(settings: VelumSettings) -> N
         attempts.append(args)
         return ModelResponse(parts=[ToolCallPart(name, args)])
 
-    agent = velum_agent(settings, Footprint, "Extract the project's footprint.")
+    agent = velum_agent(settings, client_for(unreachable_transport), Footprint, "Extract the project's footprint.")
     with agent.override(model=FunctionModel(model)):
         result = agent.run_sync("Quilicura, 3 ha")
 
@@ -290,7 +294,7 @@ def test_output_gives_up_after_output_retries(settings: VelumSettings) -> None:
         attempts += 1
         return ModelResponse(parts=[ToolCallPart(info.output_tools[0].name, '{"comuna": 1}')])
 
-    agent = velum_agent(settings, Footprint, "Extract the project's footprint.")
+    agent = velum_agent(settings, client_for(unreachable_transport), Footprint, "Extract the project's footprint.")
     with agent.override(model=FunctionModel(model)), pytest.raises(Exception, match="retries"):
         agent.run_sync("?")
 

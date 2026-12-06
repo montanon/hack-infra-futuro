@@ -7,7 +7,8 @@
 - The hackathon gives every participant unlimited tokens on Velum Labs' **Inkling 2 Mini** for the
   event, behind an OpenAI-compatible API (`/v1/chat/completions`, `/v1/responses`), Bearer key, 1M
   context, 16,384 output tokens. Rate limits, retry headers and tool-calling support are not
-  documented (corpus `sponsors/velum.md`).
+  documented; tool calling, which Pydantic AI uses for structured output, works (live test,
+  2026-12-06; corpus `sponsors/velum.md`).
 - The backend is Python with Pydantic models everywhere (FastAPI, pydantic-settings). Agents must
   return structured data we can validate, store and show, not free text.
 - A demo that dies on one 503 loses the Functionality criterion (25%); a model call must survive
@@ -36,8 +37,9 @@ model from `platform_api.services.llm`:
   compatible server may not implement. Chat Completions is the most widely implemented surface.
 
 ## Consequences
-- Agents are one call: `velum_agent(get_velum_settings(), OutputType, instructions)`. Build each
-  once and reuse it; it owns an HTTP connection pool.
+- Agents are one call: `velum_agent(settings, client, OutputType, instructions)`. The caller owns
+  the HTTP client (`velum_http_client(settings)`, used with `async with`; in the API, one per app
+  lifespan), so no connection outlives its use.
 - Tests never hit the network: `agent.override(model=FunctionModel(...))` or a mocked transport
   (`tests/platform/test_llm.py`). A live check runs with `HIF_LIVE_LLM=1`.
 - After the event the key expires: switching provider means new `PLATFORM_VELUM_*` values, or a new

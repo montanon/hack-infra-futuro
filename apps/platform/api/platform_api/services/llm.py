@@ -9,7 +9,14 @@ Every agent gets its model here, so retries, timeouts and fallbacks are decided 
   must not hide a misconfiguration.
 - Output is a Pydantic model; output that fails validation is sent back to the model to fix.
 
-Tests replace the model with ``agent.override(model=TestModel())`` and never touch the network.
+The caller owns the HTTP client and closes it, so no connection outlives its use::
+
+    async with velum_http_client(settings) as client:
+        agent = velum_agent(settings, client, Footprint, "Extract the project's footprint.")
+        footprint = (await agent.run(text)).output
+
+In the API, open one client in the app's lifespan and close it on shutdown. Tests replace the model
+with ``agent.override(model=FunctionModel(...))`` or a mocked transport and never touch the network.
 """
 
 from collections.abc import Sequence
@@ -58,21 +65,24 @@ def velum_model(settings: VelumSettings, http_client: httpx2.AsyncClient, fallba
     return FallbackModel(model, *fallbacks, fallback_on=TRANSIENT_FAILURES) if fallbacks else model
 
 
+def velum_http_client(settings: VelumSettings) -> httpx2.AsyncClient:
+    """A client for Velum with Pydantic AI's connection limits and our timeout; close it when done."""
+    return create_async_httpx2_client(timeout=settings.timeout_seconds)
+
+
 def velum_agent[OutputT](
     settings: VelumSettings,
+    http_client: httpx2.AsyncClient,
     output_type: type[OutputT],
     instructions: str,
     *,
     fallbacks: Sequence[Model] = (),
 ) -> Agent[None, OutputT]:
-    """An agent on Inkling that returns a validated ``output_type``.
+    """An agent on Inkling that returns a validated ``output_type``, sending through ``http_client``.
 
-    Build each agent once (at module level, or behind ``functools.cache``) and reuse it, never per
-    request: it owns an HTTP connection pool that lives as long as the agent. Take ``settings`` from
-    ``platform_api.settings.get_velum_settings()``, which raises ``LLMNotConfiguredError`` when the
-    key is missing.
+    Take ``settings`` from ``platform_api.settings.get_velum_settings()``, which raises
+    ``LLMNotConfiguredError`` when the key is missing, and the client from ``velum_http_client``.
     """
-    http_client = create_async_httpx2_client(timeout=settings.timeout_seconds)
     return Agent(
         velum_model(settings, http_client, fallbacks),
         output_type=output_type,
