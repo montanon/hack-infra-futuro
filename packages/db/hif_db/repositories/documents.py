@@ -85,7 +85,7 @@ class DocumentRepository(BaseRepository[Document]):
             .scalar_subquery()
         )
         rows = self.session.execute(
-            select(ProceedingDocument.proceeding_id, Document, DocumentType.name, first_url)
+            select(col(ProceedingDocument.proceeding_id), Document, col(DocumentType.name), first_url)
             .join(Document, col(Document.id) == col(ProceedingDocument.document_id))
             .outerjoin(DocumentType, col(DocumentType.id) == col(Document.document_type_id))
             .where(col(ProceedingDocument.proceeding_id).in_([p.id for p in proceedings]))
