@@ -18,16 +18,14 @@ describe("the screen list", () => {
 
   it("keeps every screen id that links and sign-in return depend on", () => {
     const all = SCREENS.map((s) => s.id);
-    for (const id of ["vecino", "titular", "evaluador", "vista-actores", "mapa", "inicio"]) {
+    for (const id of ["vecino", "titular", "evaluador", "mapa", "inicio"]) {
       expect(all).toContain(id);
     }
     expect(all).toContain("ingresar");
   });
 
-  it("keeps the evaluador screens for the evaluador role only", () => {
-    for (const id of ["evaluador", "vista-actores"]) {
-      expect(SCREENS.find((s) => s.id === id)?.roles).toEqual(["evaluador"]);
-    }
+  it("keeps the evaluador screen for the evaluador role only", () => {
+    expect(SCREENS.find((s) => s.id === "evaluador")?.roles).toEqual(["evaluador"]);
   });
 });
 
@@ -80,8 +78,8 @@ describe("the application bar", () => {
     [
       "evaluador",
       "evaluador",
-      ["Casos", "Vista por actor", "Guía de revisión", "Mapa"],
-      ["evaluador", "vista-actores", "guia-revision", "mapa"],
+      ["Casos", "Guía de revisión", "Mapa"],
+      ["evaluador", "guia-revision", "mapa"],
     ],
   ] as const)("shows a %s only their screens, then the map", (role, home, names, screenIds) => {
     for (const current of [home, "mapa"]) {
@@ -92,10 +90,6 @@ describe("the application bar", () => {
       expect(b.home).toBe(home);
       expect(b.link).toBeNull();
     }
-  });
-
-  it("frames vista-actores as the evaluador's application", () => {
-    expect(bar("evaluador", "vista-actores").kind).toBe("app");
   });
 
   it("falls back to the public bar when there is no screen on show", () => {
