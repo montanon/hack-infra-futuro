@@ -1,4 +1,4 @@
-# 0029. Parse documents with docling, in a standalone service with its own lock and image
+# 0032. Parse documents with docling, in a standalone service with its own lock and image
 - Status: Proposed
 - Date: 2026-12-06
 - Linear: HIF-107 (under HIF-104)

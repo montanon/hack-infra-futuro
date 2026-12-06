@@ -1,4 +1,4 @@
-"""The child process that holds the engine (ADR-0029).
+"""The child process that holds the engine (ADR-0032).
 
 The models load once, in a spawned child, and stay loaded between documents. The server talks to the child over a
 pipe, one document at a time. When a parse runs past its deadline or the child dies (a native crash in a PDF

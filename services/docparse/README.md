@@ -2,7 +2,7 @@
 
 A standalone service that turns a document's bytes into text by page, with
 [docling](https://docling-project.github.io/docling/) and Tesseract (`spa`, `eng`). Why it is built this way:
-[ADR-0029](../../docs/adr/0029-parse-documents-with-docling-in-a-standalone-service.md).
+[ADR-0032](../../docs/adr/0032-parse-documents-with-docling-in-a-standalone-service.md).
 
 It is its own uv project, with its own `uv.lock` and image, outside the root workspace, so torch and the models
 never reach the platform API or the root CI jobs.
