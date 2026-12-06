@@ -60,11 +60,3 @@ export function shellBar(
         : { id: ROLE_HOME[role], label: "Ir a mi espacio", leavesRole: false },
   };
 }
-
-/**
- * The link is followed with a page load instead of switching in place: leaving the application in
- * a development build whose role came from `?rol=`, which the link's address drops.
- */
-export function followsLink(link: BarLink, dev: boolean, search: string): boolean {
-  return link.leavesRole && dev && new URLSearchParams(search).has("rol");
-}

@@ -6,7 +6,21 @@ import type * as Auth from "@/features/auth";
 import type { Groups } from "@/features/auth";
 
 import { App } from "./App";
+import { Ingresar } from "./Ingresar";
 import { SCREENS, type Screen } from "./screens";
+import { DEMO_ROLE_KEY } from "./useRole";
+
+// How this deploy signs people in: by default the API cannot be reached (no session, as before);
+// the demo tests switch it to dev auth, where /api/me knows the dev user but no role group.
+const api = vi.hoisted((): { mode: "none" | "dev" } => ({ mode: "none" }));
+vi.mock("@/api/client", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  getAuthConfig: () =>
+    api.mode === "dev"
+      ? Promise.resolve({ mode: "dev", email: "dev@example.org" })
+      : Promise.reject(new Error("no API in this test")),
+  getMe: () => Promise.resolve({ sub: "dev", email: "dev@example.org", groups: [] }),
+}));
 
 // The bell needs a signed-in session and its own API; what matters here is which bar shows it.
 vi.mock("@/features/notifications", () => ({
@@ -33,6 +47,8 @@ function at(search: string) {
 
 afterEach(() => {
   at("");
+  sessionStorage.clear();
+  api.mode = "none";
 });
 
 const bar = () => screen.getByRole("banner");
@@ -114,24 +130,73 @@ describe("the application", () => {
     expect(await screen.findByText("pantalla inicio")).toBeInTheDocument();
     expect(within(bar()).getByRole("link", { name: "Ir a mi espacio" })).toBeInTheDocument();
   });
+});
 
-  it("leaves a development ?rol= role by loading the public site without it", async () => {
+describe("demo mode (the API's auth in dev mode)", () => {
+  /** The real screens, stubbed, with the real sign-in page. */
+  const WITH_INGRESAR: Screen[] = STUBBED.map((s) =>
+    s.id === "ingresar" ? { ...s, view: Ingresar } : s
+  );
+
+  it("enters as a role from ingresar, straight to its home, and keeps it for the tab", async () => {
+    api.mode = "dev";
+    at("?screen=ingresar");
+    render(<App screens={WITH_INGRESAR} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Entrar como titular" }));
+
+    expect(await screen.findByText("pantalla titular")).toBeInTheDocument();
+    expect(sessionStorage.getItem(DEMO_ROLE_KEY)).toBe("titular");
+    expect(new URLSearchParams(window.location.search).has("rol")).toBe(false);
+  });
+
+  it("keeps the demo role across a navigation with no ?rol= in the address", async () => {
+    api.mode = "dev";
+    sessionStorage.setItem(DEMO_ROLE_KEY, "evaluador");
+    at("?screen=mapa");
+    render(<App screens={STUBBED} />);
+    expect(await screen.findByText("pantalla mapa")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Casos" })).toBeInTheDocument();
+    expect(navLabels()).toEqual(["Casos", "Vista por actor", "Mapa"]);
+  });
+
+  it("still takes ?rol= from the address, and keeps it", async () => {
+    api.mode = "dev";
     at("?rol=vecino");
     render(<App screens={STUBBED} />);
     expect(await screen.findByText("pantalla vecino")).toBeInTheDocument();
-    const sitio = within(bar()).getByRole("link", { name: "Sitio público" });
-    expect(sitio).toHaveAttribute("href", "?screen=inicio");
-    // Not intercepted: the browser follows the link, and the new address has no ?rol=.
-    let followed = false;
-    document.addEventListener(
-      "click",
-      (event) => {
-        followed = !event.defaultPrevented;
-        event.preventDefault(); // jsdom cannot load another page
-      },
-      { once: true }
-    );
-    fireEvent.click(sitio);
-    expect(followed).toBe(true);
+    expect(sessionStorage.getItem(DEMO_ROLE_KEY)).toBe("vecino");
+  });
+
+  it("ignores a kept demo role and ?rol= when the API is not in dev mode", async () => {
+    sessionStorage.setItem(DEMO_ROLE_KEY, "evaluador");
+    at("?screen=inicio&rol=evaluador");
+    render(<App screens={STUBBED} me={known(["vecino"])} />);
+    expect(await screen.findByText("pantalla inicio")).toBeInTheDocument();
+    fireEvent.click(within(bar()).getByRole("link", { name: "Ir a mi espacio" }));
+    expect(await screen.findByText("pantalla vecino")).toBeInTheDocument();
+  });
+
+  it("leaves the demo role from 'Sitio público', in place, dropping ?rol=", async () => {
+    api.mode = "dev";
+    at("?rol=vecino");
+    render(<App screens={STUBBED} />);
+    expect(await screen.findByText("pantalla vecino")).toBeInTheDocument();
+    fireEvent.click(within(bar()).getByRole("link", { name: "Sitio público" }));
+
+    expect(await screen.findByText("pantalla inicio")).toBeInTheDocument();
+    expect(sessionStorage.getItem(DEMO_ROLE_KEY)).toBeNull();
+    expect(new URLSearchParams(window.location.search).has("rol")).toBe(false);
+    expect(within(bar()).getByRole("link", { name: "Ingresar" })).toBeInTheDocument();
+  });
+
+  it("leaves the demo role from 'Salir', back to ingresar to pick another", async () => {
+    api.mode = "dev";
+    sessionStorage.setItem(DEMO_ROLE_KEY, "titular");
+    render(<App screens={STUBBED} />);
+    expect(await screen.findByText("pantalla titular")).toBeInTheDocument();
+    fireEvent.click(within(bar()).getByRole("button", { name: "Salir" }));
+
+    expect(await screen.findByText("pantalla ingresar")).toBeInTheDocument();
+    expect(sessionStorage.getItem(DEMO_ROLE_KEY)).toBeNull();
   });
 });
