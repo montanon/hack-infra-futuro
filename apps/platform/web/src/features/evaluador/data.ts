@@ -3,8 +3,8 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@hif/web/qu
 
 import { useRef } from "react";
 
-import { applyCaseEvent, getCase, newIdempotencyKey } from "@/api/client";
-import type { Case, CaseEventRequest } from "@/api/client";
+import { applyCaseEvent, getCase, listCases, newIdempotencyKey } from "@/api/client";
+import type { Case, CaseEventRequest, CaseSummary } from "@/api/client";
 
 export type { Case, StepRejected } from "@/api/client";
 export type Move = Case["enabled"][number];
@@ -14,6 +14,8 @@ export type CaseActor = Exclude<CaseEventRequest["actor"], "clock">;
 
 /** Every actor's view of one case shares this key prefix, so one step refreshes them all. */
 const caseKey = (caseId: number) => ["evaluador", "case", caseId] as const;
+/** Every actor's queue; a step taken may move a case in or out of any of them. */
+const queueKey = ["evaluador", "queue"] as const;
 
 /**
  * Whether the case is a demo run. `mode` joins CaseOut with HIF-139 (#134); until the schema
@@ -61,13 +63,14 @@ export function useTakeMove(caseId: number, actor: CaseActor) {
       keys.current.delete(move);
       if (outcome.ok) client.setQueryData(query.queryKey, outcome.case);
       void client.invalidateQueries({ queryKey: caseKey(caseId) });
+      void client.invalidateQueries({ queryKey: queueKey });
     },
   });
 }
 
 /**
  * One case waiting on the evaluator, as the queue shows it: a view of HIF-139's CaseSummaryOut
- * (`GET /api/cases?actor=`), mapped here once that endpoint is in the schema.
+ * (`GET /api/cases?actor=`).
  */
 export interface QueueCase {
   id: number;
@@ -79,6 +82,25 @@ export interface QueueCase {
   imported: boolean;
   /** Días hábiles until the legal deadline; null until the legal clock gives one. */
   businessDaysLeft: number | null;
+}
+
+function toQueueCase(s: CaseSummary): QueueCase {
+  return {
+    id: s.id,
+    project: s.project.name,
+    state: s.state,
+    lastStepAt: s.last_step_at,
+    imported: s.imported,
+    businessDaysLeft: s.business_days_left ?? null,
+  };
+}
+
+/** The cases where `actor` has a kernel move now: what waits on them. */
+export function useQueue(actor: CaseActor) {
+  return useQuery({
+    queryKey: [...queueKey, actor],
+    queryFn: async () => (await listCases({ actor })).map(toQueueCase),
+  });
 }
 
 /** Nearest deadline first; cases with none after, most recently moved first, then newest id. */

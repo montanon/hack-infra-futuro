@@ -11,7 +11,7 @@ none of them moves the case. Every act is before Ley 21.850, so each carries `la
 
 Facts the corpus does not state, assumed so the kernel's guards hold (each is what the record's
 outcome implies, not a fact read in it): `no_art_11_effect` (a DIA the SEA admitted and approved),
-`pac_due` and `pac_period_lapsed` (the corpus infers the PAC opened), `icsara_rounds_left` (a second
+`pac_due`, `pac_unopened` (its first PAC) and `pac_period_lapsed` (the corpus infers the PAC opened), `icsara_rounds_left` (a second
 ICSARA was issued), `participation_closed` from the Adenda on (the record's PAC end, 2024-08-22).
 """
 
@@ -63,7 +63,7 @@ ST5: tuple[TimelineStep, ...] = (
         date(2024, 7, 5),
         Event.OPEN_PAC,
         Actor.SEA,
-        _facts("pac_due"),
+        _facts("pac_due", "pac_unopened"),
         f"{CORPUS}: resolution deciding the PAC requests, No. 202413001287 (opens the PAC)",
     ),
     TimelineStep(

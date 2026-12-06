@@ -1,29 +1,29 @@
-import { Heading, Stack, Text } from "@hif/web/ui";
+import { QueryView } from "@hif/web/query";
+import { Heading, Skeleton, Stack, Text } from "@hif/web/ui";
 import { type ReactNode, useState } from "react";
 
-import { caseNumber } from "./address";
+import { caseInAddress } from "./address";
+import { CaseQueue } from "./CaseQueue";
 import { CaseView } from "./CaseView";
+import { useQueue } from "./data";
 import { OpenCaseForm } from "./OpenCaseForm";
 import { useEvaluatorActor } from "./role";
 
 /**
- * The evaluator's desk: open a case, see where it stands and take the steps the kernel allows, each
- * with its article of law. The queue of cases waiting on me joins it once `GET /api/cases?actor=`
- * exists (HIF-139); until then a case opens by its number.
+ * The evaluator's desk: the cases waiting on me (`GET /api/cases?actor=`), or any case by its
+ * number; open one to see where it stands and take the steps the kernel allows, each with its
+ * article of law.
  */
 interface Props {
   /** Controls for the open case that other features own (the app passes a follow button). */
   caseActions?: (caseId: number) => ReactNode;
 }
 
-/** The case a link opened: `?caso=<n>` (a notice's link lands here). */
-function linkedCase(): number | null {
-  return caseNumber(new URLSearchParams(window.location.search).get("caso") ?? "");
-}
-
 export function EvaluadorScreen({ caseActions }: Props = {}) {
   const actor = useEvaluatorActor();
-  const [open, setOpen] = useState<number | null>(linkedCase);
+  // The case a link opened: `?caso=<n>` (a notice's link lands here).
+  const [open, setOpen] = useState<number | null>(caseInAddress);
+  const queue = useQueue(actor);
 
   return (
     <Stack gap={6}>
@@ -34,7 +34,17 @@ export function EvaluadorScreen({ caseActions }: Props = {}) {
           esta etapa, con el artículo que los respalda.
         </Text>
       </Stack>
-      <OpenCaseForm onOpen={setOpen} />
+      <QueryView
+        query={queue}
+        loading={<Skeleton label="Cargando casos" />}
+        errorTitle="No se pudo cargar la lista de casos"
+      >
+        {(cases) => <CaseQueue cases={cases} onOpen={setOpen} />}
+      </QueryView>
+      <Stack gap={2}>
+        <Heading level={2}>Abrir por número</Heading>
+        <OpenCaseForm onOpen={setOpen} />
+      </Stack>
       {open !== null && (
         <CaseView key={open} caseId={open} actor={actor} actions={caseActions?.(open)} />
       )}

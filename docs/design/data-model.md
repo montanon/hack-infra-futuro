@@ -385,7 +385,7 @@ The write path for a case:
     `no_art_11_effect`, `indigenous_land_nearby`, `pas_mixed`; given to `open_case(facts)` or
     added by the step that establishes them), *per party* (`actor_has_standing`,
     `actor_filed_reclamacion`; computed from that party's events) and *derived*
-    (`icsara_rounds_left`, `participation_closed`, `pac_open`, `adenda_deadline_lapsed`; computed at each
+    (`icsara_rounds_left`, `participation_closed`, `pac_open`, `pac_unopened`, `pcpi_open`, `invalidacion_pending`, `reposicion_pending`, `adenda_deadline_lapsed`; computed at each
     step from `case_event` and the deadlines, never stored). The case's kind (`is_dia`, `is_eia`)
     comes from its filing step, or from the facts stored when it opened past filing; the regime
     (`law_before_21850`, `law_from_21850`) from the step's legal date (ADR-0033). A caller never
