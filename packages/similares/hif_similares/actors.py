@@ -47,6 +47,18 @@ ORG_TOKENS: tuple[str, ...] = (
 _COMPANY_SUFFIXES: tuple[str, ...] = ("SpA", "S.A.", "S.A", "LTDA", "Ltda", "EIRL", "E.I.R.L.", "Limitada")
 _MAX_PERSON_NAME_WORDS = 5
 
+# A sender string can append a person or a title after the agency ("SEREMI de Salud - Juan
+# Pérez, Director"). The agency field is cut at the first separator so only the public body's
+# name is ever committed (review-diff, HIF-37 layer 1).
+_AGENCY_SEPARATORS: tuple[str, ...] = (",", " - ", "\u2013", "|", ";")
+
+
+def _canonical_agency(name: str) -> str:
+    for sep in _AGENCY_SEPARATORS:
+        if sep in name:
+            name = name.split(sep, 1)[0]
+    return " ".join(name.split())
+
 
 def classify_emisor(name: str) -> tuple[EmisorKind, str | None]:
     """Classify a manifest sender.
@@ -64,9 +76,10 @@ def classify_emisor(name: str) -> tuple[EmisorKind, str | None]:
         return EmisorKind.UNKNOWN, None
     for token in ORG_TOKENS:
         if token in name:
-            if "Servicio Evaluación Ambiental" in name:
-                return EmisorKind.SEA, name
-            return EmisorKind.OAECA, name
+            agency = _canonical_agency(name)
+            if "Servicio Evaluación Ambiental" in agency:
+                return EmisorKind.SEA, agency
+            return EmisorKind.OAECA, agency
     if any(suffix in name for suffix in _COMPANY_SUFFIXES):
         return EmisorKind.TITULAR, None
     words = name.split()

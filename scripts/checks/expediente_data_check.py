@@ -42,6 +42,8 @@ def _check_actuaciones(expediente_id: str, expediente: Expediente, raw: dict[str
         agency = actuacion["agency"]
         if agency is not None and not any(token in agency for token in ORG_TOKENS):
             errors.append(f"{expediente_id}: agency {agency!r} does not contain an ORG_TOKENS token")
+        if agency is not None and any(sep in agency for sep in (",", " - ", "\u2013", "|", ";")):
+            errors.append(f"{expediente_id}: agency {agency!r} carries text beyond the organisation name")
     return errors
 
 
