@@ -144,10 +144,13 @@ def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str], *, on: date)
         "icsara_rounds_left": sum(e.kind == "step" and e.event == fsm.Event.ISSUE_ICSARA for e in history)
         < ICSARA_ROUNDS,
     }
-    # The periods the steps started, by their dates (HIF-215): added to what a record gives, never removing
-    # it, so a replayed document still supplies its own.
-    periods = case_periods.facts_on(history, is_dia="is_dia" in given, on=on)
-    return given | {fact for fact, holds in derived.items() if holds} | periods | {fsm.regime_fact(on)}
+    # The periods the steps started, by their dates (HIF-215): never from a caller nor a stored fact.
+    # A period whose starting step is in the history is judged by its dates alone; one started before the
+    # history (an imported or seeded case) keeps the facts its record gives, since its dates are unknown.
+    is_dia = "is_dia" in given
+    dated = case_periods.dated_facts(history, is_dia=is_dia)
+    periods = case_periods.facts_on(history, is_dia=is_dia, on=on)
+    return (given - dated) | {fact for fact, holds in derived.items() if holds} | periods | {fsm.regime_fact(on)}
 
 
 def legal_day(occurred_at: datetime | None) -> date:

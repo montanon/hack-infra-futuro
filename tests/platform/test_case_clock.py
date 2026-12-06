@@ -10,7 +10,7 @@ the period's facts come from the dates of the steps that started it (ADR-0031; c
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, date, datetime, time
-from typing import cast
+from typing import Any, cast
 
 import pytest
 from sqlalchemy.orm import Session
@@ -133,3 +133,61 @@ def test_the_worker_sweeps_the_clock_hourly_after_the_reminders(monkeypatch: pyt
     worker._sweep(cast("DatabaseService", _Db()))
 
     assert ran == ["reminders", "clock date"]
+
+
+def test_a_reclamacion_after_the_period_is_refused_whatever_the_caller_says(session: Session) -> None:
+    case = _rca(session)
+    late = datetime.combine(fsm.add_dias_habiles(LAST_DAY, 1), time(15), tzinfo=UTC)
+
+    with pytest.raises(cases.StepRejectedError):
+        cases.apply_event(
+            session,
+            case.id,
+            E.FILE_RECLAMACION,
+            A.TITULAR,
+            idempotency_key="late",
+            facts={"within_reclamacion_period"},
+            occurred_at=late,
+        )
+
+
+def test_a_reclamacion_filed_in_time_stops_the_clock(session: Session) -> None:
+    case = _rca(session)
+    in_time = datetime.combine(LAST_DAY, time(15), tzinfo=UTC)
+    cases.apply_event(session, case.id, E.FILE_RECLAMACION, A.TITULAR, idempotency_key="claim", occurred_at=in_time)
+
+    assert case_clock.sweep(session, today=fsm.add_dias_habiles(LAST_DAY, 1)) == 0
+    assert _state(session, case) is S.RECLAMACION_ON_FAVOURABLE
+
+
+def test_a_step_that_keeps_the_rca_keeps_its_period_running(session: Session) -> None:
+    case = _rca(session)
+    cases.apply_event(
+        session,
+        case.id,
+        E.FILE_REPOSICION,
+        A.TITULAR,
+        idempotency_key="repo",
+        facts={"within_reposicion_period"},
+        occurred_at=AT,
+    )
+
+    case_clock.sweep(session, today=fsm.add_dias_habiles(LAST_DAY, 1))
+
+    assert _state(session, case) is S.RCA_FIRM_FAVOURABLE
+
+
+def test_one_failing_case_does_not_stop_the_sweep(session: Session, monkeypatch: pytest.MonkeyPatch) -> None:
+    first, second = _rca(session), _case(session, state=S.ICE_ISSUED, facts={"is_eia", "x"})
+    cases.apply_event(session, second.id, E.QUALIFY_FAVOURABLY, A.SEA, idempotency_key="rca-2", occurred_at=AT)
+    real = cases.apply_event
+
+    def flaky(*args: Any, **kwargs: Any) -> SeiaCase:
+        if args[1] == first.id:
+            raise RuntimeError("notification failed")
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(cases, "apply_event", flaky)
+    fired = case_clock.sweep(session, today=fsm.add_dias_habiles(LAST_DAY, 1))
+
+    assert (fired, _state(session, first), _state(session, second)) == (1, S.RCA_FAVOURABLE, S.RCA_FIRM_FAVOURABLE)

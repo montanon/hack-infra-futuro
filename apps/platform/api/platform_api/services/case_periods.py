@@ -17,7 +17,7 @@ never late. A period the holiday calendar cannot count (outside 2021-2027) is no
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date
 from zoneinfo import ZoneInfo
 
 from hif_db.models import CaseEvent
@@ -56,6 +56,7 @@ class Running:
     period: Period
     started_on: date
     last_day: date
+    started_by: int  # the starting step's seq: one clock step per period
 
     def lapsed_on(self, day: date) -> bool:
         return day > self.last_day
@@ -75,7 +76,9 @@ def period_started(event: fsm.Event, source: fsm.State, target: fsm.State, day: 
 
 def step_day(step: CaseEvent) -> date:
     """The day a recorded step was taken, in Chile: its legal time, else when it was recorded."""
-    at = step.occurred_at or step.created_at or datetime.now(UTC)
+    at = step.occurred_at or step.created_at
+    if at is None:  # a step not yet flushed: its day would be a guess, and the clock's key with it
+        raise ValueError(f"step {step.seq} has no time yet")
     return (at if at.tzinfo is not None else at.replace(tzinfo=UTC)).astimezone(CHILE).date()
 
 
@@ -100,7 +103,7 @@ def running(history: Sequence[CaseEvent], *, is_dia: bool) -> list[Running]:
         elif any(e.to_state != step.to_state for e in later):  # the case left the state the period runs in
             continue
         try:
-            found.append(Running(period, day, fsm.add_dias_habiles(day, period.dias)))
+            found.append(Running(period, day, fsm.add_dias_habiles(day, period.dias), step.seq))
         except fsm.CalendarRangeError:
             continue
     return found
@@ -115,3 +118,17 @@ def facts_on(history: Sequence[CaseEvent], *, is_dia: bool, on: date) -> frozens
         elif r.period.running is not None:
             held.add(r.period.running)
     return frozenset(held)
+
+
+def dated_facts(history: Sequence[CaseEvent], *, is_dia: bool) -> frozenset[str]:
+    """The facts of every period a step in ``history`` started: the dates decide them, never a caller."""
+    governed: set[str] = set()
+    for step in history:
+        if step.kind != "step" or step.event is None or step.to_state is None:
+            continue
+        target = fsm.State(step.to_state)
+        source = fsm.State(step.from_state) if step.from_state is not None else target
+        period = period_started(fsm.Event(step.event), source, target, step_day(step), is_dia=is_dia)
+        if period is not None:
+            governed |= {period.lapsed} | ({period.running} if period.running is not None else set())
+    return frozenset(governed)

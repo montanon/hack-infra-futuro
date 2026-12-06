@@ -1,7 +1,7 @@
 """The live clock (HIF-215): fires the clock steps whose period has run out, on the cases the platform
 runs. The worker calls ``sweep`` once an hour (``notifications/worker.py``).
 
-Each clock step's idempotency key names its period's last day, so a second sweep, or two workers
+Each clock step's idempotency key names the step that started its period, so a second sweep, or two workers
 sweeping at once, take it once (``cases.apply_event``). The step's legal time is the first moment of
 the day after that last día hábil, in Chile. A replay is the SEIA's record: the clock leaves it alone.
 """
@@ -38,7 +38,7 @@ def sweep(session: Session, *, today: date) -> int:
 
 
 def _fire(session: Session, case_id: int, due: case_periods.Running) -> bool:
-    key = f"clock:{due.period.event.value}:{due.started_on.isoformat()}"
+    key = f"clock:{due.period.event.value}:{due.started_by}"
     at = datetime.combine(due.last_day + timedelta(days=1), time.min, tzinfo=case_periods.CHILE)
     before = cases.get_case(session, case_id).version
     try:
@@ -49,5 +49,8 @@ def _fire(session: Session, case_id: int, due: case_periods.Running) -> bool:
     except (cases.StepRejectedError, cases.StaleCaseError) as exc:
         # The case moved on (a reclamación filed in time) or another worker got there: nothing is due.
         log.info("clock step %s on case %s not taken: %s", due.period.event.value, case_id, exc)
+        return False
+    except Exception:  # one bad case must not stop the clock for the others; its savepoint is rolled back
+        log.exception("clock step %s on case %s failed", due.period.event.value, case_id)
         return False
     return after.version != before
