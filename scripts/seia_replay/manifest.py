@@ -41,30 +41,25 @@ def _docs(manifest: Path) -> list[Doc]:
     part = "recursos" if manifest.stem.endswith("-recursos") else "evaluacion"
     group = kind = ""
     docs = []
-    for line in manifest.read_text(encoding="utf-8").splitlines():
+    for lineno, line in enumerate(manifest.read_text(encoding="utf-8").splitlines(), start=1):
         if line.startswith("## "):
             group, _, kind = line[3:].partition(" ")
             continue
         if not line.strip():
             continue
         fields = [f.strip() for f in line.split("¦")]
-        docs.append(
-            Doc(
-                part=part,
-                group=group,
-                group_kind=kind,
-                no=int(fields[0]),
-                doc_type=fields[3],
-                date=_date(fields[6]),
-            )
-        )
+        try:
+            docs.append(Doc(part, group, kind, no=int(fields[0]), doc_type=fields[3], date=_date(fields[6])))
+        except (IndexError, ValueError) as error:
+            raise ValueError(f"{manifest.name}:{lineno}: not a document row ({error})") from error
     return docs
 
 
 def read_case(data: Path, expediente: str) -> list[Doc]:
     """Every document of the expediente, its tabs and its appeals, oldest first.
 
-    Ties keep manifest order: the evaluation index, then the tabs, then the appeals.
+    Ties keep manifest order (`sorted` is stable): the evaluation index, then the other manifests
+    in name order. A date with no time reads as midnight, so it sorts first on its day.
     """
     manifests = sorted((data / "manifests").glob(f"{expediente}*.txt"))
     main = [m for m in manifests if m.stem == expediente]

@@ -50,11 +50,16 @@ class CaseReport:
 
 
 def replay(expediente: str, docs: list[Doc], kind: str) -> CaseReport:
-    """Fire each document's event in date order, from a case about to be filed."""
+    """Fire each document's event in date order, from a case about to be filed.
+
+    A document's asserted facts hold for its own step only. Participation (PAC, PCPI) is open from
+    the document that opens it to the one that closes it, as the record shows, even when the kernel
+    rejected either: the guard `participation_closed` then reflects the record, not a gap.
+    """
     report = CaseReport(expediente, documents=len(docs))
     state = State.TO_BE_FILED
-    facts = {"is_dia" if kind == "dia" else "is_eia"}
-    open_participation: set[str] = set()
+    base = frozenset({"is_dia" if kind == "dia" else "is_eia"})
+    open_participation: Counter[str] = Counter()
     for n, doc in enumerate(docs, start=1):
         mapping = classify(doc, kind)
         if isinstance(mapping, Skip):
@@ -63,19 +68,24 @@ def replay(expediente: str, docs: list[Doc], kind: str) -> CaseReport:
         if isinstance(mapping, NotModelled):
             report.rejections.append(StepRejected(n, f"{doc.date:%Y-%m-%d}", doc.doc_type, mapping.why, None))
             continue
-        # A closing document closes its own participation before the kernel checks the guard.
-        still_open = open_participation - {mapping.closes}
-        current = facts | mapping.asserts | ({"participation_closed"} if not still_open else set())
-        results = [step(state, event, mapping.actor, frozenset(current)) for event in mapping.events]
+        if mapping.closes and not open_participation[mapping.closes]:
+            reason = f"closes a {mapping.closes} that is not open (never opened, or already closed)"
+            report.rejections.append(StepRejected(n, f"{doc.date:%Y-%m-%d}", doc.doc_type, reason, None))
+            continue
+        if mapping.closes:
+            open_participation[mapping.closes] -= 1  # a closing document closes before its guard is checked
+        closed = {"participation_closed"} if not +open_participation else set()
+        facts = frozenset(base | mapping.asserts | closed)
+        if mapping.opens:
+            open_participation[mapping.opens] += 1
+        results = [step(state, event, mapping.actor, facts) for event in mapping.events]
         accepted = next((r for r in results if isinstance(r, Transition)), None)
         if accepted is None:
-            first = next(r for r in results if isinstance(r, Rejection))
-            report.rejections.append(
-                StepRejected(n, f"{doc.date:%Y-%m-%d}", doc.doc_type, first.reason, first.legal_source)
-            )
+            refused = [r for r in results if isinstance(r, Rejection)]
+            reason = " / ".join(r.reason for r in refused)
+            source = next((r.legal_source for r in refused if r.legal_source), None)
+            report.rejections.append(StepRejected(n, f"{doc.date:%Y-%m-%d}", doc.doc_type, reason, source))
             continue
-        facts |= mapping.asserts
-        open_participation = still_open | ({mapping.opens} if mapping.opens else set())
         report.accepted += 1
         if accepted.inferred:
             report.inferred[f"{accepted.source.value} --{accepted.event.value}--> {accepted.target.value}"] += 1
@@ -113,6 +123,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--data", type=Path, default=Path(os.environ.get("SEIA_DATA", ROOT / "data" / "seia")))
     parser.add_argument("expedientes", nargs="*", default=list(CASES))
     args = parser.parse_args(argv)
+    unknown = [e for e in args.expedientes if e not in CASES]
+    if unknown:
+        parser.error(f"unknown expediente(s) {', '.join(unknown)}; known: {', '.join(CASES)}")
     if not (args.data / "manifests").is_dir():
         print(f"no manifests under {args.data}: check out the private data/seia submodule", file=sys.stderr)
         return 2
