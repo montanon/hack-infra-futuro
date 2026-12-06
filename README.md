@@ -44,9 +44,10 @@ reports whether the database is reachable.
   `make down` / `docker compose down` and the next `make up`. `docker compose down -v` deletes
   the volume and every row in it.
 - **Logs and status**: `docker compose ps`, `docker compose logs -f platform-api`.
-- **Apple Silicon**: the `postgis/postgis:18-3.7` image is published for amd64 only, so Docker
-  emulates it (`platform: linux/amd64` in `compose.yaml`). The first start of a fresh volume
-  takes about a minute.
+- **Database image**: `packages/db/postgis/Dockerfile` (PostgreSQL 18 + PostGIS 3.7 from the PGDG
+  packages). It builds natively on Apple Silicon and on amd64. The official `postgis/postgis:18-*`
+  images are amd64 only. If you ran an earlier version of this stack, a volume made by that image
+  still works; if it does not start, `docker compose down -v` recreates it (test data only).
 ## Run without Docker
 The apps run on your machine; they still need a PostgreSQL 18 + PostGIS server.
 1. `make setup` (Python and web dependencies, hooks, `.env`).
