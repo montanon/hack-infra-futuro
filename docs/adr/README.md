@@ -35,6 +35,7 @@
 | [0031](0031-legal-clock.md) | Count SEIA plazos on a Lean holiday calendar kept as sourced data, with an explicit stop-and-resume clock | Proposed |
 | [0032](0032-parse-documents-with-docling-in-a-standalone-service.md) | Parse documents with docling, in a standalone service with its own lock and image | Proposed |
 | [0033](0033-kernel-applies-the-law-in-force-on-each-acts-date.md) | Apply the law in force on each act's date: a regime guard on the kernel rows a reform changed | Proposed |
+| [0034](0034-docparse-unpacks-archives-into-content-addressed-members.md) | Unpack archives in docparse into content-addressed members, each parsed on its own | Proposed |
 <!-- adr-index:end -->
 
 Partial overrides: **0018** lifts 0007's "Lean proofs are out of scope" for the SEIA workflow
