@@ -101,19 +101,19 @@ Proyectos que avanzan traen empleo: cuarenta mil de construcción y veintitrés 
 
 > Es lo que se gana cuando los proyectos avanzan. Ojo: son empleos que *esperan*, no empleos que crea Territoria.
 
-### 6. La plataforma hoy · La solución, en vivo · 20 s (de 1:24 a 1:44)
+### 6. La plataforma hoy · La solución, en vivo · 17 s (de 1:24 a 1:41)
 Y no es una maqueta: es Territoria, con los treinta mil proyectos reales del SEIA. Se los muestro.
 
-> Cambia a la app: tienes unos 12 s de demo en vivo. Muestra una sola cosa.
+> Cambia a la app: tienes unos 10 s de demo en vivo. Muestra una sola cosa.
 
-### 7. ¿En qué nos diferenciamos? · Lo que nos diferencia · 13 s (de 1:44 a 1:57)
+### 7. ¿En qué nos diferenciamos? · Lo que nos diferencia · 13 s (de 1:41 a 1:54)
 ¿La diferencia? Hoy, la empresa sabe qué corregir después de ingresar.
 
 **[→ clic]** Con Territoria, lo sabe antes.
 
 **[→ clic]** Y todos ven el mismo expediente. Sí: hasta la señora Juanita.
 
-### 8. Lo difícil · Lo que nos diferencia · 24 s (de 1:57 a 2:21)
+### 8. Lo difícil · Lo que nos diferencia · 24 s (de 1:54 a 2:18)
 Lo difícil: un agente que revisa como el Estado. En un caso real, el SEA tardó cincuenta y tres días en observar; el agente, menos de un minuto.
 
 **[→ clic]** Anticipa una de cada cuatro observaciones, y cerca de la mitad de lo que dice coincide con una real. Por tres centavos.
@@ -122,10 +122,10 @@ Lo difícil: un agente que revisa como el Estado. En un caso real, el SEA tardó
 
 > Si preguntan: es el caso con que desarrollamos el agente; falta medirlo en uno nuevo (está escrito abajo en la diapo).
 
-### 9. Qué sigue · Qué sigue · 13 s (de 2:21 a 2:34)
-¿Qué sigue? Medirlo en más proyectos y llevarlo a todo el SEIA: unos doscientos sesenta millones de dólares ahorrados al año.
+### 9. Qué sigue · Qué sigue · 16 s (de 2:18 a 2:34)
+¿Qué sigue? Llevarlo a todo el SEIA. La espera nos cuesta casi tres mil millones al año; si Territoria evita una parte, Chile ahorra unos doscientos sesenta millones.
 
-**[→ clic]** Revisando en cada ronda, hasta seiscientos ochenta millones.
+**[→ clic]** Y si se usa en cada ronda, hasta seiscientos ochenta.
 
 ### 10. Cierre: la frase otra vez · 16 s (de 2:34 a 2:50)
 **Para terminar: hicimos Territoria para que quien quiere construir en Chile pueda corregir su proyecto antes de entrar al SEIA, sin perder meses en idas y vueltas.** Y la señora Juanita, por fin, sabe qué va a pasar.
