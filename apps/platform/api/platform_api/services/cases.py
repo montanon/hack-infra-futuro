@@ -303,6 +303,19 @@ def _first_outcome(case: SeiaCase, earlier: CaseEvent, event: fsm.Event, actor: 
     return case
 
 
+NOTHING_TO_ACT_ON = frozenset({"pac_open"})
+"""Guards whose absence means the move has nothing to act on (no open PAC to close): not offered."""
+
+
+def offered_events(state: fsm.State, actor: fsm.Actor, facts: Iterable[str]) -> list[EnabledEvent]:
+    """The moves a case view offers: the enabled events, less those with nothing to act on.
+
+    A move refused for another reason (the ICE before participation closes) is still offered, with
+    what is missing, so the kernel's refusal and its source are shown (HIF-168, rehearsal).
+    """
+    return [e for e in enabled_events(state, actor, facts) if not NOTHING_TO_ACT_ON & set(e.missing_guards)]
+
+
 def enabled_events(state: fsm.State, actor: fsm.Actor, facts: Iterable[str] = ()) -> list[EnabledEvent]:
     """The events ``actor`` has a rule for in ``state``, with the guard facts not yet among ``facts``."""
     known = frozenset(facts)
