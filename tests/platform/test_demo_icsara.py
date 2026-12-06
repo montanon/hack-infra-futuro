@@ -32,9 +32,9 @@ def _observations(client: TestClient, case_id: int) -> list[int]:
     return [len(icsara["observations"]) for icsara in response.json()]
 
 
-def test_the_seeded_simulation_answers_the_real_icsara_after_the_evaluador_issues_it(
-    client: TestClient, session: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+@pytest.fixture
+def seeded(session: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> int:
+    """The real seed, with the demo's Kimal-shaped simulation; its case id. The real record has one ICSARA."""
     monkeypatch.setitem(CASES, SEIA_ID, Case("Synthetic DIA", "dia", Outcome.FAVOURABLE, "synthetic"))
     data = write_manifest(tmp_path, f"{SEIA_ID}.txt", DIA_HAPPY)
     gold = tmp_path / "gold.csv"
@@ -49,9 +49,50 @@ def test_the_seeded_simulation_answers_the_real_icsara_after_the_evaluador_issue
         session, data, SEIA_ID, {(SEIA_ID, 1): gold}, simulations={SEIA_ID: kimal}, today=cases.legal_day(None)
     )
     assert report.simulation_case_id is not None
-    simulation = report.simulation_case_id
-    assert _observations(client, simulation) == [2]  # the real round and its gold, as the seed loads it
+    return report.simulation_case_id
 
-    cases.apply_event(session, simulation, fsm.Event.ISSUE_ICSARA, fsm.Actor.SEA, idempotency_key="demo-icsara")
 
-    assert _observations(client, simulation) == [2]
+def _issue(session: Session, case_id: int, n: int) -> None:
+    cases.apply_event(session, case_id, fsm.Event.ISSUE_ICSARA, fsm.Actor.SEA, idempotency_key=f"icsara-{n}")
+
+
+def test_the_seeded_simulation_answers_the_real_icsara_after_the_evaluador_issues_it(
+    client: TestClient, session: Session, seeded: int
+) -> None:
+    assert _observations(client, seeded) == [2]  # the real round and its gold, as the seed loads it
+
+    _issue(session, seeded, 1)
+
+    assert _observations(client, seeded) == [2]
+
+
+def test_a_second_round_the_record_lacks_is_added_beside_the_real_one(
+    client: TestClient, session: Session, seeded: int
+) -> None:
+    _issue(session, seeded, 1)
+    cases.apply_event(session, seeded, fsm.Event.FILE_ADENDA, fsm.Actor.TITULAR, idempotency_key="adenda-1")
+    _issue(session, seeded, 2)
+
+    assert _observations(client, seeded) == [0, 2]  # newest first: the simulation's round 2, then the real one
+
+
+def test_another_simulation_of_the_project_never_shows_this_ones_rounds(
+    client: TestClient, session: Session, seeded: int
+) -> None:
+    _issue(session, seeded, 1)
+    cases.apply_event(session, seeded, fsm.Event.FILE_ADENDA, fsm.Actor.TITULAR, idempotency_key="adenda-1")
+    _issue(session, seeded, 2)
+    own = cases.get_case(session, seeded).expediente_id
+    assert own is not None
+    project = session.get(Expediente, own)
+    assert project is not None
+    other_expediente = Expediente(project_id=project.project_id, origin="platform", name="Otra simulación")
+    session.add(other_expediente)
+    session.flush()
+    other = cases.open_case(
+        session, expediente_id=other_expediente.id, mode="simulation", state=fsm.State.ADMITTED, facts={"is_eia"}
+    )
+
+    assert _observations(client, other.id) == [2]  # only the real round, not the first simulation's round 2
+    _issue(session, other.id, 1)
+    assert _observations(client, other.id) == [2]
