@@ -90,7 +90,9 @@ def test_no_text_field_is_filled(session: Session, expedientes: dict[int, Expedi
                     text = (row.get(column) or "").strip()
                     if len(text) > 12:
                         assert text not in stored, f"{spec.file}:{row['obs_id']} leaks its {column}"
-    assert all("notes" not in i.attributes for i in session.scalars(select(GoldItem)))
+    assert all(
+        "notes" not in i.attributes and "annotator" not in i.attributes for i in session.scalars(select(GoldItem))
+    )
 
 
 def test_reloading_unchanged_gold_writes_nothing_and_a_changed_file_is_a_new_version(
@@ -110,24 +112,56 @@ def test_reloading_unchanged_gold_writes_nothing_and_a_changed_file_is_a_new_ver
     assert sorted(versions) == [1, 2]  # the first version is kept, never overwritten
 
 
+def _observation(session: Session, expediente: Expediente, key: str) -> Observation:
+    doc = Document(expediente_id=expediente.id, source_ref="evaluacion/icsara1")
+    session.add(doc)
+    session.flush()
+    icsara = Icsara(expediente_id=expediente.id, document_id=doc.id, sequence=1, kind="icsara")
+    session.add(icsara)
+    session.flush()
+    obs = Observation(icsara_id=icsara.id, obs_key=key, chapter_no="1", number="1")
+    session.add(obs)
+    session.flush()
+    return obs
+
+
+def _observation_links(session: Session) -> list[tuple[str, int | None]]:
+    return [(k, o) for k, o in session.execute(select(col(GoldItem.item_key), col(GoldItem.observation_id)))]
+
+
 def test_an_item_points_at_its_observation_when_the_icsara_is_imported(
     session: Session, expedientes: dict[int, Expediente]
 ) -> None:
-    doc = Document(expediente_id=expedientes[ST5].id, source_ref="evaluacion/icsara1")
-    session.add(doc)
-    session.flush()
-    icsara = Icsara(expediente_id=expedientes[ST5].id, document_id=doc.id, sequence=1, kind="icsara")
-    session.add(icsara)
-    session.flush()
-    obs = Observation(icsara_id=icsara.id, obs_key="R1-C1-001", chapter_no="1", number="1")
-    session.add(obs)
-    session.flush()
+    obs = _observation(session, expedientes[ST5], "R1-C1-001")
 
     load_gold(session, GOLD_DIR)
 
-    rows = session.execute(select(col(GoldItem.item_key), col(GoldItem.observation_id)).join(GoldSet)).all()
+    rows = _observation_links(session)
     assert ("R1-C1-001", obs.id) in rows
     assert all(observation_id is None for key, observation_id in rows if key != "R1-C1-001")
+
+
+def test_a_reload_links_observations_imported_after_the_gold(
+    session: Session, expedientes: dict[int, Expediente]
+) -> None:
+    load_gold(session, GOLD_DIR)
+    obs = _observation(session, expedientes[ST5], "R1-C1-001")
+
+    again = load_gold(session, GOLD_DIR)
+
+    assert all(not g.inserted for g in again)  # the files are unchanged: no new version
+    assert ("R1-C1-001", obs.id) in _observation_links(session)
+
+
+def test_a_row_outside_the_vocabulary_is_a_load_error_naming_file_and_key(
+    session: Session, expedientes: dict[int, Expediente], tmp_path: Path
+) -> None:
+    for spec in GOLD_SETS:
+        shutil.copy(GOLD_DIR / spec.file, tmp_path / spec.file)
+    bad = tmp_path / "st5-icsara1.csv"
+    bad.write_text(bad.read_text(encoding="utf-8").replace(",high,", ",certain,", 1), encoding="utf-8")
+    with pytest.raises(GoldLoadError, match=r"st5-icsara1\.csv: R1-C1-001"):
+        load_gold(session, tmp_path)
 
 
 def test_a_missing_expediente_is_an_error_naming_it(session: Session) -> None:

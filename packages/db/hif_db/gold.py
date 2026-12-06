@@ -19,12 +19,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 from sqlmodel import col
 
 from hif_db.models import BenchmarkCase, DataSource, Expediente, GoldItem, GoldLink, GoldSet, Icsara, Observation
-from hif_db.models.benchmark import DETECTABLE
+from hif_db.models.benchmark import CONFIDENCES, DETECTABLE, FINDING_KINDS, PASSES
 from hif_db.service import get_database_service
 
 ROOT: Final = Path(__file__).resolve().parents[3]
@@ -54,9 +54,9 @@ ATTRIBUTE_COLUMNS: Final = (
     "thread",
     "final_status",
     "annex_check",
-    "annotator",
 )
-"""Vocabulary columns kept in ``gold_item.attributes``; every other column not mapped to a field is dropped."""
+"""Vocabulary columns kept in ``gold_item.attributes``; every other column not mapped to a field is dropped,
+the annotator included: only the pass it reached (``agreed``, ``adjudicated``) is kept, never who annotated."""
 
 
 @dataclass(frozen=True)
@@ -134,6 +134,7 @@ def _load_set(session: Session, spec: GoldSetSpec, path: Path, case: BenchmarkCa
         select(GoldSet).where(col(GoldSet.slug) == spec.slug).order_by(col(GoldSet.version).desc())
     ).first()
     if latest is not None and latest.source_sha256 == sha:
+        _link_observations(session, latest.id, case.expediente_id)
         return LoadedGoldSet(spec.slug, latest.version, inserted=False, items=0)
 
     gold_set = GoldSet(
@@ -184,19 +185,44 @@ def _observation_ids(session: Session, expediente_id: int) -> dict[str, int]:
     return {row[0]: row[1] for row in session.execute(query)}
 
 
+def _link_observations(session: Session, gold_set_id: int, expediente_id: int) -> None:
+    """Point unlinked items at observations imported since the set was loaded: a link, not a re-annotation."""
+    for key, obs_id in _observation_ids(session, expediente_id).items():
+        session.execute(
+            update(GoldItem)
+            .where(
+                col(GoldItem.gold_set_id) == gold_set_id,
+                col(GoldItem.item_key) == key,
+                col(GoldItem.observation_id).is_(None),
+            )
+            .values(observation_id=obs_id)
+        )
+
+
+def _vocabulary(value: str, allowed: tuple[str, ...], what: str, key: str, path: Path) -> str:
+    if value not in allowed:
+        raise GoldLoadError(f"{path.name}: {key} has {what} {value!r}, not one of {', '.join(allowed)}")
+    return value
+
+
 def _item(gold_set_id: int, row: dict[str, str], observations: dict[str, int], path: Path) -> GoldItem:
     key = row["obs_id"].strip()
     label = row["label"].strip()
+    kind = (
+        _vocabulary(row["detect_kind"].strip(), FINDING_KINDS, "detect_kind", key, path)
+        if label == DETECTABLE
+        else None
+    )
     return GoldItem(
         gold_set_id=gold_set_id,
         item_key=key,
         observation_id=observations.get(key),
         chapter_no=_chapter(key, row, path),
         label=label,
-        kind=(row["detect_kind"].strip() or None) if label == DETECTABLE else None,
+        kind=kind,
         evidence_refs=[ref.strip() for ref in (row.get("evidence_ref") or "").split(";") if ref.strip()],
-        confidence=row["confidence"].strip(),
-        passes=_passes(row, path),
+        confidence=_vocabulary(row["confidence"].strip(), CONFIDENCES, "confidence", key, path),
+        passes=_vocabulary(_passes(row, path), PASSES, "passes", key, path),
         attributes={c: row[c].strip() for c in ATTRIBUTE_COLUMNS if (row.get(c) or "").strip()},
     )
 

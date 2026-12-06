@@ -252,7 +252,9 @@ class CheckerRunInput(Timestamped, table=True):
 
 
 class Finding(Timestamped, table=True):
-    """One thing a checker run flagged, as ``scripts/benchmark/findings.py`` emits it."""
+    """One thing a checker run flagged, as ``scripts/benchmark/findings.py`` emits it. Its writer maps an empty
+    ``kind`` to ``other`` and gives the ICSARA chapter the finding is filed under (the checker's ``chapter``,
+    numbered as ``observation.chapter_no``); neither is in the findings file's minimal format."""
 
     __tablename__ = "finding"
     __table_args__ = (
