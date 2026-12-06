@@ -31,14 +31,21 @@ Los clips de demo (`demos/clips/*.webm` y `.mp4`) son grabaciones de la aplicaci
 ninguna función. Para volver a grabarlos, con una base de demo (`make demo-up`), la API en modo `dev`
 (`make dev-platform-api`), la web (`make dev-platform-web`) y `ffmpeg` en el PATH:
 ```bash
-make demo-reset CASE=kimal                       # imprime "simulation case <N>"
-cd pitch/tools && node record-demos.mjs --case <N> --web http://localhost:5173
+make demo-reset CASE=kimal                       # imprime "replay case <M>" y "simulation case <N>"
+cd pitch/tools && node record-demos.mjs --case <N> --replay <M> --web http://localhost:5173
+node join-demos.mjs                              # demos/territoria-demo.{mp4,webm}
 ```
-El script graba cinco clips (mapa, titular, observaciones, evaluador y revisión con el agente), hace
-avanzar el caso `N` (ICSARA, una respuesta, la Adenda, cierre de la participación, ICE) y reescribe
-`demos/manifest.js`. Úsalo sobre una simulación recién creada; `--only mapa,titular` graba solo esos
-clips y el manifiesto conserva los demás. En un clon público las observaciones del ICSARA no traen
-texto (solo su número y capítulo); con el submódulo privado, sí.
+El script graba cinco clips en tema claro: `mapa` (filtro y vuelo a Kimal), `real` (el expediente
+real de Kimal: 744 días, su historia y las 346 observaciones del ICSARA), `ingreso` (el agente revisa
+la DIA del titular antes de presentarla), `guia` (el agente propone observaciones al evaluador) y
+`recorrido` (el selector de rol: vecino, SEA y titular avanzan la misma simulación). `recorrido` hace
+avanzar el caso `N`, así que úsalo sobre una simulación recién creada; `guia` lee el ingreso que deja
+`ingreso` en el navegador, así que van en ese orden. `--only mapa,real` graba solo esos y el
+manifiesto conserva los demás; `--captions` agrega rótulos sobre la página. Los tramos de espera
+(la revisión pausada del agente, el tipeo) se aceleran con rampas en el encode; el cursor dibujado
+sigue curvas con aceleración, y los anillos resaltan lo que importa en cada momento.
+`join-demos.mjs` une los clips en un solo video con transiciones suaves (`--order`, `--fade`).
+Con datos públicos (sin el submódulo privado) las observaciones del ICSARA no traen texto.
 
 ## Mantener la rama al día con `dev`
 ```bash
