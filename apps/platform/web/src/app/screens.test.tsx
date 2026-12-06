@@ -48,6 +48,7 @@ const DATASET: ProjectDataset = {
   attribution: "Servicio de Evaluación Ambiental, e-SEIA",
   captured: "2026-12-05",
   locationSuspectCount: 0,
+  locationUnvalidatedCount: 0,
 };
 vi.mock("@/map/dataset", async () => {
   const actual = await vi.importActual<typeof DatasetModule>("@/map/dataset");

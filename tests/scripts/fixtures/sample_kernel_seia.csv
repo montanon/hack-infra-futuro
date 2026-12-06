@@ -1,0 +1,8 @@
+ID_EXPEDIENTE,NOMBRE_PROYECTO,VIA_EVALUACION,ESTADO_EVALUACION,FECHA_PRESENTACION_ISO,LON,LAT
+105,Proyecto Cinco,DIA,Aprobado,2010-01-15,-70.5,-33.5
+9001,Planta Kernel Uno,DIA,Aprobado,2014-05-28,-70.761573,-33.373135
+9002,Planta Kernel Dos,EIA,En Calificación,2016-06-21,-70.758649,-33.372149
+9003,Planta Kernel Tres,DIA,Caducado,2011-03-02,-69.9,-23.4
+9004,Planta Kernel Sin Punto,DIA,Aprobado,2012-07-19,,
+9005,Planta Kernel Cinco,EIA,Rechazado,,-70.1,-20.3
+9006,Planta Kernel Seis,,Desistido,2009-11-30,-71.2,-30.6

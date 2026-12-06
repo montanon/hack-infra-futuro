@@ -26,6 +26,12 @@ export interface Project {
   comuna: string | null;
   sector: string | null;
   year: number | null;
+  /**
+   * `true` for kernel-only rows (HIF-167): the project is real, but its declared coordinates
+   * never passed the SEA's validation. Drawn muted, never with a validated project's visual
+   * weight, and disclosed in the UI as "ubicación declarada no validada por el SEA".
+   */
+  locationUnvalidated: boolean;
 }
 
 const COLUMNS = [
@@ -39,6 +45,7 @@ const COLUMNS = [
   "sector",
   "year",
   "location_suspect",
+  "location_unvalidated",
 ] as const;
 
 interface RawPayload {
@@ -56,6 +63,7 @@ interface ManifestSource {
 
 interface ManifestCounts {
   location_suspect: number;
+  location_unvalidated: number;
 }
 
 export interface DatasetManifest {
@@ -78,6 +86,11 @@ export interface ProjectDataset {
    * never draws them, counted here so the UI can disclose what is hidden.
    */
   locationSuspectCount: number;
+  /**
+   * Rows drawn muted because the SEA never validated their declared location (HIF-167):
+   * counted here so the UI discloses them with honest wording.
+   */
+  locationUnvalidatedCount: number;
 }
 
 function isPayload(value: unknown): value is RawPayload {
@@ -110,7 +123,8 @@ function isManifest(value: unknown): value is DatasetManifest {
     ) &&
     typeof counts === "object" &&
     counts !== null &&
-    typeof (counts as Record<string, unknown>).location_suspect === "number"
+    typeof (counts as Record<string, unknown>).location_suspect === "number" &&
+    typeof (counts as Record<string, unknown>).location_unvalidated === "number"
   );
 }
 
@@ -124,6 +138,7 @@ const COMUNA = 6;
 const SECTOR = 7;
 const YEAR = 8;
 const LOCATION_SUSPECT = 9;
+const LOCATION_UNVALIDATED = 10;
 
 const KNOWN_OUTCOMES = new Set<string>(["aprobado", "en_calificacion", "no_aprobado"]);
 
@@ -163,6 +178,7 @@ export function toProject(row: unknown[], payload: RawPayload): Project | null {
     comuna: lookup(payload.comunas, row[COMUNA]),
     sector: lookup(payload.sectors, row[SECTOR]),
     year: typeof year === "number" ? year : null,
+    locationUnvalidated: row[LOCATION_UNVALIDATED] === true,
   };
 }
 
@@ -204,6 +220,7 @@ export async function loadProjectDataset(
     attribution: rawManifest.sources.map((source) => source.attribution).join(" · "),
     captured: rawManifest.capture_date,
     locationSuspectCount: rawManifest.counts.location_suspect,
+    locationUnvalidatedCount: rawManifest.counts.location_unvalidated,
   };
 }
 
