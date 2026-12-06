@@ -135,5 +135,5 @@ filing). Neither is used here; treat both as **unverified**.
 - **Labelled (a sample):** 346 of its 1,697 round-1 ICSARA observations; 12.8% ± 3.1 were
   detectable before filing, 18.1% without the PAS and line-base chapters (ST5: 21%). Two
   annexes the evaluators read (the PAS 150 expert reports, the biodiversity offset plan) are
-  not on e-SEIA: one went on physical media. See
+  not on e-SEIA; a request to deliver one on physical media is on file. See
   [gold-kimal-icsara1.md](gold-kimal-icsara1.md).

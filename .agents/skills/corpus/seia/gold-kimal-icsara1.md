@@ -1,5 +1,5 @@
 # Gold: Kimal - Lo Aguirre ICSARA observations, pre-filing detectable or expert judgement
-- Sources: https://seia.sea.gob.cl/expediente/expedientesEvaluacion.php?modo=ficha&id_expediente=2160211381 (index row 219: ICSARA, 2024-01-29; row 302: ICSARA complementario, 2025-02-25; row 3: the EIA and its attachment list)
+- Sources: https://seia.sea.gob.cl/expediente/expedientesEvaluacion.php?modo=ficha&id_expediente=2160211381 (index row 219: ICSARA, 2024-01-29; row 302: ICSARA complementario, 2025-02-25; row 3: the EIA and its attachment list, including the three "Carta Archivos de Gran Tamaño" requests)
 - Last verified: 2026-12-05
 - Confidence: second-hand
 
@@ -28,7 +28,9 @@ ICSARA itself.
   - **Apéndice 11-8C, the PAS 150 forestry expert reports.** The PAS 150 annex lists it and
     cites it five times, but its zip holds only appendices A, B and D. A signed request from
     the titular for delivery of large files, dated 2023-10-20 and carrying a receiving office's
-    stamp of the same day (oficina de partes), names it. It went on physical media.
+    stamp of the same day (oficina de partes), names it, so it very likely went on physical media
+    *(our inference: a request is not proof of delivery)*. The requests are attachments of the
+    EIA (row 3).
   - **Anexo 7-1, the biodiversity offset plan.** Chapter 7 and the EIA's general index list
     it, but the chapter 7 zip holds only annexes 7-2 to 7-5. No large-file request names it,
     though one names two chapter 7 appendices on the compensation sites (0.2 and 2.2 GB) *(our
@@ -80,7 +82,8 @@ ICSARA itself.
    - **Kind:** the passes agreed on 35 of the 43 rows both called detectable. The other 8
      take the first match in the guide's order (contradiction, then mismatch, then missing
      content, then other): 1175, 1358 and 1497 become `internal_contradiction`, 133 and 134
-     `cross_chapter_mismatch`, and 1304, 1316 and 1324 `missing_mandatory`.
+     `cross_chapter_mismatch`, and 1304, 1316 and 1324 `missing_mandatory`. The annex check
+     below later moved 133 to judgement, so 7 of these 8 remain detectable.
 
 All annotators were Claude Opus 5.5, so this is model-vs-model agreement. No person has
 reviewed the labels.
@@ -90,8 +93,7 @@ reviewed the labels.
 **44 of the 346 sampled observations are detectable. Weighted by chapter, 12.8% ± 3.1
 (95%, stratified estimate with finite-population correction), about 217 of 1,697.** These
 figures are after the annex check below, which moved one row to judgement; before it, they
-were 45 and 13.1%. ST5:
-21% (26 of 125).
+were 45 and 13.1%. ST5: 21% (26 of 125).
 
 | ICSARA chapter | Numbers | Observations | Sampled | Detectable |
 |---|---|---|---|---|
@@ -148,17 +150,22 @@ What the detectable rows that cite an available chapter look like, in our words:
 
 ## Annex check (2026-12-05)
 
-Three annexes were fetched for the 16 detectable rows that cite them: Anexo 1-07 (emissions
+Three annexes were fetched for the 16 rows that were detectable before the check and cite
+them: Anexo 1-07 (emissions
 estimate, six files), Anexo 11-08 (PAS 150) and the chapter 7 zip.
 
 | `annex_check` | Rows | What was found |
 |---|---|---|
 | `confirmed` | 3 | 134: no helicopter emissions in any of the six files. 132: the Kimal station's 500 kVA assembly generator is in the Antofagasta inventory, Lo Aguirre's is in none. 1498: five of the 19 species in Anexo 7-2's threatened-species table never appear in chapter 7, and one of them is listed as least concern |
 | `not_found` | 1 | 133: the inventories already estimate blasting at tower foundations and roads (150 blasts each in Atacama and Coquimbo). The observation asked for something the annex had, so the row is now judgement |
-| `not_published` | 12 | 8 cite the PAS 150 expert reports (Apéndice 11-8C), 4 cite Anexo 7-1; see the trap above |
+| `not_published` | 12 | 8 cite the PAS 150 expert reports (Apéndice 11-8C): 7 name the expert report or its per-basin threat section, and 769 is read as one because it repeats 904's and 1106's request *(our inference)*. 4 cite Anexo 7-1. See the trap above |
 
-So a pre-filing check from e-SEIA's copy could reach 4 of these 16 rows. The other 12 can be
-checked only with the files delivered on physical media.
+Of these 16 rows, 3 were confirmed, 1 was refuted and 12 cannot be reached from e-SEIA's
+copy. Their `notes` say "per the observation", since only the ICSARA describes them.
+
+**A lower bound.** If the 12 unreachable rows are counted as not detectable, Kimal is 9.2% ±
+2.7, and 15.5% ± 5.1 without chapters III and V. The headline 12.8% includes them, on the
+observation's word.
 
 ## Columns
 
@@ -166,8 +173,9 @@ checked only with the files delivered on physical media.
 - `obs_id`: `K1-<roman chapter>-<NNNN>`, with the ICSARA's own number.
 - `chapter`.
 - `label`, `detect_kind`: final; `detect_kind` is blank exactly on judgement rows.
-- `evidence_ref`: `eia-cap<N>#<section or table>`, `annex-<N>#<locator>` for a checked annex,
-  or `not-available:<annex>`. No text.
+- `evidence_ref`: `eia-cap<N>#<section or table>`, `annex-<N>#<locator>` for a checked annex
+  (`N` as in `1-7`, `7-2`), or `not-available:<annex>` for any annex not read, checked or
+  not. No text.
 - `annex_check`: `confirmed`, `not_found` or `not_published` for the 16 rows checked against
   an annex; blank otherwise. A `not_found` row keeps its two passes' labels and gets a final
   `expert_judgement`.
