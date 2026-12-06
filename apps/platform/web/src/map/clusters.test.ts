@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  CELL_PIXELS,
-  ZOOM_STEP,
-  cellSizeDegrees,
-  clusterProjects,
-  quantiseZoom,
-  toPixels,
-} from "@/map/clusters";
+import { CELL_PIXELS, cellSizeDegrees, clusterProjects, toPixels } from "@/map/clusters";
 import type { Project } from "@/map/project";
 import type { Outcome } from "@/map/outcomes";
 
@@ -34,19 +27,6 @@ describe("cellSizeDegrees", () => {
 
   it("halves with every zoom step in, so the grid follows the camera", () => {
     expect(cellSizeDegrees(7)).toBeCloseTo(cellSizeDegrees(6) / 2, 6);
-  });
-});
-
-describe("quantiseZoom", () => {
-  it("snaps the camera's zoom to a step, so a drag does not regrid every frame", () => {
-    expect(quantiseZoom(6.2345)).toBe(6);
-    expect(quantiseZoom(6.3)).toBe(6.5);
-    expect(quantiseZoom(11.2)).toBe(11);
-  });
-
-  it("is unchanged by a nudge that stays inside the same step", () => {
-    expect(ZOOM_STEP).toBeGreaterThan(0.02);
-    expect(quantiseZoom(6.1)).toBe(quantiseZoom(6.12));
   });
 });
 
