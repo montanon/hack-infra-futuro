@@ -81,7 +81,7 @@ class ExpedienteFetchRepository:
         """A fetch is running, or one started or finished within ``window``: a worker is taking the queue."""
         since = func.now() - window
         found = self.session.scalar(
-            select(ExpedienteFetch.id)
+            select(col(ExpedienteFetch.id))
             .where(
                 (col(ExpedienteFetch.status) == "running")
                 | (col(ExpedienteFetch.started_at) >= since)
