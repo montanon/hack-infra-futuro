@@ -9,8 +9,9 @@ does, not what was broken). This check makes the order mechanical:
    and run those tests there, on the old code.
 4. Pass only if they fail there (red). CI then runs them on the branch, where they must pass (green).
 
-Python tests run with this interpreter (``python -m pytest``); web tests run with vitest, using
-the main checkout's ``apps/<app>/web/node_modules``.
+Python tests run with this interpreter (``python -m pytest``); web tests run with vitest in their
+workspace (``apps/<app>/web`` or ``packages/web``), using the main checkout's root
+``node_modules`` (one npm workspace, ADR-0021).
 
 Usage: ``python scripts/checks/red_first.py --base origin/<person>`` (``make red-first`` fills it in)
 """
@@ -55,10 +56,12 @@ def is_py_test(path: str) -> bool:
 
 
 def web_root(path: str) -> str | None:
-    """The web app a path belongs to (``apps/<app>/web``), or None."""
+    """The npm workspace a path belongs to (``apps/<app>/web`` or ``packages/web``), or None."""
     match PurePosixPath(path).parts:
         case ("apps", app, "web", _, *_):
             return f"apps/{app}/web"
+        case ("packages", "web", _, *_):
+            return "packages/web"
         case _:
             return None
 
@@ -114,13 +117,13 @@ def run_on_base(base: str, head: str, s: Split) -> list[tuple[str, Verdict]]:
                 [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *s.py_tests], cwd=tree, check=False
             )
             results.append(("python", pytest_verdict(proc.returncode)))
+        modules = ROOT / "node_modules"
+        if s.web_tests and modules.exists():
+            (tree / "node_modules").symlink_to(modules)
         by_root: dict[str, list[str]] = {}
         for p in s.web_tests:
             by_root.setdefault(web_root(p) or "", []).append(p)
         for root, paths in by_root.items():
-            modules = ROOT / root / "node_modules"
-            if modules.exists():
-                (tree / root / "node_modules").symlink_to(modules)
             rel = [str(PurePosixPath(p).relative_to(root)) for p in paths]
             proc = subprocess.run(["npx", "vitest", "run", *rel], cwd=tree / root, check=False)
             results.append(("web", vitest_verdict(proc.returncode)))

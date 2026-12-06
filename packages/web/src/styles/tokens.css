@@ -1,6 +1,6 @@
 /*
  * Design tokens: the only place a colour, size, shadow or duration is written as a literal
- * (ADR-0020). Components read them through var(--…); `ui.test.tsx` fails on a literal elsewhere.
+ * (ADR-0021). Components read them through var(--…); `ui.test.tsx` fails on a literal elsewhere.
  *
  * Colours are OKLCH, so a hue keeps its perceived lightness across the palette. Each colour is
  * written once for both themes with light-dark(): the system theme applies unless <html> sets
@@ -97,7 +97,7 @@
   --color-brand-text: light-dark(oklch(0.47 0.13 45), oklch(0.82 0.11 50));
   --color-on-brand: light-dark(oklch(0.99 0.01 45), oklch(0.18 0.03 45));
   --gradient-brand: linear-gradient(135deg, oklch(0.7 0.16 62), oklch(0.56 0.17 30));
-  --gradient-text: linear-gradient(100deg, var(--color-text) 20%, var(--color-brand) 120%);
+  --gradient-text: linear-gradient(100deg, var(--color-text) 35%, var(--color-brand) 95%);
 
   --color-neutral: var(--color-text-muted);
   --color-neutral-soft: var(--color-surface-sunken);

@@ -1,4 +1,4 @@
-// The ESLint preset both web apps share (ADR-0020). Every rule is an error: warnings are noise
+// The ESLint preset both web apps share (ADR-0021). Every rule is an error: warnings are noise
 // nobody reads.
 //
 //   import { webConfig } from "@hif/web/eslint";
@@ -20,7 +20,7 @@ import tseslint from "typescript-eslint";
 import { structurePlugin } from "./structure.js";
 
 const UI_ONLY =
-  "ui/ is the design system: domain-free, props only. It imports react and its own files, nothing else (ADR-0020).";
+  "ui/ is the design system: domain-free, props only. It imports react and its own files, nothing else (ADR-0021).";
 
 /**
  * Keep the design system free of data and app code: react and its own files only.

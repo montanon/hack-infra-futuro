@@ -3,7 +3,7 @@ import { Eyebrow, Heading, Page, Stack, Text } from "@hif/web/ui";
 
 import { HealthStatus } from "@/features/health";
 
-// The app's frame: providers and layout. It composes features; it never fetches (ADR-0020).
+// The app's frame: providers and layout. It composes features; it never fetches (ADR-0021).
 export function App() {
   return (
     <QueryProvider>

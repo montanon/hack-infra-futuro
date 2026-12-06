@@ -6,7 +6,7 @@ interface Options {
 }
 
 /**
- * The one QueryClient setup both apps use (ADR-0020): data stays fresh for 30 s, failed reads
+ * The one QueryClient setup both apps use (ADR-0021): data stays fresh for 30 s, failed reads
  * retry twice with backoff, and a tab regaining focus refetches what went stale.
  */
 export function createQueryClient({ retry = 2 }: Options = {}) {

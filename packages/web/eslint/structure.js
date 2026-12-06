@@ -1,4 +1,4 @@
-// The `hif/structure` ESLint rule: the folder levels of a web app's src/ (ADR-0020).
+// The `hif/structure` ESLint rule: the folder levels of a web app's src/ (ADR-0021).
 //
 //   main.tsx → app/ → features/<name>/ → @hif/web/ui        side: api/, lib/
 //
@@ -12,7 +12,7 @@ import path from "node:path";
 
 const LEVELS = new Set(["app", "features", "api", "lib"]);
 const ROOT_FILES = new Set(["main.tsx", "main.ts"]);
-const ADR = "(ADR-0020)";
+const ADR = "(ADR-0021)";
 
 /** @typedef {{ level: string, feature?: string, rest: string[] }} Place */
 
@@ -109,7 +109,7 @@ export function check(from, to, typeOnly) {
 export const structureRule = {
   meta: {
     type: "problem",
-    docs: { description: "Keep a web app's src/ in its levels (ADR-0020)." },
+    docs: { description: "Keep a web app's src/ in its levels (ADR-0021)." },
     schema: [
       {
         type: "object",

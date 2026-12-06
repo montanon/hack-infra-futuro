@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "license": "MIT",
-  "description": "The frontend foundation both web apps share: design tokens, ui components, the query layer and the tooling presets (ADR-0020).",
+  "description": "The frontend foundation both web apps share: design tokens, ui components, the query layer and the tooling presets (ADR-0021).",
   "exports": {
     "./styles.css": "./src/styles/index.css",
     "./ui": "./src/ui/index.ts",

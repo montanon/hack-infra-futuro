@@ -1,5 +1,5 @@
 # Versions and pins
-- Sources: `pyproject.toml`, `uv.lock`, `apps/*/web/package.json`, `apps/*/web/package-lock.json`, `compose.yaml` in this repository; npm peer-dependency errors observed while installing (2026-11-29), https://docs.github.com/en/pull-requests/reference/stacked-prs-cli-commands, https://docs.github.com/en/pull-requests/get-started/stacked-prs-quickstart
+- Sources: `pyproject.toml`, `uv.lock`, `packages/web/package.json`, `apps/*/web/package.json`, the root `package-lock.json` (one npm workspace, ADR-0021), `compose.yaml` in this repository; npm peer-dependency errors observed while installing (2026-11-29), https://docs.github.com/en/pull-requests/reference/stacked-prs-cli-commands, https://docs.github.com/en/pull-requests/get-started/stacked-prs-quickstart
 - Last verified: 2026-12-03
 - Confidence: official
 

@@ -42,7 +42,9 @@ services:
       start_period: 60s
 
   platform-web:
-    build: apps/platform/web
+    build:
+      context: .
+      dockerfile: apps/platform/web/Dockerfile
     environment:
       API_UPSTREAM: platform-api:8000
     ports: ["127.0.0.1:${PLATFORM_WEB_PORT:-5173}:8080"]
@@ -78,7 +80,9 @@ services:
       start_period: 60s
 
   citizen-web:
-    build: apps/citizen/web
+    build:
+      context: .
+      dockerfile: apps/citizen/web/Dockerfile
     environment:
       API_UPSTREAM: citizen-api:8000
     ports: ["127.0.0.1:${CITIZEN_WEB_PORT:-5174}:8080"]

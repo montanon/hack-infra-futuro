@@ -1,6 +1,6 @@
 import type { Linter } from "eslint";
 
-/** The ESLint preset both apps share (ADR-0020). */
+/** The ESLint preset both apps share (ADR-0021). */
 export function webConfig(options: {
   root: string;
   structure?: boolean;

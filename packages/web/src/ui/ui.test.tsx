@@ -25,6 +25,17 @@ describe("styles", () => {
     expect(literalsIn(file)).toEqual([]);
   });
 
+  it("sets a component's default tone without specificity, so [data-tone] always wins", () => {
+    // A `.hif-notice { --notice-fg: … }` rule ties with `[data-tone="danger"]` and, written later,
+    // painted every danger notice blue. Defaults belong in `:where(.hif-…)`.
+    const css = readFileSync(path.join(STYLES, "ui.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const offenders = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)]
+      .filter(([, , body]) => /--(?:notice|badge)-(?:fg|bg)\s*:/.test(body ?? ""))
+      .map(([, selector]) => (selector ?? "").trim())
+      .filter((selector) => !selector.startsWith(":where(") && !selector.includes("[data-tone="));
+    expect(offenders).toEqual([]);
+  });
+
   it("the literal check catches a raw colour and a raw size", () => {
     expect(LITERAL.test("color: #ff0000;")).toBe(true);
     expect(LITERAL.test("padding: 12px;")).toBe(true);

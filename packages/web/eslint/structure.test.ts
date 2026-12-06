@@ -1,4 +1,4 @@
-// Every structure rule of ADR-0020 fails on a fixture that breaks it, with a message that names
+// Every structure rule of ADR-0021 fails on a fixture that breaks it, with a message that names
 // the rule, and stays quiet on the fixtures that follow it.
 import path from "node:path";
 
@@ -60,7 +60,7 @@ describe("hif/structure", () => {
     const found = await problems(appLint, path.join(APP, file));
     expect(found.map((p) => p.rule)).toEqual(["hif/structure"]);
     expect(found[0]?.message).toContain(expected);
-    expect(found[0]?.message).toContain("ADR-0020");
+    expect(found[0]?.message).toContain("ADR-0021");
   });
 
   it("refuses an import cycle", async () => {

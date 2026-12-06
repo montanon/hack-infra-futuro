@@ -32,6 +32,14 @@ def test_split_sorts_tests_from_code() -> None:
     assert s.code == ["apps/platform/api/platform_api/x.py", "apps/citizen/web/src/a.tsx"]
 
 
+
+def test_the_shared_web_package_counts_as_a_web_root() -> None:
+    # packages/web is a workspace like the apps (ADR-0021): its tests run with vitest there.
+    s = red_first.split(["packages/web/src/ui/ui.test.tsx", "packages/web/src/ui/Button.tsx"])
+    assert s.web_tests == ["packages/web/src/ui/ui.test.tsx"]
+    assert s.code == ["packages/web/src/ui/Button.tsx"]
+    assert red_first.web_root("packages/web/src/ui/ui.test.tsx") == "packages/web"
+
 @pytest.mark.parametrize(
     ("code", "verdict"),
     [

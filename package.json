@@ -2,7 +2,7 @@
   "name": "hif",
   "private": true,
   "license": "MIT",
-  "description": "npm workspaces: both web apps and the frontend foundation they share (ADR-0020).",
+  "description": "npm workspaces: both web apps and the frontend foundation they share (ADR-0021).",
   "workspaces": [
     "packages/web",
     "apps/platform/web",
