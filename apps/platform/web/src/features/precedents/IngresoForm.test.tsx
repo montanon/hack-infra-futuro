@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fixtureJson from "./fixture.json";
 import { IngresoForm } from "./IngresoForm";
 import { SUBMISSION_SLOT } from "./submission";
-import type { PrecedentsFixture, ThemeId } from "./types";
+import type { Finding, PrecedentsFixture, ThemeId } from "./types";
 
 const fixture = fixtureJson as PrecedentsFixture;
 const chapterOf = (theme: ThemeId) => {
@@ -16,6 +16,11 @@ const field = (theme: ThemeId) => {
   const c = chapterOf(theme);
   const box = screen.getByLabelText(`Cap. ${String(c.number)} · ${c.title}`).closest("li");
   if (box === null) throw new Error("no field");
+  return box;
+};
+const textareaOf = (theme: ThemeId) => {
+  const box = field(theme).querySelector("textarea");
+  if (box === null) throw new Error("no textarea");
   return box;
 };
 // A chapter of the real fixture where the agent found nothing for some topic.
@@ -32,15 +37,14 @@ describe("IngresoForm", () => {
     vi.useRealTimers();
   });
 
-  it("loads the example, reviews it, and files once every not-found topic is answered", () => {
+  it("opens on the saved draft, reviews it, and files once every not-found topic is answered", () => {
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce") }));
     render(<IngresoForm fixture={fixture} />);
-    fireEvent.click(screen.getByRole("button", { name: /Cargar la DIA de ejemplo/ }));
     fireEvent.change(screen.getByLabelText("Tipología"), { target: { value: "ñ.3" } });
     const presentar = screen.getByRole("button", { name: "Presentar al SEA" });
     expect(presentar).toBeDisabled();
 
-    fireEvent.click(screen.getByRole("button", { name: "Revisar todo con el agente" }));
+    fireEvent.click(screen.getByRole("button", { name: "Revisar con el agente" }));
     if (redTheme === undefined) throw new Error("the fixture has no not-found topic");
     const red = within(field(redTheme));
     expect(
@@ -68,7 +72,6 @@ describe("IngresoForm", () => {
   it("shows a spinner with real steps, and gives an edited text no recorded verdict", async () => {
     vi.useFakeTimers();
     render(<IngresoForm fixture={fixture} />);
-    fireEvent.click(screen.getByRole("button", { name: /Cargar la DIA de ejemplo/ }));
     if (redTheme === undefined) throw new Error("the fixture has no not-found topic");
     const c = chapterOf(redTheme);
     const box = screen.getByLabelText(`Cap. ${String(c.number)} · ${c.title}`);
@@ -85,7 +88,9 @@ describe("IngresoForm", () => {
 
   it("asks a live review for an edited text when given one", async () => {
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce") }));
-    const liveReview = vi.fn(() => Promise.resolve({ findings: [], model: "modelo-x" }));
+    const liveReview = vi.fn(() =>
+      Promise.resolve({ findings: [], model: "modelo-x", reason: "sin_precedentes" as const })
+    );
     render(<IngresoForm fixture={fixture} liveReview={liveReview} />);
     if (redTheme === undefined) throw new Error("the fixture has no not-found topic");
     const c = chapterOf(redTheme);
@@ -117,5 +122,99 @@ describe("IngresoForm", () => {
     fireEvent.click(inField.getByRole("button", { name: "Reintentar" }));
     await inField.findByText(/El agente no está disponible ahora/);
     expect(liveReview).toHaveBeenCalledTimes(2);
+  });
+
+  // HIF-246 review: the gate reads only what each chapter shows for its current text.
+  const ownText = (theme: ThemeId) => `Texto propio del titular para ${theme}.`;
+  const fillOwnDia = () => {
+    fireEvent.change(screen.getByLabelText("Nombre del proyecto"), { target: { value: "Mi DC" } });
+    fireEvent.change(screen.getByLabelText("Tipología"), { target: { value: "ñ.3" } });
+    fireEvent.change(screen.getByLabelText("Comuna"), { target: { value: "Pudahuel" } });
+    for (const c of fixture.chapters) {
+      fireEvent.change(textareaOf(c.id), {
+        target: { value: ownText(c.id) },
+      });
+    }
+  };
+  const liveFinding = (theme: ThemeId, status: Finding["status"]): Finding => ({
+    id: "live-R1",
+    theme,
+    status,
+    advice: "Indica el consumo de agua de refrigeración.",
+    where: null,
+    precedent: { expediente: "X", project: "Precedente", problem_id: "R1", quote: "Cita." },
+    weight: 1,
+  });
+
+  it("does not block own text on the recorded run's findings", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce") }));
+    render(<IngresoForm fixture={fixture} />);
+    fillOwnDia();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Revisar con el agente" }));
+      await Promise.resolve();
+    });
+    expect(screen.getByRole("button", { name: "Presentar al SEA" })).toBeEnabled();
+  });
+
+  it("blocks filing on a live not-found topic until it is answered", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce") }));
+    if (redTheme === undefined) throw new Error("the fixture has no not-found topic");
+    const theme = redTheme;
+    const liveReview = vi.fn((t: ThemeId) =>
+      Promise.resolve({
+        findings: t === theme ? [liveFinding(t, "no_encontrado")] : [],
+        model: "modelo-x",
+        reason: "sin_precedentes" as const,
+      })
+    );
+    render(<IngresoForm fixture={fixture} liveReview={liveReview} />);
+    fillOwnDia();
+    fireEvent.click(screen.getByRole("button", { name: "Revisar con el agente" }));
+    const inField = within(field(theme));
+    fireEvent.click(await inField.findByRole("button", { name: "Lo corregí" }));
+    expect(screen.getByRole("button", { name: "Presentar al SEA" })).toBeEnabled();
+    fireEvent.click(inField.getByRole("button", { name: "Deshacer" }));
+    expect(screen.getByRole("button", { name: "Presentar al SEA" })).toBeDisabled();
+  });
+
+  it("asks again a live topic answered for an older text", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce") }));
+    if (redTheme === undefined) throw new Error("the fixture has no not-found topic");
+    const theme = redTheme;
+    const liveReview = vi.fn((t: ThemeId) =>
+      Promise.resolve({ findings: [liveFinding(t, "no_encontrado")], model: null, reason: null })
+    );
+    render(<IngresoForm fixture={fixture} liveReview={liveReview} />);
+    const box = textareaOf(theme);
+    fireEvent.change(box, { target: { value: "Primer texto." } });
+    fireEvent.blur(box);
+    const inField = within(field(theme));
+    fireEvent.click(await inField.findByRole("button", { name: "Lo corregí" }));
+    expect(inField.getByText("Lo corregiste")).toBeInTheDocument();
+    fireEvent.change(box, { target: { value: "Segundo texto." } });
+    fireEvent.blur(box);
+    expect(await inField.findByRole("button", { name: "Lo corregí" })).toBeInTheDocument();
+    expect(inField.queryByText("Lo corregiste")).not.toBeInTheDocument();
+  });
+
+  it("opens on the draft and can start a blank one", () => {
+    render(<IngresoForm fixture={fixture} />);
+    expect(screen.queryByRole("button", { name: /Cargar/ })).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Nombre del proyecto")).toHaveValue(fixture.subject.name);
+    expect(
+      screen.getByRole("heading", { name: `Borrador de ingreso · ${fixture.subject.name}` })
+    ).toBeInTheDocument();
+    const written = fixture.chapters.filter((c) => fixture.dia_excerpts?.[c.id]).length;
+    expect(screen.getByText(new RegExp(`Guardado hoy · ${String(written)} cap`))).toBeVisible();
+    if (redTheme === undefined) throw new Error("the fixture has no not-found topic");
+    const box = textareaOf(redTheme);
+    expect(box.value).toBe(fixture.dia_excerpts?.[redTheme]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Empezar un borrador en blanco" }));
+    expect(box.value).toBe("");
+    expect(screen.getByLabelText("Nombre del proyecto")).toHaveValue("");
+    expect(within(field(redTheme)).getByText("Sin texto")).toBeInTheDocument();
+    expect(screen.queryByText(/La DIA de ejemplo no trae texto/)).not.toBeInTheDocument();
   });
 });

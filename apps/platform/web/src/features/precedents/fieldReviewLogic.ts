@@ -55,8 +55,38 @@ export type ChapterReview =
   | { kind: "edited" }
   | { kind: "recorded"; findings: Finding[] }
   /** A live review of the titular's own text (only when the screen is given one). */
-  | { kind: "live"; findings: Finding[]; model: string | null }
+  | { kind: "live"; findings: Finding[]; model: string | null; reason: LiveReason }
   | { kind: "live_failed"; message: string };
+
+/** Why a live review came back empty: the precedent has no rows for the chapter, or unknown. */
+export type LiveReason = "sin_precedentes" | null;
+
+export const LIVE_UNUSABLE = "El agente no devolvió observaciones utilizables; reintenta.";
+
+/** A live result to show: an empty one is only a verdict when the precedent has no rows. */
+export function liveChapterReview(
+  findings: Finding[],
+  model: string | null,
+  reason: LiveReason
+): ChapterReview {
+  if (findings.length === 0 && reason !== "sin_precedentes") {
+    return { kind: "live_failed", message: LIVE_UNUSABLE };
+  }
+  return { kind: "live", findings, model, reason };
+}
+
+/**
+ * The not-found topics still unanswered among the findings each chapter shows for its current
+ * text: recorded ones only while the text is the run's, live ones only for the text they read.
+ */
+export function pendingAnswers(
+  reviews: readonly ChapterReview[],
+  dispositions: Record<string, Disposition>
+): number {
+  return reviews
+    .flatMap((r) => (r.kind === "recorded" || r.kind === "live" ? r.findings : []))
+    .filter((f) => f.status === "no_encontrado" && dispositions[f.id] === undefined).length;
+}
 
 export function reviewChapter(
   fixture: PrecedentsFixture,

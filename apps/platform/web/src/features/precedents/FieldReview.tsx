@@ -1,11 +1,12 @@
 // The per-field review of "Nuevo ingreso" (HIF-246): a spinner while the agent works, then an
 // icon with a word (never colour alone) and, under a field with something to look at, one card
-// per topic. Chapter verdicts come only from the recorded run; an edited text gets no verdict.
+// per topic. Chapter verdicts come from the recorded run, or from a live review of the edited text.
 import { Badge, Button, Spinner } from "@hif/web/ui";
 import type { ReactNode } from "react";
 
 import type { Disposition } from "./dispositions";
 import {
+  LIVE_UNUSABLE,
   chapterStatus,
   openable,
   type ChapterReview,
@@ -130,9 +131,17 @@ interface FieldReviewProps {
   onDispose: (findingId: string, d: Disposition | null) => void;
   /** Review the field again (a live review that failed). */
   onRetry?: (() => void) | undefined;
+  /** The screen can review an edited text live. */
+  liveEnabled?: boolean;
 }
 
-export function FieldReview({ view, dispositions, onDispose, onRetry }: FieldReviewProps) {
+export function FieldReview({
+  view,
+  dispositions,
+  onDispose,
+  onRetry,
+  liveEnabled = false,
+}: FieldReviewProps) {
   switch (view.kind) {
     case "idle":
       return null;
@@ -167,9 +176,23 @@ export function FieldReview({ view, dispositions, onDispose, onRetry }: FieldRev
           dispositions={dispositions}
           onDispose={onDispose}
           onRetry={onRetry}
+          liveEnabled={liveEnabled}
         />
       );
   }
+}
+
+function Failed({ message, onRetry }: { message: string; onRetry?: (() => void) | undefined }) {
+  return (
+    <div className="hif-ingreso-card hif-ingreso-card--error" role="status">
+      <span>{message}</span>
+      {onRetry !== undefined && (
+        <Button size="sm" variant="ghost" onClick={onRetry}>
+          Reintentar
+        </Button>
+      )}
+    </div>
+  );
 }
 
 function ChapterResult({
@@ -177,53 +200,67 @@ function ChapterResult({
   dispositions,
   onDispose,
   onRetry,
+  liveEnabled,
 }: {
   review: ChapterReview;
   dispositions: Record<string, Disposition>;
   onDispose: (findingId: string, d: Disposition | null) => void;
   onRetry?: (() => void) | undefined;
+  liveEnabled: boolean;
 }) {
+  const liveNote = liveEnabled
+    ? "Pendiente de revisión en vivo."
+    : "La revisión en vivo no está habilitada en esta demo.";
   switch (review.kind) {
     case "empty":
       return <Line tone="muted">Sin texto</Line>;
     case "unrecorded":
       return (
-        <Line tone="muted">
-          La corrida grabada no leyó texto para este capítulo. La revisión en vivo no está
-          habilitada en esta demo.
-        </Line>
+        <Line tone="muted">La corrida grabada no leyó texto para este capítulo. {liveNote}</Line>
       );
     case "edited":
       return (
-        <Line tone="muted">
-          Editaste el texto: la revisión grabada ya no aplica. La revisión en vivo no está
-          habilitada en esta demo.
-        </Line>
+        <Line tone="muted">Editaste el texto: la revisión grabada ya no aplica. {liveNote}</Line>
       );
     case "live_failed":
-      return (
-        <div className="hif-ingreso-card hif-ingreso-card--error" role="status">
-          <span>{review.message}</span>
-          {onRetry !== undefined && (
-            <Button size="sm" variant="ghost" onClick={onRetry}>
-              Reintentar
-            </Button>
-          )}
-        </div>
-      );
+      return <Failed message={review.message} onRetry={onRetry} />;
     case "live":
-      if (review.findings.length === 0) {
-        return (
-          <Line tone="muted">
-            <LiveLabel model={review.model} />
-            Sin temas del precedente para este capítulo
-          </Line>
-        );
-      }
-      return <FindingsResult review={review} dispositions={dispositions} onDispose={onDispose} />;
+      return (
+        <LiveChapter
+          review={review}
+          dispositions={dispositions}
+          onDispose={onDispose}
+          onRetry={onRetry}
+        />
+      );
     case "recorded":
       return <FindingsResult review={review} dispositions={dispositions} onDispose={onDispose} />;
   }
+}
+
+function LiveChapter({
+  review,
+  dispositions,
+  onDispose,
+  onRetry,
+}: {
+  review: Extract<ChapterReview, { kind: "live" }>;
+  dispositions: Record<string, Disposition>;
+  onDispose: (findingId: string, d: Disposition | null) => void;
+  onRetry?: (() => void) | undefined;
+}) {
+  if (review.findings.length === 0 && review.reason !== "sin_precedentes") {
+    return <Failed message={LIVE_UNUSABLE} onRetry={onRetry} />;
+  }
+  if (review.findings.length === 0) {
+    return (
+      <Line tone="muted">
+        <LiveLabel model={review.model} />
+        Sin temas del precedente para este capítulo
+      </Line>
+    );
+  }
+  return <FindingsResult review={review} dispositions={dispositions} onDispose={onDispose} />;
 }
 
 function FindingsResult({
@@ -235,7 +272,11 @@ function FindingsResult({
   dispositions: Record<string, Disposition>;
   onDispose: (findingId: string, d: Disposition | null) => void;
 }) {
-  const meta = CHAPTER_META[chapterStatus(review.findings, dispositions)];
+  const status = chapterStatus(review.findings, dispositions);
+  const meta =
+    review.kind === "live" && status === "sin_observaciones"
+      ? { ...CHAPTER_META[status], word: "El agente no vio observaciones en este texto" }
+      : CHAPTER_META[status];
   const cards = openable(review.findings);
   return (
     <>

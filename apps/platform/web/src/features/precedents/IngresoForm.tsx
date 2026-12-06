@@ -1,4 +1,4 @@
-// "Nuevo ingreso" (HIF-246): the titular writes the DIA chapter by chapter and the agent reviews
+// "Nuevo ingreso" (HIF-246): the titular's DIA draft (it opens prefilled), and the agent reviews
 // each field, one after another, with a spinner that turns into ✓, ◐ or ✗. Chapter verdicts are
 // the recorded run's, shown only while the text is the one that run read. Filing is simulated:
 // the submission lands in localStorage for the evaluador's guide, never in e-SEIA.
@@ -6,7 +6,7 @@ import { Button, Heading, Select, Stack, Text, TextArea, TextInput } from "@hif/
 import { useEffect, useState } from "react";
 
 import { RunChip } from "./AgentPanel";
-import { readyToFile, useDispositions } from "./dispositions";
+import { useDispositions } from "./dispositions";
 import { FieldReview, type FieldView } from "./FieldReview";
 import {
   DATOS_KEYS,
@@ -17,13 +17,25 @@ import {
   chapterSteps,
   chapterSummary,
   checkDatum,
+  liveChapterReview,
   missingForSubmit,
   normalise,
+  pendingAnswers,
   reviewChapter,
   type ChapterReview,
   type Datos,
   type DatosKey,
+  type LiveReason,
 } from "./fieldReviewLogic";
+import {
+  DATOS_LABEL,
+  INSTRUMENTS,
+  draftDatos,
+  draftTexts,
+  liveIds,
+  needsLive,
+  type LiveResult,
+} from "./ingresoDraft";
 import fixtureJson from "./fixture.json";
 import { IngresoSubmit } from "./IngresoSubmit";
 import { useSubmission } from "./submission";
@@ -37,18 +49,6 @@ const FIXTURE = fixtureJson as PrecedentsFixture;
 const FOOTER =
   "Revisión automática y voluntaria. No es un acto del SEA ni reemplaza la admisibilidad ni la evaluación.";
 
-const DATOS_LABEL: Record<DatosKey, string> = {
-  nombre: "Nombre del proyecto",
-  instrumento: "Instrumento",
-  tipologia: "Tipología",
-  comuna: "Comuna",
-};
-
-const INSTRUMENTS = [
-  { value: "DIA", label: "DIA · Declaración de Impacto Ambiental" },
-  { value: "EIA", label: "EIA · Estudio de Impacto Ambiental" },
-];
-
 const fieldDomId = (id: string) => `hif-ingreso-${id}`;
 const chapterLabel = (c: Chapter) => `Cap. ${String(c.number)} · ${c.title}`;
 
@@ -56,7 +56,7 @@ const chapterLabel = (c: Chapter) => `Cap. ${String(c.number)} · ${c.title}`;
 export type LiveReview = (
   theme: ThemeId,
   text: string
-) => Promise<{ findings: Finding[]; model: string | null }>;
+) => Promise<{ findings: Finding[]; model: string | null; reason: LiveReason }>;
 
 interface IngresoFormProps {
   fixture?: PrecedentsFixture;
@@ -64,16 +64,10 @@ interface IngresoFormProps {
   liveReview?: LiveReview;
 }
 
-type LiveResult =
-  { text: string; findings: Finding[]; model: string | null } | { text: string; error: string };
-
-const needsLive = (review: ChapterReview) =>
-  review.kind === "edited" || review.kind === "unrecorded";
-
 export function IngresoForm({ fixture = FIXTURE, liveReview }: IngresoFormProps) {
-  const [datos, setDatos] = useState<Datos>(EMPTY_DATOS);
-  const [texts, setTexts] = useState<Partial<Record<ThemeId, string>>>({});
-  const [loaded, setLoaded] = useState(false);
+  // The screen opens on the titular's saved draft: the subject's data and its DIA text.
+  const [datos, setDatos] = useState<Datos>(() => draftDatos(fixture));
+  const [texts, setTexts] = useState<Partial<Record<ThemeId, string>>>(() => draftTexts(fixture));
   const [sent, setSent] = useState(false);
   const [live, setLive] = useState<Partial<Record<ThemeId, LiveResult>>>({});
   const queue = useFieldReview();
@@ -106,6 +100,7 @@ export function IngresoForm({ fixture = FIXTURE, liveReview }: IngresoFormProps)
       steps: chapterSteps(fixture, c.id).length,
     };
     if (liveReview === undefined || !needsLive(reviewChapter(fixture, c.id, text))) return job;
+    const previous = live[c.id];
     const work = async () => {
       let result: LiveResult;
       try {
@@ -113,6 +108,9 @@ export function IngresoForm({ fixture = FIXTURE, liveReview }: IngresoFormProps)
       } catch (e) {
         result = { text, error: e instanceof Error ? e.message : "No se pudo revisar el texto." };
       }
+      // Live ids are the precedent's row ids, the same for any text: an answer given to an
+      // older text must not hide the topic now that the text changed.
+      for (const id of new Set([...liveIds(previous), ...liveIds(result)])) dispose(id, null);
       setLive((l) => ({ ...l, [c.id]: result }));
     };
     return { ...job, work };
@@ -125,7 +123,7 @@ export function IngresoForm({ fixture = FIXTURE, liveReview }: IngresoFormProps)
     if (liveReview === undefined || !needsLive(recorded) || result?.text !== text) return recorded;
     return "error" in result
       ? { kind: "live_failed", message: result.error }
-      : { kind: "live", findings: result.findings, model: result.model };
+      : liveChapterReview(result.findings, result.model, result.reason);
   };
 
   const stepsOf = (id: string): string[] =>
@@ -167,19 +165,12 @@ export function IngresoForm({ fixture = FIXTURE, liveReview }: IngresoFormProps)
     }
   };
 
-  const loadExample = () => {
-    const { subject } = fixture;
-    setDatos({
-      nombre: subject.name,
-      instrumento: subject.instrument,
-      tipologia: subject.tipologia ?? "",
-      comuna: subject.comuna,
-    });
-    const next: Partial<Record<ThemeId, string>> = {};
-    for (const c of chapters) next[c.id] = fixture.dia_excerpts?.[c.id] ?? "";
-    setTexts(next);
-    setLoaded(true);
+  const startBlank = () => {
+    setDatos(EMPTY_DATOS);
+    setTexts({});
   };
+  const written = chapters.filter((c) => normalise(texts[c.id] ?? "") !== "").length;
+  const draftName = datos.nombre.trim();
 
   const reviewAll = () => {
     queue.enqueue([
@@ -190,15 +181,17 @@ export function IngresoForm({ fixture = FIXTURE, liveReview }: IngresoFormProps)
     ]);
   };
 
-  const pendingAnswers = fixture.findings.filter(
-    (f) => f.status === "no_encontrado" && dispositions[f.id] === undefined
-  ).length;
+  // Only the findings each chapter shows for its current text gate the filing.
+  const pending = pendingAnswers(
+    chapters.map((c) => chapterResult(c.id, texts[c.id] ?? "")),
+    dispositions
+  );
   const missing = missingForSubmit(fixture, {
     datos,
     reviewed: queue.reviewed,
     texts,
-    ready: readyToFile(fixture, dispositions),
-    pendingAnswers,
+    ready: pending === 0,
+    pendingAnswers: pending,
   });
   const busy = queue.active !== null || queue.pending.length > 0;
 
@@ -219,7 +212,13 @@ export function IngresoForm({ fixture = FIXTURE, liveReview }: IngresoFormProps)
 
   const review = (id: string, view: FieldView, onRetry?: () => void) => (
     <div className="hif-ingreso__review" data-field={id}>
-      <FieldReview view={view} dispositions={dispositions} onDispose={dispose} onRetry={onRetry} />
+      <FieldReview
+        view={view}
+        dispositions={dispositions}
+        onDispose={dispose}
+        onRetry={onRetry}
+        liveEnabled={liveReview !== undefined}
+      />
     </div>
   );
 
@@ -228,8 +227,11 @@ export function IngresoForm({ fixture = FIXTURE, liveReview }: IngresoFormProps)
       <Stack gap={8}>
         <Stack gap={2}>
           <Heading level={1} size="xl">
-            Nuevo ingreso
+            Borrador de ingreso{draftName === "" ? "" : ` · ${draftName}`}
           </Heading>
+          <Text tone="muted" size="sm">
+            Guardado hoy · {written} {written === 1 ? "capítulo escrito" : "capítulos escritos"}
+          </Text>
           <Text size="lg" prose>
             Escribe tu {fixture.subject.instrument} por capítulos. Antes de presentarla, un agente
             revisa cada campo contra lo que el SEA pidió a proyectos comparables.
@@ -285,9 +287,11 @@ export function IngresoForm({ fixture = FIXTURE, liveReview }: IngresoFormProps)
             ICSARA (RM).
           </Text>
           <div className="hif-ingreso__toolbar">
-            <Button onClick={loadExample}>Cargar la DIA de ejemplo ({fixture.subject.name})</Button>
             <Button variant="primary" onClick={reviewAll} loading={busy}>
-              Revisar todo con el agente
+              Revisar con el agente
+            </Button>
+            <Button variant="ghost" onClick={startBlank}>
+              Empezar un borrador en blanco
             </Button>
           </div>
           <ol className="hif-ingreso__chapters">
@@ -304,11 +308,7 @@ export function IngresoForm({ fixture = FIXTURE, liveReview }: IngresoFormProps)
                     label={chapterLabel(c)}
                     rows={5}
                     value={texts[c.id] ?? ""}
-                    placeholder={
-                      loaded
-                        ? "La DIA de ejemplo no trae texto para este capítulo."
-                        : "Escribe o pega aquí el texto del capítulo."
-                    }
+                    placeholder="Escribe o pega aquí el texto del capítulo."
                     onChange={(e) => {
                       setTexts((t) => ({ ...t, [c.id]: e.target.value }));
                     }}
