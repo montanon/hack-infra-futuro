@@ -64,7 +64,14 @@ describe("ProjectFicha", () => {
   it("offers «Ver el proyecto» when the app says where to open it, and opens that expediente", async () => {
     getExpediente.mockResolvedValue(inventoryOnly());
     const open = vi.fn(() => Promise.resolve(true));
-    renderWithQuery(<ProjectFicha seiaId={999} onClose={() => undefined} onOpenProject={open} />);
+    renderWithQuery(
+      <ProjectFicha
+        seiaId={999}
+        onClose={() => undefined}
+        onOpenProject={open}
+        canRetryFetch={false}
+      />
+    );
 
     fireEvent.click(await screen.findByRole("button", { name: "Ver el proyecto" }));
     expect(open).toHaveBeenCalledWith(999);
@@ -261,7 +268,7 @@ describe("ProjectFicha", () => {
   it("closes when its close button is pressed", async () => {
     const onClose = vi.fn();
     getExpediente.mockImplementation(() => Promise.resolve(inventoryOnly()));
-    renderWithQuery(<ProjectFicha seiaId={999} onClose={onClose} />);
+    renderWithQuery(<ProjectFicha seiaId={999} onClose={onClose} canRetryFetch={false} />);
 
     await screen.findByRole("heading", { name: "Parque Terra Energía Renovable" });
     screen.getByRole("button", { name: "Cerrar" }).click();
@@ -325,7 +332,9 @@ describe("ProjectFicha", () => {
     it("a visitor who is not signed in sees no Reintentar, and is told to sign in", async () => {
       getExpediente.mockResolvedValue(withFetch({ status: "failed", error: "boom" }));
       renderFicha();
-      expect(await screen.findByText("No pudimos traer el expediente desde el e-SEIA.")).toBeVisible();
+      expect(
+        await screen.findByText("No pudimos traer el expediente desde el e-SEIA.")
+      ).toBeVisible();
       expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
       expect(screen.getByText("Inicia sesión para pedirlo de nuevo.")).toBeVisible();
     });

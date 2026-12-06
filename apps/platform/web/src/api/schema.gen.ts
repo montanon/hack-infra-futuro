@@ -267,7 +267,8 @@ export interface paths {
     put?: never;
     /**
      * Retry Expediente Fetch
-     * @description Put a failed or blocked fetch of the expediente's document index back in the queue.
+     * @description Put a failed or blocked fetch of the expediente's document index back in the queue. Needs a signed-in
+     *     caller: the map is public, re-queuing fetches of the SEIA is not.
      */
     post: operations["retryExpedienteFetch"];
     delete?: never;
@@ -2533,6 +2534,20 @@ export interface operations {
           "application/json": components["schemas"]["ExpedienteFetchOut"];
         };
       };
+      /** @description No valid Cognito access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account has no verified e-mail */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
       /** @description No fetch was ever queued for that expediente */
       404: {
         headers: {
@@ -2548,6 +2563,13 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
+      };
+      /** @description Authentication is not configured, or Cognito is unreachable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };

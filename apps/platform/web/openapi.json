@@ -4001,7 +4001,7 @@
     },
     "/api/expedientes/{seia_id}/fetch": {
       "post": {
-        "description": "Put a failed or blocked fetch of the expediente's document index back in the queue.",
+        "description": "Put a failed or blocked fetch of the expediente's document index back in the queue. Needs a signed-in\ncaller: the map is public, re-queuing fetches of the SEIA is not.",
         "operationId": "retryExpedienteFetch",
         "parameters": [
           {
@@ -4027,6 +4027,12 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "No valid Cognito access token"
+          },
+          "403": {
+            "description": "The account has no verified e-mail"
+          },
           "404": {
             "description": "No fetch was ever queued for that expediente"
           },
@@ -4039,8 +4045,16 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Authentication is not configured, or Cognito is unreachable"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Retry Expediente Fetch"
       }
     },
