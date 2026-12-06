@@ -1,5 +1,5 @@
 import { renderWithQuery } from "@hif/web/testing";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { AuthConfig } from "@/api/client";
@@ -44,11 +44,13 @@ describe("AuthControl", () => {
     expect(await screen.findByText("Solo lectura")).toBeInTheDocument();
   });
 
-  it("shows the dev user, with no sign-in, in dev mode", async () => {
+  it("shows nothing in dev mode", async () => {
     config.current = { mode: "dev", email: "dev@localhost" };
-    renderWithQuery(<AuthControl />);
-    expect(await screen.findByText(/dev@localhost/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Iniciar sesión" })).not.toBeInTheDocument();
+    const { container } = renderWithQuery(<AuthControl />);
+    await waitFor(() => {
+      expect(container).toBeEmptyDOMElement();
+    });
+    expect(screen.queryByText(/dev@localhost/)).not.toBeInTheDocument();
   });
 
   it("offers sign-in when nobody is signed in", async () => {
