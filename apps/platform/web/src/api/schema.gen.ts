@@ -39,10 +39,120 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/projects": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Projects Near
+     * @description Projects with a surveyed expediente within ``radius_m`` metres of the point, nearest first.
+     *     Placeholder and missing locations are never included.
+     */
+    get: operations["listProjectsNear"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/projects/{project_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Project */
+    get: operations["getProject"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** ComunaOut */
+    ComunaOut: {
+      /** Cut */
+      cut: string;
+      /** Name */
+      name: string;
+      /** Region Code */
+      region_code: number;
+    };
+    /** ExpedienteOut */
+    ExpedienteOut: {
+      /** Filed On */
+      filed_on: string | null;
+      /** Instrument */
+      instrument: string | null;
+      /** Investment Usd */
+      investment_usd: string | null;
+      /**
+       * Lat
+       * @description Set only for a surveyed point.
+       */
+      lat: number | null;
+      /** Listing Status */
+      listing_status: string | null;
+      /**
+       * Location Quality
+       * @description surveyed, placeholder (a whole-degree stand-in) or missing.
+       */
+      location_quality: string;
+      /**
+       * Lon
+       * @description Set only for a surveyed point.
+       */
+      lon: number | null;
+      /** Name */
+      name: string;
+      /** Qualified On */
+      qualified_on: string | null;
+      /**
+       * Region Label
+       * @description As e-SEIA states it, such as 'Interregional'.
+       */
+      region_label: string | null;
+      /** Seia Id */
+      seia_id: number | null;
+      /** Titular Name */
+      titular_name: string | null;
+      /** Typology Letter */
+      typology_letter: string | null;
+      /** Typology Name */
+      typology_name: string | null;
+      /** Url */
+      url: string | null;
+    };
+    /**
+     * ExpedienteSummary
+     * @description One expediente as e-SEIA lists it; ``seia_id`` is absent only for expedientes from other origins.
+     */
+    ExpedienteSummary: {
+      /** Filed On */
+      filed_on: string | null;
+      /** Instrument */
+      instrument: string | null;
+      /** Listing Status */
+      listing_status: string | null;
+      /** Name */
+      name: string;
+      /** Seia Id */
+      seia_id: number | null;
+      /** Url */
+      url: string | null;
+    };
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
@@ -71,6 +181,55 @@ export interface components {
       id: number;
       /** Name */
       name: string;
+    };
+    /** NearbyProjectOut */
+    NearbyProjectOut: {
+      /**
+       * Distance M
+       * @description Metres from the point to the project's nearest surveyed expediente.
+       */
+      distance_m: number;
+      /** @description The nearest expediente, the one the distance is to. */
+      expediente: components["schemas"]["ExpedienteSummary"];
+      /** Id */
+      id: number;
+      /** Lat */
+      lat: number;
+      /** Lon */
+      lon: number;
+      /** Name */
+      name: string;
+    };
+    /** ProjectOut */
+    ProjectOut: {
+      /**
+       * Comunas
+       * @description The comunas its expedientes list, by CUT.
+       */
+      comunas: components["schemas"]["ComunaOut"][];
+      /**
+       * Expedientes
+       * @description Newest filing first.
+       */
+      expedientes: components["schemas"]["ExpedienteOut"][];
+      /** Id */
+      id: number;
+      /** Name */
+      name: string;
+      /**
+       * Regions
+       * @description The regions of those comunas, by code.
+       */
+      regions: components["schemas"]["RegionOut"][];
+    };
+    /** RegionOut */
+    RegionOut: {
+      /** Code */
+      code: number;
+      /** Name */
+      name: string;
+      /** Roman */
+      roman: string;
     };
     /** ValidationError */
     ValidationError: {
@@ -173,6 +332,78 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["ItemOut"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  listProjectsNear: {
+    parameters: {
+      query: {
+        lat: number;
+        lon: number;
+        radius_m?: number;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NearbyProjectOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getProject: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        project_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProjectOut"];
+        };
+      };
+      /** @description No such project */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

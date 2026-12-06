@@ -8,9 +8,16 @@ across databases, and a re-pointed reference is a change. Insert-only columns (a
 ``project_id``, which merges re-point) are not content and stay out of the hash.
 
 The runner groups each batch's rows
-by table and upserts them through the tables' repositories, in the order the caller gives (parents
-first). Before each table it calls the adapter's optional ``resolve`` hook, which fills foreign keys
-by natural-key lookup now that the parents are written; rows the hook drops count as rejected.
+by table and upserts them through the tables' repositories, parents first: it orders the tables it
+is given by their foreign keys. Two optional hooks let an adapter reach rows written earlier in the
+same batch:
+
+- ``resolve`` fills foreign keys of the rows a record carries, by natural-key lookup, now that the
+  parents are written; rows it drops count as rejected;
+- ``derive`` builds a table's rows from the batch's records once their parents are written, for rows
+  whose keys are the parents' generated ids (an expediente's project, its comunas). It returns the
+  rows and how many it could not build (a parent the batch rejected, a name that matches nothing):
+  those count as rejected. It runs in the batch's transaction, so a failed batch takes them back too.
 
 Transactions:
 
@@ -53,10 +60,35 @@ class SourceRecord:
 
 
 class Adapter(Protocol):
-    data_source_slug: str
-    version: str
+    @property
+    def data_source_slug(self) -> str: ...
+
+    @property
+    def version(self) -> str: ...
 
     def records(self) -> Iterable[SourceRecord]: ...
+
+
+@dataclass(frozen=True)
+class Derived:
+    """Rows built by ``derive``. ``origins[i]`` is the ``source_ref`` of the record ``rows[i]`` came from,
+    so provenance links derived rows as it links a record's own; give one per row, or none."""
+
+    rows: Sequence[SQLModel]
+    rejected: int = 0
+    origins: Sequence[str] = ()
+
+    def __post_init__(self) -> None:
+        if self.origins and len(self.origins) != len(self.rows):
+            raise ValueError(f"Derived has {len(self.rows)} rows but {len(self.origins)} origins")
+
+
+@runtime_checkable
+class Deriver(Protocol):
+    """The optional hook for rows keyed by their parents' generated ids: build them after the parents
+    are written. Called for every table, in dependency order; return ``Derived(())`` for the rest."""
+
+    def derive(self, table: type[SQLModel], records: Sequence[SourceRecord], session: Session) -> Derived: ...
 
 
 @runtime_checkable
@@ -71,7 +103,16 @@ class ProvenanceRecorder(Protocol):
 
     def start_run(self, session: Session, slug: str, version: str) -> Any: ...
 
-    def record(self, session: Session, run_id: Any, records: Sequence[SourceRecord]) -> None: ...
+    def record(
+        self,
+        session: Session,
+        run_id: Any,
+        records: Sequence[SourceRecord],
+        *,
+        derived: Sequence[tuple[str, SQLModel]] = (),
+    ) -> None:
+        """``derived``: (origin ``source_ref``, row) for each derived row written in the batch."""
+        ...
 
     def finish_run(
         self, session: Session, run_id: Any, report: "ImportReport", error: BaseException | None
@@ -86,7 +127,14 @@ class NoProvenance(ProvenanceRecorder):
         return None
 
     @override
-    def record(self, session: Session, run_id: Any, records: Sequence[SourceRecord]) -> None:
+    def record(
+        self,
+        session: Session,
+        run_id: Any,
+        records: Sequence[SourceRecord],
+        *,
+        derived: Sequence[tuple[str, SQLModel]] = (),
+    ) -> None:
         return None
 
     @override
@@ -147,7 +195,31 @@ class ImportRunError(RuntimeError):
         self.report = report
 
 
+NO_PROVENANCE = NoProvenance()
 Repositories = Sequence[type[BaseRepository[Any]]]
+
+
+def by_dependency(repos: Repositories) -> Repositories:
+    """The repositories ordered so every table comes after the tables it references; otherwise in the
+    order given. A table's reference to itself (a project folded into another) is not a dependency."""
+    tables = {repo.model.__tablename__: repo for repo in repos}
+    needs = {
+        name: {fk.column.table.name for fk in repo.table().foreign_keys} & tables.keys() - {name}
+        for name, repo in tables.items()
+    }
+    ordered: list[type[BaseRepository[Any]]] = []
+    placed: set[str] = set()
+    while len(ordered) < len(tables):
+        ready = [name for name in tables if name not in placed and needs[name] <= placed]
+        if not ready:
+            stuck = sorted(set(tables) - placed)
+            raise TypeError(f"the tables {stuck} reference each other in a cycle; load them in separate runs")
+        for name in ready:
+            ordered.append(tables[name])
+            placed.add(name)
+    return ordered
+
+
 Batch = tuple[SourceRecord, ...]
 
 
@@ -158,15 +230,17 @@ def run_import(
     *,
     batch_size: int = DEFAULT_BATCH_SIZE,
     dry_run: bool = False,
-    provenance: ProvenanceRecorder | None = None,
+    provenance: ProvenanceRecorder = NO_PROVENANCE,
     out: TextIO = sys.stdout,
 ) -> ImportReport:
-    """Load every record of ``adapter``, upserting rows table by table in ``order`` (parents first).
+    """Load every record of ``adapter``, upserting rows table by table: the tables of ``order``,
+    parents first by their foreign keys.
 
     The report is printed to ``out`` whether the run succeeds or stops.
     """
     if batch_size < 1:
         raise ValueError(f"batch_size must be at least 1, got {batch_size}")
+    order = by_dependency(order)
     report = ImportReport(
         adapter.data_source_slug, dry_run, {repo.model.__tablename__: TableCounts() for repo in order}
     )
@@ -174,7 +248,7 @@ def run_import(
         if dry_run:
             _dry_run(db, adapter, order=order, batch_size=batch_size, report=report)
         else:
-            run = _Run(db, adapter, order, batch_size, report, provenance or NoProvenance())
+            run = _Run(db, adapter, order, batch_size, report, provenance)
             run.execute()
     finally:
         out.write(report.render())
@@ -204,7 +278,9 @@ def _dry_run(
 ) -> None:
     with db.session() as session:
         try:
-            _drive(adapter, batch_size, report, lambda batch: report.add(_load_batch(session, adapter, order, batch)))
+            _drive(
+                adapter, batch_size, report, lambda batch: report.add(_load_batch(session, adapter, order, batch)[0])
+            )
         finally:
             session.rollback()
 
@@ -240,8 +316,8 @@ class _Run:
 
     def _load(self, batch: Batch) -> None:
         with self.db.transaction() as session:
-            counts = _load_batch(session, self.adapter, self.order, batch)
-            self.provenance.record(session, self.run_id, batch)
+            counts, derived = _load_batch(session, self.adapter, self.order, batch)
+            self.provenance.record(session, self.run_id, batch, derived=derived)
         self.report.add(counts)  # only once the batch has committed
 
     def _finish(self, error: BaseException | None) -> None:
@@ -251,7 +327,8 @@ class _Run:
 
 def _load_batch(
     session: Session, adapter: Adapter, order: Repositories, batch: Sequence[SourceRecord]
-) -> dict[str, TableCounts]:
+) -> tuple[dict[str, TableCounts], list[tuple[str, SQLModel]]]:
+    """The batch's counts per table, and (origin, row) for every derived row that carries its origin."""
     by_model: dict[type[SQLModel], list[SQLModel]] = defaultdict(list)
     known = {repo.model for repo in order}
     for rec in batch:
@@ -260,22 +337,26 @@ def _load_batch(
                 raise TypeError(f"record {rec.source_ref!r} has a {type(row).__name__} row, and no repository for it")
             by_model[type(row)].append(row)
     counts: dict[str, TableCounts] = {}
+    origins: list[tuple[str, SQLModel]] = []
     for repo in order:
         rows = by_model.get(repo.model, [])
-        if not rows:
-            continue
         unique = _last_per_key(repo, rows)
-        kept = adapter.resolve(repo.model, unique, session) if isinstance(adapter, Resolver) else unique
-        resolved = _last_per_key(repo, kept)  # resolving can make two rows' keys equal
+        kept = adapter.resolve(repo.model, unique, session) if isinstance(adapter, Resolver) and unique else unique
+        derived = adapter.derive(repo.model, batch, session) if isinstance(adapter, Deriver) else Derived(())
+        origins.extend(zip(derived.origins, derived.rows, strict=True) if derived.origins else ())
+        given = [*kept, *derived.rows]
+        resolved = _last_per_key(repo, given)  # resolving can make two rows' keys equal
+        if not resolved and not derived.rejected:
+            continue
         result = repo(session).upsert_many(resolved)
         counts[repo.model.__tablename__] = TableCounts(
             result.inserted,
             result.updated,
             result.unchanged,
-            rejected=len(unique) - len(kept),
-            duplicates=(len(rows) - len(unique)) + (len(kept) - len(resolved)),
+            rejected=len(unique) - len(kept) + derived.rejected,
+            duplicates=(len(rows) - len(unique)) + (len(given) - len(resolved)),
         )
-    return counts
+    return counts, origins
 
 
 def _last_per_key(repo: type[BaseRepository[Any]], rows: list[SQLModel]) -> list[SQLModel]:
