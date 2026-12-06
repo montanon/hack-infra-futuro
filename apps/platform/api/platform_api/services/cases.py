@@ -26,7 +26,14 @@ from hif_db.models import CaseEvent, SeiaCase
 from hif_db.repositories.cases import CaseListing, CaseRepository
 from platform_api.services import inbox, step_records
 from platform_api.services import seia_fsm_gen as fsm
-from platform_api.services.case_facts import KIND_FACTS, Window, guard_facts, legal_day, participation_closed
+from platform_api.services.case_facts import (
+    KIND_FACTS,
+    Window,
+    attainable,
+    guard_facts,
+    legal_day,
+    participation_closed,
+)
 from platform_api.services.notifications import fanout
 
 # The public surface, with the guard-fact names re-exported from case_facts (callers read cases.<name>).
@@ -326,18 +333,27 @@ ALREADY_HOLDS: dict[fsm.Event, str] = {fsm.Event.OPEN_PAC: "pac_open"}
 
 
 def offered_events(state: fsm.State, actor: fsm.Actor, facts: Iterable[str]) -> list[EnabledEvent]:
-    """The moves a case view offers: the enabled events, less those with nothing to act on.
+    """The moves a case view offers: the enabled events, less those with nothing to act on and those
+    that can only be refused.
 
-    A move refused for another reason (the ICE before participation closes) is still offered, with
-    what is missing, so the kernel's refusal and its source are shown (HIF-168, rehearsal).
+    A move refused for a fact the case can still come to hold (the ICE before participation closes)
+    is still offered, with what is missing, so the kernel's refusal and its source are shown (HIF-168,
+    rehearsal). One missing a fact no one can make true (the other instrument's kind, a fact the server
+    neither derives nor stores) is not.
     """
     known = frozenset(facts)
     return [e for e in enabled_events(state, actor, known) if is_offered(e.event, e.missing_guards, known)]
 
 
 def is_offered(event: fsm.Event, missing_guards: Iterable[str], facts: frozenset[str]) -> bool:
-    """A case view offers a move unless it has nothing to act on, or its outcome already holds."""
-    return not NOTHING_TO_ACT_ON & set(missing_guards) and ALREADY_HOLDS.get(event) not in facts
+    """A case view offers a move unless it has nothing to act on, it misses a fact that can never come
+    to hold on the case, or its outcome already holds."""
+    missing = set(missing_guards)
+    return (
+        not NOTHING_TO_ACT_ON & missing
+        and all(attainable(g, facts) for g in missing)
+        and ALREADY_HOLDS.get(event) not in facts
+    )
 
 
 def enabled_events(state: fsm.State, actor: fsm.Actor, facts: Iterable[str] = ()) -> list[EnabledEvent]:
