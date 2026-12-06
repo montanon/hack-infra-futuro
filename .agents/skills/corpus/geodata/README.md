@@ -10,7 +10,6 @@
 | Tsunami, volcanic, wildfire and landslide layers, climate risk by commune, DEM and satellite imagery | [hazards-and-imagery.md](hazards-and-imagery.md) |
 | Conversion commands, ArcGIS REST and WFS querying, storage choice for this repo, MapLibre and basemaps, licences | [tooling.md](tooling.md) |
 | Which downloaded file (in `data/seia/geodata/`) answers which need, with feature counts | [layers-index.md](layers-index.md) |
-| Which official source serves protected/conservation areas and indigenous communities, in what format, CRS and licence, and whether it loads into PostGIS today | [conservation-indigenous.md](conservation-indigenous.md) |
 
 Open spatial data for Chile, researched on 2026-12-05 for Track 01 (Ciudades y Territorio).
 Every endpoint marked *tested* answered a script on that day. Government servers are slow and
