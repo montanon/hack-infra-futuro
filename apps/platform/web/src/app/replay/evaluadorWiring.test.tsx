@@ -2,7 +2,7 @@
 // feature's startSimulation (POST /api/simulations).
 import { renderWithQuery } from "@hif/web/testing";
 import { ToastProvider } from "@hif/web/ui";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { createElement, Suspense } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -96,6 +96,18 @@ describe("the evaluador's case page", () => {
         "El procedimiento no permite este paso: falta un antecedente. Fuente: RSEIA art. 31."
       )
     ).toBeInTheDocument();
+  });
+
+  it("offers it inside «Ahora te toca», under the read-only note, and not on the other tabs", async () => {
+    api.getCase.mockResolvedValue(aCase({ id: 12, mode: "replay", history: HISTORY }));
+    showCase(12);
+
+    const panel = await screen.findByRole("tabpanel");
+    expect(await within(panel).findByText("Simular desde aquí")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Historia" }));
+    await waitFor(() => {
+      expect(screen.queryByText("Simular desde aquí")).toBeNull();
+    });
   });
 
   it("does not offer it on a simulation", async () => {

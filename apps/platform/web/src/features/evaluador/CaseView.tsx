@@ -77,10 +77,12 @@ interface TabsProps {
   actor: CaseActor;
   /** The history, drawn by app/case's CaseTimeline (passed in by app/wiring). */
   timeline: (parts: TimelineParts) => ReactNode;
+  /** Shown under the moves in "Ahora te toca" (app/ composes it in). */
+  nowExtra?: ReactNode;
 }
 
 /** The evaluador's case page, inside the shared frame: Ahora te toca · Observaciones · Historia · Documentos. */
-export function CaseTabs({ caseData, actor, timeline }: TabsProps) {
+export function CaseTabs({ caseData, actor, timeline, nowExtra }: TabsProps) {
   return (
     <Tabs
       label="Secciones del caso"
@@ -88,7 +90,12 @@ export function CaseTabs({ caseData, actor, timeline }: TabsProps) {
         {
           id: "ahora",
           label: "Ahora te toca",
-          content: <NowTab caseId={caseData.id} actor={actor} />,
+          content: (
+            <>
+              <NowTab caseId={caseData.id} actor={actor} />
+              {nowExtra}
+            </>
+          ),
         },
         {
           id: "observaciones",

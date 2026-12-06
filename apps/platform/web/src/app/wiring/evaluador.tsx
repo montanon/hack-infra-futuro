@@ -1,6 +1,5 @@
 // The evaluador's screens: the feature composed with the shared case list and case page, and what
 // other features own (the follow button).
-import { Stack } from "@hif/web/ui";
 import { lazy } from "react";
 
 import type { Screen } from "../screens";
@@ -46,16 +45,12 @@ export const EVALUADOR_SCREENS: Screen[] = [
                 breadcrumb={[{ label: "Casos", onClick: onBack }]}
                 follow={<FollowButton caseId={caseId} />}
               >
-                {(caseData) => (
-                  <Stack gap={4}>
-                    {/* A real expediente: "Simular desde aquí" above the tabs (nothing otherwise). */}
-                    {simulateFromHere(caseData, startSimulation)}
-                    {children(caseData)}
-                  </Stack>
-                )}
+                {children}
               </LoadedCaseFrame>
             )}
             timeline={(parts) => <CaseTimeline {...parts} />}
+            // A real expediente: "Simular desde aquí" under its read-only note (nothing otherwise).
+            nowExtra={(caseData) => simulateFromHere(caseData, startSimulation)}
           />
         ),
       };
