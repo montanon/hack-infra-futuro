@@ -156,3 +156,30 @@ def test_a_stopped_clock_cannot_stop_again_and_a_running_one_cannot_resume() -> 
 
     assert stopped.stop(date(2024, 4, 25), fsm.State.AWAITING_ADENDA) is None
     assert clock.resume(date(2024, 4, 25)) is None
+
+
+def test_the_python_calendar_bounds_come_from_the_lean_holiday_years() -> None:
+    years = {h.day.year for h in fsm.HOLIDAYS}
+
+    assert fsm.CALENDAR_START == date(min(years), 1, 1)
+    assert fsm.CALENDAR_END == date(max(years), 12, 31)
+
+
+def test_holidays_not_confirmed_by_an_official_source_say_why() -> None:
+    by_day = {h.day: h for h in fsm.HOLIDAYS}
+
+    assert by_day[date(2027, 6, 21)].unverified  # solstice, and 2027 is still ahead
+    assert by_day[date(2024, 6, 20)].unverified  # solstice date from the press, not SHOA
+    assert by_day[date(2025, 5, 1)].unverified  # Ley 19.973 presupposes the holiday
+    assert by_day[date(2027, 1, 1)].unverified  # future year: one-off laws may still come
+    assert not by_day[date(2022, 9, 16)].unverified  # Ley 21.482, read on leychile.cl
+    assert not by_day[date(2021, 6, 21)].unverified  # fixed by Ley 21.357 itself
+
+
+def test_a_clock_cannot_stop_or_resume_before_the_day_it_last_changed() -> None:
+    clock = fsm.Clock.start(date(2024, 4, 22))
+    assert clock.stop(date(2024, 4, 19), fsm.State.AWAITING_ADENDA) is None
+
+    stopped = clock.stop(date(2024, 4, 24), fsm.State.AWAITING_ADENDA)
+    assert stopped is not None
+    assert stopped.resume(date(2024, 4, 10)) is None
