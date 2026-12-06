@@ -23,6 +23,30 @@ written and proved in Lean 4, and each step cites its article of law. Built at
 | The numbers behind the claims | [Results](#results) |
 | The platform working, recorded | [Videos](#videos) |
 
+### Un expediente, tres miradas
+
+```mermaid
+flowchart TB
+    E["Empresas con proyectos<br/>Titulares"]
+    G["Agentes de gobierno<br/>Evaluadores y servicios"]
+    C["Ciudadanía<br/>Vecinas, vecinos y organizaciones"]
+    EXP["Un expediente<br/>y la fuente legal de cada paso"]
+    E ---|"Ingreso y observaciones"| G
+    G ---|"Participación ciudadana"| C
+    C ---|"Transparencia del proyecto"| E
+    EXP -.- E
+    EXP -.- G
+    EXP -.- C
+```
+
+This is the triad from the landing page ([`apps/platform/web/src/features/landing/Triad.tsx`](apps/platform/web/src/features/landing/Triad.tsx), labels from `audiences.ts`): three parties around one expediente, each step tied to its legal source.
+
+| Party | What it gets | Moment |
+|---|---|---|
+| Empresas con proyectos | Llega a la evaluación sabiendo qué te van a pedir. | Antes de ingresar |
+| Agentes de gobierno | Avanza el expediente solo por los pasos que la ley permite. | Durante la evaluación |
+| Ciudadanía | Entiende qué se quiere construir cerca de ti, y opina con base. | En tu territorio |
+
 ## The problem
 
 All figures are sourced, dated and rated in [`pitch/sources.md`](pitch/sources.md) (IDs in brackets).
