@@ -95,6 +95,7 @@ class FakeRecorder:
     can see which of those writes were committed (each in its own transaction, or with its batch)."""
 
     calls: list[tuple[str, Any]] = field(default_factory=list)
+    derived: list[tuple[str, SQLModel]] = field(default_factory=list)
     fail_on_finish: bool = False
 
     def start_run(self, session: Session, slug: str, version: str) -> int:
@@ -102,7 +103,15 @@ class FakeRecorder:
         session.add(UnhashedProbe(source_ref="run", name="started"))
         return 7
 
-    def record(self, session: Session, run_id: int, records: Sequence[SourceRecord]) -> None:
+    def record(
+        self,
+        session: Session,
+        run_id: int,
+        records: Sequence[SourceRecord],
+        *,
+        derived: Sequence[tuple[str, SQLModel]] = (),
+    ) -> None:
+        self.derived.extend(derived)
         refs = [r.source_ref for r in records]
         self.calls.append(("record", (run_id, refs)))
         session.add(UnhashedProbe(source_ref="batch:" + ",".join(refs), name="recorded"))
@@ -152,12 +161,13 @@ class DerivingAdapter:
         refs = {ref for ref, _ in wanted}
         found = session.execute(select(col(Parent.ref), col(Parent.id)).where(col(Parent.ref).in_(refs)))
         ids = dict(found.all())
+        kept = [(ref, label) for ref, label in sorted(wanted) if ref in ids]
         rows = [
             Child(parent_id=ids[ref], parent_ref=ref, label=label, content_sha256=sha(ref, label))
-            for ref, label in sorted(wanted)
-            if ref in ids
+            for ref, label in kept
         ]
-        return Derived(rows, rejected=len(wanted) - len(rows))
+        # Each child came from its parent's record, whose source_ref is the parent's ref.
+        return Derived(rows, rejected=len(wanted) - len(rows), origins=[ref for ref, _ in kept])
 
 
 def family(ref: str, *children: str, with_parent: bool = True) -> SourceRecord:

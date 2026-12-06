@@ -163,7 +163,7 @@ class SnapshotAdapter:
         )
         cuts = _comuna_cuts(session)
         rows = [self._expediente(listing, projects[listing.project_key], cuts) for listing in listings]
-        return Derived(rows, rejected)
+        return Derived(rows, rejected, origins=[str(listing.seia_id) for listing in listings])
 
     def _expediente(self, listing: Listing, project_id: int, cuts: Mapping[str, str]) -> Expediente:
         unresolved = [n for n in listing.comuna_names if name_key(n) not in cuts]
@@ -205,6 +205,7 @@ class SnapshotAdapter:
         )
         cuts = _comuna_cuts(session)
         rows: list[SQLModel] = []
+        origins: list[str] = []
         for listing in listings:
             for comuna in listing.comuna_names:
                 cut = cuts.get(name_key(comuna))
@@ -212,7 +213,8 @@ class SnapshotAdapter:
                     rejected += 1
                     continue
                 rows.append(ExpedienteComuna(expediente_id=ids[listing.seia_id], comuna_cut=cut, basis="listed"))
-        return Derived(rows, rejected)
+                origins.append(str(listing.seia_id))
+        return Derived(rows, rejected, origins)
 
 
 def _listings(records: Sequence[SourceRecord]) -> tuple[list[Listing], int]:

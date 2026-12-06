@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.engine import Engine
 from sqlmodel import SQLModel, col
 
-from hif_db.importing import ImportRunError, NoProvenance, TableCounts, by_dependency, run_import
+from hif_db.importing import Derived, ImportRunError, NoProvenance, TableCounts, by_dependency, run_import
 from hif_db.service import DatabaseService
 from tests.db.import_probe import (
     Child,
@@ -275,6 +275,22 @@ def test_a_rerun_of_derived_rows_changes_nothing(db: DatabaseService) -> None:
     again = run_import(db, DerivingAdapter([family("p1", "a", "b")]), ORDER, out=io.StringIO())
 
     assert again.totals() == (0, 0, 3, 0)
+
+
+def test_provenance_is_told_which_record_each_derived_row_came_from(db: DatabaseService) -> None:
+    recorder = FakeRecorder()
+
+    run_import(
+        db, DerivingAdapter([family("p1", "a", "b"), family("p2", "a")]), ORDER, provenance=recorder, out=io.StringIO()
+    )
+
+    told = sorted((origin, row.label) for origin, row in recorder.derived if isinstance(row, Child))
+    assert told == [("p1", "a"), ("p1", "b"), ("p2", "a")]
+
+
+def test_derived_origins_must_match_its_rows_one_to_one() -> None:
+    with pytest.raises(ValueError, match="2 rows but 1 origins"):
+        Derived([child("p1", "a"), child("p1", "b")], origins=["p1"])
 
 
 def test_a_failure_while_deriving_rolls_back_the_whole_batch(db: DatabaseService) -> None:

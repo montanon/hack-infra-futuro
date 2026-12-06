@@ -71,8 +71,16 @@ class Adapter(Protocol):
 
 @dataclass(frozen=True)
 class Derived:
+    """Rows built by ``derive``. ``origins[i]`` is the ``source_ref`` of the record ``rows[i]`` came from,
+    so provenance links derived rows as it links a record's own; give one per row, or none."""
+
     rows: Sequence[SQLModel]
     rejected: int = 0
+    origins: Sequence[str] = ()
+
+    def __post_init__(self) -> None:
+        if self.origins and len(self.origins) != len(self.rows):
+            raise ValueError(f"Derived has {len(self.rows)} rows but {len(self.origins)} origins")
 
 
 @runtime_checkable
@@ -95,7 +103,16 @@ class ProvenanceRecorder(Protocol):
 
     def start_run(self, session: Session, slug: str, version: str) -> Any: ...
 
-    def record(self, session: Session, run_id: Any, records: Sequence[SourceRecord]) -> None: ...
+    def record(
+        self,
+        session: Session,
+        run_id: Any,
+        records: Sequence[SourceRecord],
+        *,
+        derived: Sequence[tuple[str, SQLModel]] = (),
+    ) -> None:
+        """``derived``: (origin ``source_ref``, row) for each derived row written in the batch."""
+        ...
 
     def finish_run(
         self, session: Session, run_id: Any, report: "ImportReport", error: BaseException | None
@@ -110,7 +127,14 @@ class NoProvenance(ProvenanceRecorder):
         return None
 
     @override
-    def record(self, session: Session, run_id: Any, records: Sequence[SourceRecord]) -> None:
+    def record(
+        self,
+        session: Session,
+        run_id: Any,
+        records: Sequence[SourceRecord],
+        *,
+        derived: Sequence[tuple[str, SQLModel]] = (),
+    ) -> None:
         return None
 
     @override
@@ -254,7 +278,9 @@ def _dry_run(
 ) -> None:
     with db.session() as session:
         try:
-            _drive(adapter, batch_size, report, lambda batch: report.add(_load_batch(session, adapter, order, batch)))
+            _drive(
+                adapter, batch_size, report, lambda batch: report.add(_load_batch(session, adapter, order, batch)[0])
+            )
         finally:
             session.rollback()
 
@@ -290,8 +316,8 @@ class _Run:
 
     def _load(self, batch: Batch) -> None:
         with self.db.transaction() as session:
-            counts = _load_batch(session, self.adapter, self.order, batch)
-            self.provenance.record(session, self.run_id, batch)
+            counts, derived = _load_batch(session, self.adapter, self.order, batch)
+            self.provenance.record(session, self.run_id, batch, derived=derived)
         self.report.add(counts)  # only once the batch has committed
 
     def _finish(self, error: BaseException | None) -> None:
@@ -301,7 +327,8 @@ class _Run:
 
 def _load_batch(
     session: Session, adapter: Adapter, order: Repositories, batch: Sequence[SourceRecord]
-) -> dict[str, TableCounts]:
+) -> tuple[dict[str, TableCounts], list[tuple[str, SQLModel]]]:
+    """The batch's counts per table, and (origin, row) for every derived row that carries its origin."""
     by_model: dict[type[SQLModel], list[SQLModel]] = defaultdict(list)
     known = {repo.model for repo in order}
     for rec in batch:
@@ -310,11 +337,13 @@ def _load_batch(
                 raise TypeError(f"record {rec.source_ref!r} has a {type(row).__name__} row, and no repository for it")
             by_model[type(row)].append(row)
     counts: dict[str, TableCounts] = {}
+    origins: list[tuple[str, SQLModel]] = []
     for repo in order:
         rows = by_model.get(repo.model, [])
         unique = _last_per_key(repo, rows)
         kept = adapter.resolve(repo.model, unique, session) if isinstance(adapter, Resolver) and unique else unique
         derived = adapter.derive(repo.model, batch, session) if isinstance(adapter, Deriver) else Derived(())
+        origins.extend(zip(derived.origins, derived.rows, strict=True) if derived.origins else ())
         given = [*kept, *derived.rows]
         resolved = _last_per_key(repo, given)  # resolving can make two rows' keys equal
         if not resolved and not derived.rejected:
@@ -327,7 +356,7 @@ def _load_batch(
             rejected=len(unique) - len(kept) + derived.rejected,
             duplicates=(len(rows) - len(unique)) + (len(given) - len(resolved)),
         )
-    return counts
+    return counts, origins
 
 
 def _last_per_key(repo: type[BaseRepository[Any]], rows: list[SQLModel]) -> list[SQLModel]:
