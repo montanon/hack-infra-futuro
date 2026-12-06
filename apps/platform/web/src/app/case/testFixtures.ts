@@ -98,3 +98,36 @@ export function aWindow(over: Partial<ParticipationWindow> = {}): ParticipationW
     ...over,
   };
 }
+
+const KIMAL_REGIONS = ["Antofagasta", "Atacama", "Coquimbo", "Valparaíso", "Metropolitana"];
+
+/** Kimal – Lo Aguirre as e-SEIA lists it: 5 regiones, 35 comunas, US$ 1.480 millones. */
+export function kimalProject(over: Partial<Project> = {}): Project {
+  return aProject({
+    name: "Línea de Transmisión Eléctrica HVDC Kimal - Lo Aguirre",
+    expedientes: [
+      anExpediente({
+        name: "Línea de Transmisión Eléctrica HVDC Kimal - Lo Aguirre",
+        titular_name: "Conexión Kimal Lo Aguirre S.A",
+        filed_on: "2023-10-31",
+        qualified_on: "2025-11-13",
+        investment_usd: "1480000000.0",
+        listing_status: "Aprobado",
+        typology_letter: "b.1",
+        typology_name: "b.1) Líneas de transmisión eléctrica de alto voltaje",
+        url: "https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2160211381",
+      }),
+    ],
+    regions: KIMAL_REGIONS.map((name, i) => ({ code: i + 2, name, roman: "" })),
+    comunas: Array.from({ length: 35 }, (_, i) => ({
+      cut: String(1000 + i),
+      name: `Comuna ${String(i + 1)}`,
+      region_code: 2,
+    })),
+    ...over,
+  });
+}
+
+/** A simulation's own expediente on the platform: no listing data at all. */
+export const platformExpediente = (name: string) =>
+  anExpediente({ name, seia_id: null, instrument: null, titular_name: null, filed_on: null });
