@@ -1,5 +1,5 @@
 # Tipología letters in the inventory (LETRA_TIPOLOGIA)
-- Sources: `data/seed/seia/proyectos_seia.csv` (snapshot 2026-12-02, see `docs/data/seia-seed.md`), RSEIA art. 3 via entry.md, Ley 21.813 art. 44 via reforms.md
+- Sources: `data/seed/seia/proyectos_seia.csv` (snapshot 2026-12-02, see `docs/data/seia-seed.md`), RSEIA art. 3 consolidated text (LeyChile, DS 40/2012 MMA, idNorma 1053563), Ley 21.813 art. 44 via reforms.md
 - Last verified: 2026-12-06
 - Confidence: second-hand
 
@@ -22,6 +22,15 @@ More traps:
   instead of a subletter.
 - `NOMBRE_TIPOLOGIA` text varies within a single letter and list (typos, old thresholds,
   "puedan"/"pueden"): the name is not a controlled vocabulary.
+- The radioactive letters are a sharp case of the two-list trap. **Official RSEIA art. 3**
+  (consolidated text; confidence **official**, LeyChile): ñ.2 is explosive substances, ñ.6 is
+  **production, storage, disposal or reuse of radioactive substances**, and ñ.7 is their
+  **overland transport**. The snapshot's list-1 rows disagree: they put radioactive
+  production at `ñ.2` and label **both** `ñ.6` (5 rows) and `ñ.7` (2 rows) "Transporte por
+  medios terrestres de sustancias radiactivas" — the ñ.7 rows even misspell it
+  "radioactivas". Never take the ñ meaning from a snapshot row; use RSEIA art. 3.
+- `ñ.5` in the official text is overland transport of toxic, explosive, flammable, corrosive
+  or reactive substances at ≥ 2,500 t/day for a semester or more.
 - Letters `f.2` (vías de navegación) and `q.` (aplicación masiva de químicos) are in the
   official catalog but have zero rows in the snapshot.
 - Data centers have **no tipología of their own**: they enter case by case, in practice via
