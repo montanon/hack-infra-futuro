@@ -45,13 +45,17 @@ SEA's public project inventory, `data/seed/seia/proyectos_seia.csv`, export of 2
 measured 2026-12-06; the SEA's pages give no definition):
 - **Counts:** 681 projects carry the status, 627 DIAs and 54 EIAs.
 - **Filing years:** none was filed before 2010 except one in 1999. Early termination
-  exists only since Ley 19.300 arts. 15 bis and 18 bis.
-- **Time from filing to the status date** (`FECHA_CALIFICACION`):
+  exists only since Ley 19.300 arts. 18 bis (DIA) and 15 bis (EIA), so the 1999 row predates
+  the mechanism: a legacy status or a data anomaly. The inference covers the other 680.
+- **Time from filing to the status date** (`FECHA_CALIFICACION`, from filing; the windows run
+  from admission, about 5 días hábiles later):
   - DIAs: median 43 calendar days (p10 39, p90 49), about 30 días hábiles.
   - EIAs: median 58 (p10 56, p90 85), about 40.
-  - These are the early-termination windows: DIA 30 días, EIA 40 (`procedure.md`).
-- **What the model does with it:** the kernel maps the status to `early_terminated`. Treat
-  that mapping as inferred until an SEA resolution on one of these expedientes confirms it.
+  - The median cases sit at the early-termination windows, DIA 30 días and EIA 40
+    (`procedure.md`). The EIA tail (p90 85) runs past it, probably because of suspensions.
+- **What the model does with it** (second-hand): the case importer proposed in HIF-139 maps the
+  status to the kernel's `early_terminated`. Treat that as inferred until an SEA resolution on
+  one of these expedientes confirms it.
 
 **Not verified:** the results' columns and the expediente URL pattern (commonly
 `https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=<id>`; confirm before
