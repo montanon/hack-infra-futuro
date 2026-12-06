@@ -157,6 +157,12 @@ def test_a_failed_first_jwks_fetch_is_retried_at_once(cognito_client: TestClient
     assert _write(cognito_client, _bearer(pool.token())) == 201  # no 30 s lock-out after a failure
 
 
+def test_a_case_step_needs_a_caller(cognito_client: TestClient, disabled_client: TestClient) -> None:
+    step = {"event": "x", "actor": "x", "idempotency_key": "k"}
+    assert cognito_client.post("/api/cases/1/events", json=step).status_code == 401
+    assert disabled_client.post("/api/cases/1/events", json=step).status_code == 503
+
+
 def test_reads_need_no_token(cognito_client: TestClient) -> None:
     assert cognito_client.get("/api/items").status_code == 200
     assert cognito_client.get("/api/projects", params={"lat": -33.45, "lon": -70.66}).status_code == 200
