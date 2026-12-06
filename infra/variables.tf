@@ -261,10 +261,12 @@ variable "auth_subdomain" {
   default     = "auth"
 }
 
-variable "resend_env_name" {
-  description = "Name of the env var that carries the Resend API key into the api containers (the key itself is set by hand in Secrets Manager, see infra/README.md)."
-  type        = string
-  default     = "PLATFORM_RESEND_API_KEY"
+variable "app_secrets" {
+  description = "Secrets the api containers read as env vars: env var name => secret name under the project prefix (hif/<name>). Each becomes a Secrets Manager secret created with a placeholder; set the value by hand (infra/app_secrets.tf). Names are the ones in .env.sample."
+  type        = map(string)
+  default = {
+    RESEND_API_KEY = "resend-api-key"
+  }
 }
 
 variable "extra_dns_records" {

@@ -30,6 +30,7 @@ services:
       DB_NAME: ${DB_NAME:-hif}
       DB_USER: ${DB_USER:-hif}
       DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env (cp .env.sample .env)}
+      RESEND_API_KEY: ${RESEND_API_KEY:-} # from .env; on ECS it comes from Secrets Manager (infra/app_secrets.tf)
     ports: ["127.0.0.1:${PLATFORM_API_PORT:-8000}:8000"]
     depends_on:
       db:

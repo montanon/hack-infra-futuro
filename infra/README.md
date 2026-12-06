@@ -99,14 +99,17 @@ secret. Reads stay public; writes need a signed-in user.
 
 - **Invite a person** (self sign-up is off, `cognito_self_signup`): `terraform output -raw cognito_invite_command`,
   replace both e-mails, run it. Cognito e-mails a temporary password; the first sign-in asks for a new one.
-- **Resend** (all e-mail from the app; Cognito only does OAuth): Terraform creates the secret `hif/resend-api-key`
-  with a placeholder and injects it into the api container as `PLATFORM_RESEND_API_KEY` (`resend_env_name`). Set the real
-  key once, then roll the api:
-  `aws secretsmanager put-secret-value --secret-id hif/resend-api-key --secret-string '<key>'` and `scripts/deploy.sh --skip-terraform`.
-  To verify the sending domain, put the records Resend shows (SPF, DKIM, MX) in `extra_dns_records` in `terraform.tfvars`
-  (each as `{ name = "<host Resend shows>", type = "<TXT, MX or CNAME>", records = ["<value Resend shows>"] }`) and apply.
-  Cognito's own mails (invitation, verification code, forgot password) still use Cognito's default sender: sending them
-  through Resend needs a Cognito mail trigger (a Lambda), which is not built yet.
+- **App secrets** (`app_secrets`, `app_secrets.tf`): the env vars the app reads from `.env` that must not live in the
+  repository. Today `RESEND_API_KEY`, secret `hif/resend-api-key`. Terraform creates each secret with a placeholder,
+  ECS injects it into the api container under the same env var name, and the execution role may read it; Terraform never
+  overwrites the value. Set it once, then roll the api:
+  `aws secretsmanager put-secret-value --secret-id hif/resend-api-key --secret-string '<key>'` and
+  `scripts/deploy.sh --skip-terraform`. Another one (for example `ELEVENLABS_API_KEY`): add `ELEVENLABS_API_KEY =
+  "elevenlabs-api-key"` to `app_secrets`, apply, set the value. Docker Compose reads the same names from `.env`.
+- **Resend sending domain**: put the records Resend shows (SPF, DKIM, MX) in `extra_dns_records.auto.tfvars` (committed
+  on purpose: they are public DNS data, and CI applies with no local tfvars), as `{ name = "<host>", type = "<TXT, MX or
+  CNAME>", records = ["<value>"] }`, then apply. Cognito only does OAuth; its own mails (invitation, verification, forgot
+  password) still use Cognito's default sender until a Cognito mail trigger sends them through Resend (not built).
 - **E-mail quota**: Cognito's default sender has a small daily limit. To invite many people at once, configure SES as
   the pool's sender first.
 - **Sign in from the dev server against the real pool**: `http://localhost:5173/` is an allowed redirect

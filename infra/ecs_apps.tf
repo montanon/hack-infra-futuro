@@ -15,7 +15,7 @@ locals {
 
     portMappings = [{ containerPort = var.api_port, protocol = "tcp" }]
     environment  = concat(local.db_env, local.auth_env)
-    secrets      = concat(local.db_password_secret, local.resend_secret)
+    secrets      = concat(local.db_password_secret, local.app_secret_env)
 
     healthCheck = {
       command     = ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:${var.api_port}${var.api_health_path}', timeout=3)"]

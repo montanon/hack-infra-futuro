@@ -31,12 +31,12 @@ resource "aws_iam_role_policy_attachment" "execution" {
 data "aws_iam_policy_document" "execution_secret" {
   statement {
     actions   = ["secretsmanager:GetSecretValue"]
-    resources = [aws_secretsmanager_secret.db.arn, aws_secretsmanager_secret.resend.arn]
+    resources = concat([aws_secretsmanager_secret.db.arn], [for s in aws_secretsmanager_secret.app : s.arn])
   }
 }
 
 resource "aws_iam_role_policy" "execution_secret" {
-  name   = "read-db-password" # also grants the Resend key; renaming would replace the policy
+  name   = "read-db-password" # also grants var.app_secrets; renaming would replace the policy
   role   = aws_iam_role.execution.id
   policy = data.aws_iam_policy_document.execution_secret.json
 }
