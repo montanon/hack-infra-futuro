@@ -10,6 +10,7 @@ from platform_api.api.schemas import (
     ComunaOut,
     ExpedienteFichaOut,
     ExpedienteOut,
+    ExpedienteRecordOut,
     ExpedienteSummary,
     MapProjectOut,
     MapProjectsOut,
@@ -102,6 +103,7 @@ def get_expediente(seia_id: Annotated[int, Path(ge=1, le=2**63 - 1)], session: S
             if found.pack is not None
             else None
         ),
+        records=[ExpedienteRecordOut(date=r.date, kind=r.kind, title=r.title, url=r.url) for r in found.records],
     )
 
 

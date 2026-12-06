@@ -61,20 +61,56 @@ function Observation({ problem }: { problem: Problem }) {
   );
 }
 
+type TimelineRecord = ExpedienteFicha["records"][number];
+
+function RecordRow({ record }: { record: TimelineRecord }) {
+  return (
+    <li className="project-ficha-observation">
+      <p className="project-ficha-observation-head">
+        {record.date ?? "sin fecha"} · {record.kind}
+      </p>
+      <p>{record.title}</p>
+      {record.url !== null ? (
+        <a href={record.url} target="_blank" rel="noreferrer">
+          Ver documento
+        </a>
+      ) : null}
+    </li>
+  );
+}
+
 function FichaTimeline({ ficha }: { ficha: ExpedienteFicha }) {
-  const events = ficha.pack !== null ? packEvents(ficha.pack) : inventoryEvents(ficha.expediente);
+  // The mined pack wins; otherwise the actuaciones the database holds (HIF-227); otherwise
+  // say plainly we lack them and keep only the two dates the inventory carries (HIF-183).
+  if (ficha.pack !== null) {
+    return (
+      <>
+        <h4>Línea de tiempo</h4>
+        <Timeline events={packEvents(ficha.pack)} caption="Línea de tiempo del proyecto" />
+      </>
+    );
+  }
   return (
     <>
       <h4>Línea de tiempo</h4>
-      {ficha.pack === null ? (
-        // Most expedientes are not mined yet (HIF-183): say so plainly where the actuaciones
-        // would be, and keep only the two dates the inventory really carries.
-        <EmptyState
-          title="Aún no tenemos las actuaciones de este expediente"
-          description="El inventario solo trae las fechas de presentación y calificación."
-        />
-      ) : null}
-      <Timeline events={events} caption="Línea de tiempo del proyecto" />
+      {ficha.records.length > 0 ? (
+        <ul className="project-ficha-observations" aria-label="Actuaciones del expediente">
+          {ficha.records.map((record, index) => (
+            <RecordRow key={`${record.date ?? "x"}-${String(index)}`} record={record} />
+          ))}
+        </ul>
+      ) : (
+        <>
+          <EmptyState
+            title="Aún no tenemos las actuaciones de este expediente"
+            description="El inventario solo trae las fechas de presentación y calificación."
+          />
+          <Timeline
+            events={inventoryEvents(ficha.expediente)}
+            caption="Línea de tiempo del proyecto"
+          />
+        </>
+      )}
     </>
   );
 }

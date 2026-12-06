@@ -96,12 +96,24 @@ class ExpedienteOut(ExpedienteSummary):
     lat: float | None = Field(description="Set only for a surveyed point.")
 
 
+class ExpedienteRecordOut(BaseModel):
+    """One actuación of the expediente as the database holds it: a proceeding or a document of one."""
+
+    date: date | None
+    kind: str = Field(description="The proceeding kind or the document type, as stored.")
+    title: str
+    url: str | None = Field(description="The e-SEIA document URL when the database has one.")
+
+
 class ExpedienteFichaOut(BaseModel):
     """One expediente for the ficha (HIF-51): its e-SEIA listing data, and its extracted
     document pack when the expediente was mined — `null` while it was not, never invented."""
 
     expediente: ExpedienteOut
     pack: ExpedientePackOut | None
+    records: list[ExpedienteRecordOut] = Field(
+        description="The expediente's proceedings and their documents from the database, oldest first, undated last."
+    )
 
 
 class RegionOut(BaseModel):

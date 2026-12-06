@@ -932,11 +932,20 @@
                 "type": "null"
               }
             ]
+          },
+          "records": {
+            "description": "The expediente's proceedings and their documents from the database, oldest first, undated last.",
+            "items": {
+              "$ref": "#/components/schemas/ExpedienteRecordOut"
+            },
+            "title": "Records",
+            "type": "array"
           }
         },
         "required": [
           "expediente",
-          "pack"
+          "pack",
+          "records"
         ],
         "title": "ExpedienteFichaOut",
         "type": "object"
@@ -1174,6 +1183,52 @@
           "problems_coverage"
         ],
         "title": "ExpedientePackOut",
+        "type": "object"
+      },
+      "ExpedienteRecordOut": {
+        "description": "One actuaci\u00f3n of the expediente as the database holds it: a proceeding or a document of one.",
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "kind": {
+            "description": "The proceeding kind or the document type, as stored.",
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The e-SEIA document URL when the database has one.",
+            "title": "Url"
+          }
+        },
+        "required": [
+          "date",
+          "kind",
+          "title",
+          "url"
+        ],
+        "title": "ExpedienteRecordOut",
         "type": "object"
       },
       "ExpedienteSummary": {

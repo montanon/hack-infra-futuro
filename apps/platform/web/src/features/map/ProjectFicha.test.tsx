@@ -36,7 +36,7 @@ function listing(overrides: Partial<Listing> = {}): Listing {
 }
 
 function inventoryOnly(overrides: Partial<Listing> = {}): ExpedienteFicha {
-  return { expediente: listing(overrides), pack: null };
+  return { expediente: listing(overrides), pack: null, records: [] };
 }
 
 function mined(): ExpedienteFicha {
@@ -45,6 +45,7 @@ function mined(): ExpedienteFicha {
   return {
     expediente: listing({ listing_status: "Aprobado", qualified_on: "2024-12-20" }),
     pack,
+    records: [],
   };
 }
 
@@ -117,6 +118,47 @@ describe("ProjectFicha", () => {
     expect(ficha).toHaveTextContent("2020-08-12");
     expect(ficha).toHaveTextContent("en curso");
     expect(ficha).not.toHaveTextContent("ICSARA");
+  });
+
+  it("without a pack, the database records render as the timeline with document links (HIF-227)", async () => {
+    getExpediente.mockImplementation(() =>
+      Promise.resolve({
+        ...inventoryOnly(),
+        records: [
+          {
+            date: "2024-01-05",
+            kind: "Resolución",
+            title: "Res. Ex. 12",
+            url: "https://seia.test/doc/1",
+          },
+          { date: null, kind: "recurso", title: "R-1", url: null },
+        ],
+      })
+    );
+    renderFicha();
+
+    expect(await screen.findByText("Res. Ex. 12")).toBeInTheDocument();
+    expect(screen.getByText(/2024-01-05 · Resolución/)).toBeInTheDocument();
+    expect(screen.getByText(/sin fecha · recurso/)).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Ver documento" })).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Ver documento" })).toHaveAttribute(
+      "href",
+      "https://seia.test/doc/1"
+    );
+    expect(screen.queryByText(/Aún no tenemos las actuaciones/)).toBeNull();
+  });
+
+  it("with a pack, the pack timeline stays and records are not shown (HIF-227)", async () => {
+    getExpediente.mockImplementation(() =>
+      Promise.resolve({
+        ...mined(),
+        records: [{ date: "2024-01-05", kind: "Resolución", title: "Res. Ex. 12", url: null }],
+      })
+    );
+    renderFicha();
+
+    expect(await screen.findByRole("region", { name: "Ficha del proyecto" })).toBeInTheDocument();
+    expect(screen.queryByText("Res. Ex. 12")).toBeNull();
   });
 
   it("an expediente without a pack says plainly we lack its actuaciones, never the red error (HIF-183)", async () => {

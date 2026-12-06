@@ -876,6 +876,11 @@ export interface components {
     ExpedienteFichaOut: {
       expediente: components["schemas"]["ExpedienteOut"];
       pack: components["schemas"]["ExpedientePackOut"] | null;
+      /**
+       * Records
+       * @description The expediente's proceedings and their documents from the database, oldest first, undated last.
+       */
+      records: components["schemas"]["ExpedienteRecordOut"][];
     };
     /** ExpedienteOut */
     ExpedienteOut: {
@@ -940,6 +945,26 @@ export interface components {
       problems_coverage: components["schemas"]["ProblemsCoverageOut"];
       /** Source */
       source: string;
+    };
+    /**
+     * ExpedienteRecordOut
+     * @description One actuación of the expediente as the database holds it: a proceeding or a document of one.
+     */
+    ExpedienteRecordOut: {
+      /** Date */
+      date: string | null;
+      /**
+       * Kind
+       * @description The proceeding kind or the document type, as stored.
+       */
+      kind: string;
+      /** Title */
+      title: string;
+      /**
+       * Url
+       * @description The e-SEIA document URL when the database has one.
+       */
+      url: string | null;
     };
     /**
      * ExpedienteSummary
