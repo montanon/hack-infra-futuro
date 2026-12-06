@@ -19,6 +19,7 @@ written and proved in Lean 4, and each step cites its article of law. Built at
 | One case moved by three roles, each step checked by the kernel and citing its article | [Demo in 5 steps](#demo-in-5-steps); in production the role screens need an invited account |
 | The rules of the procedure, proved | [`formal/lean/`](formal/lean/) (74 theorems, no `sorry`), the Python generated from them, and CI failing on drift |
 | The kernel against real expedientes | [`pitch/evidence/replay-2026-12-06.txt`](pitch/evidence/replay-2026-12-06.txt): 142 of 180 real steps accepted |
+| The multi-pass SEIA evaluator benchmark (CLI) | [`docs/research/hif-147-seia-evaluator-results.md`](docs/research/hif-147-seia-evaluator-results.md), [`run_round_one.py`](apps/platform/api/platform_api/services/seia_evaluator/run_round_one.py), and the recorded ST5 run inside "Guía de revisión" (`?screen=guia-revision&rol=evaluador`) |
 | Why each decision was taken | [`docs/adr/`](docs/adr/README.md) |
 
 ## The problem
@@ -64,6 +65,16 @@ On `main`, with the demo database loaded (see [Demo](#demo-in-5-steps)):
   by the kernel ([`pitch/evidence/replay-2026-12-06.txt`](pitch/evidence/replay-2026-12-06.txt)).
 - **Sign-in** with Amazon Cognito (ADR-0029), **document upload** with parsing (ADR-0027,
   ADR-0032) and **notifications** from a Postgres outbox (ADR-0028).
+- **Multi-pass SEIA evaluator (CLI benchmark):** the round-1 pipeline (deduplication, mandatory
+  DIA content checks, N-run consensus and verification) and round-2 contracts live in
+  `apps/platform/api/platform_api/services/seia_evaluator/` and run offline via
+  [`run_round_one.py`](apps/platform/api/platform_api/services/seia_evaluator/run_round_one.py)
+  rather than from an API route. Its recorded 2026-12-06 ST5 benchmark (comparing Velum
+  `inkling-2-mini` against `GPT-6 Luna`, best variant `Sin duplicados`: 0,279 detectable recall,
+  0,431 formal precision, 0,565 clarification precision, 0,023 repetition, ~50 s and US$0.03/run;
+  ST5 is a development case) is documented in
+  [`docs/research/hif-147-seia-evaluator-results.md`](docs/research/hif-147-seia-evaluator-results.md)
+  and surfaced as a static snapshot in "Guía de revisión" (`?screen=guia-revision&rol=evaluador`).
 
 ## Demo in 5 steps
 

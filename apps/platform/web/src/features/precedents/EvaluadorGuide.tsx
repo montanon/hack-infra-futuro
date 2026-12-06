@@ -9,6 +9,9 @@ import { Heading, Spinner, Stack, Text } from "@hif/web/ui";
 import { AgentBrief } from "./AgentBrief";
 import { EvaluadorAgentReview } from "./EvaluadorAgentReview";
 import { useDispositions } from "./dispositions";
+import benchmarkJson from "./evaluatorBenchmark.json";
+import { EvaluatorBenchmark } from "./EvaluatorBenchmark";
+import type { EvaluatorBenchmarkSnapshot } from "./evaluatorBenchmarkTypes";
 import fixtureJson from "./fixture.json";
 import { FilingOutline } from "./FilingOutline";
 import { ReceivedFiling } from "./ReceivedFiling";
@@ -19,6 +22,7 @@ import "./guide.css";
 import "./screen.css";
 
 const FIXTURE = fixtureJson as PrecedentsFixture;
+const BENCHMARK = benchmarkJson as EvaluatorBenchmarkSnapshot;
 
 /** How long the agent "prepares" the guide; reduced motion skips it. */
 const PREPARE_MS = 1200;
@@ -44,11 +48,17 @@ function usePrepared(prepareMs: number): boolean {
 
 interface EvaluadorGuideProps {
   fixture?: PrecedentsFixture;
+  /** Recorded SEIA evaluator CLI benchmark snapshot (HIF-147 / HIF-265). */
+  benchmark?: EvaluatorBenchmarkSnapshot | null;
   /** The preparation beat in ms (tests pass 0). */
   prepareMs?: number;
 }
 
-export function EvaluadorGuide({ fixture = FIXTURE, prepareMs = PREPARE_MS }: EvaluadorGuideProps) {
+export function EvaluadorGuide({
+  fixture = FIXTURE,
+  benchmark = BENCHMARK,
+  prepareMs = PREPARE_MS,
+}: EvaluadorGuideProps) {
   const { submission } = useSubmission();
   const live = useDispositions();
   const ready = usePrepared(prepareMs);
@@ -77,6 +87,7 @@ export function EvaluadorGuide({ fixture = FIXTURE, prepareMs = PREPARE_MS }: Ev
               <EvaluadorAgentReview fixture={fixture} submission={submission} />
             )}
             <AgentBrief fixture={fixture} />
+            <EvaluatorBenchmark benchmark={benchmark} />
             <FilingOutline fixture={fixture} mode="evaluador" dispositions={dispositions} />
           </div>
         ) : (
