@@ -6,7 +6,8 @@ On a fresh simulation case (an EIA at ``admitted``, its PAC open today, opened t
 1. the vecino files an observation in the open window;
 2. the evaluador (``sea``) issues the ICSARA (admitted -> awaiting_adenda);
 3. the titular files the Adenda (-> adenda_review);
-4. the evaluador records ``close_pac``.
+4. the evaluador records ``close_pac``, which closes participation;
+5. the evaluador issues the ICE (adenda_review -> ice_issued).
 
 After every step each role's ``GET /api/cases/{id}?actor=`` gives the same state, history and facts, and
 ``enabled[]`` exactly the generated kernel's rows for that role (``fsm.TABLE``, not a hand list).
@@ -15,8 +16,9 @@ read from the same table.
 
 A role here is the ``actor`` the request claims: every call is made as the dev user, so this tests the
 kernel's gating by actor, not who may claim which role (that is the role gating of HIF-139, ADR-0029).
-``close_pac`` is a recorded step that changes neither the state nor the window: nothing sets the
-``participation_closed`` fact yet, so the ICE stays refused after it (asserted below, so the gap stays visible).
+``participation_closed`` is derived from the history at each step, never stored (HIF-168, #169): after
+``close_pac`` each role's ``enabled[]`` is judged on it too. The window's own status after the close is
+#170's (tests/platform/test_participation.py).
 """
 
 from datetime import UTC, date, datetime, timedelta
@@ -28,21 +30,23 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from hif_db.models import Expediente, ParticipationProcess, Project
-from platform_api.api.participation import utc_now
+from platform_api.api.routers.participation import utc_now
 from platform_api.services import cases
 from platform_api.services import seia_fsm_gen as fsm
+from scripts.seia_replay.seed import KIMAL, SIMULATION_REASON, SIMULATIONS
 
 # 15:00 UTC on 2026-12-06 is noon in Santiago: the same date on both sides.
 NOW = datetime(2026, 12, 6, 15, 0, tzinfo=UTC)
 TODAY = date(2026, 12, 6)
-FACTS = ["is_eia"]  # the simulation's standing fact, the only one
+DEMO = SIMULATIONS[KIMAL]  # the seed's EIA simulation: admitted, its PAC open
+FACTS = sorted(DEMO.facts)  # the simulation's standing facts
 ROLES = {"vecino": fsm.Actor.CITIZEN, "evaluador": fsm.Actor.SEA, "titular": fsm.Actor.TITULAR}
 
 
 def open_simulation(session: Session) -> tuple[int, int]:
-    """A demo simulation as the seed opens one: its own platform expediente beside the real one, the case at
-    ``admitted`` with the instrument's fact, and a PAC window open from today. (The seed also writes an
-    assumption row, which #132's base has no API for yet; #146's actor-matrix test covers that row.)"""
+    """A demo simulation as the seed opens one (``seed._simulation``): its own platform expediente beside the
+    real one, the case at the seed's state and facts with the seed's assumption row, a PAC window open from
+    today."""
     project = Project(key="seia:9155", name="Línea Sintética")
     session.add(project)
     session.flush()
@@ -57,9 +61,10 @@ def open_simulation(session: Session) -> tuple[int, int]:
     case = cases.open_case(
         session,
         mode="simulation",
-        state=fsm.State.ADMITTED,
+        state=DEMO.state,
         expediente_id=sim.id,
-        facts=frozenset({"is_eia"}),
+        facts=DEMO.facts,
+        assumption=cases.Assumption(SIMULATION_REASON, f"seed:simulation:9155:{sim.id}"),
     )
     session.flush()
     return case.id, window.id
@@ -90,8 +95,9 @@ def _kernel_moves(state: str, actor: fsm.Actor, facts: list[str]) -> list[dict[s
     )
 
 
-def _views_agree(client: TestClient, case_id: int, state: str) -> list[dict[str, Any]]:
-    """Every role sees ``state`` and one history; each its own kernel moves. The shared history."""
+def _views_agree(client: TestClient, case_id: int, state: str, derived: tuple[str, ...] = ()) -> list[dict[str, Any]]:
+    """Every role sees ``state`` and one history; each its own kernel moves, judged on the standing facts
+    plus ``derived`` (computed from the history, never stored; the view lists them). The shared history."""
     views = {}
     for role, actor in ROLES.items():
         response = client.get(f"/api/cases/{case_id}", params={"actor": actor.value})
@@ -99,10 +105,10 @@ def _views_agree(client: TestClient, case_id: int, state: str) -> list[dict[str,
         views[role] = response.json()
     history = views["vecino"]["history"]
     for role, view in views.items():
-        assert (view["state"], view["facts"]) == (state, FACTS), role
+        assert (view["state"], view["facts"]) == (state, sorted([*FACTS, *derived])), role
         assert view["history"] == history, role
         enabled = sorted(view["enabled"], key=lambda move: (move["event"], move["to_state"]))
-        assert enabled == _kernel_moves(state, ROLES[role], FACTS), role
+        assert enabled == _kernel_moves(state, ROLES[role], [*FACTS, *derived]), role
     return list(history)
 
 
@@ -130,6 +136,8 @@ def test_the_demo_path_across_the_three_roles(pinned: TestClient, session: Sessi
     case_id, window_id = open_simulation(session)
     start = _views_agree(pinned, case_id, "admitted")
     assert _steps(start) == []
+    [assumed] = start  # the seed's assumption row, seq 1: why the case starts at admitted
+    assert (assumed["kind"], assumed["seq"], assumed["legal_source"]) == ("assumption", 1, SIMULATION_REASON)
     assert "issue_icsara" in _enabled_events(pinned, case_id, fsm.Actor.SEA)
     assert "file_adenda" not in _enabled_events(pinned, case_id, fsm.Actor.TITULAR)
 
@@ -166,10 +174,10 @@ def test_the_demo_path_across_the_three_roles(pinned: TestClient, session: Sessi
         ("file_adenda", "titular", "adenda_review"),
     ]
 
-    # 4. The evaluador records close_pac: the state stays, the step is recorded with its source.
+    # 4. The evaluador records close_pac: the state stays, participation is closed from now on.
     closed = _step(pinned, case_id, fsm.Event.CLOSE_PAC, fsm.Actor.SEA, "demo-close-pac")
     assert closed.status_code == 200, closed.text
-    history = _views_agree(pinned, case_id, "adenda_review")
+    history = _views_agree(pinned, case_id, "adenda_review", derived=("participation_closed",))
     assert _steps(history) == [
         ("issue_icsara", "sea", "awaiting_adenda"),
         ("file_adenda", "titular", "adenda_review"),
@@ -177,10 +185,15 @@ def test_the_demo_path_across_the_three_roles(pinned: TestClient, session: Sessi
     ]
     assert all(row["legal_source"] for row in history if row["kind"] == "step")
     assert [row["seq"] for row in history] == list(range(1, len(history) + 1))
-    # Known gap: close_pac sets no participation_closed fact, so the ICE is still refused and the window open.
-    assert _step(pinned, case_id, fsm.Event.ISSUE_ICE, fsm.Actor.SEA, "demo-ice-after").status_code == 409
-    [pac] = pinned.get(f"/api/cases/{case_id}/participation").json()["windows"]
-    assert pac["status"] == "open"
+    assert "issue_ice" in _enabled_events(pinned, case_id, fsm.Actor.SEA)
+
+    # 5. The ICE the law refused before is now taken, with its legal source.
+    ice_after = _rule(fsm.State.ADENDA_REVIEW, fsm.Event.ISSUE_ICE, fsm.Actor.SEA)
+    issued = _step(pinned, case_id, fsm.Event.ISSUE_ICE, fsm.Actor.SEA, "demo-ice")
+    assert issued.status_code == 200, issued.text
+    history = _views_agree(pinned, case_id, "ice_issued", derived=("participation_closed",))
+    assert _steps(history)[-1] == ("issue_ice", "sea", "ice_issued")
+    assert history[-1]["legal_source"] == ice_after.legal_source
 
 
 def test_a_retried_step_is_recorded_once(pinned: TestClient, session: Session) -> None:
