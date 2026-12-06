@@ -227,12 +227,12 @@ the return to execution after a sanction, and what follows a rejected compliance
 a consulta the Tribunal does not approve. -/
 theorem inferred_rows :
     ((table.filter (·.inferred)).map (·.event)).eraseDups =
-      [.complianceProgrammeSendsIn, .courtOrdersEntry, .terminationFirm, .publishDiaList,
+      [.complianceProgrammeSendsIn, .courtOrdersEntry, .terminationFirm, .publishDiaList, .agencyReport,
        .becomesFirm, .supremeCourtRejectsCasacion, .reopenAfterAnnulment,
        .supremeCourtUpholdsCasacion, .orderProvisionalSuspension, .liftProvisionalSuspension,
        .rejectComplianceProgramme, .consultaRejects, .payFineWithDiscount,
        .tribunalUpholdsSanction, .tribunalAnnulsSanction] ∧
-    (table.filter (·.inferred)).length = 34 ∧
+    (table.filter (·.inferred)).length = 36 ∧
     -- in phases 3-4, only rows out of the court states are inferred
     (phase3 ++ phase4).all (fun t => !t.inferred || needsInferredRows.contains t.source) = true := by
   decide +kernel
