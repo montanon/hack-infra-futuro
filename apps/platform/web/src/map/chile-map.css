@@ -15,7 +15,6 @@
 /* One look for every floating panel: surface, hairline, float shadow. */
 .chile-map__overlay,
 .chile-map__fly,
-.chile-map__camera,
 .chile-map__zones,
 .chile-map__zone-card,
 .chile-map__degraded {
@@ -119,38 +118,6 @@
   width: var(--space-3);
   height: var(--space-3);
   border-radius: var(--radius-sm);
-}
-
-.chile-map__camera {
-  position: absolute;
-  bottom: var(--space-4);
-  left: var(--space-4);
-  display: grid;
-  gap: var(--space-1);
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-}
-
-.chile-map__camera div {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.chile-map__camera dt {
-  min-width: 6.5rem;
-  color: var(--color-text-muted);
-}
-
-.chile-map__camera dd {
-  margin: 0;
-}
-
-.chile-map__camera .is-clamped {
-  color: var(--color-warning);
-  font-weight: var(--weight-semibold);
 }
 
 .chile-map__degraded {

@@ -3,8 +3,6 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import "@/map/chile-map.css";
-import { CameraReadoutPanel } from "@/components/CameraReadoutPanel";
-import { describeCamera, type CameraReadout } from "@/map/cameraReadout";
 import { buildChileMapStyle, constrainCentreToChile, type FlyWaypoint } from "@/map/mapStyle";
 import {
   COLOR_RELIEF_LAYER_ID,
@@ -77,7 +75,6 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
   const cancelledRef = useRef(false);
   const [status, setStatus] = useState<MapStatus>({ kind: "loading" });
   const [flying, setFlying] = useState(false);
-  const [camera, setCamera] = useState<CameraReadout | null>(null);
 
   useEffect(() => {
     onMapReadyRef.current = onMapReady;
@@ -160,32 +157,6 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
       onMapReadyRef.current?.(map);
     });
 
-    // The constrain callback is invisible — the map just stops moving. Reading the camera
-    // back out after a move is what makes the limits observable.
-    //
-    // `move` fires continuously through a drag or a flyTo, so the read is coalesced to one
-    // per animation frame: rendering terrain and hillshade already competes for the main
-    // thread, and a re-render per event would stutter the gesture that caused it.
-    let cameraFrame = 0;
-    const reportCamera = () => {
-      if (cameraFrame) return;
-      cameraFrame = requestAnimationFrame(() => {
-        cameraFrame = 0;
-        if (!alive) return;
-        const { lng, lat } = map.getCenter();
-        setCamera(
-          describeCamera({
-            lng,
-            lat,
-            zoom: map.getZoom(),
-            pitch: map.getPitch(),
-            bearing: map.getBearing(),
-          })
-        );
-      });
-    };
-    map.on("move", reportCamera);
-
     map.on("error", (e) => {
       const message = describeError(e.error);
       setStatus((prev) =>
@@ -199,8 +170,6 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
       alive = false;
       cancelledRef.current = true;
       window.clearTimeout(loadingTimeout);
-      if (cameraFrame) cancelAnimationFrame(cameraFrame);
-      map.off("move", reportCamera);
       mapRef.current = null;
       map.remove();
     };
@@ -258,7 +227,6 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
           <button type="button" className="chile-map__fly" onClick={fly} disabled={flying}>
             {flying ? "Flying…" : "Fly Chile"}
           </button>
-          {camera && <CameraReadoutPanel camera={camera} />}
           {status.degraded !== undefined && (
             <p className="chile-map__degraded" role="status">
               Some map data failed to load: {status.degraded}
