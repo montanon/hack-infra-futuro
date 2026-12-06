@@ -88,6 +88,7 @@ export const workspaceSource = {
 
 /** The API calls the shared case page (app/case) loads its frame with; the case as the titular sees it. */
 export const frameLoaders = {
+  viewer: "titular",
   getCase: (caseId: number) => getCase(caseId, ACTOR),
   getParticipation: (caseId: number) => getCaseParticipation(caseId),
   getProject: (projectId: number) => getProject(projectId),
