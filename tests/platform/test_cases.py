@@ -6,16 +6,19 @@ stale write changes nothing; a retried idempotency key returns the first outcome
 """
 
 import ast
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 from sqlmodel import col
 
 from hif_db.models import CaseEvent, Expediente, Project, SeiaCase
 from hif_db.repositories.cases import CaseRepository
+from hif_db.service import DatabaseService
 from platform_api.services import cases
 from platform_api.services import seia_fsm_gen as fsm
 
@@ -123,15 +126,85 @@ def test_a_stale_write_changes_nothing(session: Session, case: SeiaCase) -> None
     assert (case.state, case.version) == (S.FILED, 0)
 
 
-def test_a_concurrent_writer_that_lost_the_race_is_a_conflict(session: Session, case: SeiaCase) -> None:
-    def other_writer_wins() -> None:
-        CaseRepository(session).compare_and_set(
-            case.id, expected_version=0, state=S.INADMISSIBLE, kernel_sha256=fsm.KERNEL_SHA256
-        )
+def test_a_key_reused_for_another_step_is_409_and_takes_no_step(
+    client: TestClient, session: Session, case: SeiaCase
+) -> None:
+    client.post(f"/api/cases/{case.id}/events", json={"event": "admit", "actor": "sea", "idempotency_key": "k"})
 
-    with pytest.raises(cases.StaleCaseError):
-        cases.apply_event(session, case.id, E.ADMIT, A.SEA, idempotency_key="late", before_commit=other_writer_wins)
-    assert history(session, case.id) == []
+    response = client.post(
+        f"/api/cases/{case.id}/events", json={"event": "close_pac", "actor": "sea", "idempotency_key": "k"}
+    )
+
+    assert response.status_code == 409
+    assert "already used for admit" in response.json()["reason"]
+    assert len(history(session, case.id)) == 1
+
+
+@pytest.fixture
+def db(engine: Engine) -> DatabaseService:
+    """A real service: each transaction commits on its own connection, as concurrent requests do."""
+    return DatabaseService(engine=engine)
+
+
+@pytest.fixture
+def committed_case(db: DatabaseService) -> Iterator[int]:
+    with db.transaction() as s:
+        project = Project(key="seia:race", name="Synthetic")
+        s.add(project)
+        s.flush()
+        expediente = Expediente(project_id=project.id, seia_id=991, name="Synthetic race")
+        s.add(expediente)
+        s.flush()
+        case_id = cases.open_case(s, expediente_id=expediente.id, mode="live", state=S.FILED).id
+        ids = (project.id, expediente.id)
+    try:
+        yield case_id
+    finally:
+        with db.transaction() as s:
+            s.execute(delete(CaseEvent).where(col(CaseEvent.case_id) == case_id))
+            s.execute(delete(SeiaCase).where(col(SeiaCase.id) == case_id))
+            s.execute(delete(Expediente).where(col(Expediente.id) == ids[1]))
+            s.execute(delete(Project).where(col(Project.id) == ids[0]))
+
+
+def _other_writer_commits_first(monkeypatch: pytest.MonkeyPatch, db: DatabaseService, case_id: int, key: str) -> None:
+    """Between this writer's read and its insert, another request commits ``admit`` with ``key``
+    (HIF-96's interleaving: the insert then hits UNIQUE (case_id, seq), and maybe the key)."""
+    append = CaseRepository.append_event
+
+    def race(self: CaseRepository, event: CaseEvent) -> None:
+        monkeypatch.setattr(CaseRepository, "append_event", append)
+        with db.transaction() as other:
+            cases.apply_event(other, case_id, E.ADMIT, A.SEA, idempotency_key=key)
+        append(self, event)
+
+    monkeypatch.setattr(CaseRepository, "append_event", race)
+
+
+def test_a_writer_that_lost_the_race_is_a_conflict_and_writes_nothing(
+    monkeypatch: pytest.MonkeyPatch, db: DatabaseService, committed_case: int
+) -> None:
+    _other_writer_commits_first(monkeypatch, db, committed_case, key="theirs")
+
+    with pytest.raises(cases.StaleCaseError), db.transaction() as mine:
+        cases.apply_event(mine, committed_case, E.ADMIT, A.SEA, idempotency_key="mine")
+
+    with db.read() as s:
+        assert [(e.seq, e.idempotency_key) for e in history(s, committed_case)] == [(1, "theirs")]
+        assert cases.get_case(s, committed_case).version == 1
+
+
+def test_a_retry_racing_its_first_attempt_returns_the_committed_outcome(
+    monkeypatch: pytest.MonkeyPatch, db: DatabaseService, committed_case: int
+) -> None:
+    _other_writer_commits_first(monkeypatch, db, committed_case, key="same")
+
+    with db.transaction() as mine:
+        case = cases.apply_event(mine, committed_case, E.ADMIT, A.SEA, idempotency_key="same")
+        assert (case.state, case.version) == (S.ADMITTED, 1)
+
+    with db.read() as s:
+        assert len(history(s, committed_case)) == 1
 
 
 def test_get_returns_the_state_the_log_and_the_events_enabled_for_an_actor(client: TestClient, case: SeiaCase) -> None:
@@ -147,29 +220,51 @@ def test_get_returns_the_state_the_log_and_the_events_enabled_for_an_actor(clien
     assert "file_dia" not in enabled
 
 
+def _writes_state(node: ast.AST) -> bool:
+    """Assigning ``.state`` (also inside a tuple target), ``setattr(x, "state", ...)``, a
+    ``state=`` keyword to ``.values(...)`` or ``SeiaCase(...)``, or calling a case writer."""
+    if isinstance(node, ast.Assign | ast.AugAssign | ast.AnnAssign):
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+        flat = [t for target in targets for t in ast.walk(target)]
+        return any(isinstance(t, ast.Attribute) and t.attr == "state" for t in flat)
+    if not isinstance(node, ast.Call):
+        return False
+    name = node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
+    if name in {"compare_and_set", "add_case", "append_event"}:
+        return True
+    if name == "setattr" and len(node.args) > 1:
+        return isinstance(node.args[1], ast.Constant) and node.args[1].value == "state"
+    return name in {"values", "SeiaCase"} and any(k.arg == "state" for k in node.keywords)
+
+
 def test_only_the_case_service_writes_a_case_state() -> None:
-    """Outside the service and its repository, no code assigns ``state`` on a case or calls the writers."""
+    """Outside the service and its repository, no code writes ``state`` on a case or calls the writers."""
     allowed = {
         ROOT / "apps/platform/api/platform_api/services/cases.py",
         ROOT / "packages/db/hif_db/repositories/cases.py",
     }
-    offenders = []
-    for path in [*ROOT.glob("apps/*/api/**/*.py"), *ROOT.glob("packages/db/hif_db/**/*.py")]:
-        if path in allowed or path.name == "seia_fsm_gen.py":
-            continue
-        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-            assigns_state = isinstance(node, ast.Assign | ast.AugAssign | ast.AnnAssign) and any(
-                isinstance(t, ast.Attribute) and t.attr == "state"
-                for t in (node.targets if isinstance(node, ast.Assign) else [node.target])
-            )
-            calls_writer = (
-                isinstance(node, ast.Call)
-                and isinstance(node.func, ast.Attribute)
-                and node.func.attr in {"compare_and_set", "add_case", "append_event"}
-            )
-            if assigns_state or calls_writer:
-                offenders.append(f"{path.relative_to(ROOT)}:{getattr(node, 'lineno', 0)}")
+    sources = [*ROOT.glob("apps/*/api/**/*.py"), *ROOT.glob("packages/**/*.py"), *ROOT.glob("scripts/**/*.py")]
+    offenders = [
+        f"{path.relative_to(ROOT)}:{getattr(node, 'lineno', 0)}"
+        for path in sources
+        if path not in allowed and path.name != "seia_fsm_gen.py"
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+        if _writes_state(node)
+    ]
     assert offenders == []
+
+
+def test_the_structural_check_sees_each_way_of_writing_state() -> None:
+    writes = [
+        "case.state = 'x'",
+        "case.state, n = 'x', 1",
+        "setattr(case, 'state', 'x')",
+        "update(SeiaCase).values(state='x')",
+        "SeiaCase(state='x')",
+        "repo.compare_and_set(1, expected_version=0, state='x', kernel_sha256='h')",
+    ]
+    assert all(any(_writes_state(n) for n in ast.walk(ast.parse(w))) for w in writes)
+    assert not any(_writes_state(n) for n in ast.walk(ast.parse("state = case.state")))
 
 
 def test_every_stored_kernel_value_is_a_member_of_the_enums(session: Session, case: SeiaCase) -> None:

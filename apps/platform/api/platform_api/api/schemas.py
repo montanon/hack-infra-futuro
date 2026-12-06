@@ -3,7 +3,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from platform_api.services.seia_fsm_gen import Actor, Event, State
 
@@ -91,6 +91,13 @@ class CaseEventIn(BaseModel):
     actor: Actor
     idempotency_key: str = Field(min_length=1, max_length=200)
     facts: list[str] = Field(default_factory=list, max_length=50)
+
+    @field_validator("actor")
+    @classmethod
+    def _not_a_system_actor(cls, actor: Actor) -> Actor:
+        if actor is Actor.CLOCK:
+            raise ValueError("clock is system-only and cannot be sent in a request")
+        return actor
 
 
 class CaseEventOut(BaseModel):

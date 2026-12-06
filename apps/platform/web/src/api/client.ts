@@ -35,7 +35,15 @@ export async function getCase(caseId: number, actor?: CaseEventRequest["actor"])
   return data;
 }
 
-/** One kernel step. A 409 resolves to the kernel's reason and legal source instead of throwing. */
+/** A fresh idempotency key for one step; reuse it, unchanged, when retrying that same step. */
+export function newIdempotencyKey(): string {
+  return crypto.randomUUID();
+}
+
+/**
+ * One kernel step. A 409 (the kernel rejects it, the case changed, or the key was used for another
+ * step) resolves to the reason and the legal source; any other failure throws with its status.
+ */
 export async function applyCaseEvent(
   caseId: number,
   request: CaseEventRequest
@@ -44,9 +52,13 @@ export async function applyCaseEvent(
     params: { path: { case_id: caseId } },
     body: request,
   });
-  if (response.status === 409) return { ok: false, rejected: error as StepRejected };
-  if (data === undefined)
-    throw new Error(`Could not apply ${request.event} to case ${String(caseId)}`);
+  if (response.status === 409 && error !== undefined && "reason" in error) {
+    return { ok: false, rejected: error };
+  }
+  if (data === undefined) {
+    throw new Error(
+      `Could not apply ${request.event} to case ${String(caseId)} (HTTP ${String(response.status)})`
+    );
+  }
   return { ok: true, case: data };
-  throw new Error(`Could not apply ${request.event} to case ${String(caseId)}`);
 }

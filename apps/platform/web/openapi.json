@@ -939,7 +939,7 @@
     },
     "/api/cases/{case_id}/events": {
       "post": {
-        "description": "Take one kernel step on the case; a retry with the same idempotency key returns the first outcome.",
+        "description": "Take one kernel step on the case; a retry with the same idempotency key returns the first\noutcome. A system-only actor (the clock) fails validation (422).",
         "operationId": "applyCaseEvent",
         "parameters": [
           {
@@ -984,10 +984,17 @@
                 }
               }
             },
-            "description": "The kernel rejects the step, or the case changed"
+            "description": "The kernel rejects the step, the case changed, or the key was used for another step"
           },
           "422": {
-            "description": "Invalid payload, or a system-only actor"
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Apply Case Event"

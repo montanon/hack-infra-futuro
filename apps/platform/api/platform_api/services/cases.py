@@ -4,13 +4,16 @@
 1. read the case (state, version) and take the kernel step on its facts plus the request's;
 2. in a savepoint, append the event with ``seq = version + 1``, then compare-and-set the case on the
    version read; if another writer moved it first, nothing is kept and the caller gets a conflict;
-3. an idempotency key already recorded returns the first outcome instead of a second step.
+3. an idempotency key already recorded returns the first outcome instead of a second step; the same
+   key with a different event or actor is a conflict.
 
-A rejected step changes nothing and is reported with the kernel's reason and legal source. The
+A unique violation (another writer took this seq or this key) is the usual conflict path, as the spec
+shows; the 0-row compare-and-set is the second guard. The service only flushes: the caller owns the
+transaction (``DatabaseService.transaction()``). A rejected step changes nothing and is reported with the kernel's reason and legal source. The
 ``clock`` actor is system-only: no request may fire it.
 """
 
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from sqlalchemy.exc import IntegrityError
@@ -21,6 +24,7 @@ from hif_db.repositories.cases import CaseRepository
 from platform_api.services import seia_fsm_gen as fsm
 
 SYSTEM_ACTORS = frozenset({fsm.Actor.CLOCK})
+UNIQUE_VIOLATION = "23505"
 
 
 class CaseNotFoundError(LookupError):
@@ -33,6 +37,10 @@ class SystemActorError(ValueError):
 
 class StaleCaseError(RuntimeError):
     """Another writer moved the case first; the API maps it to 409 and the client reloads."""
+
+
+class IdempotencyKeyReusedError(ValueError):
+    """The key already recorded a different event or actor on this case; the API maps it to 409."""
 
 
 class StepRejectedError(Exception):
@@ -94,16 +102,15 @@ def apply_event(
     idempotency_key: str,
     facts: Iterable[str] = (),
     system: bool = False,
-    before_commit: Callable[[], None] | None = None,
 ) -> SeiaCase:
-    """Take one kernel step on the case. ``system`` is set only by the app's own timers (the clock);
-    ``before_commit`` lets a test run a competing writer between the insert and the compare-and-set."""
+    """Take one kernel step on the case, inside the caller's transaction. ``system`` is set only by
+    the app's own timers (the clock)."""
     if actor in SYSTEM_ACTORS and not system:
         raise SystemActorError(f"{actor.value} is system-only and cannot be sent in a request")
     repo = CaseRepository(session)
     case = get_case(session, case_id)
-    if repo.by_key(case_id, idempotency_key) is not None:
-        return case
+    if (earlier := repo.by_key(case_id, idempotency_key)) is not None:
+        return _first_outcome(case, earlier, event, actor)
     state = fsm.State(case.state)
     result = fsm.step(state, event, actor, frozenset(case.facts) | frozenset(facts))
     if isinstance(result, fsm.Rejection):
@@ -127,19 +134,26 @@ def apply_event(
                     idempotency_key=idempotency_key,
                 )
             )
-            if before_commit is not None:
-                before_commit()
             if not repo.compare_and_set(
                 case_id, expected_version=version, state=result.target.value, kernel_sha256=fsm.KERNEL_SHA256
             ):
                 raise StaleCaseError(f"case {case_id} changed since version {version}; reload and retry")
     except IntegrityError as exc:
-        # A concurrent writer took this seq or this key first (the unique keys of case_event).
-        if repo.by_key(case_id, idempotency_key) is not None:
-            return get_case(session, case_id)
+        # Only the unique keys of case_event mean another writer got there first; any other
+        # violation is a bug, not a conflict.
+        if getattr(exc.orig, "sqlstate", None) != UNIQUE_VIOLATION:
+            raise
+        if (earlier := repo.by_key(case_id, idempotency_key)) is not None:
+            return _first_outcome(get_case(session, case_id), earlier, event, actor)
         raise StaleCaseError(f"case {case_id} changed since version {version}; reload and retry") from exc
-    session.commit()
-    session.refresh(case)
+    return get_case(session, case_id)
+
+
+def _first_outcome(case: SeiaCase, earlier: CaseEvent, event: fsm.Event, actor: fsm.Actor) -> SeiaCase:
+    if (earlier.event, earlier.actor) != (event.value, actor.value):
+        raise IdempotencyKeyReusedError(
+            f"key already used for {earlier.event} by {earlier.actor} on case {case.id}; use a new key"
+        )
     return case
 
 

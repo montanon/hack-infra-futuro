@@ -21,7 +21,8 @@ class CaseRepository:
         self.session = session
 
     def get(self, case_id: int) -> SeiaCase | None:
-        return self.session.get(SeiaCase, case_id)
+        """The case as last committed: an object already in the session is reloaded, not reused."""
+        return self.session.get(SeiaCase, case_id, populate_existing=True)
 
     def history(self, case_id: int) -> Sequence[CaseEvent]:
         return self.session.scalars(

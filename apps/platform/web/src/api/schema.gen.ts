@@ -35,7 +35,8 @@ export interface paths {
     put?: never;
     /**
      * Apply Case Event
-     * @description Take one kernel step on the case; a retry with the same idempotency key returns the first outcome.
+     * @description Take one kernel step on the case; a retry with the same idempotency key returns the first
+     *     outcome. A system-only actor (the clock) fails validation (422).
      */
     post: operations["applyCaseEvent"];
     delete?: never;
@@ -566,7 +567,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description The kernel rejects the step, or the case changed */
+      /** @description The kernel rejects the step, the case changed, or the key was used for another step */
       409: {
         headers: {
           [name: string]: unknown;
@@ -575,12 +576,14 @@ export interface operations {
           "application/json": components["schemas"]["StepRejectedOut"];
         };
       };
-      /** @description Invalid payload, or a system-only actor */
+      /** @description Validation Error */
       422: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
       };
     };
   };
