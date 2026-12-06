@@ -3,6 +3,7 @@
 - Date: 2026-12-06
 - Linear: HIF-37
 
+- Accepted 2026-12-06 (HIF-186): implemented in `packages/similares/hif_similares/data/` (`expedientes/`, `problems/`).
 ## Context
 
 The similares service (HIF-37) answers with the complete, ordered actuaciones of each

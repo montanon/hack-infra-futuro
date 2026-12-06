@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 from platform_api.api.llm import add_llm_error_handlers
 from platform_api.api.routers import (
@@ -71,6 +72,9 @@ def create_app(*, worker: bool) -> FastAPI:
         # The voice route reports ElevenLabs' request id and the characters billed in headers.
         expose_headers=["X-Voice-Request-Id", "X-Voice-Character-Cost"],
     )
+    # The national map is ~30k points, ~10 MB of JSON: gzip cuts it ~10x for any client that asks.
+    # Small bodies (health, errors) stay plain; the web's nginx proxies the encoded body through.
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.include_router(auth.router, prefix="/api")
     app.include_router(health.router, prefix="/api")
     app.include_router(items.router, prefix="/api")

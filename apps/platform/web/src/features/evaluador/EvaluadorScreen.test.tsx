@@ -177,7 +177,6 @@ describe("EvaluadorScreen", () => {
       event: "admit",
       actor: "sea",
       idempotency_key: "key-1",
-      facts: [],
     });
     expect(
       await screen.findByText("El kernel no te permite ningún paso en esta etapa")

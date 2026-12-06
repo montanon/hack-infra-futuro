@@ -5,6 +5,7 @@ an agency, titular as the titular, vecino as a citizen. The dev caller (local wo
 act as anyone.
 """
 
+import itertools
 from typing import cast
 
 import pytest
@@ -55,6 +56,7 @@ def test_a_vecino_cannot_act_as_the_sea(client: TestClient, case: SeiaCase) -> N
     )
     assert response.status_code == 403
     assert "no puedes actuar como" in response.json()["detail"]
+    assert "te agregue al grupo «evaluador»" in response.json()["detail"]
 
 
 def test_an_evaluador_acts_as_the_sea(client: TestClient, case: SeiaCase) -> None:
@@ -74,3 +76,25 @@ def test_a_user_in_no_role_group_acts_as_no_one(client: TestClient, case: SeiaCa
 
 def test_the_dev_caller_may_act_as_anyone(client: TestClient, case: SeiaCase) -> None:
     assert _post(client, case, "issue_icsara", "sea") == 200
+
+
+# Judge review J-25: the facts a step is judged on are the server's, never the client's.
+_KEYS = (f"step-{n}" for n in itertools.count())
+
+
+def _step(client: TestClient, case: SeiaCase, event: str, actor: str, **extra: object) -> int:
+    body = {"event": event, "actor": actor, "idempotency_key": next(_KEYS), **extra}
+    return client.post(f"/api/cases/{case.id}/events", json=body).status_code
+
+
+def test_a_client_sent_fact_is_ignored(client: TestClient, case: SeiaCase) -> None:
+    # The EIA's PAC is open: claiming participation closed does not let the SEA issue the ICE.
+    assert _step(client, case, "issue_ice", "sea", facts=["participation_closed"]) == 409
+
+
+def test_a_second_icsara_round_works_while_rounds_are_left(client: TestClient, case: SeiaCase) -> None:
+    assert _step(client, case, "issue_icsara", "sea") == 200
+    assert _step(client, case, "file_adenda", "titular") == 200
+    assert _step(client, case, "issue_icsara", "sea") == 200  # the complementario (RSEIA arts. 41, 43, 53)
+    assert _step(client, case, "file_adenda", "titular", facts=["x"]) == 200
+    assert _step(client, case, "issue_icsara", "sea", facts=["icsara_rounds_left"]) == 409  # none left

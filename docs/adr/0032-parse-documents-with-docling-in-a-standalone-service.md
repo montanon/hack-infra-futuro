@@ -3,6 +3,7 @@
 - Date: 2026-12-06
 - Linear: HIF-107 (under HIF-104)
 
+- Accepted 2026-12-06 (HIF-186): implemented in `services/docparse/`.
 ## Context
 The platform, the checker and the ICSARA miner (HIF-85) need the text of e-SEIA documents, by page.
 HIF-104 planned `pdftotext -layout` plus `tesseract -l spa`, the tools the corpus gold sets were built

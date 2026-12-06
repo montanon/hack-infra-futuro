@@ -510,13 +510,12 @@ export interface components {
     };
     /**
      * CaseEventIn
-     * @description One step requested on a case. ``facts`` add to the case's standing guard facts for this step.
+     * @description One step requested on a case. The guard facts are the server's: derived from the case and its
+     *     history, never sent by the client (judge review J-25).
      */
     CaseEventIn: {
       actor: components["schemas"]["Actor"];
       event: components["schemas"]["Event"];
-      /** Facts */
-      facts?: string[];
       /** Idempotency Key */
       idempotency_key: string;
     };

@@ -3,6 +3,7 @@
 - Date: 2026-12-06
 - Linear: HIF-112 (project "Notifications: tell each user when a case needs them")
 
+- Accepted 2026-12-06 (HIF-186): implemented in `apps/platform/api/platform_api/services/notifications/` and migration `20261206_0013_notifications_users_inbox_outbox.py`.
 ## Context
 A case moves through several hands: the private organisation that submits the project (the
 titular), SEA and the agency reviewers, and citizens. Nobody is told when a case changes state
