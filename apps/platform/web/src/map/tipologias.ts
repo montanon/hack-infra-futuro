@@ -17,6 +17,13 @@
  * - Included though absent from the snapshot, for completeness of the official catalog
  *   (Ley 19.300 art. 10 / RSEIA art. 3): `f.2` vías de navegación and `q.` aplicación masiva
  *   de productos químicos.
+ * - `ñ.6`/`ñ.7` follow RSEIA art. 3 (DS 40/2012 MMA, consolidated text, LeyChile idNorma
+ *   1053563, verified 2026-12-06): ñ.6 is the production, storage, disposal or reuse of
+ *   radioactive substances; ñ.7 is their overland transport. The snapshot's own rows say
+ *   otherwise — list 1 puts radioactive production at `ñ.2` and labels both `ñ.6` and `ñ.7`
+ *   "Transporte por medios terrestres de sustancias radiactivas/radioactivas" (5 and 2 rows):
+ *   the two-list trap of corpus `seia/tipologia-lists.md`. The letters are what the API
+ *   compares, so they stay exactly as upstream records them.
  * - `x.1` is a project addition: data centers have no official entry tipología — they enter
  *   case by case, usually via ñ.3 (SEA technical document for data centers,
  *   https://www.sea.gob.cl/sites/default/files/imce/archivos/2026/01/20/DT_Datacenter.pdf;
@@ -119,7 +126,7 @@ export const TIPOLOGIAS: readonly Tipologia[] = [
   { letra: "ñ.3", nombre: "Producción o almacenamiento de sustancias inflamables" },
   { letra: "ñ.4", nombre: "Producción o manejo de sustancias corrosivas o reactivas" },
   { letra: "ñ.5", nombre: "Transporte terrestre de sustancias peligrosas" },
-  { letra: "ñ.6", nombre: "Transporte terrestre de sustancias radiactivas" },
+  { letra: "ñ.6", nombre: "Producción o manejo de sustancias radiactivas" },
   { letra: "ñ.7", nombre: "Transporte terrestre de sustancias radiactivas" },
   { letra: "x.1", nombre: "Centro de almacenamiento de datos" },
 ];
