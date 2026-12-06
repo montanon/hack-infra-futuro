@@ -787,12 +787,13 @@ Each fact table has a full natural key, so its importer upserts and never checks
 | `gold_set` | `slug` (`st5-icsara1`), `version`, `benchmark_case_id`, `task` (`detectability`, `attribution`, `attribution_items`, `adenda_answer`, `round2_thread`), `source_path`, `source_sha256`, `data_source_id` | NK `(slug, version)` |
 | `gold_item` | `gold_set_id`, `item_key` (the CSV's row key: `R1-C1-001`, `021/i1`), `observation_id` (null when the item is not an observation: a letter item with no match, a PAC answer), `label`, `kind`, `evidence_refs TEXT[]`, `confidence`, `passes`, `annotator`, `attributes` (task-specific columns: `first_status`, `blind_status`, `asks`, `topic`, ...) | NK `(gold_set_id, item_key)` |
 | `gold_link` | `gold_item_id`, `relation` (`attributed_to`, `parent_observation`, `answered_by`, `matches_observation`), `target_type` (`organization`, `observation`, `document`, `gold_item`), `target_key` (text id), `strength` (`exact`, `partial`) | NK `(gold_item_id, relation, target_type, target_key)` |
-| `checker` | `slug`, `version`, `description`, `model` | NK `(slug, version)` |
-| `checker_run` | `checker_id`, `expediente_id`, `case_id`, `params JSONB`, `started_at`, `finished_at`, `status`, `findings_sha256`, `cost_usd NUMERIC(12,4)` | index `(expediente_id, started_at)` |
-| `checker_run_input` | `checker_run_id`, `document_file_id` | PK both |
-| `finding` | `checker_run_id`, `finding_key` (`f1`), `refs TEXT[]` (CHECK 1-5 elements), `summary`, `kind`, `attributes` | NK `(checker_run_id, finding_key)` |
+| `checker` | `slug`, `version`, `description` | NK `(slug, version)` |
+| `checker_run` | `checker_id`, `expediente_id`, `case_id`, `model`, `params JSONB`, `status` (`queued`, `running`, `succeeded`, `failed`), `findings_sha256` (set exactly when succeeded), `cost_usd NUMERIC(12,4)`, `tokens_in`, `tokens_out` (final totals) | index `(expediente_id, created_at)` |
+| `checker_run_attempt` | `checker_run_id`, `attempt_no`, `lease_until`, `tokens_in`, `tokens_out`, `checkpoint JSONB`, `started_at`, `finished_at`, `error` | NK `(checker_run_id, attempt_no)`; partial UNIQUE `checker_run_id WHERE finished_at IS NULL` (one attempt holds the lease) |
+| `checker_run_input` | `checker_run_id`, `document_file_id`, `blob_id`, `parse_run_id` (D10: composite FKs to `document_file (id, blob_id)` and `parse_run (id, blob_id)`) | PK `(checker_run_id, document_file_id)` |
+| `finding` | `checker_run_id`, `finding_key` (`f1`), `refs TEXT[]` (CHECK 1-5 non-empty elements), `summary`, `kind` (the gold's `detect_kind` vocabulary), `chapter_no` (as `observation.chapter_no`), `attributes` | NK `(checker_run_id, finding_key)`; index `(checker_run_id, chapter_no)` |
 | `run_score` | `checker_run_id`, `gold_set_id`, `scorer_version`, `gold_total`, `caught`, `noise`, `total_findings`, `scored_at` | NK `(checker_run_id, gold_set_id, scorer_version)` |
-| `finding_match` | `run_score_id`, `finding_id`, `gold_item_id`, `strength` (1-3), `credited BOOL` | NK `(run_score_id, finding_id)` |
+| `finding_match` | `run_score_id`, `checker_run_id`, `gold_set_id`, `finding_id`, `gold_item_id`, `strength` (1-3), `credited BOOL` | NK `(run_score_id, finding_id)`; composite FKs pin the finding to the scored run and the item to the scored gold set |
 
 - **Many-to-many judgements.** `gold_link` holds the attribution sets (`dga;pudahuel`), the
   letter-item ↔ observation links (31 pairs with several items, 7 items with two observations),
@@ -800,6 +801,12 @@ Each fact table has a full natural key, so its importer upserts and never checks
   that has no observation row.
 - **Re-annotation and re-scoring.** First and blind passes live in `attributes`. A re-annotation
   is a new `gold_set` version, and a re-score is a new `run_score`. Nothing is overwritten.
+- **Built in HIF-65, with these changes.** A run's job state (lease, retries, checkpoint) is
+  `checker_run_attempt`; `checker_run` is the result. `gold_item` also has `chapter_no`, and
+  `kind` is set exactly on `pre_filing_detectable` rows. Several findings may be credited to one
+  gold item (SEA's observation split in parts); a repeat is kept with `credited = false`. The
+  loader (`hif_db.gold`) loads `st5-icsara1`, `st5-icsara2` and `kimal-icsara1`: keys, chapters,
+  labels and locators, never notes or SEA text.
 
 ### 5.10 geodata layers (`geodata.py`)
 
