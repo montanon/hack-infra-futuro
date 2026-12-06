@@ -48,7 +48,7 @@ export function CaseView({ caseId, title, onBack }: Props) {
                     label: "Qué hacer ahora",
                     content: (
                       <Stack gap={6}>
-                        <Moves moves={c.enabled} />
+                        <Moves caseId={caseId} moves={c.enabled} />
                         <Heading level={2}>Historia del caso</Heading>
                         <Timeline steps={c.history} />
                       </Stack>
