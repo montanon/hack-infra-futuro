@@ -33,6 +33,17 @@ moved {
   to   = aws_secretsmanager_secret_version.app["RESEND_API_KEY"]
 }
 
+# VELUM_LABS_API_KEY was renamed to the name the code reads (PLATFORM_VELUM_API_KEY): keep the secret, do not recreate it.
+moved {
+  from = aws_secretsmanager_secret.app["VELUM_LABS_API_KEY"]
+  to   = aws_secretsmanager_secret.app["PLATFORM_VELUM_API_KEY"]
+}
+
+moved {
+  from = aws_secretsmanager_secret_version.app["VELUM_LABS_API_KEY"]
+  to   = aws_secretsmanager_secret_version.app["PLATFORM_VELUM_API_KEY"]
+}
+
 locals {
   app_secret_env = [for name, secret in aws_secretsmanager_secret.app : { name = name, valueFrom = secret.arn }]
 }

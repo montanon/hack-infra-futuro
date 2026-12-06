@@ -267,7 +267,7 @@ variable "app_secrets" {
   default = {
     RESEND_API_KEY = "resend-api-key"
     # Production only: the agents that run in the deployed code. Not in .env or Compose (development).
-    VELUM_LABS_API_KEY = "velum-labs-api-key"
+    PLATFORM_VELUM_API_KEY = "velum-labs-api-key" # the name the code reads (HIF-109, platform_api.settings)
   }
 }
 
