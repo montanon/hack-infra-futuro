@@ -2,6 +2,13 @@
 server {
   listen 8080;
   root /usr/share/nginx/html;
+  # The stock list has no .mjs, and maplibre's worker is one: browsers refuse a module worker
+  # served as application/octet-stream (HIF-123). A types block replaces the inherited map, so
+  # the stock list is included first.
+  include /etc/nginx/mime.types;
+  types {
+    text/javascript mjs;
+  }
 
   location = /healthz {
     access_log off;
