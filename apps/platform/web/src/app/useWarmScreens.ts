@@ -41,15 +41,19 @@ export function useWarmScreens(visible: Screen[], current: Screen | undefined): 
   const client: QueryClient = useQueryClient();
   const warmed = useRef(new Set<string>());
   useEffect(() => {
+    // App already started the opened screen's data: it needs no warming, now or after a move.
+    if (current?.prefetch !== undefined) warmed.current.add(current.id);
     if (sparesData()) return undefined;
-    const cold = visible.filter(
-      (s) => s.id !== current?.id && s.prefetch !== undefined && !warmed.current.has(s.id)
-    );
+    const cold = visible.filter((s) => s.prefetch !== undefined && !warmed.current.has(s.id));
     if (cold.length === 0) return undefined;
     return whenIdle(() => {
+      if (sparesData()) return;
       for (const s of cold) {
         warmed.current.add(s.id);
-        void s.prefetch?.(client);
+        // A warm-up is a bonus: a failure here never surfaces; the screen reports its own on open.
+        void Promise.resolve()
+          .then(() => s.prefetch?.(client))
+          .catch(() => undefined);
       }
     });
   }, [visible, current, client]);
