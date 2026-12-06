@@ -1,10 +1,7 @@
 """HIF-112: app users, memberships, followers, case assignments, the notification inbox and outbox (ADR-0028)
 
-Revises 0011: 0012 is HIF-104's (object store). Whichever of the two merges second moves its
-down_revision onto the other, so there is one head.
-
 Revision ID: 0013
-Revises: 0011
+Revises: 0012
 Create Date: 2026-12-06
 """
 
@@ -15,7 +12,7 @@ import sqlmodel  # SQLModel tables render their strings as sqlmodel.sql.sqltypes
 from alembic import op
 
 revision: str = "0013"
-down_revision: str | None = "0011"
+down_revision: str | None = "0012"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

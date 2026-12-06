@@ -40,19 +40,26 @@ def body : String :=
   "\"\"\"Dead ends: no event moves the case on.\"\"\"\n\n" ++
   "CLOCK_STOPPED: frozenset[State] = frozenset({" ++ ", ".intercalate ((State.all.filter (·.clockStopped)).map fun st => s!"State.{st.py.toUpper}") ++ "})\n" ++
   "\"\"\"States in which the legal clock does not run.\"\"\"\n\n" ++
+  "KERNEL_SHA256: str = \"@KERNEL_SHA256@\"\n" ++
+  "\"\"\"The sha256 of the Lean sources this file was generated from; filled in by scripts/gen_fsm.py.\"\"\"\n\n" ++
   "TABLE: tuple[Transition, ...] = (\n" ++ "\n".intercalate (table.map row) ++ "\n)\n\n\n" ++
-  "def transition(\n    state: State, event: Event, actor: Actor, facts: frozenset[str] = frozenset()\n) -> State | Rejection:\n" ++
+  "def step(\n    state: State, event: Event, actor: Actor, facts: frozenset[str] = frozenset()\n) -> Transition | Rejection:\n" ++
   "    \"\"\"One step, as `Seia.step` in Lean: the row matching state, event and actor whose guards all hold.\n\n" ++
-  "    `facts` are the case facts the guards name; the caller computes them from the case.\n    \"\"\"\n" ++
+  "    `facts` are the case facts the guards name; the caller computes them from the case. The row\n" ++
+  "    is what a case history records, with `KERNEL_SHA256`.\n    \"\"\"\n" ++
   "    rows = [t for t in TABLE if t.source is state and t.event is event]\n" ++
   "    mine = [t for t in rows if t.actor is actor]\n" ++
-  "    for t in mine:\n        if all(g in facts for g in t.guards):\n            return t.target\n" ++
+  "    for t in mine:\n        if all(g in facts for g in t.guards):\n            return t\n" ++
   "    if mine:\n" ++
   "        missing = \", \".join(sorted(set(mine[0].guards) - facts))\n" ++
   "        return Rejection(f\"{event.value} in state {state.value} requires: {missing}\", mine[0].legal_source)\n" ++
   "    if rows:\n" ++
   "        allowed = \", \".join(sorted({t.actor.value for t in rows}))\n" ++
   "        return Rejection(f\"{actor.value} may not {event.value} a case in state {state.value}; only {allowed}\", rows[0].legal_source)\n" ++
-  "    return Rejection(f\"{event.value} is not allowed in state {state.value}\", None)\n"
+  "    return Rejection(f\"{event.value} is not allowed in state {state.value}\", None)\n\n\n" ++
+  "def transition(\n    state: State, event: Event, actor: Actor, facts: frozenset[str] = frozenset()\n) -> State | Rejection:\n" ++
+  "    \"\"\"The state `step` leads to, or its rejection.\"\"\"\n" ++
+  "    result = step(state, event, actor, facts)\n" ++
+  "    return result if isinstance(result, Rejection) else result.target\n"
 
 def main : IO Unit := IO.print body
