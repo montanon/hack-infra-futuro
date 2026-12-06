@@ -8,6 +8,7 @@ import pytest
 from pydantic_ai import UnexpectedModelBehavior, UsageLimitExceeded
 
 from platform_api.services import seia_evaluator
+from platform_api.services.seia_evaluator import run_round_one as round_one_cli
 from platform_api.services.seia_evaluator.context_packs import ContextPack, ContextPackMetadata, PackKind
 from platform_api.services.seia_evaluator.evaluation_contracts import (
     ComplementaryIcsaraProposal,
@@ -184,6 +185,21 @@ async def test_output_that_stays_invalid_gives_up_after_the_output_retries() -> 
         await run_round_one(script)
 
     assert len(script.turns) == 1 + velum_settings().output_retries
+
+
+def test_the_command_line_runs_round_one_on_a_request_file_and_writes_the_evaluation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    request_path = tmp_path / "request.json"
+    request_path.write_text(round_one_request().model_dump_json(), encoding="utf-8")
+    output_path = tmp_path / "runs" / "evaluation.json"
+    monkeypatch.setattr(round_one_cli, "get_velum_settings", velum_settings)
+    script = Script(call(ROUND_ONE_OUTPUT_TOOL, round_one_args(1, 2)))
+    with round_one_agent.override(model=script.model):
+        round_one_cli.main([str(request_path), str(output_path)])
+    written = RoundOneEvaluation.model_validate_json(output_path.read_text(encoding="utf-8"))
+    assert written == RoundOneEvaluation.model_validate(round_one_args(1, 2))
+    assert "Consumo de agua de enfriamiento sin cifra." in str(script.turns[0][0][0])
 
 
 # ── Round 1: the similar-projects tool ──────────────────────────────────────────
