@@ -5,7 +5,6 @@ import { emptyReport, fullReport } from "@/test/similaresFixtures";
 
 import { SimilaresReport } from "./SimilaresReport";
 import { coverageLabel } from "./similaresLabels";
-import { SIN_EVIDENCIA } from "./similaresReportMarkdown";
 
 describe("SimilaresReport", () => {
   it("renders the six sections in order", () => {
@@ -86,10 +85,10 @@ describe("SimilaresReport", () => {
     expect(screen.getByText("sin fecha")).toBeInTheDocument();
   });
 
-  it("declares a similar without expediente instead of skipping it", () => {
+  it("lists only the expedientes that have a history", () => {
     render(<SimilaresReport report={fullReport()} />);
-    const missing = screen.getByRole("region", { name: "Expediente 9999999999" });
-    expect(missing).toHaveTextContent("expediente no disponible");
+    expect(screen.queryByRole("region", { name: "Expediente 9999999999" })).toBeNull();
+    expect(screen.getByRole("region", { name: "Expediente 2161802015" })).toBeInTheDocument();
   });
 
   it("renders the unified timeline with the median days", () => {
@@ -126,15 +125,42 @@ describe("SimilaresReport", () => {
     expect(coverage).toHaveTextContent("ninguno");
   });
 
-  it("declares sin evidencia in every empty section, never silently omitting one", () => {
-    render(<SimilaresReport report={emptyReport()} />);
-    const mentions = screen.getAllByText(new RegExp(SIN_EVIDENCIA));
-    // similares, expedientes, timeline, catalog + the two predicted numbers + problemas esperados
-    expect(mentions.length).toBeGreaterThanOrEqual(6);
-    // the coverage box is still there and explains why the report is empty
+  it("never says sin evidencia and omits empty sections for an empty report", () => {
+    const { container } = render(<SimilaresReport report={emptyReport()} />);
+    expect(container.textContent).not.toMatch(/sin evidencia/i);
+    const headings = screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent);
+    expect(headings).toEqual(["1. Cobertura del resultado"]);
+    expect(screen.getByText("0 de 0 similares tienen expediente minado")).toBeInTheDocument();
     const coverage = screen.getByRole("complementary", { name: "Cobertura del resultado" });
     expect(coverage).toHaveTextContent("no comparable project in the inventory");
     expect(coverage).toHaveTextContent("comuna, region, tipologia exacta");
+  });
+
+  it("ends the coverage section with how many similars have a mined expediente", () => {
+    render(<SimilaresReport report={fullReport()} />);
+    expect(screen.getByText("1 de 2 similares tienen expediente minado")).toBeInTheDocument();
+  });
+
+  it("shows the name as title and a muted titular, tipología and year line", () => {
+    const report = fullReport();
+    const first = report.similars[0]!;
+    report.similars[0] = {
+      ...first,
+      name: "Parque Solar Sintético",
+      titular: "Titular SpA",
+      typology_name: "Energía",
+      presented_year: 2021,
+    };
+    render(<SimilaresReport report={report} />);
+    expect(screen.getByText("Parque Solar Sintético")).toBeInTheDocument();
+    expect(screen.getByText("Titular SpA · Energía · 2021")).toBeInTheDocument();
+  });
+
+  it("calls onOpenFicha with the e-SEIA id as a number", () => {
+    const onOpenFicha = vi.fn();
+    render(<SimilaresReport report={fullReport()} onOpenFicha={onOpenFicha} />);
+    fireEvent.click(screen.getAllByRole("button", { name: "Ver ficha" })[0]!);
+    expect(onOpenFicha).toHaveBeenCalledWith(2161802015);
   });
 
   describe("copiar informe", () => {

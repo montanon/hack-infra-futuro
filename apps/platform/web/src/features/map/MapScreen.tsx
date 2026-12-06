@@ -23,6 +23,8 @@ import "./similares-consulta.css";
 export function MapScreen() {
   const [map, setMap] = useState<MaplibreMap | null>(null);
   const [selection, setSelection] = useState<ProjectSelection>({ kind: "none" });
+  // The ficha opened from a similar's "Ver ficha"; a map pick replaces it.
+  const [similarFicha, setSimilarFicha] = useState<number | null>(null);
   const query = useMapProjects();
   const projects: ProjectsState =
     query.status === "pending"
@@ -31,6 +33,7 @@ export function MapScreen() {
         ? { kind: "error", message: query.error.message }
         : { kind: "loaded", ...query.data };
   const close = () => {
+    setSimilarFicha(null);
     setSelection({ kind: "none" });
   };
 
@@ -38,14 +41,31 @@ export function MapScreen() {
     <>
       <ChileMap onMapReady={setMap} />
       {map !== null ? (
-        <ProjectOverlay map={map} projects={projects} onSelect={setSelection} />
+        <ProjectOverlay
+          map={map}
+          projects={projects}
+          onSelect={(next) => {
+            setSimilarFicha(null);
+            setSelection(next);
+          }}
+        />
       ) : null}
       {map !== null ? (
-        <SimilaresConsulta map={map} load={loadSimilares} onConsulta={close} />
+        <SimilaresConsulta
+          map={map}
+          load={loadSimilares}
+          onConsulta={close}
+          onOpenFicha={(seiaId) => {
+            setSelection({ kind: "none" });
+            setSimilarFicha(seiaId);
+          }}
+        />
       ) : null}
       {/* One project opens its e-SEIA ficha; a project from another origin has none and opens its
           detail; a hexagon of many keeps the card. */}
-      {selection.kind === "project" && selection.project.seiaId !== null ? (
+      {similarFicha !== null ? (
+        <ProjectFicha seiaId={similarFicha} onClose={close} />
+      ) : selection.kind === "project" && selection.project.seiaId !== null ? (
         <ProjectFicha seiaId={selection.project.seiaId} onClose={close} />
       ) : selection.kind === "project" ? (
         <div className="project-card">

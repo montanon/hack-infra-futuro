@@ -3,13 +3,13 @@ import type { CSSProperties } from "react";
 import type { Similar } from "@/api/client";
 import { OUTCOME_COLORS, OUTCOME_LABELS } from "@/map/outcomes";
 
-import { coverageLabel, estadoOutcome } from "./similaresLabels";
-import { SIN_EVIDENCIA } from "./similaresReportMarkdown";
+import { coverageLabel, estadoOutcome, inventoryLine } from "./similaresLabels";
 
 interface Props {
   similars: Similar[];
   onHoverSimilar?: ((id: string | null) => void) | undefined;
   onSelectSimilar?: ((id: string) => void) | undefined;
+  onOpenFicha?: ((seiaId: number) => void) | undefined;
 }
 
 const chip: CSSProperties = {
@@ -21,9 +21,9 @@ const chip: CSSProperties = {
 };
 
 /** Section 1: the similar projects as compact cards, with score, estado and reasons. */
-export function SimilaresTable({ similars, onHoverSimilar, onSelectSimilar }: Props) {
+export function SimilaresTable({ similars, onHoverSimilar, onSelectSimilar, onOpenFicha }: Props) {
   if (similars.length === 0) {
-    return <p>{SIN_EVIDENCIA}.</p>;
+    return null;
   }
   return (
     <ul
@@ -40,6 +40,7 @@ export function SimilaresTable({ similars, onHoverSimilar, onSelectSimilar }: Pr
         const [r, g, b] = OUTCOME_COLORS[outcome];
         const color = `rgb(${String(r)} ${String(g)} ${String(b)})`;
         const id = similar.id_expediente;
+        const line = inventoryLine(similar);
         return (
           <li
             key={id}
@@ -57,7 +58,7 @@ export function SimilaresTable({ similars, onHoverSimilar, onSelectSimilar }: Pr
             }}
           >
             <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
-              <strong>{id}</strong>
+              <strong>{similar.name ?? id}</strong>
               <span
                 className={`similar-estado similar-estado--${outcome}`}
                 data-outcome={outcome}
@@ -69,6 +70,11 @@ export function SimilaresTable({ similars, onHoverSimilar, onSelectSimilar }: Pr
                 {similar.score}
               </span>
             </div>
+            {line !== null ? (
+              <small className="similar-inventory" style={{ opacity: 0.7 }}>
+                {line}
+              </small>
+            ) : null}
             <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-1)" }}>
               {similar.reasons.map((reason) => (
                 <span key={reason} className="similar-reason" style={chip}>
@@ -77,6 +83,19 @@ export function SimilaresTable({ similars, onHoverSimilar, onSelectSimilar }: Pr
               ))}
             </div>
             <small>{coverageLabel(similar.expediente_coverage)}</small>
+            {onOpenFicha ? (
+              <button
+                type="button"
+                className="similares-consulta__clear"
+                style={{ justifySelf: "start" }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onOpenFicha(Number(id));
+                }}
+              >
+                Ver ficha
+              </button>
+            ) : null}
           </li>
         );
       })}
