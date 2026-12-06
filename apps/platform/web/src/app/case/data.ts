@@ -29,13 +29,51 @@ export interface CaseFrameLoaders {
  */
 export const LIVE_MS = 2000;
 
-const live = (data: Case | undefined): number | false => (data?.mode === "simulation" ? LIVE_MS : false);
+const live = (data: Case | undefined): number | false =>
+  data?.mode === "simulation" ? LIVE_MS : false;
 
 /** A role's own query about the case (its key holds the case id), but never an answer form's draft. */
 const followsCase = (caseId: number) => (query: { queryKey: readonly unknown[] }) =>
-  query.queryKey[0] !== "case-frame" && query.queryKey.includes(caseId) && !query.queryKey.includes("answers");
+  query.queryKey[0] !== "case-frame" &&
+  query.queryKey.includes(caseId) &&
+  !query.queryKey.includes("answers");
 
 const key = (...parts: (string | number | null)[]) => ["case-frame", ...parts] as const;
+
+/**
+ * What a live play changes, as one string: a step (the version), an uploaded file, an observation or a window's
+ * status. Null until all three have loaded.
+ */
+function liveSignature(
+  caseData: Case | undefined,
+  documents: CaseDocument[] | undefined,
+  participation: CaseParticipation | undefined
+): string | null {
+  if (caseData === undefined || documents === undefined || participation === undefined) return null;
+  const windows = participation.windows.map(
+    (w) => `${String(w.id)}:${w.status}:${String(w.observations)}`
+  );
+  return `${String(caseData.version)}|${String(documents.length)}|${windows.join(",")}`;
+}
+
+/** When the case moves, refresh the role's own views of it too (its ICSARAs, documents, participation tab). */
+function useFollowLiveCase(
+  caseId: number,
+  caseData: Case | undefined,
+  documents: CaseDocument[] | undefined,
+  participation: CaseParticipation | undefined
+): void {
+  const client = useQueryClient();
+  const now = liveSignature(caseData, documents, participation);
+  const seen = useRef<string | null>(null);
+  useEffect(() => {
+    if (now === null) return;
+    if (seen.current !== null && seen.current !== now) {
+      void client.invalidateQueries({ predicate: followsCase(caseId) });
+    }
+    seen.current = now;
+  }, [client, caseId, now]);
+}
 
 /** Everything the frame shows about case `caseId`; the project loads once the case names it. */
 export function useCaseFrameData(caseId: number, loaders: CaseFrameLoaders) {
@@ -46,16 +84,6 @@ export function useCaseFrameData(caseId: number, loaders: CaseFrameLoaders) {
     refetchInterval: (query) => live(query.state.data),
   });
   const mode = caseQuery.data?.mode;
-  const version = caseQuery.data?.version;
-  const client = useQueryClient();
-  const seen = useRef(version);
-  useEffect(() => {
-    // The case moved since this page read it: refresh the role's own views of it too (its ICSARAs, its timeline).
-    if (seen.current !== undefined && version !== undefined && version !== seen.current) {
-      void client.invalidateQueries({ predicate: followsCase(caseId) });
-    }
-    seen.current = version;
-  }, [client, caseId, version]);
   const participation = useQuery({
     queryKey: key("participation", caseId),
     queryFn: () => loaders.getParticipation(caseId),
@@ -75,5 +103,6 @@ export function useCaseFrameData(caseId: number, loaders: CaseFrameLoaders) {
     queryFn: () => loaders.listDocuments(caseId),
     refetchInterval: mode === "simulation" ? LIVE_MS : false,
   });
+  useFollowLiveCase(caseId, caseQuery.data, documents.data, participation.data);
   return { case: caseQuery, participation, project, documents };
 }

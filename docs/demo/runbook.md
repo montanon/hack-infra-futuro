@@ -69,8 +69,11 @@ to the case, then takes the kernel steps the replay takes for it, dated with the
 The role screens follow the case on their own. An open simulation re-reads itself every 2 seconds, and a
 role's own views (ICSARAs, timeline) refresh when the case moves, so there's no need to reload. The case gets
 the real record's participation windows with their real dates. When the record's PAC opens, a vecino sends
-one observation, plainly labelled as a demo, dated that day (for Kimal, 2023-11-13). While the play is inside
-the PAC, the window shows "Abierta" and you can send your own from the vecino screen too.
+one observation, plainly labelled as a demo, dated that day (for Kimal, 2023-11-13). The vecino screen reads
+each window's status against today's date. Kimal's first PAC has no closing date on record, so it shows
+"Abierta" until the play reaches the SEA closing it, and you can send your own observation from the vecino
+screen until then. A window whose real closing date has passed (Kimal's second round, closed 2025-01-17)
+shows "Cerrada".
 
 The PDFs are SEA's documents from the private submodule, so the command refuses AWS S3 (a deployed bucket),
 and it does nothing on a public clone. Kimal has about 450 PDFs (about 900 MB), so a full play with files takes
