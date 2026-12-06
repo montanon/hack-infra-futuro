@@ -1,0 +1,117 @@
+"""The legal periods a case's steps start, and when each one runs out (HIF-128, HIF-215).
+
+Some steps happen because a period runs out, so no one takes them: the clock does. The periods, in
+días hábiles counted from the day after the act (ADR-0031; corpus `seia/appeals-and-rca.md`,
+`seia/participation.md`, official):
+
+| Starts with | Clock event | Lapsed fact | Running fact | Días | Source |
+|---|---|---|---|---|---|
+| a DIA's PAC opening | `pac_period_ends` | `pac_period_lapsed` | none | 20 | Ley 19.300 art. 30 bis |
+| the RCA | `becomes_firm` | `reclamacion_period_lapsed` | `within_reclamacion_period` | 30 | Ley 19.300 art. 20 |
+| the reclamación decided (or the RCA reversed) | `becomes_firm` | `court_period_lapsed` | none | 30 before Ley 21.850, 20 from it | Ley 19.300 art. 20 inc. 4 (before); art. 20 e (from) |
+
+The replay (`scripts/seia_replay/clock.py`) and the live clock (`case_clock`) share this table. A
+period counts from the act's date, not its notification to each party: it can end a few days early,
+never late. A period the holiday calendar cannot count (outside 2021-2027) is not guessed.
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
+from zoneinfo import ZoneInfo
+
+from hif_db.models import CaseEvent
+from platform_api.services import seia_fsm_gen as fsm
+
+CHILE = ZoneInfo("America/Santiago")
+
+RCA = frozenset({fsm.State.RCA_FAVOURABLE, fsm.State.RCA_UNFAVOURABLE})
+DECIDED = frozenset(
+    {
+        fsm.State.DECIDED_ON_FAVOURABLE,
+        fsm.State.DECIDED_ON_UNFAVOURABLE,
+        fsm.State.REVERSED_TO_FAVOURABLE,  # a reversal also opens the court period (art. 20 e)
+        fsm.State.REVERSED_TO_UNFAVOURABLE,
+    }
+)
+_PAC_ENDS = frozenset({fsm.Event.CLOSE_PAC, fsm.Event.PAC_PERIOD_ENDS})
+
+
+@dataclass(frozen=True)
+class Period:
+    """A period a step starts: its length, the clock event that ends it, the fact that event needs, the
+    fact that holds while it runs (if any), and whether it is a PAC's."""
+
+    dias: int
+    event: fsm.Event
+    lapsed: str
+    running: str | None = None
+    pac: bool = False
+
+
+@dataclass(frozen=True)
+class Running:
+    """A period running on a case: started on ``started_on``, its last día hábil ``last_day``."""
+
+    period: Period
+    started_on: date
+    last_day: date
+
+    def lapsed_on(self, day: date) -> bool:
+        return day > self.last_day
+
+
+def period_started(event: fsm.Event, source: fsm.State, target: fsm.State, day: date, *, is_dia: bool) -> Period | None:
+    """The period a step taken on ``day`` starts, or None."""
+    if event is fsm.Event.OPEN_PAC and is_dia:
+        return Period(20, fsm.Event.PAC_PERIOD_ENDS, "pac_period_lapsed", pac=True)
+    if target in RCA and source not in RCA:
+        return Period(30, fsm.Event.BECOMES_FIRM, "reclamacion_period_lapsed", "within_reclamacion_period")
+    if target in DECIDED and source not in DECIDED:
+        dias = 30 if fsm.regime_fact(day) == fsm.LAW_BEFORE_21850 else 20
+        return Period(dias, fsm.Event.BECOMES_FIRM, "court_period_lapsed")
+    return None
+
+
+def step_day(step: CaseEvent) -> date:
+    """The day a recorded step was taken, in Chile: its legal time, else when it was recorded."""
+    at = step.occurred_at or step.created_at or datetime.now(UTC)
+    return (at if at.tzinfo is not None else at.replace(tzinfo=UTC)).astimezone(CHILE).date()
+
+
+def running(history: Sequence[CaseEvent], *, is_dia: bool) -> list[Running]:
+    """The periods still running at the end of ``history``: a PAC's until a step closes it; any other
+    while the case stays in the state the starting step entered. One the calendar cannot count is left out."""
+    found: list[Running] = []
+    steps = [e for e in history if e.kind == "step" and e.event is not None and e.to_state is not None]
+    for n, step in enumerate(steps):
+        if step.event is None or step.to_state is None:
+            continue
+        target = fsm.State(step.to_state)
+        source = fsm.State(step.from_state) if step.from_state is not None else target
+        day = step_day(step)
+        period = period_started(fsm.Event(step.event), source, target, day, is_dia=is_dia)
+        if period is None:
+            continue
+        later = steps[n + 1 :]
+        if period.pac:
+            if any(e.event in _PAC_ENDS for e in later):
+                continue
+        elif any(e.to_state != step.to_state for e in later):  # the case left the state the period runs in
+            continue
+        try:
+            found.append(Running(period, day, fsm.add_dias_habiles(day, period.dias)))
+        except fsm.CalendarRangeError:
+            continue
+    return found
+
+
+def facts_on(history: Sequence[CaseEvent], *, is_dia: bool, on: date) -> frozenset[str]:
+    """The period facts that hold on ``on``: each running period's ``running`` fact, or its ``lapsed`` fact."""
+    held: set[str] = set()
+    for r in running(history, is_dia=is_dia):
+        if r.lapsed_on(on):
+            held.add(r.period.lapsed)
+        elif r.period.running is not None:
+            held.add(r.period.running)
+    return frozenset(held)

@@ -8,6 +8,7 @@ from enum import StrEnum
 from zoneinfo import ZoneInfo
 
 from hif_db.models import CaseEvent
+from platform_api.services import case_periods
 from platform_api.services import seia_fsm_gen as fsm
 
 
@@ -143,7 +144,10 @@ def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str], *, on: date)
         "icsara_rounds_left": sum(e.kind == "step" and e.event == fsm.Event.ISSUE_ICSARA for e in history)
         < ICSARA_ROUNDS,
     }
-    return given | {fact for fact, holds in derived.items() if holds} | {fsm.regime_fact(on)}
+    # The periods the steps started, by their dates (HIF-215): added to what a record gives, never removing
+    # it, so a replayed document still supplies its own.
+    periods = case_periods.facts_on(history, is_dia="is_dia" in given, on=on)
+    return given | {fact for fact, holds in derived.items() if holds} | periods | {fsm.regime_fact(on)}
 
 
 def legal_day(occurred_at: datetime | None) -> date:

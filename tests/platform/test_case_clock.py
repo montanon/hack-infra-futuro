@@ -7,14 +7,20 @@ the period's facts come from the dates of the steps that started it (ADR-0031; c
 - a DIA's PAC runs 20 días hábiles from its opening (Ley 19.300 art. 30 bis), then ends.
 """
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, date, datetime, time
+from typing import cast
 
 import pytest
 from sqlalchemy.orm import Session
 
 from hif_db.models import Expediente, Project, SeiaCase
+from hif_db.service import DatabaseService
 from platform_api.services import case_clock, cases
 from platform_api.services import seia_fsm_gen as fsm
+from platform_api.services.notifications import reminders as notification_reminders
+from platform_api.services.notifications import worker
 
 E, A, S = fsm.Event, fsm.Actor, fsm.State
 ISSUED = date(2026, 12, 7)  # a Monday
@@ -101,3 +107,29 @@ def test_a_case_opened_past_the_step_that_starts_a_period_has_no_clock(session: 
 
     assert case_clock.sweep(session, today=date(2027, 6, 1)) == 0
     assert _state(session, case) is state
+
+
+def test_the_worker_sweeps_the_clock_hourly_after_the_reminders(monkeypatch: pytest.MonkeyPatch) -> None:
+    ran: list[str] = []
+
+    class _Db:
+        """A stand-in for the database service: only its transaction, which yields no real session."""
+
+        @contextmanager
+        def transaction(self) -> Iterator[object]:
+            yield object()
+
+    def reminders(_session: object) -> int:
+        ran.append("reminders")
+        return 0
+
+    def clock(_session: object, *, today: date) -> int:
+        ran.append(f"clock {type(today).__name__}")
+        return 0
+
+    monkeypatch.setattr(notification_reminders, "sweep", reminders)
+    monkeypatch.setattr(case_clock, "sweep", clock)
+
+    worker._sweep(cast("DatabaseService", _Db()))
+
+    assert ran == ["reminders", "clock date"]
