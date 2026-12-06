@@ -1,15 +1,13 @@
-// The DIA as a living outline: the 11 ICSARA chapters, read one by one by the agent. In titular
-// mode a "foco" steps down the chapters while the playback runs; each read chapter fills with
-// labelled counts and its findings rise in as margin notes. In evaluador mode everything is
-// visible at once, chapters and notes ordered by precedent frequency (`weight`), read-only.
-import { useEffect, useRef, useState } from "react";
+// The DIA as an outline: the 11 ICSARA chapters, each with labelled counts and its findings as
+// margin notes. In titular mode the notes can be answered and filtered; in evaluador mode chapters
+// and notes are ordered by precedent frequency (`weight`), read-only.
+import { useState } from "react";
 
-import { Badge, FilterChips } from "@hif/web/ui";
+import { FilterChips } from "@hif/web/ui";
 
 import type { Disposition } from "./dispositions";
 import { MarginNote, StatusIcon, type OutlineMode } from "./MarginNote";
 import type { Chapter, CoverageStatus, Finding, PrecedentsFixture, ThemeId } from "./types";
-import type { Playback } from "./usePlayback";
 
 import "./precedents.css";
 
@@ -56,20 +54,12 @@ function byTheme(findings: readonly Finding[]): Map<ThemeId, Finding[]> {
 
 interface FilingOutlineProps {
   fixture: PrecedentsFixture;
-  /** Drives the foco and what is revealed; the evaluador's outline ignores it. */
-  playback?: Playback;
   mode: OutlineMode;
   dispositions: Record<string, Disposition>;
   onDispose?: (findingId: string, d: Disposition | null) => void;
 }
 
-export function FilingOutline({
-  fixture,
-  playback,
-  mode,
-  dispositions,
-  onDispose,
-}: FilingOutlineProps) {
+export function FilingOutline({ fixture, mode, dispositions, onDispose }: FilingOutlineProps) {
   const [filter, setFilter] = useState<Filter>("todas");
   const [expanded, setExpanded] = useState<ReadonlySet<ThemeId>>(new Set());
   const toggleExpanded = (id: ThemeId) => {
@@ -80,9 +70,6 @@ export function FilingOutline({
     });
   };
   const evaluador = mode === "evaluador";
-  // The playback still running, if any: the evaluador and a finished replay show everything.
-  const live = !evaluador && playback !== undefined && !playback.done ? playback : null;
-  const done = live === null;
   const grouped = byTheme(fixture.findings);
   const findingsOf = (chapter: Chapter) => grouped.get(chapter.id) ?? [];
 
@@ -91,20 +78,6 @@ export function FilingOutline({
         (a, b) => totalWeight(findingsOf(b)) - totalWeight(findingsOf(a)) || a.number - b.number
       )
     : fixture.chapters;
-
-  const isRead = (id: ThemeId) => live === null || live.readThemes.has(id);
-  const focus = live === null ? null : live.focusTheme;
-  const listRef = useRef<HTMLOListElement>(null);
-  // Keep the chapter under the agent's foco in view while it reads.
-  useEffect(() => {
-    if (focus === null) return;
-    const row = listRef.current?.querySelector<HTMLElement>('[data-focus="true"]');
-    if (typeof row?.scrollIntoView !== "function") return;
-    const still =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    row.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
-  }, [focus]);
 
   const totals = countByStatus(fixture.findings);
   const chips = [
@@ -134,12 +107,7 @@ export function FilingOutline({
   };
 
   return (
-    <section
-      className="hif-outline"
-      data-mode={mode}
-      aria-labelledby="hif-outline-title"
-      aria-busy={!done || undefined}
-    >
+    <section className="hif-outline" data-mode={mode} aria-labelledby="hif-outline-title">
       <header className="hif-outline__header">
         <h2 id="hif-outline-title" className="hif-outline__title">
           {evaluador
@@ -158,38 +126,26 @@ export function FilingOutline({
         )}
       </header>
 
-      <ol className="hif-outline__chapters" ref={listRef}>
+      <ol className="hif-outline__chapters">
         {chapters.map((chapter) => {
           const all = findingsOf(chapter);
-          const read = isRead(chapter.id);
           const counts = countByStatus(all);
-          const kept = read ? sortNotes(all).filter(keep) : [];
+          const kept = sortNotes(all).filter(keep);
           const short = capped(kept);
           const open = expanded.has(chapter.id);
           const notes = open ? kept : short;
           const extra = kept.length - short.length;
           return (
-            <li
-              key={chapter.id}
-              className="hif-outline__chapter"
-              data-read={read}
-              data-focus={focus === chapter.id}
-              aria-current={focus === chapter.id ? "step" : undefined}
-            >
+            <li key={chapter.id} className="hif-outline__chapter">
               <div className="hif-outline__row">
                 <h3 className="hif-outline__chapter-title">
                   Cap. {chapter.number} · {chapter.title}
                 </h3>
-                {focus === chapter.id && (
-                  <Badge tone="brand" dot="pulse">
-                    Foco del agente
-                  </Badge>
-                )}
               </div>
 
-              <ChapterCounts counts={counts} read={read} total={all.length} />
+              <ChapterCounts counts={counts} total={all.length} />
 
-              {read && all.length === 0 && (
+              {all.length === 0 && (
                 <p className="hif-outline__empty">Sin solicitudes comparables</p>
               )}
               {notes.length > 0 && (
@@ -200,7 +156,7 @@ export function FilingOutline({
                       finding={finding}
                       mode={mode}
                       disposition={dispositions[finding.id]}
-                      actionable={!evaluador && done}
+                      actionable={!evaluador}
                       onDispose={evaluador ? undefined : onDispose}
                     />
                   ))}
@@ -226,20 +182,8 @@ export function FilingOutline({
   );
 }
 
-function ChapterCounts({
-  counts,
-  read,
-  total,
-}: {
-  counts: StatusCounts;
-  read: boolean;
-  total: number;
-}) {
-  if (total === 0) {
-    return read ? null : (
-      <p className="hif-outline__legend hif-outline__legend--pending">Por leer</p>
-    );
-  }
+function ChapterCounts({ counts, total }: { counts: StatusCounts; total: number }) {
+  if (total === 0) return null;
   return (
     <div className="hif-outline__counts">
       <div className="hif-outline__bar" aria-hidden="true">
@@ -248,22 +192,18 @@ function ChapterCounts({
             key={status}
             className="hif-outline__segment"
             data-status={status}
-            style={{ flexGrow: read ? counts[status] : 0 }}
+            style={{ flexGrow: counts[status] }}
           />
         ))}
       </div>
-      {read ? (
-        <p className="hif-outline__legend">
-          {STATUS_ORDER.map((status, i) => (
-            <span key={status} className="hif-outline__count" data-status={status}>
-              {i > 0 && <span aria-hidden="true"> · </span>}
-              <StatusIcon status={status} /> {countLabel(status, counts[status])}
-            </span>
-          ))}
-        </p>
-      ) : (
-        <p className="hif-outline__legend hif-outline__legend--pending">Por leer</p>
-      )}
+      <p className="hif-outline__legend">
+        {STATUS_ORDER.map((status, i) => (
+          <span key={status} className="hif-outline__count" data-status={status}>
+            {i > 0 && <span aria-hidden="true"> · </span>}
+            <StatusIcon status={status} /> {countLabel(status, counts[status])}
+          </span>
+        ))}
+      </p>
     </div>
   );
 }

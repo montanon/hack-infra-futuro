@@ -48,9 +48,7 @@ export function IngresoMap({ fixture, comuna, searched, map = true }: IngresoMap
   }
   return (
     <div className="hif-ingreso__map">
-      {map && (
-        <PrecedentMapInset fixture={fixture} playback={{ phase: found ? "funnel" : "intro" }} />
-      )}
+      {map && <PrecedentMapInset fixture={fixture} showPrecedents={found} />}
       {searched && (
         <p className="hif-ingreso__map-caption" role="status" data-found={found}>
           {found ? comparablesCaption(fixture) : SEARCHING}

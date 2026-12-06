@@ -210,7 +210,7 @@ export function missingForSubmit(fixture: PrecedentsFixture, input: GateInput): 
   }
   if (!input.ready) {
     missing.push(
-      `Responde ${String(input.pendingAnswers)} ${input.pendingAnswers === 1 ? "tema" : "temas"} que no encontramos («Lo corregí» o «No aplica»); también puedes hacerlo en Prueba ciega.`
+      `Responde ${String(input.pendingAnswers)} ${input.pendingAnswers === 1 ? "tema" : "temas"} que no encontramos («Lo corregí» o «No aplica»).`
     );
   }
   return missing;

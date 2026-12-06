@@ -218,14 +218,12 @@ describe("IngresoForm", () => {
     expect(within(field(redTheme)).getByText("Sin texto")).toBeInTheDocument();
     expect(screen.queryByText(/La DIA de ejemplo no trae texto/)).not.toBeInTheDocument();
   });
-  it("shows where the project is, finds comparables on review, and links to the blind test", async () => {
+  it("shows where the project is and finds comparables on review", async () => {
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce") }));
     render(<IngresoForm fixture={fixture} map={false} />);
     fireEvent.click(screen.getByRole("button", { name: "Revisar con el agente" }));
     expect(await screen.findByText(comparablesCaption(fixture))).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "¿Funciona? Mira la prueba ciega con ST5 →" })
-    ).toHaveAttribute("href", expect.stringContaining("screen=prueba-ciega"));
+    expect(screen.queryByRole("link", { name: /prueba ciega/i })).toBeNull();
 
     fireEvent.change(screen.getByLabelText("Comuna"), { target: { value: "Antofagasta" } });
     expect(screen.getByText(OTHER_COMUNA)).toBeInTheDocument();
