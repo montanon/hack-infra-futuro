@@ -1,0 +1,271 @@
+letter_row,body,item,topic,icsara_obs_ids,match,confidence
+021,sag,i1,"PAS 146 reptiles unjustified, controlled disturbance",R1-C3-047,exact,high
+022,dga,1,"Water demand summary table, all phases",R1-C1-037,exact,high
+022,dga,2,Water supply for cooling loops,R1-C1-037,partial,high
+022,dga,3a,Green area surface and irrigation demand,R1-C1-008,exact,high
+022,dga,3b,Total impermeable surface to report,R1-C1-008,exact,high
+022,dga,4a,Missing stormwater network drawing,R1-C1-013,exact,high
+022,dga,4b,Stormwater system maintenance programme,R1-C1-013,exact,high
+022,dga,4c,Rainfall characterisation and infiltration test,R1-C1-013,exact,high
+022,dga,4d,No increase in surface runoff,R1-C1-013,exact,high
+022,dga,4e,Stormwater contact with fuel and waste,R1-C1-013,exact,high
+022,dga,4f,Infiltration process and depth,R1-C1-013,exact,high
+022,dga,5a,Which sanitation utility serves the project,R1-C9-082,exact,high
+022,dga,5b,Current sanitation feasibility certificate,R1-C9-082,exact,high
+022,dga,6,Dust suppressant and road wetting water,R1-C1-036,exact,high
+022,dga,7,Phased construction contradiction,R1-C1-003,partial,medium
+022,dga,8,Gravel unsuitable under wheel-wash area,R1-C1-026,partial,high
+022,dga,9,Spill containment in storage buildings,R1-C1-020,exact,high
+022,dga,10,Hazardous waste store spill risk,R1-C1-023,exact,high
+022,dga,11,Truck hydrocarbon leaks and groundwater,R1-C1-032,exact,high
+022,dga,12,Map of hazardous unloading zones,R1-C1-033,exact,high
+022,dga,13,"Closure: tank removal, contaminated soil",R1-C1-040,exact,high
+022,dga,14,Outdated map of monitoring wells,,none,medium
+022,dga,15,Article 11 water opinion deferred,,none,high
+022,dga,16a,PAS 155 not applicable,,none,high
+022,dga,16b,PAS 156 not applicable,,none,high
+022,dga,16c,PAS 157 not applicable,,none,high
+022,dga,16d,PAS 158 not applicable,,none,high
+022,dga,17,Update summary sheet per observations,R1-C6-073,partial,medium
+022,dga,18,Water authority phone in emergency plan,R1-C5-066,exact,high
+022,dga,19,Hazardous spill risk in construction and closure,R1-C5-067,exact,high
+022,dga,20,Chemical toilet malfunction protocol,R1-C5-068,exact,high
+022,dga,21,Mixer and wheel-wash spill protocol,R1-C5-069,exact,high
+022,dga,22,Excavation waste free of hazardous leachate,R1-C11-105,exact,high
+022,dga,23,Aquifer closed to new groundwater extraction,R1-C11-103,exact,high
+022,dga,24,Final opinion deferred until answers,,none,high
+028,dgac,A,No view on environmental regulation compliance,,none,high
+028,dgac,B,No view on sectoral permits,,none,high
+028,dgac,C,No view on article 11 measures,,none,high
+028,dgac,i1,Airport protection zone compliance measures,R1-C2-042,exact,high
+028,dgac,i2,Submit project for aeronautical study,R1-C2-042,exact,high
+033,transportes,1,Lot cession over the avenue,R1-C9-081,partial,high
+033,transportes,2,Status of the access street,R1-C1-009,exact,high
+033,transportes,3,"Route origins and destinations, operation routes",R1-C1-010,exact,high
+033,transportes,4,Correct a project description table,R1-C1-035,partial,low
+033,transportes,5,Compliance with transport regulations,R1-C2-045,exact,high
+033,transportes,6,Mobility study KMZ file,R1-C4-055,exact,high
+033,transportes,7,Turning-path analysis of accesses,R1-C4-055,exact,high
+033,transportes,8,Planned road projects affecting routes,R1-C4-055,exact,high
+033,transportes,9,On-site vehicle holding space,R1-C4-055,exact,high
+033,transportes,10,Vehicle flow table by type,R1-C4-055,exact,high
+033,transportes,11,Figure fix and bus stop distances,R1-C4-055,exact,high
+033,transportes,12,Remove references to another project,R1-C4-055,exact,high
+033,transportes,13,Approved projects in base scenario,R1-C4-055,exact,high
+033,transportes,14,Vehicle projection spreadsheets,R1-C4-055,exact,high
+033,transportes,15,Traffic model calibration results,R1-C4-055,exact,high
+033,transportes,16,Heavy vehicle traffic control commitment,R1-C10-096,exact,high
+076,vivienda,a,Infrastructure use in prohibited zone,R1-C7-074,partial,low
+076,vivienda,b,Inconsistent stored fuel quantities,R1-C1-003;R1-C4-051,partial,low
+076,vivienda,c,"Airport protection zone, attach aviation ruling",R1-C2-042,partial,medium
+034,gore,1,Justify ERD strategic objective relations,R1-C8-078,exact,high
+034,gore,2,Local hiring commitment via OMIL,R1-C10-099,exact,high
+034,gore,3,Shuttle buses for workers,R1-C10-088,exact,high
+034,gore,4,Facilitate citizen participation if requested,,none,high
+034,gore,5,Communications plan and community liaison,R1-C10-098,partial,low
+034,gore,6,Native-species landscaping project,R1-C10-089,exact,high
+034,gore,7,Firefighter coordination and fire training,R1-C10-090,exact,high
+034,gore,8,Return firefighting equipment used,,none,high
+034,gore,9,Treat fuel spill as separate emergency,,none,medium
+034,gore,10,Fuel spill containment technical specs,R1-C1-039,exact,high
+034,gore,11,Wildfire prevention plan and measures,R1-C11-114,exact,high
+034,gore,12,Monitoring of sewer discharges DS 609,R1-C1-021,exact,high
+034,gore,13,Water volume and efficient use,R1-C1-021,exact,high
+034,gore,14,"Water recirculation, cooling towers, softeners",R1-C1-021,exact,high
+034,gore,15,Water balance with reuse indicators,R1-C1-022,exact,high
+034,gore,16,Rainwater harvesting for irrigation,R1-C10-091,exact,high
+034,gore,17,Recycling point for inorganic waste,,none,medium
+034,gore,18,Worker training on recycling and waste,R1-C10-092,exact,high
+034,gore,19,Emissions compensation program under PPDA,,none,medium
+034,gore,20,Dust suppression on unpaved work areas,R1-C1-036,partial,medium
+034,gore,21,Green roofs or solar panels,R1-C10-093,exact,high
+034,gore,22,EV charging points at parking,R1-C10-094,exact,high
+034,gore,23,Underground electrical networks,,none,high
+034,gore,24,Solar lighting for site and street,,none,high
+034,gore,25,PRMS land-use zone statement,,none,medium
+034,gore,26,Health authority industrial qualification,,none,high
+034,gore,27,Sanitation services feasibility certificate,R1-C9-082;R1-C1-017,partial,medium
+034,gore,28,"Building plans, heights and permits",,none,medium
+035,pudahuel,i1,Correct stated built floor area,R1-C1-001,exact,high
+035,pudahuel,i2,Clarify project useful life,R1-C1-004,exact,high
+035,pudahuel,i3,Normal power supply beside emergency gensets,R1-C1-038,exact,high
+035,pudahuel,i4,Phasing contradiction in project stages,R1-C1-003,partial,medium
+035,pudahuel,i5,Property history and public-use declarations,R1-C9-081,exact,high
+035,pudahuel,i6,Enter mobility impact system SEIM,,none,high
+035,pudahuel,i7,"Applicable zoning, roads, risk, protection rules",R1-C7-074;R1-C7-075,partial,medium
+035,pudahuel,i8,Correct PRMS and PRC location figures,R1-C7-075,exact,high
+035,pudahuel,i9,Obtain industrial activity qualification OGUC,,none,high
+035,pudahuel,i10,Flood risk mapping and drain review,R1-C1-013,partial,low
+035,pudahuel,i11,Climate risk figures methodology,R1-C1-012,exact,high
+035,pudahuel,i12,Detail temporary interior access road,R1-C1-016,exact,high
+035,pudahuel,i13,Add access road to temporary works table,R1-C1-016,exact,high
+035,pudahuel,i14,Urbanize Los Olivos access street,R1-C1-009;R1-C9-081,partial,medium
+035,pudahuel,i15,Graph provisional power line and connection,R1-C1-034,exact,high
+035,pudahuel,i16,Reuse of excavated soil,R1-C1-029,exact,high
+035,pudahuel,i17,Rectify renewable-resource extraction claim,R1-C1-029,exact,high
+035,pudahuel,i18,Explain HVAC symbology of operation,,none,medium
+035,pudahuel,i19,Quantify electricity use and final connection,R1-C1-038,exact,high
+035,pudahuel,i20,Hydrometeorological risk studies with return periods,,none,high
+035,pudahuel,i21,Roadmaps aligned with disaster-risk policy,,none,high
+035,pudahuel,i22,Detailed PM modelling of earthworks,,none,medium
+035,pudahuel,i23,Air-quality improvement commitment,,none,medium
+035,pudahuel,i24,Possible native Acacia caven woodland,,none,medium
+035,pudahuel,i25,Explain LEED certification contribution,R1-C7-076,exact,high
+035,pudahuel,i26,Coordinate contingency plan with risk directorate,R1-C5-065,exact,high
+035,pudahuel,i27,Missing sanitation feasibility certificate,R1-C9-082,partial,medium
+035,pudahuel,i28,Commitments from local water strategy,R1-C7-076,partial,high
+035,pudahuel,i29,Valorise non-hazardous waste with local recyclers,R1-C10-087,exact,high
+035,pudahuel,i30,Apply municipal remarks on emissions annex,R1-C11-104,partial,medium
+035,pudahuel,i31,Worker energy-awareness campaigns,R1-C7-077,exact,high
+035,pudahuel,i32,Expand PRC Pudahuel compatibility analysis,R1-C7-074,exact,high
+035,pudahuel,i33,Relation with PLADECO,,none,high
+035,pudahuel,i34,PRC was strategically assessed,R1-C7-074,exact,high
+035,pudahuel,i35,Fate of excavated earth under PAS 140,R1-C1-029,partial,medium
+035,pudahuel,i36,Waste valorisation commitment repeated,R1-C10-087,exact,high
+035,pudahuel,i37,Clarify other closure waste and wood,R1-C1-041,exact,high
+035,pudahuel,i38,List all operation-phase wastes,R1-C11-112,partial,medium
+035,pudahuel,i39,Size and capacity of waste storage sites,,none,medium
+035,pudahuel,i40,Same storage sites for all phases,,none,medium
+035,pudahuel,i41,Compacted soil versus concrete base,,none,medium
+035,pudahuel,i42,Hazardous waste store across phases,,none,high
+035,pudahuel,i43,Circular-economy waste training commitment,R1-C10-092;R1-C11-106,partial,low
+035,pudahuel,i44,Extend school talks to certified schools,R1-C10-101,exact,high
+035,pudahuel,i45,Extend local hiring to operation,R1-C10-099,partial,medium
+035,pudahuel,i46,Website and mobile app for neighbours,R1-C10-098,exact,high
+035,pudahuel,i47,Dedicated community liaison professional,R1-C10-098,exact,high
+035,pudahuel,i48,Risk directorate at firefighter meeting,R1-C10-084,exact,high
+035,pudahuel,i49,Archaeology outreach material with municipality,R1-C10-085,exact,high
+035,pudahuel,i50,Road width and access on plan A-01,R1-C11-115,exact,high
+035,pudahuel,i51,Bicycle parking on plans A-02 and LT-17,R1-C11-115,exact,high
+035,pudahuel,i52,Extend universal accessibility to upper levels,R1-C11-117,exact,high
+035,pudahuel,i53,Justify landscaping species and DS 366,R1-C11-118;R1-C11-119,exact,high
+035,pudahuel,i54,Use native species in landscaping,R1-C11-119,exact,high
+035,pudahuel,i55,Content of environmental worker training,R1-C11-104,exact,high
+035,pudahuel,i56,Traffic control at site access,R1-C11-104;R1-C10-096,exact,high
+035,pudahuel,i57,Street cleaning and pumice dust suppressant,R1-C11-104,exact,high
+035,pudahuel,i58,Measures during air pollution episodes,R1-C11-104,exact,high
+035,pudahuel,i59,Noise receptors KMZ including north buildings,R1-C4-052,exact,high
+035,pudahuel,i60,Noise annex phase durations inconsistent,,none,medium
+035,pudahuel,i61,SEIM certificate or IMIV,,none,high
+035,pudahuel,i62,Bicycle parking in mobility plans,R1-C11-115,exact,medium
+035,pudahuel,i63,Quantitative vegetation sampling,R1-C4-057,partial,low
+035,pudahuel,i64,Environmental singularities of vegetation,,none,high
+035,pudahuel,i65,Impact on algarrobo outside works area,R1-C4-056,partial,medium
+035,pudahuel,i66,Readable COT layers and forest typology,R1-C11-120,partial,high
+035,pudahuel,i67,"Baseline for bryophytes, lichens, fungi",,none,high
+035,pudahuel,i68,Repeat fauna campaign in breeding season,,none,high
+035,pudahuel,i69,Fauna habitats match vegetation map,,none,high
+035,pudahuel,i70,Insect fauna baseline,,none,high
+035,pudahuel,i71,Missing annexes of flood study,R1-C11-121,exact,high
+035,pudahuel,i72,Missing annexes of hydrogeology study,R1-C11-122,exact,high
+035,pudahuel,i73,Preventive climate agenda,R1-C1-011,exact,high
+035,pudahuel,i74,Local water strategy commitments repeated,R1-C7-076,partial,high
+035,pudahuel,i75,"Unfavourable opinion, EIA needed",,none,high
+045,gore,1,Justify ERD strategic objective relations,,none,high
+045,gore,2,Local hiring commitment via OMIL,,none,high
+045,gore,3,Shuttle buses for workers,,none,high
+045,gore,4,Facilitate citizen participation if requested,,none,high
+045,gore,5,Communications plan and community liaison,,none,high
+045,gore,6,Native-species landscaping project,,none,high
+045,gore,7,Firefighter coordination and fire training,,none,high
+045,gore,8,Return firefighting equipment used,,none,high
+045,gore,9,Treat fuel spill as separate emergency,,none,high
+045,gore,10,Fuel spill containment technical specs,,none,high
+045,gore,11,Wildfire prevention plan and measures,,none,high
+045,gore,12,Monitoring of sewer discharges DS 609,,none,high
+045,gore,13,Water volume and efficient use,,none,high
+045,gore,14,Water balance with reuse indicators,,none,high
+045,gore,15,Rainwater harvesting for irrigation,,none,high
+045,gore,16,Recycling point for inorganic waste,,none,high
+045,gore,17,Worker training on recycling and waste,,none,high
+045,gore,18,Emissions compensation program under PPDA,,none,high
+045,gore,19,Dust suppression on unpaved work areas,,none,high
+045,gore,20,Green roofs or solar panels,,none,high
+045,gore,21,EV charging points at parking,,none,high
+045,gore,22,Underground electrical networks,,none,high
+045,gore,23,Solar lighting for site and street,,none,high
+045,gore,24,PRMS land-use zone statement,,none,high
+045,gore,25,Health authority industrial qualification,,none,high
+045,gore,26,Sanitation services feasibility certificate,,none,high
+045,gore,27,"Building plans, heights and permits",,none,high
+010,siss,i1a,Current sanitation feasibility certificate,R1-C9-082,exact,medium
+010,siss,i1b,Wrong utility named in ERD table,R1-C9-082,exact,high
+010,siss,i2,Non-sewage liquid effluents in operation,R1-C1-037,partial,medium
+018,energia,i1,Update National Energy Policy analysis,R1-C8-079,exact,high
+025,seremi_ma,W1a,"Waste hierarchy, prefer authorised valorisers",R1-C11-112,exact,high
+025,seremi_ma,W1b,Monthly construction waste register to SMA,R1-C11-112,exact,high
+025,seremi_ma,W1c,Report emissions and transfers to RETC,R1-C11-112,exact,high
+025,seremi_ma,W2,Contingency plan SMA reporting resolutions,R1-C11-113,exact,high
+025,seremi_ma,W3,Sanitation feasibility certificate from utility,R1-C9-082,exact,medium
+025,seremi_ma,B1,Detail tree planting area design,R1-C1-028,exact,high
+025,seremi_ma,B1a,"Plant diverse native trees, Miyawaki",R1-C1-028,exact,high
+025,seremi_ma,B1b,Include native flowering species in planting,R1-C1-028,exact,high
+025,seremi_ma,E1,Groundwater upwelling measures during excavation,R1-C5-070,exact,high
+025,seremi_ma,E2,"Impact on vulnerable algarrobo, abundance",R1-C4-056,exact,high
+025,seremi_ma,E3,Missing Maipo secondary water standard,R1-C4-060,exact,high
+025,seremi_ma,E4,"Native and endemic flora abundance, restoration",R1-C4-057,exact,high
+025,seremi_ma,CAV,Biodiversity education programme in commitment,R1-C10-083,exact,high
+025,seremi_ma,A1,Redo emissions annex per 2020 guide,R1-C4-050,exact,high
+025,seremi_ma,A2,KMZ of construction intervention surfaces,R1-C4-050,exact,high
+025,seremi_ma,A3,KMZ map of all roads used,R1-C4-050,exact,high
+025,seremi_ma,A4,Vehicle type for generator transport,R1-C4-051,exact,high
+025,seremi_ma,A5,Generator activity level from fuel capacity,R1-C4-051,exact,high
+025,seremi_ma,A6,Technical basis of SCR abatement,R1-C4-051,exact,high
+025,seremi_ma,A7,Verification means for SCR and DPF,R1-C4-051,exact,high
+025,seremi_ma,A8,Stage V wrongly equated to Tier 4,R1-C4-051,exact,high
+025,seremi_ma,A9,Proof of machinery age and standard,R1-C4-051,exact,high
+025,seremi_ma,A10,Mixer and crane truck technology equivalence,R1-C4-051,exact,high
+025,seremi_ma,A11,New emissions annex by activity and year,R1-C4-051,exact,high
+025,seremi_ma,N1,Verification of noise barrier implementation,R1-C4-052,exact,high
+025,seremi_ma,N2,KMZ of noise modelling results,R1-C4-052,exact,high
+025,seremi_ma,N3,Expand noise modelling annex,R1-C4-052,partial,low
+025,seremi_ma,N4,Noise management plan under DS 38,R1-C2-043,exact,high
+025,seremi_ma,close,Opinion deferred until answers,,none,high
+030,salud,R1,Add noise receptors near Los Alerces,R1-C4-052,exact,high
+030,salud,R2,Rezone receptor from Zone IV to III,R1-C4-052,exact,high
+030,salud,R3,"Background noise stabilisation values, sketch",R1-C4-052,exact,high
+030,salud,R4,HVAC airflow scheme for noise,R1-C4-052,exact,high
+030,salud,R5,Readable noise maps and cross-sections,R1-C4-052,exact,high
+030,salud,AS1,Sanitation feasibility certificate under 12 months,R1-C9-082,exact,medium
+030,salud,AS2,Utility permits for direct sewer discharge,R1-C9-082,exact,high
+030,salud,AS3a,Distance from treatment plant to dwellings,R1-C9-082,exact,high
+030,salud,AS3b,Treated effluent disposal in rainy periods,R1-C9-082,exact,high
+030,salud,AS3c,Size worksite treatment per DS 594,R1-C9-082,exact,high
+030,salud,RES1,Concrete floor under large containers,R1-C1-025,exact,high
+030,salud,RES2,Generator responsibility and waste hierarchy,R1-C11-106,exact,high
+030,salud,RES3,"Sealed bins, household waste removal",R1-C1-024,exact,high
+030,salud,RES4,Earth and debris to authorised sites,R1-C11-107,exact,high
+030,salud,RES5,Spilled oils handled as hazardous waste,R1-C11-109,exact,high
+030,salud,V1,Vector control programme by authorised firm,R1-C10-086,exact,high
+030,salud,V2,Register of vector control applications,R1-C10-086,exact,high
+030,salud,PAS140,No observations on PAS 140,,none,high
+030,salud,PAS142,No observations on PAS 142,,none,high
+030,salud,PAS161,Industrial qualification applies to fuel storage,,none,medium
+030,salud,2.3.1,Fire detection and suppression for fuel tanks,,none,medium
+030,salud,2.3.2,Spill containment for generator fuel storage,R1-C1-039,partial,medium
+030,salud,close,Pronouncement pending answers,,none,high
+026,conaf,i1,"Acacia caven removal count, replacement",R1-C4-058,exact,high
+032,mop,1,Drought risk and climate change justification,R1-C1-014,exact,high
+032,mop,2,Airport zone height restriction noted,,none,high
+032,mop,3,"Truck identification signs, periodic report",R1-C10-095,exact,high
+032,mop,4,"Cargo volumes, cargo generator status",R1-C2-044,exact,high
+032,mop,5,Road authority phone in emergency plan,R1-C5-064,exact,high
+032,mop,6,Road condition monitoring at Los Alerces,R1-C10-097,exact,high
+032,mop,7,Apply road manual volume 9,R1-C11-110,exact,high
+032,mop,8,Restore roads damaged by construction,,none,medium
+032,mop,9,Prior approval for MOP road interventions,R1-C11-111,exact,high
+036,sernageomin,i1,"Works in groundwater upwelling zones, contingencies",R1-C9-080,exact,high
+044,cmn,i1,Stop works and report chance finds,R1-C2-046,partial,low
+044,cmn,i2,"Weekly paleontological monitoring, monthly reports",R1-C4-049,partial,low
+044,cmn,i3,Paleontological induction talks and reports,R1-C4-049,partial,low
+044,cmn,i4,Protocol for unforeseen paleontological finds,R1-C4-049,partial,low
+044,cmn,i5,Include find protocol in talks,R1-C4-049,partial,low
+044,cmn,i6,Article 11 f not ruled out,,none,high
+044,cmn,i7,Visual archaeological inspection accepted,,none,high
+044,cmn,i8,Permanent archaeological monitoring per front,R1-C10-102,partial,low
+044,cmn,i9,Archaeological induction talks for all workers,R1-C10-102,partial,low
+044,cmn,i10,Monthly archaeological report to SMA,R1-C10-102,partial,low
+044,cmn,i11,Induction talk reports to SMA,R1-C10-102,partial,low
+044,cmn,i12,Archaeologist degree certificates required,R1-C10-102,partial,low
+044,cmn,i13,Map and table of paleontological control points,R1-C4-048,partial,low
+044,cmn,i14,Paleontologist CV and degree,R1-C4-048,partial,low
