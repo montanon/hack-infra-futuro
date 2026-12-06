@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 from sqlmodel import col
 
 from hif_db import spatial
-from hif_db.models import Comuna, Holiday, Region
+from hif_db.models import Comuna, ComunaAlias, Holiday, Region
 from hif_db.repository import BaseRepository
 
 
@@ -37,3 +37,16 @@ class HolidayRepository(BaseRepository[Holiday]):
 
     model = Holiday
     natural_key: ClassVar[tuple[str, ...]] = ("day", "region_code")
+
+
+class ComunaAliasRepository(BaseRepository[ComunaAlias]):
+    model = ComunaAlias
+    natural_key: ClassVar[tuple[str, ...]] = ("alias_key",)
+
+    def comuna_for(self, name_key: str) -> Comuna | None:
+        """The comuna a normalised name means: its own ``name_key`` first, then an alias."""
+        own = ComunaRepository(self.session).by_name_key(name_key)
+        if own is not None:
+            return own
+        alias = self.session.get(ComunaAlias, name_key)
+        return None if alias is None else self.session.get(Comuna, alias.comuna_cut)

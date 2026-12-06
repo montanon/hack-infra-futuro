@@ -47,10 +47,10 @@ const NO_FETCH = "Call the API through src/api/client.ts (typed from OpenAPI, AD
 
 /**
  * The cycle check and the folder levels, without type-aware rules: what the fixture tests run.
- * @param {{ src: string, project?: string }} options
+ * @param {{ src: string, project?: string, legacy?: string[] }} options
  * @returns {import("eslint").Linter.Config[]}
  */
-export function structureConfig({ src, project }) {
+export function structureConfig({ src, project, legacy = [] }) {
   return [
     {
       files: ["**/*.{ts,tsx}"],
@@ -64,7 +64,7 @@ export function structureConfig({ src, project }) {
         ],
       },
       rules: {
-        "hif/structure": ["error", { src }],
+        "hif/structure": ["error", { src, legacy }],
         "import-x/no-cycle": ["error", { ignoreExternal: true }],
       },
     },
@@ -72,10 +72,10 @@ export function structureConfig({ src, project }) {
 }
 
 /**
- * @param {{ root: string, structure?: boolean, ignores?: string[] }} options
+ * @param {{ root: string, structure?: boolean, legacy?: string[], ignores?: string[] }} options
  * @returns {import("eslint").Linter.Config[]}
  */
-export function webConfig({ root, structure = true, ignores = [] }) {
+export function webConfig({ root, structure = true, legacy = [], ignores = [] }) {
   return tseslint.config(
     { ignores: ["dist", "coverage", "node_modules", "src/api/schema.gen.ts", ...ignores] },
     {
@@ -112,7 +112,11 @@ export function webConfig({ root, structure = true, ignores = [] }) {
       },
     },
     ...(structure
-      ? structureConfig({ src: path.join(root, "src"), project: path.join(root, "tsconfig.json") })
+      ? structureConfig({
+          src: path.join(root, "src"),
+          project: path.join(root, "tsconfig.json"),
+          legacy,
+        })
       : []),
     {
       files: ["src/api/**"],

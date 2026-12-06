@@ -12,12 +12,13 @@ from hif_db.models.items import Base, Item
 from hif_db.models.parties import Organization, OrganizationAlias
 from hif_db.models.project import Expediente, ExpedienteComuna, ExpedienteLink, Project, Typology
 from hif_db.models.provenance import DataSource, ImportRun, SourceRecord, SourceRecordEntity
-from hif_db.models.territory import Comuna, Holiday, Region
+from hif_db.models.territory import Comuna, ComunaAlias, Holiday, Region
 
 __all__ = [
     "Base",
     "CaseEvent",
     "Comuna",
+    "ComunaAlias",
     "DataSource",
     "Document",
     "DocumentFile",

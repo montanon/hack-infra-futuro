@@ -10,3 +10,6 @@ export const space = (step: Space) => `var(--space-${String(step)})`;
 
 /** The status hues every tone-aware component shares. */
 export type Tone = "neutral" | "brand" | "info" | "success" | "warning" | "danger";
+
+/** Whether a slot was given something to render: null, false and undefined render nothing. */
+export const isShown = (node: unknown) => node !== undefined && node !== null && node !== false;
