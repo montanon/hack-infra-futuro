@@ -1,4 +1,5 @@
 import { renderWithQuery } from "@hif/web/testing";
+import { ToastProvider } from "@hif/web/ui";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -33,6 +34,20 @@ const summary = (id: number, name: string, daysLeft: number | null): CaseSummary
   business_days_left: daysLeft,
 });
 
+/** The screen under the app's toast provider (task 7 mounts one around the app). */
+const renderScreen = () =>
+  renderWithQuery(
+    <ToastProvider>
+      <EvaluadorScreen />
+    </ToastProvider>
+  );
+
+/** Click a move, then confirm it in the dialog that asks first. */
+async function takeMove(name: string) {
+  fireEvent.click(await screen.findByRole("button", { name }));
+  fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name }));
+}
+
 function openCase(n: string) {
   fireEvent.change(screen.getByLabelText("Número de caso"), { target: { value: n } });
   fireEvent.click(screen.getByRole("button", { name: "Abrir" }));
@@ -56,7 +71,7 @@ describe("EvaluadorScreen", () => {
       summary(7, "Proyecto lejano", 30),
       summary(4, "Proyecto urgente", 2),
     ]);
-    renderWithQuery(<EvaluadorScreen />);
+    renderScreen();
 
     const queue = await screen.findByRole("table", { name: "Casos que esperan tu decisión" });
     const rows = within(queue).getAllByRole("row").slice(1);
@@ -71,7 +86,7 @@ describe("EvaluadorScreen", () => {
   it("opens a case from its row in the queue", async () => {
     api.listCases.mockResolvedValue([summary(4, "Proyecto urgente", 2)]);
     api.getCase.mockResolvedValue(FILED);
-    renderWithQuery(<EvaluadorScreen />);
+    renderScreen();
 
     fireEvent.click(await screen.findByText("Proyecto urgente"));
 
@@ -80,7 +95,7 @@ describe("EvaluadorScreen", () => {
   });
 
   it("says when no case waits on the evaluator", async () => {
-    renderWithQuery(<EvaluadorScreen />);
+    renderScreen();
 
     expect(await screen.findByText("No hay casos esperando tu revisión")).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
@@ -89,7 +104,7 @@ describe("EvaluadorScreen", () => {
   it("shows a queue that fails to load as an error with a retry, and still opens by number", async () => {
     api.listCases.mockRejectedValue(new Error("HTTP 500"));
     api.getCase.mockResolvedValue(FILED);
-    renderWithQuery(<EvaluadorScreen />);
+    renderScreen();
 
     expect(await screen.findByText("No se pudo cargar la lista de casos")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
@@ -99,7 +114,7 @@ describe("EvaluadorScreen", () => {
 
   it("shows the queue loading while it loads", () => {
     api.listCases.mockReturnValue(new Promise(() => undefined));
-    renderWithQuery(<EvaluadorScreen />);
+    renderScreen();
 
     expect(screen.getByRole("status", { name: "Cargando casos" })).toHaveAttribute(
       "aria-busy",
@@ -111,10 +126,10 @@ describe("EvaluadorScreen", () => {
     api.listCases.mockResolvedValue([summary(4, "Proyecto urgente", 2)]);
     api.getCase.mockResolvedValueOnce(FILED).mockResolvedValue(ADMITTED);
     api.applyCaseEvent.mockResolvedValue({ ok: true, case: ADMITTED });
-    renderWithQuery(<EvaluadorScreen />);
+    renderScreen();
 
     fireEvent.click(await screen.findByText("Proyecto urgente"));
-    fireEvent.click(await screen.findByRole("button", { name: "Admitir a trámite" }));
+    await takeMove("Admitir a trámite");
 
     await waitFor(() => {
       expect(api.listCases).toHaveBeenCalledTimes(2);
@@ -124,7 +139,7 @@ describe("EvaluadorScreen", () => {
   it("opens the case a link names (?caso=)", async () => {
     window.history.replaceState(null, "", "/?caso=4");
     api.getCase.mockResolvedValue(FILED);
-    renderWithQuery(<EvaluadorScreen />);
+    renderScreen();
 
     expect(await screen.findByRole("heading", { name: "Caso 4" })).toBeInTheDocument();
     expect(api.getCase).toHaveBeenCalledWith(4, "sea");
@@ -132,7 +147,7 @@ describe("EvaluadorScreen", () => {
 
   it("keeps opening a case by its number, under its own heading", async () => {
     api.getCase.mockResolvedValue(FILED);
-    renderWithQuery(<EvaluadorScreen />);
+    renderScreen();
 
     expect(screen.getByRole("heading", { name: "Abrir por número" })).toBeInTheDocument();
     openCase("4");
@@ -141,7 +156,7 @@ describe("EvaluadorScreen", () => {
 
   it("opens a case as the signed-in actor: state, timeline and moves with their legal source", async () => {
     api.getCase.mockResolvedValue(FILED);
-    renderWithQuery(<EvaluadorScreen />);
+    renderScreen();
     openCase("4");
 
     expect(await screen.findByRole("heading", { name: "Caso 4" })).toBeInTheDocument();
@@ -151,13 +166,14 @@ describe("EvaluadorScreen", () => {
     expect(within(timeline).getByText("Fundamento: Fuente de prueba C")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Admitir a trámite" })).toBeInTheDocument();
     expect(screen.getByText("Fundamento: Fuente de prueba A")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Más opciones/ }));
     expect(screen.getByText("Falta acreditar: un requisito sin nombre")).toBeInTheDocument();
   });
 
   it("asks for the case as an agency when the role is one", async () => {
     role.useEvaluatorActor.mockReturnValue("oaeca");
     api.getCase.mockResolvedValue(FILED);
-    renderWithQuery(<EvaluadorScreen />);
+    renderScreen();
     openCase("4");
 
     await screen.findByRole("heading", { name: "Caso 4" });
@@ -168,20 +184,20 @@ describe("EvaluadorScreen", () => {
     // The server's answer before the step, then after it (the view reads the case again).
     api.getCase.mockResolvedValueOnce(FILED).mockResolvedValue(ADMITTED);
     api.applyCaseEvent.mockResolvedValue({ ok: true, case: ADMITTED });
-    renderWithQuery(<EvaluadorScreen />);
+    renderScreen();
     openCase("4");
 
-    fireEvent.click(await screen.findByRole("button", { name: "Admitir a trámite" }));
+    await takeMove("Admitir a trámite");
 
-    expect(await screen.findByText("Paso registrado: Admitido a trámite")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Listo: Admitir a trámite. Fuente de prueba A")
+    ).toBeInTheDocument();
     expect(api.applyCaseEvent).toHaveBeenCalledWith(4, {
       event: "admit",
       actor: "sea",
       idempotency_key: "key-1",
     });
-    expect(
-      await screen.findByText("El kernel no te permite ningún paso en esta etapa")
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Ahora no te toca en esta etapa")).toBeInTheDocument();
   });
 
   it("shows the kernel's reason and legal source when it refuses a move", async () => {
@@ -190,15 +206,16 @@ describe("EvaluadorScreen", () => {
       ok: false,
       rejected: { reason: "faltan antecedentes", legal_source: "Fuente de prueba B" },
     });
-    renderWithQuery(<EvaluadorScreen />);
+    renderScreen();
     openCase("4");
 
-    fireEvent.click(await screen.findByRole("button", { name: "Declarar inadmisible" }));
+    await takeMove("Admitir a trámite");
 
-    const alert = await screen.findByRole("alert");
-    expect(within(alert).getByText("El kernel rechazó el paso")).toBeInTheDocument();
-    expect(within(alert).getByText("faltan antecedentes")).toBeInTheDocument();
-    expect(within(alert).getByText("Fuente legal: Fuente de prueba B")).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        "El procedimiento no permite este paso: faltan antecedentes. Fuente: Fuente de prueba B."
+      )
+    ).toBeInTheDocument();
     // The case did not move: its stage is still the one it was filed in.
     expect(screen.getByRole("group", { name: "Etapa actual" })).toHaveTextContent("Ingresado");
   });
@@ -209,26 +226,28 @@ describe("EvaluadorScreen", () => {
       ok: false,
       rejected: { reason: "el caso cambió", legal_source: null },
     });
-    renderWithQuery(<EvaluadorScreen />);
+    renderScreen();
     openCase("4");
 
-    fireEvent.click(await screen.findByRole("button", { name: "Admitir a trámite" }));
+    await takeMove("Admitir a trámite");
 
     expect(
-      await screen.findByText("Fuente legal: ninguna regla permite este paso aquí")
+      await screen.findByText(
+        "El procedimiento no permite este paso: el caso cambió. Fuente: ninguna regla permite este paso aquí."
+      )
     ).toBeInTheDocument();
   });
 
   it("shows a failed send as an error, not as a refusal", async () => {
     api.getCase.mockResolvedValue(FILED);
     api.applyCaseEvent.mockRejectedValue(new Error("HTTP 500"));
-    renderWithQuery(<EvaluadorScreen />);
+    renderScreen();
     openCase("4");
 
-    fireEvent.click(await screen.findByRole("button", { name: "Admitir a trámite" }));
+    await takeMove("Admitir a trámite");
 
     expect(await screen.findByText("No se pudo enviar el paso")).toBeInTheDocument();
-    expect(screen.queryByText("El kernel rechazó el paso")).not.toBeInTheDocument();
+    expect(screen.queryByText(/El procedimiento no permite/)).not.toBeInTheDocument();
   });
 
   it("reuses the move's idempotency key when retrying a failed send, and reads the case again after a refusal", async () => {
@@ -238,14 +257,13 @@ describe("EvaluadorScreen", () => {
       ok: false,
       rejected: { reason: "el caso cambió", legal_source: null },
     });
-    renderWithQuery(<EvaluadorScreen />);
+    renderScreen();
     openCase("4");
 
-    const admit = await screen.findByRole("button", { name: "Admitir a trámite" });
-    fireEvent.click(admit);
+    await takeMove("Admitir a trámite");
     await screen.findByText("No se pudo enviar el paso");
-    fireEvent.click(screen.getByRole("button", { name: "Admitir a trámite" }));
-    await screen.findByText("El kernel rechazó el paso");
+    await takeMove("Admitir a trámite");
+    await screen.findByText(/El procedimiento no permite este paso: el caso cambió/);
 
     const keys = api.applyCaseEvent.mock.calls.map(
       (call: unknown[]) => (call[1] as { idempotency_key: string }).idempotency_key
@@ -257,7 +275,7 @@ describe("EvaluadorScreen", () => {
   });
 
   it.each(["1e3", "99999999999999999999"])("refuses the case number %s", (raw) => {
-    renderWithQuery(<EvaluadorScreen />);
+    renderScreen();
     openCase(raw);
 
     expect(screen.getByText("Escribe un número de caso válido.")).toBeInTheDocument();
@@ -266,7 +284,7 @@ describe("EvaluadorScreen", () => {
 
   it("shows a case that fails to load as an error with a retry", async () => {
     api.getCase.mockRejectedValue(new Error("Could not load case 9"));
-    renderWithQuery(<EvaluadorScreen />);
+    renderScreen();
     openCase("9");
 
     expect(await screen.findByText("No se pudo cargar el caso 9")).toBeInTheDocument();
@@ -275,7 +293,7 @@ describe("EvaluadorScreen", () => {
 
   it("shows a loading state, neither the case nor an error, while the case loads", () => {
     api.getCase.mockReturnValue(new Promise(() => undefined));
-    renderWithQuery(<EvaluadorScreen />);
+    renderScreen();
     openCase("4");
 
     expect(screen.getByRole("status", { name: "Cargando" })).toHaveAttribute("aria-busy", "true");
@@ -284,7 +302,7 @@ describe("EvaluadorScreen", () => {
   });
 
   it("refuses a case number that is not a positive whole number, without asking the API", () => {
-    renderWithQuery(<EvaluadorScreen />);
+    renderScreen();
     openCase("abc");
 
     expect(screen.getByText("Escribe un número de caso válido.")).toBeInTheDocument();
@@ -293,7 +311,7 @@ describe("EvaluadorScreen", () => {
 
   it("shows an empty history as such", async () => {
     api.getCase.mockResolvedValue({ ...FILED, history: [] });
-    renderWithQuery(<EvaluadorScreen />);
+    renderScreen();
     openCase("4");
 
     expect(await screen.findByText("El caso aún no tiene pasos registrados")).toBeInTheDocument();
