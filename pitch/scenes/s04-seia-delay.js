@@ -17,7 +17,7 @@
     id: "seia-delay",
     title: N.title_es,
     slotMs: N.slotMs,
-    beats: [{ id: "pila", label: "Se acumulan", atMs: 9500 }],
+    beats: [],
     transition: { in: "fade" },
     mount: function (root) {
       var title = U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.subtitle_es + "</small>" }, root);
