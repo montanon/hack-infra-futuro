@@ -82,7 +82,17 @@ function ownCases(cases: CaseSummary[]): CaseSummary[] {
 
 export const myCasesQuery = queryOptions({
   queryKey: ["titular", "cases"],
-  queryFn: async () => ownCases(await listCases({ actor: ACTOR })).map(toRow),
+  // By mode, so imported and replayed cases cannot fill the server's page of 50 newest.
+  queryFn: async () => {
+    const [live, simulated] = await Promise.all([
+      listCases({ actor: ACTOR, mode: "live" }),
+      listCases({ actor: ACTOR, mode: "simulation" }),
+    ]);
+    const newestStepFirst = [...live, ...simulated].sort((a, b) =>
+      b.last_step_at.localeCompare(a.last_step_at)
+    );
+    return ownCases(newestStepFirst).map(toRow);
+  },
 });
 
 export function useMyCases() {
