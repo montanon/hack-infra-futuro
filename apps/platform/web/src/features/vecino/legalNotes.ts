@@ -47,4 +47,4 @@ export function afterNotes(instrument?: Instrument): string[] {
 
 /** The platform does not deliver observations to e-SEIA: every receipt says so. */
 export const NOT_A_FILING =
-  "En esta demostración tu observación queda en la plataforma: no es una presentación ante el SEA. Para que sea oficial, preséntala también en e-SEIA.";
+  "En esta demostración tu observación queda en la plataforma: no es una presentación ante el SEA.";
