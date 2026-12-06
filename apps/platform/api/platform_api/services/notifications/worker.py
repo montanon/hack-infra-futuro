@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 from functools import partial
 
 from hif_db.service import DatabaseService, get_database_service
+from platform_api.services import case_clock, case_periods
 from platform_api.services.notifications import reminders
 from platform_api.services.notifications.delivery import deliver_due
 from platform_api.services.notifications.mailer import ResendMailer, mailer_from_settings
@@ -86,8 +87,13 @@ class HourlySweep:
 
 
 def _sweep(db: DatabaseService) -> int:
+    """The hourly work: deadline reminders, then the live clock (HIF-215), each in its own transaction so
+    a failing clock never loses the reminders."""
     with db.transaction() as session:
-        return reminders.sweep(session)
+        sent = reminders.sweep(session)
+    with db.transaction() as session:
+        case_clock.sweep(session, today=datetime.now(case_periods.CHILE).date())
+    return sent
 
 
 def _nothing() -> None:

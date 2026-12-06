@@ -50,13 +50,20 @@ function redirectUri(origin: string): string {
   return `${origin}/`;
 }
 
-/** Where to send the browser to sign in. Remembers the state and verifier for the callback. */
-export async function authorizeUrl(config: CognitoConfig, origin: string): Promise<string> {
+/**
+ * Where to send the browser to sign in. Remembers the state and verifier for the callback. The
+ * email the person typed, if any, goes as `login_hint` so the managed login starts with it.
+ */
+export async function authorizeUrl(
+  config: CognitoConfig,
+  origin: string,
+  loginHint = ""
+): Promise<string> {
   const state = randomToken();
   const verifier = randomToken(48);
   sessionStorage.setItem(PENDING_KEY, JSON.stringify({ state, verifier }));
   const url = new URL(`https://${config.domain}/oauth2/authorize`);
-  url.search = new URLSearchParams({
+  const params = new URLSearchParams({
     response_type: "code",
     client_id: config.client_id,
     redirect_uri: redirectUri(origin),
@@ -64,7 +71,10 @@ export async function authorizeUrl(config: CognitoConfig, origin: string): Promi
     state,
     code_challenge_method: "S256",
     code_challenge: await pkceChallenge(verifier),
-  }).toString();
+  });
+  const hint = loginHint.trim();
+  if (hint !== "") params.set("login_hint", hint);
+  url.search = params.toString();
   return url.toString();
 }
 

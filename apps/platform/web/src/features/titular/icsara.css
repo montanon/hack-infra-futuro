@@ -1,0 +1,180 @@
+/* The ICSARA workspace: chapters on the left, a page of observations, the filing bar below. */
+.icsara {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.icsara__wrap {
+  flex-wrap: wrap;
+}
+
+.icsara__progress {
+  width: 100%;
+  height: var(--space-2);
+  accent-color: var(--color-brand);
+}
+
+.icsara__layout {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (width < 48rem) {
+  .icsara__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.icsara__nav {
+  position: sticky;
+  top: var(--space-4);
+}
+
+.icsara__nav ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icsara__chapter {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.icsara__chapter:hover {
+  background: var(--color-surface-sunken);
+}
+
+.icsara__chapter[aria-current="true"] {
+  background: var(--color-brand-soft);
+  color: var(--color-brand-text);
+  font-weight: var(--weight-semibold);
+}
+
+.icsara__count {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.icsara__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.icsara__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4);
+}
+
+.icsara__tools > .hif-field {
+  flex: 1 1 16rem;
+}
+
+.icsara__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.icsara__chip {
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.icsara__chip[aria-pressed="true"] {
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-text);
+}
+
+.icsara__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icsara__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.icsara__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.icsara__head > span {
+  color: var(--color-text-muted);
+}
+
+.icsara__pager {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Stays at the bottom of the screen while the observations scroll under it. */
+.icsara__bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-top: var(--border-width) solid var(--color-border-strong);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.icsara__bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: var(--space-4);
+}
+
+.icsara__bar-action {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}

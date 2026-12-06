@@ -468,6 +468,28 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/simulations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start Simulation
+     * @description Open a new simulation at the real expediente's state after step ``upto_seq``, by taking its steps up
+     *     to that one through the kernel. The real expediente does not change. All or nothing: a step the kernel
+     *     refuses opens nothing (409, with the step, the reason and its legal source).
+     */
+    post: operations["startSimulation"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/voice/speech": {
     parameters: {
       query?: never;
@@ -640,6 +662,12 @@ export interface components {
        * @description Días hábiles after today up to next_deadline (0 on that day), per the legal clock.
        */
       business_days_left?: number | null;
+      /**
+       * Forked
+       * @description A simulation started from a step of a real expediente (POST /simulations), not a seeded demo; never the project's current simulation.
+       * @default false
+       */
+      forked: boolean;
       /** Id */
       id: number;
       /** Imported */
@@ -1425,6 +1453,44 @@ export interface components {
       timeline: components["schemas"]["UnifiedHitoOut"][];
     };
     /**
+     * SimulationIn
+     * @description Fork a real expediente (a replay case) after one of its steps into a new simulation.
+     */
+    SimulationIn: {
+      /** Replay Case Id */
+      replay_case_id: number;
+      /**
+       * Upto Seq
+       * @description The replay's last step the simulation takes.
+       */
+      upto_seq: number;
+    };
+    /**
+     * SimulationOut
+     * @description The new simulation case, at the replay's state after ``upto_seq``.
+     */
+    SimulationOut: {
+      /** Id */
+      id: number;
+      /** Replay Case Id */
+      replay_case_id: number;
+      state: components["schemas"]["State"];
+      /** Upto Seq */
+      upto_seq: number;
+    };
+    /**
+     * SimulationRejectedOut
+     * @description The replay's step the kernel refuses on the fork, why (in Spanish) and the rule that says so.
+     */
+    SimulationRejectedOut: {
+      /** Legal Source */
+      legal_source: string | null;
+      /** Reason */
+      reason: string;
+      /** Step */
+      step: number;
+    };
+    /**
      * SpeechIn
      * @description Text to read aloud. The character cap (``ELEVENLABS_MAX_CHARS``) is checked by the service.
      */
@@ -1801,7 +1867,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description The kernel rejects the step, the case changed, or the key was used for another step */
+      /** @description The kernel rejects the step, the case changed, the key was used for another step, or the case is a real expediente (replay), which is read-only */
       409: {
         headers: {
           [name: string]: unknown;
@@ -2742,6 +2808,74 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
+      };
+    };
+  };
+  startSimulation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SimulationIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SimulationOut"];
+        };
+      };
+      /** @description No valid Cognito access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Only an evaluador (or a dev session) may start a simulation */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No such real expediente (replay case) */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The kernel refuses one of the replay's steps */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SimulationRejectedOut"];
+        };
+      };
+      /** @description The step is not in the replay's history */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Authentication is not configured, or Cognito is unreachable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };

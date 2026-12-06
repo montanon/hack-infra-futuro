@@ -23,6 +23,9 @@ from platform_api.services import auth, cases, participation
 from platform_api.services.seia_fsm_gen import Actor, State
 
 router = APIRouter()
+READ_ONLY_MODE = "replay"
+READ_ONLY = "El expediente real es de solo lectura"
+"""A replay case is the SEIA's record, the one simulations fork from: no step is taken on it by request."""
 
 
 def _case_out(session: Session, case_id: int, actor: Actor | None) -> CaseOut:
@@ -31,7 +34,9 @@ def _case_out(session: Session, case_id: int, actor: Actor | None) -> CaseOut:
     history = cases.history(session, case_id)
     # Stored facts plus those derived for a step taken now (HIF-168, HIF-162).
     known = cases.guard_facts(history, case.facts, on=cases.legal_day(None))
-    enabled = cases.offered_events(state, actor, known) if actor is not None else []
+    # A real expediente (replay) is read-only: it offers no step (a step on it is refused, 409).
+    read_only = case.mode == READ_ONLY_MODE
+    enabled = cases.offered_events(state, actor, known) if actor is not None and not read_only else []
     return CaseOut(
         id=case.id,
         state=state,
@@ -67,6 +72,7 @@ def list_cases(
     today = now.astimezone(participation.CHILE).date()
     rows = cases.list_cases(session, actor=actor, limit=limit, seia_id=seia_id, project_id=project_id, mode=mode)
     deadlines = [participation.next_deadline(session, row.case, today) for row in rows]
+    forks = cases.forked(session, (row.case.id for row in rows))
     return [
         CaseSummaryOut(
             id=row.case.id,
@@ -77,6 +83,7 @@ def list_cases(
             seia_id=row.seia_id,
             last_step_at=row.case.state_since,
             imported=cases.is_imported(row),
+            forked=row.case.id in forks,
             next_deadline=None if deadline is None else deadline.on,
             business_days_left=None if deadline is None else deadline.business_days_left,
         )
@@ -113,7 +120,8 @@ def _not_your_role(actor: Actor) -> str:
         404: {"description": "No such case"},
         409: {
             "model": StepRejectedOut,
-            "description": "The kernel rejects the step, the case changed, or the key was used for another step",
+            "description": "The kernel rejects the step, the case changed, the key was used for another step, or the case is a "
+            "real expediente (replay), which is read-only",
         },
     },
 )
@@ -128,6 +136,8 @@ def apply_case_event(case_id: int, payload: CaseEventIn, db: DbDep, caller: Call
         )
     try:
         with db.transaction() as session:
+            if cases.get_case(session, case_id).mode == READ_ONLY_MODE:
+                return _conflict(READ_ONLY)
             cases.apply_event(
                 session,
                 case_id,

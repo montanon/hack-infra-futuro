@@ -437,6 +437,12 @@
             "description": "D\u00edas h\u00e1biles after today up to next_deadline (0 on that day), per the legal clock.",
             "title": "Business Days Left"
           },
+          "forked": {
+            "default": false,
+            "description": "A simulation started from a step of a real expediente (POST /simulations), not a seeded demo; never the project's current simulation.",
+            "title": "Forked",
+            "type": "boolean"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -2471,6 +2477,89 @@
         "title": "SimilaresResultOut",
         "type": "object"
       },
+      "SimulationIn": {
+        "description": "Fork a real expediente (a replay case) after one of its steps into a new simulation.",
+        "properties": {
+          "replay_case_id": {
+            "maximum": 9.223372036854776e+18,
+            "minimum": 1.0,
+            "title": "Replay Case Id",
+            "type": "integer"
+          },
+          "upto_seq": {
+            "description": "The replay's last step the simulation takes.",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Upto Seq",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "replay_case_id",
+          "upto_seq"
+        ],
+        "title": "SimulationIn",
+        "type": "object"
+      },
+      "SimulationOut": {
+        "description": "The new simulation case, at the replay's state after ``upto_seq``.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "replay_case_id": {
+            "title": "Replay Case Id",
+            "type": "integer"
+          },
+          "state": {
+            "$ref": "#/components/schemas/State"
+          },
+          "upto_seq": {
+            "title": "Upto Seq",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "replay_case_id",
+          "upto_seq"
+        ],
+        "title": "SimulationOut",
+        "type": "object"
+      },
+      "SimulationRejectedOut": {
+        "description": "The replay's step the kernel refuses on the fork, why (in Spanish) and the rule that says so.",
+        "properties": {
+          "legal_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Source"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "step",
+          "reason",
+          "legal_source"
+        ],
+        "title": "SimulationRejectedOut",
+        "type": "object"
+      },
       "SpeechIn": {
         "description": "Text to read aloud. The character cap (``ELEVENLABS_MAX_CHARS``) is checked by the service.",
         "properties": {
@@ -3108,7 +3197,7 @@
                 }
               }
             },
-            "description": "The kernel rejects the step, the case changed, or the key was used for another step"
+            "description": "The kernel rejects the step, the case changed, the key was used for another step, or the case is a real expediente (replay), which is read-only"
           },
           "422": {
             "content": {
@@ -4330,6 +4419,65 @@
           }
         },
         "summary": "List Similares"
+      }
+    },
+    "/api/simulations": {
+      "post": {
+        "description": "Open a new simulation at the real expediente's state after step ``upto_seq``, by taking its steps up\nto that one through the kernel. The real expediente does not change. All or nothing: a step the kernel\nrefuses opens nothing (409, with the step, the reason and its legal source).",
+        "operationId": "startSimulation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No valid Cognito access token"
+          },
+          "403": {
+            "description": "Only an evaluador (or a dev session) may start a simulation"
+          },
+          "404": {
+            "description": "No such real expediente (replay case)"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationRejectedOut"
+                }
+              }
+            },
+            "description": "The kernel refuses one of the replay's steps"
+          },
+          "422": {
+            "description": "The step is not in the replay's history"
+          },
+          "503": {
+            "description": "Authentication is not configured, or Cognito is unreachable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Simulation"
       }
     },
     "/api/voice/speech": {

@@ -1,6 +1,25 @@
 // When things happen, in sentences: pure, so the screens and their tests share them.
-import { takesObservations, type ParticipationWindow } from "./data";
-import { day } from "./words";
+import {
+  isWindowKind,
+  takesObservations,
+  type ParticipationWindow,
+  type WindowStatus,
+} from "./data";
+import { day, WINDOW_KIND } from "./words";
+
+/** A window's status as a badge: open, closed, or coming soon. */
+export const STATUS_LABEL: Record<WindowStatus, string> = {
+  open: "Abierta",
+  upcoming: "Próximamente",
+  closed: "Cerrada",
+  unscheduled: "Sin fecha",
+};
+
+/** The window in words: its kind, and its round when it has one. */
+export function windowTitle(w: ParticipationWindow): string {
+  const kind = isWindowKind(w.kind) ? WINDOW_KIND[w.kind] : "Participación";
+  return w.round === null ? kind : `${kind} · ronda ${String(w.round)}`;
+}
 
 /** The next date a neighbour should know: an open window's close, else the next opening. */
 export function nextDeadline(all: ParticipationWindow[]): string | null {

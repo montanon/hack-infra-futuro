@@ -74,7 +74,7 @@ function ownCases(cases: CaseSummary[]): CaseSummary[] {
   const mine = cases.filter((c) => !c.imported && c.mode !== "replay");
   const current = new Map<number, number>();
   for (const c of mine) {
-    if (c.mode === "simulation")
+    if (c.mode === "simulation" && !c.forked)
       current.set(c.project.id, Math.max(c.id, current.get(c.project.id) ?? 0));
   }
   return mine.filter((c) => c.mode !== "simulation" || current.get(c.project.id) === c.id);
@@ -157,5 +157,28 @@ export function useFileAdenda(caseId: number) {
         client.invalidateQueries({ queryKey: caseQuery(caseId).queryKey }),
         client.invalidateQueries({ queryKey: documentsQuery(caseId).queryKey }),
       ]),
+  });
+}
+
+/**
+ * Take one kernel step as the titular (HIF-213): withdraw, publish the extract, file a recurso. The
+ * kernel decides; a refusal comes back with its reason and legal source. One key per move until it
+ * is recorded, so a retry never takes the step twice.
+ */
+export function useTakeMove(caseId: number) {
+  const client = useQueryClient();
+  const keys = useRef(new Map<string, string>());
+  return useMutation({
+    mutationFn: (event: Case["enabled"][number]["event"]): Promise<FilingOutcome> => {
+      const key = keys.current.get(event) ?? newIdempotencyKey();
+      keys.current.set(event, key);
+      return applyCaseEvent(caseId, { event, actor: ACTOR, idempotency_key: key });
+    },
+    onSuccess: (outcome, event) => {
+      // A definitive answer, taken or refused, ends this attempt: only a failed request keeps its key.
+      keys.current.delete(event);
+      if (outcome.ok) client.setQueryData(caseQuery(caseId).queryKey, outcome.case);
+      return client.invalidateQueries({ queryKey: caseQuery(caseId).queryKey });
+    },
   });
 }

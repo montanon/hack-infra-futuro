@@ -59,10 +59,13 @@ export async function loadFeatured(): Promise<Featured | null> {
     mode: "simulation",
     limit: 100,
   });
-  const current = simulations.reduce<(typeof simulations)[number] | null>(
-    (best, c) => (best === null || c.id > best.id ? c : best),
-    null
-  );
+  // A fork someone started from a real expediente's step is never the featured case.
+  const current = simulations
+    .filter((c) => !c.forked)
+    .reduce<(typeof simulations)[number] | null>(
+      (best, c) => (best === null || c.id > best.id ? c : best),
+      null
+    );
   return current === null
     ? null
     : { caseId: current.id, projectName: current.project.name, mode: current.mode };
