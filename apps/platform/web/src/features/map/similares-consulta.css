@@ -82,6 +82,15 @@
   color: var(--color-text-muted);
 }
 
+.similares-consulta__clear {
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: inherit;
+  cursor: pointer;
+}
+
 .similares-consulta__controls [role="alert"] {
   margin: 0;
   color: var(--color-danger);

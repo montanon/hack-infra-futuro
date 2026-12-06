@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Marker, type Map as MaplibreMap } from "maplibre-gl";
 
 import type { SimilaresQuery, SimilaresResult } from "@/api/client";
+import { clearSimilaresResult, drawSimilaresResult } from "@/map/similaresLayers";
 import type { Tipologia } from "@/map/tipologias";
 
 import { SimilaresReport } from "./SimilaresReport";
@@ -78,10 +79,16 @@ export function SimilaresConsulta({ map, load }: Props) {
         .then(
           (report) => {
             if (token !== requestRef.current) return;
+            // The map tells the same story as the panel: markers for the similars, lines
+            // back to the consulted point, and one frame for the whole set. A re-run
+            // rewrites the same source — nothing accumulates.
+            drawSimilaresResult(map, { lng: clicked.lng, lat: clicked.lat }, report.similars);
             setState({ kind: "ready", report });
           },
           (err: unknown) => {
             if (token !== requestRef.current) return;
+            // A failed re-run leaves no stale result on the map, like the panel shows none.
+            clearSimilaresResult(map);
             setState({
               kind: "error",
               message: err instanceof Error ? err.message : "Error al cargar el informe",
@@ -95,8 +102,17 @@ export function SimilaresConsulta({ map, load }: Props) {
       map.doubleClickZoom.enable();
       markerRef.current?.remove();
       markerRef.current = null;
+      clearSimilaresResult(map);
     };
   }, [map]);
+
+  const clearConsulta = () => {
+    setPoint(null);
+    setState({ kind: "idle" });
+    markerRef.current?.remove();
+    markerRef.current = null;
+    clearSimilaresResult(map);
+  };
 
   return (
     <>
@@ -107,6 +123,11 @@ export function SimilaresConsulta({ map, load }: Props) {
           <p className="similares-consulta__point" data-testid="punto-consulta">
             Punto consultado: {formatPoint(point)}
           </p>
+        )}
+        {point !== null && (
+          <button type="button" className="similares-consulta__clear" onClick={clearConsulta}>
+            Limpiar consulta
+          </button>
         )}
         {state.kind === "loading" && <p role="status">Cargando informe…</p>}
         {state.kind === "error" && <p role="alert">{state.message}</p>}
