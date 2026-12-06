@@ -2,7 +2,7 @@
 // each field, one after another, with a spinner that turns into ✓, ◐ or ✗. Chapter verdicts are
 // the recorded run's, shown only while the text is the one that run read. Filing is simulated:
 // the submission lands in localStorage for the evaluador's guide, never in e-SEIA.
-import { Button, Heading, Select, Stack, Text, TextArea, TextInput } from "@hif/web/ui";
+import { Button, Heading, Stack, Text, TextArea } from "@hif/web/ui";
 import { useEffect, useState } from "react";
 
 import { RunChip } from "./AgentPanel";
@@ -27,15 +27,8 @@ import {
   type DatosKey,
   type LiveReason,
 } from "./fieldReviewLogic";
-import {
-  DATOS_LABEL,
-  INSTRUMENTS,
-  draftDatos,
-  draftTexts,
-  liveIds,
-  needsLive,
-  type LiveResult,
-} from "./ingresoDraft";
+import { IngresoDatos } from "./IngresoDatos";
+import { draftDatos, draftTexts, liveIds, needsLive, type LiveResult } from "./ingresoDraft";
 import fixtureJson from "./fixture.json";
 import { IngresoSubmit } from "./IngresoSubmit";
 import { useSubmission } from "./submission";
@@ -62,13 +55,23 @@ interface IngresoFormProps {
   fixture?: PrecedentsFixture;
   /** When given, an edited chapter is reviewed live instead of showing no verdict. */
   liveReview?: LiveReview;
+  /** Leave the map's basemap out (tests); its caption and notes stay. */
+  map?: boolean;
 }
 
-export function IngresoForm({ fixture = FIXTURE, liveReview }: IngresoFormProps) {
+/** The blind test's address, keeping the rest of the current one (the role, the case). */
+const blindTestHref = () => {
+  const address = new URL(window.location.href);
+  address.searchParams.set("screen", "prueba-ciega");
+  return address.search;
+};
+
+export function IngresoForm({ fixture = FIXTURE, liveReview, map = true }: IngresoFormProps) {
   // The screen opens on the titular's saved draft: the subject's data and its DIA text.
   const [datos, setDatos] = useState<Datos>(() => draftDatos(fixture));
   const [texts, setTexts] = useState<Partial<Record<ThemeId, string>>>(() => draftTexts(fixture));
   const [sent, setSent] = useState(false);
+  const [searched, setSearched] = useState(false);
   const [live, setLive] = useState<Partial<Record<ThemeId, LiveResult>>>({});
   const queue = useFieldReview();
   const { dispositions, dispose } = useDispositions();
@@ -173,6 +176,7 @@ export function IngresoForm({ fixture = FIXTURE, liveReview }: IngresoFormProps)
   const draftName = datos.nombre.trim();
 
   const reviewAll = () => {
+    setSearched(true);
     queue.enqueue([
       ...DATOS_KEYS.map((k) => datosJob(k, datos[k])),
       ...chapters
@@ -238,43 +242,20 @@ export function IngresoForm({ fixture = FIXTURE, liveReview }: IngresoFormProps)
           </Text>
         </Stack>
 
-        <section className="hif-ingreso__section" aria-labelledby="hif-ingreso-datos">
-          <Heading level={2} size="md" id="hif-ingreso-datos">
-            Datos del proyecto
-          </Heading>
-          <div className="hif-ingreso__datos">
-            {DATOS_KEYS.map((key) => (
-              <div key={key} id={fieldDomId(key)} className="hif-ingreso__field">
-                {key === "instrumento" ? (
-                  <Select
-                    label={DATOS_LABEL[key]}
-                    options={INSTRUMENTS}
-                    value={datos[key]}
-                    onChange={(e) => {
-                      setDatum(key, e.target.value);
-                      queue.enqueue([datosJob(key, e.target.value)]);
-                    }}
-                  />
-                ) : (
-                  <TextInput
-                    label={DATOS_LABEL[key]}
-                    hint={
-                      key === "tipologia" ? "Letra, punto y número; por ejemplo, ñ.3." : undefined
-                    }
-                    value={datos[key]}
-                    onChange={(e) => {
-                      setDatum(key, e.target.value);
-                    }}
-                    onBlur={() => {
-                      blurDatum(key);
-                    }}
-                  />
-                )}
-                {review(key, datosView(key))}
-              </div>
-            ))}
-          </div>
-        </section>
+        <IngresoDatos
+          fixture={fixture}
+          datos={datos}
+          searched={searched}
+          map={map}
+          fieldId={fieldDomId}
+          onChange={setDatum}
+          onPick={(key, value) => {
+            setDatum(key, value);
+            queue.enqueue([datosJob(key, value)]);
+          }}
+          onBlur={blurDatum}
+          review={(key) => review(key, datosView(key))}
+        />
 
         <section className="hif-ingreso__section" aria-labelledby="hif-ingreso-contenido">
           <Heading level={2} size="md" id="hif-ingreso-contenido">
@@ -327,6 +308,9 @@ export function IngresoForm({ fixture = FIXTURE, liveReview }: IngresoFormProps)
         </section>
 
         <IngresoSubmit sent={sent} missing={missing} onFile={file} />
+        <a className="hif-ingreso__proof" href={blindTestHref()}>
+          ¿Funciona? Mira la prueba ciega con ST5 →
+        </a>
       </Stack>
     </div>
   );

@@ -173,15 +173,26 @@ describe("demo mode (the API's auth in dev mode)", () => {
     expect(await screen.findByText("pantalla vecino")).toBeInTheDocument();
   });
 
-  it("switches role from the bar, keeping the case: the same expediente, another view", async () => {
+  it("shows the role switch as a segmented control: the current role pressed, the case kept", async () => {
     api.mode = "dev";
     sessionStorage.setItem(DEMO_ROLE_KEY, "titular");
     at("?screen=titular&caso=41");
     render(<App screens={STUBBED} />);
     expect(await screen.findByText("pantalla titular")).toBeInTheDocument();
-    fireEvent.click(within(bar()).getByText("DEMO: Titular"));
-    const roles = within(bar()).getByRole("group", { name: "Cambiar de rol" });
-    expect(within(roles).getByRole("button", { name: "Titular" })).toBeDisabled();
+    const roles = within(bar()).getByRole("group", { name: "Ver como" });
+    expect(within(roles).getByRole("button", { name: "Titular" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+    expect(within(roles).getByRole("button", { name: "Titular" })).toHaveAttribute(
+      "aria-current",
+      "true"
+    );
+    expect(within(roles).getByRole("button", { name: "Evaluador" })).toHaveAttribute(
+      "aria-pressed",
+      "false"
+    );
+    expect(within(bar()).queryByText(/DEMO/)).not.toBeInTheDocument();
     fireEvent.click(within(roles).getByRole("button", { name: "Evaluador" }));
 
     expect(await screen.findByText("pantalla evaluador")).toBeInTheDocument();
@@ -189,7 +200,25 @@ describe("demo mode (the API's auth in dev mode)", () => {
     const address = new URLSearchParams(window.location.search);
     expect(address.get("screen")).toBe("evaluador");
     expect(address.get("caso")).toBe("41");
-    expect(within(bar()).getByText("DEMO: Evaluador")).toBeInTheDocument();
+    const after = within(bar()).getByRole("group", { name: "Ver como" });
+    expect(within(after).getByRole("button", { name: "Evaluador" })).toHaveAttribute(
+      "aria-current",
+      "true"
+    );
+  });
+
+  it("clicking 'Evaluador' in the role switch makes the evaluador the role and keeps ?caso=", async () => {
+    api.mode = "dev";
+    sessionStorage.setItem(DEMO_ROLE_KEY, "vecino");
+    at("?screen=vecino&caso=12");
+    render(<App screens={STUBBED} />);
+    expect(await screen.findByText("pantalla vecino")).toBeInTheDocument();
+    const roles = within(bar()).getByRole("group", { name: "Ver como" });
+    fireEvent.click(within(roles).getByRole("button", { name: "Evaluador" }));
+
+    expect(await screen.findByText("pantalla evaluador")).toBeInTheDocument();
+    expect(sessionStorage.getItem(DEMO_ROLE_KEY)).toBe("evaluador");
+    expect(new URLSearchParams(window.location.search).get("caso")).toBe("12");
   });
 
   it("switches role over a ?rol= link, which no longer wins", async () => {
@@ -209,7 +238,7 @@ describe("demo mode (the API's auth in dev mode)", () => {
     at("?screen=vecino&caso=7");
     render(<App screens={STUBBED} me={known(["vecino"])} />);
     expect(await screen.findByText("pantalla vecino")).toBeInTheDocument();
-    expect(within(bar()).queryByText(/DEMO:/)).not.toBeInTheDocument();
+    expect(within(bar()).queryByRole("group", { name: "Ver como" })).not.toBeInTheDocument();
   });
 
   it("leaves the demo role from 'Salir', back to ingresar to pick another", async () => {
