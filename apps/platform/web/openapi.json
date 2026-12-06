@@ -106,6 +106,18 @@
             ],
             "title": "Legal Source"
           },
+          "occurred_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurred At"
+          },
           "recorded_at": {
             "format": "date-time",
             "title": "Recorded At",
@@ -138,6 +150,7 @@
           "guards",
           "inferred",
           "kernel_sha256",
+          "occurred_at",
           "recorded_at"
         ],
         "title": "CaseEventOut",

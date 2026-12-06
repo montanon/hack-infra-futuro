@@ -218,6 +218,8 @@ export interface components {
       kind: string;
       /** Legal Source */
       legal_source: string | null;
+      /** Occurred At */
+      occurred_at: string | null;
       /**
        * Recorded At
        * Format: date-time

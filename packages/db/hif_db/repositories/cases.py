@@ -76,6 +76,13 @@ class CaseRepository:
             for case, pid, name, seia_id, steps in self.session.execute(statement)
         ]
 
+    def first_for_expediente(self, expediente_id: int, mode: str) -> SeiaCase | None:
+        return self.session.scalars(
+            select(SeiaCase)
+            .where(col(SeiaCase.expediente_id) == expediente_id, col(SeiaCase.mode) == mode)
+            .order_by(col(SeiaCase.id))
+        ).first()
+
     def by_key(self, case_id: int, idempotency_key: str) -> CaseEvent | None:
         return self.session.scalars(
             select(CaseEvent).where(

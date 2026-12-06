@@ -158,6 +158,7 @@ class CaseEventOut(BaseModel):
     guards: list[str]
     inferred: bool
     kernel_sha256: str
+    occurred_at: datetime | None  # the step's legal time when a record gives it (a replayed document's date)
     recorded_at: datetime
 
 
