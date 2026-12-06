@@ -139,3 +139,18 @@ def test_a_refused_step_creates_nothing(session: Session) -> None:
         _step(session, case, E.OPEN_PAC)
 
     assert _windows(session, case) == []
+
+
+def test_an_icsara_already_on_record_is_the_one_the_step_issues(session: Session) -> None:
+    # A simulation seeded with the real first ICSARA (its observations): the first step issues that one.
+    case = _case(session, facts={"is_eia"})
+    assert case.expediente_id is not None
+    document = Document(expediente_id=case.expediente_id, source_ref="seed/icsara/1", attributes={})
+    session.add(document)
+    session.flush()
+    session.add(Icsara(expediente_id=case.expediente_id, document_id=document.id, sequence=1, kind="icsara"))
+    session.flush()
+
+    _step(session, case, E.ISSUE_ICSARA)
+
+    assert [(i.sequence, i.document_id) for i in _icsaras(session, case)] == [(1, document.id)]
