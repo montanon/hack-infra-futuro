@@ -13,6 +13,29 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    # Which formal jobs this change needs (scripts/checks/formal_changes.py): lean and tla run only
+    # when their inputs change, and always on a push to dev or main. A skipped job counts as passing.
+    runs-on: ubuntu-latest
+    outputs:
+      lean: ${{ steps.diff.outputs.lean }}
+      tla: ${{ steps.diff.outputs.tla }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            python3 scripts/checks/formal_changes.py --all >> "$GITHUB_OUTPUT"
+          else
+            git diff --name-only "$BASE"...HEAD | python3 scripts/checks/formal_changes.py >> "$GITHUB_OUTPUT"
+          fi
+          cat "$GITHUB_OUTPUT"
+
   python:
     runs-on: ubuntu-latest
     services:
@@ -116,6 +139,8 @@ jobs:
       - run: uv run python -m scripts.checks.red_first --base "origin/${{ github.base_ref }}" --head HEAD
 
   tla:
+    needs: changes
+    if: needs.changes.outputs.tla == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -127,12 +152,21 @@ jobs:
 
   lean:
     # The SEIA kernel (ADR-0018): build, check the proofs, regenerate the Python, fail on drift.
+    needs: changes
+    if: needs.changes.outputs.lean == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
+      - name: Cache the Lean toolchain and Lake build, by toolchain and manifest
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan
+            formal/lean/.lake
+          key: lean-${{ runner.os }}-${{ hashFiles('formal/lean/lean-toolchain', 'formal/lean/lake-manifest.json') }}
       - name: Install elan (checksum-verified; the toolchain comes from formal/lean/lean-toolchain)
         env:
           ELAN_VERSION: 4.5.0
