@@ -1,5 +1,6 @@
 import { OUTCOMES } from "@/map/outcomes";
 import type { Outcome } from "@/map/outcomes";
+import { yearRange } from "@/map/project";
 import type { Project } from "@/map/project";
 
 /**
@@ -26,6 +27,21 @@ export interface ProjectFilter {
 
 export const ALL_OUTCOMES_FILTER: ReadonlySet<Outcome> = new Set(OUTCOMES);
 
+const spanCache = new WeakMap<readonly Project[], [number, number]>();
+
+function spanOf(projects: readonly Project[]): [number, number] {
+  let span = spanCache.get(projects);
+  if (!span) {
+    span = yearRange(projects);
+    spanCache.set(projects, span);
+  }
+  return span;
+}
+
+/**
+ * One O(n) pass. A filter that excludes nothing returns `projects` itself, so everything
+ * downstream (clusters, layer data) keeps its identity and its caches.
+ */
 export function filterProjects(
   projects: readonly Project[],
   filter: ProjectFilter
@@ -36,6 +52,10 @@ export function filterProjects(
   const to = Math.max(a, b);
   if (outcomes.size === 0) return [];
   const all = outcomes.size === OUTCOMES.length;
+  if (all && sector === null && includeUnknownYear) {
+    const [lo, hi] = spanOf(projects);
+    if (from <= lo && to >= hi) return projects;
+  }
   return projects.filter((project) => {
     const yearOk =
       project.year === null ? includeUnknownYear : project.year >= from && project.year <= to;
