@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from platform_api.api.llm import add_llm_error_handlers
+from platform_api.api.notifications import router as notifications_router
 from platform_api.api.routes import router
 from platform_api.services.auth import load_authenticator
 from platform_api.services.llm import velum_http_client
@@ -55,6 +56,7 @@ def create_app(*, worker: bool) -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(router, prefix="/api")
+    app.include_router(notifications_router, prefix="/api")
     add_llm_error_handlers(app)
     return app
 
