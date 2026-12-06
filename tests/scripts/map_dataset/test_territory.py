@@ -7,9 +7,10 @@ marine — and suspect anywhere else. These tests use small synthetic polygons, 
 """
 
 import json
+import math
 from pathlib import Path
 
-from scripts.map_dataset.territory import load_territory
+from scripts.map_dataset.territory import BUFFER_KM, KM_PER_DEG_LAT, load_territory
 
 # The real Mirador Santa Sofía coordinates: continental land use, deep in the open Pacific.
 MIRADOR_OFFSHORE = (-76.547776, -33.361024)
@@ -75,10 +76,12 @@ def test_a_fjord_aquaculture_centre_within_the_marine_buffer_is_valid(tmp_path: 
 
 
 def test_a_point_beyond_the_marine_buffer_is_suspect(tmp_path: Path) -> None:
-    """0.5° of longitude west of the polygon edge is ~41 km at lat -42.7: outside the buffer."""
+    """1.6 buffer-widths west of the polygon edge is outside whatever width is configured."""
     territory = load_territory(_write_layer(tmp_path))
+    km_per_deg_lon = KM_PER_DEG_LAT * math.cos(math.radians(-42.7))
+    lon = -73.4 - (1.6 * BUFFER_KM) / km_per_deg_lon  # the polygon's west edge is lon -73.4
 
-    assert territory.covers(-73.9, -42.7) is False
+    assert territory.covers(lon, -42.7) is False
 
 
 def test_a_juan_fernandez_project_is_valid(tmp_path: Path) -> None:

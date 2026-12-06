@@ -47,6 +47,11 @@ def test_build_dataset_never_uses_zero_to_mean_unknown() -> None:
     assert dataset_without_match.rows[0][COLUMNS.index("comuna")] is None
 
 
+def _west_of_longitude_72_is_suspect(lon: float, lat: float) -> bool:
+    """A stand-in territorial check: everything west of lon -72 is "offshore"."""
+    return lon > -72.0
+
+
 def test_build_dataset_flags_rows_outside_the_territory_but_keeps_them() -> None:
     """HIF-70: suspect rows stay in the dataset, flagged — the coordinates are never corrected."""
     points = [
@@ -55,7 +60,7 @@ def test_build_dataset_flags_rows_outside_the_territory_but_keeps_them() -> None
         ProjectPoint(expediente_id=2, lon=-76.547776, lat=-33.361024, estilo="diaApDot"),
     ]
 
-    dataset = build_dataset(points, {}, {}, in_territory=lambda lon, lat: lon > -72.0)
+    dataset = build_dataset(points, {}, {}, in_territory=_west_of_longitude_72_is_suspect)
 
     row_by_id = {row[COLUMNS.index("id")]: row for row in dataset.rows}
     assert row_by_id[1][COLUMNS.index("location_suspect")] is False
