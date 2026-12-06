@@ -86,12 +86,14 @@ change in the SEIA (2024), early citizen participation (2023). PDFs live under
     -29.952331). One further row carries projected metre coordinates in the lon/lat fields
     (expediente 2147991491).
   - Our map pipeline therefore re-validates every coordinate against the INE comuna polygons
-    plus a 25 km marine buffer and flags failures `location_suspect` (HIF-70); flagged rows
-    stay in the dataset with their coordinates unmodified. Beware a false-positive class:
-    legitimately marine aquaculture centres in the Los Lagos–Aysén inner sea often sit more
-    than 25 km from the nearest comuna coastline (the INE polygons end at the coast), so a
-    plain 25 km buffer flags hundreds of real projects — the buffer width or the reference
-    geometry is a tuning decision, not a fact about the data.
+    plus a **100 km** marine buffer and flags failures `location_suspect` (HIF-70); flagged rows
+    stay in the dataset with their coordinates unmodified. Why 100 km: the INE comuna polygons
+    end at the coastline, so the salmon-farming heartland of the Los Lagos–Aysén inner seas sits
+    legitimately tens of kilometres from the nearest polygon edge (a 25 km buffer flags ~900
+    rows, almost all real aquaculture centres), while every corrupted-digit row lies more than
+    120 km offshore. At 100 km exactly 19 rows are flagged (the 17 continental ones, one row
+    with projected metre coordinates, one far-offshore Magallanes well). The accepted
+    trade-off: a genuinely wrong point 50-90 km offshore passes unflagged.
 - Enforcement and RCAs as enforced: SNIFA and its open-data downloads (`enforcement.md`).
 - **Not verified:** SEIA datasets on datos.gob.cl (the catalogue refused automated requests).
 - The Ley and the Reglamento as XML, which an agent can fetch:
