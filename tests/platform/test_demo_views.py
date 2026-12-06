@@ -105,20 +105,23 @@ def test_every_demo_is_listed_as_a_simulation_named_by_its_project(
         assert (row["mode"], row["state"], row["project"]["name"]) == ("simulation", "admitted", CASES[expediente].name)
 
 
-def test_after_a_reset_the_first_simulation_row_of_each_project_is_the_current_one(
+def test_after_a_reset_the_highest_simulation_id_of_each_project_is_the_current_one(
     client: TestClient, session: Session, tmp_path: Path
 ) -> None:
     store_demo_expedientes(session)
     data = write_demo_records(tmp_path)
-    seed_all(session, data)
+    old = seed_all(session, data)
     fresh = seed_all(session, data, reset=True)
+    for slug in DEMOS:  # a stale tab steps every old simulation after the reset
+        cases.apply_event(session, old[slug], fsm.Event.WITHDRAW, fsm.Actor.TITULAR, idempotency_key=f"stale-{slug}")
 
     rows = client.get("/api/cases", params={"mode": "simulation", "limit": cases.MAX_PAGE}).json()
-    first_per_project: dict[int, int] = {}
-    for row in rows:  # newest step first
-        first_per_project.setdefault(row["project"]["id"], row["id"])
+    newest_per_project: dict[int, int] = {}
+    for row in rows:
+        project = row["project"]["id"]
+        newest_per_project[project] = max(newest_per_project.get(project, 0), row["id"])
     for slug in DEMOS:
         sim = cases.get_case(session, fresh[slug])
         expediente = session.get(Expediente, sim.expediente_id)
         assert expediente is not None
-        assert first_per_project[expediente.project_id] == fresh[slug] == current_simulation(session, slug)
+        assert newest_per_project[expediente.project_id] == fresh[slug] == current_simulation(session, slug)

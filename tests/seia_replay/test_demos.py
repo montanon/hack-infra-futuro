@@ -5,32 +5,54 @@ record of its instrument here. Its gold, windows and names are the real ones, fr
 """
 
 import csv
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from sqlmodel import col
 
-from hif_db.models import CaseEvent, Expediente, Observation, ParticipationProcess, Project
+from hif_db.models import CaseEvent, Expediente, Icsara, Observation, ParticipationProcess, Project
 from platform_api.services import cases
 from platform_api.services.seia_fsm_gen import Actor, Event, State
+from scripts.seia_replay import demos
 from scripts.seia_replay.demos import DEMOS, current_simulation, seed_demo
 from scripts.seia_replay.replay import CASES, Outcome
-from scripts.seia_replay.seed import GOLD, SIMULATION_DAYS, SIMULATIONS, WINDOWS, SeedError, gold_key, is_icsara
+from scripts.seia_replay.seed import GOLD, SIMULATION_DAYS, SIMULATIONS, SeedError, gold_key, is_icsara
 from tests.seia_replay.test_replay import DIA_HAPPY, EIA_TO_RCA, row, write_manifest
 
 TODAY = date(2026, 12, 6)
 # EDCSCL11 was withdrawn after its ICSARA, before any RCA: so is its synthetic record.
+# ST5 had a second round: the complementario, named as in its record (no "(ICSARA)" tag), after the Adenda.
+COMPLEMENTARIO = (
+    "Informe consolidado complementario de solicitud de aclaraciones, rectificaciones o ampliaciones a la Adenda DIA"
+)
+DIA_TWO_ROUNDS = [*DIA_HAPPY[:6], row(7, COMPLEMENTARIO, "01/06/2024 10:00:00")]
 DIA_WITHDRAWN = [*DIA_HAPPY[:5], row(6, "Carta solicitud de desistimiento", "01/04/2024 10:00:00")]
+
+
+# The windows as the corpus gives them (seia/benchmark-cases.md), written out so a wrong table fails.
+CORPUS_WINDOWS: dict[str, list[tuple[str, int | None, date | None, date | None]]] = {
+    "kimal": [("pac", None, date(2023, 11, 13), None), ("pac_new_round", 1, date(2024, 11, 27), date(2025, 1, 17))],
+    "cerrillos": [],  # PAC refused, Res. 0532
+    "st5": [("pac", None, None, date(2024, 8, 22))],  # official close; the opening is not in the corpus
+    "edcscl11": [],  # requested, never resolved, withdrawn
+}
 
 
 def write_demo_records(tmp_path: Path) -> Path:
     """A synthetic record per demo, of its instrument, under the demo's real expediente id."""
     for expediente in DEMOS.values():
         case = CASES[expediente]
-        rows = EIA_TO_RCA if case.kind == "eia" else DIA_HAPPY if case.rca is not Outcome.UNRECORDED else DIA_WITHDRAWN
+        if case.kind == "eia":
+            rows = EIA_TO_RCA
+        elif case.rca is Outcome.UNRECORDED:
+            rows = DIA_WITHDRAWN
+        else:
+            rows = DIA_TWO_ROUNDS if expediente == DEMOS["st5"] else DIA_HAPPY
         write_manifest(tmp_path, f"{expediente}.txt", rows)
     return tmp_path
 
@@ -121,9 +143,7 @@ def test_every_demo_seeds_its_replay_windows_and_simulation(
         windows = session.scalars(
             select(ParticipationProcess).where(col(ParticipationProcess.expediente_id) == real.id)
         ).all()
-        assert sorted((w.kind, w.round, w.opens_on, w.closes_on) for w in windows) == sorted(
-            (w.kind, w.round, w.opens_on, w.closes_on) for w in WINDOWS.get(seia_id, ())
-        )
+        assert sorted((w.kind, w.round, w.opens_on, w.closes_on) for w in windows) == sorted(CORPUS_WINDOWS[slug])
         sim = cases.get_case(session, seeded[slug])
         sim_expediente = session.get(Expediente, sim.expediente_id)
         assert sim_expediente is not None
@@ -141,11 +161,16 @@ def test_the_gold_observations_land_on_their_rounds(
     session: Session, data: Path, stored: dict[str, Expediente]
 ) -> None:
     seed_all(session, data)
-    keys = set(session.scalars(select(col(Observation.obs_key))))
-    # The synthetic DIA has one ICSARA, so ST5's first round lands and its second does not (the real record
-    # has both); the synthetic EIA has none, so Kimal's gold is covered by test_seed.py instead.
-    assert {k[:2] for k in keys} == {"R1"}
-    assert len(keys) == 125
+    rounds = session.execute(
+        select(col(Icsara.sequence), col(Icsara.kind), func.count(col(Observation.id)))
+        .join(Observation, col(Observation.icsara_id) == col(Icsara.id))
+        .where(col(Icsara.expediente_id) == stored["st5"].id)
+        .group_by(col(Icsara.sequence), col(Icsara.kind))
+        .order_by(col(Icsara.sequence))
+    ).all()
+    # ST5: the ICSARA and the complementario, each with its gold (benchmark-cases.md: 125, then 46). The
+    # synthetic EIA has no ICSARA, so Kimal's gold is covered by test_seed.py.
+    assert [tuple(r) for r in rounds] == [(1, "icsara", 125), (2, "complementario", 46)]
 
 
 def test_seeding_again_adds_nothing(session: Session, data: Path, stored: dict[str, Expediente]) -> None:
@@ -182,6 +207,9 @@ def test_a_reset_opens_a_fresh_simulation_and_leaves_every_old_row_as_it_was(
         assert current_simulation(session, slug) == fresh[slug]
         assert cases.get_case(session, fresh[slug]).state == "admitted"
     assert cases.get_case(session, old["kimal"]).state == "awaiting_adenda"  # kept as the rehearsal left it
+    # A stale tab steps the old simulation after the reset: the fresh one is still current.
+    cases.apply_event(session, old["kimal"], Event.WITHDRAW, Actor.TITULAR, idempotency_key="stale-tab")
+    assert current_simulation(session, "kimal") == fresh["kimal"]
 
 
 def test_the_fresh_simulation_has_its_own_open_window(
@@ -214,3 +242,26 @@ def test_a_case_imported_from_the_snapshot_is_refused_not_overwritten(
     with pytest.raises(SeedError, match="imported case"):
         seed_demo(session, data, "st5", today=TODAY)
     assert cases.get_case(session, imported.id).version == 1  # untouched
+
+
+def test_a_missing_record_fails_its_demo_and_the_others_still_seed(
+    session: Session,
+    data: Path,
+    stored: dict[str, Expediente],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    (data / "manifests" / f"{DEMOS['cerrillos']}.txt").unlink()
+
+    class OneSession:
+        @contextmanager
+        def transaction(self) -> Iterator[Session]:
+            with session.begin_nested():
+                yield session
+
+    monkeypatch.setattr(demos, "DatabaseService", OneSession)
+
+    assert demos.main(["--data", str(data)]) == 2
+    out, err = capsys.readouterr()
+    assert err.startswith("cerrillos: ")
+    assert [line.split(":")[0] for line in out.splitlines()] == ["kimal", "st5", "edcscl11"]
