@@ -147,7 +147,9 @@ class BaseRepository[ModelT: SQLModel]:
         stmt = insert(table).values(rows)
         # xmax is 0 on a freshly inserted row version and non-zero on an updated one.
         inserted = (literal_column("xmax") == literal_column("0")).label("inserted")
+        generated = {c.key for c in table.columns if c.computed is not None}  # the database computes them
         skip = self.insert_only | set(self._natural_key()) | {c.key for c in table.primary_key} | {UPDATED_AT}
+        skip |= generated
         content = [c.key for c in table.columns if c.key not in skip]
         if not update or not content:
             return stmt.on_conflict_do_nothing(index_elements=list(self.natural_key)).returning(inserted)
@@ -175,7 +177,7 @@ class BaseRepository[ModelT: SQLModel]:
         surrogate = {c.key for c in table.primary_key} - set(self.natural_key)
         values: dict[str, Any] = {}
         for c in table.columns:
-            if c.key in surrogate:
+            if c.key in surrogate or c.computed is not None:  # generated columns are never sent
                 continue
             value = getattr(obj, c.key)
             values[c.key] = DEFAULT if value is None and c.server_default is not None else value

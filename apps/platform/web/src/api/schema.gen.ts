@@ -4,6 +4,47 @@
  */
 
 export interface paths {
+  "/api/cases/{case_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Case
+     * @description The case's state, its history, and the events ``actor`` may fire now (for the role switcher).
+     */
+    get: operations["getCase"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/cases/{case_id}/events": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Apply Case Event
+     * @description Take one kernel step on the case; a retry with the same idempotency key returns the first
+     *     outcome. A system-only actor (the clock) fails validation (422).
+     */
+    post: operations["applyCaseEvent"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/health": {
     parameters: {
       query?: never;
@@ -81,6 +122,68 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /**
+     * Actor
+     * @description Who can fire an event.
+     * @enum {string}
+     */
+    Actor: "titular" | "sea" | "sma" | "oaeca" | "citizen" | "court" | "ministers" | "clock";
+    /**
+     * CaseEventIn
+     * @description One step requested on a case. ``facts`` add to the case's standing guard facts for this step.
+     */
+    CaseEventIn: {
+      actor: components["schemas"]["Actor"];
+      event: components["schemas"]["Event"];
+      /** Facts */
+      facts?: string[];
+      /** Idempotency Key */
+      idempotency_key: string;
+    };
+    /** CaseEventOut */
+    CaseEventOut: {
+      /** Actor */
+      actor: string | null;
+      /** Event */
+      event: string | null;
+      /** From State */
+      from_state: string;
+      /** Guards */
+      guards: string[];
+      /** Inferred */
+      inferred: boolean;
+      /** Kernel Sha256 */
+      kernel_sha256: string;
+      /** Kind */
+      kind: string;
+      /** Legal Source */
+      legal_source: string | null;
+      /**
+       * Recorded At
+       * Format: date-time
+       */
+      recorded_at: string;
+      /** Seq */
+      seq: number;
+      /** To State */
+      to_state: string | null;
+    };
+    /** CaseOut */
+    CaseOut: {
+      /** Enabled */
+      enabled: components["schemas"]["EnabledEventOut"][];
+      /** Facts */
+      facts: string[];
+      /** History */
+      history: components["schemas"]["CaseEventOut"][];
+      /** Id */
+      id: number;
+      /** Kernel Sha256 */
+      kernel_sha256: string;
+      state: components["schemas"]["State"];
+      /** Version */
+      version: number;
+    };
     /** ComunaOut */
     ComunaOut: {
       /** Cut */
@@ -90,6 +193,114 @@ export interface components {
       /** Region Code */
       region_code: number;
     };
+    /** EnabledEventOut */
+    EnabledEventOut: {
+      event: components["schemas"]["Event"];
+      /** Inferred */
+      inferred: boolean;
+      /** Legal Source */
+      legal_source: string;
+      /** Missing Guards */
+      missing_guards: string[];
+      to_state: components["schemas"]["State"];
+    };
+    /**
+     * Event
+     * @description What happens to a case.
+     * @enum {string}
+     */
+    Event:
+      | "request_pertinencia"
+      | "pertinencia_must_enter"
+      | "pertinencia_need_not_enter"
+      | "assess_listed"
+      | "assess_not_listed"
+      | "enter_voluntarily"
+      | "stay_outside"
+      | "sma_requires_entry"
+      | "compliance_programme_sends_in"
+      | "court_orders_entry"
+      | "file_dia"
+      | "file_eia"
+      | "request_urgency"
+      | "declare_special_regime"
+      | "admit"
+      | "declare_inadmissible"
+      | "publish_extract"
+      | "publish_dia_list"
+      | "publish_radio_notices"
+      | "agency_report"
+      | "notify_sma_of_pas"
+      | "request_pac"
+      | "open_pac"
+      | "close_pac"
+      | "open_pcpi"
+      | "close_pcpi"
+      | "hold_indigenous_meetings"
+      | "issue_icsara"
+      | "file_adenda"
+      | "adenda_lapsed"
+      | "open_new_participation_round"
+      | "close_new_participation_round"
+      | "terminate_early"
+      | "file_reposicion"
+      | "uphold_reposicion"
+      | "reject_reposicion"
+      | "termination_firm"
+      | "withdraw"
+      | "issue_ice"
+      | "require_sectoral_permit"
+      | "issue_required_permit"
+      | "permit_deemed_granted"
+      | "proceed_without_pronouncement"
+      | "qualify_favourably"
+      | "qualify_with_conditions"
+      | "qualify_unfavourably"
+      | "denounce_delay"
+      | "certify_deemed_approval"
+      | "grant_pas_environmental"
+      | "grant_pas_mixed"
+      | "deny_related_permits"
+      | "file_reclamacion"
+      | "becomes_firm"
+      | "reject_reclamacion"
+      | "uphold_reclamacion_modifying"
+      | "uphold_reclamacion_reversing"
+      | "deemed_rejection"
+      | "sue_in_tribunal"
+      | "tribunal_confirms"
+      | "tribunal_annuls"
+      | "grant_injunction"
+      | "appeal_interlocutory"
+      | "file_casacion"
+      | "supreme_court_rejects_casacion"
+      | "supreme_court_upholds_casacion"
+      | "file_anew"
+      | "court_of_appeals_rules"
+      | "reopen_after_annulment"
+      | "report_execution_start"
+      | "require_lapse_declaration"
+      | "declare_lapse"
+      | "request_revision"
+      | "decide_revision"
+      | "inspect"
+      | "order_provisional_suspension"
+      | "lift_provisional_suspension"
+      | "formulate_charges"
+      | "file_compliance_programme"
+      | "approve_compliance_programme"
+      | "reject_compliance_programme"
+      | "declare_programme_met"
+      | "declare_programme_breached"
+      | "impose_warning_or_fine"
+      | "order_closure"
+      | "revoke_rca"
+      | "consulta_approves"
+      | "consulta_rejects"
+      | "claim_against_sma"
+      | "pay_fine_with_discount"
+      | "tribunal_upholds_sanction"
+      | "tribunal_annuls_sanction";
     /** ExpedienteOut */
     ExpedienteOut: {
       /** Filed On */
@@ -231,6 +442,74 @@ export interface components {
       /** Roman */
       roman: string;
     };
+    /**
+     * State
+     * @description Where a case is.
+     * @enum {string}
+     */
+    State:
+      | "idea"
+      | "pertinencia_requested"
+      | "not_required"
+      | "outside_seia"
+      | "to_be_filed"
+      | "filed"
+      | "inadmissible"
+      | "admitted"
+      | "awaiting_adenda"
+      | "adenda_review"
+      | "new_participation_round"
+      | "early_terminated"
+      | "reposicion_pending"
+      | "returned"
+      | "withdrawn"
+      | "ice_issued"
+      | "awaiting_permit"
+      | "delay_denounced"
+      | "rca_favourable"
+      | "rca_unfavourable"
+      | "reclamacion_on_favourable"
+      | "reclamacion_on_unfavourable"
+      | "decided_on_favourable"
+      | "decided_on_unfavourable"
+      | "tribunal_on_favourable"
+      | "tribunal_on_unfavourable"
+      | "sentenced_on_favourable"
+      | "sentenced_on_unfavourable"
+      | "annulled_on_favourable"
+      | "annulled_on_unfavourable"
+      | "cassation_on_favourable"
+      | "cassation_on_unfavourable"
+      | "cassation_on_annulment_favourable"
+      | "cassation_on_annulment_unfavourable"
+      | "reversed_to_favourable"
+      | "reversed_to_unfavourable"
+      | "rca_firm_unfavourable"
+      | "rca_firm_favourable"
+      | "deemed_approved"
+      | "executing"
+      | "lapse_verified"
+      | "rca_lapsed"
+      | "revision_underway"
+      | "provisionally_suspended"
+      | "sanction_procedure"
+      | "programme_filed"
+      | "programme_running"
+      | "sanction_imposed"
+      | "sanction_challenged"
+      | "closure_in_consulta"
+      | "revocation_in_consulta"
+      | "rca_revoked";
+    /**
+     * StepRejectedOut
+     * @description Why the kernel refuses the step, and the rule that says so (null: no rule has this event here).
+     */
+    StepRejectedOut: {
+      /** Legal Source */
+      legal_source: string | null;
+      /** Reason */
+      reason: string;
+    };
     /** ValidationError */
     ValidationError: {
       /** Context */
@@ -253,6 +532,97 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  getCase: {
+    parameters: {
+      query?: {
+        actor?: components["schemas"]["Actor"] | null;
+      };
+      header?: never;
+      path: {
+        case_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CaseOut"];
+        };
+      };
+      /** @description No such case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  applyCaseEvent: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CaseEventIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CaseOut"];
+        };
+      };
+      /** @description No such case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The kernel rejects the step, the case changed, or the key was used for another step */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StepRejectedOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   getHealth: {
     parameters: {
       query?: never;

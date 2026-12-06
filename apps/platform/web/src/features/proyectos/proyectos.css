@@ -1,0 +1,6 @@
+/* Tokens only (frontend rule): the map takes half the viewport, above the list. */
+.proyectos-map {
+  block-size: calc(var(--size-viewport) / 2);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
