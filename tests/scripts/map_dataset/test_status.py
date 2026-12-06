@@ -17,13 +17,3 @@ from scripts.map_dataset.status import Status, parse_estilo
 )
 def test_parse_estilo_decodes_instrument_and_status(estilo: str, expected: Status) -> None:
     assert parse_estilo(estilo) == expected
-
-
-def test_the_rejected_bucket_never_claims_a_single_rejection() -> None:
-    """ADR hard rule 10: *Re* buckets several outcomes, so its label must not say "Rechazado"."""
-    from scripts.map_dataset.status import STATUS_LABELS
-
-    label = STATUS_LABELS["no_aprobado"]
-
-    assert label != "Rechazado"
-    assert "rechazados" in label.lower()

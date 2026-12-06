@@ -10,13 +10,6 @@ is unknown, never guessed.
 
 from dataclasses import dataclass
 
-#: Machine key -> the publisher's exact wording, kept verbatim for the manifest and the UI.
-STATUS_LABELS: dict[str, str] = {
-    "aprobado": "Proyectos aprobados",
-    "en_calificacion": "Proyectos en calificación",
-    "no_aprobado": "Proyectos rechazados, revocados, no calificados, desistidos o no admitidos",
-}
-
 
 @dataclass(frozen=True)
 class Status:
