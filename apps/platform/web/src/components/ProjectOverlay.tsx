@@ -177,26 +177,6 @@ export function ProjectOverlay({ map, onSelect }: Props) {
       )}
       {state.kind === "loaded" && (
         <>
-          <div className="toggle-group" role="group" aria-label="Vista del mapa">
-            <button
-              type="button"
-              aria-pressed={mode === "points"}
-              onClick={() => {
-                setMode("points");
-              }}
-            >
-              Puntos
-            </button>
-            <button
-              type="button"
-              aria-pressed={mode === "density"}
-              onClick={() => {
-                setMode("density");
-              }}
-            >
-              Densidad
-            </button>
-          </div>
           <ProjectFilters
             outcomes={outcomes}
             onToggleOutcome={toggleOutcome}
@@ -209,27 +189,50 @@ export function ProjectOverlay({ map, onSelect }: Props) {
             includeUnknownYear={includeUnknownYear}
             onIncludeUnknownYear={setIncludeUnknownYear}
             unknownYearCount={unknownYearCount}
-          />
-          <span className="project-count">
-            {`${String(visible.length)} ${visible.length === 1 ? "proyecto" : "proyectos"}`}
-          </span>
-          {/* An empty map with no explanation looks like a broken map (frontend rule 2). */}
-          {visible.length === 0 && (
-            <p className="project-empty" role="status">
-              Ningún proyecto cumple estos filtros.
-            </p>
-          )}
-          <DataDisclosure dataset={state.dataset} />
-          {/* Provenance stays one disclosure away: the scope is a long export paragraph, and
+            header={
+              <div className="toggle-group" role="group" aria-label="Vista del mapa">
+                <button
+                  type="button"
+                  aria-pressed={mode === "points"}
+                  onClick={() => {
+                    setMode("points");
+                  }}
+                >
+                  Puntos
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={mode === "density"}
+                  onClick={() => {
+                    setMode("density");
+                  }}
+                >
+                  Densidad
+                </button>
+              </div>
+            }
+          >
+            <span className="project-count">
+              {`${String(visible.length)} ${visible.length === 1 ? "proyecto" : "proyectos"}`}
+            </span>
+            {/* An empty map with no explanation looks like a broken map (frontend rule 2). */}
+            {visible.length === 0 && (
+              <p className="project-empty" role="status">
+                Ningún proyecto cumple estos filtros.
+              </p>
+            )}
+            <DataDisclosure dataset={state.dataset} />
+            {/* Provenance stays one disclosure away: the scope is a long export paragraph, and
               reading it raw made the panel a wall of text. Collapsed it stays honest and out
               of the demo's way. */}
-          <details className="data-provenance">
-            <summary>Fuente y alcance de los datos</summary>
-            <span>{state.dataset.scope}</span>
-            <span className="data-source" data-testid="data-source">
-              {`${state.dataset.attribution} · capturado ${state.dataset.captured}`}
-            </span>
-          </details>
+            <details className="data-provenance">
+              <summary>Fuente y alcance de los datos</summary>
+              <span>{state.dataset.scope}</span>
+              <span className="data-source" data-testid="data-source">
+                {`${state.dataset.attribution} · capturado ${state.dataset.captured}`}
+              </span>
+            </details>
+          </ProjectFilters>
         </>
       )}
     </div>
