@@ -110,6 +110,22 @@ describe("MapScreen as the consulta's input", () => {
     expect(await screen.findByText("Proyectos similares")).toBeInTheDocument();
   });
 
+  it("marks the screen root while a report is open so the ficha makes room (HIF-225)", async () => {
+    const map = renderReady();
+    const root = document.querySelector(".map-screen");
+    expect(root).not.toBeNull();
+    expect(root).not.toHaveClass("map-screen--report-open");
+    act(() => {
+      map.emit("dblclick", { lngLat: { lng: -70.9, lat: -33.1 } });
+    });
+    chooseDatacenter();
+    await screen.findByText("Proyectos similares");
+    expect(root).toHaveClass("map-screen--report-open");
+
+    fireEvent.click(screen.getByRole("button", { name: "Limpiar consulta" }));
+    expect(root).not.toHaveClass("map-screen--report-open");
+  });
+
   it("marks the double-clicked point on that same map, beside the report", () => {
     const map = renderReady();
     act(() => {
@@ -175,6 +191,8 @@ function inventoryOnlyFicha() {
       lat: -33.4,
     },
     pack: null,
+    records: [],
+    fetch: null,
   };
 }
 

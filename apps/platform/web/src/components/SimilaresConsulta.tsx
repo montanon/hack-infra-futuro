@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Marker, type Map as MaplibreMap } from "maplibre-gl";
 
 import type { SimilaresQuery, SimilaresResult } from "@/api/client";
+import { POLL_MS, shouldPoll } from "@/lib/similaresObservaciones";
 import { clearSimilaresResult, drawSimilaresResult } from "@/map/similaresLayers";
 import type { Tipologia } from "@/map/tipologias";
 
@@ -25,6 +26,10 @@ interface Props {
   load: (query: SimilaresQuery) => Promise<SimilaresResult>;
   /** Called when a consulta starts, so the screen can clear what would cover the report. */
   onConsulta?: () => void;
+  /** Opens the e-SEIA ficha of a similar. */
+  onOpenFicha?: (seiaId: number) => void;
+  /** Called with true when the right-hand report panel shows and false when it goes away. */
+  onReportOpenChange?: (open: boolean) => void;
 }
 
 function formatPoint(point: Point): string {
@@ -40,7 +45,13 @@ function formatPoint(point: Point): string {
  * selector there; choosing again redoes the consulta. The report renders beside the point,
  * over the same map the user double-clicked.
  */
-export function SimilaresConsulta({ map, load, onConsulta }: Props) {
+export function SimilaresConsulta({
+  map,
+  load,
+  onConsulta,
+  onOpenFicha,
+  onReportOpenChange,
+}: Props) {
   // The open selector: the point the user double-clicked, or null when no consulta is being
   // prepared. Transient by design — outside the double-click the combobox takes no space.
   const [picker, setPicker] = useState<Point | null>(null);
@@ -52,16 +63,20 @@ export function SimilaresConsulta({ map, load, onConsulta }: Props) {
   // The loader and the live picker are read through refs so neither re-attaches a listener.
   const loadRef = useRef(load);
   const onConsultaRef = useRef(onConsulta);
+  const onReportOpenChangeRef = useRef(onReportOpenChange);
   // The last consulta run, so "Reintentar" repeats it after a failure (J-21).
   const lastRef = useRef<{ point: Point; tipologia: Tipologia } | null>(null);
   const pickerRef = useRef<Point | null>(null);
   const markerRef = useRef<Marker | null>(null);
+  // The pending re-load while some similar's index is still downloading (HIF-243).
+  const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Token of the latest consulta: a slow earlier response never overwrites a newer point,
   // and a cancelled or reopened consulta never comes back to life.
   const requestRef = useRef(0);
   useEffect(() => {
     loadRef.current = load;
     onConsultaRef.current = onConsulta;
+    onReportOpenChangeRef.current = onReportOpenChange;
     pickerRef.current = picker;
   });
 
@@ -76,7 +91,22 @@ export function SimilaresConsulta({ map, load, onConsulta }: Props) {
     };
   }, [map]);
 
+  const reportOpen = consulta.kind !== "idle" && picker === null;
+  useEffect(() => {
+    onReportOpenChangeRef.current?.(reportOpen);
+    return () => {
+      onReportOpenChangeRef.current?.(false);
+    };
+  }, [reportOpen]);
+
+  const stopPolling = () => {
+    if (pollRef.current !== null) clearTimeout(pollRef.current);
+    pollRef.current = null;
+  };
+  useEffect(() => stopPolling, []);
+
   const clearConsulta = () => {
+    stopPolling();
     requestRef.current += 1;
     setPicker(null);
     setConsulta({ kind: "idle" });
@@ -92,6 +122,7 @@ export function SimilaresConsulta({ map, load, onConsulta }: Props) {
     const onDblclick = (event: { lngLat: Point }) => {
       // A new point abandons whatever was in flight; the last finished report stays until
       // the user chooses again or cancels.
+      stopPolling();
       requestRef.current += 1;
       setPicker({ lng: event.lngLat.lng, lat: event.lngLat.lat });
     };
@@ -121,9 +152,39 @@ export function SimilaresConsulta({ map, load, onConsulta }: Props) {
     run(point, tipologia);
   };
 
+  // While an index downloads, re-load every POLL_MS and swap the report in place: the shown
+  // report never goes back to "loading". A failed re-load keeps it and tries again.
+  const schedulePoll = (
+    point: Point,
+    tipologia: Tipologia,
+    token: number,
+    polls: number,
+    report: SimilaresResult
+  ) => {
+    if (!shouldPoll(report.similars, polls)) return;
+    pollRef.current = setTimeout(() => {
+      void (async () => {
+        let next = report;
+        try {
+          next = await loadRef.current({
+            lon: point.lng,
+            lat: point.lat,
+            letraTipologia: tipologia.letra,
+          });
+        } catch {
+          // keep what is shown
+        }
+        if (token !== requestRef.current) return;
+        if (next !== report) setConsulta({ kind: "ready", point, report: next });
+        schedulePoll(point, tipologia, token, polls + 1, next);
+      })();
+    }, POLL_MS);
+  };
+
   // Runs the consulta for a point; also what "Reintentar" calls after a failure (J-21).
   const run = (point: Point, tipologia: Tipologia) => {
     lastRef.current = { point, tipologia };
+    stopPolling();
     const token = ++requestRef.current;
     setConsulta({ kind: "loading", point });
     // try/catch around everything, never `.then(ok, err)`: a throw inside the success path
@@ -143,6 +204,7 @@ export function SimilaresConsulta({ map, load, onConsulta }: Props) {
         // rewrites the same source — nothing accumulates.
         drawSimilaresResult(map, point, report.similars);
         setConsulta({ kind: "ready", point, report });
+        schedulePoll(point, tipologia, token, 0, report);
       } catch (err: unknown) {
         if (token !== requestRef.current) return;
         // A failed re-run leaves no stale result on the map, like the panel shows none.
@@ -185,7 +247,7 @@ export function SimilaresConsulta({ map, load, onConsulta }: Props) {
           </button>
         </div>
       ) : null}
-      {consulta.kind !== "idle" && picker === null ? (
+      {reportOpen ? (
         <div className="similares-consulta__report">
           {consulta.kind !== "ready" && (
             <header className="similares-consulta__report-head">
@@ -221,6 +283,7 @@ export function SimilaresConsulta({ map, load, onConsulta }: Props) {
               report={consulta.report}
               point={consulta.point}
               onClear={clearConsulta}
+              onOpenFicha={onOpenFicha}
               onSelectSimilar={(id) => {
                 const similar = consulta.report.similars.find((s) => s.id_expediente === id);
                 const lon = similar?.lon ?? null;

@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { MapLibreOverlay } from "@deck.gl/maplibre";
 import type { Map as MaplibreMap } from "maplibre-gl";
 
 import { ProjectFilters } from "@/components/ProjectFilters";
-import { quantiseZoom } from "@/map/clusters";
 import { yearRange } from "@/map/project";
 import type { Project } from "@/map/project";
 import { PICKING_RADIUS_PIXELS, createProjectLayers, hoverKeyOf } from "@/map/projectLayers";
 import type { LayerMode, ProjectSelection } from "@/map/projectLayers";
+import { zoomBand } from "@/map/zoomBands";
 import { ALL_OUTCOMES_FILTER, filterProjects, sectorsByFrequency } from "@/map/projectFilters";
 import type { Outcome } from "@/map/outcomes";
 
@@ -87,12 +87,13 @@ export function ProjectOverlay({ map, projects: state, onSelect }: Props) {
   const projects = state.kind === "loaded" ? state.projects : EMPTY_PROJECTS;
   const { truncated, offshore } = state.kind === "loaded" ? state : NO_NOTES;
 
-  // What a symbol stands for depends on how far out the camera is, so the layers are rebuilt
-  // when the zoom changes — snapped to a step, so a drag does not regrid on every frame.
-  const [zoom, setZoom] = useState(() => quantiseZoom(map.getZoom()));
+  // What a symbol stands for depends on how far out the camera is, but only per zoom band
+  // (HIF-237): the state holds the band, so React re-renders when the camera crosses a band
+  // edge and not on the frames in between.
+  const [zoom, setZoom] = useState(() => zoomBand(map.getZoom()));
   useEffect(() => {
     const readZoom = () => {
-      setZoom(quantiseZoom(map.getZoom()));
+      setZoom(zoomBand(map.getZoom()));
     };
     readZoom();
     map.on("zoom", readZoom);
@@ -158,13 +159,22 @@ export function ProjectOverlay({ map, projects: state, onSelect }: Props) {
     };
   }, [map]);
 
+  // The parent may pass a fresh callback every render; the layers must not rebuild for it.
+  const onSelectRef = useRef(onSelect);
+  useEffect(() => {
+    onSelectRef.current = onSelect;
+  }, [onSelect]);
+  const select = useCallback((selection: ProjectSelection) => {
+    onSelectRef.current(selection);
+  }, []);
+
   // Declared after the attach effect so `overlayRef` is always current: on mount and on
   // a `map` change the control exists by the time this runs.
   useEffect(() => {
     overlayRef.current?.setProps({
-      layers: createProjectLayers(visible, mode, zoom, { onSelect, hovered }),
+      layers: createProjectLayers(visible, mode, zoom, { onSelect: select, hovered }),
     });
-  }, [map, visible, mode, zoom, onSelect, hovered]);
+  }, [map, visible, mode, zoom, select, hovered]);
 
   return (
     <div className="project-overlay-controls">

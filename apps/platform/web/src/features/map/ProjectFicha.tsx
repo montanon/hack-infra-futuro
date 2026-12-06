@@ -2,7 +2,9 @@ import { QueryView } from "@hif/web/query";
 import { EmptyState, Timeline } from "@hif/web/ui";
 
 import type { ExpedienteFicha } from "./data";
-import { useExpedienteFicha } from "./data";
+import { isFetching, useExpedienteFicha } from "./data";
+import { ExpedienteTimeline } from "./ExpedienteTimeline";
+import { FetchProgress } from "./FetchProgress";
 import { inventoryEvents, packEvents } from "./fichaEvents";
 import { OpenButton, type OpenProject } from "./ProjectPanel";
 
@@ -64,20 +66,37 @@ function Observation({ problem }: { problem: Problem }) {
   );
 }
 
-function FichaTimeline({ ficha }: { ficha: ExpedienteFicha }) {
-  const events = ficha.pack !== null ? packEvents(ficha.pack) : inventoryEvents(ficha.expediente);
+function FichaTimeline({ ficha, seiaId }: { ficha: ExpedienteFicha; seiaId: number }) {
+  // The mined pack wins; otherwise the actuaciones the database holds (HIF-227); otherwise
+  // say plainly we lack them and keep only the two dates the inventory carries (HIF-183).
+  if (ficha.pack !== null) {
+    return (
+      <>
+        <h4>Línea de tiempo</h4>
+        <Timeline events={packEvents(ficha.pack)} caption="Línea de tiempo del proyecto" />
+      </>
+    );
+  }
+  const progress =
+    ficha.fetch !== null ? <FetchProgress seiaId={seiaId} fetch={ficha.fetch} /> : null;
   return (
     <>
       <h4>Línea de tiempo</h4>
-      {ficha.pack === null ? (
-        // Most expedientes are not mined yet (HIF-183): say so plainly where the actuaciones
-        // would be, and keep only the two dates the inventory really carries.
-        <EmptyState
-          title="Aún no tenemos las actuaciones de este expediente"
-          description="El inventario solo trae las fechas de presentación y calificación."
-        />
-      ) : null}
-      <Timeline events={events} caption="Línea de tiempo del proyecto" />
+      {progress}
+      {ficha.records.length > 0 ? (
+        <ExpedienteTimeline records={ficha.records} />
+      ) : isFetching(ficha) ? null : (
+        <>
+          <EmptyState
+            title="Aún no tenemos las actuaciones de este expediente"
+            description="El inventario solo trae las fechas de presentación y calificación."
+          />
+          <Timeline
+            events={inventoryEvents(ficha.expediente)}
+            caption="Línea de tiempo del proyecto"
+          />
+        </>
+      )}
     </>
   );
 }
@@ -122,7 +141,7 @@ export function ProjectFicha({ seiaId, onClose, onOpenProject }: Props) {
             <h3 className="project-ficha-name">{ficha.expediente.name}</h3>
             <FichaFields expediente={ficha.expediente} />
             {onOpenProject !== undefined && <OpenButton seiaId={seiaId} open={onOpenProject} />}
-            <FichaTimeline ficha={ficha} />
+            <FichaTimeline ficha={ficha} seiaId={seiaId} />
             <FichaObservations ficha={ficha} />
           </>
         )}

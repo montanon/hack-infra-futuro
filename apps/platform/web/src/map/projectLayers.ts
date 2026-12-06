@@ -1,10 +1,11 @@
 import { HexagonLayer } from "@deck.gl/aggregation-layers";
 import { ScatterplotLayer } from "@deck.gl/layers";
 
-import { CELL_PIXELS, POINT_ZOOM, clusterProjects, metresPerPixel } from "@/map/clusters";
+import { CELL_PIXELS, POINT_ZOOM, clustersFor, metresPerPixel } from "@/map/clusters";
 import type { ProjectCluster } from "@/map/clusters";
 import { OUTCOME_COLORS } from "@/map/outcomes";
 import type { Project } from "@/map/project";
+import { zoomBand } from "@/map/zoomBands";
 
 /** Which deck.gl view of the projects is on the map. */
 export type LayerMode = "points" | "density";
@@ -70,6 +71,15 @@ function grown(radius: number, key: string, hovered: string | null): number {
 }
 
 const RADIUS_TRANSITION = { getRadius: HOVER_TRANSITION_MS };
+
+// Accessors that do not read the hover are module-level, so a rebuilt layer hands deck.gl the
+// same functions and nothing about them looks changed.
+const LINE_COLOR: [number, number, number, number] = [15, 23, 32, 180];
+const clusterPosition = (cluster: ProjectCluster): [number, number] => cluster.position;
+const clusterColor = (cluster: ProjectCluster): [number, number, number] =>
+  OUTCOME_COLORS[cluster.dominant];
+const projectPosition = (project: Project): [number, number] => project.position;
+const projectColor = (project: Project): [number, number, number] => OUTCOME_COLORS[project.status];
 
 /** Area, not radius, carries the count: doubling the projects doubles the ink. */
 export function clusterRadiusPixels(count: number): number {
@@ -150,24 +160,6 @@ export function hoverKeyOf(object: unknown): string | null {
   return null;
 }
 
-/**
- * The layers are rebuilt on every hover change (HIF-183). deck.gl regenerates every attribute
- * when a layer gets a new `data` array, so the same input must yield the same arrays: the
- * clustering is cached per input instead of recomputed per hover.
- */
-let lastClusters: {
-  projects: readonly Project[];
-  zoom: number;
-  clusters: ProjectCluster[];
-} | null = null;
-
-function clustersFor(projects: readonly Project[], zoom: number): ProjectCluster[] {
-  if (lastClusters?.projects !== projects || lastClusters.zoom !== zoom) {
-    lastClusters = { projects, zoom, clusters: clusterProjects(projects, zoom) };
-  }
-  return lastClusters.clusters;
-}
-
 /** A cell holding one project is that project, so the reader gets the project card. */
 function selectCluster(cluster: ProjectCluster): ProjectSelection {
   if (cluster.project) return { kind: "project", project: cluster.project };
@@ -176,27 +168,27 @@ function selectCluster(cluster: ProjectCluster): ProjectSelection {
 
 function clusterLayer(
   projects: readonly Project[],
-  zoom: number,
+  band: number,
   hovered: string | null,
   onSelect?: (selection: ProjectSelection) => void
 ): ScatterplotLayer<ProjectCluster> {
-  const clusters = clustersFor(projects, zoom);
+  const clusters = clustersFor(projects, band);
   return new ScatterplotLayer<ProjectCluster>({
     id: "projects-clusters",
     data: clusters,
     pickable: true,
     autoHighlight: true,
     radiusUnits: "pixels",
-    stroked: zoom >= STROKE_ZOOM,
+    stroked: band >= STROKE_ZOOM,
     lineWidthUnits: "pixels",
     getLineWidth: 1,
     opacity: 0.8,
-    getPosition: (cluster) => cluster.position,
+    getPosition: clusterPosition,
     getRadius: (cluster) => grown(clusterRadiusPixels(cluster.count), clusterKey(cluster), hovered),
-    updateTriggers: { getRadius: [zoom, hovered] },
+    updateTriggers: { getRadius: [hovered] },
     transitions: RADIUS_TRANSITION,
-    getFillColor: (cluster) => OUTCOME_COLORS[cluster.dominant],
-    getLineColor: [15, 23, 32, 180],
+    getFillColor: clusterColor,
+    getLineColor: LINE_COLOR,
     onClick: (info) => {
       const object: unknown = info.object;
       if (isCluster(object)) onSelect?.(selectCluster(object));
@@ -207,11 +199,11 @@ function clusterLayer(
 
 function pointLayer(
   projects: readonly Project[],
-  zoom: number,
+  band: number,
   hovered: string | null,
   onSelect?: (selection: ProjectSelection) => void
 ): ScatterplotLayer<Project> {
-  const radius = pointRadiusPixels(zoom);
+  const radius = pointRadiusPixels(band);
   return new ScatterplotLayer<Project>({
     id: "projects-points",
     data: projects,
@@ -219,15 +211,15 @@ function pointLayer(
     autoHighlight: true,
     radiusUnits: "pixels",
     getRadius: (p) => grown(radius, projectKey(p), hovered),
-    updateTriggers: { getRadius: [zoom, hovered] },
+    updateTriggers: { getRadius: [band, hovered] },
     transitions: RADIUS_TRANSITION,
-    stroked: zoom >= STROKE_ZOOM,
+    stroked: band >= STROKE_ZOOM,
     lineWidthUnits: "pixels",
     getLineWidth: 1,
     opacity: 0.8,
-    getPosition: (p) => p.position,
-    getFillColor: (p) => OUTCOME_COLORS[p.status],
-    getLineColor: [15, 23, 32, 180],
+    getPosition: projectPosition,
+    getFillColor: projectColor,
+    getLineColor: LINE_COLOR,
     onClick: (info) => {
       const object: unknown = info.object;
       if (isProject(object)) onSelect?.({ kind: "project", project: object });
@@ -251,6 +243,8 @@ export function createProjectLayers(
   handlers: ProjectLayerHandlers = {}
 ): (ScatterplotLayer<Project> | ScatterplotLayer<ProjectCluster> | HexagonLayer<Project>)[] {
   const { onSelect, hovered = null } = handlers;
+  // Everything zoom-dependent reads the band, so a band is uniform (HIF-237).
+  const band = zoomBand(zoom);
   if (mode === "density") {
     return [
       new HexagonLayer<Project>({
@@ -261,10 +255,10 @@ export function createProjectLayers(
         // CPU aggregation keeps `points` in the pick info (GPU bins report counts only)
         // and works the same on any device at this data size.
         gpuAggregation: false,
-        radius: hexagonRadiusMetres(zoom),
+        radius: hexagonRadiusMetres(band),
         coverage: 0.9,
         extruded: false,
-        getPosition: (p) => p.position,
+        getPosition: projectPosition,
         colorRange: HEXAGON_COLOR_RANGE,
         onClick: (info) => {
           const bin = readHexBin(info.object);
@@ -274,6 +268,6 @@ export function createProjectLayers(
       }),
     ];
   }
-  if (zoom >= POINT_ZOOM) return [pointLayer(projects, zoom, hovered, onSelect)];
-  return [clusterLayer(projects, zoom, hovered, onSelect)];
+  if (band >= POINT_ZOOM) return [pointLayer(projects, band, hovered, onSelect)];
+  return [clusterLayer(projects, band, hovered, onSelect)];
 }
