@@ -63,13 +63,4 @@ export const TITULAR_SCREENS: Screen[] = [
       }))
     ),
   },
-  {
-    // The blind test of ST5's DIA against comparable precedents (HIF-246): the proof for the
-    // judges, not a titular step, so no tab; Nuevo ingreso links to it, and the address opens it.
-    id: "prueba-ciega",
-    label: "Prueba ciega",
-    roles: ["titular"],
-    bar: "none",
-    view: lazy(() => import("@/features/precedents").then((m) => ({ default: m.ReviewScreen }))),
-  },
 ];

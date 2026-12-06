@@ -24,6 +24,10 @@ describe("the screen list", () => {
     expect(all).toContain("ingresar");
   });
 
+  it("has no prueba-ciega screen: the ST5 backtest lives in scripts/precedentes (HIF-251)", () => {
+    expect(SCREENS.some((s) => s.id === "prueba-ciega")).toBe(false);
+  });
+
   it("keeps the evaluador screens for the evaluador role only", () => {
     for (const id of ["evaluador", "vista-actores"]) {
       expect(SCREENS.find((s) => s.id === id)?.roles).toEqual(["evaluador"]);
@@ -92,12 +96,6 @@ describe("the application bar", () => {
       expect(b.home).toBe(home);
       expect(b.link).toBeNull();
     }
-  });
-
-  it("frames prueba-ciega, reached by address, in the titular's application without a tab", () => {
-    const b = bar("titular", "prueba-ciega");
-    expect(b.kind).toBe("app");
-    expect(ids(b)).not.toContain("prueba-ciega");
   });
 
   it("frames vista-actores as the evaluador's application", () => {

@@ -143,8 +143,7 @@ What is real and what is replayed:
 ### Setup
 
 - Run the API and the web app as in section 1. The review is a frontend replay of a committed fixture; it needs no database step.
-- Screens: `?screen=nuevo-ingreso&rol=titular`, `?screen=prueba-ciega&rol=titular` and `?screen=guia-revision&rol=evaluador`. Use two tabs, titular and evaluador: the evaluador tab updates when the titular files.
-- `?presenta=1` slows the playback for the audience; the → key skips to the result.
+- Screens: `?screen=nuevo-ingreso&rol=titular` and `?screen=guia-revision&rol=evaluador`. Use two tabs, titular and evaluador: the evaluador tab updates when the titular files.
 - Clear the demo state between runs, in the DevTools console of the app's tab, then reload:
 
 ```js
@@ -162,7 +161,6 @@ Strings marked *(check at rehearsal)* were not on screen yet when this was writt
 | 3 | Same, two ✗ cards | "Lo corregí" on one, "No aplica" on another | The cards collapse to "Lo corregiste" and "Marcaste que no aplica" |
 | 4 | Same | "Presentar al SEA" *(check at rehearsal)* | Until every ✗ is answered, the screen lists what is left: "Responde N temas que no encontramos («Lo corregí» o «No aplica»)…" |
 | 5 | Evaluador, "Guía de revisión" | (look) | "Ingreso recibido" *(check at rehearsal)*; the agent's own verdict per chapter, ordered by how often comparable expedientes were asked, not by the titular's answers; the titular's answers collapsed under "Declarado por el titular (no verificado)"; "Información adicional del agente" *(check at rehearsal)* |
-| 6 | Titular, "Prueba ciega" | (watch, about 80 s; → skips) | Header "Prueba ciega · Datacenter ST5 (Pudahuel, DIA)"; the stats; the precedent funnel; the foco reading the 11 ICSARA chapters with Cubierto / Parcial / No encontrado counts; then the pairs "Advertencia del agente (antes del ingreso)" vs "Lo que el SEA observó meses después" |
 
 ### Talking points, one per step
 
@@ -172,7 +170,7 @@ Strings marked *(check at rehearsal)* were not on screen yet when this was writt
 - **3. Answers:** one click per topic. The titular decides; the agent never blocks filing on its own.
 - **4. Filing:** this is a simulation; nothing reaches the SEA.
 - **5. Evaluador:** the guide is the agent's independent reading. What the titular declared is collapsed and labelled unverified.
-- **6. Blind test:** ST5 got 125 observations in its first ICSARA; we hid them from the agent and compared afterwards.
+- **Evidence (say it, it is not a screen):** ST5 got 125 observations in its first ICSARA; we hid them from the agent and compared afterwards. The backtest lives in `scripts/precedentes` and its result goes in the pitch deck; the app no longer shows it (HIF-251).
 
 Questions to expect:
 - **"Is this live?"** No. It replays one recorded run made today; the chip says when and with which model. Running it again takes minutes, not a live demo.
@@ -185,6 +183,6 @@ Questions to expect:
 
 | Symptom | Do |
 |---|---|
-| No wifi | The map inset in "Prueba ciega" disappears; everything else works offline. |
-| The model run is missing from the fixture | The "N de 125 coinciden" stat is hidden and the chip says there is no recorded run. Show the funnel and the outline, and say the run is missing. |
+| No wifi | The map inset in "Nuevo ingreso" disappears; everything else works offline. |
+| The model run is missing from the fixture | The run chip says there is no recorded run. Show the outline and the guide, and say the run is missing. |
 | Old answers or an old filing on screen | Run the localStorage snippet above in each tab and reload. |
