@@ -125,12 +125,20 @@ secret. Reads stay public; writes need a signed-in user.
   on purpose: they are public DNS data, and CI applies with no local tfvars), as `{ name = "<host>", type = "<TXT, MX or
   CNAME>", records = ["<value>"] }`, then apply. Resend only sends the app's notifications; Cognito's own mails (invitation,
   verification, forgot password) go through Cognito's sender (next point).
-- **Cognito's mails** still come from Cognito's default sender, `no-reply@verificationemail.com`: the pool is on
-  `COGNITO_DEFAULT`, which rejects a custom From address ("Cannot configure From email address for default email
-  configuration"). The account's SES sandbox does not apply, but Cognito's small daily quota does. `cognito_email.tf`
-  keeps a verified SES identity for the apex domain (verification TXT and DKIM CNAMEs in Route 53); to send from
-  `no-responder@<domain_name>` or invite many people at once, switch the pool to `DEVELOPER` with that identity as
-  `source_arn` (plus a sending authorization policy) after SES production access is granted.
+- **Cognito's mails** (invitation, verification code, forgot password) come from Cognito's default sender,
+  `no-reply@verificationemail.com`, while `cognito_ses_email` is `false` (the default): the pool is on `COGNITO_DEFAULT`,
+  which rejects a custom From address and has a small daily quota. `cognito_email.tf` keeps a verified SES identity for
+  the apex domain (verification TXT and DKIM CNAMEs in Route 53). Setting `cognito_ses_email = true` moves the pool to
+  `DEVELOPER` (our SES) with that identity as `source_arn`, sending from `Territoria <no-responder@<domain_name>>`; no SES
+  policy is needed, Cognito creates its service-linked role `AWSServiceRoleForAmazonCognitoIdpEmailService` on the first
+  switch (the applier needs `iam:CreateServiceLinkedRole`). **Flip it only after SES production access is granted** in
+  the region: in the sandbox SES only delivers to verified recipients, so every real account would stop getting its
+  forgot-password mail. Production access was requested with `aws sesv2 put-account-details`; check the review with
+  `aws sesv2 get-account --region us-east-1 --query '{prod:ProductionAccessEnabled,review:Details.ReviewDetails}'` and
+  wait for `prod: true`. Then set the default of `cognito_ses_email` in `variables.tf` to `true` (CI applies with no
+  tfvars, so a `-var` alone would be reverted by the next deploy), and apply only the pool:
+  `terraform plan -target=aws_cognito_user_pool.main -out=ses.tfplan`, check it changes only `email_configuration`,
+  then `terraform apply ses.tfplan`. Test with a forgot-password from the sign-in page. To go back, set it to `false`.
 - **Sign in from the dev server against the real pool**: `http://localhost:5173/` is an allowed redirect
   (`cognito_local_redirect_urls`). Run the API with `PLATFORM_AUTH_MODE=cognito` and `PLATFORM_COGNITO_REGION`,
   `PLATFORM_COGNITO_USER_POOL_ID`, `PLATFORM_COGNITO_CLIENT_ID`, `PLATFORM_COGNITO_DOMAIN` from the outputs.

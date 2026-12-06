@@ -249,6 +249,12 @@ variable "cognito_local_redirect_urls" {
   default     = ["http://localhost:5173/"]
 }
 
+variable "cognito_ses_email" {
+  description = "Send Cognito's mails (verification code, forgot password, invitation) through this account's SES as \"Territoria <no-responder@<domain_name>>\" (email_sending_account = DEVELOPER). Off: Cognito's default sender. Turn it on only after SES production access is granted (infra/README.md)."
+  type        = bool
+  default     = false
+}
+
 variable "cognito_deletion_protection" {
   description = "Refuse to delete the user pool (deleting it deletes every account)."
   type        = bool
