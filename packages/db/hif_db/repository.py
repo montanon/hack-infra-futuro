@@ -41,10 +41,10 @@ class BaseRepository[ModelT: SQLModel]:
 
     # ── reads ────────────────────────────────────────────────────────────────────
 
-    def get(self, id_: int) -> ModelT | None:
+    def get(self, id_: Any) -> ModelT | None:
         return self.session.get(self.model, id_)
 
-    def get_many(self, ids: Iterable[int]) -> list[ModelT]:
+    def get_many(self, ids: Iterable[Any]) -> list[ModelT]:
         """The rows with these ids, in id order; missing ids are skipped."""
         wanted = list(ids)
         if not wanted:
@@ -72,7 +72,7 @@ class BaseRepository[ModelT: SQLModel]:
     # ── writes ───────────────────────────────────────────────────────────────────
 
     def add(self, obj: ModelT) -> ModelT:
-        """Stage a new row and flush it, so its id is set. The surrounding write() block commits."""
+        """Stage a new row and flush it, so its id is set. The surrounding transaction() block commits."""
         self.session.add(obj)
         self.session.flush()
         return obj
@@ -125,10 +125,11 @@ class BaseRepository[ModelT: SQLModel]:
         ).returning(inserted)
 
     def _values(self, obj: ModelT) -> dict[str, Any]:
-        """The row's column values; the surrogate primary key always comes from the database."""
+        """The row's column values. A surrogate primary key always comes from the database; a natural one
+        (part of ``natural_key``, such as a comuna's code) is sent like any other key column."""
         table = self._table()
-        pks = {c.key for c in table.primary_key}
-        return {c.key: getattr(obj, c.key) for c in table.columns if c.key not in pks}
+        surrogate = {c.key for c in table.primary_key} - set(self.natural_key)
+        return {c.key: getattr(obj, c.key) for c in table.columns if c.key not in surrogate}
 
     def _refuse_repeated_keys(self, rows: list[dict[str, Any]]) -> None:
         names = self._natural_key()

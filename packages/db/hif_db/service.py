@@ -42,7 +42,7 @@ class DatabaseService:
         self._sessions = sessionmaker(bind=self.engine, expire_on_commit=False)
 
     def session(self) -> Session:
-        """A plain session the caller manages; prefer ``read()`` or ``write()``."""
+        """A plain session the caller manages; prefer ``read()`` or ``transaction()``."""
         return self._sessions()
 
     @contextmanager

@@ -10,7 +10,15 @@ from sqlmodel import col
 
 from hif_db import repository
 from hif_db.repository import BaseRepository, UpsertResult
-from tests.db.probe import Probe, ProbeBase, ProbeRepository, UnhashedProbe, UnhashedProbeRepository
+from tests.db.probe import (
+    NaturalPkProbe,
+    NaturalPkProbeRepository,
+    Probe,
+    ProbeBase,
+    ProbeRepository,
+    UnhashedProbe,
+    UnhashedProbeRepository,
+)
 
 
 @pytest.fixture
@@ -179,3 +187,18 @@ def test_upsert_without_a_natural_key_is_refused(session: Session) -> None:
 
     with pytest.raises(TypeError, match="natural_key"):
         Keyless(session).upsert(_probe("1"))
+
+
+def test_upsert_works_when_the_natural_key_is_the_primary_key(session: Session) -> None:
+    ProbeBase.metadata.create_all(session.connection())
+    comunas = NaturalPkProbeRepository(session)
+
+    first = comunas.upsert_many([NaturalPkProbe(code="13101", name="Santiago")])
+    again = comunas.upsert_many([NaturalPkProbe(code="13101", name="Santiago Centro")])
+
+    assert first == UpsertResult(inserted=1, updated=0, unchanged=0)
+    assert again == UpsertResult(inserted=0, updated=1, unchanged=0)
+    found = comunas.get("13101")
+    assert found is not None
+    assert found.name == "Santiago Centro"
+    assert [c.code for c in comunas.get_many(["13101", "99999"])] == ["13101"]

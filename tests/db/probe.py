@@ -55,3 +55,17 @@ class ProbeRepository(BaseRepository[Probe]):
 class UnhashedProbeRepository(BaseRepository[UnhashedProbe]):
     model = UnhashedProbe
     natural_key: ClassVar[tuple[str, ...]] = ("source_ref",)
+
+
+class NaturalPkProbe(ProbeBase, table=True):
+    """The natural key is the primary key itself, as for comuna.cut: no surrogate id."""
+
+    __tablename__ = "natural_pk_probe"
+
+    code: str = Field(primary_key=True, max_length=5)
+    name: str
+
+
+class NaturalPkProbeRepository(BaseRepository[NaturalPkProbe]):
+    model = NaturalPkProbe
+    natural_key: ClassVar[tuple[str, ...]] = ("code",)

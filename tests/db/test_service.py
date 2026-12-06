@@ -8,7 +8,7 @@ from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import func, insert, select
 from sqlalchemy.engine import Engine
-from sqlalchemy.exc import DBAPIError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from hif_db.service import DatabaseService, ReadOnlySessionError, get_database_service, get_db
 from tests.db.probe import Probe, ProbeBase
@@ -129,6 +129,21 @@ def test_a_failed_commit_reaches_the_client_as_an_error(db: DatabaseService) -> 
 
     assert duplicate.status_code == 500
     assert _count(db) == 1
+
+
+def test_the_handler_fails_at_its_own_commit(db: DatabaseService) -> None:
+    """The violation surfaces inside the handler, from transaction()'s commit, not from a flush or a
+    dependency teardown. This pins the pattern; it cannot show how other FastAPI versions order a
+    yield dependency's teardown, which is why writes never commit there."""
+    client = TestClient(_app(db))
+    client.post("/probes/1")
+
+    with pytest.raises(IntegrityError) as caught:
+        client.post("/probes/1")
+
+    frames = [entry.name for entry in caught.traceback]
+    assert "create" in frames
+    assert "commit" in frames
 
 
 def test_sessions_use_the_service_engine(db: DatabaseService) -> None:
