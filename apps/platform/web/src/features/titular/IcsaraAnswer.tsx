@@ -53,6 +53,13 @@ function observationLabel(o: Observation) {
   return `Observación ${o.number} · Capítulo ${chapter} (${o.obs_key})`;
 }
 
+/** Why the Adenda cannot be filed yet, or null when it can. */
+function filingBlocker(filing: Move | undefined, file: File | null): string | null {
+  if (filing === undefined) return "El estado actual del caso no permite presentar una Adenda.";
+  if (file === null) return "Adjunta el PDF de la Adenda.";
+  return null;
+}
+
 function AdendaForm({
   caseId,
   icsara,
@@ -69,12 +76,10 @@ function AdendaForm({
   const ids = icsara.observations.map((o) => o.id);
   const answered = answeredCount(answers, ids);
   const pending = ids.length - answered;
-  const blocker =
-    filing === undefined
-      ? "El estado actual del caso no permite presentar una Adenda."
-      : file === null
-        ? "Adjunta el PDF de la Adenda."
-        : null;
+  // Once filed, the case has moved on: no reason why it cannot be filed (it just was).
+  const filed = fileAdenda.data?.ok === true;
+  const blocker = filed ? null : filingBlocker(filing, file);
+  const canFile = !filed && blocker === null;
 
   const submit = () => {
     if (file === null) return;
@@ -112,7 +117,7 @@ function AdendaForm({
       <Stack direction="row" gap={3} align="center">
         <Button
           variant="primary"
-          disabled={blocker !== null}
+          disabled={!canFile}
           loading={fileAdenda.isPending}
           onClick={submit}
         >
@@ -120,7 +125,7 @@ function AdendaForm({
         </Button>
         {blocker !== null && <Text tone="muted">{blocker}</Text>}
       </Stack>
-      {blocker === null && pending > 0 && (
+      {canFile && pending > 0 && (
         <Notice tone="warning" title={`Quedan ${String(pending)} observaciones sin respuesta`}>
           <p>Puedes presentar igual: las que no respondas quedarán pendientes en la Adenda.</p>
         </Notice>
