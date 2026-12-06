@@ -10,10 +10,10 @@ Si cambias una frase aquí, cámbiala también allá y corre `node tools/check-t
 | **Gancho** | Una pregunta y un personaje: Dominga, 13 años esperando | 0:00 – 0:19 |
 | **Problema** | No es la excepción: más de 2 años en vez de 6 meses, hasta US$ 8 M perdidos cada día, 40.000 empleos esperando. ¿Por qué? El expediente va y viene | 0:19 – 1:15 |
 | **Giro** | La oportunidad: casi US$ 100.000 M esperando. "Imaginen que el expediente no tuviera que ir y venir…" | 1:15 – 1:29 |
-| **Solución** | Territoria: un solo expediente y un agente que revisa antes de cada envío. Ahorro: hasta US$ 680 M al año. Y funciona: demo en vivo. Qué hace la plataforma (pendiente) | 1:29 – 2:50 |
+| **Solución** | Territoria: un solo expediente y un agente que revisa antes de cada envío. Ahorro: hasta US$ 680 M al año. Funciona: demo en vivo. Y el agente, medido: 53 días contra menos de un minuto | 1:23 – 2:50 |
 | **Cierre** | Volvemos a Dominga: "el próximo proyecto no tiene por qué" | 2:50 – 3:00 |
 
-La narración dura unos **2:26** a ritmo tranquilo. El resto del tiempo es para la **demo en vivo** (unos 30 s).
+La narración dura unos **2:54** a ritmo tranquilo. El resto del tiempo es para la **demo en vivo** (unos 15 s).
 
 ## Cómo responde a la rúbrica
 
@@ -58,13 +58,13 @@ Dominga no es la excepción. La ley da seis meses para evaluar; en 2025 se tomó
 > "Ocho millones cada día": dilo lento y mira al jurado.
 
 
-### 4. Detrás de cada expediente, personas · El problema · 12 s (de 0:37 a 0:49)
+### 4. Detrás de cada expediente, personas · El problema · 10 s (de 0:37 a 0:47)
 *Rúbrica: Impacto: la vida de las personas*
 
 Y no es solo plata: son cuarenta mil empleos esperando, energía y agua que llegan tarde, y comunidades que esperan años una respuesta.
 
 
-### 5. El expediente va y viene · El problema · 26 s (de 0:49 a 1:15)
+### 5. El expediente va y viene · El problema · 22 s (de 0:47 a 1:09)
 *Rúbrica: Creatividad: entendimos el problema de raíz*
 
 ¿Por qué pasa? El titular ingresa su estudio al SEA.
@@ -82,7 +82,7 @@ Y no es solo plata: son cuarenta mil empleos esperando, energía y agua que lleg
 > Un clic por paso. Sigue con el dedo el documento que viaja.
 
 
-### 6. Lo que está en juego · El giro: la oportunidad · 14 s (de 1:15 a 1:29)
+### 6. Lo que está en juego · El giro: la oportunidad · 14 s (de 1:09 a 1:23)
 *Rúbrica: Impacto*
 
 Y hay mucho en juego: casi cien mil millones de dólares esperan veredicto, cerca del veintiocho por ciento del PIB. Ahora imaginen que el expediente no tuviera que ir y venir.
@@ -90,7 +90,7 @@ Y hay mucho en juego: casi cien mil millones de dólares esperan veredicto, cerc
 > La última frase ("imaginen…") es el puente: baja la voz y haz una pausa antes del clic.
 
 
-### 7. Nuestra solución · La solución · 20 s (de 1:29 a 1:49)
+### 7. Nuestra solución · La solución · 20 s (de 1:23 a 1:43)
 *Rúbrica: Creatividad*
 
 Hoy cada uno trabaja con su propia versión, y el expediente va y viene.
@@ -108,7 +108,7 @@ Hoy cada uno trabaja con su propia versión, y el expediente va y viene.
 > Un clic por tarea del agente.
 
 
-### 8. ¿Cuánto más eficiente? · La solución · 14 s (de 1:49 a 2:03)
+### 8. ¿Cuánto más eficiente? · La solución · 11 s (de 1:43 a 1:54)
 *Rúbrica: Impacto*
 
 ¿Cuánto puede ahorrar Chile? Con una revisión antes de ingresar, unos doscientos sesenta millones de dólares al año.
@@ -117,17 +117,26 @@ Hoy cada uno trabaja con su propia versión, y el expediente va y viene.
 
 > Solo los resultados en pantalla. Si preguntan cómo se calcula, la respuesta está en "Preguntas probables".
 
-### 9. La plataforma hoy · La solución, en vivo · 37 s (de 2:03 a 2:40)
+
+### 9. La plataforma hoy · La solución, en vivo · 27 s (de 1:54 a 2:21)
 *Rúbrica: Funcionalidad + Complejidad técnica*
 
 Y no es una maqueta: es Territoria, con los treinta mil proyectos reales del SEIA. Se los muestro en vivo.
 
-> Haz clic en la pantalla del muro y cambia a la app. Tienes unos 30 s de demo en vivo.
+> Haz clic en la pantalla del muro y cambia a la app. Tienes unos 15 s de demo en vivo: muestra una sola cosa.
 
-### 10. Qué hace Territoria · La solución · 10 s (de 2:40 a 2:50)
-*Rúbrica: Creatividad*
 
-**PENDIENTE:** el equipo está armando esta diapo (qué hace Territoria como plataforma). Cuando esté, escribe aquí lo que dirás.
+### 10. Qué hace Territoria · La solución: el agente, medido · 29 s (de 2:21 a 2:50)
+*Rúbrica: Funcionalidad + Complejidad técnica + Creatividad*
+
+En el caso real que usamos, el SEA tardó cincuenta y tres días en su primer ICSARA. Nuestro agente entrega su versión en menos de un minuto.
+
+**[→ clic]** Anticipa una de cada cuatro observaciones del Estado antes de presentar, y cerca de la mitad de lo que dice coincide con una real. Cada revisión cuesta tres centavos.
+
+**[→ clic]** El titular llega al SEIA sabiendo antes parte de lo que le van a preguntar.
+
+> La barra roja del SEA corre mientras dices "cincuenta y tres días"; la del agente ya está lista. Si preguntan: es el caso con que desarrollamos el agente, falta medirlo en uno nuevo (está escrito abajo en la diapo).
+
 
 ### 11. Cierre · Cierre: volvemos a Dominga · 10 s (de 2:50 a 3:00)
 *Rúbrica: Todo*
@@ -136,7 +145,7 @@ Dominga lleva trece años esperando, y no es la única. Con Territoria, el próx
 
 > Las pilas de hojas crecen: cada hoja es un año en el SEIA. Mientras suben, di "y no es la única". Termina y quédate en silencio un segundo.
 
-## La demo en vivo (después del muro de capturas, ~30 s)
+## La demo en vivo (después del muro de capturas, ~15 s)
 
 Ten la app abierta en otra pestaña **antes** de empezar. Recorrido sugerido:
 

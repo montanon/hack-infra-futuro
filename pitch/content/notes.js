@@ -88,7 +88,7 @@ Pitch.data.notes = {
     },
     "people": {
       "title_es": "Detrás de cada expediente, personas",
-      "slotMs": 12000,
+      "slotMs": 10000,
       "notes_es": [
         "Y no es solo plata: son cuarenta mil empleos esperando, energía y agua que llegan tarde, y comunidades que esperan años una respuesta."
       ],
@@ -105,7 +105,7 @@ Pitch.data.notes = {
     },
     "seia-delay": {
       "title_es": "El expediente va y viene",
-      "slotMs": 26000,
+      "slotMs": 22000,
       "notes_es": [
         "¿Por qué pasa? El titular ingresa su estudio al SEA.",
         "El SEA lo envía a decenas de servicios y a la ciudadanía.",
@@ -186,7 +186,7 @@ Pitch.data.notes = {
     },
     "savings": {
       "title_es": "¿Cuánto más eficiente?",
-      "slotMs": 14000,
+      "slotMs": 11000,
       "notes_es": [
         "¿Cuánto puede ahorrar Chile? Con una revisión antes de ingresar, unos doscientos sesenta millones de dólares al año.",
         "Revisando en cada ronda, hasta seiscientos ochenta millones."
@@ -201,7 +201,7 @@ Pitch.data.notes = {
     },
     "demo": {
       "title_es": "La plataforma hoy",
-      "slotMs": 37000,
+      "slotMs": 27000,
       "notes_es": [
         "Y no es una maqueta: es Territoria, con los treinta mil proyectos reales del SEIA. Se los muestro en vivo."
       ],
@@ -240,16 +240,28 @@ Pitch.data.notes = {
     },
     "platform": {
       "title_es": "Qué hace Territoria",
-      "slotMs": 10000,
+      "slotMs": 29000,
       "section_es": "La solución",
       "notes_es": [
-        "PENDIENTE: el equipo está armando esta diapo (qué hace Territoria como plataforma)."
+        "En el caso real que usamos, el SEA tardó cincuenta y tres días en su primer ICSARA. Nuestro agente entrega su versión en menos de un minuto.",
+        "Anticipa una de cada cuatro observaciones del Estado antes de presentar, y cerca de la mitad de lo que dice coincide con una real. Cada revisión cuesta tres centavos.",
+        "El titular llega al SEIA sabiendo antes parte de lo que le van a preguntar."
       ],
       "copy_es": {
-        "subtitle_es": "La plataforma, paso a paso",
-        "tag_es": "pendiente",
-        "todo_es": "Diapo en construcción",
-        "todo_sub_es": "Aquí irá qué hace Territoria como plataforma. El equipo lo está definiendo."
+        "subtitle_es": "Nuestro agente, medido contra un expediente real del SEIA",
+        "tag_es": "caso real",
+        "sea_es": "SEA: del ingreso al primer ICSARA",
+        "sea_val_es": "{n} días",
+        "agent_es": "Agente Territoria: su versión del ICSARA",
+        "agent_val_es": "< 1 minuto",
+        "recall_es": "de las observaciones del Estado, anticipadas antes de presentar",
+        "recall_big_es": "1 de cada 4",
+        "recall_sub_es": "≈ {n} de {m} en promedio; hasta {b} en la mejor corrida",
+        "prec_big_es": "≈ la mitad",
+        "prec_es": "de sus observaciones coinciden con una observación real del SEA",
+        "cost_big_es": "US$ 0,03",
+        "cost_es": "por revisión",
+        "foot_es": "Caso: Datacenter ST5 (DIA, 2024). Su primer ICSARA tuvo {obs} observaciones de {bodies} organismos. Es el caso con que desarrollamos el agente: falta medirlo en un caso nuevo."
       }
     },
     "close": {
