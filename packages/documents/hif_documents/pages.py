@@ -8,7 +8,8 @@ class TextPage:
     page_no: int  # 1-based
     text: str  # what gets indexed
     markdown: str = ""  # the page's Markdown (Docling); only its `#` headings are read
-    ocr: bool = False  # the text came from OCR
+    ocr: bool = False  # some of the page's text came from OCR
+    ocr_confidence: float | None = None  # mean OCR confidence, 0..1; None when no OCR ran on the page
 
 
 @dataclass(frozen=True)
