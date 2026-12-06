@@ -19,7 +19,7 @@ handoff; a human approves them in a PR. One line each: the trap, then what to do
 - `ModuleNotFoundError: No module named 'app'` from a script: run it as a module,
   `uv run python -m scripts.<name>`.
 - A new worktree has no `.env` and no `node_modules`: Claude Code copies what
-  `.worktreeinclude` lists; otherwise `cp ../<main checkout>/.env .` and `cd web && npm ci`.
+  `.worktreeinclude` lists; otherwise `cp ../<main checkout>/.env .` and `cd apps/platform/web && npm ci`.
 - Inside a worktree, `HEAD` is that worktree's checkout: resolve refs to SHAs before entering it.
 
 ## Language models
