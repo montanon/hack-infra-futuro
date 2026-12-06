@@ -7,9 +7,10 @@
 (* idempotency key, also while the first attempt is still running.         *)
 (*                                                                         *)
 (* One attempt is one DB transaction under READ COMMITTED:                 *)
-(*   Read    SELECT the case (state, version) and look up the key; a key   *)
-(*           already committed returns the earlier outcome. The kernel     *)
-(*           step is pure and runs here, on the state just read.           *)
+(*   ReadKey  look up the key; a key already committed returns the       *)
+(*            earlier outcome.                                             *)
+(*   ReadCase SELECT the case (state, version), a separate statement and   *)
+(*            snapshot. The kernel step is pure and runs on what was read. *)
 (*   Insert  INSERT case_event (seq = read version + 1, key, from, to).    *)
 (*           UNIQUE (case_id, seq) and UNIQUE (case_id, idempotency_key):  *)
 (*           a clash with an UNCOMMITTED row waits for that transaction;   *)
@@ -31,20 +32,26 @@
 (*                its seq"), then INSERTs.                                 *)
 (*                                                                         *)
 (* What TLC shows (see specs/README.md):                                   *)
-(*  - CaseWriter.cfg (check, insert first): every invariant and the        *)
-(*    liveness property hold.                                              *)
+(*  - CaseWriter.cfg (check, insert first) and CaseWriter_updatefirst.cfg  *)
+(*    (check, update first) pass every invariant and the liveness          *)
+(*    property. In update first the stale compare-and-set is the guard    *)
+(*    that fires: it updates no row and the writer reports a conflict.     *)
 (*  - CaseWriter_buggy.cfg (no check, update first): NoLostUpdate fails.   *)
-(*    w1 and w2 both read (s0, version 0). w1 updates to (s1, 1), inserts  *)
-(*    seq 1, commits. w2's UPDATE, which waited on w1's row lock, matches  *)
-(*    anyway (no version check), sets (s1, 2), inserts seq 2 with          *)
-(*    from_state s0, commits. Two "inc" events, state s1: one is lost.     *)
-(*  - Each guard alone is enough (checked with VersionCheck = FALSE and   *)
-(*    with InsertFirst = FALSE, both pass). With insert first, UNIQUE     *)
-(*    (case_id, seq) stops the race before the UPDATE: w2's seq 1 waits    *)
-(*    on w1's row, then raises. The stale UPDATE path is then never taken, *)
-(*    so a conflict surfaces as a unique violation: HIF-20 must map it to  *)
-(*    "earlier outcome" (the key exists) or a conflict (it does not), and  *)
-(*    keep the version check as the second guard.                          *)
+(*    Two writers read (s0, version 0). One updates to (s1, 1), inserts    *)
+(*    seq 1 and commits. The other's UPDATE, which waited on the row lock, *)
+(*    matches anyway (no version check), sets (s1, 2), inserts seq 2 with  *)
+(*    from_state s0 and commits. Two "inc" events, state s1: one is lost.  *)
+(*  - Dropping only the version check passes with insert first: UNIQUE    *)
+(*    (case_id, seq) alone stops the race (the second seq 1 waits on the  *)
+(*    first, then raises). So with insert first a conflict surfaces as a  *)
+(*    unique violation: HIF-20 maps it to "earlier" (the key exists) or a  *)
+(*    conflict (it does not), and keeps the version check as second guard.*)
+(*  - UNIQUE (case_id, idempotency_key) is load-bearing: the key lookup    *)
+(*    and the case read are separate snapshots, so a retry can miss a key  *)
+(*    committed in between and read the newer version; without the key    *)
+(*    constraint it would apply a second time (KeyAtMostOnce fails).       *)
+(*  - ConflictOnlyWhenStale makes progress non-vacuous: a writer that      *)
+(*    answers "conflict" with no rival commit since its read fails it.     *)
 (***************************************************************************)
 EXTENDS Naturals, Sequences, FiniteSets
 
@@ -84,9 +91,10 @@ VARIABLES inbox,    \* posts of each request not yet taken by a writer
           rd,       \* what each writer read: [state, version]
           pIns,     \* each writer's uncommitted case_event row, or None
           pUpd,     \* each writer's uncommitted seia_case row, or None
-          answers   \* <<writer, key, outcome>> answered to clients, in order
+          answers,  \* <<writer, key, outcome>> answered to clients, in order
+          spurious  \* ghost: a conflict was answered though nobody else had committed
 
-vars == <<inbox, caseRow, rows, pc, cur, rd, pIns, pUpd, answers>>
+vars == <<inbox, caseRow, rows, pc, cur, rd, pIns, pUpd, answers, spurious>>
 
 \* "step"/"rejection": this attempt committed its row; "earlier": a retry got the
 \* stored row of an earlier attempt; "conflict": stale, nothing written.
@@ -104,12 +112,13 @@ TypeOK ==
     /\ inbox \in [Keys -> 0..Copies]
     /\ caseRow \in CaseRows
     /\ rows \subseteq DbRows
-    /\ pc \in [Writers -> {"idle", "read", "insert", "update", "commit", "resolve"}]
+    /\ pc \in [Writers -> {"idle", "read", "readcase", "insert", "update", "commit", "resolve"}]
     /\ cur \in [Writers -> Keys \cup {None}]
     /\ rd \in [Writers -> CaseRows \cup {None}]
     /\ pIns \in [Writers -> EvRows \cup {None}]
     /\ pUpd \in [Writers -> CaseRows \cup {None}]
     /\ answers \in Seq(Writers \X Keys \X Outcomes)
+    /\ spurious \in BOOLEAN
 
 Init ==
     /\ inbox = [k \in Keys |-> Copies]
@@ -121,12 +130,15 @@ Init ==
     /\ pIns = [w \in Writers |-> None]
     /\ pUpd = [w \in Writers |-> None]
     /\ answers = <<>>
+    /\ spurious = FALSE
 
 CommittedWithKey(k) == {r \in rows : r.key = k}
 
 \* End the attempt: answer the client, release everything, go idle.
 Finish(w, outcome) ==
     /\ answers' = Append(answers, <<w, cur[w], outcome>>)
+    \* A conflict is justified only if the case moved since this writer read it.
+    /\ spurious' = (spurious \/ (outcome = "conflict" /\ caseRow.version = rd[w].version))
     /\ pc' = [pc EXCEPT ![w] = "idle"]
     /\ cur' = [cur EXCEPT ![w] = None]
     /\ rd' = [rd EXCEPT ![w] = None]
@@ -143,17 +155,25 @@ Take(w) ==
          /\ inbox' = [inbox EXCEPT ![k] = @ - 1]
          /\ cur' = [cur EXCEPT ![w] = k]
     /\ pc' = [pc EXCEPT ![w] = "read"]
-    /\ UNCHANGED <<caseRow, rows, rd, pIns, pUpd, answers>>
+    /\ UNCHANGED <<caseRow, rows, rd, pIns, pUpd, answers, spurious>>
 
-\* BEGIN; SELECT the case and the key (committed data only).
-Read(w) ==
+\* BEGIN; SELECT the key (committed data only). Under READ COMMITTED each
+\* statement sees its own snapshot, so another attempt may commit between this
+\* lookup and the case read below.
+ReadKey(w) ==
     /\ pc[w] = "read"
     /\ IF CommittedWithKey(cur[w]) # {}
           THEN /\ Finish(w, "earlier")                        \* a retry: the stored row
                /\ UNCHANGED <<inbox, caseRow, rows>>
-          ELSE /\ rd' = [rd EXCEPT ![w] = caseRow]
-               /\ pc' = [pc EXCEPT ![w] = IF InsertFirst THEN "insert" ELSE "update"]
-               /\ UNCHANGED <<inbox, caseRow, rows, cur, pIns, pUpd, answers>>
+          ELSE /\ pc' = [pc EXCEPT ![w] = "readcase"]
+               /\ UNCHANGED <<inbox, caseRow, rows, cur, rd, pIns, pUpd, answers, spurious>>
+
+\* SELECT the case (state, version); the kernel step is computed from it.
+ReadCase(w) ==
+    /\ pc[w] = "readcase"
+    /\ rd' = [rd EXCEPT ![w] = caseRow]
+    /\ pc' = [pc EXCEPT ![w] = IF InsertFirst THEN "insert" ELSE "update"]
+    /\ UNCHANGED <<inbox, caseRow, rows, cur, pIns, pUpd, answers, spurious>>
 
 \* The event row this writer builds from what it read.
 RowFor(w, seq) ==
@@ -176,11 +196,11 @@ Insert(w) ==
                   /\ pc' = [pc EXCEPT ![w] = "resolve"]
                   /\ pIns' = [pIns EXCEPT ![w] = None]
                   /\ pUpd' = [pUpd EXCEPT ![w] = None]
-                  /\ UNCHANGED <<inbox, caseRow, rows, cur, rd, answers>>
+                  /\ UNCHANGED <<inbox, caseRow, rows, cur, rd, answers, spurious>>
              ELSE /\ \A v \in Writers \ {w} : ~Clash(row, pIns[v])  \* else wait
                   /\ pIns' = [pIns EXCEPT ![w] = row]
                   /\ pc' = [pc EXCEPT ![w] = IF InsertFirst THEN "update" ELSE "commit"]
-                  /\ UNCHANGED <<inbox, caseRow, rows, cur, rd, pUpd, answers>>
+                  /\ UNCHANGED <<inbox, caseRow, rows, cur, rd, pUpd, answers, spurious>>
 
 \* After a unique violation, a new transaction looks the key up.
 Resolve(w) ==
@@ -202,7 +222,7 @@ Update(w) ==
              ELSE /\ pUpd' = [pUpd EXCEPT ![w] =
                                 [state |-> target, version |-> caseRow.version + 1]]
                   /\ pc' = [pc EXCEPT ![w] = IF InsertFirst THEN "commit" ELSE "insert"]
-                  /\ UNCHANGED <<inbox, caseRow, rows, cur, rd, pIns, answers>>
+                  /\ UNCHANGED <<inbox, caseRow, rows, cur, rd, pIns, answers, spurious>>
 
 \* COMMIT: the event row and the case row become visible together.
 Commit(w) ==
@@ -214,7 +234,7 @@ Commit(w) ==
     /\ Finish(w, pIns[w].kind)
     /\ UNCHANGED inbox
 
-Write(w) == Take(w) \/ Read(w) \/ Insert(w) \/ Resolve(w) \/ Update(w) \/ Commit(w)
+Write(w) == Take(w) \/ ReadKey(w) \/ ReadCase(w) \/ Insert(w) \/ Resolve(w) \/ Update(w) \/ Commit(w)
 
 \* Every post answered and every writer idle: the system rests.
 Done ==
@@ -261,6 +281,11 @@ NoLostUpdate ==
     \A r \in rows :
         /\ r.from = ReplayTo(r.seq - 1)
         /\ r.to = IF r.kind = "rejection" THEN None ELSE Step(r.from, r.event)
+
+\* Progress, as safety: a conflict is answered only when another writer committed
+\* after this one read the case. A writer that runs with no rival commit in between
+\* therefore ends in "step", "rejection" or "earlier", never in "conflict".
+ConflictOnlyWhenStale == ~spurious
 
 \* Liveness: every post is eventually answered (applied, rejected, its earlier
 \* outcome, or a conflict); no writer waits forever.
