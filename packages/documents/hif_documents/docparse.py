@@ -6,6 +6,8 @@ storage, chunking and search. The contract, as agreed with docparse's owner:
 * ``POST /parse?first_page=F&max_pages=N``: the raw bytes, no file name; 200 gives a ``ParseResult`` (schema
   version 1) for that window of pages (at most 500). ``truncated`` means pages follow the window, and
   ``page_count`` is always the whole file's. ``X-Content-SHA256`` makes docparse check the bytes it received.
+* ``POST /unpack``: an archive's raw bytes; 200 gives a stored ZIP of its manifest and members (``unpack.py``),
+  written to a file because a ZIP is read from its end.
 * ``GET /ready``: 200 once the models are warm. ``GET /version``: the engine and ``config_sha256``.
 * Errors are ``{error, detail}`` with a status that says what to do next: ``Outcome.FINAL`` (record and stop),
   ``Outcome.RETRY`` (spend an attempt) or ``Outcome.WAIT`` (busy or starting: try later, attempt not spent).
@@ -16,12 +18,15 @@ The base URL comes from ``DOCPARSE_URL``, with no default: a deploy that forgets
 import hashlib
 import http.client
 import json
+import shutil
 import urllib.error
 import urllib.request
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from enum import Enum
 from http import HTTPStatus
+from pathlib import Path
 from typing import Any, BinaryIO, Literal, Protocol
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -101,6 +106,10 @@ class ParseResult:
     pages: Sequence[TextPage]
     errors: Sequence[str]
     duration_ms: int
+
+
+class Unpacker(Protocol):
+    def unpack(self, data: BinaryIO, *, size: int, sha256: str, into: Path) -> None: ...
 
 
 class Docparse(Protocol):
@@ -207,11 +216,32 @@ class HttpDocparse:
         )
         return parse_result(self._json(request, timeout=self._timeout))
 
+    def unpack(self, data: BinaryIO, *, size: int, sha256: str, into: Path) -> None:
+        """The archive's members, as docparse's ZIP written to ``into``; read it with ``unpack.open_unpacked``."""
+        request = urllib.request.Request(  # noqa: S310  # http(s) base, checked in __init__
+            f"{self._base}/unpack",
+            data=data,
+            method="POST",
+            headers={
+                "Content-Type": "application/octet-stream",
+                "Content-Length": str(size),
+                "X-Content-SHA256": sha256,
+            },
+        )
+        with self._answer(request, timeout=self._timeout) as response, into.open("wb") as out:
+            shutil.copyfileobj(response, out, 1 << 20)
+
     def _json(self, request: urllib.request.Request, *, timeout: int) -> Mapping[str, Any]:
+        with self._answer(request, timeout=timeout) as response:
+            body: Mapping[str, Any] = json.load(response)
+            return body
+
+    @contextmanager
+    def _answer(self, request: urllib.request.Request, *, timeout: int) -> Iterator[http.client.HTTPResponse]:
+        """The 200 response; any other answer, or none, as a DocparseError."""
         try:
             with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310  # http(s) base, checked in __init__
-                body: Mapping[str, Any] = json.load(response)
-                return body
+                yield response
         except urllib.error.HTTPError as error:
             raise _error(error) from None
         except TimeoutError:

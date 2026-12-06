@@ -1,0 +1,148 @@
+"""Citizen participation on a case: its windows (PAC, PCPI rounds) and filing an observation (HIF-140).
+
+A window's status is read from its dates against today's date in Chile: ``open`` from its opening day
+to its closing day inclusive, ``upcoming`` before, ``closed`` after, ``unscheduled`` when no opening day
+is known. An observation is accepted only while its window is open. A retry with the same idempotency
+key returns the first observation; the same key with other text is a conflict. The service only
+flushes: the caller owns the transaction.
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import date, datetime
+from typing import Literal
+from zoneinfo import ZoneInfo
+
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from hif_db.models import ParticipationProcess
+from hif_db.repositories.participation import FiledObservation, ParticipationRepository
+from platform_api.services import cases
+
+CHILE = ZoneInfo("America/Santiago")
+UNIQUE_VIOLATION = "23505"
+# The rounds where anyone may file an observation (corpus: seia/participation.md); a PCPI is a consultation
+# with indigenous groups through their institutions, not an open call.
+CITIZEN_KINDS = frozenset({"pac", "pac_new_round"})
+
+WindowStatus = Literal["open", "upcoming", "closed", "unscheduled"]
+
+
+class ProcessNotFoundError(LookupError):
+    """No participation window with this id belongs to the case; the API maps it to 404."""
+
+
+class WindowNotOpenError(ValueError):
+    """The window is not open today; the API maps it to 409."""
+
+
+class NotCitizenWindowError(ValueError):
+    """The window is an indigenous consultation or meeting round, not a PAC; the API maps it to 409."""
+
+
+class ObservationKeyReusedError(ValueError):
+    """The key already filed a different observation; the API maps it to 409."""
+
+
+@dataclass(frozen=True)
+class WindowView:
+    process: ParticipationProcess
+    status: WindowStatus
+    observations: int
+
+
+@dataclass(frozen=True)
+class CaseParticipation:
+    case_id: int
+    project_id: int | None
+    project_name: str | None
+    expediente_name: str | None
+    windows: Sequence[WindowView]
+
+
+def today_in_chile() -> date:
+    return datetime.now(CHILE).date()
+
+
+def status_on(process: ParticipationProcess, today: date) -> WindowStatus:
+    if process.opens_on is None:
+        return "unscheduled"
+    if today < process.opens_on:
+        return "upcoming"
+    if process.closes_on is not None and today > process.closes_on:
+        return "closed"
+    return "open"
+
+
+def for_case(session: Session, case_id: int, today: date) -> CaseParticipation:
+    """The case's project and its participation windows. A case owned by a project alone (a simulation
+    with no expediente) has no windows: they belong to an expediente."""
+    case = cases.get_case(session, case_id)
+    repo = ParticipationRepository(session)
+    if case.expediente_id is None:
+        owner = repo.project(case.project_id) if case.project_id is not None else None
+        return CaseParticipation(case.id, case.project_id, owner.name if owner is not None else None, None, [])
+    found = repo.expediente_with_project(case.expediente_id)
+    expediente, project = found if found is not None else (None, None)
+    windows = [
+        WindowView(process=w.process, status=status_on(w.process, today), observations=w.observations)
+        for w in repo.windows(case.expediente_id)
+    ]
+    return CaseParticipation(
+        case_id=case.id,
+        project_id=project.id if project is not None else None,
+        project_name=project.name if project is not None else None,
+        expediente_name=expediente.name if expediente is not None else None,
+        windows=windows,
+    )
+
+
+def submit(
+    session: Session,
+    case_id: int,
+    process_id: int,
+    *,
+    text: str,
+    idempotency_key: str,
+    now: datetime,
+) -> FiledObservation:
+    case = cases.get_case(session, case_id)
+    repo = ParticipationRepository(session)
+    process = repo.process(process_id)
+    if process is None or case.expediente_id is None or process.expediente_id != case.expediente_id:
+        raise ProcessNotFoundError(f"case {case_id} has no participation window {process_id}")
+    earlier = repo.by_key(process.expediente_id, idempotency_key)
+    if earlier is not None:
+        return _same_or_conflict(earlier, process, text)
+    if process.kind not in CITIZEN_KINDS:
+        raise NotCitizenWindowError(f"a {process.kind} round takes no citizen observations")
+    status = status_on(process, now.astimezone(CHILE).date())
+    if status != "open":
+        raise WindowNotOpenError(_not_open_reason(process, status))
+    try:
+        # A savepoint: a concurrent retry with the same key that commits first makes this insert hit
+        # the document's unique key; only the savepoint rolls back and the first observation answers.
+        with session.begin_nested():
+            return repo.add_observation(process, text=text, idempotency_key=idempotency_key, submitted_at=now)
+    except IntegrityError as exc:
+        if getattr(exc.orig, "sqlstate", None) != UNIQUE_VIOLATION:
+            raise
+        first = repo.by_key(process.expediente_id, idempotency_key)
+        if first is None:
+            raise
+        return _same_or_conflict(first, process, text)
+
+
+def _same_or_conflict(earlier: FiledObservation, process: ParticipationProcess, text: str) -> FiledObservation:
+    if earlier.text != text or earlier.observation.participation_process_id != process.id:
+        raise ObservationKeyReusedError("this idempotency key already filed another observation")
+    return earlier
+
+
+def _not_open_reason(process: ParticipationProcess, status: WindowStatus) -> str:
+    if status == "upcoming":
+        return f"the window opens on {process.opens_on}"
+    if status == "closed":
+        return f"the window closed on {process.closes_on}"
+    return "the window has no opening date yet"

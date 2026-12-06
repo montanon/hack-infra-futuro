@@ -26,15 +26,17 @@ router = APIRouter()
 def _case_out(session: Session, case_id: int, actor: Actor | None) -> CaseOut:
     case = cases.get_case(session, case_id)
     state = State(case.state)
-    enabled = cases.enabled_events(state, actor, case.facts) if actor is not None else []
+    history = cases.history(session, case_id)
+    known = cases.guard_facts(history, case.facts)  # stored facts plus the derived ones (HIF-168)
+    enabled = cases.offered_events(state, actor, known) if actor is not None else []
     return CaseOut(
         id=case.id,
         state=state,
         mode=case.mode,
         version=case.version,
-        facts=case.facts,
+        facts=sorted(known),
         kernel_sha256=case.kernel_sha256,
-        history=[CaseEventOut.model_validate(e) for e in cases.history(session, case_id)],
+        history=[CaseEventOut.model_validate(e) for e in history],
         enabled=[EnabledEventOut.model_validate(e) for e in enabled],
     )
 

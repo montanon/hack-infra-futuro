@@ -111,7 +111,7 @@ def test_a_retry_with_the_same_key_returns_the_first_outcome_once(
 
 def test_the_log_is_append_only_and_gapless(client: TestClient, session: Session, case: SeiaCase) -> None:
     client.post(f"/api/cases/{case.id}/events", json={"event": "admit", "actor": "sea", "idempotency_key": "a"})
-    client.post(f"/api/cases/{case.id}/events", json={"event": "close_pac", "actor": "sea", "idempotency_key": "b"})
+    client.post(f"/api/cases/{case.id}/events", json={"event": "close_pcpi", "actor": "sea", "idempotency_key": "b"})
 
     rows = history(session, case.id)
     assert [r.seq for r in rows] == [1, 2]

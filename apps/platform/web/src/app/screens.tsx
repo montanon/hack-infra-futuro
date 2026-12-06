@@ -30,8 +30,27 @@ export function visibleScreens(screens: readonly Screen[], role: Role | null): S
 
 export const SCREENS: Screen[] = [
   {
+    id: "inicio",
+    label: "Inicio",
+    view: lazy(() => import("@/features/landing").then((m) => ({ default: m.LandingScreen }))),
+  },
+  {
+    id: "ciudadanos",
+    label: "Ciudadanos",
+    view: lazy(() =>
+      import("@/features/observations").then((m) => ({ default: m.ObservationsScreen }))
+    ),
+  },
+  {
+    id: "titulares",
+    label: "Titulares de proyectos",
+    view: lazy(() =>
+      import("@/features/proponents").then((m) => ({ default: m.ProponentsScreen }))
+    ),
+  },
+  {
     id: "mapa",
-    label: "Mapa",
+    label: "Mapa de proyectos",
     bleed: true,
     view: lazy(() => import("@/features/map").then((m) => ({ default: m.MapScreen }))),
   },
@@ -56,10 +75,21 @@ export const SCREENS: Screen[] = [
     ),
   },
   {
+    id: "vecino",
+    label: "Vecino",
+    roles: ["vecino"],
+    view: lazy(() => import("@/features/vecino").then((m) => ({ default: m.VecinoScreen }))),
+  },
+  {
     id: "titular",
     label: "Titular",
     roles: ["titular"],
     view: lazy(() => import("@/features/titular").then((m) => ({ default: m.TitularScreen }))),
+  },
+  {
+    id: "ingresar",
+    label: "Ingresar",
+    view: lazy(() => import("./Ingresar").then((m) => ({ default: m.Ingresar }))),
   },
   // The component kit, to build screens from (development builds only).
   ...(import.meta.env.DEV

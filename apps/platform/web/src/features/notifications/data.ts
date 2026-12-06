@@ -20,7 +20,11 @@ const KEY = ["notifications"] as const;
 export function useProfileSync() {
   return useQuery({
     queryKey: ["me", "profile"],
-    queryFn: syncProfile,
+    // react-query refuses undefined data, and the sync resolves with nothing: cache "synced".
+    queryFn: async () => {
+      await syncProfile();
+      return true as const;
+    },
     staleTime: Infinity,
     retry: false,
     // Once per load, even after a failure: every other route syncs the profile anyway.

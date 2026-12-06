@@ -35,7 +35,12 @@ export function IcsaraAnswer({ caseId, filing }: Props) {
         // The newest round with observations: a newer round may be issued before its
         // observations are loaded (the Kimal simulation's round 2).
         const round = list.find((i) => i.observations.length > 0) ?? list[0];
-        return round && <AdendaForm caseId={caseId} icsara={round} filing={filing} />;
+        return (
+          round && (
+            // One form per round: a new ICSARA starts fresh, not "filed" from the last one.
+            <AdendaForm key={round.id} caseId={caseId} icsara={round} filing={filing} />
+          )
+        );
       }}
     </QueryView>
   );
@@ -51,6 +56,13 @@ const day = (iso: string) =>
 function observationLabel(o: Observation) {
   const chapter = o.chapter_title ? `${o.chapter_no}. ${o.chapter_title}` : o.chapter_no;
   return `Observación ${o.number} · Capítulo ${chapter} (${o.obs_key})`;
+}
+
+/** Why the Adenda cannot be filed yet, or null when it can. */
+function filingBlocker(filing: Move | undefined, file: File | null): string | null {
+  if (filing === undefined) return "El estado actual del caso no permite presentar una Adenda.";
+  if (file === null) return "Adjunta el PDF de la Adenda.";
+  return null;
 }
 
 function AdendaForm({
@@ -69,12 +81,10 @@ function AdendaForm({
   const ids = icsara.observations.map((o) => o.id);
   const answered = answeredCount(answers, ids);
   const pending = ids.length - answered;
-  const blocker =
-    filing === undefined
-      ? "El estado actual del caso no permite presentar una Adenda."
-      : file === null
-        ? "Adjunta el PDF de la Adenda."
-        : null;
+  // Once filed, the case has moved on: no reason why it cannot be filed (it just was).
+  const filed = fileAdenda.data?.ok === true;
+  const blocker = filed ? null : filingBlocker(filing, file);
+  const canFile = !filed && blocker === null;
 
   const submit = () => {
     if (file === null) return;
@@ -112,7 +122,7 @@ function AdendaForm({
       <Stack direction="row" gap={3} align="center">
         <Button
           variant="primary"
-          disabled={blocker !== null}
+          disabled={!canFile}
           loading={fileAdenda.isPending}
           onClick={submit}
         >
@@ -120,7 +130,7 @@ function AdendaForm({
         </Button>
         {blocker !== null && <Text tone="muted">{blocker}</Text>}
       </Stack>
-      {blocker === null && pending > 0 && (
+      {canFile && pending > 0 && (
         <Notice tone="warning" title={`Quedan ${String(pending)} observaciones sin respuesta`}>
           <p>Puedes presentar igual: las que no respondas quedarán pendientes en la Adenda.</p>
         </Notice>

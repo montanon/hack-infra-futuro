@@ -184,6 +184,9 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
     the document that opens it to the one that closes it or, for a DIA's PAC, to the end of its
     period, as the record shows, even when the kernel rejected either: the guard
     `participation_closed` then reflects the record, not a gap.
+    The live app derives the same guard from the case's steps instead
+    (`platform_api.services.cases.participation_closed`); the seed's `apply_event` re-derives it, so a
+    record whose participation documents disagree with its steps is refused there, not here.
     """
     report = CaseReport(expediente, documents=len(docs))
     state = State.TO_BE_FILED
@@ -207,7 +210,9 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
             continue
         closed = {"participation_closed"} if rounds.all_closed() else set()
         asserts = mapping.asserts | (mapping.if_admitted if (doc.part, doc.group) in admitted else frozenset())
-        facts = frozenset(base | asserts | closed | {regime_fact(doc.date.date())})  # ADR-0033
+        # close_pac needs an open PAC; the check above refused a close of a PAC that is not open.
+        pac_open = {"pac_open"} if mapping.closes == "pac" else set()
+        facts = frozenset(base | asserts | closed | pac_open | {regime_fact(doc.date.date())})  # ADR-0033
         if mapping.opens:
             rounds.opens(mapping.opens, n)
         results = [step(state, event, mapping.actor, facts) for event in _events(mapping, rca, expediente)]

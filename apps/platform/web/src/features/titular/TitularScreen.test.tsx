@@ -26,6 +26,26 @@ const KIMAL = {
 describe("TitularScreen", () => {
   beforeEach(() => {
     for (const fn of Object.values(api)) fn.mockReset();
+    window.history.replaceState(null, "", "/?screen=titular");
+  });
+
+  it("keeps the open case in the address, so a reload opens it again", async () => {
+    api.listCases.mockResolvedValue([KIMAL]);
+    api.getCase.mockResolvedValue(AWAITING);
+    const first = renderWithQuery(<TitularScreen />);
+
+    const list = await screen.findByRole("list", { name: "Mis proyectos" });
+    fireEvent.click(within(list).getByRole("button", { name: "Línea Kimal – Lo Aguirre" }));
+    expect(new URLSearchParams(window.location.search).get("caso")).toBe("42");
+    first.unmount();
+
+    renderWithQuery(<TitularScreen />);
+    expect(
+      await screen.findByRole("heading", { name: "Línea Kimal – Lo Aguirre" })
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "← Mis proyectos" }));
+    expect(new URLSearchParams(window.location.search).get("caso")).toBeNull();
+    expect(await screen.findByRole("list", { name: "Mis proyectos" })).toBeInTheDocument();
   });
 
   it("lists the cases waiting on the titular with their state, and opens one", async () => {
@@ -38,7 +58,7 @@ describe("TitularScreen", () => {
     renderWithQuery(<TitularScreen />);
 
     const list = await screen.findByRole("list", { name: "Mis proyectos" });
-    expect(api.listCases).toHaveBeenCalledWith("titular");
+    expect(api.listCases).toHaveBeenCalledWith({ actor: "titular" });
     const [kimal, solar, simulated] = within(list).getAllByRole("listitem");
     expect(kimal).toHaveTextContent("ICSARA emitido: debes presentar la Adenda");
     expect(kimal).toHaveTextContent("Último paso: 20 de noviembre de 2026");

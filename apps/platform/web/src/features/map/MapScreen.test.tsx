@@ -73,7 +73,7 @@ describe("MapScreen", () => {
   });
 
   it("asks the API for all of Chile, and the overlay gets the projects", async () => {
-    api.listMapProjects.mockResolvedValue({ projects: [ROW], truncated: false });
+    api.listMapProjects.mockResolvedValue({ projects: [ROW], truncated: false, offshore: 0 });
     renderWithQuery(<MapScreen />);
 
     expect(await screen.findByText("estado: loaded")).toBeInTheDocument();
@@ -90,7 +90,7 @@ describe("MapScreen", () => {
   });
 
   it("opens the project's detail panel from the API when its symbol is clicked", async () => {
-    api.listMapProjects.mockResolvedValue({ projects: [ROW], truncated: false });
+    api.listMapProjects.mockResolvedValue({ projects: [ROW], truncated: false, offshore: 0 });
     api.getProject.mockResolvedValue(DETAIL);
     renderWithQuery(<MapScreen />);
 

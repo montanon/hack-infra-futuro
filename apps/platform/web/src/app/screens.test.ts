@@ -3,8 +3,13 @@ import { describe, expect, it } from "vitest";
 import { SCREENS } from "./screens";
 
 describe("the screen list", () => {
-  it("starts with the map and has unique ids", () => {
-    expect(SCREENS[0]?.id).toBe("mapa");
+  it("lists the landing page and the three tabs in order, with unique ids", () => {
+    expect(SCREENS.map((s) => s.label).slice(0, 4)).toEqual([
+      "Inicio",
+      "Ciudadanos",
+      "Titulares de proyectos",
+      "Mapa de proyectos",
+    ]);
     const ids = SCREENS.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
   });

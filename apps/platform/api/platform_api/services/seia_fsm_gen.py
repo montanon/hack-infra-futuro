@@ -1,4 +1,4 @@
-# GENERATED from formal/lean (sha256 848728952a434e1274b8b174c6e8052f57be86a5b790b048f348b9d0d04be63b) by scripts/gen_fsm.py.
+# GENERATED from formal/lean (sha256 db6f2e1b9f8868d1e99dc97b5844f8e9cf1d4938fa1b985c024ab19dbb54c08c) by scripts/gen_fsm.py.
 # Do not edit: change the Lean table and run `make gen-fsm` (ADR-0018).
 """The SEIA workflow kernel, generated from the Lean transition table (ADR-0018)."""
 
@@ -208,7 +208,7 @@ TERMINAL: frozenset[State] = frozenset(
 CLOCK_STOPPED: frozenset[State] = frozenset({State.AWAITING_ADENDA, State.NEW_PARTICIPATION_ROUND})
 """States in which the legal clock does not run."""
 
-KERNEL_SHA256: str = "848728952a434e1274b8b174c6e8052f57be86a5b790b048f348b9d0d04be63b"
+KERNEL_SHA256: str = "db6f2e1b9f8868d1e99dc97b5844f8e9cf1d4938fa1b985c024ab19dbb54c08c"
 """The sha256 of the Lean sources this file was generated from; filled in by scripts/gen_fsm.py."""
 
 TABLE: tuple[Transition, ...] = (
@@ -295,76 +295,38 @@ TABLE: tuple[Transition, ...] = (
         State.OUTSIDE_SEIA, Event.SMA_REQUIRES_ENTRY, Actor.SMA, State.TO_BE_FILED, "LOSMA art. 3 i-k", (), False
     ),
     Transition(
-        State.IDEA,
-        Event.COMPLIANCE_PROGRAMME_SENDS_IN,
-        Actor.SMA,
-        State.TO_BE_FILED,
-        "LOSMA art. 42 (compliance programme)",
-        (),
-        True,
+        State.IDEA, Event.COMPLIANCE_PROGRAMME_SENDS_IN, Actor.SMA, State.TO_BE_FILED, "LOSMA art. 42", (), True
     ),
     Transition(
         State.PERTINENCIA_REQUESTED,
         Event.COMPLIANCE_PROGRAMME_SENDS_IN,
         Actor.SMA,
         State.TO_BE_FILED,
-        "LOSMA art. 42 (compliance programme)",
+        "LOSMA art. 42",
         (),
         True,
     ),
     Transition(
-        State.NOT_REQUIRED,
-        Event.COMPLIANCE_PROGRAMME_SENDS_IN,
-        Actor.SMA,
-        State.TO_BE_FILED,
-        "LOSMA art. 42 (compliance programme)",
-        (),
-        True,
+        State.NOT_REQUIRED, Event.COMPLIANCE_PROGRAMME_SENDS_IN, Actor.SMA, State.TO_BE_FILED, "LOSMA art. 42", (), True
     ),
     Transition(
-        State.OUTSIDE_SEIA,
-        Event.COMPLIANCE_PROGRAMME_SENDS_IN,
-        Actor.SMA,
-        State.TO_BE_FILED,
-        "LOSMA art. 42 (compliance programme)",
-        (),
-        True,
+        State.OUTSIDE_SEIA, Event.COMPLIANCE_PROGRAMME_SENDS_IN, Actor.SMA, State.TO_BE_FILED, "LOSMA art. 42", (), True
     ),
-    Transition(
-        State.IDEA,
-        Event.COURT_ORDERS_ENTRY,
-        Actor.COURT,
-        State.TO_BE_FILED,
-        "court ruling (process-map.md, phase 0)",
-        (),
-        True,
-    ),
+    Transition(State.IDEA, Event.COURT_ORDERS_ENTRY, Actor.COURT, State.TO_BE_FILED, "Sentencia judicial", (), True),
     Transition(
         State.PERTINENCIA_REQUESTED,
         Event.COURT_ORDERS_ENTRY,
         Actor.COURT,
         State.TO_BE_FILED,
-        "court ruling (process-map.md, phase 0)",
+        "Sentencia judicial",
         (),
         True,
     ),
     Transition(
-        State.NOT_REQUIRED,
-        Event.COURT_ORDERS_ENTRY,
-        Actor.COURT,
-        State.TO_BE_FILED,
-        "court ruling (process-map.md, phase 0)",
-        (),
-        True,
+        State.NOT_REQUIRED, Event.COURT_ORDERS_ENTRY, Actor.COURT, State.TO_BE_FILED, "Sentencia judicial", (), True
     ),
     Transition(
-        State.OUTSIDE_SEIA,
-        Event.COURT_ORDERS_ENTRY,
-        Actor.COURT,
-        State.TO_BE_FILED,
-        "court ruling (process-map.md, phase 0)",
-        (),
-        True,
+        State.OUTSIDE_SEIA, Event.COURT_ORDERS_ENTRY, Actor.COURT, State.TO_BE_FILED, "Sentencia judicial", (), True
     ),
     Transition(State.FILED, Event.ADMIT, Actor.SEA, State.ADMITTED, "RSEIA art. 31", (), False),
     Transition(State.FILED, Event.DECLARE_INADMISSIBLE, Actor.SEA, State.INADMISSIBLE, "RSEIA art. 31", (), False),
@@ -611,7 +573,7 @@ TABLE: tuple[Transition, ...] = (
         Event.AGENCY_REPORT,
         Actor.OAECA,
         State.AWAITING_ADENDA,
-        "Ley 19.300 art. 9; RSEIA arts. 35, 47 (the norms are silent on this state)",
+        "Ley 19.300 art. 9; RSEIA arts. 35, 47",
         (),
         True,
     ),
@@ -620,7 +582,7 @@ TABLE: tuple[Transition, ...] = (
         Event.AGENCY_REPORT,
         Actor.OAECA,
         State.NEW_PARTICIPATION_ROUND,
-        "Ley 19.300 art. 9; RSEIA arts. 35, 47 (the norms are silent on this state)",
+        "Ley 19.300 art. 9; RSEIA arts. 35, 47",
         (),
         True,
     ),
@@ -687,18 +649,26 @@ TABLE: tuple[Transition, ...] = (
         ("pac_due",),
         False,
     ),
-    Transition(State.ADMITTED, Event.CLOSE_PAC, Actor.SEA, State.ADMITTED, "Ley 19.300 arts. 29, 30 bis", (), False),
+    Transition(
+        State.ADMITTED, Event.CLOSE_PAC, Actor.SEA, State.ADMITTED, "Ley 19.300 arts. 29, 30 bis", ("pac_open",), False
+    ),
     Transition(
         State.AWAITING_ADENDA,
         Event.CLOSE_PAC,
         Actor.SEA,
         State.AWAITING_ADENDA,
         "Ley 19.300 arts. 29, 30 bis",
-        (),
+        ("pac_open",),
         False,
     ),
     Transition(
-        State.ADENDA_REVIEW, Event.CLOSE_PAC, Actor.SEA, State.ADENDA_REVIEW, "Ley 19.300 arts. 29, 30 bis", (), False
+        State.ADENDA_REVIEW,
+        Event.CLOSE_PAC,
+        Actor.SEA,
+        State.ADENDA_REVIEW,
+        "Ley 19.300 arts. 29, 30 bis",
+        ("pac_open",),
+        False,
     ),
     Transition(
         State.NEW_PARTICIPATION_ROUND,
@@ -706,7 +676,7 @@ TABLE: tuple[Transition, ...] = (
         Actor.SEA,
         State.NEW_PARTICIPATION_ROUND,
         "Ley 19.300 arts. 29, 30 bis",
-        (),
+        ("pac_open",),
         False,
     ),
     Transition(
@@ -768,7 +738,7 @@ TABLE: tuple[Transition, ...] = (
         Event.OPEN_PAC,
         Actor.SEA,
         State.AWAITING_ADENDA,
-        "Ley 19.300 art. 30 bis; RSEIA arts. 53, 94 (the norms are silent on this state)",
+        "Ley 19.300 art. 30 bis; RSEIA arts. 53, 94",
         ("is_dia", "pac_due"),
         True,
     ),
@@ -777,7 +747,7 @@ TABLE: tuple[Transition, ...] = (
         Event.PAC_PERIOD_ENDS,
         Actor.CLOCK,
         State.AWAITING_ADENDA,
-        "Ley 19.300 art. 30 bis; RSEIA art. 94 (the norms are silent on this state)",
+        "Ley 19.300 art. 30 bis; RSEIA art. 94",
         ("is_dia", "pac_period_lapsed"),
         True,
     ),
@@ -786,7 +756,7 @@ TABLE: tuple[Transition, ...] = (
         Event.OPEN_PCPI,
         Actor.SEA,
         State.AWAITING_ADENDA,
-        "RSEIA art. 85 (the norms fix no start); SEA PCPI instructivo 2025-12-24, §§ 1.4, 4.1.1",
+        "RSEIA art. 85; instructivo PCPI del SEA, 2025-12-24, §§ 1.4, 4.1.1",
         ("is_eia", "indigenous_directly_affected"),
         True,
     ),
@@ -795,7 +765,7 @@ TABLE: tuple[Transition, ...] = (
         Event.OPEN_PCPI,
         Actor.SEA,
         State.ADENDA_REVIEW,
-        "RSEIA art. 85 (the norms fix no start); SEA PCPI instructivo 2025-12-24, §§ 1.4, 4.1.1",
+        "RSEIA art. 85; instructivo PCPI del SEA, 2025-12-24, §§ 1.4, 4.1.1",
         ("is_eia", "indigenous_directly_affected"),
         True,
     ),

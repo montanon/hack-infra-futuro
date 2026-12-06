@@ -16,6 +16,7 @@ transaction (``DatabaseService.transaction()``). A rejected step changes nothing
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from enum import StrEnum
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -29,6 +30,90 @@ SYSTEM_ACTORS = frozenset({fsm.Actor.CLOCK})
 MAX_PAGE = 100
 UNIQUE_VIOLATION = "23505"
 KERNEL_ROLES = frozenset(a.value for a in fsm.Actor if a not in SYSTEM_ACTORS)
+
+
+class Window(StrEnum):
+    """A participation window of a case: the PAC, the indigenous consultation, a new round."""
+
+    PAC = "pac"
+    PCPI = "pcpi"
+    NEW_ROUND = "new_participation_round"
+
+
+_OPENS: dict[Window, frozenset[str]] = {
+    Window.PAC: frozenset({fsm.Event.OPEN_PAC}),
+    Window.PCPI: frozenset({fsm.Event.OPEN_PCPI}),
+    Window.NEW_ROUND: frozenset({fsm.Event.OPEN_NEW_PARTICIPATION_ROUND}),
+}
+_CLOSES: dict[Window, frozenset[str]] = {
+    Window.PAC: frozenset({fsm.Event.CLOSE_PAC, fsm.Event.PAC_PERIOD_ENDS}),
+    Window.PCPI: frozenset({fsm.Event.CLOSE_PCPI}),
+    Window.NEW_ROUND: frozenset({fsm.Event.CLOSE_NEW_PARTICIPATION_ROUND}),
+}
+DERIVED_FACTS = frozenset({"participation_closed", "pac_open"})
+"""Guard facts computed from the history at each step, never stored nor taken from a caller."""
+
+
+def participation_closed(
+    history: Sequence[CaseEvent],
+    facts: Iterable[str],
+    kind: Window | None = None,
+    opened_on: datetime | None = None,
+) -> bool:
+    """No participation window of ``kind`` (any kind when None) is open, from the case's steps.
+
+    A window is open while due or running, as the TLA spec's ParticipationClosed: an EIA's PAC from
+    admission, a DIA's once ordered (Ley 19.300 arts. 29, 30 bis), a PCPI once the indigenous effect
+    is established (RSEIA art. 85), each until its closing step; a new round from its opening step to
+    its closing one (RSEIA arts. 92, 96). Two differences from the spec: the spec reopens the PAC
+    itself for a new round, here the round is its own window, closed by its own step; and the spec
+    closes only an open window, while the kernel's close steps have no guard, so a due window may be
+    closed without an opening step (the demos close the PAC they start with). With ``opened_on``, the window opened on that date: only
+    steps from then on count, so a close before it does not close it. One derivation for the case
+    service and the participation windows (HIF-168; docs/design/data-model.md, derived facts).
+    """
+    kinds = list(Window) if kind is None else [kind]
+    return not any(_window_open(history, frozenset(facts), k, opened_on) for k in kinds)
+
+
+_DUE_FROM_THE_START: dict[Window, frozenset[str]] = {
+    # An EIA's PAC opens with its extract (Ley 19.300 art. 29); a DIA's once ordered (`pac_due`, art. 30
+    # bis): a request alone is not an order, and the SEA may refuse it. A PCPI is due once the
+    # effect on an indigenous group is established (RSEIA art. 85), whether or not it has started.
+    Window.PAC: frozenset({"is_eia", "pac_due"}),
+    Window.PCPI: frozenset({"indigenous_directly_affected"}),
+    Window.NEW_ROUND: frozenset(),
+}
+
+
+def _window_open(history: Sequence[CaseEvent], facts: frozenset[str], kind: Window, opened_on: datetime | None) -> bool:
+    if opened_on is not None and opened_on.tzinfo is None:
+        raise ValueError("opened_on must carry its timezone: the case's steps are stored with one")
+    # A PCPI is an EIA's (RSEIA art. 85; the kernel's open_pcpi needs is_eia): a DIA's never comes due.
+    eia_only = kind is Window.PCPI and "is_eia" not in facts
+    is_open = opened_on is not None or (not eia_only and bool(_DUE_FROM_THE_START[kind] & facts))
+    for event in history:
+        if event.kind != "step" or event.event is None:
+            continue
+        when = event.occurred_at or event.recorded_at  # None only before the step is stored: it counts
+        if opened_on is not None and when is not None and when < opened_on:
+            continue
+        if event.event in _OPENS[kind]:
+            is_open = True
+        elif event.event in _CLOSES[kind]:
+            is_open = False
+    return is_open
+
+
+def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str]) -> frozenset[str]:
+    """The facts a step is judged on: ``facts`` without the derived ones, plus those derived now."""
+    given = frozenset(facts) - DERIVED_FACTS
+    derived = {
+        "participation_closed": participation_closed(history, given),
+        # close_pac needs an open PAC (HIF-168, rehearsal): the PAC window is not closed.
+        "pac_open": not participation_closed(history, given, Window.PAC),
+    }
+    return given | {fact for fact, holds in derived.items() if holds}
 
 
 class CaseNotFoundError(LookupError):
@@ -178,7 +263,8 @@ def apply_event(
     if (earlier := repo.by_key(case_id, idempotency_key)) is not None:
         return _first_outcome(case, earlier, event, actor)
     state = fsm.State(case.state)
-    result = fsm.step(state, event, actor, frozenset(case.facts) | frozenset(facts))
+    known = guard_facts(repo.history(case_id), frozenset(case.facts) | frozenset(facts))
+    result = fsm.step(state, event, actor, known)
     if isinstance(result, fsm.Rejection):
         raise StepRejectedError(result)
     version = case.version
@@ -204,7 +290,7 @@ def apply_event(
                 case_id, expected_version=version, state=result.target.value, kernel_sha256=fsm.KERNEL_SHA256
             ):
                 raise StaleCaseError(f"case {case_id} changed since version {version}; reload and retry")
-            fanout.on_step(session, case, step, result, actions=_moves_from(result.target), triggered_by=triggered_by)
+            fanout.on_step(session, case, step, result, actions=moves_from(result.target), triggered_by=triggered_by)
     except IntegrityError as exc:
         # Only the unique keys of case_event mean another writer got there first; any other
         # violation is a bug, not a conflict.
@@ -216,7 +302,7 @@ def apply_event(
     return get_case(session, case_id)
 
 
-def _moves_from(state: fsm.State) -> Callable[[str], list[fanout.Action]]:
+def moves_from(state: fsm.State) -> Callable[[str], list[fanout.Action]]:
     """What a kernel role may fire from ``state``, for the fan-out's "what to do next". A role the
     kernel does not know, or a system role, has nothing to do."""
 
@@ -234,6 +320,19 @@ def _first_outcome(case: SeiaCase, earlier: CaseEvent, event: fsm.Event, actor: 
             f"key already used for {earlier.event} by {earlier.actor} on case {case.id}; use a new key"
         )
     return case
+
+
+NOTHING_TO_ACT_ON = frozenset({"pac_open"})
+"""Guards whose absence means the move has nothing to act on (no open PAC to close): not offered."""
+
+
+def offered_events(state: fsm.State, actor: fsm.Actor, facts: Iterable[str]) -> list[EnabledEvent]:
+    """The moves a case view offers: the enabled events, less those with nothing to act on.
+
+    A move refused for another reason (the ICE before participation closes) is still offered, with
+    what is missing, so the kernel's refusal and its source are shown (HIF-168, rehearsal).
+    """
+    return [e for e in enabled_events(state, actor, facts) if not NOTHING_TO_ACT_ON & set(e.missing_guards)]
 
 
 def enabled_events(state: fsm.State, actor: fsm.Actor, facts: Iterable[str] = ()) -> list[EnabledEvent]:

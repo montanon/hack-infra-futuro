@@ -5,9 +5,11 @@ import { Suspense, useMemo } from "react";
 import { AuthControl, type Groups, SignedIn, useGroups } from "@/features/auth";
 import { NotificationBell } from "@/features/notifications";
 
+import { SIGN_IN_SCREEN } from "./roles";
 import { SCREENS, type Screen, visibleScreens } from "./screens";
 import { useRole } from "./useRole";
 import { useScreen } from "./useScreen";
+import { useSignInRedirect } from "./useSignInRedirect";
 
 interface Props {
   /** Tests pass their own screens; the app uses SCREENS. */
@@ -36,7 +38,17 @@ function Frame({ screens, me }: FrameProps) {
   const groups = me ?? fetched;
   const role = useRole(groups.status === "known" ? groups.groups : undefined);
   const visible = useMemo(() => visibleScreens(screens, role), [screens, role]);
-  const { current, go } = useScreen(visible);
+  const { current, go, requested } = useScreen(visible);
+  useSignInRedirect({
+    screens,
+    visible,
+    role,
+    groups,
+    given: me !== undefined,
+    requested,
+    current,
+    go,
+  });
   const View = current?.view;
   const items = visible.map((s) => ({ id: s.id, label: s.label, href: `?screen=${s.id}` }));
   return (
@@ -54,14 +66,16 @@ function Frame({ screens, me }: FrameProps) {
       }
       bleed={current?.bleed === true}
     >
-      {role === null && <RoleNotice groups={groups} />}
+      {role === null && <RoleNotice groups={groups} screenId={current?.id} />}
       <Suspense fallback={<Skeleton lines={4} />}>{View && <View />}</Suspense>
     </AppShell>
   );
 }
 
 /** Why a signed-in user sees no role screens: no role group yet, or `GET /api/me` failed. */
-function RoleNotice({ groups }: { groups: Groups }) {
+function RoleNotice({ groups, screenId }: { groups: Groups; screenId: string | undefined }) {
+  // ingresar says it itself, next to the way in.
+  if (screenId === SIGN_IN_SCREEN) return null;
   if (groups.status === "failed") {
     return (
       <Notice tone="danger" title="No pudimos cargar tu rol">

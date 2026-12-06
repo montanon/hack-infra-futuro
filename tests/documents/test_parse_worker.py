@@ -109,7 +109,7 @@ def run_of(db: DatabaseService, blob_id: int) -> ParseRun:
 def test_a_pdf_is_parsed_chunked_and_searchable(db: DatabaseService) -> None:
     store = MemoryObjectStore()
     pdf = store_blob(db, store, b"%PDF-1.7 synthetic", "application/pdf")
-    store_blob(db, store, b"<Documento/>", "application/xml")  # docparse does not read XML acts: never queued
+    store_blob(db, store, b"PK\x03\x04 synthetic", "application/zip")  # an archive is unpacked, never parsed
     fake = FakeDocparse(
         [
             result(

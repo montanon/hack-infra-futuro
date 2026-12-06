@@ -46,6 +46,7 @@ services:
       S3_REGION: ${S3_REGION:-us-east-1}
       AWS_ACCESS_KEY_ID: ${S3_DEV_ACCESS_KEY:-hif-dev-access}
       AWS_SECRET_ACCESS_KEY: ${S3_DEV_SECRET_KEY:-hif-dev-secret}
+      RESEND_API_KEY: ${RESEND_API_KEY:-} # from .env; on ECS it comes from Secrets Manager (infra/app_secrets.tf)
     ports: ["127.0.0.1:${PLATFORM_API_PORT:-8000}:8000"]
     depends_on:
       db:

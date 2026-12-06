@@ -15,6 +15,16 @@ export const ROLE_ACTOR: Record<Role, Actor> = {
   titular: "titular",
 };
 
+/** The screen each role lands on after sign-in. */
+export const ROLE_HOME: Record<Role, string> = {
+  vecino: "vecino",
+  evaluador: "evaluador",
+  titular: "titular",
+};
+
+/** The screen a signed-out visitor is sent to, and where they sign in. */
+export const SIGN_IN_SCREEN = "ingresar";
+
 function isRole(value: string): value is Role {
   return (ROLES as readonly string[]).includes(value);
 }
