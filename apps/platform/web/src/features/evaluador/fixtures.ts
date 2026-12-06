@@ -20,6 +20,7 @@ export const DECLARE_INADMISSIBLE: Move = {
 export const FILED: Case = {
   id: 4,
   state: "filed",
+  mode: "live",
   version: 1,
   facts: [],
   kernel_sha256: "0".repeat(64),
@@ -35,6 +36,7 @@ export const FILED: Case = {
       guards: [],
       inferred: false,
       kernel_sha256: "0".repeat(64),
+      occurred_at: null,
       recorded_at: "2026-12-05T12:00:00Z",
     },
   ],
@@ -58,6 +60,7 @@ export const ADMITTED: Case = {
       guards: [],
       inferred: false,
       kernel_sha256: "0".repeat(64),
+      occurred_at: null,
       recorded_at: "2026-12-05T13:00:00Z",
     },
   ],

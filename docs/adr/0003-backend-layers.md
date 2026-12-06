@@ -1,6 +1,8 @@
 # 0003. Layer the backend as api, services, db
 - Status: Accepted
 - Date: 2026-11-29
+- Note 2026-12-06 (HIF-186): `app/` below is now `apps/platform/api/platform_api/` (ADR-0022), with
+  `packages/db/hif_db/` as the db layer; the reasoning is unchanged.
 
 ## Context
 Generated code drifts toward queries in route handlers and HTTP types in business logic,

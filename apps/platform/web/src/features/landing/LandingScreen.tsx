@@ -1,4 +1,6 @@
-import { Badge, Card, Eyebrow, Grid, Heading, Stack, Text } from "@hif/web/ui";
+import { Eyebrow, Grid, Heading, Stack, Text } from "@hif/web/ui";
+
+import { AudienceCard } from "./AudienceCard";
 import { AUDIENCES } from "./audiences";
 import { Triad } from "./Triad";
 import "./landing.css";
@@ -62,24 +64,7 @@ function Audiences() {
       <Triad />
       <Grid min="var(--size-grid-min)" gap={6}>
         {AUDIENCES.map((a) => (
-          <Card
-            key={a.id}
-            id={a.id}
-            className="landing-audience"
-            title={a.name}
-            description={a.role}
-            actions={<Badge tone="brand">{a.number}</Badge>}
-          >
-            <Stack gap={3}>
-              <p className="landing-audience__moment">{a.moment}</p>
-              <Text>{a.summary}</Text>
-              <ul className="landing-audience__points">
-                {a.points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-            </Stack>
-          </Card>
+          <AudienceCard key={a.id} audience={a} />
         ))}
       </Grid>
     </section>

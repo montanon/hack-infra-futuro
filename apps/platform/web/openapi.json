@@ -100,6 +100,64 @@
         "title": "ActuacionOut",
         "type": "object"
       },
+      "CaseDocumentOut": {
+        "properties": {
+          "bytes": {
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DocumentKind"
+          },
+          "name": {
+            "description": "The file's name as uploaded.",
+            "title": "Name",
+            "type": "string"
+          },
+          "page_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pages in the file, once a parse has finished.",
+            "title": "Page Count"
+          },
+          "parse_status": {
+            "description": "docparse's progress: not_queued, queued, running, ok, partial, failed, unsupported, too_large or encrypted.",
+            "title": "Parse Status",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "uploaded_at": {
+            "format": "date-time",
+            "title": "Uploaded At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "bytes",
+          "sha256",
+          "uploaded_at",
+          "parse_status",
+          "page_count"
+        ],
+        "title": "CaseDocumentOut",
+        "type": "object"
+      },
       "CaseEventIn": {
         "description": "One step requested on a case. ``facts`` add to the case's standing guard facts for this step.",
         "properties": {
@@ -190,6 +248,18 @@
             ],
             "title": "Legal Source"
           },
+          "occurred_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurred At"
+          },
           "recorded_at": {
             "format": "date-time",
             "title": "Recorded At",
@@ -222,6 +292,7 @@
           "guards",
           "inferred",
           "kernel_sha256",
+          "occurred_at",
           "recorded_at"
         ],
         "title": "CaseEventOut",
@@ -258,6 +329,10 @@
             "title": "Kernel Sha256",
             "type": "string"
           },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
           "state": {
             "$ref": "#/components/schemas/State"
           },
@@ -269,6 +344,7 @@
         "required": [
           "id",
           "state",
+          "mode",
           "version",
           "facts",
           "kernel_sha256",
@@ -276,6 +352,162 @@
           "enabled"
         ],
         "title": "CaseOut",
+        "type": "object"
+      },
+      "CaseParticipationOut": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "integer"
+          },
+          "expediente_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expediente Name"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "project_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Name"
+          },
+          "windows": {
+            "description": "Earliest opening first; unscheduled last.",
+            "items": {
+              "$ref": "#/components/schemas/ParticipationWindowOut"
+            },
+            "title": "Windows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "case_id",
+          "project_id",
+          "project_name",
+          "expediente_name",
+          "windows"
+        ],
+        "title": "CaseParticipationOut",
+        "type": "object"
+      },
+      "CaseProjectOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "CaseProjectOut",
+        "type": "object"
+      },
+      "CaseSummaryOut": {
+        "description": "One row of a role's case list. ``last_step_at`` is when the case entered its state.",
+        "properties": {
+          "business_days_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "D\u00edas h\u00e1biles after today up to next_deadline (0 on that day), per the legal clock.",
+            "title": "Business Days Left"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "imported": {
+            "title": "Imported",
+            "type": "boolean"
+          },
+          "last_step_at": {
+            "format": "date-time",
+            "title": "Last Step At",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "next_deadline": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last day of the earliest open participation window, in Chile; live and simulation cases only.",
+            "title": "Next Deadline"
+          },
+          "project": {
+            "$ref": "#/components/schemas/CaseProjectOut"
+          },
+          "seia_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seia Id"
+          },
+          "state": {
+            "$ref": "#/components/schemas/State"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "mode",
+          "version",
+          "project",
+          "seia_id",
+          "last_step_at",
+          "imported"
+        ],
+        "title": "CaseSummaryOut",
         "type": "object"
       },
       "CatalogEntryOut": {
@@ -512,6 +744,13 @@
         "title": "DisabledAuthConfig",
         "type": "object"
       },
+      "DocumentKind": {
+        "enum": [
+          "adenda",
+          "other"
+        ],
+        "type": "string"
+      },
       "EnabledEventOut": {
         "properties": {
           "event": {
@@ -570,6 +809,8 @@
           "publish_radio_notices",
           "agency_report",
           "notify_sma_of_pas",
+          "visa_ice",
+          "pac_period_ends",
           "request_pac",
           "open_pac",
           "close_pac",
@@ -617,6 +858,10 @@
           "file_anew",
           "court_of_appeals_rules",
           "reopen_after_annulment",
+          "request_invalidacion",
+          "open_invalidacion",
+          "reject_invalidacion",
+          "sue_on_invalidacion",
           "report_execution_start",
           "require_lapse_declaration",
           "declare_lapse",
@@ -740,7 +985,7 @@
             "title": "Listing Status"
           },
           "location_quality": {
-            "description": "surveyed, placeholder (a whole-degree stand-in) or missing.",
+            "description": "surveyed, placeholder (a whole-degree stand-in), offshore (off Chile's territory, HIF-70's rule) or missing.",
             "title": "Location Quality",
             "type": "string"
           },
@@ -990,6 +1235,19 @@
         "title": "ExpedienteSummary",
         "type": "object"
       },
+      "FollowOut": {
+        "properties": {
+          "following": {
+            "title": "Following",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "following"
+        ],
+        "title": "FollowOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1041,6 +1299,52 @@
         "title": "HitoDateOut",
         "type": "object"
       },
+      "IcsaraOut": {
+        "properties": {
+          "answer_due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Due On"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "description": "icsara, complementario or additional.",
+            "title": "Kind",
+            "type": "string"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/ObservationOut"
+            },
+            "title": "Observations",
+            "type": "array"
+          },
+          "sequence": {
+            "description": "1, 2, 3... in the order issued.",
+            "title": "Sequence",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "sequence",
+          "kind",
+          "answer_due_on",
+          "observations"
+        ],
+        "title": "IcsaraOut",
+        "type": "object"
+      },
       "ItemCreate": {
         "properties": {
           "name": {
@@ -1078,6 +1382,127 @@
           "created_at"
         ],
         "title": "ItemOut",
+        "type": "object"
+      },
+      "MapProjectOut": {
+        "description": "One project group on the map, at its newest surveyed expediente inside the box.",
+        "properties": {
+          "comunas_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The comunas as e-SEIA lists them.",
+            "title": "Comunas Text"
+          },
+          "filed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filed On"
+          },
+          "id": {
+            "description": "The group's id, as GET /api/projects/{project_id} takes it.",
+            "title": "Id",
+            "type": "integer"
+          },
+          "instrument": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrument"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "listing_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As e-SEIA states it; never inferred.",
+            "title": "Listing Status"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "typology_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typology Name"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "lon",
+          "lat",
+          "instrument",
+          "listing_status",
+          "typology_name",
+          "comunas_text",
+          "filed_on"
+        ],
+        "title": "MapProjectOut",
+        "type": "object"
+      },
+      "MapProjectsOut": {
+        "properties": {
+          "offshore": {
+            "description": "Projects with a point in the box that lies off Chile's territory (HIF-70's rule) and none drawn.",
+            "title": "Offshore",
+            "type": "integer"
+          },
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/MapProjectOut"
+            },
+            "title": "Projects",
+            "type": "array"
+          },
+          "truncated": {
+            "description": "True when more projects are in the box than the limit returned.",
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "projects",
+          "truncated",
+          "offshore"
+        ],
+        "title": "MapProjectsOut",
         "type": "object"
       },
       "MeOut": {
@@ -1168,6 +1593,154 @@
         "title": "NearbyProjectOut",
         "type": "object"
       },
+      "NotificationOut": {
+        "properties": {
+          "action_url": {
+            "title": "Action Url",
+            "type": "string"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "read_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read At"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "kind",
+          "title",
+          "body",
+          "action_url",
+          "created_at",
+          "read_at"
+        ],
+        "title": "NotificationOut",
+        "type": "object"
+      },
+      "NotificationSettingsIn": {
+        "properties": {
+          "email_opt_out": {
+            "title": "Email Opt Out",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email_opt_out"
+        ],
+        "title": "NotificationSettingsIn",
+        "type": "object"
+      },
+      "ObservationIn": {
+        "properties": {
+          "idempotency_key": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 5000,
+            "minLength": 10,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "idempotency_key"
+        ],
+        "title": "ObservationIn",
+        "type": "object"
+      },
+      "ObservationOut": {
+        "properties": {
+          "chapter_no": {
+            "description": "As printed: '1', '10' or a Roman 'XVII'.",
+            "title": "Chapter No",
+            "type": "string"
+          },
+          "chapter_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapter Title"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "obs_key": {
+            "description": "As the gold sets key it: R1-C1-001.",
+            "title": "Obs Key",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SEA's official text, when loaded (private submodule only).",
+            "title": "Text"
+          }
+        },
+        "required": [
+          "id",
+          "obs_key",
+          "chapter_no",
+          "chapter_title",
+          "number",
+          "text"
+        ],
+        "title": "ObservationOut",
+        "type": "object"
+      },
       "OutcomePrevalenceOut": {
         "description": "How often the similars reached an outcome class, with the expediente ids behind the fraction.",
         "properties": {
@@ -1193,6 +1766,111 @@
           "citations"
         ],
         "title": "OutcomePrevalenceOut",
+        "type": "object"
+      },
+      "ParticipationObservationOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "participation_process_id": {
+            "title": "Participation Process Id",
+            "type": "integer"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "participation_process_id",
+          "submitted_at"
+        ],
+        "title": "ParticipationObservationOut",
+        "type": "object"
+      },
+      "ParticipationWindowOut": {
+        "properties": {
+          "closed_by_sea": {
+            "description": "Closed by the SEA's step on the case (close_pac, close_pcpi...) before closes_on had passed.",
+            "title": "Closed By Sea",
+            "type": "boolean"
+          },
+          "closes_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closes On"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "description": "pac, pac_new_round, pcpi, pcpi_new_round or indigenous_meetings.",
+            "title": "Kind",
+            "type": "string"
+          },
+          "observations": {
+            "description": "Observations filed in this window, on e-SEIA or here.",
+            "title": "Observations",
+            "type": "integer"
+          },
+          "opens_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opens On"
+          },
+          "round": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round"
+          },
+          "status": {
+            "description": "Against today's date in Chile; closes_on is the last day an observation is taken.",
+            "enum": [
+              "open",
+              "upcoming",
+              "closed",
+              "unscheduled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "round",
+          "opens_on",
+          "closes_on",
+          "status",
+          "observations",
+          "closed_by_sea"
+        ],
+        "title": "ParticipationWindowOut",
         "type": "object"
       },
       "PredictionOut": {
@@ -1362,6 +2040,48 @@
         "title": "ProblemsCoverageOut",
         "type": "object"
       },
+      "ProfileOut": {
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "email_opt_out": {
+            "title": "Email Opt Out",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "display_name",
+          "email_opt_out"
+        ],
+        "title": "ProfileOut",
+        "type": "object"
+      },
       "ProjectOut": {
         "properties": {
           "comunas": {
@@ -1405,6 +2125,19 @@
           "regions"
         ],
         "title": "ProjectOut",
+        "type": "object"
+      },
+      "ReadAllOut": {
+        "properties": {
+          "marked": {
+            "title": "Marked",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "marked"
+        ],
+        "title": "ReadAllOut",
         "type": "object"
       },
       "RegionOut": {
@@ -1548,6 +2281,30 @@
         "title": "SimilaresResultOut",
         "type": "object"
       },
+      "SpeechIn": {
+        "description": "Text to read aloud. The character cap (``ELEVENLABS_MAX_CHARS``) is checked by the service.",
+        "properties": {
+          "text": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "voice_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Voice Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "voice_id"
+        ],
+        "title": "SpeechIn",
+        "type": "object"
+      },
       "State": {
         "description": "Where a case is.",
         "enum": [
@@ -1676,6 +2433,19 @@
         "title": "UnifiedHitoOut",
         "type": "object"
       },
+      "UnreadCountOut": {
+        "properties": {
+          "unread": {
+            "title": "Unread",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "unread"
+        ],
+        "title": "UnreadCountOut",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -1769,6 +2539,126 @@
         "summary": "Auth Config"
       }
     },
+    "/api/cases": {
+      "get": {
+        "description": "Cases newest step first. With ``actor``, only the cases where that actor has a kernel rule\nfrom the current state (what waits on that role now); ``seia_id``, ``project_id`` and ``mode``\nnarrow to one expediente's cases, one project's (its simulations included) and one kind of run. Open one with ``GET /cases/{id}?actor=`` for its\nhistory and enabled events.",
+        "operationId": "listCases",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "actor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Actor"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Actor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "seia_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Seia Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "project_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "replay",
+                    "live",
+                    "simulation"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CaseSummaryOut"
+                  },
+                  "title": "Response Listcases",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Cases"
+      }
+    },
     "/api/cases/{case_id}": {
       "get": {
         "description": "The case's state, its history, and the events ``actor`` may fire now (for the role switcher).",
@@ -1826,6 +2716,153 @@
           }
         },
         "summary": "Get Case"
+      }
+    },
+    "/api/cases/{case_id}/documents": {
+      "get": {
+        "description": "The documents uploaded to the case through the platform, newest first.",
+        "operationId": "listCaseDocuments",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Case Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CaseDocumentOut"
+                  },
+                  "title": "Response Listcasedocuments",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such case"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Case Documents",
+        "tags": [
+          "documents"
+        ]
+      },
+      "post": {
+        "description": "Upload one PDF to the case. The same file sent again to the same case returns the first upload.\nIt never moves the case: filing an Adenda is its own kernel step (``POST /cases/{id}/events``).",
+        "operationId": "uploadCaseDocument",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Case Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "default": "other",
+              "enum": [
+                "adenda",
+                "other"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/pdf": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseDocumentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No valid Cognito access token"
+          },
+          "403": {
+            "description": "The account has no verified e-mail"
+          },
+          "404": {
+            "description": "No such case"
+          },
+          "413": {
+            "description": "Larger than 200 MB"
+          },
+          "415": {
+            "description": "Not a PDF"
+          },
+          "422": {
+            "description": "Empty file or bad name"
+          },
+          "503": {
+            "description": "The object store or authentication is not configured"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload Case Document",
+        "tags": [
+          "documents"
+        ]
       }
     },
     "/api/cases/{case_id}/events": {
@@ -1903,6 +2940,342 @@
           }
         ],
         "summary": "Apply Case Event"
+      }
+    },
+    "/api/cases/{case_id}/follow": {
+      "delete": {
+        "operationId": "unfollowCase",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No valid token"
+          },
+          "403": {
+            "description": "The account is deactivated"
+          },
+          "404": {
+            "description": "Not found for this user"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unfollow Case",
+        "tags": [
+          "notifications"
+        ]
+      },
+      "get": {
+        "operationId": "getCaseFollow",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No valid token"
+          },
+          "403": {
+            "description": "The account is deactivated"
+          },
+          "404": {
+            "description": "Not found for this user"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Follow",
+        "tags": [
+          "notifications"
+        ]
+      },
+      "put": {
+        "operationId": "followCase",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No valid token"
+          },
+          "403": {
+            "description": "The account is deactivated"
+          },
+          "404": {
+            "description": "Not found for this user"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Follow Case",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/icsara": {
+      "get": {
+        "description": "Every ICSARA of the case's expediente, newest first, each with its observations. Empty when the\ncase has none yet.",
+        "operationId": "listCaseIcsaras",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Case Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IcsaraOut"
+                  },
+                  "title": "Response Listcaseicsaras",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such case"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Case Icsaras",
+        "tags": [
+          "icsara"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/participation": {
+      "get": {
+        "description": "The case's project and its participation windows, each open, upcoming, closed or unscheduled.",
+        "operationId": "getCaseParticipation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Case Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseParticipationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such case"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Case Participation",
+        "tags": [
+          "participation"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/participation/{process_id}/observations": {
+      "post": {
+        "description": "File an observation in an open window. A retry with the same key returns the first one.",
+        "operationId": "submitObservation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Case Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "process_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Process Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObservationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParticipationObservationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No valid Cognito access token"
+          },
+          "403": {
+            "description": "The account has no verified e-mail"
+          },
+          "404": {
+            "description": "No such case, or the window is not the case's"
+          },
+          "409": {
+            "description": "The window is not open or not a PAC round, or the key filed another observation"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Authentication is not configured, or Cognito is unreachable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit Observation",
+        "tags": [
+          "participation"
+        ]
       }
     },
     "/api/health": {
@@ -2022,6 +3395,86 @@
         "summary": "Create Item"
       }
     },
+    "/api/map/projects": {
+      "get": {
+        "description": "Projects with a surveyed expediente inside the box (degrees, west < east, south < north), one point\nper project at its newest expediente there, for a map view; ``truncated`` says the limit cut it.",
+        "operationId": "listMapProjects",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "west",
+            "required": true,
+            "schema": {
+              "maximum": 180,
+              "minimum": -180,
+              "title": "West",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "south",
+            "required": true,
+            "schema": {
+              "maximum": 90,
+              "minimum": -90,
+              "title": "South",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "east",
+            "required": true,
+            "schema": {
+              "maximum": 180,
+              "minimum": -180,
+              "title": "East",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "north",
+            "required": true,
+            "schema": {
+              "maximum": 90,
+              "minimum": -90,
+              "title": "North",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 40000,
+              "maximum": 40000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapProjectsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "A malformed box"
+          }
+        },
+        "summary": "List Map Projects"
+      }
+    },
     "/api/me": {
       "get": {
         "operationId": "getMe",
@@ -2052,6 +3505,292 @@
           }
         ],
         "summary": "Me"
+      }
+    },
+    "/api/me/notification-settings": {
+      "patch": {
+        "operationId": "updateMyNotificationSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No valid token"
+          },
+          "403": {
+            "description": "The account is deactivated"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Settings",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/me/profile": {
+      "put": {
+        "description": "Create or refresh the caller's profile from their verified identity. The web app calls it\nafter sign-in; every other route here does the same on its own.",
+        "operationId": "syncMyProfile",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No valid token"
+          },
+          "403": {
+            "description": "The account is deactivated"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sync Profile",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/notifications": {
+      "get": {
+        "operationId": "listMyNotifications",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "unread",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Unread",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "The last id seen, for the next page",
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The last id seen, for the next page",
+              "title": "Before"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NotificationOut"
+                  },
+                  "title": "Response Listmynotifications",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No valid token"
+          },
+          "403": {
+            "description": "The account is deactivated"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Notifications",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/notifications/read-all": {
+      "post": {
+        "operationId": "markAllMyNotificationsRead",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadAllOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No valid token"
+          },
+          "403": {
+            "description": "The account is deactivated"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read All",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/notifications/unread-count": {
+      "get": {
+        "operationId": "countMyUnreadNotifications",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnreadCountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No valid token"
+          },
+          "403": {
+            "description": "The account is deactivated"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unread Count",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/notifications/{notice_id}/read": {
+      "post": {
+        "operationId": "markMyNotificationRead",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "notice_id",
+            "required": true,
+            "schema": {
+              "title": "Notice Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No valid token"
+          },
+          "403": {
+            "description": "The account is deactivated"
+          },
+          "404": {
+            "description": "Not found for this user"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read One",
+        "tags": [
+          "notifications"
+        ]
       }
     },
     "/api/projects": {
@@ -2311,6 +4050,51 @@
           }
         },
         "summary": "List Similares"
+      }
+    },
+    "/api/voice/speech": {
+      "post": {
+        "description": "Read ``text`` aloud with ``voice_id``. The ``X-Voice-*`` headers carry ElevenLabs' request id\nand the characters billed.",
+        "operationId": "synthesizeSpeech",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpeechIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "audio/mpeg": {}
+            },
+            "description": "The audio, streamed"
+          },
+          "401": {
+            "description": "No valid Cognito access token"
+          },
+          "403": {
+            "description": "The account has no verified e-mail"
+          },
+          "422": {
+            "description": "Empty or too long text, or a voice ElevenLabs refuses"
+          },
+          "502": {
+            "description": "ElevenLabs or our account failed (key, credits, configuration, server error)"
+          },
+          "503": {
+            "description": "Voice or sign-in not configured, or busy or unreachable: try again shortly"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Synthesize Speech"
       }
     }
   }

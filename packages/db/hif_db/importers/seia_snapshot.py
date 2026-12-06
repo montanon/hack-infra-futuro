@@ -9,7 +9,8 @@ The snapshot is authoritative for every expediente column. Each CSV row is one r
 - the comunas it lists, matched by ``name_key`` across the country, derived once the expediente has an id.
 
 Rules from the seed's documentation: ``1900-01-01`` is an unknown date; a point at whole degrees in
-both coordinates is a placeholder, not a location; the ``_ISO`` date columns are the ones to read.
+both coordinates is a placeholder, not a location; the ``_ISO`` date columns are the ones to read. A
+point off the loaded territory (HIF-70's rule, ``hif_db.offshore``) is graded ``offshore``, kept as published.
 ``USUARIO`` (SEA staff usernames) is dropped from the stored payload. ``TITULAR`` stays as published,
 on the expediente only. A row that breaks a rule (an unknown status, a bad id) loads nothing and counts
 as rejected, as does a listed comuna name that matches no comuna or alias (it stays in ``comunas_text``). A listed
@@ -35,6 +36,7 @@ from hif_db.importers._hash import content_sha256
 from hif_db.importing import Derived, SourceRecord
 from hif_db.models import Comuna, ComunaAlias, DataSource, Expediente, ExpedienteComuna, Project, Provincia
 from hif_db.models.project import INSTRUMENTS, LISTING_STATUSES
+from hif_db.offshore import offshore
 from hif_db.repositories import ExpedienteComunaRepository, ExpedienteRepository, ProjectRepository
 from hif_db.text import name_key
 
@@ -224,10 +226,14 @@ class SnapshotAdapter:
             session.execute(select(col(Project.key), col(Project.id)).where(col(Project.key).in_(keys))).all()
         )
         cuts = Places.load(session).cuts
-        rows = [self._expediente(listing, projects[listing.project_key], cuts) for listing in listings]
+        at_sea = offshore(session, ((li.seia_id, *li.lon_lat) for li in listings if li.lon_lat and not li.placeholder))
+        rows = [
+            self._expediente(listing, projects[listing.project_key], cuts, offshore=listing.seia_id in at_sea)
+            for listing in listings
+        ]
         return Derived(rows, rejected, origins=[str(listing.seia_id) for listing in listings])
 
-    def _expediente(self, listing: Listing, project_id: int, cuts: Mapping[str, str]) -> Expediente:
+    def _expediente(self, listing: Listing, project_id: int, cuts: Mapping[str, str], *, offshore: bool) -> Expediente:
         unresolved = [n for n in listing.comuna_names if name_key(n) not in cuts]
         location = spatial.point(*listing.lon_lat) if listing.lon_lat is not None else None
         expediente = Expediente(
@@ -239,7 +245,7 @@ class SnapshotAdapter:
             listing_status=listing.listing_status,
             titular_name=listing.titular_name,
             location=location,
-            location_quality=_quality(listing),
+            location_quality="offshore" if offshore else _quality(listing),
             typology_letter=listing.typology_letter,
             typology_name=listing.typology_name,
             region_label=listing.region_label,

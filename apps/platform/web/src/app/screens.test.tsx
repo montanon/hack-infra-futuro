@@ -1,9 +1,8 @@
 import { act, Suspense } from "react";
-import { render, screen } from "@testing-library/react";
+import { renderWithQuery } from "@hif/web/testing";
+import { screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type * as DatasetModule from "@/map/dataset";
-import type { ProjectDataset } from "@/map/dataset";
 import type { FakeMap } from "@/test/fakeMaplibre";
 import { instances } from "@/test/fakeMaplibre";
 import { fullReport } from "@/test/similaresFixtures";
@@ -23,12 +22,14 @@ vi.mock("maplibre-gl", async () => {
   };
 });
 
-const { listSimilares, overlays } = vi.hoisted(() => ({
+const { listSimilares, listMapProjects, getProject, overlays } = vi.hoisted(() => ({
   listSimilares: vi.fn(),
+  listMapProjects: vi.fn(() => Promise.resolve({ projects: [], truncated: false, offshore: 0 })),
+  getProject: vi.fn(),
   overlays: [] as object[],
 }));
 // The data edge reads the typed client; the HTTP boundary is what these tests stub.
-vi.mock("@/api/client", () => ({ listSimilares }));
+vi.mock("@/api/client", () => ({ listSimilares, listMapProjects, getProject }));
 // deck.gl needs WebGL; what matters here is that the overlay control reaches the map.
 vi.mock("@deck.gl/maplibre", () => ({
   MapLibreOverlay: class {
@@ -41,18 +42,6 @@ vi.mock("@deck.gl/maplibre", () => ({
   },
 }));
 vi.mock("@/map/projectLayers", () => ({ createProjectLayers: vi.fn(() => []) }));
-
-const DATASET: ProjectDataset = {
-  projects: [],
-  scope: "Proyectos con información de localización validada",
-  attribution: "Servicio de Evaluación Ambiental, e-SEIA",
-  captured: "2026-12-05",
-  locationSuspectCount: 0,
-};
-vi.mock("@/map/dataset", async () => {
-  const actual = await vi.importActual<typeof DatasetModule>("@/map/dataset");
-  return { ...actual, loadProjectDataset: vi.fn(() => Promise.resolve(DATASET)) };
-});
 
 function lastMap(): FakeMap {
   const map = instances[instances.length - 1];
@@ -93,7 +82,7 @@ describe("the mapa tab", () => {
     const mapa = SCREENS.find((s) => s.id === "mapa");
     if (!mapa) throw new Error("the screen list lost its mapa tab");
     const View = mapa.view;
-    render(
+    renderWithQuery(
       <Suspense fallback={null}>
         <View />
       </Suspense>

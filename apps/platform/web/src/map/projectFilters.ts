@@ -1,6 +1,6 @@
 import { OUTCOMES } from "@/map/outcomes";
 import type { Outcome } from "@/map/outcomes";
-import type { Project } from "@/map/dataset";
+import type { Project } from "@/map/project";
 
 /**
  * What the reader has narrowed the map down to. Pure, so the count on screen and the symbols
@@ -14,8 +14,8 @@ export interface ProjectFilter {
   /** Filing years to keep, both ends included, in either order. */
   years: [number, number];
   /**
-   * A large share of the projects carry no filing year — SNIFA has no matching row (the exact
-   * count is in `packages/map-data/manifest.json`, and the UI reads it from the loaded data).
+   * Some projects carry no filing year (e-SEIA lists none; the UI counts them from the loaded
+   * data).
    * The year range cannot silently drop them, so whether they count as "within range" is its
    * own, visible choice (a checkbox in `ProjectFilters`), not an assumption baked into the
    * slider. Defaults to included: a year filter should narrow what has a year, not also hide

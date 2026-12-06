@@ -1,0 +1,40 @@
+slug,name,category
+acreditacion-aviso-radial,Acreditación aviso radial,publicity
+adenda,Adenda,adenda
+adenda-complementaria,Adenda complementaria,adenda
+carta-de-envio-texto-radiodifusion,Carta de envío texto radiodifusión,publicity
+carta-de-visacion-del-texto-para-difusion,Carta de visación del texto para difusión,publicity
+carta-solicitud-de-extension-de-suspension-de-plazo,Carta solicitud de extensión de suspensión de plazo,clock
+carta-visacion-de-extracto,Carta visación de extracto,publicity
+documento-de-apoyo,Documento de apoyo,other
+estudio-de-impacto-ambiental,Estudio de impacto ambiental,filing
+extracto,Extracto,publicity
+informe-consolidado-de-la-evaluacion-de-impacto-ambiental-ice,Informe consolidado de la evaluación de impacto ambiental (ICE),other
+informe-consolidado-de-solicitud-de-aclaraciones-rectificaciones-y-o-ampliaciones-al-eia-icsara,"Informe consolidado de solicitud de aclaraciones, rectificaciones y/o ampliaciones al EIA (ICSARA)",icsara
+invitacion-a-reunion,Invitación a reunión,other
+notificacion-de-documento,Notificación de documento,notice
+oficio-envio-adenda-a-participacion-ciudadana,Oficio envío Adenda a participación ciudadana,pac
+oficio-envio-de-eia-a-participacion-ciudadana,Oficio envío de EIA a participación ciudadana,pac
+oficio-no-participacion-en-la-evaluacion,Oficio no participación en la evaluación,pronouncement
+oficio-pronunciamiento-con-observaciones-al-eia,Oficio pronunciamiento con observaciones al EIA,pronouncement
+oficio-pronunciamiento-con-observaciones-sobre-adenda,Oficio pronunciamiento con observaciones sobre adenda,pronouncement
+oficio-pronunciamiento-conforme-sobre-adenda,Oficio pronunciamiento conforme sobre adenda,pronouncement
+oficio-pronunciamiento-conforme-sobre-eia,Oficio pronunciamiento conforme sobre EIA,pronouncement
+oficio-pronunciamiento-municipalidad,Oficio pronunciamiento Municipalidad,pronouncement
+oficio-reitera-solicitud-de-pronunciamiento,Oficio reitera solicitud de pronunciamiento,request
+publicacion-en-diario-el-mercurio-de-antofagasta,Publicación en diario El Mercurio de Antofagasta,publicity
+publicacion-extracto-en-diario-oficial,Publicación extracto en diario oficial,publicity
+registro-acta-de-comite-tecnico,Registro acta de Comité Técnico,committee
+registro-de-acta-comision-de-evaluacion,Registro de Acta Comisión de Evaluación,committee
+resolucion-de-admisibilidad,Resolución de Admisibilidad,decision
+resolucion-de-ampliacion-de-plazo,Resolución de ampliación de plazo,clock
+resolucion-de-calificacion-ambiental-rca,Resolución de Calificación Ambiental (RCA),rca
+resolucion-de-extension-de-la-suspension-de-plazo,Resolución de Extensión de la Suspensión de Plazo,clock
+resolucion-exenta,Resolución Exenta,decision
+solicitud-de-evaluacion-de-adenda,Solicitud de evaluación de Adenda,request
+solicitud-de-evaluacion-de-eia,Solicitud de evaluación de EIA,request
+solicitud-de-evaluacion-de-eia-a-gobierno-regional,Solicitud de evaluación de EIA a gobierno regional,request
+solicitud-de-evaluacion-de-eia-a-municipalidad,Solicitud de evaluación de EIA a municipalidad,request
+solicitud-de-visacion-de-ice,Solicitud de visación de ICE,request
+visacion-con-observaciones-del-informe-consolidado-de-la-evaluacion,Visación con observaciones del informe consolidado de la evaluación,pronouncement
+visacion-informe-consolidado-de-la-evaluacion,Visación informe consolidado de la evaluación,pronouncement

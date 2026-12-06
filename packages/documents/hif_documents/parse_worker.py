@@ -17,7 +17,7 @@ Windows are checked: pages contiguous from 1, the same ``page_count`` and engine
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from datetime import timedelta
 from decimal import Decimal
 
@@ -30,32 +30,15 @@ from hif_db.repositories import ChunkRow, PageRow, ParseRunRepository
 from hif_db.service import DatabaseService
 from hif_documents import sniff
 from hif_documents.chunking import chunk
-from hif_documents.docparse import DEFAULT_MAX_PAGES, Docparse, DocparseError, Outcome, ParseResult
+from hif_documents.docparse import DEFAULT_MAX_PAGES, UNREACHABLE, Docparse, DocparseError, Outcome, ParseResult
 from hif_documents.pages import TextPage
+from hif_documents.runs import UNPACK, Claimed, FencedOutError, InconsistentError, RunOutcome
 from hif_documents.storage import ObjectStore
+from hif_documents.unpack_worker import ArchiveUnpack, queue_archives
 
-# What docparse reads; it answers 415 for the rest (XML acts, archives, plain text).
-PARSEABLE = (sniff.PDF, sniff.HTML, sniff.OOXML, sniff.ODF, sniff.PNG, sniff.JPEG, sniff.TIFF)
+# What docparse parses (output "4": signed XML acts and KMZ since HIF-152); archives are unpacked instead.
+PARSEABLE = (sniff.PDF, sniff.HTML, sniff.OOXML, sniff.ODF, sniff.PNG, sniff.JPEG, sniff.TIFF, sniff.XML, sniff.KMZ)
 BACKOFF_PER_ATTEMPT = timedelta(seconds=30)
-
-
-@dataclass(frozen=True, slots=True)
-class Claimed:
-    run_id: int
-    attempts: int
-    blob_key: str
-    blob_bytes: int
-    blob_sha256: str
-    engine_sha256: str
-    config_sha256: str
-
-
-@dataclass(frozen=True, slots=True)
-class RunOutcome:
-    run_id: int
-    status: str  # ok, partial, a final error status, "retry", "released" or "fenced"
-    pages: int = 0
-    chunks: int = 0
 
 
 class ParseWorker:
@@ -67,6 +50,7 @@ class ParseWorker:
         *,
         lease: timedelta = timedelta(minutes=20),
         window: int = DEFAULT_MAX_PAGES,
+        unpack: ArchiveUnpack | None = None,
     ) -> None:
         if not 1 <= window <= DEFAULT_MAX_PAGES:
             raise ValueError(f"window must be 1..{DEFAULT_MAX_PAGES}: docparse serves at most that many pages")
@@ -75,19 +59,24 @@ class ParseWorker:
         self._docparse = docparse
         self._lease = lease
         self._window = window
+        self._unpack = unpack  # archives (HIF-173); without it an archive's run is released untouched
 
     def queue_current_engine(self) -> int:
-        """Queue a run for every parseable blob that has none for docparse's current engine and config."""
+        """Queue a run for every parseable blob that has none for docparse's current engine and config, and,
+        when this worker unpacks, an unpack for every archive blob."""
         engine = self._docparse.version()
         with self._db.transaction() as session:
             blob_ids = list(session.scalars(select(col(Blob.id)).where(col(Blob.content_type).in_(PARSEABLE))))
-            return ParseRunRepository(session).queue(
+            queued = ParseRunRepository(session).queue(
                 blob_ids,
                 engine=dict(engine.engine),
                 engine_sha256=engine.engine_sha256,
                 config_sha256=engine.config_sha256,
                 schema_version=1,
             )
+            if self._unpack is not None:
+                queued += queue_archives(session, engine)
+            return queued
 
     def run_until_empty(self) -> list[RunOutcome]:
         """Claim and parse until no run is claimable, or until docparse is busy or unreachable."""
@@ -103,15 +92,22 @@ class ParseWorker:
         if claimed is None:
             return None
         try:
-            return self._store_result(claimed, self._parse(claimed))
-        except _FencedOutError:
+            return self._work(claimed)
+        except FencedOutError:
             return RunOutcome(claimed.run_id, "fenced")
-        except _InconsistentError as error:
+        except InconsistentError as error:
             return self._end(claimed, "failed", error.code)
         except Exception as error:  # noqa: BLE001  # one poison file (store, database) must not stop the queue
             return self._after_error(claimed, _as_docparse_error(error))
 
     # ── steps ────────────────────────────────────────────────────────────────────
+
+    def _work(self, claimed: Claimed) -> RunOutcome:
+        if claimed.operation != UNPACK:
+            return self._store_result(claimed, self._parse(claimed))
+        if self._unpack is None:  # an archive run reached a worker that does not unpack: give it back
+            return self._after_error(claimed, DocparseError(UNREACHABLE, "no_unpacker"))
+        return self._unpack.run(claimed)
 
     def _claim(self) -> Claimed | None:
         with self._db.transaction() as session:
@@ -124,7 +120,17 @@ class ParseWorker:
                 .join(Blob, col(Blob.id) == col(ParseRun.blob_id))
                 .where(col(ParseRun.id) == run_id)
             ).one()
-            return Claimed(run_id, attempts, blob.key, blob.bytes, blob.sha256, run.engine_sha256, run.config_sha256)
+            return Claimed(
+                run_id,
+                attempts,
+                blob.id,
+                blob.key,
+                blob.bytes,
+                blob.sha256,
+                run.engine_sha256,
+                run.config_sha256,
+                operation=str(run.engine.get("operation", "parse")),
+            )
 
     def _parse(self, claimed: Claimed) -> ParseResult:
         """Every window of the file, checked and merged into one result."""
@@ -144,7 +150,7 @@ class ParseWorker:
             if not result.truncated:
                 break
             if len(results) >= math.ceil(result.page_count / self._window):
-                raise _InconsistentError("inconsistent_windows")  # more windows than the file can have
+                raise InconsistentError("inconsistent_windows")  # more windows than the file can have
             next_page += len(result.pages)
             self._renew(claimed)
         return _merged(results)
@@ -152,7 +158,7 @@ class ParseWorker:
     def _renew(self, claimed: Claimed) -> None:
         with self._db.transaction() as session:
             if not ParseRunRepository(session).renew(claimed.run_id, claimed.attempts, self._lease):
-                raise _FencedOutError
+                raise FencedOutError
 
     def _store_result(self, claimed: Claimed, result: ParseResult) -> RunOutcome:
         pages = list(result.pages)
@@ -195,16 +201,6 @@ class ParseWorker:
         return RunOutcome(claimed.run_id, status if ended else "fenced")
 
 
-class _FencedOutError(Exception):
-    """Another worker re-claimed the run while this one parsed: discard the work, write nothing."""
-
-
-class _InconsistentError(Exception):
-    def __init__(self, code: str) -> None:
-        super().__init__(code)
-        self.code = code
-
-
 def _as_docparse_error(error: Exception) -> DocparseError:
     if isinstance(error, DocparseError):
         return error
@@ -216,14 +212,14 @@ def _as_docparse_error(error: Exception) -> DocparseError:
 def _check_window(claimed: Claimed, result: ParseResult, first: ParseResult | None, first_page: int) -> None:
     """Fail fast: a window of another engine, another file length, or pages that do not follow on."""
     if (result.engine.engine_sha256, result.engine.config_sha256) != (claimed.engine_sha256, claimed.config_sha256):
-        raise _InconsistentError("engine_changed")  # docparse was upgraded after this run was queued
+        raise InconsistentError("engine_changed")  # docparse was upgraded after this run was queued
     if first is not None and result.page_count != first.page_count:
-        raise _InconsistentError("inconsistent_windows")
+        raise InconsistentError("inconsistent_windows")
     numbers = [p.page_no for p in result.pages]
     if numbers != list(range(first_page, first_page + len(numbers))):
-        raise _InconsistentError("inconsistent_windows")
+        raise InconsistentError("inconsistent_windows")
     if result.truncated and not numbers:
-        raise _InconsistentError("inconsistent_windows")  # "more follows" with nothing here would never end
+        raise InconsistentError("inconsistent_windows")  # "more follows" with nothing here would never end
 
 
 def _merged(results: Sequence[ParseResult]) -> ParseResult:

@@ -5,8 +5,8 @@ import type { Map as MaplibreMap } from "maplibre-gl";
 
 import { ProjectFilters } from "@/components/ProjectFilters";
 import { quantiseZoom } from "@/map/clusters";
-import { loadProjectDataset, yearRange } from "@/map/dataset";
-import type { Project, ProjectDataset } from "@/map/dataset";
+import { yearRange } from "@/map/project";
+import type { Project } from "@/map/project";
 import { createProjectLayers } from "@/map/projectLayers";
 import type { LayerMode, ProjectSelection } from "@/map/projectLayers";
 import { ALL_OUTCOMES_FILTER, filterProjects, sectorsByFrequency } from "@/map/projectFilters";
@@ -14,22 +14,65 @@ import type { Outcome } from "@/map/outcomes";
 
 const EMPTY_PROJECTS: Project[] = [];
 
+// Loading, loaded, and failed-to-load are three distinct states (frontend rule 2): a failed
+// fetch must never render as an empty map, and a loading map must not look identical to one
+// that is simply filtered down to nothing. The map screen reads the projects API (HIF-131).
+export type ProjectsState =
+  | { kind: "loading" }
+  | { kind: "error"; message: string }
+  | { kind: "loaded"; projects: Project[]; truncated: boolean; offshore: number };
+
 interface Props {
   map: MaplibreMap;
+  projects: ProjectsState;
   onSelect: (selection: ProjectSelection) => void;
 }
 
-// Loading, loaded, and failed-to-load are three distinct states (frontend rule 2): a failed
-// fetch must never render as an empty map, and a loading map must not look identical to one
-// that is simply filtered down to nothing.
-type DatasetState =
-  | { kind: "loading" }
-  | { kind: "error"; message: string }
-  | { kind: "loaded"; dataset: ProjectDataset };
+/** Loading, failed, or loaded with nothing to draw: each says so, never a blank map. */
+function ProjectsStatus({ state }: { state: ProjectsState }) {
+  switch (state.kind) {
+    case "loading":
+      return (
+        <p className="project-overlay-status" role="status">
+          Cargando proyectos…
+        </p>
+      );
+    case "error":
+      return (
+        <div className="project-overlay-status project-overlay-status--error" role="alert">
+          <p>No se pudieron cargar los proyectos: {state.message}</p>
+        </div>
+      );
+    case "loaded":
+      return state.projects.length === 0 ? (
+        <p className="project-overlay-status" role="status">
+          Aún no hay proyectos con ubicación en la base de datos.
+        </p>
+      ) : null;
+  }
+}
 
-function describeError(err: unknown): string {
-  if (err instanceof Error) return err.message;
-  return String(err);
+const NO_NOTES = { truncated: false, offshore: 0 };
+
+/** What the drawn set leaves out, said rather than hidden. */
+function DataNotes({ truncated, offshore }: { truncated: boolean; offshore: number }) {
+  return (
+    <>
+      {truncated && (
+        <span className="data-scope" role="status">
+          Se muestra solo una parte de los proyectos: hay más de los que el mapa carga a la vez.
+        </span>
+      )}
+      {/* The SEA's export puts some points far out at sea (HIF-70): left off, never silently. */}
+      {offshore > 0 && (
+        <span className="data-scope">
+          {`${String(offshore)} ${
+            offshore === 1 ? "proyecto" : "proyectos"
+          } con ubicación por verificar no se muestran.`}
+        </span>
+      )}
+    </>
+  );
 }
 
 /**
@@ -37,26 +80,12 @@ function describeError(err: unknown): string {
  * maplibre map and owns the layer-mode toggle, the filters and the zoom the layers are built
  * for. Emits picks upward; it does not render project details itself.
  */
-export function ProjectOverlay({ map, onSelect }: Props) {
+export function ProjectOverlay({ map, projects: state, onSelect }: Props) {
   const overlayRef = useRef<MapLibreOverlay | null>(null);
   const [mode, setMode] = useState<LayerMode>("points");
 
-  const [state, setState] = useState<DatasetState>({ kind: "loading" });
-  useEffect(() => {
-    let alive = true;
-    loadProjectDataset()
-      .then((dataset) => {
-        if (alive) setState({ kind: "loaded", dataset });
-      })
-      .catch((err: unknown) => {
-        if (alive) setState({ kind: "error", message: describeError(err) });
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  const projects = state.kind === "loaded" ? state.dataset.projects : EMPTY_PROJECTS;
+  const projects = state.kind === "loaded" ? state.projects : EMPTY_PROJECTS;
+  const { truncated, offshore } = state.kind === "loaded" ? state : NO_NOTES;
 
   // What a symbol stands for depends on how far out the camera is, so the layers are rebuilt
   // when the zoom changes — snapped to a step, so a drag does not regrid on every frame.
@@ -124,17 +153,8 @@ export function ProjectOverlay({ map, onSelect }: Props) {
 
   return (
     <div className="project-overlay-controls">
-      {state.kind === "loading" && (
-        <p className="project-overlay-status" role="status">
-          Cargando proyectos…
-        </p>
-      )}
-      {state.kind === "error" && (
-        <div className="project-overlay-status project-overlay-status--error" role="alert">
-          <p>No se pudo cargar el conjunto de proyectos: {state.message}</p>
-        </div>
-      )}
-      {state.kind === "loaded" && (
+      <ProjectsStatus state={state} />
+      {projects.length > 0 && (
         <>
           <div className="toggle-group" role="group" aria-label="Vista del mapa">
             <button
@@ -178,23 +198,16 @@ export function ProjectOverlay({ map, onSelect }: Props) {
               Ningún proyecto cumple estos filtros.
             </p>
           )}
-          {/* The export claims validated locations; the pipeline re-checks them and the rows
-              that fail stay out of the map. Hiding them silently would misstate the data. */}
-          {state.dataset.locationSuspectCount > 0 && (
-            <span className="data-scope">
-              {`${String(state.dataset.locationSuspectCount)} ${
-                state.dataset.locationSuspectCount === 1 ? "proyecto" : "proyectos"
-              } con ubicación por verificar no se muestran.`}
-            </span>
-          )}
+          <DataNotes truncated={truncated} offshore={offshore} />
           {/* Provenance stays one disclosure away: the scope is a long export paragraph, and
               reading it raw made the panel a wall of text. Collapsed it stays honest and out
               of the demo's way. */}
           <details className="data-provenance">
             <summary>Fuente y alcance de los datos</summary>
-            <span>{state.dataset.scope}</span>
+            {/* Placeholder and missing locations never reach the map (docs/data/seia-seed.md). */}
+            <span>Proyectos del SEIA con ubicación levantada</span>
             <span className="data-source" data-testid="data-source">
-              {`${state.dataset.attribution} · capturado ${state.dataset.captured}`}
+              Servicio de Evaluación Ambiental (SEA), e-SEIA
             </span>
           </details>
         </>
