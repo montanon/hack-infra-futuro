@@ -81,22 +81,22 @@ a while: use `UNTIL`, or `uv run python -m scripts.seia_replay.live --no-files k
 
 ## 2. Click path on the Kimal simulation
 
-The simulation starts at "Admitido a trámite". It is an EIA, so its PAC is open from admission (Ley 19.300 art. 29). Write the case id `N` from `demo-reset` on a sticky note.
+The simulation starts at "Admitido a trámite" (stage "Evaluación" in "¿En qué va?"). It is an EIA, so its PAC is open from admission (Ley 19.300 art. 29). Write the case id `N` from `demo-reset` on a sticky note.
 
 | # | Role, screen | Do | The screen should show |
 |---|---|---|---|
-| 1 | Vecino, top bar "Mis proyectos" | "Ver el proyecto" on the Kimal card (badges "Simulación", "Caso destacado") | The case's stage in plain words. Under participation, a window "Participación ciudadana" marked "Abierta" |
-| 2 | Vecino, same page | Write in "Tu observación", then "Enviar observación" | "Recibimos tu observación", with its "Comprobante N.º …" |
-| 3 | Evaluador, top bar "Casos" | Open case `N` from the list ("Número de caso" = `N`, then "Abrir", also works). Then "Emitir ICSARA" | Before: "Caso N", the "simulación" badge, "Etapa actual: Admitido a trámite", and each move with "Fundamento: …". After: "Paso registrado: Esperando Adenda" |
-| 4 | Titular, top bar "Titular" ("Mis proyectos") | Open the Kimal row, which shows "Simulación". Then the tab "Preguntas del SEA (ICSARA)" | Round 1 of the real ICSARA: 346 observations (a labelled sample of the 1,697), one text box each |
+| 1 | Vecino, top bar "Mis proyectos" | "Ver el proyecto" on the Kimal card (badges "Simulación", "Caso destacado") | On tab "Resumen", the stage in plain words ("En evaluación ambiental" under "¿En qué va?") and "Escribir mi observación" under "¿Puedo participar?" |
+| 2 | Vecino, same page | Click "Escribir mi observación" (opens tab "Participa"). Write in "Tu observación", check the three boxes under "Antes de enviar, revisa que tu observación:", click "Enviar observación", then confirm "Enviar" in "¿Enviar tu observación?" | A window "Participación ciudadana" marked "Abierta", then after sending: "Recibimos tu observación", with its "Comprobante N.º …" |
+| 3 | Evaluador, top bar "Casos" | Open case `N` from the list ("Número de caso" = `N`, then "Abrir", also works). Under "Qué puedes hacer ahora" (tab "Ahora te toca"), click "Emitir ICSARA", then confirm "Emitir ICSARA" in "¿Emitir ICSARA?" | Before: the "SIMULACIÓN" chip, `#N`, the "¿En qué va?" stepper at "Evaluación", and "Emitir ICSARA" showing "Pasa a: Esperando Adenda" and "Fundamento: RSEIA arts. 38, 50". The dialog shows "El caso pasará de «Admitido a trámite» a «Esperando Adenda»." After: toast "Listo: Emitir ICSARA. RSEIA arts. 38, 50", and "¿En qué va?" moves to "ICSARA y Adenda" |
+| 4 | Titular, top bar "Mis proyectos" | Open the Kimal row, which shows "SIMULACIÓN". Then the tab "Preguntas del SEA (ICSARA)" | Round 1 of the real ICSARA: 346 observations (a labelled sample of the 1,697), one text box each |
 | 5 | Titular, same tab | Answer two or three observations. Pick a PDF in "PDF de la Adenda", then "Presentar la Adenda" | "Quedan … observaciones sin respuesta" (filing anyway is allowed), then "Adenda presentada" |
 | 6 | Titular, tab "Documentos" (optional) | "Subir un PDF al caso", then "Subir documento" | The file listed with its "Lectura" status. "Subir un documento no cambia el estado del caso." |
-| 7 | Evaluador, reopen `N` | Look at "Emitir ICE" before closing anything | "Falta acreditar: que se cierre la participación ciudadana". The kernel will not issue the ICE while the PAC is open |
-| 8 | Evaluador | "Cerrar participación ciudadana" | The case stays in "Revisión de Adenda". The "Cerrar participación ciudadana" button disappears: a closed PAC has nothing to close |
-| 9 | Vecino, reload the case | (look) | In the timeline: "Se cerró la participación ciudadana". The window badge reads "Cerrada", with "El SEA cerró esta etapa antes de su plazo" |
-| 10 | Evaluador | "Emitir ICE" | "Paso registrado: ICE emitido" |
+| 7 | Evaluador, reopen `N` | Look at "Emitir ICE" under "Aún no disponibles" before closing anything | "Falta acreditar: que se cierre la participación ciudadana". The kernel will not issue the ICE while the PAC is open |
+| 8 | Evaluador | Under "Otras acciones", click "Cerrar participación ciudadana", then confirm "Cerrar participación ciudadana" in "¿Cerrar participación ciudadana?" | The dialog shows "La etapa del caso no cambia: sigue en «Revisión de Adenda»." After: toast "Listo: Cerrar participación ciudadana. Ley 19.300 arts. 29, 30 bis". The "Cerrar participación ciudadana" button disappears: a closed PAC has nothing to close |
+| 9 | Vecino, reload the case | Check tabs "Historia" and "Participa" | In "Historia": "Se cerró la participación ciudadana". In "Participa": the window badge reads "Cerrada", with "El SEA cerró esta etapa antes de su plazo" |
+| 10 | Evaluador | Under "Ahora te toca", click "Emitir ICE", then confirm "Emitir ICE" in "¿Emitir ICE?" | The dialog shows "El caso pasará de «Revisión de Adenda» a «ICE emitido»." After: toast "Listo: Emitir ICE. RSEIA arts. 44, 56", and "¿En qué va?" moves to "Informe final (ICE)" |
 
-The titular's buttons say "Presentar la Adenda" and the evaluador's say "Ingresar Adenda". It is the same kernel step, `file_adenda`.
+The titular's button says "Presentar la Adenda" and the evaluador's "Historia" tab labels it "Ingresar Adenda". It is the same kernel step, `file_adenda`.
 
 ## 3. Talking points, one per step
 
@@ -124,21 +124,21 @@ The kernel rows quoted here are from the generated kernel (`apps/platform/api/pl
 | Symptom | Do |
 |---|---|
 | A step was taken out of order, or the case is in the wrong stage | `make demo-reset CASE=kimal`, note the new `N`, and restart from step 1. The old case keeps its history. |
-| "El kernel rechazó el paso" | Read the reason and the "Fuente legal" aloud: refusing it is the feature. Then take the step the screen still offers. |
+| "El procedimiento no permite este paso" | Read the reason and the "Fuente:" citation aloud: refusing it is the feature. Then take the step the screen still offers. |
 | "No se pudo cargar…" on any screen | Check that the API on port 8000 is up, then reload the page. |
 | `demo-check` reports a wrong count | Run the target it names (`make seed-demos`, `make import-cases` or `make import-seed`). |
-| Sign-in fails | Switch to the `?rol=` addresses (development build only). |
-| One role screen fails | Fallback: top bar "Vista por actor". Type `N`, then "Abrir". All three columns ("Vecino", "Evaluador (SEA)", "Titular") show their moves with "Fundamento", and a step in one column refreshes the other two. |
+| Sign-in fails | Switch to the `?rol=` addresses, or use "Modo demo" on "Ingresar" (dev auth mode only, ADR-0029). |
+| One role screen fails | There is no separate multi-actor fallback screen. Reload the tab or reopen the case directly by URL (`?screen=vecino&caso=N`, `?screen=evaluador&caso=N`, or `?screen=titular&caso=N`; add `&rol=<role>` in dev auth mode). If that role's view still fails, the other two role tabs keep reading the same case `N`, and you can inspect or advance the case from the API docs at `http://localhost:8000/docs`. |
 
 ## 6. Revisión con precedentes (HIF-246)
 
 An agentic pre-filing review: before the titular files a DIA, the agent reads it against what the SEA asked comparable projects in their first ICSARA, and the evaluador receives the same case with an independent review guide. We proved it with a blind test on Datacenter ST5 (Pudahuel): the agent never saw ST5's real ICSARA, only its original DIA and the precedents.
 
 What is real and what is replayed:
-- **Findings:** they replay one recorded model run on ST5's original DIA; the run chip on screen gives its date, time and model. Nothing calls a model live.
+- **Findings:** on ST5's original DIA they replay one recorded `gpt-6-luna` run; the run chip on screen gives its date, time and model (editing a chapter in "Nuevo ingreso" can run a live review on that chapter).
 - **Precedent funnel:** computed from the committed SEIA inventory.
-- **Matches:** "N de 125 coinciden" is judged by a model; the pairs shown side by side were checked by hand.
-- **Small n:** one comparable project with a first ICSARA (Data Center SCL02-SCL03). The screen says so: "Basado en 1 expediente(s) comparable(s) con primer ICSARA (RM)."
+- **Matches (backtest, for the pitch — not on screen):** a second model proposed 26 matches between the agent's warnings and ST5's 125 real first-ICSARA observations; checking each by hand kept 21 concrete matches.
+- **Small n:** one comparable project with a first ICSARA (Data Center SCL02-SCL03). The screen says so: "Basado en 1 expediente comparable con primer ICSARA (RM)."
 
 ### Setup
 
@@ -147,20 +147,19 @@ What is real and what is replayed:
 - Clear the demo state between runs, in the DevTools console of the app's tab, then reload:
 
 ```js
-["hif.precedentes.dispositions.v1", "hif.precedentes.submission.v1"].forEach((k) => localStorage.removeItem(k));
+["hif.precedentes.dispositions.v1", "hif.precedentes.submission.v1", "hif.precedentes.icsara-draft.v1"].forEach((k) => localStorage.removeItem(k));
 ```
 
 ### Click path
 
-Strings marked *(check at rehearsal)* were not on screen yet when this was written; read the real label at 10:00 and fix it here.
-
 | # | Screen | Click | What appears |
 |---|---|---|---|
-| 1 | Titular, "Nuevo ingreso" | "Cargar la DIA de ejemplo (Datacenter ST5)" *(check at rehearsal)* | The form fills with ST5's original DIA, chapter by chapter, each "Sin revisar" |
-| 2 | Same | "Revisar todo con el agente" *(check at rehearsal)* | Each field shows "En espera de revisión…", then a spinner line, then its verdict: ✓ "Sin observaciones según precedentes", ◐ "Cubierto en parte" or ✗ "El SEA pidió esto a un proyecto similar y no lo encontramos en este texto". Cards appear under each ✗ |
+| 1 | Titular, "Nuevo ingreso" | (open; the draft loads prefilled) | "Borrador de ingreso · Datacenter ST5", prefilled with ST5's original DIA chapter by chapter ("Empezar un borrador en blanco" clears it) |
+| 2 | Same | "Revisar con el agente" | Each field shows "En espera de revisión…", then a spinner line, then its verdict: ✓ "Sin observaciones según precedentes", ◐ "Cubierto en parte" or ✗ "El SEA pidió esto a un proyecto similar y no lo encontramos en este texto". "Observación del agente" cards appear under each ✗ and ◐ |
 | 3 | Same, two ✗ cards | "Lo corregí" on one, "No aplica" on another | The cards collapse to "Lo corregiste" and "Marcaste que no aplica" |
-| 4 | Same | "Presentar al SEA" *(check at rehearsal)* | Until every ✗ is answered, the screen lists what is left: "Responde N temas que no encontramos («Lo corregí» o «No aplica»)…" |
-| 5 | Evaluador, "Guía de revisión" | (look) | "Ingreso recibido" *(check at rehearsal)*; the agent's own verdict per chapter, ordered by how often comparable expedientes were asked, not by the titular's answers; the titular's answers collapsed under "Declarado por el titular (no verificado)"; "Información adicional del agente" *(check at rehearsal)*; "Evaluador multipaso SEIA · corrida grabada" with model, date (`6 de diciembre de 2026`) and metrics from the offline ST5 benchmark |
+| 4 | Same | "Presentar al SEA" | Until every ✗ is answered, the screen lists what is left: "Responde N temas que no encontramos («Lo corregí» o «No aplica»)." Once answered and submitted: "Ingreso enviado con tu autorrevisión adjunta." |
+| 5 | Evaluador, "Guía de revisión" | (look) | "Ingreso recibido · Datacenter ST5" (with badge "Autorrevisión del titular adjunta"); the agent's own verdict per chapter, ordered by how often comparable expedientes were asked, not by the titular's answers; the titular's answers collapsed under "Declarado por el titular (no verificado)"; "Información adicional del agente"; "Evaluador multipaso SEIA · corrida grabada" with model, date (`6 de diciembre de 2026`) and metrics from the offline ST5 benchmark |
+| 6 | Evaluador, "Guía de revisión" (after step 4) | "Revisar con el agente", then "Incluir en el ICSARA", "Editar" or "Descartar" on proposed observations, then "Copiar borrador del ICSARA" | Each chapter runs the agent cascade (✗ "Temas no encontrados", ◐ "Temas parciales", ✓ "Sin temas abiertos") and opens "Observación propuesta para el ICSARA" cards ordered by precedent weight, with the titular's answer as a muted "Declarado por el titular (no verificado): …" line. Included cards turn ✓ "Incluida", the summary counts "… en el borrador del ICSARA", and "Copiar borrador del ICSARA" copies the numbered draft |
 
 ### Talking points, one per step
 
@@ -170,11 +169,12 @@ Strings marked *(check at rehearsal)* were not on screen yet when this was writt
 - **3. Answers:** one click per topic. The titular decides; the agent never blocks filing on its own.
 - **4. Filing:** this is a simulation; nothing reaches the SEA.
 - **5. Evaluador:** the guide is the agent's independent reading. What the titular declared is collapsed and labelled unverified. Below the brief, "Evaluador multipaso SEIA · corrida grabada" shows the recorded 2026-12-06 CLI benchmark on ST5 (`GPT-6 Luna` vs `Velum inkling-2-mini`, best variant `Sin duplicados`, full multi-pass comparison, and the caveat that ST5 is a development case; details in `docs/research/hif-147-seia-evaluator-results.md`).
-- **Evidence (say it, it is not a screen):** ST5 got 125 observations in its first ICSARA; we hid them from the agent and compared afterwards. The backtest lives in `scripts/precedentes` and its result goes in the pitch deck; the app no longer shows it (HIF-251).
+- **6. ICSARA draft:** the evaluador reviews the received filing with the agent to draft ICSARA observations, includes, edits or discards each, and copies the draft. As the summary notes: "No es un acto del SEA hasta que el evaluador lo emite."
+- **Evidence (say it, it is not a screen):** ST5 got 125 observations in its first ICSARA; we hid them from the agent and compared afterwards (21 concrete matches, hand-checked from 26 model-proposed matches). The backtest lives in `scripts/precedentes` and its result goes in the pitch deck; the app no longer shows it (HIF-251).
 
 Questions to expect:
-- **"Is this live?"** No. It replays one recorded run made today; the chip says when and with which model. Running it again takes minutes, not a live demo.
-- **"How do you know it's right?"** The blind test: a model judged which of the 125 observations match an agent warning, and we checked the pairs shown by hand. It is one comparable project, so read it as a signal, not a rate.
+- **"Is this live?"** On the prefilled ST5 draft, no: it replays one recorded `gpt-6-luna` run, and the chip says when and with which model (editing a chapter in "Nuevo ingreso" can run a live review on that chapter). Running the full DIA review again takes minutes, not a live demo.
+- **"How do you know it's right?"** The blind test: a second model proposed 26 matches against ST5's 125 real first-ICSARA observations, and we checked each by hand, keeping 21 concrete matches. It is one comparable project, so read it as a signal, not a rate.
 - **"Does it work for a mine in Atacama?"** The precedent ranking already covers the whole SEIA inventory. The observations are mined for 4 expedientes so far; the pipeline is the same for any type and region.
 - **"Doesn't this help titulares game the SEA?"** The evaluador gets an independent guide, ordered by what comparable expedientes were asked, with the titular's answers marked "no verificado".
 - **"Does 'Presentar' actually file?"** No, it is simulated. The footer says it: "Revisión automática y voluntaria. No es un acto del SEA ni reemplaza la admisibilidad ni la evaluación."
@@ -184,5 +184,5 @@ Questions to expect:
 | Symptom | Do |
 |---|---|
 | No wifi | The map inset in "Nuevo ingreso" disappears; everything else works offline. |
-| The model run is missing from the fixture | The run chip says there is no recorded run. Show the outline and the guide, and say the run is missing. |
-| Old answers or an old filing on screen | Run the localStorage snippet above in each tab and reload. |
+| The model run is missing from the fixture | The run chip says "Aún no hay una corrida del modelo registrada para esta prueba." Show the outline and the guide, and say the run is missing. |
+| Old answers, an old filing, or an old ICSARA draft on screen | Run the localStorage snippet above in each tab and reload. |
