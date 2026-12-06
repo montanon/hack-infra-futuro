@@ -194,6 +194,18 @@ generators, 538,537 kg of diesel, 25,119 m² built. Folio 2021-13-113; 40 docume
 
 Why it was withdrawn: **not in docs** (the letter was not read).
 
+## Where the documents are
+
+The raw documents of the three expedientes are in the private submodule `data/seia`
+(ADR-0014; access through the repo owner). As of 2026-12-05 it holds 267 of their 278 rows,
+192 of the 193 ground-truth rows: every signed e-SEIA document as HTML plus signed XML, the
+direct files, the adenda attachments, ST5's DIA chapters, and the Tribunal ruling. Missing:
+Cerrillos Res. Ex. 0641 (e-SEIA cannot serve it), ten minor notices, and the DIAs' annex
+attachments (about 1.1 GB, held back for the LFS quota). How they were obtained, and how to
+repeat it: `data/seia/README.md`. In short, `seia.sea.gob.cl` refuses scripts, but
+`infofirma.sea.gob.cl` serves every signed document by its `docId` to an honestly
+identified script.
+
 ## How to use them
 
 Each document type is a gold label for one task:
