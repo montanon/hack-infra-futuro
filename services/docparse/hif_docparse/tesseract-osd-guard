@@ -1,0 +1,27 @@
+#!/bin/sh
+# Tesseract, except that a low-confidence orientation guess reads as upright (ADR-0026).
+#
+# docling runs `tesseract --psm 0 -l osd` on every region it OCRs and rotates the region by the angle Tesseract
+# reports, whatever its confidence. On sparse pages (covers, stamped signature pages, drawings with a few labels)
+# Tesseract often guesses 180 degrees at confidence below 1, and the text comes out upside down and unreadable.
+# Below DOCPARSE_OSD_MIN_CONFIDENCE the guard reports 0 degrees; above it, a real rotation (a sideways table) stands.
+set -eu
+real="${DOCPARSE_TESSERACT:-tesseract}"
+min="${DOCPARSE_OSD_MIN_CONFIDENCE:-2.0}"
+case " $* " in
+  *" --psm 0 "*) ;;
+  *) exec "$real" "$@" ;;
+esac
+out=$("$real" "$@")
+printf '%s\n' "$out" | awk -v min="$min" '
+  { lines[NR] = $0 }
+  /^Orientation confidence:/ { split($0, part, ": "); confidence = part[2] + 0; seen = 1 }
+  END {
+    low = seen && confidence < min
+    for (i = 1; i <= NR; i++) {
+      line = lines[i]
+      if (low && line ~ /^Orientation in degrees:/) line = "Orientation in degrees: 0"
+      else if (low && line ~ /^Rotate:/) line = "Rotate: 0"
+      print line
+    }
+  }'

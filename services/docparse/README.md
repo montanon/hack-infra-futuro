@@ -1,0 +1,79 @@
+# docparse
+
+A standalone service that turns a document's bytes into text by page, with
+[docling](https://docling-project.github.io/docling/) and Tesseract (`spa`, `eng`). Why it is built this way:
+[ADR-0026](../../docs/adr/0026-parse-documents-with-docling-in-a-standalone-service.md).
+
+It is its own uv project, with its own `uv.lock` and image, outside the root workspace, so torch and the models
+never reach the platform API or the root CI jobs.
+
+## Run it
+
+```bash
+# Image (models baked in, runs offline):
+docker build -t hif-docparse services/docparse
+docker run --rm -p 8090:8090 hif-docparse
+curl --data-binary @some.pdf http://localhost:8090/parse | jq '.pages[0].text'
+
+# Locally (needs Tesseract with spa: brew install tesseract tesseract-lang):
+cd services/docparse
+uv sync --extra engine
+uv run docling-tools models download layout tableformer -o models   # once, about 670 MB
+DOCPARSE_ARTIFACTS_PATH=models HF_HUB_OFFLINE=1 uv run python -m hif_docparse serve
+DOCPARSE_ARTIFACTS_PATH=models HF_HUB_OFFLINE=1 uv run python -m hif_docparse parse some.pdf  # one file, no server
+```
+
+`models/` is git-ignored.
+
+## API
+
+| Endpoint | What |
+|---|---|
+| `POST /parse` | The file as the raw body. Query: `max_pages` (up to the setting), `include_document` (the lossless DoclingDocument). Returns a `ParseResult` |
+| `GET /health` | Liveness. 503 only when the engine cannot start at all |
+| `GET /ready` | 200 once the models are loaded and warm |
+| `GET /version` | The engine fingerprint and config hash |
+
+A failure is never an empty 200. Every error body is `{"error": code, "detail": text}`:
+
+| Status | `error` | Retry? |
+|---|---|---|
+| 400 | `empty`, `unparseable` (corrupt or encrypted) | no |
+| 413 | `too_large` | no |
+| 415 | `unsupported_format` (archives, XML acts, plain text) | no |
+| 500 | `internal` | once |
+| 502 | `engine_died`: the engine was restarted | once |
+| 503 | `starting`, `busy`, `engine_failed`, with `Retry-After` | yes, after the delay |
+| 504 | `timeout`: the engine was restarted | once, maybe with a lower `max_pages` |
+| 507 | `memory` | no |
+
+A `ParseResult` is identified by `(source.sha256, engine, config_sha256)`. Store it; do not expect byte-identical
+text from another machine or engine version.
+
+## Settings
+
+Environment variables with the `DOCPARSE_` prefix (`hif_docparse/settings.py`):
+
+| Variable | Default |
+|---|---|
+| `MAX_BYTES` | 100 MiB |
+| `MAX_PAGES` | 500 (longer PDFs are cut and flagged `truncated`) |
+| `TIMEOUT_S` | 900 |
+| `MAX_WAITING` | 4 |
+| `OCR_LANGS` | `["spa","eng"]` |
+| `OSD_MIN_CONFIDENCE` | 2.0 |
+| `TABLE_STRUCTURE` | true |
+| `NUM_THREADS` | 4 |
+| `ARTIFACTS_PATH` | the models directory |
+
+## Privacy
+
+Logs carry the sha256, the media type, the page counts and the timings, never text or file names. The service
+never receives a file name. Error details are the service's own words or an exception's class name.
+
+## Tests
+
+```bash
+uv run pytest                      # the server, the child process and the guard, on a scripted engine (CI)
+DOCPARSE_ARTIFACTS_PATH=models HF_HUB_OFFLINE=1 uv run pytest -m docling   # the real engine
+```
