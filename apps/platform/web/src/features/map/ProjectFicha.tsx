@@ -6,7 +6,7 @@ import { useExpedienteFicha } from "./data";
 import { inventoryEvents, packEvents } from "./fichaEvents";
 
 interface Props {
-  /** The project id on the map is the e-SEIA expediente id. */
+  /** The e-SEIA id of the expediente the map point is drawn at (`Project.seiaId`). */
   seiaId: number;
   onClose: () => void;
 }

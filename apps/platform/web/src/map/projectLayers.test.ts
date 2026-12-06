@@ -20,7 +20,7 @@ import {
   pointRadiusPixels,
 } from "@/map/projectLayers";
 import type { ProjectSelection } from "@/map/projectLayers";
-import type { Project } from "@/map/dataset";
+import type { Project } from "@/map/project";
 
 /** A deterministic grid of fixture projects, spread apart in pseudo-random-looking steps. */
 function generateProjects(count: number, seed: number): Project[] {
@@ -36,7 +36,7 @@ function generateProjects(count: number, seed: number): Project[] {
       sector: "Energía",
       instrument: i % 2 === 0 ? "DIA" : "EIA",
       year: 2020,
-      locationUnvalidated: false,
+      seiaId: i + 1,
     });
   }
   return projects;
@@ -124,7 +124,7 @@ describe("createProjectLayers — zoomed in on the projects", () => {
   });
 
   it("hands deck.gl the same data on a hover change, so it does not re-upload every point", () => {
-    const mixed: Project[] = [...projects, { ...projects[0]!, id: 777, locationUnvalidated: true }];
+    const mixed: Project[] = [...projects, { ...projects[0]!, id: 777 }];
     for (const zoom of [CLOSE, FAR]) {
       const before = createProjectLayers(mixed, "points", zoom, { hovered: null });
       const after = createProjectLayers(mixed, "points", zoom, {
@@ -281,78 +281,6 @@ describe("createProjectLayers — density mode", () => {
       count: 2,
       projects: [projects[0], projects[1]],
     });
-  });
-});
-
-describe("createProjectLayers — unvalidated projects, never the same visual weight (HIF-167)", () => {
-  const validated = projects[0]!;
-  const unvalidated: Project = {
-    ...validated,
-    id: 900001,
-    name: "Solo Kernel",
-    locationUnvalidated: true,
-  };
-  const mixed = [validated, unvalidated];
-
-  function layerById(layers: unknown[], id: string): Record<string, unknown> {
-    for (const layer of layers) {
-      if (!(layer instanceof ScatterplotLayer)) continue;
-      const props = layer.props as Record<string, unknown>;
-      if (props.id === id) return props;
-    }
-    throw new Error(`no scatterplot layer with id ${id}`);
-  }
-
-  it("draws them in their own muted layer, never inside the validated symbols", () => {
-    const layers = createProjectLayers(mixed, "points", CLOSE);
-    expect(layers).toHaveLength(2);
-    const muted = layerById(layers, "projects-unvalidated");
-    expect(muted.data).toEqual([unvalidated]);
-    const main = layerById(layers, "projects-points");
-    expect(main.data).toEqual([validated]);
-  });
-
-  it("attenuates them: smaller, translucent, while validated projects keep full ink", () => {
-    const layers = createProjectLayers(mixed, "points", CLOSE);
-    const muted = layerById(layers, "projects-unvalidated");
-    const main = layerById(layers, "projects-points");
-    expect(accessor(muted.getRadius)(unvalidated, { index: 0 })).toBeLessThan(
-      accessor(main.getRadius)(validated, { index: 0 }) as number
-    );
-    const alpha = (accessor(muted.getFillColor)(unvalidated, { index: 0 }) as number[])[3];
-    expect(alpha).toBeLessThan(255 / 2);
-  });
-
-  it("keeps them out of the cluster counts when the camera is far", () => {
-    const layers = createProjectLayers(mixed, "points", FAR);
-    const clusters = clustersOf(layerById(layers, "projects-clusters"));
-    const clustered = clusters.reduce((sum, cluster) => sum + cluster.count, 0);
-    expect(clustered).toBe(1); // only the validated project is aggregated
-    expect(layerById(layers, "projects-unvalidated").data).toEqual([unvalidated]);
-  });
-
-  it("keeps them out of the density hexagons", () => {
-    const layers = createProjectLayers(mixed, "density", FAR);
-    const hex = layers.find((l) => l instanceof HexagonLayer);
-    if (!(hex instanceof HexagonLayer)) throw new Error("expected hexagon layer");
-    expect(hex.props.data).toEqual([validated]);
-    expect(layerById(layers, "projects-unvalidated").data).toEqual([unvalidated]);
-  });
-
-  it("lets the reader open the card of an unvalidated project — the caveat is in the card", () => {
-    const onSelect = vi.fn<(s: ProjectSelection) => void>();
-    const muted = layerById(
-      createProjectLayers(mixed, "points", CLOSE, { onSelect }),
-      "projects-unvalidated"
-    );
-    expect(muted.pickable).toBe(true);
-    clickHandler(muted.onClick)(pickInfoFor(unvalidated));
-    expect(onSelect).toHaveBeenCalledWith({ kind: "project", project: unvalidated });
-  });
-
-  it("draws no extra layer when everything is validated", () => {
-    expect(createProjectLayers(projects, "points", CLOSE)).toHaveLength(1);
-    expect(createProjectLayers(projects, "density", FAR)).toHaveLength(1);
   });
 });
 

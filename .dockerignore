@@ -5,10 +5,11 @@
 !alembic.ini
 !README.md
 !packages/db/**
+!packages/documents/**
+!packages/similares/**
 !apps/platform/api/**
-# platform-web builds with the repo root as context and needs its own tree plus the map dataset
+# platform-web builds with the repo root as context and needs its own tree
 !apps/platform/web/**
-!packages/map-data/**
 apps/platform/web/node_modules/
 apps/platform/web/dist/
 **/__pycache__

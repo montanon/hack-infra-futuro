@@ -84,7 +84,7 @@ def test_a_third_party_takes_a_favourable_dia_to_the_tribunal_and_the_corte_supr
 
 
 def test_an_unanswered_reclamacion_is_deemed_rejected_once_a_decision_was_asked_for() -> None:
-    lapsed = frozenset({"decision_period_lapsed"})
+    lapsed = frozenset({"decision_period_lapsed", fsm.LAW_FROM_21850})  # art. 20 g exists from Ley 21.850 (ADR-0033)
     assert isinstance(fsm.transition(S.RECLAMACION_ON_FAVOURABLE, E.DEEMED_REJECTION, A.CLOCK, lapsed), fsm.Rejection)
     asked = lapsed | {"decision_requested"}
     assert fsm.transition(S.RECLAMACION_ON_FAVOURABLE, E.DEEMED_REJECTION, A.CLOCK, asked) is S.DECIDED_ON_FAVOURABLE
@@ -217,7 +217,9 @@ def test_rows_resting_on_inferred_facts_in_phases_3_4_are_the_court_states_exits
     inferred = {
         (row.source, row.event)
         for row in fsm.TABLE
-        if row.inferred and row.source.value.startswith(("sentenced", "annulled", "cassation"))
+        if row.inferred
+        and row.event is not E.SUE_ON_INVALIDACION  # a recurso in any state (Recursos)
+        and row.source.value.startswith(("sentenced", "annulled", "cassation"))
     }
     assert len(inferred) == 12
 
@@ -243,3 +245,28 @@ def test_no_permit_is_denied_while_an_injunction_suspends_the_rca() -> None:
     assert "rca_not_suspended" in result.reason
     unsuspended = frozenset({"rca_not_suspended"})
     assert fsm.transition(S.RCA_UNFAVOURABLE, E.DENY_RELATED_PERMITS, A.OAECA, unsuspended) is S.RCA_UNFAVOURABLE
+
+
+# HIF-116: the agencies' visación of an EIA's ICE (RSEIA art. 44; corpus seia/agency-reports.md).
+EIA_FACTS = frozenset({"is_eia"})
+
+
+@pytest.mark.parametrize("state", [fsm.State.ICE_ISSUED, fsm.State.AWAITING_PERMIT, fsm.State.DELAY_DENOUNCED])
+def test_an_agency_visas_an_eias_ice_without_moving_the_case(state: fsm.State) -> None:
+    result = fsm.step(state, fsm.Event.VISA_ICE, fsm.Actor.OAECA, EIA_FACTS)
+
+    assert isinstance(result, fsm.Transition), result
+    assert result.target is state
+    assert result.legal_source == "RSEIA art. 44"
+
+
+def test_a_dias_ice_has_no_visacion() -> None:
+    dia = fsm.step(fsm.State.ICE_ISSUED, fsm.Event.VISA_ICE, fsm.Actor.OAECA, frozenset({"is_dia"}))
+
+    assert isinstance(dia, fsm.Rejection)
+
+
+def test_only_an_agency_visas_the_ice() -> None:
+    titular = fsm.step(fsm.State.ICE_ISSUED, fsm.Event.VISA_ICE, fsm.Actor.TITULAR, EIA_FACTS)
+
+    assert isinstance(titular, fsm.Rejection)

@@ -8,6 +8,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from platform_api.api.similares_schemas import ExpedientePackOut
 from platform_api.services.seia_fsm_gen import Actor, Event, State
 
 
@@ -29,147 +30,6 @@ class ItemOut(BaseModel):
 class Health(BaseModel):
     status: str
     database: str
-
-
-# ── Similares report (HIF-46) ──────────────────────────────────────────────────
-# These mirror the frozen dataclasses of hif_similares one to one: same field names, same
-# nullability. Dates serialize as ISO strings. Enums go out as their string values. The
-# conversion lives in the services layer (services/similares.to_payload): the API layer
-# never imports hif_similares (ADR 0003).
-
-
-class ActuacionOut(BaseModel):
-    row: int
-    doc_type: str
-    date: date | None
-    folio: str | None
-    numero_oficial: str | None
-    emisor_kind: str
-    agency: str | None
-    hito: str | None
-
-
-class ProblemOut(BaseModel):
-    id: str
-    round: int
-    actuacion_row: int
-    theme: str
-    kind: str | None
-    detectable: bool
-    evidence_refs: list[str]
-    outcome: str | None
-    summary: str
-    agency: str | None
-
-
-class ExpedienteCoverageOut(BaseModel):
-    rows: int
-    rows_with_date: int
-    senders_unclassified: int
-    level: str
-    missing: list[str]
-
-
-class ProblemsCoverageOut(BaseModel):
-    mined_rows: list[int]
-    not_mined_rows: list[int]
-    level: str
-    note: str
-
-
-# Named ExpedientePackOut, not ExpedienteOut: the projects API (HIF-81) already uses that name
-# for one expediente as e-SEIA lists it. This one is the extracted document pack.
-class ExpedientePackOut(BaseModel):
-    id: str
-    source: str
-    captured: str
-    actuaciones: list[ActuacionOut]
-    hitos: dict[str, int]
-    problems: list[ProblemOut]
-    coverage: ExpedienteCoverageOut
-    problems_coverage: ProblemsCoverageOut
-
-
-class SimilarOut(BaseModel):
-    id_expediente: str
-    score: int
-    reasons: list[str]
-    expediente_coverage: str
-    # None only when the inventory row itself carries no listing status.
-    estado: str | None
-    # The inventory row's surveyed point; null when the row has no surveyed location.
-    lon: float | None
-    lat: float | None
-    expediente: ExpedientePackOut | None
-
-
-class CitationOut(BaseModel):
-    expediente: str
-    actuacion_row: int
-    problem_id: str | None
-
-
-class HitoDateOut(BaseModel):
-    """One expediente's date for a hito. An object, not a pair: JSON array tuples confuse clients."""
-
-    expediente: str
-    date: date
-
-
-class UnifiedHitoOut(BaseModel):
-    hito: str
-    n: int
-    dates: list[HitoDateOut]
-    mediana_dias_desde_presentacion: int | None
-    nota: str
-
-
-class CatalogEntryOut(BaseModel):
-    theme: str
-    kind: str | None
-    n_expedientes: int
-    n_problems: int
-    citations: list[CitationOut]
-
-
-class CitedNumberOut(BaseModel):
-    value: float
-    citations: list[CitationOut]
-
-
-class OutcomePrevalenceOut(BaseModel):
-    """How often the similars reached an outcome class, with the expediente ids behind the fraction."""
-
-    model_config = ConfigDict(from_attributes=True)
-
-    label: str
-    fraction: float
-    citations: list[str]
-
-
-class PredictionOut(BaseModel):
-    dias_hasta_rca: CitedNumberOut | None
-    icsara_rounds: CitedNumberOut | None
-    problemas_esperados: list[CatalogEntryOut]
-    outcome_prevalence: list[OutcomePrevalenceOut]
-    note: str
-
-
-class CoverageOut(BaseModel):
-    stage: int
-    widened: list[str]
-    considered: int
-    sin_expediente: list[str]
-    sin_problemas: list[str]
-    nota: str
-
-
-class SimilaresResultOut(BaseModel):
-    similars: list[SimilarOut]
-    timeline: list[UnifiedHitoOut]
-    catalog: list[CatalogEntryOut]
-    prediction: PredictionOut
-    coverage: CoverageOut
 
 
 # ── Projects (HIF-81) ──────────────────────────────────────────────────────────
@@ -197,6 +57,31 @@ class NearbyProjectOut(BaseModel):
     expediente: ExpedienteSummary = Field(description="The nearest expediente, the one the distance is to.")
 
 
+class MapProjectOut(BaseModel):
+    """One project group on the map, at its newest surveyed expediente inside the box."""
+
+    id: int = Field(description="The group's id, as GET /api/projects/{project_id} takes it.")
+    seia_id: int | None = Field(
+        description="The drawn expediente's e-SEIA id, as GET /api/expedientes/{seia_id} takes it; null for other origins."
+    )
+    name: str
+    lon: float
+    lat: float
+    instrument: str | None
+    listing_status: str | None = Field(description="As e-SEIA states it; never inferred.")
+    typology_name: str | None
+    comunas_text: str | None = Field(description="The comunas as e-SEIA lists them.")
+    filed_on: date | None
+
+
+class MapProjectsOut(BaseModel):
+    projects: list[MapProjectOut]
+    truncated: bool = Field(description="True when more projects are in the box than the limit returned.")
+    offshore: int = Field(
+        description="Projects with a point in the box that lies off Chile's territory (HIF-70's rule) and none drawn."
+    )
+
+
 class ExpedienteOut(ExpedienteSummary):
     titular_name: str | None
     qualified_on: date | None
@@ -204,7 +89,9 @@ class ExpedienteOut(ExpedienteSummary):
     typology_letter: str | None
     typology_name: str | None
     region_label: str | None = Field(description="As e-SEIA states it, such as 'Interregional'.")
-    location_quality: str = Field(description="surveyed, placeholder (a whole-degree stand-in) or missing.")
+    location_quality: str = Field(
+        description="surveyed, placeholder (a whole-degree stand-in), offshore (off Chile's territory, HIF-70's rule) or missing."
+    )
     lon: float | None = Field(description="Set only for a surveyed point.")
     lat: float | None = Field(description="Set only for a surveyed point.")
 
@@ -312,6 +199,7 @@ class CaseEventOut(BaseModel):
     guards: list[str]
     inferred: bool
     kernel_sha256: str
+    occurred_at: datetime | None  # the step's legal time when a record gives it (a replayed document's date)
     recorded_at: datetime
 
 
@@ -328,6 +216,7 @@ class EnabledEventOut(BaseModel):
 class CaseOut(BaseModel):
     id: int
     state: State
+    mode: str  # replay, live or simulation: a simulation is a demo run, not the real expediente
     version: int
     facts: list[str]
     kernel_sha256: str
@@ -335,8 +224,41 @@ class CaseOut(BaseModel):
     enabled: list[EnabledEventOut]
 
 
+class CaseProjectOut(BaseModel):
+    id: int
+    name: str
+
+
+class CaseSummaryOut(BaseModel):
+    """One row of a role's case list. ``last_step_at`` is when the case entered its state."""
+
+    id: int
+    state: State
+    mode: str
+    version: int
+    project: CaseProjectOut
+    seia_id: int | None  # the expediente's e-SEIA id; none for a case owned by a project (a draft)
+    last_step_at: datetime
+    imported: bool  # opened at its state from the SEIA snapshot, with no replayed steps
+    next_deadline: date | None = Field(
+        default=None,
+        description="Last day of the earliest open participation window, in Chile; live and simulation cases only.",
+    )
+    business_days_left: int | None = Field(
+        default=None, description="Días hábiles after today up to next_deadline (0 on that day), per the legal clock."
+    )
+
+
 class StepRejectedOut(BaseModel):
     """Why the kernel refuses the step, and the rule that says so (null: no rule has this event here)."""
 
     reason: str
     legal_source: str | None
+
+
+class SpeechIn(BaseModel):
+    """Text to read aloud. The character cap (``ELEVENLABS_MAX_CHARS``) is checked by the service."""
+
+    # A generous bound so an oversized body is refused before the service; the real cap is the setting.
+    text: str = Field(min_length=1, max_length=100_000)
+    voice_id: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LineLayer, ScatterplotLayer } from "@deck.gl/layers";
 
 import type { Similar } from "@/api/client";
-import type { Project } from "@/map/dataset";
+import type { Project } from "@/map/project";
 import { POINT_RADIUS_PIXELS, POINT_ZOOM, createProjectLayers } from "@/map/projectLayers";
 import {
   clearSimilaresResult,
@@ -102,7 +102,7 @@ const SAME_PROJECT: Project = {
   sector: "Energía",
   instrument: "EIA",
   year: 2020,
-  locationUnvalidated: false,
+  seiaId: 1,
 };
 
 function inventoryPointLayer(): unknown {

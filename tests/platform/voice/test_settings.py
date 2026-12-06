@@ -102,3 +102,8 @@ def test_concurrent_first_calls_share_one_client(monkeypatch: pytest.MonkeyPatch
     finally:
         voice_module._voice.cache_clear()
         get_elevenlabs_settings.cache_clear()
+
+
+def test_concurrency_defaults_fit_the_free_plan() -> None:
+    config = ElevenLabsSettings()
+    assert (config.tts_concurrency, config.stt_concurrency) == (4, 8)

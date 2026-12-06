@@ -34,10 +34,44 @@ down: ## Stop the stack (Compose); the database volume is kept
 migrate: ## Apply migrations to the dev database
 	uv run alembic upgrade head
 
-import-seed: ## Load the territory (needs the private data/seia submodule), the comuna aliases and the SEIA snapshot into the dev database
+import-seed: ## Load the territory (needs the private data/seia submodule), the comuna aliases, the SEIA snapshot and the seed expediente's documents into the dev database
 	uv run python -m hif_db.importers territory data/seia/geodata/layers/ine/ine-comunas-2024.geojson
 	uv run python -m hif_db.importers comuna-alias data/seed/territory/comuna_aliases.csv
 	uv run python -m hif_db.importers seia-snapshot data/seed/seia/proyectos_seia.csv
+	uv run python -m hif_db.importers seia-document-types data/seed/reference/document_types.csv
+	uv run python -m hif_db.importers seia-organizations data/seed/reference/organizations.csv
+	uv run python -m hif_db.importers seia-expediente data/seed/seia/expedientes/expediente_2147933035_documentos.csv
+
+seed-kimal: ## Replay the Kimal - Lo Aguirre case into the dev database through the kernel (after import-seed; needs data/seia)
+	uv run python -m scripts.seia_replay.seed
+
+import-cases: ## Open an imported case for every SEIA expediente in a kernel end state (after import-seed; idempotent)
+	uv run python -m scripts.seia_replay.import_cases
+
+seed-demos: ## Seed every demo (Kimal, Cerrillos, ST5, EDCSCL11): replay, gold, PAC windows, simulation (after import-seed; needs data/seia)
+	uv run python -m scripts.seia_replay.demos
+
+seed-demo: ## Seed one demo: make seed-demo CASE=kimal|cerrillos|st5|edcscl11
+	@test -n "$(CASE)" || { echo "usage: make seed-demo CASE=kimal|cerrillos|st5|edcscl11"; exit 2; }
+	uv run python -m scripts.seia_replay.demos $(CASE)
+
+demo-reset: ## Open a fresh simulation for every demo, or for CASE=<slug>; old cases keep their history
+	uv run python -m scripts.seia_replay.demos --reset $(CASE)
+
+demo-up: ## Build the demo database from scratch, in order, then check its counts (idempotent; needs the private data/seia submodule)
+	@test -f data/seia/geodata/layers/ine/ine-comunas-2024.geojson -a -d data/seia/manifests || { echo "demo-up: data/seia is missing; it is a private submodule: git submodule update --init data/seia (needs access)"; exit 2; }
+	$(MAKE) object-store-check
+	$(MAKE) migrate
+	$(MAKE) import-seed
+	$(MAKE) import-cases
+	$(MAKE) seed-demos
+	$(MAKE) demo-check
+
+object-store-check: ## Fail unless the titular's uploads have a real object store (s3-compatible RustFS from compose; HIF-104)
+	uv run python -m scripts.object_store_check
+
+demo-check: ## Print the demo database's counts and fail loudly if any is wrong (the last step of demo-up)
+	uv run python -m scripts.demo_check
 
 dev-platform-api: ## Run the platform API with reload on :8000, as the dev user unless PLATFORM_AUTH_MODE is set (ADR-0029)
 	PLATFORM_AUTH_MODE=$${PLATFORM_AUTH_MODE:-dev} uv run uvicorn platform_api.main:app --reload --port 8000
@@ -165,4 +199,4 @@ check-fast: ## Quick pre-push loop
 	done; \
 	exit $$status
 
-.PHONY: who sync-status help setup link-agents sync-agents db up down migrate import-seed dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data map-data-enrich check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla tla-behaviours secrets check check-fast expediente-pack check-expediente-data
+.PHONY: who sync-status help setup link-agents sync-agents db up down migrate import-seed seed-kimal import-cases dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data map-data-enrich check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla tla-behaviours secrets check check-fast expediente-pack check-expediente-data demo-up demo-check seed-demos seed-demo demo-reset object-store-check

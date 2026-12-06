@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ALL_OUTCOMES_FILTER, filterProjects, sectorsByFrequency } from "@/map/projectFilters";
 import type { ProjectFilter } from "@/map/projectFilters";
-import type { Project } from "@/map/dataset";
+import type { Project } from "@/map/project";
 
 function project(
   id: number,
@@ -17,7 +17,7 @@ function project(
     sector: "Energía",
     instrument: "DIA",
     year: 2024,
-    locationUnvalidated: false,
+    seiaId: id,
     ...partial,
   };
 }

@@ -6,7 +6,7 @@ export { Button, type ButtonSize, type ButtonVariant } from "./Button";
 export { Card } from "./Card";
 export { cx, space, type Space, type Tone } from "./cx";
 export { EmptyState } from "./EmptyState";
-export { Select, TextInput, type SelectOption } from "./Field";
+export { Select, TextArea, TextInput, type SelectOption } from "./Field";
 export { Grid, Page, Stack } from "./Layout";
 export { Nav, type NavItem } from "./Nav";
 export { Notice } from "./Notice";

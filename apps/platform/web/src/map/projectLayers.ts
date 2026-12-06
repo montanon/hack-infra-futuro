@@ -4,7 +4,7 @@ import { ScatterplotLayer } from "@deck.gl/layers";
 import { CELL_PIXELS, POINT_ZOOM, clusterProjects, metresPerPixel } from "@/map/clusters";
 import type { ProjectCluster } from "@/map/clusters";
 import { OUTCOME_COLORS } from "@/map/outcomes";
-import type { Project } from "@/map/dataset";
+import type { Project } from "@/map/project";
 
 /** Which deck.gl view of the projects is on the map. */
 export type LayerMode = "points" | "density";
@@ -32,13 +32,6 @@ export const HEXAGON_COLOR_RANGE: [number, number, number][] = [
  * cover a province when the camera pulled back (HIF-8).
  */
 export const POINT_RADIUS_PIXELS = 4;
-/**
- * Kernel-only projects (HIF-167) are drawn smaller and translucent: present so a similares
- * marker never lands on emptiness, but never with a validated project's visual weight — the
- * SEA never validated their declared coordinates.
- */
-export const UNVALIDATED_RADIUS_PIXELS = 3;
-export const UNVALIDATED_FILL_ALPHA = 90;
 export const MAX_CLUSTER_RADIUS_PIXELS = 17;
 /**
  * From `POINT_ZOOM` in, a project grows a pixel per zoom step from this size up to the cap:
@@ -70,11 +63,6 @@ export interface ProjectLayerHandlers {
 export function pointRadiusPixels(zoom: number): number {
   const steps = Math.max(0, zoom - POINT_ZOOM);
   return Math.min(MAX_POINT_RADIUS_PIXELS, CITY_POINT_RADIUS_PIXELS + steps);
-}
-
-/** Unvalidated projects stay smaller than validated ones at the same zoom (HIF-167). */
-function unvalidatedRadiusPixels(zoom: number): number {
-  return Math.max(UNVALIDATED_RADIUS_PIXELS, pointRadiusPixels(zoom) - 2);
 }
 
 function grown(radius: number, key: string, hovered: string | null): number {
@@ -112,13 +100,13 @@ function isProject(value: unknown): value is Project {
   const v = value as Record<string, unknown>;
   return (
     typeof v.id === "number" &&
+    isNullableNumber(v.seiaId) &&
     typeof v.name === "string" &&
     isNullableString(v.comuna) &&
     Array.isArray(v.position) &&
     typeof v.status === "string" &&
     isNullableString(v.sector) &&
-    isNullableNumber(v.year) &&
-    typeof v.locationUnvalidated === "boolean"
+    isNullableNumber(v.year)
   );
 }
 
@@ -165,26 +153,8 @@ export function hoverKeyOf(object: unknown): string | null {
 /**
  * The layers are rebuilt on every hover change (HIF-183). deck.gl regenerates every attribute
  * when a layer gets a new `data` array, so the same input must yield the same arrays: the
- * split and the clustering are cached per input instead of recomputed per hover.
+ * clustering is cached per input instead of recomputed per hover.
  */
-const splits = new WeakMap<
-  readonly Project[],
-  { validated: readonly Project[]; unvalidated: Project[] }
->();
-
-function splitByValidation(projects: readonly Project[]) {
-  let split = splits.get(projects);
-  if (split === undefined) {
-    const unvalidated = projects.filter((p) => p.locationUnvalidated);
-    // Keep the caller's array untouched when there is nothing to split out.
-    const validated =
-      unvalidated.length === 0 ? projects : projects.filter((p) => !p.locationUnvalidated);
-    split = { validated, unvalidated };
-    splits.set(projects, split);
-  }
-  return split;
-}
-
 let lastClusters: {
   projects: readonly Project[];
   zoom: number;
@@ -267,44 +237,6 @@ function pointLayer(
 }
 
 /**
- * Kernel-only projects get their own layer, drawn first (under the validated ink) at every
- * zoom and in every mode: they are never aggregated into cluster counts or density hexagons,
- * because an aggregate symbol coloured by its dominant outcome would give them a validated
- * project's visual weight (HIF-167). Muted — smaller, translucent — but always exactly where
- * the kernel puts them, so a similares marker never lands on an empty map.
- */
-function unvalidatedLayer(
-  projects: readonly Project[],
-  zoom: number,
-  hovered: string | null,
-  onSelect?: (selection: ProjectSelection) => void
-): ScatterplotLayer<Project> {
-  const radius = unvalidatedRadiusPixels(zoom);
-  return new ScatterplotLayer<Project>({
-    id: "projects-unvalidated",
-    data: projects,
-    pickable: true,
-    autoHighlight: true,
-    radiusUnits: "pixels",
-    getRadius: (p) => grown(radius, projectKey(p), hovered),
-    updateTriggers: { getRadius: [zoom, hovered] },
-    transitions: RADIUS_TRANSITION,
-    stroked: true,
-    lineWidthUnits: "pixels",
-    getLineWidth: 1,
-    opacity: 0.8,
-    getPosition: (p) => p.position,
-    getFillColor: (p) => [...OUTCOME_COLORS[p.status], UNVALIDATED_FILL_ALPHA],
-    getLineColor: [15, 23, 32, 120],
-    onClick: (info) => {
-      const object: unknown = info.object;
-      if (isProject(object)) onSelect?.({ kind: "project", project: object });
-      return true;
-    },
-  });
-}
-
-/**
  * Pure layer factory: builds the deck.gl layer list for a project set at a given zoom. Kept
  * free of React and map instances so it is unit-testable without a GL context.
  *
@@ -319,16 +251,11 @@ export function createProjectLayers(
   handlers: ProjectLayerHandlers = {}
 ): (ScatterplotLayer<Project> | ScatterplotLayer<ProjectCluster> | HexagonLayer<Project>)[] {
   const { onSelect, hovered = null } = handlers;
-  const { validated, unvalidated } = splitByValidation(projects);
-  const muted: (
-    ScatterplotLayer<Project> | ScatterplotLayer<ProjectCluster> | HexagonLayer<Project>
-  )[] = unvalidated.length > 0 ? [unvalidatedLayer(unvalidated, zoom, hovered, onSelect)] : [];
   if (mode === "density") {
     return [
-      ...muted,
       new HexagonLayer<Project>({
         id: "projects-density",
-        data: validated,
+        data: projects,
         pickable: true,
         autoHighlight: true,
         // CPU aggregation keeps `points` in the pick info (GPU bins report counts only)
@@ -347,6 +274,6 @@ export function createProjectLayers(
       }),
     ];
   }
-  if (zoom >= POINT_ZOOM) return [...muted, pointLayer(validated, zoom, hovered, onSelect)];
-  return [...muted, clusterLayer(validated, zoom, hovered, onSelect)];
+  if (zoom >= POINT_ZOOM) return [pointLayer(projects, zoom, hovered, onSelect)];
+  return [clusterLayer(projects, zoom, hovered, onSelect)];
 }

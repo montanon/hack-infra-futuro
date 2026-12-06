@@ -182,6 +182,14 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - run: make check-fsm-drift
 
+  api-image:
+    # make up and scripts/deploy.sh build this image; the Python tests run on the full workspace and
+    # cannot see a package the image leaves out (HIF-187).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f apps/platform/api/Dockerfile -t platform-api:ci .
+      - run: docker run --rm platform-api:ci python -c "import platform_api.main"
   gitleaks:
     runs-on: ubuntu-latest
     env:

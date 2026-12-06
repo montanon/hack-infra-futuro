@@ -8,7 +8,7 @@ import {
   quantiseZoom,
   toPixels,
 } from "@/map/clusters";
-import type { Project } from "@/map/dataset";
+import type { Project } from "@/map/project";
 import type { Outcome } from "@/map/outcomes";
 
 function at(lon: number, lat: number, id: number, status: Outcome = "aprobado"): Project {
@@ -21,7 +21,7 @@ function at(lon: number, lat: number, id: number, status: Outcome = "aprobado"):
     sector: "Energía",
     instrument: "DIA",
     year: 2024,
-    locationUnvalidated: false,
+    seiaId: id,
   };
 }
 

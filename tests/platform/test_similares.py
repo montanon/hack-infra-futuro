@@ -34,7 +34,7 @@ from hif_similares.predict import CitedNumber, Prediction
 from hif_similares.service import ResultCoverage, Similar, SimilaresResult
 from hif_similares.themes import Theme
 from hif_similares.unify import CatalogEntry, Citation, UnifiedHito
-from platform_api.api.schemas import SimilaresResultOut
+from platform_api.api.similares_schemas import SimilaresResultOut
 from platform_api.services import similares as similares_service
 
 QUERY = {"lon": "-70.66", "lat": "-33.44", "letra_tipologia": "x.1", "comuna": "Pudahuel"}

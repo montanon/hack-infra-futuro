@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { ProjectCard } from "@/components/ProjectCard";
-import type { Project } from "@/map/dataset";
+import type { Project } from "@/map/project";
 
 function project(partial: Partial<Project> = {}): Project {
   return {
@@ -14,7 +14,7 @@ function project(partial: Partial<Project> = {}): Project {
     sector: "Energía",
     instrument: "DIA",
     year: 2020,
-    locationUnvalidated: false,
+    seiaId: 1,
     ...partial,
   };
 }
@@ -44,17 +44,6 @@ describe("ProjectCard", () => {
     const p = project({ comuna: null, sector: null, year: null, instrument: null });
     render(<ProjectCard selection={{ kind: "project", project: p }} onClose={noop} />);
     expect(screen.getAllByText("Sin información").length).toBeGreaterThanOrEqual(4);
-  });
-
-  it("says when the project's location was never validated by the SEA (HIF-167)", () => {
-    const p = project({ locationUnvalidated: true });
-    render(<ProjectCard selection={{ kind: "project", project: p }} onClose={noop} />);
-    expect(screen.getByText(/ubicación declarada no validada por el SEA/i)).toBeInTheDocument();
-  });
-
-  it("makes no validation caveat for a validated project", () => {
-    render(<ProjectCard selection={{ kind: "project", project: project() }} onClose={noop} />);
-    expect(screen.queryByText(/no validada por el SEA/i)).not.toBeInTheDocument();
   });
 
   it("calls onClose from the close button", () => {

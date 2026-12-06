@@ -5,8 +5,8 @@ import pytest
 from platform_api.services import seia_fsm_gen as fsm
 
 A, E, S = fsm.Actor, fsm.Event, fsm.State
-DIA = frozenset({"is_dia", "no_art_11_effect", "pac_due", "icsara_rounds_left", "participation_closed"})
-EIA = frozenset({"is_eia", "pac_due", "indigenous_directly_affected", "within_early_termination_window"})
+DIA = frozenset({"is_dia", "no_art_11_effect", "pac_due", "pac_open", "icsara_rounds_left", "participation_closed"})
+EIA = frozenset({"is_eia", "pac_due", "pac_open", "indigenous_directly_affected", "within_early_termination_window"})
 
 
 def run(start: fsm.State, steps: list[tuple[fsm.Event, fsm.Actor]], facts: frozenset[str]) -> fsm.State:
@@ -178,6 +178,9 @@ def test_rows_resting_on_inferred_facts_are_flagged() -> None:
         E.TERMINATION_FIRM,
         E.PUBLISH_DIA_LIST,
         E.AGENCY_REPORT,
+        E.OPEN_PAC,
+        E.PAC_PERIOD_ENDS,
+        E.OPEN_PCPI,
         E.BECOMES_FIRM,
         E.REOPEN_AFTER_ANNULMENT,
         E.SUPREME_COURT_REJECTS_CASACION,
@@ -186,6 +189,7 @@ def test_rows_resting_on_inferred_facts_are_flagged() -> None:
         E.LIFT_PROVISIONAL_SUSPENSION,
         E.REJECT_COMPLIANCE_PROGRAMME,
         E.CONSULTA_REJECTS,
+        E.SUE_ON_INVALIDACION,  # Recursos: its reach over an RCA is unverified (ADR-0033)
         E.PAY_FINE_WITH_DISCOUNT,
         E.TRIBUNAL_UPHOLDS_SANCTION,
         E.TRIBUNAL_ANNULS_SANCTION,

@@ -26,7 +26,7 @@ from sqlalchemy import (
     UniqueConstraint,
     column,
 )
-from sqlalchemy.dialects.postgresql import ARRAY, TSVECTOR
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR
 from sqlmodel import Field
 
 from hif_db.models._base import Timestamped, hex_sha256, id_field, jsonb_field, one_of
@@ -80,6 +80,8 @@ class ParseRun(Timestamped, table=True):
     )
     error: str | None = Field(default=None, sa_type=Text, nullable=True)  # exception class and exit code, never text
     is_current: bool = Field(default=False, sa_type=Boolean, sa_column_kwargs={"server_default": "false"})
+    # An archive's unpack (HIF-173): docparse's manifest, every member listed, skipped ones included.
+    manifest: dict[str, Any] | None = Field(default=None, sa_type=JSONB, nullable=True)
 
 
 class ParsedPage(Timestamped, table=True):

@@ -1,8 +1,9 @@
 # 0032. Parse documents with docling, in a standalone service with its own lock and image
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 - Linear: HIF-107 (under HIF-104)
 
+- Accepted 2026-12-06 (HIF-186): implemented in `services/docparse/`.
 ## Context
 The platform, the checker and the ICSARA miner (HIF-85) need the text of e-SEIA documents, by page.
 HIF-104 planned `pdftotext -layout` plus `tesseract -l spa`, the tools the corpus gold sets were built
@@ -75,7 +76,8 @@ We will parse documents with **docling**, in a **standalone HTTP service**, `ser
 - **Watch:**
   - One call parses at most `max_pages` (500) pages and flags `truncated`; a client walks a longer PDF in
     windows (`first_page`), as the HIF-104 worker does.
-  - Archives, signed XML acts and KMZ are rejected with 415 until they have their own issue.
+  - Signed e-SEIA acts, KML and KMZ are read as one page each (HIF-152), with nothing from an act's signature
+    envelope; archives are rejected with 415 until HIF-153.
   - Tesseract on some sparse pages may still misread; the threshold is a setting
     (`DOCPARSE_OSD_MIN_CONFIDENCE`).
 - **Enforced by:**
