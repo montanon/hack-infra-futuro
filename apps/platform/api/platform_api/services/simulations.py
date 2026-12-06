@@ -17,7 +17,9 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from uuid import uuid4
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
+from sqlmodel import col
 
 from hif_db.models import CaseEvent, Expediente, ParticipationProcess, SeiaCase
 from platform_api.services import cases
@@ -140,15 +142,29 @@ def _windows(session: Session, case: SeiaCase, own: Expediente, today: date) -> 
     known = cases.guard_facts(history, case.facts, on=today)
     closes = today + timedelta(days=WINDOW_DAYS)
     if "pac_open" in known and _has_rule(state, fsm.Event.CLOSE_PAC):
-        session.add(ParticipationProcess(expediente_id=own.id, kind="pac", opens_on=today, closes_on=closes))
+        _open(session, own.id, "pac", number=None, today=today, closes=closes)
     if state is fsm.State.NEW_PARTICIPATION_ROUND:
         rounds = _count(history, fsm.Event.OPEN_NEW_PARTICIPATION_ROUND)
-        session.add(
-            ParticipationProcess(
-                expediente_id=own.id, kind="pac_new_round", round=max(rounds, 1), opens_on=today, closes_on=closes
-            )
-        )
+        _open(session, own.id, "pac_new_round", number=max(rounds, 1), today=today, closes=closes)
     session.flush()
+
+
+def _open(session: Session, expediente_id: int, kind: str, *, number: int | None, today: date, closes: date) -> None:
+    """Open the window from today. Retaking its opening step (``open_pac``, a new round) already recorded it
+    on the step's real date (``step_records``, HIF-217), so that row is moved to today rather than added twice."""
+    query = select(ParticipationProcess).where(
+        col(ParticipationProcess.expediente_id) == expediente_id, col(ParticipationProcess.kind) == kind
+    )
+    if number is not None:
+        query = query.where(col(ParticipationProcess.round) == number)
+    window = session.scalars(query).first()
+    if window is None:
+        window = ParticipationProcess(expediente_id=expediente_id, kind=kind, opens_on=today, closes_on=closes)
+        if number is not None:
+            window.round = number
+        session.add(window)
+    else:
+        window.opens_on, window.closes_on = today, closes
 
 
 def _has_rule(state: fsm.State, event: fsm.Event) -> bool:

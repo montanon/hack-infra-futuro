@@ -164,7 +164,9 @@ def test_a_fork_with_its_pac_open_gets_a_window_open_from_today(pinned: TestClie
     new_round = pinned.post("/api/simulations", json={"replay_case_id": replay.id, "upto_seq": 6}).json()
 
     assert _windows(session, admitted["id"]) == [("pac", None, TODAY, date(2027, 1, 5))]
-    assert _windows(session, closed["id"]) == []
+    # Past its PAC the fork opens nothing: the windows its retaken steps recorded (HIF-217) all closed
+    # on the real expediente's dates, before today.
+    assert all(closes is not None and closes < TODAY for _, _, _, closes in _windows(session, closed["id"]))
     assert ("pac_new_round", 1, TODAY, date(2027, 1, 5)) in _windows(session, new_round["id"])
     listed = pinned.get(f"/api/cases/{admitted['id']}/participation")
     assert listed.status_code == 200, listed.text
