@@ -15,5 +15,5 @@ Run them all with `make tla` (TLC in Docker, no local Java needed) or
 
 | Spec | Guards | Invariants |
 |---|---|---|
-| `seia_procedure/` (planned, ADR-0018) | The SEIA's parallel steps and overlapping appeals reach only legal states; traces replay against the Python generated from Lean | to be defined |
+| `seia_procedure/` (ADR-0018) | The SEIA's parallel steps (two agencies, PAC, PCPI, one Adenda round, a new participation round) and overlapping appeals and court proceedings reach only legal states, in the kernel's names so traces can replay against the Python generated from Lean. Buggy: the ICE is issued while a report is past its deadline, without the deemed-report rule | `NoRcaWithoutIce`, `ClockStoppedDuringAdenda`, `AtMostOneFinalRca`, `IceOnlyOnSettledReports`, `EveryCaseEnds` |
 | `webhook_idempotency/` | A duplicated or concurrent payment webhook fulfils an order once | `FulfilledAtMostOnce`, `EventuallyFulfilled` |
