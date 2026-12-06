@@ -85,11 +85,12 @@ KERNEL_ROLES = frozenset(a.value for a in fsm.Actor if a not in SYSTEM_ACTORS)
 
 
 # A replay of a real expediente is read-only: no step, answer or upload is ever recorded on it.
-RECORD_IN_TIME = frozenset({"within_reclamacion_period"})
-"""In-time facts a replayed citizen's recurso keeps from its record: their period counts from a date it lacks."""
-
 READ_ONLY_MODE = "replay"
 READ_ONLY = "El expediente real es de solo lectura"
+
+
+RECORD_IN_TIME = frozenset({"within_reclamacion_period"})
+"""In-time facts a replayed citizen's recurso keeps from its record: their period counts from a date it lacks."""
 
 
 class CaseNotFoundError(LookupError):
