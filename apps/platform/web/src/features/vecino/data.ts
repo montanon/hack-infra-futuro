@@ -1,7 +1,13 @@
 // The feature's data: the only file here that may call @/api (ADR-0021).
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@hif/web/query";
 
-import { getCase, listCases, newIdempotencyKey, type Case } from "@/api/client";
+import {
+  getCase,
+  listCases,
+  newIdempotencyKey,
+  type Case,
+  type CaseEventRequest,
+} from "@/api/client";
 import {
   getCaseParticipation,
   submitObservation,
@@ -12,6 +18,7 @@ export type { Case } from "@/api/client";
 export type { CaseParticipation, ParticipationWindow } from "@/api/participation";
 export type CaseState = Case["state"];
 export type CaseEvent = Case["history"][number];
+export type KernelEvent = CaseEventRequest["event"];
 export type WindowKind = keyof typeof KINDS;
 export type WindowStatus = ParticipationWindow["status"];
 

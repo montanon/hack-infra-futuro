@@ -16,7 +16,7 @@ import {
 import { useCase, useParticipation, type CaseEvent, type CaseParticipation } from "./data";
 import { Participation } from "./Participation";
 import { nextDeadline } from "./deadlines";
-import { ACTOR, moment, PHASE_LABEL, STAGE, stageLabel } from "./words";
+import { ACTOR, eventLabel, moment, PHASE_LABEL, STAGE, stageLabel } from "./words";
 
 /** One case for a neighbour: where it stands, what comes next, what happened, and how to take part. */
 export function CasePage({ caseId, onBack }: { caseId: number; onBack: () => void }) {
@@ -122,7 +122,12 @@ function Follow() {
 function describe(event: CaseEvent): string {
   switch (event.kind) {
     case "step":
-      return event.to_state === null ? "Avanzó de etapa" : stageLabel(event.to_state);
+      // By the event, not the target state: a step that stays in its state (closing a
+      // participation round) would otherwise read as a repeat of the row before it.
+      return (
+        (event.event === null ? null : eventLabel(event.event)) ??
+        (event.to_state === null ? "Avanzó de etapa" : stageLabel(event.to_state))
+      );
     case "rejection":
       return "Se intentó un paso que la ley no permite en esta etapa";
     default:

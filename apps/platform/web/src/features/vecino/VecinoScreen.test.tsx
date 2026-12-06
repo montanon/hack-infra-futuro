@@ -196,7 +196,7 @@ describe("a case for a neighbour", () => {
       "La participación ciudadana cierra el 20 de diciembre de 2026"
     );
     const timeline = screen.getByRole("list", { name: "Historia del proyecto" });
-    expect(within(timeline).getByText("En evaluación ambiental")).toBeInTheDocument();
+    expect(within(timeline).getByText("El SEA acogió el proyecto a trámite")).toBeInTheDocument();
     expect(within(timeline).getByText("SEA · RSEIA art. 31")).toBeInTheDocument();
     expect(within(timeline).getByText("31 oct 2023")).toBeInTheDocument();
   });
@@ -222,6 +222,30 @@ describe("a case for a neighbour", () => {
     expect(await screen.findByText("Simulación")).toBeInTheDocument();
     const timeline = screen.getByRole("list", { name: "Historia del proyecto" });
     expect(within(timeline).getByText("Se asume admitido: Res. 20239900150")).toBeInTheDocument();
+  });
+
+  it("names a step that stays in its state by its event, not as a repeat", async () => {
+    const closePac = {
+      ...STEP,
+      seq: 2,
+      event: "close_pac",
+      actor: "clock",
+      from_state: "adenda_review",
+      to_state: "adenda_review",
+      legal_source: "Ley 19.300 art. 29",
+    };
+    client.getCase.mockResolvedValue({
+      ...CASE,
+      state: "adenda_review",
+      history: [STEP, closePac],
+    });
+    openCase();
+    renderWithQuery(<VecinoScreen />);
+    const timeline = await screen.findByRole("list", { name: "Historia del proyecto" });
+    expect(within(timeline).getByText("Se cerró la participación ciudadana")).toBeInTheDocument();
+    expect(
+      within(timeline).queryByText("Se revisan las respuestas del titular")
+    ).not.toBeInTheDocument();
   });
 
   it("shows loading placeholders while the case loads", () => {
