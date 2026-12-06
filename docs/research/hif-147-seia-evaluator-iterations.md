@@ -126,3 +126,29 @@ verbatim gold text, no personal names), and what was changed to fix them.
   - *Format.* 16 observations against 123 scored gold rows; `aclaracion_o_estudio` never used.
   - *Summary.* The overall summary listed only the agent's own findings, omitted the main
     review themes, and had a grammar slip.
+- **Changes** (evaluated in iteration 2):
+  - `4116860` (definition and guide). New section 11, a generic round-1 review checklist for a
+    DIA: a formal pass for every chapter (malformed figures and counts, unfinished text,
+    leftovers from other projects, a norm, territory or policy version that does not apply,
+    works missing from tables, analyses limited to one phase, cross-chapter mismatches, cited
+    support that is not attached, invalid reasons to skip an analysis) and an evaluator pass
+    per ICSARA chapter (typical clarification, study, reminder and voluntary-commitment
+    requests). Flow step 4 walks the 11 chapters one by one with both passes. Section 6 says
+    when to use `aclaracion_o_estudio` (including doubtful permit applicability) and that most
+    round-1 observations are expert judgement. Rule 5 lists the topic of each RSEIA
+    common-content article (art. 12 only for modifications). New rules 11-15: cover every
+    chapter and expect many dozens of observations; no figure-by-figure cross-checks unless
+    both values are quoted, comparable and define the project; no observations on PDF
+    extraction artefacts; none on e-SEIA system fields or declared attachments; the summary
+    names the main themes.
+  - `90dfb2a` (code). The round-1 user prompt ends with `ROUND_ONE_CLOSING_REMINDER`, restating
+    the key rules after the filing (the filing is hundreds of thousands of tokens long). New
+    test for it.
+  - Verification: `uv run pytest tests/platform/test_seia_evaluator_agent.py -q` (24 passed);
+    `make check-fast` with the push environment (exit 0).
+- **Anti-overfitting check:** `grep -rniF -f <terms> --include='*.py' --include='*.md'
+  apps/platform/api/platform_api/services/seia_evaluator/`, where `<terms>` is the case id
+  plus the evaluator's `caseSpecificTerms` (51 terms): 14 hits, all pre-existing (the case
+  label in the developer guide's split-decision text, which the task requires, and one corpus
+  gold file path in a code comment); 0 hits in the definition; 0 hits in the lines added this
+  iteration (`git diff -U0 | grep '^+' | grep -ciF -f <terms>`).
