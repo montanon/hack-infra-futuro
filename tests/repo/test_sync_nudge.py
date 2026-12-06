@@ -224,3 +224,9 @@ def test_a_late_caller_still_gets_a_budget(clone: Path, monkeypatch: pytest.Monk
     monkeypatch.setattr(nudge.time, "monotonic", lambda: real() + 10 * nudge.BUDGET)
     _git(clone, "switch", "-q", "-c", "feat/x", "origin/seba")
     assert nudge.nudges(str(clone)) == []
+
+
+def test_a_run_whose_budget_is_spent_stops_calling_git(clone: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Inside a run the budget still bounds the hook (the SessionStart timeout is 20 s)."""
+    monkeypatch.setattr(nudge, "_deadline", [nudge.time.monotonic() - 1])
+    assert nudge.git(str(clone), "rev-parse", "HEAD") is None
