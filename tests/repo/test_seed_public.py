@@ -6,6 +6,7 @@ file it reads must be in the image, and the private `data/seia` submodule must n
 """
 
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -66,3 +67,33 @@ def test_deploy_runs_the_seed_only_when_asked() -> None:
     assert '[[ "$code" == 0 ]]' in text, "a failed seed must fail the deploy"
     workflow = (ROOT / ".github/workflows/deploy.yml").read_text()
     assert "inputs.seed && '--seed'" in workflow
+
+
+def test_the_private_export_is_git_ignored_and_only_its_readme_is_tracked() -> None:
+    ignored = subprocess.run(
+        ["git", "check-ignore", "-q", "data/private/icsara_text.json"], cwd=ROOT, check=False
+    ).returncode
+    assert ignored == 0, "data/private/icsara_text.json must be git-ignored"
+    readme = subprocess.run(["git", "check-ignore", "-q", "data/private/README.md"], cwd=ROOT, check=False).returncode
+    assert readme == 1, "data/private/README.md must not be ignored"
+    tracked = subprocess.run(
+        ["git", "ls-files", "data/private"], cwd=ROOT, check=True, capture_output=True, text=True
+    ).stdout.split()
+    assert tracked == ["data/private/README.md"]
+
+
+def test_the_image_admits_the_observation_text_export_and_nothing_else_private() -> None:
+    lines = (ROOT / ".dockerignore").read_text().split()
+    private = [line for line in lines if line.startswith("!data/") and not line.startswith("!data/seed/")]
+    # The README keeps the directory in the context, so the COPY works when the export is absent (CI, a clone).
+    assert private == ["!data/private/README.md", "!data/private/icsara_text.json"]
+    copies = re.findall(r"^COPY\s+(\S+)\s+(\S+)", (ROOT / "apps/platform/api/Dockerfile").read_text(), re.MULTILINE)
+    assert ("data/private", "data/private") in copies
+    assert (ROOT / "data/private/README.md").is_file()
+
+
+def test_deploy_exports_the_observation_text_before_it_builds() -> None:
+    text = (ROOT / "scripts" / "deploy.sh").read_text()
+    export = text.index("python -m scripts.seia_replay.observation_text export")
+    assert export < text.index("docker compose build")
+    assert "the image goes without the ICSARA observation text" in text

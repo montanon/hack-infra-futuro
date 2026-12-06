@@ -97,7 +97,8 @@ def _summary(slug: str, report: SeedReport) -> str:
 def _public_summary(slug: str, report: PublicSeedReport) -> str:
     return (
         f"{slug} (public): {CASES[report.expediente].name} ({report.expediente}): no replay case (its record is "
-        f"private), {report.icsara_rounds} ICSARA rounds, {report.observations} gold observations (keys only), "
+        f"private), {report.icsara_rounds} ICSARA rounds, {report.observations} gold observations "
+        f"({report.texts} given text), "
         f"{report.windows} participation windows; simulation case {report.simulation_case_id}"
     )
 

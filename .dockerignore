@@ -12,6 +12,10 @@
 !scripts/**
 !data/seed/**
 !.agents/skills/corpus/seia/gold/**
+# The ICSARA observation texts the public seed fills in (observation_text.py export); git-ignored, absent in CI.
+# The README is there so the directory always exists for the Dockerfile's COPY. Nothing else of data/private.
+!data/private/README.md
+!data/private/icsara_text.json
 # platform-web builds with the repo root as context and needs its own tree
 !apps/platform/web/**
 apps/platform/web/node_modules/

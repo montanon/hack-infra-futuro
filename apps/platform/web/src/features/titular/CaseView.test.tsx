@@ -12,6 +12,8 @@ const api = vi.hoisted(() => ({
   uploadCaseDocument: vi.fn(),
   applyCaseEvent: vi.fn(),
   newIdempotencyKey: vi.fn(() => "key-1"),
+  listIcsaraAnswers: vi.fn(),
+  saveIcsaraAnswer: vi.fn(),
 }));
 vi.mock("@/api/client", () => api);
 const participation = vi.hoisted(() => ({ getCaseParticipation: vi.fn() }));
@@ -41,6 +43,7 @@ describe("CaseView", () => {
       expedientes: [{ name: "Línea Kimal – Lo Aguirre", url: EXPEDIENTE }],
     });
     api.listCaseIcsaras.mockResolvedValue([ICSARA]);
+    api.listIcsaraAnswers.mockResolvedValue([]);
     window.localStorage.clear();
   });
 
@@ -61,7 +64,9 @@ describe("CaseView", () => {
 
   it("leads with the Adenda and sums up the ICSARA: loaded, answered and its deadline", async () => {
     api.getCase.mockResolvedValue(AWAITING);
-    window.localStorage.setItem("hif.titular.adenda.42.7", JSON.stringify({ "101": "Listo." }));
+    api.listIcsaraAnswers.mockResolvedValue([
+      { observation_id: 101, text: "Listo.", updated_at: "2026-12-05T15:00:00Z" },
+    ]);
     open();
 
     expect(await screen.findByText("2 observaciones cargadas · 1 respondidas")).toBeInTheDocument();
