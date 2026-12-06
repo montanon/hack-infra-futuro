@@ -9,7 +9,6 @@ from pydantic_ai import UnexpectedModelBehavior, UsageLimitExceeded
 from pydantic_ai.messages import UserPromptPart
 
 from platform_api.services import seia_evaluator
-from platform_api.services.seia_evaluator import run_round_one as round_one_cli
 from platform_api.services.seia_evaluator.context_packs import ContextPack, ContextPackMetadata, PackKind
 from platform_api.services.seia_evaluator.evaluation_contracts import (
     ComplementaryIcsaraProposal,
@@ -43,8 +42,10 @@ from tests.platform.seia_evaluator_support import (
     SYNTHETIC_FILED_ON,
     Args,
     Script,
+    Step,
     call,
     complementary_args,
+    evaluator_limits,
     follow_up_args,
     round_one_args,
     round_one_request,
@@ -68,21 +69,14 @@ def block_model_requests(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(pydantic_ai.models, "ALLOW_MODEL_REQUESTS", False)
 
 
-async def run_round_one(
-    script: Script,
-    *,
-    similar_projects: SimilarProjectsFinder = placeholder_similar_projects,
-    context_packs: tuple[ContextPack, ...] = (),
-    excluded_expedientes: frozenset[str] = frozenset(),
-) -> RoundOneEvaluation:
+async def run_round_one(script: Script, *, context_packs: tuple[ContextPack, ...] = ()) -> RoundOneEvaluation:
     with round_one_agent.override(model=script.model):
         return await evaluate_round_one(
             round_one_request(),
             velum_settings(),
             unreachable_client(),
-            similar_projects=similar_projects,
+            limits=evaluator_limits(),
             context_packs=context_packs,
-            excluded_expedientes=excluded_expedientes,
         )
 
 
@@ -154,6 +148,14 @@ async def test_a_valid_round_one_output_comes_back_typed() -> None:
     assert [tool.name for tool in script.turns[0][1].output_tools] == [ROUND_ONE_OUTPUT_TOOL]
 
 
+async def test_round_one_offers_the_model_no_tools() -> None:
+    script = Script(call(ROUND_ONE_OUTPUT_TOOL, round_one_args(1)))
+
+    await run_round_one(script)
+
+    assert script.turns[0][1].function_tools == []
+
+
 async def test_a_schema_invalid_output_is_sent_back_and_corrected() -> None:
     script = Script(
         call(ROUND_ONE_OUTPUT_TOOL, round_one_args(1, category="categoria_inventada")),
@@ -200,34 +202,40 @@ async def test_output_that_stays_invalid_gives_up_after_the_output_retries() -> 
     assert len(script.turns) == 1 + velum_settings().output_retries
 
 
-def test_the_command_line_runs_round_one_on_a_request_file_and_writes_the_evaluation(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    request_path = tmp_path / "request.json"
-    request_path.write_text(round_one_request().model_dump_json(), encoding="utf-8")
-    output_path = tmp_path / "runs" / "evaluation.json"
-    monkeypatch.setattr(round_one_cli, "get_velum_settings", velum_settings)
-    script = Script(call(ROUND_ONE_OUTPUT_TOOL, round_one_args(1, 2)))
-    with round_one_agent.override(model=script.model):
-        round_one_cli.main([str(request_path), str(output_path)])
-    written = RoundOneEvaluation.model_validate_json(output_path.read_text(encoding="utf-8"))
-    assert written == RoundOneEvaluation.model_validate(round_one_args(1, 2))
-    assert "Consumo de agua de enfriamiento sin cifra." in str(script.turns[0][0][0])
+# ── Round 2: the similar-projects tool ──────────────────────────────────────────
 
 
-# ── Round 1: the similar-projects tool ──────────────────────────────────────────
+async def run_round_two(
+    script: Script,
+    *,
+    similar_projects: SimilarProjectsFinder = placeholder_similar_projects,
+    excluded_expedientes: frozenset[str] = frozenset(),
+) -> ComplementaryIcsaraProposal | VerdictProposal:
+    with round_two_agent.override(model=script.model):
+        return await evaluate_round_two(
+            round_two_request(),
+            velum_settings(),
+            unreachable_client(),
+            limits=evaluator_limits(),
+            similar_projects=similar_projects,
+            excluded_expedientes=excluded_expedientes,
+        )
+
+
+def round_two_output() -> Step:
+    return call(COMPLEMENTARY_ICSARA_OUTPUT_TOOL, complementary_args(follow_up_args("1.1", "reitera", 2)))
 
 
 async def test_an_unavailable_similar_projects_system_is_reported_and_the_run_completes() -> None:
-    script = Script(call(TOOL, {"typology": "b.1"}), call(ROUND_ONE_OUTPUT_TOOL, round_one_args(1)))
+    script = Script(call(TOOL, {"typology": "b.1"}), round_two_output())
 
-    result = await run_round_one(script)
+    result = await run_round_two(script)
 
     answer = tool_answer(script, 1)
     assert answer.available is False
     assert answer.projects == []
     assert "no los inventes" in answer.note
-    assert result.observations[0].number == 1
+    assert isinstance(result, ComplementaryIcsaraProposal)
 
 
 @pytest.mark.parametrize(
@@ -236,13 +244,13 @@ async def test_an_unavailable_similar_projects_system_is_reported_and_the_run_co
     ids=["blank-typology", "limit-zero", "limit-over-max"],
 )
 async def test_bad_tool_arguments_are_retried_and_the_run_completes(bad_args: Args) -> None:
-    script = Script(call(TOOL, bad_args), call(ROUND_ONE_OUTPUT_TOOL, round_one_args(1)))
+    script = Script(call(TOOL, bad_args), round_two_output())
 
-    result = await run_round_one(script)
+    result = await run_round_two(script)
 
     (retry,) = script.retry_prompts(1)
     assert retry.tool_name == TOOL
-    assert result.observations[0].number == 1
+    assert isinstance(result, ComplementaryIcsaraProposal)
 
 
 class RecordingFinder:
@@ -279,11 +287,9 @@ async def test_the_tool_passes_the_denylist_and_cutoff_and_drops_denied_or_late_
             precedent("undated", None),
         ]
     )
-    script = Script(
-        call(TOOL, {"typology": "b.1", "region": "Metropolitana"}), call(ROUND_ONE_OUTPUT_TOOL, round_one_args(1))
-    )
+    script = Script(call(TOOL, {"typology": "b.1", "region": "Metropolitana"}), round_two_output())
 
-    await run_round_one(script, similar_projects=finder, excluded_expedientes=frozenset({"denied-by-caller"}))
+    await run_round_two(script, similar_projects=finder, excluded_expedientes=frozenset({"denied-by-caller"}))
 
     ((query, excluded, filed_before, limit),) = finder.calls
     assert query.typology == "b.1"
@@ -300,15 +306,10 @@ async def test_a_model_that_calls_the_tool_forever_hits_the_usage_limit() -> Non
     script = Script(call(TOOL, {"typology": "b.1"}))
 
     with pytest.raises(UsageLimitExceeded):
-        await run_round_one(script, similar_projects=RecordingFinder([]))
+        await run_round_two(script, similar_projects=RecordingFinder([]))
 
 
-# ── Round 2 ─────────────────────────────────────────────────────────────────────
-
-
-async def run_round_two(script: Script) -> ComplementaryIcsaraProposal | VerdictProposal:
-    with round_two_agent.override(model=script.model):
-        return await evaluate_round_two(round_two_request(), velum_settings(), unreachable_client())
+# ── Round 2: outputs ────────────────────────────────────────────────────────────
 
 
 async def test_round_two_returns_a_complementary_icsara_in_phase_p2b() -> None:

@@ -30,7 +30,7 @@ from platform_api.services.seia_evaluator.evaluation_contracts import (
     RoundTwoRequest,
     SpecialNeed,
 )
-from platform_api.settings import VelumSettings
+from platform_api.settings import SeiaEvaluatorSettings, VelumSettings
 
 KEY = "rk_test_not_a_real_key"
 SYNTHETIC_EXPEDIENTE_ID = "9000000001"
@@ -43,6 +43,13 @@ Step = Callable[[list[ModelMessage], AgentInfo], ModelResponse]
 
 def velum_settings() -> VelumSettings:
     return VelumSettings(api_key=KEY, _env_file=None)  # type: ignore[arg-type,call-arg]  # str coerces to SecretStr; _env_file is pydantic-settings' init kwarg
+
+
+def evaluator_limits(**overrides: object) -> SeiaEvaluatorSettings:
+    """The evaluator's default limits with ``overrides``. Every field is passed, so the environment, which
+    pydantic-settings reads only for fields left out, cannot change them."""
+    defaults = {name: field.default for name, field in SeiaEvaluatorSettings.model_fields.items()}
+    return SeiaEvaluatorSettings.model_validate(defaults | overrides)
 
 
 def _unreachable(request: httpx2.Request) -> httpx2.Response:

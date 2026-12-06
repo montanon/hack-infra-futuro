@@ -29,7 +29,9 @@ but its evaluation starts only after round 1 passes its bar.
 | `similar_projects.py` | The similar-projects query/result models, the finder protocol and the placeholder finder |
 | `seia_evaluator_tools.py` | `SeiaEvaluatorDeps` (frozen dataclass) and the `find_similar_projects` tool |
 | `seia_evaluator_agent.py` | Module docstring (glossary, example workflow, expediente URLs, knowledge paths), the two agents, validators and `evaluate_round_one` / `evaluate_round_two` |
-| `run_round_one.py` | Command line: runs `evaluate_round_one` live on a `RoundOneRequest` JSON file and writes the `RoundOneEvaluation` JSON |
+| `filing_dedupe.py` | Deterministic removal of repeated filing text (input variant `dedupe`) and the input size for logs |
+| `run_record.py` | `RunRecord`: usage, each request's time, finish reason and tokens, filled while a run goes |
+| `run_round_one.py` | Command line: runs `evaluate_round_one` live on a `RoundOneRequest` JSON file, writes the `RoundOneEvaluation` JSON and `run-meta.json`; also the endpoint probe |
 
 Data flow:
 
@@ -40,7 +42,10 @@ evaluation_contracts  ->  context_packs  ->  similar_projects  ->  seia_evaluato
 
 One run, round 1:
 
-1. The caller builds a `RoundOneRequest` and calls `evaluate_round_one(request, settings, http_client, ...)`.
+1. The caller builds a `RoundOneRequest` and calls `evaluate_round_one(request, settings, http_client,
+   limits=..., input_variant=..., record=...)`. With `input_variant=dedupe`, `filing_dedupe` first drops
+   page headers and footers and replaces later copies of a line with `[repetido de <sección>, p. N]`
+   (identical text only; the caller's request is not changed).
 2. The entry point builds `SeiaEvaluatorDeps`: the context-pack registry, a `ContextPackSelector`
    for phase `p2a`, the similar-projects finder, the denylist (`excluded_expedientes` plus the
    request's own `expediente_id`) and the cutoff `filed_before = project.filed_on`.
@@ -50,25 +55,40 @@ One run, round 1:
    checklist, the category order and chapter-ownership table of section 6, rules 5 and 11 to 19)
    after the filing, because a filing of hundreds of thousands of tokens pushes the definition
    far back in the context.
-4. The model may call `find_similar_projects`. The tool passes the deps' denylist and cutoff to
-   the finder (never values from the model) and filters the results again after the call.
+4. Round 1 has no tools: while the similar-projects finder is a placeholder, a tool round trip
+   would resend the whole filing for an answer that is always "unavailable".
 5. The model ends by calling `entregar_icsara`. Pydantic AI validates the schema; the output
    validator checks numbering and categories. A failure goes back to the model as a retry.
-6. Usage limits (`DEFAULT_USAGE_LIMITS`: 8 requests, 4 tool calls) stop a looping model with
-   `UsageLimitExceeded`. Exhausted output retries raise `UnexpectedModelBehavior`.
+6. Limits (`SeiaEvaluatorSettings`, `PLATFORM_SEIA_EVALUATOR_*`, ADR-0035) end the run with a typed
+   error, never retried:
+   - **3,000,000 total tokens per run** (`MAX_TOTAL_TOKENS`): input and output, reasoning included,
+     of every request, output retries included; checked after each response (`UsageLimitExceeded`);
+   - 900,000 input tokens per request (`MAX_REQUEST_INPUT_TOKENS`, at most Luna's 922,000);
+   - one request plus `output_retries` requests in round 1 (`UsageLimitExceeded`);
+   - a 900 s attempt and one SDK transport retry (`REQUEST_TIMEOUT_SECONDS`,
+     `TRANSPORT_MAX_RETRIES`), replacing the endpoint's values, since a transport retry is billed
+     but never counted by the cap;
+   - a 3,600 s run deadline (`RUN_TIMEOUT_SECONDS`, `TimeoutError`).
+   Exhausted output retries raise `UnexpectedModelBehavior`. A response without usage would leave
+   the cap unenforced: `run_round_one.py` turns `UsageLimitUnavailableWarning` into an error, and
+   any other runner (the production job, HIF-219) must do the same.
 
-Round 2 is the same with phase `p2b`, two output tools, and a validator that checks
-`parent_number` against the round-1 numbers in the request.
+Round 2 is the same with phase `p2b`, two output tools, the `find_similar_projects` tool (8
+requests and 4 tool calls at most), and a validator that checks `parent_number` against the
+round-1 numbers in the request. The tool passes the deps' denylist and cutoff to the finder
+(never values from the model) and filters the results again after the call.
 
 ## Model and configuration
 
-- The model comes only from `platform_api.services.llm` (ADR-0026, python.md rule 10):
-  `velum_model(settings, http_client)`. The agents are module-level `Agent(None, ...,
-  defer_model_check=True)` and get the model per run. Do not instantiate an OpenAI or Pydantic AI
-  model or client in this package.
-- Configuration is `VelumSettings` in `platform_api/settings.py` (`PLATFORM_VELUM_*`). The API key
-  is `PLATFORM_VELUM_API_KEY` and comes from `.env` only (template: `.env.sample`). Never put a key
-  in code, tests or docs; tests use a fake key with `_env_file=None`.
+- The model comes only from `platform_api.services.llm` (ADR-0026, ADR-0035, python.md rule 10):
+  `responses_model(settings, http_client)`, over the Responses API. The agents are module-level
+  `Agent(None, ..., defer_model_check=True)` and get the model per run. Do not instantiate an
+  OpenAI or Pydantic AI model or client in this package.
+- The endpoint is `get_model_endpoint_settings()`: `PLATFORM_LLM_PROVIDER` `velum` (default,
+  `VelumSettings`, `PLATFORM_VELUM_*`) or `openai` (`OpenAISettings`, `PLATFORM_OPENAI_*`,
+  `gpt-6-luna`, reasoning effort `medium` unless `PLATFORM_OPENAI_REASONING_EFFORT` says otherwise).
+  Keys come from `.env` only (template: `.env.sample`). Never put a key in code, tests or docs;
+  tests use a fake key with `_env_file=None`.
 - The output-retry budget is `settings.output_retries` (`AgentRetries(output=...)`).
 - Pydantic AI is pinned at 2.79.0 (`pydantic-ai-slim[openai]`, from PR #106 / HIF-109).
 
@@ -98,18 +118,24 @@ added for this agent yet.
 
 ## Running round 1 live
 
-`run_round_one.py` runs the real agent on Velum, for evaluation runs by hand or by a loop:
+`run_round_one.py` runs the real agent on the selected endpoint, for evaluation runs by hand or by a
+loop:
 
 ```sh
-uv run python -m platform_api.services.seia_evaluator.run_round_one REQUEST.json OUTPUT.json
+PLATFORM_LLM_PROVIDER=openai uv run python -m platform_api.services.seia_evaluator.run_round_one \
+    REQUEST.json OUTPUT.json [--input full|dedupe] [--probe-tokens N]
 ```
 
-`REQUEST.json` is a `RoundOneRequest`; `OUTPUT.json` receives the `RoundOneEvaluation`. Run it
-from the repository root, where `get_velum_settings` reads `PLATFORM_VELUM_API_KEY` from `.env`.
-A large filing can take longer than the default 120 s per attempt: raise
-`PLATFORM_VELUM_TIMEOUT_SECONDS` in the environment for that run. Velum errors (bad key, quota,
-outage) propagate unchanged. Keep request and output files of real cases outside the repository
-(`data/seia` content is private).
+`REQUEST.json` is a `RoundOneRequest`; `OUTPUT.json` receives the `RoundOneEvaluation`, and
+`run-meta.json` beside it the commit (and whether the tree was dirty), the request's sha256, the
+endpoint (provider, API, model, reasoning effort), the limits, the input variant and its size
+before and after dedupe, and per attempt the outcome, error type, usage (requests, input, cached,
+output and reasoning tokens), Pydantic AI's cost estimate and each request's time and finish
+reason. It holds no filing or output text, and it is written when the run fails too. Run it from
+the repository root, where the settings read `.env`. Endpoint errors (bad key, quota, outage)
+propagate unchanged. `--probe-tokens N` is the endpoint probe of ADR-0035: the filing is cut to
+about N tokens and the run tried up to 3 times; `run-meta.json` says `passed`. Keep request and
+output files of real cases outside the repository (`data/seia` content is private).
 
 A test asserts that the definition contains no marker of a held-out test case (its id, name,
 owner or commune). Keep it passing: the definition is a prompt, and any test-case content in it
@@ -277,6 +303,9 @@ test gold stay in `data/seia`.
   the wrapper must keep filtering. Adding the cutoff in the package is an ADR-0023-level change.
   It also needs the package in the Docker image.
 - **Velum context size** is not in the corpus; set the context budget once known.
+- **Overfitting debt**: the section 11 checklist of the definition paraphrases what the agent
+  missed in ST5, the development case. It stays as is while the measurement runs keep the prompt
+  fixed; generalise it (by chapter, without ST5 detail) before scoring a clean test case.
 - **Chapter vocabulary**: reuse `hif_similares.themes.Theme` (the 11 DIA ICSARA chapters) for
   `chapter`, so both packages share one vocabulary; EIA chapters need an extension.
 - **PAS families**: the `pas` need may split into `pas:<family>` (health, CONAF, DGA, CMN, rural land).

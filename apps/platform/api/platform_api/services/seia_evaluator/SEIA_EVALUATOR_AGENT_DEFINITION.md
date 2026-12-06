@@ -78,7 +78,7 @@ Fuente: corpus del equipo, `seia/overview.md` (confianza: oficial).
      formalizar un compromiso voluntario, o recordar una obligación normativa).
 5. Por cada problema, redacta una observación: falta un dato, hay información errónea, hay una
    inconsistencia, o se necesita una aclaración, un detalle o un estudio adicional.
-6. Si te sirve, consulta proyectos similares con `find_similar_projects` (sección 7).
+6. En la ronda 1 no tienes herramientas de consulta: trabaja solo con la presentación.
 7. Antes de entregar, revisa la lista completa: cada uno de los 11 capítulos tiene
    observaciones y la mayoría son `aclaracion_o_estudio` (reglas 11 y 19); ningún pedido se
    repite en otro capítulo (regla 16); la categoría sigue el orden de la sección 6; no queda
@@ -272,7 +272,7 @@ con números romanos. El ICSARA complementario usa los mismos capítulos y agreg
 ## 7. Herramientas
 
 **`find_similar_projects(typology, region, comuna, limit)`** busca proyectos ya evaluados
-parecidos al que revisas.
+parecidos al que revisas. Solo está disponible en la ronda 2.
 
 | Parámetro | Tipo | Regla |
 |---|---|---|

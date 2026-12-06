@@ -82,17 +82,19 @@ Where a development agent finds knowledge
 - This folder: ``SEIA_EVALUATOR_AGENT_DEFINITION.md`` (the behaviour) and
   ``SEIA_EVALUATOR_DEVELOPER_GUIDE.md`` (architecture, tests, extension, open points).
 
-The model comes only from ``platform_api.services.llm.velum_model`` (ADR-0026); the key is
-``PLATFORM_VELUM_API_KEY``, read by ``VelumSettings``.
+The model comes only from ``platform_api.services.llm.responses_model`` (ADR-0026, ADR-0035), for the
+endpoint ``PLATFORM_LLM_PROVIDER`` selects; ``SeiaEvaluatorSettings`` bounds every run (tokens, time).
 """
 
+import asyncio
 from pathlib import Path
 
 import httpx2
 from pydantic_ai import Agent, AgentRetries, ModelRetry, RunContext, ToolOutput
+from pydantic_ai.models import Model
 from pydantic_ai.usage import UsageLimits
 
-from platform_api.services.llm import velum_model
+from platform_api.services.llm import responses_model
 from platform_api.services.seia_evaluator.context_packs import (
     CONTEXT_PACKS,
     ContextPack,
@@ -112,9 +114,11 @@ from platform_api.services.seia_evaluator.evaluation_contracts import (
     SeiaPhase,
     VerdictProposal,
 )
+from platform_api.services.seia_evaluator.filing_dedupe import InputVariant, prepare_round_one_request
+from platform_api.services.seia_evaluator.run_record import RunRecord, run_recorded
 from platform_api.services.seia_evaluator.seia_evaluator_tools import SeiaEvaluatorDeps, seia_evaluator_toolset
 from platform_api.services.seia_evaluator.similar_projects import SimilarProjectsFinder, placeholder_similar_projects
-from platform_api.settings import VelumSettings
+from platform_api.settings import ModelEndpointSettings, SeiaEvaluatorSettings, get_seia_evaluator_settings
 
 DEFINITION_PATH = Path(__file__).with_name("SEIA_EVALUATOR_AGENT_DEFINITION.md")
 
@@ -126,8 +130,10 @@ def load_agent_definition() -> str:
 
 AGENT_DEFINITION = load_agent_definition()
 
-# A round is one or two tool calls and an output call; a few retries fit, a looping model does not.
-DEFAULT_USAGE_LIMITS = UsageLimits(request_limit=8, tool_calls_limit=4)
+# Round 2 may call the similar-projects tool: one or two tool calls and an output call; a few retries
+# fit, a looping model does not. Round 1 has no tool, so it is one request plus its output retries.
+ROUND_TWO_REQUEST_LIMIT = 8
+ROUND_TWO_TOOL_CALLS_LIMIT = 4
 
 ROUND_ONE_OUTPUT_TOOL = "entregar_icsara"
 COMPLEMENTARY_ICSARA_OUTPUT_TOOL = "entregar_icsara_complementario"
@@ -159,7 +165,8 @@ round_one_agent: Agent[SeiaEvaluatorDeps, RoundOneEvaluation] = Agent(
     deps_type=SeiaEvaluatorDeps,
     output_type=ToolOutput(RoundOneEvaluation, name=ROUND_ONE_OUTPUT_TOOL),
     instructions=AGENT_DEFINITION,
-    toolsets=[seia_evaluator_toolset],
+    # No tools while the similar-projects finder is a placeholder: each tool round trip resends the
+    # whole filing, for an answer that is always "unavailable".
     defer_model_check=True,
     name="seia_evaluator_round_one",
 )
@@ -240,56 +247,86 @@ def _deps(
     )
 
 
+def _model(settings: ModelEndpointSettings, limits: SeiaEvaluatorSettings, http_client: httpx2.AsyncClient) -> Model:
+    """The endpoint's model with the evaluator's attempt timeout and transport retries."""
+    tuned = settings.model_copy(
+        update={"timeout_seconds": limits.request_timeout_seconds, "max_retries": limits.transport_max_retries}
+    )
+    return responses_model(tuned, http_client)
+
+
+def _usage_limits(limits: SeiaEvaluatorSettings, *, request_limit: int, tool_calls_limit: int | None) -> UsageLimits:
+    return UsageLimits(
+        request_limit=request_limit,
+        tool_calls_limit=tool_calls_limit,
+        total_tokens_limit=limits.max_total_tokens,
+        per_request_input_tokens_limit=limits.max_request_input_tokens,
+    )
+
+
 async def evaluate_round_one(
     request: RoundOneRequest,
-    settings: VelumSettings,
+    settings: ModelEndpointSettings,
     http_client: httpx2.AsyncClient,
     *,
-    similar_projects: SimilarProjectsFinder = placeholder_similar_projects,
+    limits: SeiaEvaluatorSettings | None = None,
+    input_variant: InputVariant = InputVariant.FULL,
+    record: RunRecord | None = None,
     context_packs: tuple[ContextPack, ...] = CONTEXT_PACKS,
     excluded_expedientes: frozenset[str] = frozenset(),
-    usage_limits: UsageLimits = DEFAULT_USAGE_LIMITS,
 ) -> RoundOneEvaluation:
     """The summarised ICSARA the SEA would issue on the Titular's first filing.
 
-    Raises ``UsageLimitExceeded`` when the model loops, and ``UnexpectedModelBehavior`` when its
-    output stays invalid after ``settings.output_retries`` retries.
+    ``input_variant`` ``dedupe`` removes repeated text from the filing first (``filing_dedupe``).
+    ``record``, when given, receives the usage, each request and the input size, even if the run fails.
+    ``limits`` defaults to ``get_seia_evaluator_settings()``.
+
+    Raises ``UsageLimitExceeded`` past the token cap or the request limit (one request plus the
+    output retries), ``TimeoutError`` past the run deadline, and ``UnexpectedModelBehavior`` when the
+    output stays invalid after ``settings.output_retries`` retries. None of them is retried.
     """
+    limits = limits or get_seia_evaluator_settings()
+    record = record if record is not None else RunRecord()
+    prepared, record.input_before, record.input_after = prepare_round_one_request(request, input_variant)
     deps = _deps(
-        request.project,
+        prepared.project,
         SeiaPhase.P2A_ICSARA_ROUND_ONE,
-        similar_projects=similar_projects,
+        similar_projects=placeholder_similar_projects,
         context_packs=context_packs,
         excluded_expedientes=excluded_expedientes,
     )
     prompt = (
         "Presentación inicial del Titular (ronda 1). Evalúala y entrega el ICSARA resumido con "
-        f"`{ROUND_ONE_OUTPUT_TOOL}`.\n\n{request.model_dump_json(indent=2)}\n\n{ROUND_ONE_CLOSING_REMINDER}"
+        f"`{ROUND_ONE_OUTPUT_TOOL}`.\n\n{prepared.model_dump_json(indent=2)}\n\n{ROUND_ONE_CLOSING_REMINDER}"
     )
-    result = await round_one_agent.run(
-        prompt,
-        model=velum_model(settings, http_client),
-        deps=deps,
-        retries=AgentRetries(output=settings.output_retries),
-        usage_limits=usage_limits,
-    )
-    return result.output
+    async with asyncio.timeout(limits.run_timeout_seconds):
+        return await run_recorded(
+            round_one_agent,
+            prompt,
+            record,
+            model=_model(settings, limits, http_client),
+            deps=deps,
+            retries=AgentRetries(output=settings.output_retries),
+            usage_limits=_usage_limits(limits, request_limit=1 + settings.output_retries, tool_calls_limit=None),
+        )
 
 
 async def evaluate_round_two(
     request: RoundTwoRequest,
-    settings: VelumSettings,
+    settings: ModelEndpointSettings,
     http_client: httpx2.AsyncClient,
     *,
+    limits: SeiaEvaluatorSettings | None = None,
+    record: RunRecord | None = None,
     similar_projects: SimilarProjectsFinder = placeholder_similar_projects,
     context_packs: tuple[ContextPack, ...] = CONTEXT_PACKS,
     excluded_expedientes: frozenset[str] = frozenset(),
-    usage_limits: UsageLimits = DEFAULT_USAGE_LIMITS,
 ) -> RoundTwoEvaluation:
     """The SEA's review of an Adenda: a summarised ICSARA complementario, or a verdict proposal for the ICE.
 
-    Raises as ``evaluate_round_one`` does.
+    Raises as ``evaluate_round_one`` does; ``UsageLimitExceeded`` also when the model calls tools too often.
     """
+    limits = limits or get_seia_evaluator_settings()
     deps = _deps(
         request.project,
         SeiaPhase.P2B_ADENDA_REVIEW,
@@ -303,11 +340,15 @@ async def evaluate_round_two(
         f"con `{COMPLEMENTARY_ICSARA_OUTPUT_TOOL}` o una propuesta de veredicto con `{VERDICT_OUTPUT_TOOL}`."
         f"\n\n{request.model_dump_json(indent=2)}"
     )
-    result = await round_two_agent.run(
-        prompt,
-        model=velum_model(settings, http_client),
-        deps=deps,
-        retries=AgentRetries(output=settings.output_retries),
-        usage_limits=usage_limits,
-    )
-    return result.output
+    async with asyncio.timeout(limits.run_timeout_seconds):
+        return await run_recorded(
+            round_two_agent,
+            prompt,
+            record if record is not None else RunRecord(),
+            model=_model(settings, limits, http_client),
+            deps=deps,
+            retries=AgentRetries(output=settings.output_retries),
+            usage_limits=_usage_limits(
+                limits, request_limit=ROUND_TWO_REQUEST_LIMIT, tool_calls_limit=ROUND_TWO_TOOL_CALLS_LIMIT
+            ),
+        )
