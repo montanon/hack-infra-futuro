@@ -5,8 +5,8 @@ import { Button } from "@hif/web/ui";
 
 import type { ExpedienteFicha } from "./data";
 import { TimelineLegend } from "./TimelineLegend";
-import { CATEGORY_LABEL, categorize } from "./timelineCategories";
-import type { TimelineCategory } from "./timelineCategories";
+import { CATEGORY_LABEL, categorize } from "@/lib/timelineCategories";
+import type { TimelineCategory } from "@/lib/timelineCategories";
 import "./expediente-timeline.css";
 
 type TimelineRecord = ExpedienteFicha["records"][number];

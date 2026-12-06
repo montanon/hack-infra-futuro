@@ -7,16 +7,17 @@ import { SimilaresReport } from "./SimilaresReport";
 import { coverageLabel } from "./similaresLabels";
 
 describe("SimilaresReport", () => {
-  it("renders the six sections in order", () => {
+  it("renders the seven sections in order", () => {
     render(<SimilaresReport report={fullReport()} />);
     const headings = screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent);
-    expect(headings.slice(0, 6)).toEqual([
+    expect(headings.slice(0, 7)).toEqual([
       "1. Proyectos similares",
       "2. Historial de cada expediente",
       "3. Línea de tiempo unificada",
       "4. Catálogo unificado de problemas",
       "5. Predicción",
-      "6. Cobertura del resultado",
+      "6. Observaciones y rechazos de los similares",
+      "7. Cobertura del resultado",
     ]);
   });
 
@@ -213,7 +214,7 @@ describe("SimilaresReport", () => {
       const markdown = writeText.mock.calls[0]![0];
       expect(markdown).toContain("# Informe de proyectos similares");
       expect(markdown).toContain("## 1. Proyectos similares");
-      expect(markdown).toContain("## 6. Cobertura del resultado");
+      expect(markdown).toContain("## 7. Cobertura del resultado");
       expect(markdown).toContain("2161802015");
       expect(markdown).toContain("actuación 40");
       expect(markdown).toContain("Similares sin expediente disponible: 9999999999");

@@ -2466,8 +2466,59 @@
         "title": "RegionOut",
         "type": "object"
       },
+      "SimilarDocumentOut": {
+        "description": "One document of a similar's stored e-SEIA index (HIF-243).",
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "date",
+          "kind",
+          "title",
+          "url"
+        ],
+        "title": "SimilarDocumentOut",
+        "type": "object"
+      },
       "SimilarOut": {
         "properties": {
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/SimilarDocumentOut"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
           "estado": {
             "anyOf": [
               {
@@ -2492,6 +2543,24 @@
           "expediente_coverage": {
             "title": "Expediente Coverage",
             "type": "string"
+          },
+          "fetch_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "pending",
+                  "running",
+                  "done",
+                  "failed",
+                  "blocked"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fetch Status"
           },
           "id_expediente": {
             "title": "Id Expediente",
@@ -2588,7 +2657,9 @@
           "estado",
           "lon",
           "lat",
-          "expediente"
+          "expediente",
+          "documents",
+          "fetch_status"
         ],
         "title": "SimilarOut",
         "type": "object"

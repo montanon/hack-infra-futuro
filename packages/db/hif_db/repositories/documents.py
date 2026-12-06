@@ -26,6 +26,14 @@ class ProceedingDocumentRow:
 
 
 @dataclass(frozen=True)
+class ExpedienteDocumentRow:
+    expediente_id: int
+    document: Document
+    type_name: str | None
+    url: str | None  # as in ``ProceedingDocumentRow``
+
+
+@dataclass(frozen=True)
 class ProceedingRecords:
     proceedings: list[Proceeding]  # by filing date, undated last
     documents: list[ProceedingDocumentRow]
@@ -92,6 +100,30 @@ class DocumentRepository(BaseRepository[Document]):
             .order_by(col(Document.generated_at).nulls_last(), col(Document.id))
         )
         return ProceedingRecords(proceedings, [ProceedingDocumentRow(r[0], r[1], r[2], r[3]) for r in rows])
+
+    def for_expedientes(self, expediente_ids: list[int]) -> dict[int, list[ExpedienteDocumentRow]]:
+        """The stored documents of many expedientes in one query, grouped by expediente (no N+1)."""
+        if not expediente_ids:
+            return {}
+        first_url = (
+            select(func.min(DocumentFile.path))
+            .where(col(DocumentFile.document_id) == col(Document.id), col(DocumentFile.storage) == "seia-url")
+            .correlate(Document)
+            .scalar_subquery()
+        )
+        grouped: dict[int, list[ExpedienteDocumentRow]] = {}
+        rows = self.session.execute(
+            select(Document, col(DocumentType.name), first_url)
+            .outerjoin(DocumentType, col(DocumentType.id) == col(Document.document_type_id))
+            .where(col(Document.expediente_id).in_(expediente_ids))
+            .order_by(col(Document.generated_at).nulls_last(), col(Document.id))
+        )
+        for document, type_name, url in rows:
+            if document.expediente_id is not None:
+                grouped.setdefault(document.expediente_id, []).append(
+                    ExpedienteDocumentRow(document.expediente_id, document, type_name, url)
+                )
+        return grouped
 
     def with_files(self, document_id: int) -> DocumentWithFiles:
         """The document and its files; ``LookupError`` when no document has the id."""
