@@ -84,6 +84,30 @@ describe("CaseWorkspace", () => {
     expect(rowNames()).toEqual(["Kimal – Lo Aguirre"]);
   });
 
+  it("waits for the moves before saying nothing is waiting", async () => {
+    serve();
+    source.getCase.mockReturnValue(new Promise(() => undefined));
+    show();
+    expect(await screen.findByRole("status", { name: "Buscando lo que te toca" })).toBeVisible();
+    expect(screen.queryByText("Nada te espera por ahora")).not.toBeInTheDocument();
+    expect(chip(/^Te toca/)).toHaveTextContent(/^Te toca$/);
+  });
+
+  it("says it could not see the moves when every case fails, with a retry", async () => {
+    serve();
+    source.getCase.mockRejectedValue(new Error("down"));
+    show();
+    expect(await screen.findByText("No pudimos ver lo que te toca")).toBeInTheDocument();
+    expect(screen.queryByText("Nada te espera por ahora")).not.toBeInTheDocument();
+    expect(chip(/^Te toca/)).toHaveTextContent(/^Te toca$/);
+    source.getCase.mockImplementation((id: number) => Promise.resolve(DETAIL_OF[id]));
+    fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+    await waitFor(() => {
+      expect(rowNames()).toEqual(["Kimal – Lo Aguirre"]);
+    });
+    expect(chip(/^Te toca/)).toHaveTextContent("Te toca 1");
+  });
+
   it("opens on Seguidos for the vecino, with its empty state", async () => {
     serve();
     show("vecino");

@@ -1,5 +1,4 @@
 import {
-  Badge,
   Button,
   type Column,
   EmptyState,
@@ -21,20 +20,16 @@ import { ROLE_ACTOR, ROLE_HOME, type Role } from "../roles";
 import {
   type ChipId,
   collapse,
-  deadlineText,
   defaultNextMove,
-  instrumentOf,
   keeps,
   matches,
-  modeLabel,
   type NextMoveFn,
-  originLine,
   type SortKey,
   sortRows,
   rowOf,
   type WorkspaceRow,
 } from "./rows";
-import { stageChip } from "./stages";
+import { baseColumns } from "./columns";
 import { type CaseSource, useSetFollowing, useWorkspace } from "./useWorkspace";
 import "./workspace.css";
 
@@ -79,6 +74,8 @@ const EMPTY: Record<ChipId, { title: string; description: string }> = {
   todos: { title: "Aún no hay proyectos", description: "Cuando haya uno, aparecerá aquí." },
 };
 
+const TE_TOCA = { id: "tetoca", label: "Te toca" };
+
 const SORTS = [
   { value: "plazo", label: "Plazo" },
   { value: "paso", label: "Último paso" },
@@ -108,7 +105,7 @@ export function CaseWorkspace({
   actions,
   onOpen,
 }: CaseWorkspaceProps) {
-  const { list, detail, followed } = useWorkspace(source, ROLE_ACTOR[role], filters);
+  const { list, detail, followed, moves } = useWorkspace(source, ROLE_ACTOR[role], filters);
   const [chip, setChip] = useState<ChipId>(FIRST_CHIP[role]);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortKey>("plazo");
@@ -206,31 +203,21 @@ export function CaseWorkspace({
           setChip(id as ChipId);
         }}
         options={[
-          { id: "tetoca", label: "Te toca", count: count("tetoca") },
+          // "Te toca" has no count until the moves arrive.
+          moves === "ready" ? { ...TE_TOCA, count: count("tetoca") } : TE_TOCA,
           { id: "seguidos", label: "Seguidos", count: count("seguidos") },
           { id: "todos", label: "Todos" },
         ]}
       />
-      <Table
-        caption="Proyectos"
-        columns={table}
-        rows={rowsOf(main)}
-        rowKey={(r) => String(r.summary.id)}
-        onRowClick={open}
-        empty={older.length === 0 ? empty : undefined}
+      <Results
+        moves={chip === "tetoca" ? moves : "ready"}
+        retry={() => void detail.refetch()}
+        table={table}
+        main={rowsOf(main)}
+        older={rowsOf(older)}
+        open={open}
+        empty={empty}
       />
-      {older.length > 0 && (
-        <details className="hif-workspace__older">
-          <summary>Simulaciones anteriores ({older.length})</summary>
-          <Table
-            caption="Simulaciones anteriores"
-            columns={table}
-            rows={rowsOf(older)}
-            rowKey={(r) => String(r.summary.id)}
-            onRowClick={open}
-          />
-        </details>
-      )}
     </Stack>
   );
 }
@@ -241,79 +228,52 @@ function emptyState(total: number, query: string, chip: ChipId) {
   return <EmptyState {...EMPTY[chip]} />;
 }
 
-/** Proyecto (star, name, instrument, mode, origin), Etapa, Plazo and Te toca. */
-function baseColumns(star: (row: WorkspaceRow) => void): Column<WorkspaceRow>[] {
-  return [
-    {
-      key: "proyecto",
-      header: "Proyecto",
-      render: (row) => <ProjectCell row={row} star={star} />,
-    },
-    {
-      key: "etapa",
-      header: "Etapa",
-      render: ({ summary }) => {
-        const stage = stageChip(summary.state);
-        return (
-          <Badge tone={stage.step === undefined ? "neutral" : "info"} dot>
-            {stage.step === undefined ? stage.label : `${String(stage.step)}. ${stage.label}`}
-          </Badge>
-        );
-      },
-    },
-    {
-      key: "plazo",
-      header: "Plazo",
-      render: ({ summary }) => deadlineText(summary) ?? "Sin plazo abierto",
-    },
-    {
-      key: "tetoca",
-      header: "Te toca",
-      render: ({ move }) =>
-        move ? (
-          <strong>Te toca: {move.label}</strong>
-        ) : move === null ? (
-          <span className="hif-workspace__muted">Nada pendiente</span>
-        ) : (
-          <span className="hif-workspace__muted">Abre el caso para ver</span>
-        ),
-    },
-  ];
+interface ResultsProps {
+  /** Whether the rows' moves are known; "Te toca" never says "nothing is waiting" before. */
+  moves: "ready" | "pending" | "failed";
+  retry: () => void;
+  table: Column<WorkspaceRow>[];
+  main: WorkspaceRow[];
+  older: WorkspaceRow[];
+  open: (row: WorkspaceRow) => void;
+  empty: ReactNode;
 }
 
-function ProjectCell({ row, star }: { row: WorkspaceRow; star: (row: WorkspaceRow) => void }) {
-  const { summary } = row;
-  const name = summary.project.name;
-  const instrument = instrumentOf(row.detail);
-  const mode = modeLabel(summary);
-  const following = row.following === true;
+/** The list, with older simulations folded away; in place of it while the moves are unknown. */
+function Results({ moves, retry, table, main, older, open, empty }: ResultsProps) {
+  if (moves === "pending") return <Skeleton lines={4} label="Buscando lo que te toca" />;
+  if (moves === "failed") {
+    return (
+      <Notice tone="danger" title="No pudimos ver lo que te toca">
+        En «Todos» ves los proyectos igual.{" "}
+        <Button size="sm" onClick={retry}>
+          Reintentar
+        </Button>
+      </Notice>
+    );
+  }
   return (
-    <div className="hif-workspace__project">
-      {summary.mode !== "replay" && (
-        <button
-          type="button"
-          className="hif-workspace__star"
-          aria-pressed={following}
-          aria-label={following ? `Dejar de seguir ${name}` : `Seguir ${name}`}
-          onClick={() => {
-            star(row);
-          }}
-        >
-          <span aria-hidden="true">{following ? "★" : "☆"}</span>
-        </button>
+    <>
+      <Table
+        caption="Proyectos"
+        columns={table}
+        rows={main}
+        rowKey={(r) => String(r.summary.id)}
+        onRowClick={open}
+        empty={older.length === 0 ? empty : undefined}
+      />
+      {older.length > 0 && (
+        <details className="hif-workspace__older">
+          <summary>Simulaciones anteriores ({older.length})</summary>
+          <Table
+            caption="Simulaciones anteriores"
+            columns={table}
+            rows={older}
+            rowKey={(r) => String(r.summary.id)}
+            onRowClick={open}
+          />
+        </details>
       )}
-      <div>
-        <span className="hif-workspace__name" data-testid="row-name">
-          {name}
-        </span>
-        <div className="hif-workspace__meta">
-          {instrument !== null && <Badge>{instrument}</Badge>}
-          {mode !== null && (
-            <Badge tone={summary.mode === "replay" ? "success" : "warning"}>{mode}</Badge>
-          )}
-          <span className="hif-workspace__muted">{originLine(summary, row.detail)}</span>
-        </div>
-      </div>
-    </div>
+    </>
   );
 }

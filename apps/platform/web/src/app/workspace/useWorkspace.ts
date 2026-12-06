@@ -17,9 +17,13 @@ export interface CaseSource {
 
 const KEY = ["workspace"] as const;
 
-/** Per case: its detail with the actor's moves, or undefined when that one failed. */
+/**
+ * Per case: its detail with the actor's moves, or undefined when that one failed. When every
+ * call fails the query fails, so the list never reads "nothing is waiting" from no answers.
+ */
 async function details(source: CaseSource, ids: number[], actor: Actor) {
   const settled = await Promise.allSettled(ids.map((id) => source.getCase(id, actor)));
+  if (settled.every((r) => r.status === "rejected")) throw new Error("No case answered");
   return new Map(
     settled.flatMap((r, i) => (r.status === "fulfilled" ? [[ids[i] ?? 0, r.value] as const] : []))
   );
@@ -51,7 +55,10 @@ export function useWorkspace(source: CaseSource, actor: Actor, filters: CaseFilt
     queryFn: () => follows(source, followable),
     enabled: followable.length > 0,
   });
-  return { list, detail, followed };
+  // A disabled query stays pending; only a query that runs leaves the moves unknown.
+  const moves =
+    targets.length === 0 || detail.isSuccess ? "ready" : detail.isError ? "failed" : "pending";
+  return { list, detail, followed, moves } as const;
 }
 
 /** Follows or unfollows a case; the caller shows the change at once and undoes it on failure. */
