@@ -198,8 +198,10 @@ export function SimilaresConsulta({ map, load }: Props) {
               onClear={clearConsulta}
               onSelectSimilar={(id) => {
                 const similar = consulta.report.similars.find((s) => s.id_expediente === id);
-                if (similar?.lon !== null && similar.lat !== null) {
-                  map.easeTo({ center: [similar.lon, similar.lat] });
+                const lon = similar?.lon ?? null;
+                const lat = similar?.lat ?? null;
+                if (lon !== null && lat !== null) {
+                  map.easeTo({ center: [lon, lat] });
                 }
               }}
             />
