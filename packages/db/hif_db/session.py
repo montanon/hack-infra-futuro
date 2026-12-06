@@ -1,21 +1,17 @@
-"""Engine and session factory. The API gets a session per request through ``get_session``."""
+"""The session the starter ``items`` routes use, now taken from the process-wide ``DatabaseService``.
+
+New code depends on ``hif_db.service.read_session`` or ``write_session`` instead.
+"""
 
 from collections.abc import Iterator
 
-from sqlalchemy import create_engine
-from sqlalchemy.engine import URL, Engine
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import Session
 
-from hif_db.settings import get_database_settings
+from hif_db.service import get_database_service, make_engine
 
-
-def make_engine(url: URL | None = None) -> Engine:
-    return create_engine(url or get_database_settings().url(), pool_pre_ping=True)
-
-
-SessionFactory = sessionmaker(bind=make_engine(), expire_on_commit=False)
+__all__ = ["get_session", "make_engine"]
 
 
 def get_session() -> Iterator[Session]:
-    with SessionFactory() as session:
+    with get_database_service().session() as session:
         yield session

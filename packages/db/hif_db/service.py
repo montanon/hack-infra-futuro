@@ -1,0 +1,80 @@
+"""The one owner of the database engine in a process, and the two ways to get a session from it.
+
+- ``read()``: a session for queries. It refuses to flush (so it cannot write) and is always rolled back.
+- ``write()``: a session in one transaction: it commits when the block ends normally and rolls back,
+  re-raising, when it raises. Repositories never commit; this block does.
+
+Objects loaded in either block stay usable after it ends (``expire_on_commit=False``), so the API
+can serialise them after the session is closed.
+"""
+
+from collections.abc import Iterator
+from contextlib import contextmanager
+from functools import lru_cache
+from typing import Any
+
+from sqlalchemy import create_engine, event
+from sqlalchemy.engine import URL, Engine
+from sqlalchemy.orm import Session, UOWTransaction, sessionmaker
+
+from hif_db.settings import get_database_settings
+
+READ_ONLY = "hif_read_only"
+
+
+class ReadOnlySessionError(RuntimeError):
+    """Something tried to write through a read session; use ``DatabaseService.write()``."""
+
+
+def make_engine(url: URL | str | None = None) -> Engine:
+    return create_engine(url or get_database_settings().url(), pool_pre_ping=True)
+
+
+class DatabaseService:
+    def __init__(self, url: URL | str | None = None, *, engine: Engine | None = None) -> None:
+        self.engine = engine if engine is not None else make_engine(url)
+        self._sessions = sessionmaker(bind=self.engine, expire_on_commit=False)
+
+    def session(self) -> Session:
+        """A plain session the caller manages; prefer ``read()`` or ``write()``."""
+        return self._sessions()
+
+    @contextmanager
+    def read(self) -> Iterator[Session]:
+        # Closing (not rolling back) ends the transaction without a commit and keeps loaded objects
+        # usable: a rollback would expire them.
+        with self._sessions() as session:
+            session.info[READ_ONLY] = True
+            yield session
+
+    @contextmanager
+    def write(self) -> Iterator[Session]:
+        with self._sessions() as session, session.begin():
+            yield session
+
+    def dispose(self) -> None:
+        self.engine.dispose()
+
+
+@event.listens_for(Session, "before_flush")
+def _refuse_flush_in_read_session(session: Session, _flush_context: UOWTransaction, _instances: Any) -> None:
+    if session.info.get(READ_ONLY):
+        raise ReadOnlySessionError("this session is read-only: write inside DatabaseService.write()")
+
+
+@lru_cache(maxsize=1)
+def get_database_service() -> DatabaseService:
+    """The process-wide service, configured from ``DB_*`` (environment or ``.env``)."""
+    return DatabaseService()
+
+
+def read_session() -> Iterator[Session]:
+    """FastAPI dependency: a read session for the request."""
+    with get_database_service().read() as session:
+        yield session
+
+
+def write_session() -> Iterator[Session]:
+    """FastAPI dependency: one transaction for the request, committed when the handler returns."""
+    with get_database_service().write() as session:
+        yield session
