@@ -19,8 +19,12 @@ export const CELL_PIXELS = 56;
 
 const EARTH_CIRCUMFERENCE_M = 40_075_016.686;
 
-/** From here in, the map draws the projects themselves: a cell would hold one anyway. */
-export const POINT_ZOOM = 11;
+/**
+ * From here in, the map draws the projects themselves: a cell would hold one anyway. A zoom
+ * band edge (a multiple of `ZOOM_BAND`, HIF-237), so the switch happens exactly where a band
+ * starts and a band is never half clusters, half points.
+ */
+export const POINT_ZOOM = 12;
 
 /** The zoom granularity the grid reacts to. */
 export const ZOOM_STEP = 0.5;
