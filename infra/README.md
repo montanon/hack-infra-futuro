@@ -20,8 +20,10 @@ the account is read, imported or changed.
   0.25 vCPU / 1 GiB, `python -m hif_documents parse`) that queues and parses the stored documents. See
   [Documents: import and parse](#documents-import-and-parse-hif-244).
 
-Two roots: `infra/bootstrap/` creates only the S3 bucket for the state (local state); `infra/` is the stack (state in
-that bucket).
+Three roots: `infra/bootstrap/` creates only the S3 bucket for the state (local state); `infra/` is the stack (state in
+that bucket); `infra/guards/` denies deleting the seia-fetcher worker, with its own state key so no apply of the stack
+can remove it (ADR-0038). Apply it with `terraform -chdir=infra/guards init -backend-config="bucket=hif-tfstate-<account id>"`,
+then `plan` and `apply`, with the deploying IAM users in a git-ignored `infra/guards/users.auto.tfvars`.
 
 ## Prerequisites
 
