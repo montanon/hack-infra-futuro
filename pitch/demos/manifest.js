@@ -11,6 +11,13 @@ Pitch.demos = {
       "seconds": 16.7
     },
     {
+      "id": "real",
+      "clip": "clips/real",
+      "title_es": "El expediente real",
+      "caption_es": "Kimal: 744 días, reconstruido paso a paso.",
+      "seconds": 16.6
+    },
+    {
       "id": "ingreso",
       "clip": "clips/ingreso",
       "title_es": "El agente revisa antes de presentar",
@@ -25,18 +32,18 @@ Pitch.demos = {
       "seconds": 26
     },
     {
+      "id": "journey",
+      "clip": "clips/journey",
+      "title_es": "Titular, evaluador y vecino",
+      "caption_es": "Una toma: la empresa presenta con el agente, el SEA revisa con el agente, el vecino observa.",
+      "seconds": 88.3
+    },
+    {
       "id": "recorrido",
       "clip": "clips/recorrido",
       "title_es": "Un expediente, tres actores",
       "caption_es": "Vecino, SEA y titular avanzan el mismo caso.",
       "seconds": 42.6
-    },
-    {
-      "id": "real",
-      "clip": "clips/real",
-      "title_es": "El expediente real",
-      "caption_es": "Kimal: 744 días, reconstruido paso a paso.",
-      "seconds": 16.6
     }
   ]
 };

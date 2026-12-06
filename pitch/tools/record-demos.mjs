@@ -29,7 +29,6 @@ const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : dflt; };
 const caseId = Number(opt("--case"));
 const replayId = Number(opt("--replay"));
-const journeyCase = Number(opt("--journey-case", opt("--case")));
 const web = opt("--web", "http://localhost:5173").replace(/\/$/, "");
 const only = (opt("--only", "") || "").split(",").filter(Boolean);
 if (!Number.isInteger(caseId) || caseId <= 0 || !Number.isInteger(replayId) || replayId <= 0) {
@@ -45,6 +44,11 @@ const KIMAL = { name: "Línea de Transmisión Eléctrica HVDC Kimal - Lo Aguirre
 const CLIPS = [
   { id: "mapa", title_es: "Mapa de proyectos", caption_es: "Filtras, vuelas a Kimal y abres su ficha.", viewport: { width: 1152, height: 648 }, run: recordMapa },
   {
+    id: "real", title_es: "El expediente real",
+    caption_es: "Kimal: 744 días, reconstruido paso a paso.",
+    viewport: { width: 1024, height: 576 }, run: recordReal,
+  },
+  {
     // HIF-246: the agent's pre-filing review replays one recorded model run (its screen says so).
     id: "ingreso", title_es: "El agente revisa antes de presentar",
     caption_es: "La empresa corrige su DIA antes del SEA.",
@@ -57,14 +61,14 @@ const CLIPS = [
     viewport: { width: 1024, height: 576 }, run: recordGuia,
   },
   {
+    id: "journey", title_es: "Titular, evaluador y vecino",
+    caption_es: "Una toma: la empresa presenta con el agente, el SEA revisa con el agente, el vecino observa.",
+    viewport: { width: 1024, height: 576 }, run: recordJourney,
+  },
+  {
     id: "recorrido", title_es: "Un expediente, tres actores",
     caption_es: "Vecino, SEA y titular avanzan el mismo caso.",
     viewport: { width: 1024, height: 576 }, run: recordRecorrido,
-  },
-  {
-    id: "real", title_es: "El expediente real",
-    caption_es: "Kimal: 744 días, reconstruido paso a paso.",
-    viewport: { width: 1024, height: 576 }, run: recordReal,
   },
 ];
 
@@ -76,10 +80,17 @@ const CURSOR = `(() => {
     if (document.getElementById("__rec_cursor")) return;
     const c = document.createElement("div");
     c.id = "__rec_cursor";
-    c.style.cssText = "position:fixed;z-index:2147483647;pointer-events:none;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(30,27,75,.35);border:2.5px solid #1e1b4b;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 2px 8px rgba(0,0,0,.35);left:-50px;top:-50px;transition:transform .12s";
+    c.style.cssText = "position:fixed;z-index:2147483647;pointer-events:none;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:rgba(99,102,241,.85);border:3px solid #fff;box-shadow:0 2px 10px rgba(30,27,75,.45);left:-60px;top:-60px;transition:transform .16s cubic-bezier(.2,.8,.2,1)";
     document.documentElement.appendChild(c);
     addEventListener("mousemove", (e) => { c.style.left = e.clientX + "px"; c.style.top = e.clientY + "px"; }, true);
-    addEventListener("mousedown", () => { c.style.transform = "scale(1.8)"; }, true);
+    addEventListener("mousedown", (e) => {
+      c.style.transform = "scale(.78)";
+      const r = document.createElement("div");
+      r.style.cssText = "position:fixed;z-index:2147483646;pointer-events:none;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid rgba(99,102,241,.7);left:" + e.clientX + "px;top:" + e.clientY + "px;transform:scale(1);opacity:.6;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s cubic-bezier(.2,.8,.2,1)";
+      document.documentElement.appendChild(r);
+      requestAnimationFrame(() => { r.style.transform = "scale(2.6)"; r.style.opacity = "0"; });
+      setTimeout(() => r.remove(), 500);
+    }, true);
     addEventListener("mouseup", () => { c.style.transform = "scale(1)"; }, true);
   };
   if (document.documentElement) add(); else addEventListener("DOMContentLoaded", add);
@@ -124,7 +135,10 @@ async function humanMove(page, x, y) {
 }
 async function click(page, locator) {
   const box = await glide(page, locator);
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(90);
+  await page.mouse.up();
+  await page.waitForTimeout(220);
 }
 // An eased scroll (cubic in-out, its length grows with the distance), like a trackpad flick.
 async function scrollTo(page, locator, block = "center") {
@@ -147,7 +161,7 @@ async function move(page, label) {
   await click(page, page.getByRole("button", { name: label, exact: true }).first());
   const dialog = page.getByRole("dialog");
   await dialog.waitFor();
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(1400);
   await click(page, dialog.getByRole("button").filter({ hasNotText: "Cancelar" }).last());
   await dialog.waitFor({ state: "detached" });
 }
@@ -198,10 +212,14 @@ const OVERLAY = `(() => {
     if (!el) return;
     const r = el.getBoundingClientRect();
     const s = document.createElement("div");
-    s.style.cssText = "position:fixed;z-index:2147483644;pointer-events:none;border-radius:12px;border:3px solid #6366f1;box-shadow:0 0 0 6px rgba(99,102,241,.25),0 0 24px rgba(99,102,241,.45);left:" + (r.left - 6) + "px;top:" + (r.top - 6) + "px;width:" + (r.width + 12) + "px;height:" + (r.height + 12) + "px;opacity:0;transition:opacity .25s";
+    s.style.cssText = "position:fixed;z-index:2147483644;pointer-events:none;border-radius:12px;border:3px solid #6366f1;box-shadow:0 0 0 9999px rgba(20,16,60,.28),0 0 26px rgba(99,102,241,.55);left:" + (r.left - 8) + "px;top:" + (r.top - 8) + "px;width:" + (r.width + 16) + "px;height:" + (r.height + 16) + "px;opacity:0;transform:scale(1);transition:opacity .25s ease-out,transform .45s cubic-bezier(.4,0,.2,1)";
     document.documentElement.appendChild(s);
     requestAnimationFrame(() => { s.style.opacity = "1"; });
-    setTimeout(() => { s.style.opacity = "0"; setTimeout(() => s.remove(), 300); }, 1500);
+    setTimeout(() => { s.style.transform = "scale(1.03)"; }, 250);
+    setTimeout(() => { s.style.transform = "scale(1)"; }, 700);
+    setTimeout(() => { s.style.transform = "scale(1.03)"; }, 1150);
+    setTimeout(() => { s.style.transform = "scale(1)"; }, 1600);
+    setTimeout(() => { s.style.opacity = "0"; setTimeout(() => s.remove(), 300); }, 1900);
   };
 })();`;
 async function cap(page, text, kicker) {
@@ -248,7 +266,18 @@ async function record(browser, clip, tmp) {
   const page = await context.newPage();
   await page.mouse.move(640, 360);
   hand = { x: 640, y: 360 };
-  const t0 = Date.now();
+  // Sync flashes: a black frame at the start and at the end, found in the raw video afterwards.
+  const flash = async () => {
+    await page.evaluate(() => { const d = document.createElement("div"); d.id = "__rec_sync"; d.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#000"; document.documentElement.appendChild(d); }).catch(() => {});
+    await page.waitForTimeout(80);
+    const at = Date.now();
+    await page.waitForTimeout(520);
+    await page.evaluate(() => document.getElementById("__rec_sync")?.remove()).catch(() => {});
+    return at;
+  };
+  await page.goto("about:blank");
+  const w0 = await flash();
+  const t0 = w0;
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   const marks = [];
@@ -256,7 +285,10 @@ async function record(browser, clip, tmp) {
     start: () => { marks.push({ t: Date.now(), f: 1 }); },
     cut: () => { marks.push({ t: Date.now(), f: 0 }); },
     speed: async (f, label) => {
-      const now = Date.now(), prev = marks.length ? marks[marks.length - 1].f : 1;
+      const now = Date.now();
+      // A new change cancels what is left of the previous ramp.
+      while (marks.length && marks[marks.length - 1].t > now) marks.pop();
+      const prev = marks.length ? marks[marks.length - 1].f : 1;
       if (prev > 0 && f > 0 && prev !== f) {
         // Ramp through intermediate speeds so the change feels like an ease, not a jump.
         for (let k = 1; k <= 4; k++) marks.push({ t: now + (k - 1) * 180, f: prev + ((f - prev) * k) / 4 });
@@ -267,10 +299,20 @@ async function record(browser, clip, tmp) {
   const end = Date.now();
   profile = await context.storageState();
   const video = page.video();
+  await page.waitForTimeout(300);
+  const w1 = await flash();
+  await page.waitForTimeout(300);
   await context.close();
   const raw = await video.path();
+  const bd = execFileSync("sh", ["-c", `ffmpeg -hide_banner -i "${raw}" -vf blackdetect=d=0.25:pix_th=0.05 -an -f null - 2>&1 | grep -o "black_start:[0-9.]*" | cut -d: -f2`]).toString().trim().split("\n").map(Number);
+  if (bd.length < 2) throw new Error("sin marcas de sincronía en " + raw);
+  const b0 = bd[0] + 0.08, b1 = bd[bd.length - 1] + 0.08;
+  const k = (b1 - b0) / ((w1 - w0) / 1000);
+  const at = (w) => b0 + ((w - w0) / 1000) * k;
   marks.sort((a, b) => a.t - b.t);
-  const segs = marks.map((m, i) => ({ a: (m.t - t0) / 1000, b: ((marks[i + 1]?.t ?? end) - t0) / 1000, f: m.f })).filter((s) => s.f > 0 && s.b - s.a > 0.04);
+  const segs = marks.map((m, i) => ({ a: at(m.t), b: at(marks[i + 1]?.t ?? end), f: m.f })).filter((s) => s.f > 0 && s.b - s.a > 0.04);
+  const rawDur = b1, shift = b0;
+  console.error(`${clip.id}: sync ${shift.toFixed(2)}..${rawDur.toFixed(2)} s, clock ratio ${k.toFixed(3)}`);
   const seconds = segs.reduce((n, s) => n + (s.b - s.a) / s.f, 0);
   return { raw, segs, seconds, errors };
 }
@@ -359,17 +401,17 @@ async function recordMapa(page, mark) {
   await page.waitForTimeout(3500);
   mark.start();
   await cap(page, "Todos los proyectos del SEIA, en un mapa", "Mapa");
-  await page.waitForTimeout(1800);
+  await page.waitForTimeout(900);
   const select = page.locator("select").first();
   await spot(page, select);
   await glide(page, select);
   const value = await select.evaluate((s) => [...s.options].find((o) => o.text.startsWith("b.1) Líneas de transmisión")).value);
   await select.selectOption(value);
   await cap(page, "Filtras por tipo: líneas de transmisión", "Mapa");
-  await page.waitForTimeout(1700);
+  await page.waitForTimeout(1000);
   await humanMove(page, 760, 380);
   await cap(page, "Vuelas a Kimal - Lo Aguirre: 1.500 km, 5 regiones", "Mapa");
-  await page.evaluate((c) => { window.__recMap.flyTo({ center: c, zoom: 11.5, pitch: 0, bearing: 0, speed: 1.1, curve: 1.4, essential: true }); }, KIMAL.lnglat);
+  await page.evaluate((c) => { window.__recMap.flyTo({ center: c, zoom: 11.5, pitch: 0, bearing: 0, speed: 2.2, curve: 1.5, essential: true }); }, KIMAL.lnglat);
   await page.waitForFunction(() => !window.__recMap.isMoving(), null, { timeout: 20000 });
   await page.waitForTimeout(500);
   // Kimal's own marker: the rendered point nearest the camera's centre.
@@ -390,8 +432,9 @@ async function recordMapa(page, mark) {
   await page.waitForFunction(() => !document.body.innerText.includes("Trayendo el expediente"), null, { timeout: 25000 }).catch(() => {});
   await page.waitForTimeout(900);
   const ficha = page.getByRole("region", { name: "Ficha del proyecto" });
+  await spot(page, ficha);
   await glide(page, ficha);
-  await page.waitForTimeout(2600);
+  await page.waitForTimeout(2000);
 }
 
 // ---- clip 2: the titular's pre-filing review ("Nuevo ingreso") -----------------------------
@@ -424,8 +467,14 @@ async function recordIngreso(page, mark) {
   await page.waitForTimeout(2300);
   await cap(page, "Respondes cada tema: lo corregiste o no aplica", "Titular · Nuevo ingreso");
   await click(page, card.getByRole("button", { name: "Lo corregí" }));
-  await page.waitForTimeout(1100);
-  await mark.speed(6);
+  await page.waitForTimeout(900);
+  const other = page.locator("li.hif-ingreso-card[data-status=no_encontrado]", { hasText: "techos verdes" }).first();
+  if (await other.count()) {
+    await scrollTo(page, other, "center");
+    await click(page, other.getByRole("button", { name: "No aplica" }));
+    await page.waitForTimeout(900);
+  }
+  await mark.speed(10);
   for (let i = 0; i < 30; i++) {
     const next = page.locator("li.hif-ingreso-card[data-status=no_encontrado]").first();
     if (!(await next.count())) break;
@@ -457,7 +506,10 @@ async function recordGuia(page, mark) {
   await page.waitForTimeout(1200);
   mark.start();
   await cap(page, "Llega el ingreso, con la autorrevisión del titular", "Evaluador · Guía de revisión");
-  await page.waitForTimeout(2200);
+  await page.waitForTimeout(900);
+  const declared = page.getByText(/Declarado por el titular \(no verificado\)/).first();
+  if (await declared.count()) { await spot(page, declared); await glide(page, declared); }
+  await page.waitForTimeout(2000);
   await scrollTo(page, review, "center");
   await cap(page, "El agente prepara un borrador de ICSARA", "Evaluador · Guía de revisión");
   await spot(page, review);
@@ -556,7 +608,8 @@ async function recordRecorrido(page, mark) {
   const received = page.getByText(/1 observación ciudadana/).first();
   await received.waitFor();
   await spot(page, received);
-  await page.waitForTimeout(1500);
+  await glide(page, received);
+  await page.waitForTimeout(2200);
   await click(page, page.getByRole("tab", { name: "Ahora te toca" }));
   await page.waitForTimeout(400);
   await move(page, "Emitir ICSARA");
@@ -564,15 +617,15 @@ async function recordRecorrido(page, mark) {
   await switchTo(page, "Titular", "El titular responde el ICSARA real y presenta su Adenda");
   await click(page, page.getByRole("tab", { name: "Preguntas del SEA (ICSARA)" }));
   await page.getByText(/Respondiste 0 de \d+/).waitFor();
+  const bar = page.getByRole("region", { name: "Presentar la Adenda" });
+  await bar.locator("input[type=file]").setInputFiles({ name: "adenda-kimal.pdf", mimeType: "application/pdf", buffer: tinyPdf() });
   const box = page.getByRole("textbox", { name: /Tu respuesta a la observación/ }).first();
   await scrollTo(page, box, "center");
   await page.waitForTimeout(600);
   await mark.speed(5);
-  await typeInto(page, box, "Se acoge. El Anexo 1-10 actualizado incorpora el umbral de volumen de escorrentía de la estructura 50.", 18);
+  await typeInto(page, box, "Se complementa lo solicitado. El Anexo 1-10 actualizado incorpora el umbral de volumen de escorrentía de la estructura 50.", 18);
   await page.getByText("Guardado").first().waitFor({ timeout: 15000 });
   await mark.speed(1);
-  const bar = page.getByRole("region", { name: "Presentar la Adenda" });
-  await bar.locator("input[type=file]").setInputFiles({ name: "adenda-kimal.pdf", mimeType: "application/pdf", buffer: tinyPdf() });
   await click(page, bar.getByRole("button", { name: "Presentar la Adenda" }));
   await page.getByText(/Ya presentaste la Adenda|Adenda presentada/).first().waitFor({ timeout: 20000 });
   await page.waitForTimeout(800);
@@ -590,14 +643,14 @@ async function recordRecorrido(page, mark) {
   await scrollTo(page, ice, "center");
   await cap(page, "Ahora sí: el SEA emite el ICE", "Evaluador");
   await move(page, "Emitir ICE");
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(1200);
   const stepper = page.getByText("¿En qué va?").first();
   await scrollTo(page, stepper, "start");
   await page.evaluate(() => window.scrollBy({ top: -60, behavior: "smooth" }));
   await cap(page, "Un expediente, tres actores, cada paso con su fundamento legal", "Territoria");
   await page.waitForTimeout(900);
   await spot(page, page.getByText("Informe final (ICE)").first());
-  await page.waitForTimeout(2400);
+  await page.waitForTimeout(3200);
 }
 
 // ---- clip 5: the real expediente, read-only -------------------------------------------------
@@ -635,99 +688,109 @@ async function recordReal(page, mark) {
 }
 
 
-// ---- clip 6: the journey (one company, then the evaluador and the vecino) --------------------
+// ---- the journey: one continuous take, the role switch is the transition ---------------------
+// The titular files a DIA with the agent's review, the evaluador reviews it with the agent, the
+// vecino writes an observation (guided by four questions; no model behind it). ~90 s, no cuts.
 
-const DOMINGA = { name: "Dominga", lnglat: [-71.14452, -29.36283] };
+async function switchRole(page, role) {
+  const group = page.getByRole("group", { name: "Ver como" });
+  await spot(page, group);
+  await page.waitForTimeout(350);
+  await click(page, group.getByRole("button", { name: role, exact: true }));
+  await page.waitForTimeout(700);
+}
 
 async function recordJourney(page, mark) {
-  await page.goto(`${web}/?screen=mapa`);
+  await page.goto(`${web}/?screen=titular&rol=titular`);
   await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("hif.precedentes.")) localStorage.removeItem(k); });
   await page.reload();
-  await page.getByText(/\d+ proyectos/).first().waitFor({ timeout: 30000 });
-  const url = await page.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name).find((n) => /deps\/maplibre-gl\.js/.test(n)));
-  await page.evaluate(async (u) => {
-    const m = await import(u);
-    const M = (m.default || m).Map;
-    for (const k of ["_render", "triggerRepaint", "fire"]) {
-      const o = M.prototype[k];
-      M.prototype[k] = function (...a) { window.__recMap = this; return o.apply(this, a); };
-    }
-  }, url);
-  await humanMove(page, 900, 400);
-  await page.waitForFunction(() => window.__recMap && window.__recMap.loaded());
-  await page.evaluate(() => { window.__recMap.jumpTo({ center: [-70.6, -27.5], zoom: 4.6, pitch: 0, bearing: 0 }); });
-  await page.waitForTimeout(3000);
+  const nuevo = page.getByRole("link", { name: "Nuevo ingreso" }).first();
+  await nuevo.waitFor();
+  await page.waitForTimeout(800);
   mark.start();
-  await cap(page, "Quieres construir un proyecto. Miras qué pasó antes.", "Titular");
-  await page.waitForTimeout(1500);
-  await page.evaluate((c) => { window.__recMap.flyTo({ center: c, zoom: 11.5, pitch: 0, bearing: 0, speed: 1.3, curve: 1.4, essential: true }); }, KIMAL.lnglat);
-  await page.waitForFunction(() => !window.__recMap.isMoving(), null, { timeout: 20000 });
-  await page.waitForTimeout(300);
-  const pt = await page.evaluate((c) => window.__recMap.project(c), KIMAL.lnglat);
-  const canvas = await page.getByTestId("chile-map-canvas").boundingBox();
-  const at = { x: canvas.x + pt.x, y: canvas.y + pt.y };
-  await humanMove(page, at.x, at.y);
-  await page.waitForTimeout(250);
-  await page.mouse.click(at.x, at.y);
-  const ficha = page.getByRole("region", { name: "Ficha del proyecto" });
-  await ficha.waitFor();
-  await cap(page, "Kimal - Lo Aguirre: 744 días en evaluación ambiental", "Titular");
-  await page.waitForFunction(() => !document.body.innerText.includes("Trayendo el expediente"), null, { timeout: 20000 }).catch(() => {});
-  await spot(page, ficha);
-  await page.waitForTimeout(2600);
-
-  await scene(page, mark, "Con Territoria, la empresa llega preparada", "Titular · Nuevo ingreso", async () => {
-    await page.goto(`${web}/?screen=nuevo-ingreso&rol=titular`);
-    await page.getByRole("button", { name: "Revisar con el agente" }).waitFor();
-    await scrollTo(page, page.getByRole("button", { name: "Revisar con el agente" }), "center");
-  });
+  // Titular: their projects, then a new filing.
+  await humanMove(page, 520, 260);
+  await click(page, nuevo);
   const review = page.getByRole("button", { name: "Revisar con el agente" });
-  await cap(page, "Un agente revisa su DIA contra lo que el SEA pidió a proyectos similares", "Titular");
+  await review.waitFor();
+  await page.waitForTimeout(500);
+  await scrollTo(page, review, "center");
   await spot(page, review);
+  await page.waitForTimeout(300);
   await click(page, review);
-  await page.waitForTimeout(900);
-  await mark.speed(8);
+  await page.waitForTimeout(2200);
+  await mark.speed(5);
   await page.waitForFunction(() => !document.body.innerText.includes("Faltan revisar") && !document.body.innerText.includes("Leyendo el capítulo") && document.querySelectorAll("li.hif-ingreso-card").length > 40, null, { timeout: 120000 });
   await mark.speed(1);
   const finding = page.locator("li.hif-ingreso-card[data-status=no_encontrado]").first();
   await scrollTo(page, finding, "center");
-  await cap(page, "Ve lo que le falta, con el precedente del SEA", "Titular");
-  await spot(page, finding);
-  await page.waitForTimeout(2200);
+  await spot(page, finding.locator(".hif-ingreso-card__advice"));
+  await glide(page, finding.locator(".hif-ingreso-card__advice"));
+  await page.waitForTimeout(2600);
+  await spot(page, finding.locator("blockquote"));
+  await glide(page, finding.locator("blockquote"));
+  await page.waitForTimeout(2600);
   await click(page, finding.getByRole("button", { name: "Lo corregí" }));
-  await mark.speed(10);
+  await page.waitForTimeout(700);
+  const na = page.locator("li.hif-ingreso-card[data-status=no_encontrado]", { hasText: "techos verdes" }).first();
+  if (await na.count()) { await scrollTo(page, na, "center"); await click(page, na.getByRole("button", { name: "No aplica" })); await page.waitForTimeout(600); }
+  await mark.speed(12);
   for (let i = 0; i < 30; i++) {
     const next = page.locator("li.hif-ingreso-card[data-status=no_encontrado]").first();
     if (!(await next.count())) break;
-    const text = await next.locator(".hif-ingreso-card__advice").innerText();
     await scrollTo(page, next, "center");
-    await click(page, next.getByRole("button", { name: /techos verdes/.test(text) ? "No aplica" : "Lo corregí" }));
-    await page.waitForTimeout(200);
+    await click(page, next.getByRole("button", { name: "Lo corregí" }));
+    await page.waitForTimeout(150);
   }
   const submit = page.getByRole("button", { name: "Presentar al SEA" });
   await scrollTo(page, submit, "center");
   await mark.speed(1);
-  await cap(page, "Y presenta con su autorrevisión adjunta", "Titular");
+  await spot(page, submit);
+  await page.waitForTimeout(300);
   await click(page, submit);
-  await page.getByText("Ingreso enviado con tu autorrevisión adjunta.").waitFor();
-  await page.waitForTimeout(1600);
+  const sent = page.getByText("Ingreso enviado con tu autorrevisión adjunta.");
+  await sent.waitFor();
+  await spot(page, sent);
+  await page.waitForTimeout(2400);
 
-  await scene(page, mark, "El evaluador revisa con el mismo agente", "Evaluador · Guía de revisión", async () => {
-    await page.goto(`${web}/?screen=guia-revision&rol=evaluador`);
-    await page.getByRole("button", { name: "Revisar con el agente" }).waitFor();
-    await scrollTo(page, page.getByRole("button", { name: "Revisar con el agente" }), "center");
-  });
-  await cap(page, "Recibe el ingreso y un borrador de ICSARA del agente", "Evaluador");
-  await click(page, page.getByRole("button", { name: "Revisar con el agente" }));
-  await page.waitForTimeout(800);
-  await mark.speed(8);
+  // Evaluador: the same filing, reviewed with the agent.
+  await switchRole(page, "Evaluador");
+  const guide = page.getByRole("link", { name: "Guía de revisión" }).first();
+  await guide.waitFor();
+  await click(page, guide);
+  const review2 = page.getByRole("button", { name: "Revisar con el agente" });
+  await review2.waitFor();
+  await page.waitForTimeout(400);
+  const declared = page.getByText(/Declarado por el titular \(no verificado\)/).first();
+  if (await declared.count()) { await spot(page, declared); await glide(page, declared); await page.waitForTimeout(1500); }
+  await scrollTo(page, review2, "center");
+  await spot(page, review2);
+  await page.waitForTimeout(300);
+  await click(page, review2);
+  await page.waitForTimeout(1800);
+  await mark.speed(5);
   await page.waitForFunction(() => [...document.querySelectorAll("button")].filter((b) => b.textContent === "Incluir en el ICSARA").length >= 8, null, { timeout: 120000 });
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(1500);
   await mark.speed(1);
   const first = page.locator("li.hif-agent-review__card").first();
   await scrollTo(page, first, "center");
-  await cap(page, "Incluye lo que corresponde; el ICSARA lo emite él", "Evaluador");
+  await first.locator("details summary").first().click().catch(() => {});
+  await spot(page, first);
+  await page.waitForTimeout(2800);
   await click(page, first.getByRole("button", { name: "Incluir en el ICSARA" }));
+  await page.waitForTimeout(600);
+  const second = page.locator("li.hif-agent-review__card[data-state=propuesta]").first();
+  await scrollTo(page, second, "center");
+  await click(page, second.getByRole("button", { name: "Editar" }));
+  const box = page.getByLabel("Texto de la observación");
+  await box.waitFor();
+  await box.evaluate((el) => { el.setSelectionRange(el.value.length, el.value.length); el.focus(); });
+  await mark.speed(4);
+  await box.pressSequentially(" Indique además la frecuencia de humectación y el medio de verificación.", { delay: 24 });
+  await mark.speed(1);
+  const save = page.getByRole("button", { name: "Guardar" });
+  await scrollTo(page, save, "center");
+  await click(page, save);
   await page.waitForTimeout(500);
   await click(page, page.locator("li.hif-agent-review__card[data-state=propuesta]").first().getByRole("button", { name: "Incluir en el ICSARA" }));
   await page.waitForTimeout(500);
@@ -735,42 +798,44 @@ async function recordJourney(page, mark) {
   await spot(page, summary);
   await click(page, summary.getByRole("button", { name: "Copiar borrador del ICSARA" }));
   await summary.getByRole("button", { name: "Copiado" }).waitFor();
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(2000);
 
-  await scene(page, mark, "Y el vecino participa, guiado paso a paso", "Vecino · Participación ciudadana", async () => {
-    await page.goto(`${web}/?screen=vecino&rol=vecino&caso=${journeyCase}`);
-    await page.getByText("¿En qué va?").first().waitFor();
-    await page.getByRole("tab", { name: "Participa" }).click();
-    const f = page.getByRole("form", { name: /Observación para/ });
-    await f.waitFor();
-    await f.getByLabel("¿Qué te preocupa?").scrollIntoViewIfNeeded();
-    await page.evaluate(() => window.scrollBy(0, 120));
-  });
+  // Vecino: the featured project, an observation in four short answers.
+  await switchRole(page, "Vecino");
+  const open = page.getByRole("button", { name: "Ver el proyecto" }).or(page.getByRole("link", { name: "Ver el proyecto" })).first();
+  await open.waitFor();
+  await spot(page, open);
+  await click(page, open);
+  await page.getByText("¿En qué va?").first().waitFor();
+  await page.waitForTimeout(500);
+  await click(page, page.getByRole("tab", { name: "Participa" }));
   const form = page.getByRole("form", { name: /Observación para/ });
-  await cap(page, "Cuatro preguntas simples arman una observación clara", "Vecino");
-  await mark.speed(6);
-  await typeInto(page, form.getByLabel("¿Qué te preocupa?"), "el polvo y el ruido de las faenas", 18);
-  await typeInto(page, form.getByLabel("¿Dónde?"), "Tiltil, junto a la escuela", 18);
-  await typeInto(page, form.getByLabel("¿Qué parte del proyecto?"), "los caminos de acceso a las torres", 18);
-  await typeInto(page, form.getByLabel("¿Qué le pides al SEA?"), "que exija humectación y horarios", 18);
-  await scrollTo(page, form.getByLabel("Tu observación"), "center");
+  await form.waitFor();
+  await scrollTo(page, form.getByLabel("¿Qué te preocupa?"), "center");
+  await mark.speed(3);
+  await typeInto(page, form.getByLabel("¿Qué te preocupa?"), "las torres pasan a metros de las casas", 18);
+  await typeInto(page, form.getByLabel("¿Dónde?"), "Tiltil, junto a la escuela y las parcelas", 18);
+  await typeInto(page, form.getByLabel("¿Qué parte del proyecto?"), "el trazado de la línea y sus caminos", 18);
+  await typeInto(page, form.getByLabel("¿Qué le pides al SEA?"), "que mida el ruido en las casas", 18);
   await mark.speed(1);
-  await spot(page, form.getByLabel("Tu observación"));
-  await page.waitForTimeout(1500);
-  await mark.speed(5);
+  const text = form.getByLabel("Tu observación");
+  await scrollTo(page, text, "center");
+  await spot(page, text);
+  await page.waitForTimeout(3000);
+  await mark.speed(4);
   for (const cb of await form.locator("input[type=checkbox]").all()) await click(page, cb);
   await mark.speed(1);
   await click(page, form.getByRole("button", { name: "Enviar observación" }));
   const dialog = page.getByRole("dialog");
   await dialog.waitFor();
+  await page.waitForTimeout(700);
   await click(page, dialog.getByRole("button", { name: "Enviar", exact: true }));
   await dialog.waitFor({ state: "detached" });
-  await page.getByText("1 observación enviada").first().waitFor();
-  await cap(page, "Llega al mismo expediente que ven el SEA y la empresa", "Vecino");
-  await page.waitForTimeout(1800);
-  await cap(page, "");
-  await card(page, "Un expediente. Tres actores. Cada paso con su fundamento.", "Territoria");
-  await page.waitForTimeout(2600);
+  const done = page.getByText("1 observación enviada").first();
+  await done.waitFor();
+  const receipt = page.getByText(/Comprobante N\.?º? ?\d+|Qué pasa ahora/).first();
+  if (await receipt.count()) { await scrollTo(page, receipt, "center"); await spot(page, receipt); }
+  await page.waitForTimeout(3600);
 }
 
 // ---- main --------------------------------------------------------------------------------
