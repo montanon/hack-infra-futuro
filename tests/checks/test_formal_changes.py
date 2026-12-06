@@ -4,6 +4,8 @@ Skipping them otherwise is not a looser gate: each still runs on every change to
 and always on a push to dev or main.
 """
 
+from pathlib import Path
+
 import pytest
 
 from scripts.checks import formal_changes
@@ -57,3 +59,26 @@ def test_main_prints_github_outputs(capsys: pytest.CaptureFixture[str]) -> None:
 def test_always_runs_both(capsys: pytest.CaptureFixture[str]) -> None:
     assert formal_changes.main(["--all"]) == 0
     assert capsys.readouterr().out.splitlines() == ["lean=true", "tla=true"]
+
+
+@pytest.mark.parametrize("path", ["pyproject.toml", "uv.lock", ".python-version"])
+def test_the_formatter_and_interpreter_pins_run_lean(path: str) -> None:
+    # gen_fsm.py ruff-formats the generated kernel; the drift check compares it byte for byte.
+    assert formal_changes.needed([path])["lean"] is True
+
+
+def test_a_failed_diff_runs_both(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
+    # Fail closed: an unreachable base or no repository must never skip a gate.
+    assert formal_changes.main(["--base", "0" * 40], cwd=tmp_path) == 0
+    assert capsys.readouterr().out.splitlines() == ["lean=true", "tla=true"]
+
+
+def test_an_empty_diff_runs_both(capsys: pytest.CaptureFixture[str]) -> None:
+    assert formal_changes.main(["--base", "HEAD"]) == 0
+    assert capsys.readouterr().out.splitlines() == ["lean=true", "tla=true"]
+
+
+def test_the_base_diff_is_read_from_git(capsys: pytest.CaptureFixture[str]) -> None:
+    assert formal_changes.main(["--base", "HEAD~1"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert sorted(line.split("=")[0] for line in out) == ["lean", "tla"]
