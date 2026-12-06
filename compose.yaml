@@ -2,8 +2,8 @@ name: hif
 
 services:
   db:
-    image: postgis/postgis:18-3.7
-    platform: linux/amd64 # the image is published for amd64 only; Apple Silicon emulates it
+    build: ./packages/db/postgis # PostgreSQL 18 + PostGIS, native on arm64 and amd64 (ADR-0016)
+    image: hif-db:local
     environment:
       POSTGRES_DB: ${DB_NAME:-hif}
       POSTGRES_USER: ${DB_USER:-hif}
@@ -42,7 +42,10 @@ services:
       start_period: 60s
 
   platform-web:
-    build: apps/platform/web
+    build:
+      # Context is the repo root: the build needs packages/map-data, outside the app's directory.
+      context: .
+      dockerfile: apps/platform/web/Dockerfile
     environment:
       API_UPSTREAM: platform-api:8000
     ports: ["127.0.0.1:${PLATFORM_WEB_PORT:-5173}:8080"]

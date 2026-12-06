@@ -63,12 +63,12 @@ ACM validates the certificate with DNS records in the new zone, which only works
    terraform output name_servers
    ```
 
-2. At the DNS provider of `hedgie.cl`, create NS records for `infrafuturo.hedgie.cl` (the value of `domain_name`) with
+2. At the DNS provider of `hedgie.cl`, create NS records for `territoria.hedgie.cl` (the value of `domain_name`) with
    the four name servers printed above.
 3. Wait until the delegation answers:
 
    ```sh
-   dig NS infrafuturo.hedgie.cl +short
+   dig NS territoria.hedgie.cl +short
    ```
 
    It must list the four `awsdns` servers.

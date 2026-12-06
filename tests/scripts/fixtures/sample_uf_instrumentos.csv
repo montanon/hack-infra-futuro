@@ -1,0 +1,5 @@
+UnidadFiscalizableId;Nombre;RegionNombre;ComunaNombre;Latitud;Longitud;CategoriaEconomicaNombre;SubCategoriaEconomicaNombre;LinkSNIFA;InstrumentoSmaId;DescripcionCorta;DescripcionLarga;IdSea;SiglaInstrumento;LinkDocumentoExterno;FechaActualizacion
+5;FIXTURE EMPRESA;Región Metropolitana;Comuna Alta;-33.1;-70.1;Energía;Subsector;http://snifa/5;100;RCA 9-2010-RM;9/2010 FIXTURE;101.0;RCA;http://seia/101;05-12-26
+2;FIXTURE EMPRESA 2;Región Metropolitana;Comuna Baja;-33.1;-70.1;Minería;Subsector;http://snifa/2;100;RCA 9-2010-RM;9/2010 FIXTURE;101.0;RCA;http://seia/101;05-12-26
+7;FIXTURE EMPRESA 3;Región del Maule;Comuna Sur;-34.2;-71.2;Pesca y Acuicultura;Subsector;http://snifa/7;200;RCA 78-2003-VI;78/2003 FIXTURE;102.0;RCA;http://seia/102;05-12-26
+9;FIXTURE EMPRESA 4;Región del Maule;Comuna Centro;-35.3;-72.3;Pesca y Acuicultura;Subsector;http://snifa/9;300;NE 90-2000;FIXTURE SIN RCA;103.0;NE;http://seia/103;05-12-26
