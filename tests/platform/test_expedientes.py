@@ -281,3 +281,31 @@ def test_retrying_an_old_failed_fetch_starts_a_fresh_wait(client: TestClient, se
     _age_fetch(session, 999, timedelta(hours=2))
 
     assert client.post("/api/expedientes/999/fetch").json()["status"] == "pending"
+
+
+def test_a_fetch_queued_behind_a_running_one_is_not_stalled(
+    client: TestClient, session: Session, seeded: None
+) -> None:
+    """The worker takes one expediente at a time: a backlog behind a live download is waiting, not stalled."""
+    repo = ExpedienteFetchRepository(session)
+    repo.request(1)
+    repo.claim_next()
+    repo.request(999)
+    _age_fetch(session, 999, timedelta(minutes=6))
+
+    assert client.get("/api/expedientes/999").json()["fetch"]["status"] == "pending"
+
+
+def test_a_fetch_queued_behind_a_recent_finish_is_not_stalled(
+    client: TestClient, session: Session, seeded: None
+) -> None:
+    """Between two expedientes nothing runs, but a fetch that finished moments ago shows the worker is alive."""
+    repo = ExpedienteFetchRepository(session)
+    repo.request(1)
+    claimed = repo.claim_next()
+    assert claimed is not None
+    repo.finish(claimed.id, "done")
+    repo.request(999)
+    _age_fetch(session, 999, timedelta(minutes=6))
+
+    assert client.get("/api/expedientes/999").json()["fetch"]["status"] == "pending"
