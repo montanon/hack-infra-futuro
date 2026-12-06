@@ -8,8 +8,8 @@ are merged into one project. Natural persons are never named: a party holds a ro
 
 The schema does not check that a document's sender, recipients and parent share its owner: the importer
 builds all of them from one expediente's index, and its tests check that. "Everything of a project" reads
-``project_id = :p OR expediente_id IN (the project's expedientes)``, following merges one hop. File and
-attachment names stay in the redacted ``source_record`` payload: they can name a person.
+``project_id = :p OR expediente_id IN (the project's expedientes)``, following merges one hop. A file's
+name as filed is stored in ``document_file.original_name`` (project data is public: ADR-0024); its content is a ``blob``.
 """
 
 from datetime import datetime
@@ -157,6 +157,7 @@ class DocumentFile(Timestamped, table=True):
         one_of("storage", FILE_STORAGES, "storage"),
         CheckConstraint("sha256 IS NULL OR sha256 ~ '^[0-9a-f]{64}$'", name="sha256_hex"),
         CheckConstraint("bytes IS NULL OR bytes >= 0", name="bytes_non_negative"),
+        UniqueConstraint("id", "blob_id"),  # the target of future composite foreign keys
     )
 
     id: int = id_field()  # set by the database at flush; never read before
@@ -167,5 +168,7 @@ class DocumentFile(Timestamped, table=True):
     sha256: str | None = Field(default=None, max_length=64, index=True)
     bytes: int | None = Field(default=None, sa_type=BigInteger)
     media_type: str | None = Field(default=None, max_length=100)
+    blob_id: int | None = fk_field("blob.id", nullable=True)  # null while a seia-url file is not downloaded
+    original_name: str | None = None  # the name as filed, NFC-normalised by the writer
     content_sha256: str | None = content_hash_field()
     import_run_id: int | None = import_run_field()

@@ -1,6 +1,6 @@
 # Live sources
 - Sources: the URLs below, each checked on the date given
-- Last verified: 2026-12-05
+- Last verified: 2026-12-06
 - Confidence: official
 
 The official page behind each topic. Fetch one when a corpus file does not cover what you
@@ -69,6 +69,11 @@ Endpoints for each layer are in `geodata/`; these are the roots.
 | INE building permits, georeferenced | https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CRF_PE_v2/FeatureServer | Yes |
 | SERNAGEOMIN on ArcGIS Online (its own servers time out) | https://services1.arcgis.com/OyjvVdFTl5hfSdX3/arcgis/rest/services | Yes |
 | MMA RCE species list | https://clasificacionespecies.mma.gob.cl/ | Yes |
+| MMA Centro de Descargas (SNAP/SNASPE shapefiles) | https://sna.mma.gob.cl/centro-de-descargas | Yes (page); individual zips not tested |
+| IDE MBN catalogue (SNAP metadata, SHP download) | https://idembn.bienes.cl/idembn/catalog/8/SNAP%20%28antiguo%20SNASPE%29 | Metadata page yes; the download URL did not answer curl (2026-12-06) |
+| IDE Minagri layer downloads | https://ide.minagri.gob.cl/descarga-de-capas-shp/medio-ambiente/ | Yes (page) |
+| CONADI SIIC / SITI | https://siic.conadi.cl/ | SIIC landing yes; `siti.conadi.cl` refuses connections |
+| SBAP (Servicio de Biodiversidad y Áreas Protegidas) | https://sbap.gob.cl/ | Yes |
 | GBIF occurrences | https://api.gbif.org/v1/occurrence/search | Yes, no key |
 | Copernicus EMS activations | https://mapping.emergency.copernicus.eu/activations/api/activations/ | Yes |
 | SHOA CITSU file list | https://www.shoa.cl/php/citsu | Page lists the KMZ names; guessed names return 403 |
@@ -78,8 +83,17 @@ Endpoints for each layer are in `geodata/`; these are the roots.
 
 | What | URL | Automated fetch |
 |---|---|---|
-| Ley 19.300, consolidated (XML) | https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 | **No longer** (HTTP 401 on 2026-12-05: the API now asks for an API key). The JSON endpoint `https://nuevo.leychile.cl/servicios/Navegar/get_norma_json?idNorma=<id>&idVersion=<date>` answered earlier that day, then 401. Read the law on bcn.cl/leychile in a browser (HTML is browser only) |
-| Reglamento DS 40/2012, consolidated (XML) | https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 | No longer (HTTP 401, as above) |
+| Ley 19.300, consolidated (XML) | https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 | **Intermittent.** HTTP 401 on 2026-12-05 (asked for an API key); **HTTP 200 again on 2026-12-06** with a descriptive User-Agent, and the JSON endpoint `https://nuevo.leychile.cl/servicios/Navegar/get_norma_json?idNorma=<id>` too. If it refuses, read the law on bcn.cl/leychile in a browser (HTML is browser only) |
+| Reglamento DS 40/2012, consolidated (XML) | https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 | Intermittent, as above (200 on 2026-12-06) |
+| Ley 19.880 (procedimiento administrativo: invalidación, reposición, informes), consolidated (XML) | https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=210676 | Yes on 2026-12-06 (BCN version 2026-10-17) |
+| Ley 20.600 (Tribunales Ambientales), consolidated (XML) | https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1041361 | Yes on 2026-12-06 (BCN version 2026-10-17) |
+| DS 66/2013 (Reglamento de consulta indígena), consolidated (XML) | https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1059961 | Yes on 2026-12-06 (version 2014-03-04) |
+| SEA instructivo on administrative procedures in e-SEIA (May 2025) | https://www.sea.gob.cl/sites/default/files/imce/archivos/2025/05/14/Instructivo%20Procedimientos%20Administrativos%202025.pdf | Yes (PDF, 79 pages; `pdftotext` works) |
+| SEA PCPI instructivo (signed 2025-12-24) | https://www.sea.gob.cl/sites/default/files/imce/archivos/2025/12/26/instructivo%20PCPI%20241225.pdf | Yes (PDF, 65 pages) |
+| SEA Guía de Participación Ciudadana en el SEIA (2023) | https://www.sea.gob.cl/sites/default/files/imce/archivos/2023/09/14/Resolucion_202399101698_Guia_participacion_ciudadana_SEA.pdf | Yes (PDF, 7 MB) |
+| Holiday laws, consolidated (XML): Ley 2.977, 19.668, 19.973, 20.148, 20.215, 20.299, 20.983, 21.357, 21.482 | https://www.leychile.cl/Consulta/obtxml?opt=7&idLey=<number> (Ley 21.482: `idNorma=1181203`) | Intermittent: WebFetch got the text on 2026-12-05/06, with some HTTP 401 that a retry cleared. `seia/holidays.md` |
+| Dirección del Trabajo, holidays in force (Ord. N°594/23) | http://www.dt.gob.cl/legislacion/1624/w3-article-126661.html | Yes (2026-12-05) |
+| Government holiday API | https://apis.digital.gob.cl/fl/feriados/<year> | No: the host no longer resolves (2026-12-05) |
 | SEA process page and diagrams | https://www.sea.gob.cl/evaluacion-de-impacto-ambiental/cual-es-el-proceso-de-evaluacion-de-impacto-ambiental | Text yes; diagrams are images (`/sites/default/files/imce/2.2.png`, `3.1.png`, `3.1v2.png`): view them in a browser |
 | SEA pages (SEIA, PAC, pertinencia, norms, guides, reports, terms) | https://www.sea.gob.cl/ | Yes |
 | SEIA project search | https://seia.sea.gob.cl/busqueda/buscarProyecto.php | Browser only (automated fetches got HTTP 500); results come from a POST form |

@@ -42,6 +42,17 @@ export const SCREENS: Screen[] = [
     bleed: true,
     view: lazy(() => import("@/features/map").then((m) => ({ default: m.MapScreen }))),
   },
+  // No similares screen: the report lives inside the map view (HIF-46).
+  {
+    id: "proyectos",
+    label: "Proyectos",
+    view: lazy(() => import("@/features/proyectos").then((m) => ({ default: m.ProyectosScreen }))),
+  },
+  {
+    id: "evaluador",
+    label: "Evaluación",
+    view: lazy(() => import("@/features/evaluador").then((m) => ({ default: m.EvaluadorScreen }))),
+  },
   // The component kit, to build screens from (development builds only).
   ...(import.meta.env.DEV
     ? [
