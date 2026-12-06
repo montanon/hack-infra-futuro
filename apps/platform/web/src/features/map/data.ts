@@ -1,4 +1,6 @@
 // The feature's data: the only file here that may call @/api (ADR-0021).
+import { useEffect, useState } from "react";
+
 import {
   queryOptions,
   useMutation,
@@ -164,17 +166,47 @@ export function isFetching(ficha: ExpedienteFicha | undefined): boolean {
   return ficha?.fetch?.status === "pending" || ficha?.fetch?.status === "running";
 }
 
+/** Past this long of a running fetch with no new document, the ficha stops polling and says it could not (HIF-253).
+ * A pending one is left to the API, which reports `stalled` only when no worker is taking the queue. */
+export const MAX_POLL_MS = 3 * 60_000;
+
+/** The ficha as the panel shows it once polling gave up: an unfinished fetch counts as stalled. */
+function giveUp(ficha: ExpedienteFicha): ExpedienteFicha {
+  return isFetching(ficha) && ficha.fetch !== null
+    ? { ...ficha, fetch: { ...ficha.fetch, status: "stalled" } }
+    : ficha;
+}
+
 /** One expediente's ficha for the panel (HIF-51): the one a map point is drawn at (`Project.seiaId`). */
-export const expedienteFichaQuery = (seiaId: number) =>
+export const expedienteFichaQuery = (seiaId: number, gaveUp = false) =>
   queryOptions({
     queryKey: ["mapa", "expediente", seiaId],
     queryFn: () => getExpediente(seiaId),
-    // Poll while the e-SEIA fetch runs; stop once it is done, failed or blocked (HIF-228).
-    refetchInterval: (query) => (isFetching(query.state.data) ? POLL_MS : false),
+    // Poll while the e-SEIA fetch runs; stop once it is done, failed or blocked (HIF-228), or
+    // once we gave up waiting (HIF-253).
+    refetchInterval: (query) => (!gaveUp && isFetching(query.state.data) ? POLL_MS : false),
+    select: (ficha) => (gaveUp ? giveUp(ficha) : ficha),
   });
 
 export function useExpedienteFicha(seiaId: number) {
-  return useQuery(expedienteFichaQuery(seiaId));
+  const client = useQueryClient();
+  // The stored data, not the selected one: giving up must not look like the fetch ended. The wait is
+  // keyed on the running fetch's progress, so each new document (or a retry) starts it over.
+  const fetch = client.getQueryData<ExpedienteFicha>(expedienteFichaQuery(seiaId).queryKey)?.fetch;
+  const waiting =
+    fetch?.status === "running" ? `${String(seiaId)}:${String(fetch.documents_done)}` : null;
+  const [gaveUpOn, setGaveUpOn] = useState<string | null>(null);
+  const query = useQuery(expedienteFichaQuery(seiaId, waiting !== null && gaveUpOn === waiting));
+  useEffect(() => {
+    if (waiting === null) return undefined;
+    const timer = setTimeout(() => {
+      setGaveUpOn(waiting);
+    }, MAX_POLL_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [waiting]);
+  return query;
 }
 
 /** Ask for the e-SEIA fetch again, then reload the ficha. */

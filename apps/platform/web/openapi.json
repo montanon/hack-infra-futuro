@@ -1058,12 +1058,14 @@
             "title": "Error"
           },
           "status": {
+            "description": "`stalled` is reported, never stored: still pending 5 minutes after it was requested while no worker has run anything for as long (HIF-253).",
             "enum": [
               "pending",
               "running",
               "done",
               "failed",
-              "blocked"
+              "blocked",
+              "stalled"
             ],
             "title": "Status",
             "type": "string"
@@ -1551,6 +1553,83 @@
       },
       "FieldReviewIn": {
         "properties": {
+          "comuna": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comuna"
+          },
+          "exclude_expediente": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{1,20}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exclude Expediente"
+          },
+          "instrumento": {
+            "anyOf": [
+              {
+                "enum": [
+                  "DIA",
+                  "EIA"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrumento"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "maximum": 90.0,
+                "minimum": -90.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "maximum": 180.0,
+                "minimum": -180.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
           "text": {
             "maxLength": 8000,
             "minLength": 1,
@@ -1573,6 +1652,19 @@
             ],
             "title": "Theme",
             "type": "string"
+          },
+          "tipologia": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipologia"
           }
         },
         "required": [
@@ -4801,7 +4893,7 @@
     },
     "/api/precedentes/revision-campo": {
       "post": {
-        "description": "What the SEA asked a comparable project in this chapter, and whether the text answers it.\n\nEmpty findings with ``reason=\"sin_precedentes\"`` when the precedent has no rows for the theme (no\nmodel is called then); a model answer with no usable observation is a 502, never an empty review.",
+        "description": "What the SEA asked a comparable project in this chapter, and whether the text answers it.\n\nEmpty findings with ``reason=\"sin_precedentes\"`` when no comparable precedent has rows for the\ntheme (no model is called then); a model answer with no usable observation is a 502, never an\nempty review.",
         "operationId": "reviewPrecedentField",
         "requestBody": {
           "content": {

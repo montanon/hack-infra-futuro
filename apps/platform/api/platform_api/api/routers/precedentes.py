@@ -3,16 +3,22 @@
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from hif_similares.themes import Theme
 from platform_api.api.auth import CallerDep
-from platform_api.api.deps import UNAUTHENTICATED
+from platform_api.api.deps import UNAUTHENTICATED, ReadDep
 from platform_api.api.llm import VelumClientDep
-from platform_api.services import precedent_field_review
-from platform_api.services.precedent_field_review import CoverageStatus, NoFindingsReason, NoUsableFindingsError
+from platform_api.services import auth, precedent_field_review
+from platform_api.services.precedent_field_review import (
+    CoverageStatus,
+    NoFindingsReason,
+    NoUsableFindingsError,
+    ProjectContext,
+)
 
 router = APIRouter(tags=["precedentes"])
+MAX_FIELD_TEXT = 8_000
 
 # The 11 ICSARA chapters; the frontend's ThemeId.
 ThemeId = Literal[
@@ -32,7 +38,21 @@ ThemeId = Literal[
 
 class FieldReviewIn(BaseModel):
     theme: ThemeId
-    text: Annotated[str, Field(min_length=1, max_length=8000)]
+    text: Annotated[str, Field(min_length=1, max_length=MAX_FIELD_TEXT)]
+    tipologia: Annotated[str | None, Field(min_length=1, max_length=20)] = None
+    comuna: Annotated[str | None, Field(max_length=120)] = None
+    region: Annotated[str | None, Field(max_length=60)] = None
+    instrumento: Literal["DIA", "EIA"] | None = None
+    lon: Annotated[float | None, Field(ge=-180, le=180)] = None
+    lat: Annotated[float | None, Field(ge=-90, le=90)] = None
+    exclude_expediente: Annotated[str | None, Field(pattern=r"^\d{1,20}$")] = None
+
+    @field_validator("text")
+    @classmethod
+    def _not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("El texto no puede estar vacío")
+        return value
 
 
 class PrecedentRefOut(BaseModel):
@@ -69,13 +89,43 @@ class FieldReviewOut(BaseModel):
         503: {"description": "The language model is not configured, unavailable or too slow"},
     },
 )
-async def review_field(body: FieldReviewIn, _caller: CallerDep, client: VelumClientDep) -> FieldReviewOut:
+async def review_field(
+    body: FieldReviewIn,
+    caller: CallerDep,
+    client: VelumClientDep,
+    session: ReadDep,
+) -> FieldReviewOut:
     """What the SEA asked a comparable project in this chapter, and whether the text answers it.
 
-    Empty findings with ``reason="sin_precedentes"`` when the precedent has no rows for the theme (no
-    model is called then); a model answer with no usable observation is a 502, never an empty review."""
+    Empty findings with ``reason="sin_precedentes"`` when no comparable precedent has rows for the
+    theme (no model is called then); a model answer with no usable observation is a 502, never an
+    empty review."""
+    if not auth.may_act_as(caller, "titular"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Solo el titular puede revisar un capítulo contra precedentes",
+        )
+    project = (
+        ProjectContext(
+            tipologia=body.tipologia,
+            comuna=body.comuna,
+            region=body.region,
+            via=body.instrumento,
+            lon=body.lon,
+            lat=body.lat,
+            exclude_expediente=body.exclude_expediente,
+        )
+        if body.tipologia is not None
+        else None
+    )
     try:
-        review = await precedent_field_review.review_field(Theme(body.theme), body.text, client)
+        review = await precedent_field_review.review_field(
+            Theme(body.theme),
+            body.text,
+            client,
+            session=session,
+            project=project,
+        )
     except NoUsableFindingsError as exc:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, "El agente no devolvió observaciones utilizables") from exc
     return FieldReviewOut(

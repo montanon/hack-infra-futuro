@@ -25,7 +25,7 @@ output "cluster_name" {
 
 output "service_names" {
   description = "ECS service names, including the database."
-  value       = merge({ for k, s in aws_ecs_service.app : k => s.name }, { db = aws_ecs_service.db.name, docparse = aws_ecs_service.docparse.name })
+  value       = merge({ for k, s in aws_ecs_service.app : k => s.name }, { db = aws_ecs_service.db.name, docparse = aws_ecs_service.docparse.name, seia-fetcher = aws_ecs_service.seia_fetcher.name })
 }
 
 output "task_definition_families" {
@@ -37,13 +37,15 @@ output "task_definition_families" {
       migrate   = aws_ecs_task_definition.migrate.family
       docparse  = aws_ecs_task_definition.docparse.family
       documents = aws_ecs_task_definition.documents.family
+
+      seia-fetcher = aws_ecs_task_definition.seia_fetcher.family
     },
   )
 }
 
 output "container_names" {
   description = "Container names inside the task definitions (the image to swap is in the container with this name)."
-  value       = { api = "api", web = "web", migrate = "migrate", db = "db", docparse = "docparse", documents = "documents" }
+  value       = { api = "api", web = "web", migrate = "migrate", db = "db", docparse = "docparse", documents = "documents", seia-fetcher = "seia-fetcher" }
 }
 
 output "private_subnet_ids" {

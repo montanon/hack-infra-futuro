@@ -471,8 +471,9 @@ export interface paths {
      * Review Field
      * @description What the SEA asked a comparable project in this chapter, and whether the text answers it.
      *
-     *     Empty findings with ``reason="sin_precedentes"`` when the precedent has no rows for the theme (no
-     *     model is called then); a model answer with no usable observation is a 502, never an empty review.
+     *     Empty findings with ``reason="sin_precedentes"`` when no comparable precedent has rows for the
+     *     theme (no model is called then); a model answer with no usable observation is a 502, never an
+     *     empty review.
      */
     post: operations["reviewPrecedentField"];
     delete?: never;
@@ -1056,9 +1057,10 @@ export interface components {
       error: string | null;
       /**
        * Status
+       * @description `stalled` is reported, never stored: still pending 5 minutes after it was requested while no worker has run anything for as long (HIF-253).
        * @enum {string}
        */
-      status: "pending" | "running" | "done" | "failed" | "blocked";
+      status: "pending" | "running" | "done" | "failed" | "blocked" | "stalled";
     };
     /**
      * ExpedienteFichaOut
@@ -1222,6 +1224,18 @@ export interface components {
     };
     /** FieldReviewIn */
     FieldReviewIn: {
+      /** Comuna */
+      comuna?: string | null;
+      /** Exclude Expediente */
+      exclude_expediente?: string | null;
+      /** Instrumento */
+      instrumento?: ("DIA" | "EIA") | null;
+      /** Lat */
+      lat?: number | null;
+      /** Lon */
+      lon?: number | null;
+      /** Region */
+      region?: string | null;
       /** Text */
       text: string;
       /**
@@ -1240,6 +1254,8 @@ export interface components {
         | "compatibilidad_territorial"
         | "compromisos_voluntarios"
         | "otras";
+      /** Tipologia */
+      tipologia?: string | null;
     };
     /** FieldReviewOut */
     FieldReviewOut: {

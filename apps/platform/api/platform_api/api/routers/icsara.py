@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from platform_api.api.auth import CallerDep
 from platform_api.api.deps import UNAUTHENTICATED, CaseId, DbDep, ReadDep
-from platform_api.services import auth, cases, icsara, icsara_answers
+from platform_api.services import auth, case_ownership, cases, icsara, icsara_answers
 
 router = APIRouter(tags=["icsara"])
 
@@ -107,7 +107,11 @@ def list_icsara_answers(case_id: CaseId, icsara_id: CaseId, session: ReadDep, ca
             status_code=status.HTTP_403_FORBIDDEN, detail="Solo el titular y el evaluador leen las respuestas"
         )
     try:
+        if not auth.may_act_as(caller, "sea"):
+            case_ownership.require_titular_owner(session, case_id, caller)
         return _answers_out(icsara_answers.answers(session, case_id, icsara_id))
+    except case_ownership.NotCaseOwnerError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     except (cases.CaseNotFoundError, icsara_answers.IcsaraNotOnCaseError) as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
@@ -132,8 +136,11 @@ def save_icsara_answer(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Solo el titular responde el ICSARA")
     try:
         with db.transaction() as session:
+            case_ownership.require_titular_owner(session, case_id, caller)
             icsara_answers.save(session, case_id, icsara_id, observation_id, text=payload.text, answered_by=caller.sub)
             return _answers_out(icsara_answers.answers(session, case_id, icsara_id))
+    except case_ownership.NotCaseOwnerError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     except (cases.CaseNotFoundError, icsara_answers.IcsaraNotOnCaseError) as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except icsara_answers.CaseReadOnlyError as exc:

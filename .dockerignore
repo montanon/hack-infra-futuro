@@ -7,6 +7,7 @@
 !packages/db/**
 !packages/documents/**
 !packages/similares/**
+!packages/seia_fetch/**
 !apps/platform/api/**
 # The public seed run from the api image (HIF-235); data/seed is public, data/seia stays out.
 !scripts/**

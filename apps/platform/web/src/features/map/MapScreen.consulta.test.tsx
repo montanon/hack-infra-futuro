@@ -158,6 +158,35 @@ describe("MapScreen as the consulta's input", () => {
     expect(await screen.findByText("Proyectos similares")).toBeInTheDocument();
     expect(screen.queryByRole("article", { name: "Zona con varios proyectos" })).toBeNull();
   });
+
+  it("queues a pre-load double-click with feedback and opens it when ready (HIF-262)", async () => {
+    renderWithQuery(<MapScreen />);
+    const map = lastMap();
+
+    expect(screen.getByRole("button", { name: "Consultar este punto" })).toBeInTheDocument();
+
+    act(() => {
+      map.emit("dblclick", { lngLat: { lng: -70.9, lat: -33.1 } });
+    });
+
+    expect(screen.queryByRole("combobox", { name: "Tipología" })).toBeNull();
+    expect(screen.getByText(/la consulta se abrirá/i)).toBeInTheDocument();
+
+    act(() => {
+      map.emit("load");
+    });
+
+    expect(screen.getByRole("combobox", { name: "Tipología" })).toBeInTheDocument();
+    expect(screen.getByTestId("punto-consulta")).toHaveTextContent("-33.1000, -70.9000");
+
+    chooseDatacenter();
+    expect(listSimilares).toHaveBeenCalledWith({
+      lon: -70.9,
+      lat: -33.1,
+      letraTipologia: "x.1",
+    } satisfies SimilaresQuery);
+    expect(await screen.findByText("Proyectos similares")).toBeInTheDocument();
+  });
 });
 
 const PROJECT: Project = {

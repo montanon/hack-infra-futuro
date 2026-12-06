@@ -19,7 +19,7 @@ from platform_api.api.schemas import (
     EnabledEventOut,
     StepRejectedOut,
 )
-from platform_api.services import auth, cases, participation
+from platform_api.services import auth, case_ownership, cases, participation
 from platform_api.services.seia_fsm_gen import Actor, State
 
 router = APIRouter()
@@ -134,6 +134,8 @@ def apply_case_event(case_id: CaseId, payload: CaseEventIn, db: DbDep, caller: C
         )
     try:
         with db.transaction() as session:
+            if payload.actor is Actor.TITULAR:
+                case_ownership.require_titular_owner(session, case_id, caller)
             if cases.get_case(session, case_id).mode == cases.READ_ONLY_MODE:
                 return _conflict(cases.READ_ONLY)
             cases.apply_event(
@@ -146,6 +148,8 @@ def apply_case_event(case_id: CaseId, payload: CaseEventIn, db: DbDep, caller: C
                 triggered_by=caller.sub,
             )
             return _case_out(session, case_id, payload.actor)
+    except case_ownership.NotCaseOwnerError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     except cases.CaseNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except cases.DeclarationNotAllowedError as exc:

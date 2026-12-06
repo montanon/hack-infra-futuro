@@ -5,6 +5,8 @@
 import { Button, Heading, Stack, Text, TextArea } from "@hif/web/ui";
 import { useEffect, useState } from "react";
 
+import type { FieldReviewProject } from "@/api/precedentes";
+
 import { RunChip } from "./RunChip";
 import { useDispositions } from "./dispositions";
 import { FieldReview, type FieldView } from "./FieldReview";
@@ -48,8 +50,21 @@ const chapterLabel = (c: Chapter) => `Cap. ${String(c.number)} · ${c.title}`;
 /** A live review of the titular's own text: the findings for that chapter, and the model. */
 export type LiveReview = (
   theme: ThemeId,
-  text: string
+  text: string,
+  project?: FieldReviewProject
 ) => Promise<{ findings: Finding[]; model: string | null; reason: LiveReason }>;
+
+function liveProject(datos: Datos): FieldReviewProject {
+  const project: FieldReviewProject = {};
+  const tipologia = datos.tipologia.trim();
+  const comuna = datos.comuna.trim();
+  if (tipologia !== "") project.tipologia = tipologia;
+  if (comuna !== "") project.comuna = comuna;
+  if (datos.instrumento === "DIA" || datos.instrumento === "EIA") {
+    project.instrumento = datos.instrumento;
+  }
+  return project;
+}
 
 interface IngresoFormProps {
   fixture?: PrecedentsFixture;
@@ -97,10 +112,11 @@ export function IngresoForm({ fixture = FIXTURE, liveReview, map = true }: Ingre
     };
     if (liveReview === undefined || !needsLive(reviewChapter(fixture, c.id, text))) return job;
     const previous = live[c.id];
+    const project = liveProject(datos);
     const work = async () => {
       let result: LiveResult;
       try {
-        result = { text, ...(await liveReview(c.id, text)) };
+        result = { text, ...(await liveReview(c.id, text, project)) };
       } catch (e) {
         result = { text, error: e instanceof Error ? e.message : "No se pudo revisar el texto." };
       }

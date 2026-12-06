@@ -214,7 +214,7 @@ async def test_verification_drops_missing_references_first_then_what_the_model_r
             )
         )
     )
-    verifier = Script(call(VERIFICATION_OUTPUT_TOOL, verdicts((1, True), (3, False))))
+    verifier = Script(call(VERIFICATION_OUTPUT_TOOL, verdicts((1, True), (3, False), (4, True))))
     record = RunRecord()
 
     result = await run(script, RoundOneOptions(verify=True), verifier=verifier, record=record)
@@ -228,7 +228,7 @@ async def test_verification_drops_missing_references_first_then_what_the_model_r
     assert (record.verification.dropped_by_reference, record.verification.dropped_by_model) == (1, 1)
     assert (record.verification.sent_to_model, record.verification.without_verdict, record.verification.kept) == (
         3,
-        1,
+        0,
         2,
     )
     assert [(d.stage, d.observation.summary) for d in record.dropped] == [("reference", STRAY), ("model", WATER)]
