@@ -79,13 +79,16 @@ export function SimilaresConsulta({ map, load, onConsulta }: Props) {
         })
         .catch((err: unknown) => {
           if (token !== requestRef.current) return;
-          // A failed re-run leaves no stale result on the map, like the panel shows none.
-          clearSimilaresResult(map);
-          setState({
-            kind: "error",
-            message: err instanceof Error ? err.message : "Error al cargar el informe",
-            retry: true,
-          });
+          try {
+            // A failed re-run leaves no stale result on the map, like the panel shows none.
+            clearSimilaresResult(map);
+          } finally {
+            setState({
+              kind: "error",
+              message: err instanceof Error ? err.message : "Error al cargar el informe",
+              retry: true,
+            });
+          }
         });
     };
   });

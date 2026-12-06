@@ -185,6 +185,11 @@
   border-radius: var(--radius-md);
 }
 
+/* With a similares report open on the right edge, the card opens beside it, never over it. */
+.similares-consulta__report ~ .project-card {
+  right: calc(min(var(--size-panel), 92%) + var(--space-6));
+}
+
 .project-card-header {
   display: flex;
   justify-content: space-between;
