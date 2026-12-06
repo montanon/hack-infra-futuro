@@ -115,6 +115,39 @@ describe("SimilaresConsulta", () => {
 
     expect(load).not.toHaveBeenCalled();
     expect(screen.getByRole("alert")).toHaveTextContent("tipología");
+    // A refused consulta marks nothing: the marked point is always the queried one.
+    expect(FakeMarker.instances).toHaveLength(0);
+    expect(screen.queryByTestId("punto-consulta")).not.toBeInTheDocument();
+  });
+
+  it("never shows a slow earlier response over a newer point's consulta", async () => {
+    let resolveFirst: (report: SimilaresResult) => void = () => undefined;
+    const load = vi.fn<Load>((q) =>
+      q.lon === -70.9
+        ? new Promise<SimilaresResult>((res) => {
+            resolveFirst = res;
+          })
+        : Promise.resolve(emptyReport())
+    );
+    const map = makeMap();
+    renderConsulta(map, load);
+    chooseTipologia();
+    dblclick(map, -70.9, -33.1);
+    dblclick(map, -71.5, -35.2);
+
+    // The newer point's fast response wins…
+    expect(await screen.findByTestId("punto-consulta")).toHaveTextContent("-35.2000, -71.5000");
+    expect(screen.getByRole("complementary", { name: "Cobertura del resultado" })).toHaveTextContent(
+      "no comparable project in the inventory"
+    );
+    // …and the stale slow response arriving later changes nothing.
+    await act(async () => {
+      resolveFirst(fullReport());
+      await Promise.resolve();
+    });
+    expect(screen.getByRole("complementary", { name: "Cobertura del resultado" })).toHaveTextContent(
+      "no comparable project in the inventory"
+    );
   });
 
   it("shows a loading state while the consulta runs", async () => {
