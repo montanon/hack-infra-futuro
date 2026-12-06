@@ -3,7 +3,7 @@
     uv run python -m scripts.seia_replay.demos [--data PATH] [--reset] [--public] [SLUG ...]
 
 ``--public`` (J-03) seeds a clone without the private submodule: ``PUBLIC_DEMOS`` only, from the corpus
-alone (``seed.seed_public``): no replay case, the ICSARA rounds the corpus locates, their gold keys, the real
+alone (``public.seed_public``): no replay case, the ICSARA rounds the corpus locates, their gold keys, the real
 windows and the simulation.
 
 A demo is one benchmark case with its record in ``data/seia`` (``benchmark-cases.md``), seeded by
@@ -33,21 +33,19 @@ from sqlmodel import col
 from hif_db.models import SeiaCase
 from hif_db.service import DatabaseService
 from platform_api.services import cases
+from scripts.seia_replay.public import PUBLIC_ICSARAS, PublicSeedReport, seed_public
 from scripts.seia_replay.replay import CASES
 from scripts.seia_replay.seed import (
     CERRILLOS,
     EDCSCL11,
     KIMAL,
-    PUBLIC_ICSARAS,
     ROOT,
     SIMULATIONS,
     ST5,
-    PublicSeedReport,
     SeedError,
     SeedReport,
     _expediente,
     seed_case,
-    seed_public,
     simulation_expedientes,
 )
 
