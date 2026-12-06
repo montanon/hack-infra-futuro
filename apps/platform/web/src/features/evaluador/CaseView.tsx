@@ -2,9 +2,9 @@ import { QueryView } from "@hif/web/query";
 import { Badge, Card, Grid, Stack, Stat } from "@hif/web/ui";
 import type { ReactNode } from "react";
 
-import { CaseMoves } from "./CaseMoves";
 import { CaseTimeline } from "./CaseTimeline";
 import { isSimulation, useCase, type CaseActor } from "./data";
+import { DecisionPanel } from "./DecisionPanel";
 import { stateLabel } from "./labels";
 
 interface Props {
@@ -39,7 +39,7 @@ export function CaseView({ caseId, actor, actions }: Props) {
               <Stat label="Antecedentes acreditados" value={String(c.facts.length)} />
             </Grid>
           </Card>
-          <CaseMoves caseId={c.id} actor={actor} moves={c.enabled} />
+          <DecisionPanel current={c} actor={actor} />
           <CaseTimeline entries={c.history} />
         </Stack>
       )}

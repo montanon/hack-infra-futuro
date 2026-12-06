@@ -1,5 +1,5 @@
 import { QueryProvider } from "@hif/web/query";
-import { Notice, Skeleton } from "@hif/web/ui";
+import { Notice, Skeleton, ToastProvider } from "@hif/web/ui";
 import { Suspense, useMemo } from "react";
 
 import { type Groups, useGroups } from "@/features/auth";
@@ -18,12 +18,14 @@ interface Props {
   me?: Groups;
 }
 
-// The app's frame: providers, the shell and the screen on show. It composes features; it never
+// The app's frame: providers (data, toasts), the shell and the screen on show. It composes features; it never
 // fetches (ADR-0021).
 export function App({ screens = SCREENS, me }: Props) {
   return (
     <QueryProvider>
-      <Frame screens={screens} me={me} />
+      <ToastProvider>
+        <Frame screens={screens} me={me} />
+      </ToastProvider>
     </QueryProvider>
   );
 }

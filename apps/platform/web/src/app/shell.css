@@ -3,3 +3,31 @@
   color: inherit;
   text-decoration: none;
 }
+
+/* Demo mode's role switch: a small menu under its button. */
+.hif-demo-switch {
+  position: relative;
+}
+
+.hif-demo-switch > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.hif-demo-switch > summary::-webkit-details-marker {
+  display: none;
+}
+
+.hif-demo-switch__menu {
+  position: absolute;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}

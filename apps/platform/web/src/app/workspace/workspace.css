@@ -1,0 +1,51 @@
+/* The workspace's list: search and sort side by side, a star before each project's name. */
+.hif-workspace__tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, 14rem);
+  gap: var(--space-3, 0.75rem);
+  align-items: end;
+}
+
+.hif-workspace__project {
+  display: flex;
+  gap: var(--space-2, 0.5rem);
+  align-items: flex-start;
+}
+
+.hif-workspace__star {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--color-warning, #b7791f);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.hif-workspace__name {
+  font-weight: 600;
+}
+
+.hif-workspace__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2, 0.5rem);
+  align-items: center;
+  margin-top: var(--space-1, 0.25rem);
+}
+
+.hif-workspace__muted {
+  color: var(--color-text-muted, inherit);
+  font-size: 0.875rem;
+}
+
+.hif-workspace__older > summary {
+  cursor: pointer;
+  padding: var(--space-2, 0.5rem) 0;
+}
+
+@media (max-width: 900px) {
+  .hif-workspace__tools {
+    grid-template-columns: 1fr;
+  }
+}

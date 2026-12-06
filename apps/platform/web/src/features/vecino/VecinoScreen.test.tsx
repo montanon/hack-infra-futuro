@@ -44,12 +44,15 @@ const summary = (id: number, mode: string) => ({
   business_days_left: null,
 });
 
-function seeded(simulations: number[]) {
+function seeded(simulations: number[], forks: number[] = []) {
   client.listCases.mockImplementation((filters: { mode?: string }) =>
     Promise.resolve(
       filters.mode === "replay"
         ? [summary(3, "replay")]
-        : simulations.map((id) => summary(id, "simulation"))
+        : [
+            ...simulations.map((id) => summary(id, "simulation")),
+            ...forks.map((id) => ({ ...summary(id, "simulation"), forked: true })),
+          ]
     )
   );
 }
@@ -79,6 +82,15 @@ describe("the vecino home", () => {
     expect(window.location.search).toBe("?screen=vecino&caso=14");
     expect(await screen.findByRole("heading", { name: "Línea Sintética" })).toBeInTheDocument();
     expect(client.getCase).toHaveBeenCalledWith(14, "citizen");
+  });
+
+  it("never features a fork someone started from the real expediente, even a newer one", async () => {
+    seeded([11, 14], [40]);
+    window.history.replaceState(null, "", "/?screen=vecino");
+    renderWithQuery(<VecinoScreen />);
+    fireEvent.click(await screen.findByRole("button", { name: "Ver el proyecto" }));
+
+    expect(window.location.search).toBe("?screen=vecino&caso=14");
   });
 
   it("says so when Kimal has no simulation yet", async () => {

@@ -79,7 +79,9 @@ def test_every_demo_case_seen_by_every_actor_agrees_with_the_kernel(
             ), where
             assert view["history"] == reference["history"], where
             enabled = sorted(view["enabled"], key=lambda move: (move["event"], move["to_state"]))
-            assert enabled == _kernel_moves(view["state"], actor, view["facts"]), where
+            # A real expediente (replay) is read-only: it offers no step to anyone.
+            expected = [] if view["mode"] == "replay" else _kernel_moves(view["state"], actor, view["facts"])
+            assert enabled == expected, where
             assert all(move["legal_source"] for move in enabled), where
 
 

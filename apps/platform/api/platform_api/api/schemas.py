@@ -264,6 +264,11 @@ class CaseSummaryOut(BaseModel):
     seia_id: int | None  # the expediente's e-SEIA id; none for a case owned by a project (a draft)
     last_step_at: datetime
     imported: bool  # opened at its state from the SEIA snapshot, with no replayed steps
+    forked: bool = Field(
+        default=False,
+        description="A simulation started from a step of a real expediente (POST /simulations), not a seeded demo; "
+        "never the project's current simulation.",
+    )
     next_deadline: date | None = Field(
         default=None,
         description="Last day of the earliest open participation window, in Chile; live and simulation cases only.",
@@ -276,6 +281,30 @@ class CaseSummaryOut(BaseModel):
 class StepRejectedOut(BaseModel):
     """Why the kernel refuses the step, and the rule that says so (null: no rule has this event here)."""
 
+    reason: str
+    legal_source: str | None
+
+
+class SimulationIn(BaseModel):
+    """Fork a real expediente (a replay case) after one of its steps into a new simulation."""
+
+    replay_case_id: int = Field(ge=1, le=2**63 - 1)
+    upto_seq: int = Field(ge=1, le=2**31 - 1, description="The replay's last step the simulation takes.")
+
+
+class SimulationOut(BaseModel):
+    """The new simulation case, at the replay's state after ``upto_seq``."""
+
+    id: int
+    state: State
+    replay_case_id: int
+    upto_seq: int
+
+
+class SimulationRejectedOut(BaseModel):
+    """The replay's step the kernel refuses on the fork, why (in Spanish) and the rule that says so."""
+
+    step: int
     reason: str
     legal_source: str | None
 
