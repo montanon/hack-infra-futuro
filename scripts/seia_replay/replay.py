@@ -8,6 +8,7 @@ rest. The report prints document types and expediente ids only: both are public 
 """
 
 import argparse
+import re
 import sys
 from collections import Counter
 from dataclasses import dataclass, field
@@ -116,11 +117,16 @@ def _record(report: CaseReport, accepted: Transition, asserts: frozenset[str], d
 
 
 def _admitted(docs: list[Doc]) -> set[tuple[str, str]]:
-    """The appeal groups the SEA admitted: a reclamación admitted, or an invalidación opened."""
+    """The appeal groups the SEA admitted: a reclamación admitted, or an invalidación opened. An
+    opening admits only an invalidación's own group (HIF-174)."""
     return {
         (d.part, d.group)
         for d in docs
-        if d.part == "recursos" and (ADMITS.match(d.doc_type) or OPENS_INVALIDACION.match(d.doc_type))
+        if d.part == "recursos"
+        and (
+            ADMITS.match(d.doc_type)
+            or (OPENS_INVALIDACION.match(d.doc_type) and re.search("invalidaci", d.group_kind, re.IGNORECASE))
+        )
     }
 
 

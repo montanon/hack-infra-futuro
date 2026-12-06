@@ -246,7 +246,12 @@ RULES: tuple[Rule, ...] = (
         scope="appeal",
         appeal_kind="invalidaci",
     ),
-    Rule(OPENS_INVALIDACION.pattern, step(Event.OPEN_INVALIDACION, actor=Actor.SEA), scope="appeal"),
+    Rule(
+        OPENS_INVALIDACION.pattern,
+        step(Event.OPEN_INVALIDACION, actor=Actor.SEA),
+        scope="appeal",
+        appeal_kind="invalidaci",
+    ),
     Rule(
         r"^Rechaza solicitud de invalidaci.n$",
         step(Event.REJECT_INVALIDACION, actor=Actor.SEA),
@@ -272,11 +277,14 @@ RULES: tuple[Rule, ...] = (
         scope="appeal",
         appeal_kind="Recurso Administrativo",
     ),
-    # Reposición (Ley 19.880 art. 59): the period runs from the notification of the act it
-    # challenges, which the record does not give, so its filing carries no period fact
+    # Reposición (Ley 19.880 art. 59): the 5 días run from the notification of the act it challenges,
+    # and standing depends on who files; the record gives neither, so the filing is not judged (HIF-174)
     Rule(
         r"^Recurso de Reposici.n$",
-        step(Event.FILE_REPOSICION, actor=Actor.CITIZEN),
+        NotModelled(
+            "a reposición's period and the filer's standing need the challenged act's notification date "
+            "and the filer, which the record does not give"
+        ),
         scope="appeal",
         appeal_kind=".",  # also a reposición filed inside an invalidación
     ),

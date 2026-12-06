@@ -218,6 +218,17 @@ def open_case(
     return case
 
 
+def waiting_states(actor: fsm.Actor) -> frozenset[fsm.State]:
+    """The states in which the kernel gives ``actor`` a rule, leaving out the recursos of Ley 19.880 that
+    keep the case where it is (HIF-174): one stays open to a party in almost every state, so a case
+    where it is merely possible is not waiting on that party. The case's actions still offer them."""
+    return frozenset(
+        row.source
+        for row in fsm.TABLE
+        if row.actor is actor and not (row.event in fsm.RECURSO_EVENTS and row.source is row.target)
+    )
+
+
 def list_cases(
     session: Session,
     *,
@@ -227,10 +238,10 @@ def list_cases(
     project_id: int | None = None,
     mode: str | None = None,
 ) -> list[CaseListing]:
-    """Cases newest step first. With ``actor``, only those where the kernel gives that actor a rule
-    from the case's current state: the cases waiting on that role now. ``seia_id``, ``project_id``
-    and ``mode`` narrow to one expediente's cases, one project's and one kind of run."""
-    states = None if actor is None else {row.source.value for row in fsm.TABLE if row.actor is actor}
+    """Cases newest step first. With ``actor``, only those waiting on that role now (``waiting_states``).
+    ``seia_id``, ``project_id`` and ``mode`` narrow to one expediente's cases, one project's and one
+    kind of run."""
+    states = None if actor is None else {state.value for state in waiting_states(actor)}
     return CaseRepository(session).listing(
         states=states, limit=limit, seia_id=seia_id, project_id=project_id, mode=mode
     )

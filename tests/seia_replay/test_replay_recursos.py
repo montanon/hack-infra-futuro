@@ -55,5 +55,5 @@ def test_a_reposicion_lacks_its_period_and_its_rejection_is_still_replayed(tmp_p
     )
     [rejection] = report.rejections
     assert rejection.doc_type == "Recurso de Reposición"
-    assert "within_reposicion_period" in rejection.reason
+    assert "notification date" in rejection.reason  # not judged: the record lacks it (HIF-174)
     assert report.final_state is State.RCA_FIRM_FAVOURABLE  # nor does reposición
