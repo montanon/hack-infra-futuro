@@ -1,6 +1,6 @@
 import { dominantOutcome, tallyOutcomes } from "@/map/outcomes";
 import type { Outcome, OutcomeTally } from "@/map/outcomes";
-import type { Project } from "@/map/dataset";
+import type { Project } from "@/map/project";
 
 /**
  * Aggregating the projects onto a grid whose cells are a constant size *on screen*.

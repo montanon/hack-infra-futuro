@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { ProjectCard } from "@/components/ProjectCard";
-import type { Project } from "@/map/dataset";
+import type { Project } from "@/map/project";
 
 function project(partial: Partial<Project> = {}): Project {
   return {
