@@ -7,6 +7,11 @@ variable "region" {
   default     = "us-east-1"
 }
 
+variable "project_tag" {
+  description = "Value of the Project tag on every resource this stack creates (provider default_tags). Filter by it in the AWS console and Cost Explorer."
+  type        = string
+  default     = "hackathon-infra-futuro"
+}
 variable "project" {
   description = "Prefix of every resource name (hif-...)."
   type        = string
@@ -14,17 +19,17 @@ variable "project" {
 }
 
 variable "domain_name" {
-  description = "Public DNS name delegated to the Route 53 zone this stack creates. Each app is served at <app>.<domain_name>. Still TBD: changing it is a one-line change here."
+  description = "Public DNS name delegated to the Route 53 zone this stack creates. Each app is served at <subdomain>.<domain_name>, or at domain_name itself when its subdomain is empty. Changing it is a one-line change here."
   type        = string
-  default     = "infrafuturo.hedgie.cl"
+  default     = "territoria.hedgie.cl"
 }
 
 variable "apps" {
-  description = "Apps to host. Each gets <app>-api and <app>-web images, ECS services, target groups and the host <app>.<domain_name>. priority is the ALB listener rule priority; use a distinct multiple of 10 (the api rule uses it, the web rule uses priority + 1). Keys: lowercase letters/digits, at most 12 characters (target group names are hif-<app>-api, 32 characters max)."
-  type        = map(object({ priority = number }))
+  description = "Apps to host. Each gets <app>-api and <app>-web images, ECS services, target groups and the host <subdomain>.<domain_name> (the bare domain_name when subdomain is empty; at most one app may do that). priority is the ALB listener rule priority; use a distinct multiple of 10 (the api rule uses it, the web rule uses priority + 1). Keys: lowercase letters/digits, at most 12 characters (target group names are hif-<app>-api, 32 characters max)."
+  type        = map(object({ priority = number, subdomain = string }))
   default = {
-    platform = { priority = 10 }
-    citizen  = { priority = 20 }
+    platform = { priority = 10, subdomain = "" }
+    # citizen  = { priority = 20, subdomain = "ciudadania" } # parked (ADR-0022): move archive/citizen back to apps/citizen, uncomment, deploy
   }
 
   validation {
@@ -37,6 +42,10 @@ variable "apps" {
       for a in values(var.apps) : length([for b in values(var.apps) : b if abs(b.priority - a.priority) <= 1]) == 1
     ])
     error_message = "App priorities must differ by at least 2 (each app uses priority and priority + 1)."
+  }
+  validation {
+    condition     = alltrue([for a in values(var.apps) : can(regex("^([a-z][a-z0-9-]{0,30})?$", a.subdomain))]) && length(distinct([for a in values(var.apps) : a.subdomain])) == length(var.apps)
+    error_message = "Each app needs a distinct subdomain: lowercase letters, digits and hyphens, or empty for the bare domain."
   }
 }
 
@@ -52,10 +61,19 @@ variable "private_namespace" {
   default     = "hif.local"
 }
 
-variable "db_image" {
-  description = "Database image, pulled from Docker Hub (anonymous pull limits apply). HIF-6: compose.yaml. It is amd64 only, so tasks run on X86_64."
+variable "db_image_tag" {
+  description = "Tag of the database image in the hif-db ECR repository, built from packages/db/postgis (PostgreSQL 18 + PostGIS on arm64). The official postgis/postgis:18-* images are amd64 only."
   type        = string
-  default     = "postgis/postgis:18-3.7"
+  default     = "latest"
+}
+variable "cpu_architecture" {
+  description = "CPU architecture of every task and of every image pushed to ECR: ARM64 (Graviton, matches the team's Macs) or X86_64."
+  type        = string
+  default     = "ARM64"
+  validation {
+    condition     = contains(["ARM64", "X86_64"], var.cpu_architecture)
+    error_message = "cpu_architecture must be ARM64 or X86_64."
+  }
 }
 
 variable "db_name" {
@@ -89,13 +107,13 @@ variable "db_memory" {
 }
 
 variable "api_port" {
-  description = "Container port of every backend. HIF-6: apps/<app>/api/Dockerfile (uvicorn)."
+  description = "Container port of every backend. HIF-6: apps/platform/api/Dockerfile (uvicorn)."
   type        = number
   default     = 8000
 }
 
 variable "web_port" {
-  description = "Container port of every frontend. HIF-6: apps/<app>/web/Dockerfile (nginx-unprivileged)."
+  description = "Container port of every frontend. HIF-6: apps/platform/web/Dockerfile (nginx-unprivileged)."
   type        = number
   default     = 8080
 }
@@ -217,4 +235,55 @@ variable "container_insights" {
   description = "Enable CloudWatch Container Insights on the cluster (extra cost)."
   type        = bool
   default     = false
+}
+
+variable "cognito_self_signup" {
+  description = "Let anyone create an account from the sign-in page (ADR-0029). Off: an operator invites each person (infra/README.md)."
+  type        = bool
+  default     = false
+}
+
+variable "cognito_local_redirect_urls" {
+  description = "Extra sign-in and sign-out redirect URLs besides each app's https://<host>/, so a developer can sign in against the real pool from the dev server."
+  type        = list(string)
+  default     = ["http://localhost:5173/"]
+}
+
+variable "cognito_deletion_protection" {
+  description = "Refuse to delete the user pool (deleting it deletes every account)."
+  type        = bool
+  default     = true
+}
+
+variable "auth_subdomain" {
+  description = "Cognito's sign-in domain is <auth_subdomain>.<domain_name> (Cognito custom domain, served from CloudFront)."
+  type        = string
+  default     = "auth"
+}
+
+variable "app_secrets" {
+  description = "Secrets the api containers read as env vars: env var name => secret name under the project prefix (hif/<name>). Each becomes a Secrets Manager secret created with a placeholder; set the value by hand (infra/app_secrets.tf). Names are the ones in .env.sample."
+  type        = map(string)
+  default = {
+    RESEND_API_KEY = "resend-api-key"
+    # Production only: the agents that run in the deployed code. Not in .env or Compose (development).
+    PLATFORM_VELUM_API_KEY = "velum-labs-api-key" # the name the code reads (HIF-109, platform_api.settings)
+  }
+}
+
+variable "extra_dns_records" {
+  description = "Extra records in the Route 53 zone, for example the SPF/DKIM/MX records Resend asks for to verify the sending domain. name is relative to domain_name (empty = the apex)."
+  type = list(object({
+    name    = string
+    type    = string
+    ttl     = optional(number, 300)
+    records = list(string)
+  }))
+  default = []
+}
+
+variable "notify_from_local_part" {
+  description = "Local part of the From address of notification e-mails: <notify_from_local_part>@<domain_name>. domain_name must be verified in Resend."
+  type        = string
+  default     = "notificaciones"
 }

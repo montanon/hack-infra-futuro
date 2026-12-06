@@ -1,0 +1,12 @@
+# Build context is the repository root (ADR-0021): let in only what this image needs.
+**
+!package.json
+!package-lock.json
+!packages/web/**
+!apps/platform/web/package.json
+!apps/platform/web/**
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+**/.env

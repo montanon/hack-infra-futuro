@@ -1,0 +1,158 @@
+/*
+ * Design tokens: the only place a colour, size, shadow or duration is written as a literal
+ * (ADR-0021). Components read them through var(--…); `ui.test.tsx` fails on a literal elsewhere.
+ *
+ * Colours are OKLCH, so a hue keeps its perceived lightness across the palette. Each colour is
+ * written once for both themes with light-dark(): the system theme applies unless an element sets
+ * data-theme="light" or data-theme="dark" (on <html> for the page, or on one subtree).
+ * The look is defined in docs/design/style.md (HIF-97).
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Type: Chivo, light headlines, as on Go Vocal (docs/design/style.md) */
+  --font-sans:
+    "Chivo Variable", "Chivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-features: normal;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  --text-3xl: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+  --leading-tight: 1.1;
+  --leading-snug: 1.35;
+  --leading-normal: 1.5;
+  --tracking-tight: -0.01em;
+  --tracking-display: -0.015em;
+  --tracking-wide: 0.04em;
+  --weight-thin: 200;
+  --weight-light: 300;
+  --weight-regular: 350;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Space (4px grid) and size */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  --size-control-sm: 2rem;
+  --size-control-md: 2.5rem;
+  --size-control-lg: 3rem;
+  --size-icon: 1rem;
+  --size-dot: 0.4375rem;
+  --size-content: 77rem;
+  --size-prose: 42rem;
+  --size-grid-min: 18rem;
+  --size-viewport: 100dvh;
+  --size-bar: 3.5rem;
+  --size-panel: 26rem;
+
+  /* Shape: Go Vocal's 10px controls and 15-20px cards; pills for badges and the nav */
+  --radius-sm: 0.4375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.9375rem;
+  --radius-xl: 1.25rem;
+  --radius-full: 999px;
+  --border-width: 1px;
+  --focus-width: 3px;
+  --focus-offset: 2px;
+  --underline-offset: 0.2em;
+
+  /* Motion: calm and brief; reduced-motion users get none (bottom of this file) */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --duration-shimmer: 1600ms;
+  --duration-spin: 700ms;
+  --lift: -1px;
+  --press: 0.98;
+  --rise: 4px;
+
+  /*
+   * Palette, from Go Vocal's own stylesheet (read 2026-12-06): navy #1e155d for headings and
+   * actions, two purples for text, a lilac scale for surfaces, cherry #ff3e52 as the one accent.
+   * Light values are those hexes in OKLCH. Text pairs meet WCAG 2.2 AA; the cherry accent is 3.5:1
+   * on white, so it is for graphics only (a line, a dot), never small text or a button fill.
+   */
+  --color-bg: light-dark(oklch(0.984 0.005 298), oklch(0.17 0.05 281));
+  --color-surface: light-dark(oklch(1 0 0), oklch(0.21 0.06 281));
+  --color-surface-sunken: light-dark(oklch(0.967 0.012 291), oklch(0.15 0.045 281));
+  --color-surface-overlay: light-dark(oklch(1 0 0 / 0.94), oklch(0.21 0.06 281 / 0.92));
+  --color-border: light-dark(oklch(0.937 0.022 292), oklch(0.3 0.06 283));
+  --color-border-strong: light-dark(oklch(0.874 0.044 291), oklch(0.4 0.07 285));
+  --color-border-input: light-dark(oklch(0.646 0.126 288), oklch(0.6 0.1 287));
+  --color-text-strong: light-dark(oklch(0.264 0.121 280), oklch(0.97 0.012 291));
+  --color-text: light-dark(oklch(0.41 0.157 283), oklch(0.9 0.035 291));
+  --color-text-muted: light-dark(oklch(0.526 0.136 287), oklch(0.78 0.06 289));
+  --color-text-subtle: light-dark(oklch(0.526 0.136 287), oklch(0.7 0.07 289));
+  --color-shimmer: light-dark(oklch(1 0 0 / 0.7), oklch(1 0 0 / 0.07));
+
+  --color-brand: light-dark(oklch(0.264 0.121 280), oklch(0.874 0.044 291));
+  --color-brand-hover: light-dark(oklch(0.41 0.157 283), oklch(0.937 0.022 292));
+  --color-brand-soft: light-dark(oklch(0.937 0.022 292), oklch(0.3 0.08 283));
+  --color-brand-text: light-dark(oklch(0.41 0.157 283), oklch(0.84 0.07 289));
+  --color-on-brand: light-dark(oklch(1 0 0), oklch(0.264 0.121 280));
+  --color-accent: light-dark(oklch(0.661 0.227 21), oklch(0.7 0.2 21));
+  --color-accent-soft: light-dark(oklch(0.661 0.227 21 / 0.35), oklch(0.7 0.2 21 / 0.4));
+  --color-highlight: oklch(0.838 0.172 84);
+
+  --color-neutral: var(--color-text-muted);
+  --color-neutral-soft: var(--color-surface-sunken);
+  --color-success: light-dark(oklch(0.468 0.103 158), oklch(0.78 0.14 158));
+  --color-success-soft: light-dark(oklch(0.96 0.019 163), oklch(0.28 0.05 158));
+  --color-warning: light-dark(oklch(0.479 0.112 60), oklch(0.82 0.14 82));
+  --color-warning-soft: light-dark(oklch(0.966 0.04 88), oklch(0.3 0.06 80));
+  --color-danger: light-dark(oklch(0.5 0.182 30), oklch(0.74 0.17 25));
+  --color-danger-soft: light-dark(oklch(0.956 0.019 26), oklch(0.3 0.07 25));
+  --color-info: light-dark(oklch(0.467 0.184 263), oklch(0.76 0.12 255));
+  --color-info-soft: light-dark(oklch(0.953 0.021 262), oklch(0.28 0.05 262));
+  --color-on-swatch: oklch(0.264 0.121 280);
+  --color-focus: light-dark(oklch(0.526 0.136 287), oklch(0.78 0.06 289));
+
+  /* Elevation: Go Vocal's soft navy-tinted shadows */
+  --shadow-tint: light-dark(oklch(0.264 0.121 280 / 0.1), oklch(0 0 0 / 0.45));
+  --shadow-tint-strong: light-dark(oklch(0.264 0.121 280 / 0.12), oklch(0 0 0 / 0.6));
+  --shadow-xs: 0 1px 2px var(--shadow-tint);
+  --shadow-sm: 0 4px 16px var(--shadow-tint);
+  --shadow-md: 0 8px 24px var(--shadow-tint);
+  --shadow-lg: 0 24px 48px var(--shadow-tint-strong);
+  --shadow-float: 0 4px 16px var(--shadow-tint);
+  --shadow-brand: 0 10px 24px -10px var(--color-accent-soft);
+  --blur-overlay: 12px;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+    --duration-shimmer: 0ms;
+    --lift: 0px;
+    --press: 1;
+    --rise: 0px;
+  }
+}

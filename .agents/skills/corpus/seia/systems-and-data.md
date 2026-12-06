@@ -1,6 +1,6 @@
 # Systems, search and data
-- Sources: https://seia.sea.gob.cl/busqueda/buscarProyecto.php (form read in a browser, 2026-11-29), https://www.sea.gob.cl/soporte/preguntas-frecuentes-e-seia, https://www.sea.gob.cl/consulta-de-pertinencia, https://www.sea.gob.cl/documentacion/reportes, https://www.sea.gob.cl/documentacion/guias-y-criterios, https://www.sea.gob.cl/terminos-y-condiciones
-- Last verified: 2026-11-29
+- Sources: https://seia.sea.gob.cl/busqueda/buscarProyecto.php (form read in a browser, 2026-11-29), https://www.sea.gob.cl/soporte/preguntas-frecuentes-e-seia, https://www.sea.gob.cl/consulta-de-pertinencia, https://www.sea.gob.cl/documentacion/reportes, https://www.sea.gob.cl/documentacion/guias-y-criterios, https://www.sea.gob.cl/terminos-y-condiciones, data/seed/seia/proyectos_seia.csv (SEA public inventory export 2026-12-02)
+- Last verified: 2026-12-06
 - Confidence: official
 
 ## Traps first
@@ -11,8 +11,8 @@
 - The terms say e-SEIA is "gratuito y público" and every file can be consulted by anyone
   (terms clauses 7-8, last updated 2017-12-05), but **they say nothing about automated
   access**. Fetch politely (low rate, cache results) and prefer the downloadable reports.
-- Expedientes contain **personal data** of proponents and observers (terms clause 14). Do not
-  republish it.
+- Expedientes show names and contacts of proponents and observers; the terms (clause 14) mention
+  personal data. The team treats the data as public (ADR-0024).
 - Some PDFs carry an advanced electronic signature and need a plug-in to validate.
 
 ## e-SEIA (the electronic file system)
@@ -39,6 +39,23 @@ Form `POST https://seia.sea.gob.cl/busqueda/buscarProyectoResumen.php` with:
 | `sectores_economicos[]` | Sector | Agropecuario, Energía, Equipamiento, Forestal, Infraestructura de Transporte, Infraestructura Hidráulica, Infraestructura Portuaria, Inmobiliarios, Instalaciones fabriles varias, Minería, Pesca y Acuicultura, Planificación Territorial e Inmobiliarios en Zonas, Saneamiento Ambiental, Otros |
 | `razoningreso[]` | Route into the SEIA | SMA-approved compliance programme; court ruling; SMA requirement to enter; typology (DS 40 art. 3); voluntary; modification by cambios de consideración |
 | `id_tipoexpediente[]` | Typology (RSEIA art. 3 letters and legacy DS 95 types) | 209 options |
+
+**"No calificado" most likely means early termination** (second-hand: inferred from the
+SEA's public project inventory, `data/seed/seia/proyectos_seia.csv`, export of 2026-12-02,
+measured 2026-12-06; the SEA's pages give no definition):
+- **Counts:** 681 projects carry the status, 627 DIAs and 54 EIAs.
+- **Filing years:** none was filed before 2010 except one in 1999. Early termination
+  exists only since Ley 19.300 arts. 18 bis (DIA) and 15 bis (EIA), so the 1999 row predates
+  the mechanism: a legacy status or a data anomaly. The inference covers the other 680.
+- **Time from filing to the status date** (`FECHA_CALIFICACION`, from filing; the windows run
+  from admission, about 5 días hábiles later):
+  - DIAs: median 43 calendar days (p10 39, p90 49), about 30 días hábiles.
+  - EIAs: median 58 (p10 56, p90 85), about 40.
+  - The median cases sit at the early-termination windows, DIA 30 días and EIA 40
+    (`procedure.md`). The EIA tail (p90 85) runs past it, probably because of suspensions.
+- **What the model does with it** (second-hand): the case importer proposed in HIF-139 maps the
+  status to the kernel's `early_terminated`. Treat that as inferred until an SEA resolution on
+  one of these expedientes confirms it.
 
 **Not verified:** the results' columns and the expediente URL pattern (commonly
 `https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=<id>`; confirm before
@@ -73,6 +90,27 @@ change in the SEIA (2024), early citizen participation (2023). PDFs live under
 
 ## Other public data
 
+- **The "validated location" export is not actually validated** (found 2026-12-06, measured on
+  the export captured 2026-12-05; confidence: official for the export's contents — it is the
+  SEA's own file — while the corruption mechanism is our inference).
+  - The `generarKMZ.php?validado=1` export is labelled "Proyectos con información de
+    localización validada", yet at least 17 continental land-use projects sit in the open
+    Pacific, hundreds of kilometres offshore.
+  - The signature is a corrupted second longitude digit: lon -76.x/-77.x where -70.x/-71.x is
+    expected. Evidence: expedientes 2149274883 (Mirador Santa Sofía, lon -76.547776 lat
+    -33.361024, some 500 km offshore), 2152000654 (División Andina, lon -76.268825 lat
+    -33.138314) and 2141535007 (Edificio Estacionamientos Plaza Gabriela, lon -77.33772 lat
+    -29.952331). One further row carries projected metre coordinates in the lon/lat fields
+    (expediente 2147991491).
+  - Our map pipeline therefore re-validates every coordinate against the INE comuna polygons
+    plus a **100 km** marine buffer and flags failures `location_suspect` (HIF-70); flagged rows
+    stay in the dataset with their coordinates unmodified. Why 100 km: the INE comuna polygons
+    end at the coastline, so the salmon-farming heartland of the Los Lagos–Aysén inner seas sits
+    legitimately tens of kilometres from the nearest polygon edge (a 25 km buffer flags ~900
+    rows, almost all real aquaculture centres), while every corrupted-digit row lies more than
+    120 km offshore. At 100 km exactly 19 rows are flagged (the 17 continental ones, one row
+    with projected metre coordinates, one far-offshore Magallanes well). The accepted
+    trade-off: a genuinely wrong point 50-90 km offshore passes unflagged.
 - Enforcement and RCAs as enforced: SNIFA and its open-data downloads (`enforcement.md`).
 - **Not verified:** SEIA datasets on datos.gob.cl (the catalogue refused automated requests).
 - The Ley and the Reglamento as XML, which an agent can fetch:

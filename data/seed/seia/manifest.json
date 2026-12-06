@@ -1,0 +1,82 @@
+{
+  "files": [
+    {
+      "path": "arcgis_layers_catalog.csv",
+      "bytes": 743659,
+      "sha256": "9b4e1562d51a7ce79db8bd9e2804300395f8c7e94c0e6179fea264920ddcfb94",
+      "records": 2076
+    },
+    {
+      "path": "arcgis_services_summary.json",
+      "bytes": 1588,
+      "sha256": "7d0e99d8810324bf982221b55a1e85fcb405817ef5b45ccd1c7d065256786310",
+      "records": null
+    },
+    {
+      "path": "expedientes/expediente_2147933035_archivos.csv",
+      "bytes": 19014,
+      "sha256": "24309e976dc09c077a48337a3d32a298812832b02d11681d828eaade8dd0b708",
+      "records": 125
+    },
+    {
+      "path": "expedientes/expediente_2147933035_artefactos.json",
+      "bytes": 43505,
+      "sha256": "c1e7eede2a391cc4ce28bb66fd2288ab32e9fbc19185329daf01715d503caf33",
+      "records": 51
+    },
+    {
+      "path": "expedientes/expediente_2147933035_documentos.csv",
+      "bytes": 32024,
+      "sha256": "d5de38f2efe31766ff11c89af2ff76a18dd5f8a71928294f32c5baaa50f51a90",
+      "records": 126
+    },
+    {
+      "path": "expedientes/expediente_2147933035_documentos.json",
+      "bytes": 61525,
+      "sha256": "841dc73c94687db64104f51fa9dc8b5f79ecbfc732d86a431b8ec0d670732d40",
+      "records": null
+    },
+    {
+      "path": "expedientes/expediente_2147933035_timeline.csv",
+      "bytes": 33261,
+      "sha256": "44b92acbeaa43a117cfd3759c1bdf9440f15d8804b2ae2f77dda97fe830426a0",
+      "records": 126
+    },
+    {
+      "path": "expedientes/expediente_2147933035_timeline.json",
+      "bytes": 56033,
+      "sha256": "8a61c2cf2f39191e0b3485f2e05f492e5d4586103c1f1642546839eeecc50d95",
+      "records": 126
+    },
+    {
+      "path": "geometrias/proyecto_2147933035_eia_geometrias.geojson",
+      "bytes": 5935477,
+      "sha256": "d357d6c8c5ea72295f1523ad1e8d547f01337fc6193f66fc10639726337d7dd2",
+      "records": 342
+    },
+    {
+      "path": "proyectos_seia.csv",
+      "bytes": 15981916,
+      "sha256": "4835bf7869e80fb04317dc0b8361d7465fd36720c3de6b8acf3f2157bc4ba2d6",
+      "records": 30002
+    },
+    {
+      "path": "proyectos_seia.geojson",
+      "bytes": 34006270,
+      "sha256": "92f8b874fe3609aca84c85ed7ca56a713b9d9197f3c302287821eac8dbe799b3",
+      "records": 30002
+    },
+    {
+      "path": "proyectos_seia_map.geojson",
+      "bytes": 18446178,
+      "sha256": "b89d623927d24dd4c997e302be76a6dbbccfa1a460f6dd859ad6472b9e71a53d",
+      "records": 30002
+    },
+    {
+      "path": "proyectos_seia_metadata.json",
+      "bytes": 384,
+      "sha256": "cc15c0e4325ff982f8a8aaee333fb3545e22a564e736a423b0991dd6905049cb",
+      "records": null
+    }
+  ]
+}

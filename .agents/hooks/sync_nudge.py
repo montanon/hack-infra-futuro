@@ -41,7 +41,7 @@ TRUNKS = ("dev", "main")
 FETCH_TIMEOUT = 8
 GIT_TIMEOUT = 3
 BUDGET = 15  # seconds for the whole run; the SessionStart hook's timeout is 20
-_deadline = [time.monotonic() + BUDGET]  # reset at the start of each run
+_deadline: list[Optional[float]] = [None]  # set by _main at the start of a run; None: no run budget
 # A fetch at session start must never ask for a password or a passphrase.
 _FETCH_ENV = {
     **os.environ,
@@ -54,7 +54,8 @@ def git(
     cwd: Optional[str], *args: str, timeout: float = GIT_TIMEOUT, env: Optional[dict[str, str]] = None
 ) -> Optional[str]:
     """``git`` output, or None on any failure or once the run's time budget is spent."""
-    left = min(timeout, _deadline[0] - time.monotonic())
+    deadline = _deadline[0]
+    left = timeout if deadline is None else min(timeout, deadline - time.monotonic())
     if left <= 0:
         return None
     try:
@@ -164,6 +165,8 @@ def main(argv: Sequence[str] = ()) -> int:
         return _main(argv)
     except Exception:  # a nudge is advice: no failure of its own may block a session
         return 0
+    finally:
+        _deadline[0] = None  # the budget belongs to this run; a later caller starts without one
 
 
 def _main(argv: Sequence[str]) -> int:

@@ -1,0 +1,40 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-70.1, -33.1] },
+      "properties": { "id_expediente": 101, "nombre": "", "estilo": "diaApDot" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-71.2, -34.2] },
+      "properties": { "id_expediente": 102, "nombre": "", "estilo": "eiaReDot" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-72.3, -35.3] },
+      "properties": { "id_expediente": 103, "nombre": "", "estilo": "diaCaDot" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-73.4, -36.4] },
+      "properties": { "id_expediente": 104, "nombre": "", "estilo": "eiaCaDot" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-74.5, -37.5] },
+      "properties": { "id_expediente": 105, "nombre": "", "estilo": "diaReDot" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-75.6, -38.6] },
+      "properties": { "id_expediente": 106, "nombre": "", "estilo": "" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-76.547776, -33.361024] },
+      "properties": { "id_expediente": 107, "nombre": "", "estilo": "diaApDot" }
+    }
+  ]
+}

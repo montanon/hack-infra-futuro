@@ -5,7 +5,11 @@
 !alembic.ini
 !README.md
 !packages/db/**
-!apps/*/api/**
+!apps/platform/api/**
+# platform-web builds with the repo root as context and needs its own tree
+!apps/platform/web/**
+apps/platform/web/node_modules/
+apps/platform/web/dist/
 **/__pycache__
 **/.venv
 **/.env

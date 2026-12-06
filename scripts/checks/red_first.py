@@ -9,8 +9,9 @@ does, not what was broken). This check makes the order mechanical:
    and run those tests there, on the old code.
 4. Pass only if they fail there (red). CI then runs them on the branch, where they must pass (green).
 
-Python tests run with this interpreter (``python -m pytest``); web tests run with vitest, using
-the main checkout's ``apps/<app>/web/node_modules``.
+Python tests run with this interpreter (``python -m pytest``); web tests run with vitest in their
+workspace (``apps/<app>/web`` or ``packages/web``), using the main checkout's root
+``node_modules`` (one npm workspace, ADR-0021).
 
 Usage: ``python scripts/checks/red_first.py --base origin/<person>`` (``make red-first`` fills it in)
 """
@@ -18,10 +19,13 @@ Usage: ``python scripts/checks/red_first.py --base origin/<person>`` (``make red
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path, PurePosixPath
@@ -55,10 +59,12 @@ def is_py_test(path: str) -> bool:
 
 
 def web_root(path: str) -> str | None:
-    """The web app a path belongs to (``apps/<app>/web``), or None."""
+    """The npm workspace a path belongs to (``apps/<app>/web`` or ``packages/web``), or None."""
     match PurePosixPath(path).parts:
         case ("apps", app, "web", _, *_):
             return f"apps/{app}/web"
+        case ("packages", "web", _, *_):
+            return "packages/web"
         case _:
             return None
 
@@ -98,6 +104,42 @@ def changed_files(base: str, head: str) -> list[str]:
     return [line for line in out.splitlines() if line]
 
 
+def link_node_modules(repo: Path, tree: Path) -> None:
+    """Give ``tree`` the installed packages of ``repo`` without its workspace code.
+
+    Third-party packages are linked from ``repo/node_modules``. A workspace package (an npm link
+    pointing back into ``repo``, such as ``@hif/web``) is linked to the same path in ``tree``
+    instead, so the base run tests the old ``packages/web``, not the branch's (ADR-0021).
+    """
+    repo, tree = repo.absolute(), tree.absolute()
+    source, target = repo / "node_modules", tree / "node_modules"
+    target.mkdir()
+    root = repo.resolve()
+    for entry in sorted(source.iterdir()):
+        scoped = entry.name.startswith("@") and entry.is_dir() and not entry.is_symlink()
+        for item in sorted(entry.iterdir()) if scoped else [entry]:
+            link = target / item.relative_to(source)
+            link.parent.mkdir(exist_ok=True)
+            real = item.resolve()
+            inside = item.is_symlink() and real.is_relative_to(root) and not real.is_relative_to(source.resolve())
+            link.symlink_to(tree / real.relative_to(root) if inside else item)
+
+
+def base_python_env(tree: Path, env: Mapping[str, str]) -> dict[str, str]:
+    """``env`` with the base tree and its uv workspace members first on ``PYTHONPATH``.
+
+    The workspace installs each member editable from the main checkout, so without this the base
+    run would import the branch's fixed code and any real fix would read as green (HIF-168).
+    """
+    pyproject = tree / "pyproject.toml"
+    config = tomllib.loads(pyproject.read_text()) if pyproject.exists() else {}
+    members: list[str] = config.get("tool", {}).get("uv", {}).get("workspace", {}).get("members", [])
+    paths = [str(tree), *(str(tree / member) for member in members)]
+    if env.get("PYTHONPATH"):
+        paths.append(env["PYTHONPATH"])
+    return {**env, "PYTHONPATH": os.pathsep.join(paths)}
+
+
 def run_on_base(base: str, head: str, s: Split) -> list[tuple[str, Verdict]]:
     merge_base = _git("merge-base", base, head).strip()
     # Resolve the head here: inside the worktree, `HEAD` names the merge base, not the branch.
@@ -111,16 +153,18 @@ def run_on_base(base: str, head: str, s: Split) -> list[tuple[str, Verdict]]:
         _git("checkout", head, "--", *s.py_tests, *s.web_tests, cwd=tree)
         if s.py_tests:
             proc = subprocess.run(
-                [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *s.py_tests], cwd=tree, check=False
+                [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *s.py_tests],
+                cwd=tree,
+                check=False,
+                env=base_python_env(tree, os.environ),
             )
             results.append(("python", pytest_verdict(proc.returncode)))
+        if s.web_tests and (ROOT / "node_modules").exists():
+            link_node_modules(ROOT, tree)
         by_root: dict[str, list[str]] = {}
         for p in s.web_tests:
             by_root.setdefault(web_root(p) or "", []).append(p)
         for root, paths in by_root.items():
-            modules = ROOT / root / "node_modules"
-            if modules.exists():
-                (tree / root / "node_modules").symlink_to(modules)
             rel = [str(PurePosixPath(p).relative_to(root)) for p in paths]
             proc = subprocess.run(["npx", "vitest", "run", *rel], cwd=tree / root, check=False)
             results.append(("web", vitest_verdict(proc.returncode)))

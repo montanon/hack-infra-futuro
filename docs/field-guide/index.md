@@ -6,7 +6,7 @@ Short, hard-won notes every agent reads at session start (Claude Code and Devin 
 handoff; a human approves them in a PR. One line each: the trap, then what to do.
 
 ## Generated files
-- `apps/<app>/web/openapi.json` and `apps/<app>/web/src/api/schema.gen.ts` conflict on almost every parallel merge:
+- `apps/platform/web/openapi.json` and `apps/platform/web/src/api/schema.gen.ts` conflict on almost every parallel merge:
   never resolve them by hand; take either side, then `make gen-api` and commit.
 - Two PRs that each add an Alembic migration leave two heads: the second to merge
   regenerates its migration on top of its base branch (`make migration m="..."`), then `make check-migrations`.
@@ -21,6 +21,14 @@ handoff; a human approves them in a PR. One line each: the trap, then what to do
 - A new worktree has no `.env` and no `node_modules`: Claude Code copies what
   `.worktreeinclude` lists; otherwise `cp ../<main checkout>/.env .` and `cd web && npm ci`.
 - Inside a worktree, `HEAD` is that worktree's checkout: resolve refs to SHAs before entering it.
+
+## Language models
+- Every model call goes through `platform_api.services.llm` (ADR-0026): `velum_agent(settings, client,
+  OutputType, instructions)` on Velum's Inkling; never build an OpenAI/Pydantic AI client elsewhere.
+- In a route take `VelumSettingsDep` and `VelumClientDep` (`platform_api.api.llm`): the app owns the
+  client and maps model failures to 503/502. A missing `PLATFORM_VELUM_API_KEY` is a 503, not a crash.
+- Each person has their own key (participant platform, Cupones → Velum Labs) in their own `.env`;
+  tests never call the network, live checks run with `HIF_LIVE_LLM=1`.
 
 ## Swarm
 - Workers branch from the commit that holds their task's failing acceptance tests, not from the personal branch.

@@ -1,12 +1,18 @@
 # Build the Vite app, then serve it with nginx; /api/ is proxied to this app's API ($API_UPSTREAM).
+# Built from the repository root, because the app needs the shared packages/web (ADR-0021); the
+# map's projects come from the API (HIF-131):
+#   docker build -f apps/platform/web/Dockerfile .
 FROM node:22-alpine AS build
-WORKDIR /app
+WORKDIR /repo
 COPY package.json package-lock.json ./
-RUN npm ci
-COPY . .
-RUN npm run build
+COPY packages/web/package.json packages/web/
+COPY apps/platform/web/package.json apps/platform/web/
+RUN npm ci --workspace apps/platform/web --include-workspace-root=false
+COPY packages/web packages/web
+COPY apps/platform/web apps/platform/web
+RUN npm run build --workspace apps/platform/web
 
 FROM nginxinc/nginx-unprivileged:stable-alpine
-COPY nginx.conf.template /etc/nginx/templates/default.conf.template
-COPY --from=build /app/dist /usr/share/nginx/html
+COPY apps/platform/web/nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY --from=build /repo/apps/platform/web/dist /usr/share/nginx/html
 EXPOSE 8080

@@ -1,0 +1,173 @@
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { App } from "./App";
+import type { Screen } from "./screens";
+
+const known = (groups: string[]) => ({ status: "known" as const, groups });
+
+const SCREENS: Screen[] = [
+  { id: "uno", label: "Uno", view: () => <p>pantalla uno</p> },
+  { id: "dos", label: "Dos", view: () => <p>pantalla dos</p> },
+];
+
+function at(search: string) {
+  window.history.replaceState(null, "", `/${search}`);
+}
+
+afterEach(() => {
+  at("");
+});
+
+describe("App", () => {
+  it("frames the screen in the shell with the screen list", async () => {
+    render(<App screens={SCREENS} />);
+    expect(screen.getByRole("banner")).toBeInTheDocument();
+    const nav = screen.getByRole("navigation", { name: "Pantallas" });
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((l) => l.textContent)
+    ).toEqual(["Uno", "Dos"]);
+    expect(await screen.findByText("pantalla uno")).toBeInTheDocument();
+  });
+
+  it("opens the screen the address names, so a reload keeps it", async () => {
+    at("?screen=dos");
+    render(<App screens={SCREENS} />);
+    expect(await screen.findByText("pantalla dos")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Dos" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("falls back to the first screen for an unknown id", async () => {
+    at("?screen=nope");
+    render(<App screens={SCREENS} />);
+    expect(await screen.findByText("pantalla uno")).toBeInTheDocument();
+  });
+
+  it("keeps the address's other parameters and hash when it switches screens", async () => {
+    at("?screen=uno&proyecto=42#etapas");
+    render(<App screens={SCREENS} />);
+    fireEvent.click(screen.getByRole("link", { name: "Dos" }));
+    expect(await screen.findByText("pantalla dos")).toBeInTheDocument();
+    const address = new URL(window.location.href);
+    expect(address.searchParams.get("screen")).toBe("dos");
+    expect(address.searchParams.get("proyecto")).toBe("42");
+    expect(address.hash).toBe("#etapas");
+  });
+
+  it("adds no history entry when the current screen is chosen again", () => {
+    at("?screen=uno");
+    render(<App screens={SCREENS} />);
+    const before = window.history.length;
+    fireEvent.click(screen.getByRole("link", { name: "Uno" }));
+    expect(window.history.length).toBe(before);
+  });
+
+  describe("role gating", () => {
+    const GATED: Screen[] = [
+      ...SCREENS,
+      { id: "vecino", label: "Vecino", view: () => <p>pantalla vecino</p>, roles: ["vecino"] },
+      {
+        id: "evaluador",
+        label: "Evaluador",
+        view: () => <p>pantalla evaluador</p>,
+        roles: ["evaluador"],
+      },
+    ];
+    const navLabels = () =>
+      within(screen.getByRole("navigation", { name: "Pantallas" }))
+        .getAllByRole("link")
+        .map((l) => l.textContent);
+
+    it("tells a signed-in user with no role group that the account has no role yet", () => {
+      render(<App screens={GATED} me={known(["dev"])} />);
+      expect(screen.getByText("Tu cuenta aún no tiene un rol")).toBeInTheDocument();
+      expect(navLabels()).toEqual(["Uno", "Dos"]);
+    });
+
+    it("shows no role notice to a signed-out user or one with a role", () => {
+      const { unmount } = render(<App screens={GATED} />);
+      expect(screen.queryByText("Tu cuenta aún no tiene un rol")).not.toBeInTheDocument();
+      unmount();
+      render(<App screens={GATED} me={known(["vecino"])} />);
+      expect(screen.queryByText("Tu cuenta aún no tiene un rol")).not.toBeInTheDocument();
+    });
+
+    it("shows a signed-out user only the ungated screens", () => {
+      render(<App screens={GATED} />);
+      expect(navLabels()).toEqual(["Uno", "Dos"]);
+    });
+
+    it("shows a role's screens to a user in its Cognito group (MeOut.groups)", () => {
+      render(<App screens={GATED} me={known(["operators", "evaluador"])} />);
+      expect(navLabels()).toEqual(["Uno", "Dos", "Evaluador"]);
+    });
+
+    it("does not open another role's screen by its address", async () => {
+      at("?screen=evaluador");
+      render(<App screens={GATED} me={known(["vecino"])} />);
+      expect(await screen.findByText("pantalla uno")).toBeInTheDocument();
+      expect(screen.queryByText("pantalla evaluador")).not.toBeInTheDocument();
+    });
+
+    it("leaves a screen the user lost access to when the groups change", async () => {
+      at("?screen=vecino");
+      const { rerender } = render(<App screens={GATED} me={known(["vecino"])} />);
+      expect(await screen.findByText("pantalla vecino")).toBeInTheDocument();
+      rerender(<App screens={GATED} me={known([])} />);
+      expect(await screen.findByText("pantalla uno")).toBeInTheDocument();
+    });
+
+    it("opens a shared link to a role's screen once the groups arrive after the first render", async () => {
+      at("?screen=vecino");
+      const { rerender } = render(<App screens={GATED} me={{ status: "loading" }} />);
+      expect(await screen.findByText("pantalla uno")).toBeInTheDocument();
+      rerender(<App screens={GATED} me={known(["vecino"])} />);
+      expect(await screen.findByText("pantalla vecino")).toBeInTheDocument();
+    });
+
+    it("says the role could not be loaded when GET /api/me fails", () => {
+      render(<App screens={GATED} me={{ status: "failed" }} />);
+      expect(screen.getByRole("alert")).toHaveTextContent("No pudimos cargar tu rol");
+      expect(navLabels()).toEqual(["Uno", "Dos"]);
+    });
+
+    it("shows no notice while signed out or while /api/me loads", () => {
+      const { rerender } = render(<App screens={GATED} me={{ status: "signedOut" }} />);
+      rerender(<App screens={GATED} me={{ status: "loading" }} />);
+      expect(
+        screen.queryByText(/Tu cuenta aún no tiene un rol|No pudimos cargar tu rol/)
+      ).not.toBeInTheDocument();
+    });
+
+    it("takes ?rol= as a role in development builds", () => {
+      at("?rol=evaluador");
+      render(<App screens={GATED} />);
+      expect(navLabels()).toEqual(["Uno", "Dos", "Evaluador"]);
+    });
+
+    it("ignores ?rol= in production builds", () => {
+      vi.stubEnv("DEV", false);
+      try {
+        at("?rol=evaluador");
+        render(<App screens={GATED} me={known(["vecino"])} />);
+        expect(navLabels()).toEqual(["Uno", "Dos", "Vecino"]);
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    });
+  });
+
+  it("switches screens from the nav without a reload, and Back returns", async () => {
+    render(<App screens={SCREENS} />);
+    fireEvent.click(screen.getByRole("link", { name: "Dos" }));
+    expect(await screen.findByText("pantalla dos")).toBeInTheDocument();
+    expect(window.location.search).toBe("?screen=dos");
+    act(() => {
+      at("");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    expect(await screen.findByText("pantalla uno")).toBeInTheDocument();
+  });
+});

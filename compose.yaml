@@ -2,8 +2,8 @@ name: hif
 
 services:
   db:
-    image: postgis/postgis:18-3.7
-    platform: linux/amd64 # the image is published for amd64 only; Apple Silicon emulates it
+    build: ./packages/db/postgis # PostgreSQL 18 + PostGIS, native on arm64 and amd64 (ADR-0022)
+    image: hif-db:local
     environment:
       POSTGRES_DB: ${DB_NAME:-hif}
       POSTGRES_USER: ${DB_USER:-hif}
@@ -30,10 +30,29 @@ services:
       DB_NAME: ${DB_NAME:-hif}
       DB_USER: ${DB_USER:-hif}
       DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env (cp .env.sample .env)}
+      # ADR-0029: locally, every request is the dev user, with no sign-in. Set PLATFORM_AUTH_MODE=cognito
+      # and the four PLATFORM_COGNITO_* values to sign in against a real user pool instead.
+      PLATFORM_AUTH_MODE: ${PLATFORM_AUTH_MODE:-dev}
+      PLATFORM_DEV_USER_EMAIL: ${PLATFORM_DEV_USER_EMAIL:-dev@localhost}
+      PLATFORM_COGNITO_REGION: ${PLATFORM_COGNITO_REGION:-}
+      PLATFORM_COGNITO_USER_POOL_ID: ${PLATFORM_COGNITO_USER_POOL_ID:-}
+      PLATFORM_COGNITO_CLIENT_ID: ${PLATFORM_COGNITO_CLIENT_ID:-}
+      PLATFORM_COGNITO_DOMAIN: ${PLATFORM_COGNITO_DOMAIN:-}
+      # Object store (HIF-104): the dev container below. On AWS, S3_ENDPOINT_URL stays unset and the
+      # task role supplies the credentials; only these values change.
+      OBJECT_STORE_KIND: s3-compatible
+      S3_ENDPOINT_URL: http://s3:9000
+      S3_BUCKET: ${S3_BUCKET:-hif-documents}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      AWS_ACCESS_KEY_ID: ${S3_DEV_ACCESS_KEY:-hif-dev-access}
+      AWS_SECRET_ACCESS_KEY: ${S3_DEV_SECRET_KEY:-hif-dev-secret}
+      RESEND_API_KEY: ${RESEND_API_KEY:-} # from .env; on ECS it comes from Secrets Manager (infra/app_secrets.tf)
     ports: ["127.0.0.1:${PLATFORM_API_PORT:-8000}:8000"]
     depends_on:
       db:
         condition: service_healthy
+      s3-init:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
       interval: 10s
@@ -42,7 +61,10 @@ services:
       start_period: 60s
 
   platform-web:
-    build: apps/platform/web
+    build:
+      # Context is the repo root: the build needs packages/web and packages/map-data (ADR-0021).
+      context: .
+      dockerfile: apps/platform/web/Dockerfile
     environment:
       API_UPSTREAM: platform-api:8000
     ports: ["127.0.0.1:${PLATFORM_WEB_PORT:-5173}:8080"]
@@ -56,41 +78,37 @@ services:
       retries: 6
       start_period: 10s
 
-  citizen-api:
-    build:
-      context: .
-      dockerfile: apps/citizen/api/Dockerfile
+  # S3-compatible object store for development (HIF-104): RustFS, Apache-2.0. MinIO's repository is
+  # archived and it no longer publishes images. The keys are dev defaults, used only by this container.
+  s3:
+    image: rustfs/rustfs:1.0.7@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
+    command: ["/data"]
     environment:
-      DB_HOST: db
-      DB_PORT: "5432" # inside the Compose network; the host-side DB_PORT does not apply
-      DB_NAME: ${DB_NAME:-hif}
-      DB_USER: ${DB_USER:-hif}
-      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env (cp .env.sample .env)}
-    ports: ["127.0.0.1:${CITIZEN_API_PORT:-8001}:8000"]
-    depends_on:
-      db:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
-      interval: 10s
-      timeout: 5s
-      retries: 12
-      start_period: 60s
+      RUSTFS_ACCESS_KEY: ${S3_DEV_ACCESS_KEY:-hif-dev-access}
+      RUSTFS_SECRET_KEY: ${S3_DEV_SECRET_KEY:-hif-dev-secret}
+    ports: ["127.0.0.1:${S3_PORT:-9000}:9000"]
+    volumes:
+      - s3-data:/data
 
-  citizen-web:
-    build: apps/citizen/web
+  # Creates the bucket once the store answers, then exits.
+  s3-init:
+    image: amazon/aws-cli:2.43.3@sha256:60216609894490414bd7b7e59738bd5fccbc885d131dd2d862c704766307c25d
     environment:
-      API_UPSTREAM: citizen-api:8000
-    ports: ["127.0.0.1:${CITIZEN_WEB_PORT:-5174}:8080"]
+      AWS_ACCESS_KEY_ID: ${S3_DEV_ACCESS_KEY:-hif-dev-access}
+      AWS_SECRET_ACCESS_KEY: ${S3_DEV_SECRET_KEY:-hif-dev-secret}
+      AWS_DEFAULT_REGION: ${S3_REGION:-us-east-1}
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      S3_BUCKET: ${S3_BUCKET:-hif-documents}
+    entrypoint: ["sh", "-c"]
+    command:
+      - >-
+        for i in $$(seq 60); do
+        aws --endpoint-url http://s3:9000 s3api head-bucket --bucket "$$S3_BUCKET" 2>/dev/null && exit 0;
+        aws --endpoint-url http://s3:9000 s3api create-bucket --bucket "$$S3_BUCKET" >/dev/null 2>&1 && exit 0;
+        sleep 1; done; echo "object store not reachable" >&2; exit 1
     depends_on:
-      citizen-api:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/healthz"]
-      interval: 10s
-      timeout: 5s
-      retries: 6
-      start_period: 10s
+      - s3
 
 volumes:
   db-data:
+  s3-data:

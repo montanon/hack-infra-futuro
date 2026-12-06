@@ -1,0 +1,193 @@
+/* Fullscreen flyable Chile map (ICK-13). The canvas fills the viewport; the panels around it
+   float above it. The basemap stays dark; the panels use the shared light surface and read only
+   tokens from @hif/web/styles.css (docs/design/style.md, HIF-97). */
+/* Fills its screen: the app shell's main area (HIF-84), below the top bar. */
+.chile-map {
+  position: absolute;
+  inset: 0;
+}
+
+.chile-map__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* One look for every floating panel: surface, hairline, float shadow. */
+.chile-map__overlay,
+.chile-map__fly,
+.chile-map__zones,
+.chile-map__zone-card,
+.chile-map__degraded {
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface-overlay);
+  color: var(--color-text);
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(var(--blur-overlay));
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+.chile-map__overlay {
+  position: absolute;
+  top: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+}
+
+.chile-map__overlay--error {
+  top: 0;
+  left: 0;
+  transform: none;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: var(--space-2);
+  text-align: center;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-surface-sunken);
+  box-shadow: none;
+}
+
+.chile-map__overlay--error p {
+  margin: 0;
+}
+
+.chile-map__fly {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--color-brand);
+  border-color: transparent;
+  color: var(--color-on-brand);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.chile-map__fly {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+}
+
+.chile-map__fly:hover:not(:disabled) {
+  background: var(--color-brand-hover);
+}
+
+.chile-map__fly:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Section label: the uppercase badge type from the style guide. */
+.chile-map__zones legend {
+  padding: 0 var(--space-1);
+  font-weight: var(--weight-medium);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.chile-map__zones {
+  position: absolute;
+  right: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-radius: var(--radius-md);
+}
+
+.chile-map__zones {
+  top: 13rem;
+}
+
+.chile-map__zones label {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  white-space: nowrap;
+}
+
+.chile-map__zones .swatch {
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: var(--radius-sm);
+}
+
+.chile-map__degraded {
+  position: absolute;
+  bottom: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+  font-size: var(--text-xs);
+}
+
+.chile-map__zone-card {
+  position: absolute;
+  bottom: var(--space-4);
+  right: var(--space-4);
+  max-width: 20rem;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-radius: var(--radius-md);
+}
+
+.chile-map__zone-card h2 {
+  margin: var(--space-1) 0 var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.chile-map__zone-kind {
+  margin: 0;
+  font-weight: var(--weight-medium);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.chile-map__zone-card dl {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.chile-map__zone-card dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+}
+
+.chile-map__zone-card dd {
+  margin: 0;
+}
+
+.chile-map__zone-close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chile-map__zone-source {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+}

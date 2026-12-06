@@ -4,6 +4,195 @@
  */
 
 export interface paths {
+  "/api/auth/config": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Auth Config
+     * @description How the web app signs people in: Cognito's managed login, the dev user, or not at all.
+     */
+    get: operations["getAuthConfig"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/cases": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Cases
+     * @description Cases newest step first. With ``actor``, only the cases where that actor has a kernel rule
+     *     from the current state (what waits on that role now); ``seia_id``, ``project_id`` and ``mode``
+     *     narrow to one expediente's cases, one project's (its simulations included) and one kind of run. Open one with ``GET /cases/{id}?actor=`` for its
+     *     history and enabled events.
+     */
+    get: operations["listCases"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/cases/{case_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Case
+     * @description The case's state, its history, and the events ``actor`` may fire now (for the role switcher).
+     */
+    get: operations["getCase"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/cases/{case_id}/documents": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Case Documents
+     * @description The documents uploaded to the case through the platform, newest first.
+     */
+    get: operations["listCaseDocuments"];
+    put?: never;
+    /**
+     * Upload Case Document
+     * @description Upload one PDF to the case. The same file sent again to the same case returns the first upload.
+     *     It never moves the case: filing an Adenda is its own kernel step (``POST /cases/{id}/events``).
+     */
+    post: operations["uploadCaseDocument"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/cases/{case_id}/events": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Apply Case Event
+     * @description Take one kernel step on the case; a retry with the same idempotency key returns the first
+     *     outcome. A system-only actor (the clock) fails validation (422).
+     */
+    post: operations["applyCaseEvent"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/cases/{case_id}/follow": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Follow */
+    get: operations["getCaseFollow"];
+    /** Follow Case */
+    put: operations["followCase"];
+    post?: never;
+    /** Unfollow Case */
+    delete: operations["unfollowCase"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/cases/{case_id}/icsara": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Case Icsaras
+     * @description Every ICSARA of the case's expediente, newest first, each with its observations. Empty when the
+     *     case has none yet.
+     */
+    get: operations["listCaseIcsaras"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/cases/{case_id}/participation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Case Participation
+     * @description The case's project and its participation windows, each open, upcoming, closed or unscheduled.
+     */
+    get: operations["getCaseParticipation"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/cases/{case_id}/participation/{process_id}/observations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Submit Observation
+     * @description File an observation in an open window. A retry with the same key returns the first one.
+     */
+    post: operations["submitObservation"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/health": {
     parameters: {
       query?: never;
@@ -39,10 +228,713 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/map/projects": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Map Projects
+     * @description Projects with a surveyed expediente inside the box (degrees, west < east, south < north), one point
+     *     per project at its newest expediente there, for a map view; ``truncated`` says the limit cut it.
+     */
+    get: operations["listMapProjects"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/me": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Me */
+    get: operations["getMe"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/me/notification-settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Settings */
+    patch: operations["updateMyNotificationSettings"];
+    trace?: never;
+  };
+  "/api/me/profile": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Sync Profile
+     * @description Create or refresh the caller's profile from their verified identity. The web app calls it
+     *     after sign-in; every other route here does the same on its own.
+     */
+    put: operations["syncMyProfile"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/notifications": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Notifications */
+    get: operations["listMyNotifications"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/notifications/read-all": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Read All */
+    post: operations["markAllMyNotificationsRead"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/notifications/unread-count": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Unread Count */
+    get: operations["countMyUnreadNotifications"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/notifications/{notice_id}/read": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Read One */
+    post: operations["markMyNotificationRead"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/projects": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Projects Near
+     * @description Projects with a surveyed expediente within ``radius_m`` metres of the point, nearest first.
+     *     Placeholder and missing locations are never included.
+     */
+    get: operations["listProjectsNear"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/projects/{project_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Project */
+    get: operations["getProject"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/similares": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Similares */
+    get: operations["listSimilares"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/voice/speech": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Synthesize Speech
+     * @description Read ``text`` aloud with ``voice_id``. The ``X-Voice-*`` headers carry ElevenLabs' request id
+     *     and the characters billed.
+     */
+    post: operations["synthesizeSpeech"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /**
+     * Actor
+     * @description Who can fire an event.
+     * @enum {string}
+     */
+    Actor: "titular" | "sea" | "sma" | "oaeca" | "citizen" | "court" | "ministers" | "clock";
+    /** ActuacionOut */
+    ActuacionOut: {
+      /** Agency */
+      agency: string | null;
+      /** Date */
+      date: string | null;
+      /** Doc Type */
+      doc_type: string;
+      /** Emisor Kind */
+      emisor_kind: string;
+      /** Folio */
+      folio: string | null;
+      /** Hito */
+      hito: string | null;
+      /** Numero Oficial */
+      numero_oficial: string | null;
+      /** Row */
+      row: number;
+    };
+    /** CaseDocumentOut */
+    CaseDocumentOut: {
+      /** Bytes */
+      bytes: number;
+      /** Id */
+      id: number;
+      kind: components["schemas"]["DocumentKind"];
+      /**
+       * Name
+       * @description The file's name as uploaded.
+       */
+      name: string;
+      /**
+       * Page Count
+       * @description Pages in the file, once a parse has finished.
+       */
+      page_count: number | null;
+      /**
+       * Parse Status
+       * @description docparse's progress: not_queued, queued, running, ok, partial, failed, unsupported, too_large or encrypted.
+       */
+      parse_status: string;
+      /** Sha256 */
+      sha256: string;
+      /**
+       * Uploaded At
+       * Format: date-time
+       */
+      uploaded_at: string;
+    };
+    /**
+     * CaseEventIn
+     * @description One step requested on a case. ``facts`` add to the case's standing guard facts for this step.
+     */
+    CaseEventIn: {
+      actor: components["schemas"]["Actor"];
+      event: components["schemas"]["Event"];
+      /** Facts */
+      facts?: string[];
+      /** Idempotency Key */
+      idempotency_key: string;
+    };
+    /** CaseEventOut */
+    CaseEventOut: {
+      /** Actor */
+      actor: string | null;
+      /** Event */
+      event: string | null;
+      /** From State */
+      from_state: string;
+      /** Guards */
+      guards: string[];
+      /** Inferred */
+      inferred: boolean;
+      /** Kernel Sha256 */
+      kernel_sha256: string;
+      /** Kind */
+      kind: string;
+      /** Legal Source */
+      legal_source: string | null;
+      /** Occurred At */
+      occurred_at: string | null;
+      /**
+       * Recorded At
+       * Format: date-time
+       */
+      recorded_at: string;
+      /** Seq */
+      seq: number;
+      /** To State */
+      to_state: string | null;
+    };
+    /** CaseOut */
+    CaseOut: {
+      /** Enabled */
+      enabled: components["schemas"]["EnabledEventOut"][];
+      /** Facts */
+      facts: string[];
+      /** History */
+      history: components["schemas"]["CaseEventOut"][];
+      /** Id */
+      id: number;
+      /** Kernel Sha256 */
+      kernel_sha256: string;
+      /** Mode */
+      mode: string;
+      state: components["schemas"]["State"];
+      /** Version */
+      version: number;
+    };
+    /** CaseParticipationOut */
+    CaseParticipationOut: {
+      /** Case Id */
+      case_id: number;
+      /** Expediente Name */
+      expediente_name: string | null;
+      /** Project Id */
+      project_id: number | null;
+      /** Project Name */
+      project_name: string | null;
+      /**
+       * Windows
+       * @description Earliest opening first; unscheduled last.
+       */
+      windows: components["schemas"]["ParticipationWindowOut"][];
+    };
+    /** CaseProjectOut */
+    CaseProjectOut: {
+      /** Id */
+      id: number;
+      /** Name */
+      name: string;
+    };
+    /**
+     * CaseSummaryOut
+     * @description One row of a role's case list. ``last_step_at`` is when the case entered its state.
+     */
+    CaseSummaryOut: {
+      /**
+       * Business Days Left
+       * @description Días hábiles after today up to next_deadline (0 on that day), per the legal clock.
+       */
+      business_days_left?: number | null;
+      /** Id */
+      id: number;
+      /** Imported */
+      imported: boolean;
+      /**
+       * Last Step At
+       * Format: date-time
+       */
+      last_step_at: string;
+      /** Mode */
+      mode: string;
+      /**
+       * Next Deadline
+       * @description Last day of the earliest open participation window, in Chile; live and simulation cases only.
+       */
+      next_deadline?: string | null;
+      project: components["schemas"]["CaseProjectOut"];
+      /** Seia Id */
+      seia_id: number | null;
+      state: components["schemas"]["State"];
+      /** Version */
+      version: number;
+    };
+    /** CatalogEntryOut */
+    CatalogEntryOut: {
+      /** Citations */
+      citations: components["schemas"]["CitationOut"][];
+      /** Kind */
+      kind: string | null;
+      /** N Expedientes */
+      n_expedientes: number;
+      /** N Problems */
+      n_problems: number;
+      /** Theme */
+      theme: string;
+    };
+    /** CitationOut */
+    CitationOut: {
+      /** Actuacion Row */
+      actuacion_row: number;
+      /** Expediente */
+      expediente: string;
+      /** Problem Id */
+      problem_id: string | null;
+    };
+    /** CitedNumberOut */
+    CitedNumberOut: {
+      /** Citations */
+      citations: components["schemas"]["CitationOut"][];
+      /** Value */
+      value: number;
+    };
+    /**
+     * CognitoAuthConfig
+     * @description Sign in through this Cognito user pool's managed login, authorization code + PKCE.
+     */
+    CognitoAuthConfig: {
+      /** Client Id */
+      client_id: string;
+      /** Domain */
+      domain: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      mode: "cognito";
+      /** Region */
+      region: string;
+      /** User Pool Id */
+      user_pool_id: string;
+    };
+    /** ComunaOut */
+    ComunaOut: {
+      /** Cut */
+      cut: string;
+      /** Name */
+      name: string;
+      /** Region Code */
+      region_code: number;
+    };
+    /** CoverageOut */
+    CoverageOut: {
+      /** Considered */
+      considered: number;
+      /** Nota */
+      nota: string;
+      /** Sin Expediente */
+      sin_expediente: string[];
+      /** Sin Problemas */
+      sin_problemas: string[];
+      /** Stage */
+      stage: number;
+      /** Widened */
+      widened: string[];
+    };
+    /**
+     * DevAuthConfig
+     * @description Dev mode: no sign-in, every request is this user.
+     */
+    DevAuthConfig: {
+      /** Email */
+      email: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      mode: "dev";
+    };
+    /**
+     * DisabledAuthConfig
+     * @description Authentication is off: reads work, writes answer 503.
+     */
+    DisabledAuthConfig: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      mode: "disabled";
+    };
+    /** @enum {string} */
+    DocumentKind: "adenda" | "other";
+    /** EnabledEventOut */
+    EnabledEventOut: {
+      event: components["schemas"]["Event"];
+      /** Inferred */
+      inferred: boolean;
+      /** Legal Source */
+      legal_source: string;
+      /** Missing Guards */
+      missing_guards: string[];
+      to_state: components["schemas"]["State"];
+    };
+    /**
+     * Event
+     * @description What happens to a case.
+     * @enum {string}
+     */
+    Event:
+      | "request_pertinencia"
+      | "pertinencia_must_enter"
+      | "pertinencia_need_not_enter"
+      | "assess_listed"
+      | "assess_not_listed"
+      | "enter_voluntarily"
+      | "stay_outside"
+      | "sma_requires_entry"
+      | "compliance_programme_sends_in"
+      | "court_orders_entry"
+      | "file_dia"
+      | "file_eia"
+      | "request_urgency"
+      | "declare_special_regime"
+      | "admit"
+      | "declare_inadmissible"
+      | "publish_extract"
+      | "publish_dia_list"
+      | "publish_radio_notices"
+      | "agency_report"
+      | "notify_sma_of_pas"
+      | "visa_ice"
+      | "pac_period_ends"
+      | "request_pac"
+      | "open_pac"
+      | "close_pac"
+      | "open_pcpi"
+      | "close_pcpi"
+      | "hold_indigenous_meetings"
+      | "issue_icsara"
+      | "file_adenda"
+      | "adenda_lapsed"
+      | "open_new_participation_round"
+      | "close_new_participation_round"
+      | "terminate_early"
+      | "file_reposicion"
+      | "uphold_reposicion"
+      | "reject_reposicion"
+      | "termination_firm"
+      | "withdraw"
+      | "issue_ice"
+      | "require_sectoral_permit"
+      | "issue_required_permit"
+      | "permit_deemed_granted"
+      | "proceed_without_pronouncement"
+      | "qualify_favourably"
+      | "qualify_with_conditions"
+      | "qualify_unfavourably"
+      | "denounce_delay"
+      | "certify_deemed_approval"
+      | "grant_pas_environmental"
+      | "grant_pas_mixed"
+      | "deny_related_permits"
+      | "file_reclamacion"
+      | "becomes_firm"
+      | "reject_reclamacion"
+      | "uphold_reclamacion_modifying"
+      | "uphold_reclamacion_reversing"
+      | "deemed_rejection"
+      | "sue_in_tribunal"
+      | "tribunal_confirms"
+      | "tribunal_annuls"
+      | "grant_injunction"
+      | "appeal_interlocutory"
+      | "file_casacion"
+      | "supreme_court_rejects_casacion"
+      | "supreme_court_upholds_casacion"
+      | "file_anew"
+      | "court_of_appeals_rules"
+      | "reopen_after_annulment"
+      | "request_invalidacion"
+      | "open_invalidacion"
+      | "reject_invalidacion"
+      | "sue_on_invalidacion"
+      | "report_execution_start"
+      | "require_lapse_declaration"
+      | "declare_lapse"
+      | "request_revision"
+      | "decide_revision"
+      | "inspect"
+      | "order_provisional_suspension"
+      | "lift_provisional_suspension"
+      | "formulate_charges"
+      | "file_compliance_programme"
+      | "approve_compliance_programme"
+      | "reject_compliance_programme"
+      | "declare_programme_met"
+      | "declare_programme_breached"
+      | "impose_warning_or_fine"
+      | "order_closure"
+      | "revoke_rca"
+      | "consulta_approves"
+      | "consulta_rejects"
+      | "claim_against_sma"
+      | "pay_fine_with_discount"
+      | "tribunal_upholds_sanction"
+      | "tribunal_annuls_sanction";
+    /** ExpedienteCoverageOut */
+    ExpedienteCoverageOut: {
+      /** Level */
+      level: string;
+      /** Missing */
+      missing: string[];
+      /** Rows */
+      rows: number;
+      /** Rows With Date */
+      rows_with_date: number;
+      /** Senders Unclassified */
+      senders_unclassified: number;
+    };
+    /** ExpedienteOut */
+    ExpedienteOut: {
+      /** Filed On */
+      filed_on: string | null;
+      /** Instrument */
+      instrument: string | null;
+      /** Investment Usd */
+      investment_usd: string | null;
+      /**
+       * Lat
+       * @description Set only for a surveyed point.
+       */
+      lat: number | null;
+      /** Listing Status */
+      listing_status: string | null;
+      /**
+       * Location Quality
+       * @description surveyed, placeholder (a whole-degree stand-in), offshore (off Chile's territory, HIF-70's rule) or missing.
+       */
+      location_quality: string;
+      /**
+       * Lon
+       * @description Set only for a surveyed point.
+       */
+      lon: number | null;
+      /** Name */
+      name: string;
+      /** Qualified On */
+      qualified_on: string | null;
+      /**
+       * Region Label
+       * @description As e-SEIA states it, such as 'Interregional'.
+       */
+      region_label: string | null;
+      /** Seia Id */
+      seia_id: number | null;
+      /** Titular Name */
+      titular_name: string | null;
+      /** Typology Letter */
+      typology_letter: string | null;
+      /** Typology Name */
+      typology_name: string | null;
+      /** Url */
+      url: string | null;
+    };
+    /** ExpedientePackOut */
+    ExpedientePackOut: {
+      /** Actuaciones */
+      actuaciones: components["schemas"]["ActuacionOut"][];
+      /** Captured */
+      captured: string;
+      coverage: components["schemas"]["ExpedienteCoverageOut"];
+      /** Hitos */
+      hitos: {
+        [key: string]: number;
+      };
+      /** Id */
+      id: string;
+      /** Problems */
+      problems: components["schemas"]["ProblemOut"][];
+      problems_coverage: components["schemas"]["ProblemsCoverageOut"];
+      /** Source */
+      source: string;
+    };
+    /**
+     * ExpedienteSummary
+     * @description One expediente as e-SEIA lists it; ``seia_id`` is absent only for expedientes from other origins.
+     */
+    ExpedienteSummary: {
+      /** Filed On */
+      filed_on: string | null;
+      /** Instrument */
+      instrument: string | null;
+      /** Listing Status */
+      listing_status: string | null;
+      /** Name */
+      name: string;
+      /** Seia Id */
+      seia_id: number | null;
+      /** Url */
+      url: string | null;
+    };
+    /** FollowOut */
+    FollowOut: {
+      /** Following */
+      following: boolean;
+    };
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
@@ -54,6 +946,38 @@ export interface components {
       database: string;
       /** Status */
       status: string;
+    };
+    /**
+     * HitoDateOut
+     * @description One expediente's date for a hito. An object, not a pair: JSON array tuples confuse clients.
+     */
+    HitoDateOut: {
+      /**
+       * Date
+       * Format: date
+       */
+      date: string;
+      /** Expediente */
+      expediente: string;
+    };
+    /** IcsaraOut */
+    IcsaraOut: {
+      /** Answer Due On */
+      answer_due_on: string | null;
+      /** Id */
+      id: number;
+      /**
+       * Kind
+       * @description icsara, complementario or additional.
+       */
+      kind: string;
+      /** Observations */
+      observations: components["schemas"]["ObservationOut"][];
+      /**
+       * Sequence
+       * @description 1, 2, 3... in the order issued.
+       */
+      sequence: number;
     };
     /** ItemCreate */
     ItemCreate: {
@@ -71,6 +995,424 @@ export interface components {
       id: number;
       /** Name */
       name: string;
+    };
+    /**
+     * MapProjectOut
+     * @description One project group on the map, at its newest surveyed expediente inside the box.
+     */
+    MapProjectOut: {
+      /**
+       * Comunas Text
+       * @description The comunas as e-SEIA lists them.
+       */
+      comunas_text: string | null;
+      /** Filed On */
+      filed_on: string | null;
+      /**
+       * Id
+       * @description The group's id, as GET /api/projects/{project_id} takes it.
+       */
+      id: number;
+      /** Instrument */
+      instrument: string | null;
+      /** Lat */
+      lat: number;
+      /**
+       * Listing Status
+       * @description As e-SEIA states it; never inferred.
+       */
+      listing_status: string | null;
+      /** Lon */
+      lon: number;
+      /** Name */
+      name: string;
+      /** Typology Name */
+      typology_name: string | null;
+    };
+    /** MapProjectsOut */
+    MapProjectsOut: {
+      /**
+       * Offshore
+       * @description Projects with a point in the box that lies off Chile's territory (HIF-70's rule) and none drawn.
+       */
+      offshore: number;
+      /** Projects */
+      projects: components["schemas"]["MapProjectOut"][];
+      /**
+       * Truncated
+       * @description True when more projects are in the box than the limit returned.
+       */
+      truncated: boolean;
+    };
+    /**
+     * MeOut
+     * @description The signed-in caller. ``email`` is verified by Cognito (or the dev user's, in dev mode).
+     */
+    MeOut: {
+      /** Email */
+      email: string;
+      /** Groups */
+      groups: string[];
+      /**
+       * Mode
+       * @enum {string}
+       */
+      mode: "dev" | "cognito";
+      /** Scopes */
+      scopes: string[];
+      /** Sub */
+      sub: string;
+      /** Username */
+      username: string;
+    };
+    /** NearbyProjectOut */
+    NearbyProjectOut: {
+      /**
+       * Distance M
+       * @description Metres from the point to the project's nearest surveyed expediente.
+       */
+      distance_m: number;
+      /** @description The nearest expediente, the one the distance is to. */
+      expediente: components["schemas"]["ExpedienteSummary"];
+      /** Id */
+      id: number;
+      /** Lat */
+      lat: number;
+      /** Lon */
+      lon: number;
+      /** Name */
+      name: string;
+    };
+    /** NotificationOut */
+    NotificationOut: {
+      /** Action Url */
+      action_url: string;
+      /** Body */
+      body: string;
+      /** Case Id */
+      case_id: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Id */
+      id: number;
+      /** Kind */
+      kind: string;
+      /** Read At */
+      read_at: string | null;
+      /** Title */
+      title: string;
+    };
+    /** NotificationSettingsIn */
+    NotificationSettingsIn: {
+      /** Email Opt Out */
+      email_opt_out: boolean;
+    };
+    /** ObservationIn */
+    ObservationIn: {
+      /** Idempotency Key */
+      idempotency_key: string;
+      /** Text */
+      text: string;
+    };
+    /** ObservationOut */
+    ObservationOut: {
+      /**
+       * Chapter No
+       * @description As printed: '1', '10' or a Roman 'XVII'.
+       */
+      chapter_no: string;
+      /** Chapter Title */
+      chapter_title: string | null;
+      /** Id */
+      id: number;
+      /** Number */
+      number: string;
+      /**
+       * Obs Key
+       * @description As the gold sets key it: R1-C1-001.
+       */
+      obs_key: string;
+      /**
+       * Text
+       * @description SEA's official text, when loaded (private submodule only).
+       */
+      text: string | null;
+    };
+    /**
+     * OutcomePrevalenceOut
+     * @description How often the similars reached an outcome class, with the expediente ids behind the fraction.
+     */
+    OutcomePrevalenceOut: {
+      /** Citations */
+      citations: string[];
+      /** Fraction */
+      fraction: number;
+      /** Label */
+      label: string;
+    };
+    /** ParticipationObservationOut */
+    ParticipationObservationOut: {
+      /** Id */
+      id: number;
+      /** Participation Process Id */
+      participation_process_id: number;
+      /**
+       * Submitted At
+       * Format: date-time
+       */
+      submitted_at: string;
+    };
+    /** ParticipationWindowOut */
+    ParticipationWindowOut: {
+      /**
+       * Closed By Sea
+       * @description Closed by the SEA's step on the case (close_pac, close_pcpi...) before closes_on had passed.
+       */
+      closed_by_sea: boolean;
+      /** Closes On */
+      closes_on: string | null;
+      /** Id */
+      id: number;
+      /**
+       * Kind
+       * @description pac, pac_new_round, pcpi, pcpi_new_round or indigenous_meetings.
+       */
+      kind: string;
+      /**
+       * Observations
+       * @description Observations filed in this window, on e-SEIA or here.
+       */
+      observations: number;
+      /** Opens On */
+      opens_on: string | null;
+      /** Round */
+      round: number | null;
+      /**
+       * Status
+       * @description Against today's date in Chile; closes_on is the last day an observation is taken.
+       * @enum {string}
+       */
+      status: "open" | "upcoming" | "closed" | "unscheduled";
+    };
+    /** PredictionOut */
+    PredictionOut: {
+      dias_hasta_rca: components["schemas"]["CitedNumberOut"] | null;
+      icsara_rounds: components["schemas"]["CitedNumberOut"] | null;
+      /** Note */
+      note: string;
+      /** Outcome Prevalence */
+      outcome_prevalence: components["schemas"]["OutcomePrevalenceOut"][];
+      /** Problemas Esperados */
+      problemas_esperados: components["schemas"]["CatalogEntryOut"][];
+    };
+    /** ProblemOut */
+    ProblemOut: {
+      /** Actuacion Row */
+      actuacion_row: number;
+      /** Agency */
+      agency: string | null;
+      /** Detectable */
+      detectable: boolean;
+      /** Evidence Refs */
+      evidence_refs: string[];
+      /** Id */
+      id: string;
+      /** Kind */
+      kind: string | null;
+      /** Outcome */
+      outcome: string | null;
+      /** Round */
+      round: number;
+      /** Summary */
+      summary: string;
+      /** Theme */
+      theme: string;
+    };
+    /** ProblemsCoverageOut */
+    ProblemsCoverageOut: {
+      /** Level */
+      level: string;
+      /** Mined Rows */
+      mined_rows: number[];
+      /** Not Mined Rows */
+      not_mined_rows: number[];
+      /** Note */
+      note: string;
+    };
+    /** ProfileOut */
+    ProfileOut: {
+      /** Display Name */
+      display_name: string | null;
+      /** Email */
+      email: string | null;
+      /** Email Opt Out */
+      email_opt_out: boolean;
+      /** Id */
+      id: number;
+    };
+    /** ProjectOut */
+    ProjectOut: {
+      /**
+       * Comunas
+       * @description The comunas its expedientes list, by CUT.
+       */
+      comunas: components["schemas"]["ComunaOut"][];
+      /**
+       * Expedientes
+       * @description Newest filing first.
+       */
+      expedientes: components["schemas"]["ExpedienteOut"][];
+      /** Id */
+      id: number;
+      /** Name */
+      name: string;
+      /**
+       * Regions
+       * @description The regions of those comunas, by code.
+       */
+      regions: components["schemas"]["RegionOut"][];
+    };
+    /** ReadAllOut */
+    ReadAllOut: {
+      /** Marked */
+      marked: number;
+    };
+    /** RegionOut */
+    RegionOut: {
+      /** Code */
+      code: number;
+      /** Name */
+      name: string;
+      /** Roman */
+      roman: string;
+    };
+    /** SimilarOut */
+    SimilarOut: {
+      /** Estado */
+      estado: string | null;
+      expediente: components["schemas"]["ExpedientePackOut"] | null;
+      /** Expediente Coverage */
+      expediente_coverage: string;
+      /** Id Expediente */
+      id_expediente: string;
+      /** Lat */
+      lat: number | null;
+      /** Lon */
+      lon: number | null;
+      /** Reasons */
+      reasons: string[];
+      /** Score */
+      score: number;
+    };
+    /** SimilaresResultOut */
+    SimilaresResultOut: {
+      /** Catalog */
+      catalog: components["schemas"]["CatalogEntryOut"][];
+      coverage: components["schemas"]["CoverageOut"];
+      prediction: components["schemas"]["PredictionOut"];
+      /** Similars */
+      similars: components["schemas"]["SimilarOut"][];
+      /** Timeline */
+      timeline: components["schemas"]["UnifiedHitoOut"][];
+    };
+    /**
+     * SpeechIn
+     * @description Text to read aloud. The character cap (``ELEVENLABS_MAX_CHARS``) is checked by the service.
+     */
+    SpeechIn: {
+      /** Text */
+      text: string;
+      /** Voice Id */
+      voice_id: string;
+    };
+    /**
+     * State
+     * @description Where a case is.
+     * @enum {string}
+     */
+    State:
+      | "idea"
+      | "pertinencia_requested"
+      | "not_required"
+      | "outside_seia"
+      | "to_be_filed"
+      | "filed"
+      | "inadmissible"
+      | "admitted"
+      | "awaiting_adenda"
+      | "adenda_review"
+      | "new_participation_round"
+      | "early_terminated"
+      | "reposicion_pending"
+      | "returned"
+      | "withdrawn"
+      | "ice_issued"
+      | "awaiting_permit"
+      | "delay_denounced"
+      | "rca_favourable"
+      | "rca_unfavourable"
+      | "reclamacion_on_favourable"
+      | "reclamacion_on_unfavourable"
+      | "decided_on_favourable"
+      | "decided_on_unfavourable"
+      | "tribunal_on_favourable"
+      | "tribunal_on_unfavourable"
+      | "sentenced_on_favourable"
+      | "sentenced_on_unfavourable"
+      | "annulled_on_favourable"
+      | "annulled_on_unfavourable"
+      | "cassation_on_favourable"
+      | "cassation_on_unfavourable"
+      | "cassation_on_annulment_favourable"
+      | "cassation_on_annulment_unfavourable"
+      | "reversed_to_favourable"
+      | "reversed_to_unfavourable"
+      | "rca_firm_unfavourable"
+      | "rca_firm_favourable"
+      | "deemed_approved"
+      | "executing"
+      | "lapse_verified"
+      | "rca_lapsed"
+      | "revision_underway"
+      | "provisionally_suspended"
+      | "sanction_procedure"
+      | "programme_filed"
+      | "programme_running"
+      | "sanction_imposed"
+      | "sanction_challenged"
+      | "closure_in_consulta"
+      | "revocation_in_consulta"
+      | "rca_revoked";
+    /**
+     * StepRejectedOut
+     * @description Why the kernel refuses the step, and the rule that says so (null: no rule has this event here).
+     */
+    StepRejectedOut: {
+      /** Legal Source */
+      legal_source: string | null;
+      /** Reason */
+      reason: string;
+    };
+    /** UnifiedHitoOut */
+    UnifiedHitoOut: {
+      /** Dates */
+      dates: components["schemas"]["HitoDateOut"][];
+      /** Hito */
+      hito: string;
+      /** Mediana Dias Desde Presentacion */
+      mediana_dias_desde_presentacion: number | null;
+      /** N */
+      n: number;
+      /** Nota */
+      nota: string;
+    };
+    /** UnreadCountOut */
+    UnreadCountOut: {
+      /** Unread */
+      unread: number;
     };
     /** ValidationError */
     ValidationError: {
@@ -94,6 +1436,591 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  getAuthConfig: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json":
+            | components["schemas"]["CognitoAuthConfig"]
+            | components["schemas"]["DevAuthConfig"]
+            | components["schemas"]["DisabledAuthConfig"];
+        };
+      };
+    };
+  };
+  listCases: {
+    parameters: {
+      query?: {
+        actor?: components["schemas"]["Actor"] | null;
+        limit?: number;
+        seia_id?: number | null;
+        project_id?: number | null;
+        mode?: ("replay" | "live" | "simulation") | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CaseSummaryOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getCase: {
+    parameters: {
+      query?: {
+        actor?: components["schemas"]["Actor"] | null;
+      };
+      header?: never;
+      path: {
+        case_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CaseOut"];
+        };
+      };
+      /** @description No such case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  listCaseDocuments: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CaseDocumentOut"][];
+        };
+      };
+      /** @description No such case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  uploadCaseDocument: {
+    parameters: {
+      query: {
+        name: string;
+        kind?: "adenda" | "other";
+      };
+      header?: never;
+      path: {
+        case_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/pdf": string;
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CaseDocumentOut"];
+        };
+      };
+      /** @description No valid Cognito access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account has no verified e-mail */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No such case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Larger than 200 MB */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not a PDF */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Empty file or bad name */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The object store or authentication is not configured */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  applyCaseEvent: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CaseEventIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CaseOut"];
+        };
+      };
+      /** @description No valid Cognito access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account has no verified e-mail */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No such case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The kernel rejects the step, the case changed, or the key was used for another step */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StepRejectedOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Authentication is not configured, or Cognito is unreachable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getCaseFollow: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FollowOut"];
+        };
+      };
+      /** @description No valid token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account is deactivated */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found for this user */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  followCase: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No valid token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account is deactivated */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found for this user */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  unfollowCase: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No valid token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account is deactivated */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found for this user */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  listCaseIcsaras: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IcsaraOut"][];
+        };
+      };
+      /** @description No such case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getCaseParticipation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CaseParticipationOut"];
+        };
+      };
+      /** @description No such case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  submitObservation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: number;
+        process_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ObservationIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ParticipationObservationOut"];
+        };
+      };
+      /** @description No valid Cognito access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account has no verified e-mail */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No such case, or the window is not the case's */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The window is not open or not a PAC round, or the key filed another observation */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Authentication is not configured, or Cognito is unreachable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   getHealth: {
     parameters: {
       query?: never;
@@ -174,6 +2101,20 @@ export interface operations {
           "application/json": components["schemas"]["ItemOut"];
         };
       };
+      /** @description No valid Cognito access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account has no verified e-mail */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
       /** @description Validation Error */
       422: {
         headers: {
@@ -182,6 +2123,502 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
+      };
+      /** @description Authentication is not configured, or Cognito is unreachable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  listMapProjects: {
+    parameters: {
+      query: {
+        west: number;
+        south: number;
+        east: number;
+        north: number;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MapProjectsOut"];
+        };
+      };
+      /** @description A malformed box */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getMe: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MeOut"];
+        };
+      };
+      /** @description No valid Cognito access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account has no verified e-mail */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Authentication is not configured, or Cognito is unreachable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  updateMyNotificationSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NotificationSettingsIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProfileOut"];
+        };
+      };
+      /** @description No valid token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account is deactivated */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  syncMyProfile: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProfileOut"];
+        };
+      };
+      /** @description No valid token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account is deactivated */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  listMyNotifications: {
+    parameters: {
+      query?: {
+        unread?: boolean;
+        /** @description The last id seen, for the next page */
+        before?: number | null;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NotificationOut"][];
+        };
+      };
+      /** @description No valid token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account is deactivated */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  markAllMyNotificationsRead: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReadAllOut"];
+        };
+      };
+      /** @description No valid token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account is deactivated */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  countMyUnreadNotifications: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UnreadCountOut"];
+        };
+      };
+      /** @description No valid token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account is deactivated */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  markMyNotificationRead: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        notice_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No valid token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account is deactivated */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found for this user */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  listProjectsNear: {
+    parameters: {
+      query: {
+        lat: number;
+        lon: number;
+        radius_m?: number;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NearbyProjectOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getProject: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        project_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProjectOut"];
+        };
+      };
+      /** @description No such project */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  listSimilares: {
+    parameters: {
+      query: {
+        lon: number;
+        lat: number;
+        letra_tipologia: string;
+        comuna?: string | null;
+        region?: string | null;
+        via?: string | null;
+        inversion_us?: number | string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SimilaresResultOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  synthesizeSpeech: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SpeechIn"];
+      };
+    };
+    responses: {
+      /** @description The audio, streamed */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "audio/mpeg": unknown;
+        };
+      };
+      /** @description No valid Cognito access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account has no verified e-mail */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Empty or too long text, or a voice ElevenLabs refuses */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description ElevenLabs or our account failed (key, credits, configuration, server error) */
+      502: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Voice or sign-in not configured, or busy or unreachable: try again shortly */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };

@@ -9,8 +9,8 @@ the account is read, imported or changed.
 
 - A VPC with two public subnets (ALB, one NAT gateway) and two private subnets (every ECS task).
 - An ECS cluster `hif` on Fargate with one `db` service (`postgis/postgis:18-3.7`, data on EFS, reachable at
-  `db.hif.local`) and, per app (`platform`, `citizen`), an `<app>-api` and an `<app>-web` service.
-- An ALB: HTTPS with an ACM certificate for the domain and `*.<domain>`, HTTP redirects to HTTPS. On `<app>.<domain>`,
+  `db.hif.local`) and, per app (only `platform` now), an `<app>-api` and an `<app>-web` service.
+- An ALB: HTTPS with an ACM certificate for the domain and `*.<domain>`, HTTP redirects to HTTPS. On the bare domain (or `<subdomain>.<domain>` for any further app),
   `/api/*` goes to the backend and everything else to the frontend.
 - A Route 53 public hosted zone for the domain, ECR repositories (`hif-<app>-api`, `hif-<app>-web`), a Secrets Manager
   secret with a generated database password, IAM roles, CloudWatch log groups (14 days).
@@ -38,11 +38,19 @@ terraform output -raw backend_hcl > ../backend.hcl
 ```
 
 The bucket is named `hif-tfstate-<account id>`; the account id comes from your credentials, it is not in the repo.
-Bootstrap keeps its state in `infra/bootstrap/terraform.tfstate` (git-ignored). Keep that file safe: if it is lost,
-run `terraform init` again and import the bucket and its companion resources (`terraform import
-aws_s3_bucket.state hif-tfstate-<account id>`, and the same for each `aws_s3_bucket_*` resource in `main.tf`). The
-bucket has `prevent_destroy`.
-
+The first apply keeps its state locally (`infra/bootstrap/terraform.tfstate`, git-ignored). Right after it, move that
+state into the bucket so no laptop or worktree holds the only copy (a removed worktree lost it once):
+```sh
+cp backend.tf.example backend.tf   # git-ignored
+terraform init -migrate-state -backend-config="bucket=hif-tfstate-<account id>"
+```
+Later runs: `cp backend.tf.example backend.tf`, then `terraform init -backend-config="bucket=hif-tfstate-<account id>"`.
+The state lives at `bootstrap/terraform.tfstate` in the bucket, next to the stack's `hif/terraform.tfstate`. The bucket
+has `prevent_destroy`.
+## Tags
+Every resource carries `Project = hackathon-infra-futuro` and `ManagedBy = terraform` (provider `default_tags`, variable
+`project_tag`). ECS services propagate them to the tasks they run. Filter by `Project` in the AWS console, Resource
+Groups or Cost Explorer (activate it as a cost allocation tag once). Resource names keep the `hif-` prefix.
 ## 2. Initialise the stack
 
 ```sh
@@ -63,12 +71,12 @@ ACM validates the certificate with DNS records in the new zone, which only works
    terraform output name_servers
    ```
 
-2. At the DNS provider of `hedgie.cl`, create NS records for `infrafuturo.hedgie.cl` (the value of `domain_name`) with
+2. At the DNS provider of `hedgie.cl`, create NS records for `territoria.hedgie.cl` (the value of `domain_name`) with
    the four name servers printed above.
 3. Wait until the delegation answers:
 
    ```sh
-   dig NS infrafuturo.hedgie.cl +short
+   dig NS territoria.hedgie.cl +short
    ```
 
    It must list the four `awsdns` servers.
@@ -81,6 +89,47 @@ ACM validates the certificate with DNS records in the new zone, which only works
 The apply succeeds with no images in ECR. The services start failing to pull images until CI pushes them
 (see Troubleshooting).
 
+## Sign-in (Cognito, ADR-0029)
+
+`cognito.tf` creates a user pool where people sign in with their e-mail, a public app client (authorization code +
+PKCE, no secret) and the managed login pages on our own domain, `auth.<domain_name>` (variable `auth_subdomain`; a Cognito custom domain served from CloudFront, using the wildcard ACM certificate; creating it takes 10 to 20 minutes). The forgot-password link is on that page. The api task gets
+`PLATFORM_AUTH_MODE=cognito` and the pool's `PLATFORM_COGNITO_*` values; `scripts/deploy.sh` rolls the services onto
+the latest task definition revision so they reach the running tasks. Nothing needs setting by hand and CI needs no new
+secret. Reads stay public; writes need a signed-in user.
+
+- **Invite a person** (self sign-up is off, `cognito_self_signup`): `terraform output -raw cognito_invite_command`,
+  replace both e-mails, run it. Cognito e-mails a temporary password; the first sign-in asks for a new one.
+- **App secrets** (`app_secrets`, `app_secrets.tf`): the env vars the app reads from `.env` that must not live in the
+  repository. Today `RESEND_API_KEY` (`hif/resend-api-key`, set) and `PLATFORM_VELUM_API_KEY` (secret `hif/velum-labs-api-key`, for the deployed agents only: production, not in `.env` or Compose; set it once, then roll the api). Terraform creates each secret with a placeholder,
+  ECS injects it into the api container under the same env var name, and the execution role may read it; Terraform never
+  overwrites the value. Set it once, then roll the api:
+  `aws secretsmanager put-secret-value --secret-id hif/resend-api-key --secret-string '<key>'` and
+  `scripts/deploy.sh --skip-terraform`. Another one (for example `ELEVENLABS_API_KEY`): add `ELEVENLABS_API_KEY =
+  "elevenlabs-api-key"` to `app_secrets`, apply, set the value. Docker Compose reads the same names from `.env`.
+- **Resend sending domain**: put the records Resend shows (SPF, DKIM, MX) in `extra_dns_records.auto.tfvars` (committed
+  on purpose: they are public DNS data, and CI applies with no local tfvars), as `{ name = "<host>", type = "<TXT, MX or
+  CNAME>", records = ["<value>"] }`, then apply. Cognito only does OAuth; its own mails (invitation, verification, forgot
+  password) still use Cognito's default sender until a Cognito mail trigger sends them through Resend (not built).
+- **E-mail quota**: Cognito's default sender has a small daily limit. To invite many people at once, configure SES as
+  the pool's sender first.
+- **Sign in from the dev server against the real pool**: `http://localhost:5173/` is an allowed redirect
+  (`cognito_local_redirect_urls`). Run the API with `PLATFORM_AUTH_MODE=cognito` and `PLATFORM_COGNITO_REGION`,
+  `PLATFORM_COGNITO_USER_POOL_ID`, `PLATFORM_COGNITO_CLIENT_ID`, `PLATFORM_COGNITO_DOMAIN` from the outputs.
+- **Local work without Cognito**: `make dev-platform-api` and Compose default to `PLATFORM_AUTH_MODE=dev`: every
+  request is `PLATFORM_DEV_USER_EMAIL` (default `dev@localhost`) and the web app shows that user instead of a sign-in
+  button. With no mode set at all, the API refuses writes with 503.
+- **Deleting the pool deletes every account**: `cognito_deletion_protection` is on, so `terraform destroy` and any change
+  that replaces the pool (e.g. editing its `schema`) fail by design. Turn it off first, knowing every account goes.
+
+## Object store (documents, ADR-0027)
+`object_store.tf` creates the private bucket `hif-documents-<account id>` (SSE-S3, public access blocked, TLS only,
+incomplete multipart uploads aborted after 7 days, `prevent_destroy`: it holds the document bytes) and lets the app task
+role list it and get, put and delete objects. The api container gets `OBJECT_STORE_KIND=s3`, `S3_BUCKET` and
+`S3_REGION`; `S3_ENDPOINT_URL` stays unset and the credentials come from the task role (what
+`packages/documents/hif_documents/settings.py` expects). Nothing is in the bucket until someone loads it: run
+`import-seia` (`packages/documents`) against it with `OBJECT_STORE_KIND=s3`, `S3_BUCKET`, `S3_REGION` and AWS
+credentials that can write to it. The role also signs the presigned download URLs.
+
 ## Change the domain
 
 `domain_name` in `variables.tf` is the only place (or pass `-var domain_name=...`, or set it in `terraform.tfvars`). A
@@ -91,7 +140,26 @@ Changing it replaces the zone, so its name servers change.
 
 Add an entry to `apps` in `variables.tf` with a free listener `priority` (multiples of 10; the api rule uses it, the
 web rule uses `priority + 1`) and push `<app>-api` and `<app>-web` images. Keys: at most 12 lowercase letters or digits.
+The `citizen` entry is parked as a comment there (ADR-0022): uncomment it after moving `archive/citizen` back to
+`apps/citizen` (see `archive/citizen/README.md`).
 
+## Parking the citizen app (HIF-80): what the next apply destroys
+The `citizen` entry left the `apps` map ([ADR-0022](../docs/adr/0022-run-only-the-platform-app-park-citizen.md)). The
+next `terraform apply` destroys these 15 resources (derived from the code: every one is an instance of an `apps`
+loop). Check `terraform plan` before applying:
+| Resource address | What it is |
+|---|---|
+| `aws_ecs_service.app["citizen-api"]`, `["citizen-web"]` | ECS services `citizen-api`, `citizen-web` |
+| `aws_ecs_task_definition.app["citizen-api"]`, `["citizen-web"]` | task definitions `hif-citizen-api`, `hif-citizen-web` (Terraform's revision) |
+| `aws_lb_target_group.api["citizen"]`, `aws_lb_target_group.web["citizen"]` | target groups `hif-citizen-api`, `hif-citizen-web` |
+| `aws_lb_listener_rule.api["citizen"]`, `aws_lb_listener_rule.web["citizen"]` | HTTPS listener rules, priorities 20 and 21, host `ciudadania.<domain>` |
+| `aws_route53_record.app["citizen"]` | DNS record `ciudadania.<domain>` |
+| `aws_ecr_repository.image["citizen-api"]`, `["citizen-web"]` | ECR repositories with every image (`ecr_force_delete = true`) |
+| `aws_ecr_lifecycle_policy.image["citizen-api"]`, `["citizen-web"]` | their lifecycle policies |
+| `aws_cloudwatch_log_group.service["citizen-api"]`, `["citizen-web"]` | `/ecs/hif/citizen-api`, `/ecs/hif/citizen-web` and their logs |
+The `platform` app, the `db` service, EFS, the ALB, the certificate, the zone and the bare-domain record are not
+touched. The outputs `app_urls`, `service_names`, `task_definition_families` and `ecr_repository_urls` lose their
+`citizen` keys. Bringing the app back recreates these resources empty: push its images again.
 ## What CI needs
 
 GitHub secrets: only `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. Everything else is a default in the repo.
@@ -100,19 +168,24 @@ Read these values from the outputs (`terraform output`):
 | Need | Output |
 |---|---|
 | Cluster | `cluster_name` |
-| Services (`platform-api`, `platform-web`, `citizen-api`, `citizen-web`, `db`) | `service_names` |
+| Services (`platform-api`, `platform-web`, `db`) | `service_names` |
 | Task definition families (`hif-<service>`, `hif-migrate`) | `task_definition_families` |
 | Container names (`api`, `web`, `migrate`, `db`) | `container_names` |
 | ECR image repositories and registry host | `ecr_repository_urls`, `ecr_registry` |
 | Subnets and security group for `run-task` | `private_subnet_ids`, `api_security_group_id` |
 
-Deploy shape: `docker push` the image as the commit SHA and `latest`, run
-`aws ecs describe-task-definition --task-definition <family>` (it returns the latest revision), replace the image of
-the container (`api` or `web`), `aws ecs register-task-definition`, then `aws ecs update-service --cluster hif
---service <service> --task-definition <new revision>`. Terraform ignores each service's task definition, so it never
-reverts that.
-
-Migration, before the deploy (the exact command is also the output `migrate_run_task_command`):
+Deploy: `scripts/deploy.sh` does everything, on a laptop and in GitHub Actions:
+`terraform apply`, `docker compose build` for `linux/arm64`, push every image to ECR as the commit SHA and `latest`,
+`aws ecs update-service --force-new-deployment` for the two app services (they pull `latest`; the API runs
+`alembic upgrade head` at start, under a lock), wait until stable, then `curl /api/health` on the platform host. Terraform
+ignores each service's task definition, so it never reverts what the deploy rolled. The database service is left alone
+(restarting it means downtime); `--db` rebuilds its image and restarts it.
+- Laptop: `scripts/deploy.sh` (reads `.awscredentials` when the AWS variables are not set). Options:
+  `--skip-terraform`, `--skip-images`, `--db`.
+- GitHub: `.github/workflows/deploy.yml` runs it on every push to `main`, on an ARM runner. Set the two repository
+  secrets once (Settings, Secrets and variables, Actions): `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
+Reference for a custom pipeline (the exact command is the output `migrate_run_task_command`).
+Standalone migration task (not needed by `deploy.sh`; the API migrates on start):
 
 ```sh
 aws ecs run-task --cluster hif --launch-type FARGATE --task-definition hif-migrate --count 1 \
@@ -121,7 +194,7 @@ aws ecs wait tasks-stopped --cluster hif --tasks <task arn>
 aws ecs describe-tasks --cluster hif --tasks <task arn> --query 'tasks[0].containers[0].exitCode'   # must be 0
 ```
 
-The migration task uses the `hif-platform-api` image (the api image carries Alembic). The backends also run
+The migration task uses the `hif-platform-api` image (the api image carries Alembic). The API also runs
 `alembic upgrade head` at start.
 
 ### Optional: least-privilege policy for the deploy IAM user
@@ -145,7 +218,7 @@ Rough us-east-1 list prices; check current pricing. With the defaults the stack 
 
 - NAT gateway: about US$0.045 an hour plus data processed.
 - ALB: about US$0.0225 an hour plus load balancer capacity units.
-- Fargate x86: about US$0.0405 per vCPU-hour and US$0.0044 per GB-hour. Defaults: db 0.5 vCPU / 1 GB, five app
+- Fargate x86: about US$0.0405 per vCPU-hour and US$0.0044 per GB-hour. Defaults: db 0.5 vCPU / 1 GB, two app
   tasks of 0.25 vCPU / 0.5 GB.
 - EFS: per GB-month stored, plus AWS Backup storage. Route 53: US$0.50 a month for the zone.
 
@@ -176,7 +249,7 @@ repositories with their images and the hosted zone. To keep the data, remove the
   `random_password.db` once the database holds data.
 - **The db task cannot pull its image (`toomanyrequests`)**: Docker Hub rate limit on anonymous pulls through the NAT
   IP. Wait, or mirror `postgis/postgis:18-3.7` into ECR and set `db_image`.
-- **Backends restart while the db restarts**: expected, the db is a single task with downtime on each restart.
+- **The API restarts while the db restarts**: expected, the db is a single task with downtime on each restart.
 - **A Terraform change to a task definition does not roll out**: Terraform ignores the services' task definition.
   The next CI deploy picks up the new revision.
 - **Postgres cannot start on EFS (permission errors on the data directory)**: the file system is mounted without an
