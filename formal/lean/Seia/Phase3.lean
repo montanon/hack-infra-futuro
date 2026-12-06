@@ -89,6 +89,10 @@ def phase3 : List Transition :=
     target := .deemedApproved, legalSource := "Ley 19.880 art. 64; Ley 19.300 art. 19 bis; RSEIA art. 66",
     guards := ["denuncia_plus_5_dias"] }
   ] ++
+  -- HIF-116: an EIA's ICE goes to the agencies for "visación final" when it is published, at
+  -- most 4 días; a visación, a reasoned refusal or silence never blocks the vote (RSEIA art. 44).
+  -- A DIA's ICE has none (art. 56).
+  stays [.iceIssued, .awaitingPermit, .delayDenounced] .visaIce .oaeca "RSEIA art. 44" ["is_eia"] ++
   ([.iceIssued, .awaitingPermit, .delayDenounced].map fun s =>
     { source := s, event := .withdraw, actor := .titular, target := .withdrawn,
       legalSource := "Ley 19.880 art. 42" }) ++
