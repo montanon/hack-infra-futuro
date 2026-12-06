@@ -28,8 +28,10 @@ answer copies which, where an answer sits) were checked against the texts in the
   into it.
 - **The Adenda answers every observation by number**, so an answer exists for all 125. One
   answer (32) is a copy of the answer before it: the number is there, but the content is not.
-- **The annexes were not read.** An answer that points to a named corrected chapter counts as
-  supplying the content; whether the chapter really contains it is not checked here.
+- **Pointers to corrected chapters were checked; other annexes were not.** 27 round-1 answers
+  and 5 round-2 answers that cite a corrected chapter (A-05, AC-04) were checked against it,
+  and 6 statuses fell (see [gold-st5-pointer-check.md](gold-st5-pointer-check.md)). The 31
+  answers that point only to plans, studies or documents (A-01 to A-04, A-06) were not.
 
 ## The labels
 
@@ -92,12 +94,13 @@ annotators were Claude Opus 5.5 (model-vs-model), and no person has reviewed the
 
 ## Results
 
-**Round-1 answers:** 83 complete, 27 partial, 14 deflected, 1 missing.
+**Round-1 answers:** 78 complete, 32 partial, 14 deflected, 1 missing. This is after the
+pointer check, which moved 5 answers from complete to partial; before it, 83 and 27.
 
 | Answer status | Answers | Followed up in round 2 |
 |---|---|---|
-| complete | 83 | 9 (11%) |
-| partial | 27 | 7 (26%) |
+| complete | 78 | 8 (10%) |
+| partial | 32 | 8 (25%) |
 | deflected | 14 | 0 |
 | missing | 1 | 0 |
 
@@ -119,8 +122,9 @@ mechanical check catches what a reader under time pressure misses)*.
 By kind: 17 `unanswered_request`, 6 `other`, 3 `cross_chapter_mismatch`. The two passes chose
 the same kind for 25 of the 26. The two detectable new items point at defects the Adenda
 introduced, not the DIA: stale certificates, and a contingency table changed in the corrected
-chapter. No new item was a DIA defect missed in round 1. The Adenda complementaria closed 44
-of 46 items `complete` and 2 `partial`, and the project was approved (RCA, 2025-04-30).
+chapter. No new item was a DIA defect missed in round 1. The Adenda complementaria closed 43
+of 46 items `complete`, 2 `partial` and 1 `missing`: item 4.1's answer points to a chapter
+filed as an empty file (see the pointer check). The project was approved (RCA, 2025-04-30).
 
 ## Where the suspended days went (estimate)
 
@@ -153,7 +157,7 @@ between the two rows *(our inference)*. What the labels do establish:
 ## Columns
 
 `st5-adenda-answers.csv`: `obs_id` (as in `st5-icsara1.csv`), `answer_ref`
-(`adenda1#p<page>` of the Adenda answer PDF), `answer_status` (final), `first_status`, `blind_status`,
+(`adenda1#p<page>` of the Adenda answer PDF), `answer_status` (final, after the pointer check), `pointer_check` (blank when not checked), `status_before_pointer_check`, `first_status`, `blind_status`,
 `first_batch` (`1-63` or `64-125`: which first-pass annotator), `passes` (`agreed`/`adjudicated`), `confidence`, `asks` and `asks_answered` (as counted by the first
 pass), `notes` (own words).
 
