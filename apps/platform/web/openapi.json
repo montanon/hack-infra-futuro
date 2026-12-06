@@ -1,6 +1,679 @@
 {
   "components": {
     "schemas": {
+      "Actor": {
+        "description": "Who can fire an event.",
+        "enum": [
+          "titular",
+          "sea",
+          "sma",
+          "oaeca",
+          "citizen",
+          "court",
+          "ministers",
+          "clock"
+        ],
+        "title": "Actor",
+        "type": "string"
+      },
+      "CaseEventIn": {
+        "description": "One step requested on a case. ``facts`` add to the case's standing guard facts for this step.",
+        "properties": {
+          "actor": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "event": {
+            "$ref": "#/components/schemas/Event"
+          },
+          "facts": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Facts",
+            "type": "array"
+          },
+          "idempotency_key": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Idempotency Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "actor",
+          "idempotency_key"
+        ],
+        "title": "CaseEventIn",
+        "type": "object"
+      },
+      "CaseEventOut": {
+        "properties": {
+          "actor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor"
+          },
+          "event": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event"
+          },
+          "from_state": {
+            "title": "From State",
+            "type": "string"
+          },
+          "guards": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Guards",
+            "type": "array"
+          },
+          "inferred": {
+            "title": "Inferred",
+            "type": "boolean"
+          },
+          "kernel_sha256": {
+            "title": "Kernel Sha256",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "legal_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Source"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "to_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To State"
+          }
+        },
+        "required": [
+          "seq",
+          "kind",
+          "event",
+          "actor",
+          "from_state",
+          "to_state",
+          "legal_source",
+          "guards",
+          "inferred",
+          "kernel_sha256",
+          "recorded_at"
+        ],
+        "title": "CaseEventOut",
+        "type": "object"
+      },
+      "CaseOut": {
+        "properties": {
+          "enabled": {
+            "items": {
+              "$ref": "#/components/schemas/EnabledEventOut"
+            },
+            "title": "Enabled",
+            "type": "array"
+          },
+          "facts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Facts",
+            "type": "array"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/CaseEventOut"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kernel_sha256": {
+            "title": "Kernel Sha256",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/State"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "version",
+          "facts",
+          "kernel_sha256",
+          "history",
+          "enabled"
+        ],
+        "title": "CaseOut",
+        "type": "object"
+      },
+      "CognitoAuthConfig": {
+        "description": "Sign in through this Cognito user pool's managed login, authorization code + PKCE.",
+        "properties": {
+          "client_id": {
+            "title": "Client Id",
+            "type": "string"
+          },
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "mode": {
+            "const": "cognito",
+            "title": "Mode",
+            "type": "string"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "user_pool_id": {
+            "title": "User Pool Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "region",
+          "user_pool_id",
+          "client_id",
+          "domain"
+        ],
+        "title": "CognitoAuthConfig",
+        "type": "object"
+      },
+      "ComunaOut": {
+        "properties": {
+          "cut": {
+            "title": "Cut",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "region_code": {
+            "title": "Region Code",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cut",
+          "name",
+          "region_code"
+        ],
+        "title": "ComunaOut",
+        "type": "object"
+      },
+      "DevAuthConfig": {
+        "description": "Dev mode: no sign-in, every request is this user.",
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "mode": {
+            "const": "dev",
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "email"
+        ],
+        "title": "DevAuthConfig",
+        "type": "object"
+      },
+      "DisabledAuthConfig": {
+        "description": "Authentication is off: reads work, writes answer 503.",
+        "properties": {
+          "mode": {
+            "const": "disabled",
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "DisabledAuthConfig",
+        "type": "object"
+      },
+      "EnabledEventOut": {
+        "properties": {
+          "event": {
+            "$ref": "#/components/schemas/Event"
+          },
+          "inferred": {
+            "title": "Inferred",
+            "type": "boolean"
+          },
+          "legal_source": {
+            "title": "Legal Source",
+            "type": "string"
+          },
+          "missing_guards": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Guards",
+            "type": "array"
+          },
+          "to_state": {
+            "$ref": "#/components/schemas/State"
+          }
+        },
+        "required": [
+          "event",
+          "to_state",
+          "legal_source",
+          "missing_guards",
+          "inferred"
+        ],
+        "title": "EnabledEventOut",
+        "type": "object"
+      },
+      "Event": {
+        "description": "What happens to a case.",
+        "enum": [
+          "request_pertinencia",
+          "pertinencia_must_enter",
+          "pertinencia_need_not_enter",
+          "assess_listed",
+          "assess_not_listed",
+          "enter_voluntarily",
+          "stay_outside",
+          "sma_requires_entry",
+          "compliance_programme_sends_in",
+          "court_orders_entry",
+          "file_dia",
+          "file_eia",
+          "request_urgency",
+          "declare_special_regime",
+          "admit",
+          "declare_inadmissible",
+          "publish_extract",
+          "publish_dia_list",
+          "publish_radio_notices",
+          "agency_report",
+          "notify_sma_of_pas",
+          "request_pac",
+          "open_pac",
+          "close_pac",
+          "open_pcpi",
+          "close_pcpi",
+          "hold_indigenous_meetings",
+          "issue_icsara",
+          "file_adenda",
+          "adenda_lapsed",
+          "open_new_participation_round",
+          "close_new_participation_round",
+          "terminate_early",
+          "file_reposicion",
+          "uphold_reposicion",
+          "reject_reposicion",
+          "termination_firm",
+          "withdraw",
+          "issue_ice",
+          "require_sectoral_permit",
+          "issue_required_permit",
+          "permit_deemed_granted",
+          "proceed_without_pronouncement",
+          "qualify_favourably",
+          "qualify_with_conditions",
+          "qualify_unfavourably",
+          "denounce_delay",
+          "certify_deemed_approval",
+          "grant_pas_environmental",
+          "grant_pas_mixed",
+          "deny_related_permits",
+          "file_reclamacion",
+          "becomes_firm",
+          "reject_reclamacion",
+          "uphold_reclamacion_modifying",
+          "uphold_reclamacion_reversing",
+          "deemed_rejection",
+          "sue_in_tribunal",
+          "tribunal_confirms",
+          "tribunal_annuls",
+          "grant_injunction",
+          "appeal_interlocutory",
+          "file_casacion",
+          "supreme_court_rejects_casacion",
+          "supreme_court_upholds_casacion",
+          "file_anew",
+          "court_of_appeals_rules",
+          "reopen_after_annulment",
+          "report_execution_start",
+          "require_lapse_declaration",
+          "declare_lapse",
+          "request_revision",
+          "decide_revision",
+          "inspect",
+          "order_provisional_suspension",
+          "lift_provisional_suspension",
+          "formulate_charges",
+          "file_compliance_programme",
+          "approve_compliance_programme",
+          "reject_compliance_programme",
+          "declare_programme_met",
+          "declare_programme_breached",
+          "impose_warning_or_fine",
+          "order_closure",
+          "revoke_rca",
+          "consulta_approves",
+          "consulta_rejects",
+          "claim_against_sma",
+          "pay_fine_with_discount",
+          "tribunal_upholds_sanction",
+          "tribunal_annuls_sanction"
+        ],
+        "title": "Event",
+        "type": "string"
+      },
+      "ExpedienteOut": {
+        "properties": {
+          "filed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filed On"
+          },
+          "instrument": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrument"
+          },
+          "investment_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investment Usd"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set only for a surveyed point.",
+            "title": "Lat"
+          },
+          "listing_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Status"
+          },
+          "location_quality": {
+            "description": "surveyed, placeholder (a whole-degree stand-in) or missing.",
+            "title": "Location Quality",
+            "type": "string"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set only for a surveyed point.",
+            "title": "Lon"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "qualified_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qualified On"
+          },
+          "region_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As e-SEIA states it, such as 'Interregional'.",
+            "title": "Region Label"
+          },
+          "seia_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seia Id"
+          },
+          "titular_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Titular Name"
+          },
+          "typology_letter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typology Letter"
+          },
+          "typology_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typology Name"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "seia_id",
+          "name",
+          "instrument",
+          "listing_status",
+          "filed_on",
+          "url",
+          "titular_name",
+          "qualified_on",
+          "investment_usd",
+          "typology_letter",
+          "typology_name",
+          "region_label",
+          "location_quality",
+          "lon",
+          "lat"
+        ],
+        "title": "ExpedienteOut",
+        "type": "object"
+      },
+      "ExpedienteSummary": {
+        "description": "One expediente as e-SEIA lists it; ``seia_id`` is absent only for expedientes from other origins.",
+        "properties": {
+          "filed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filed On"
+          },
+          "instrument": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrument"
+          },
+          "listing_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Status"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "seia_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seia Id"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "seia_id",
+          "name",
+          "instrument",
+          "listing_status",
+          "filed_on",
+          "url"
+        ],
+        "title": "ExpedienteSummary",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -71,6 +744,247 @@
         "title": "ItemOut",
         "type": "object"
       },
+      "MeOut": {
+        "description": "The signed-in caller. ``email`` is verified by Cognito (or the dev user's, in dev mode).",
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "dev",
+              "cognito"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Scopes",
+            "type": "array"
+          },
+          "sub": {
+            "title": "Sub",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sub",
+          "username",
+          "email",
+          "groups",
+          "scopes",
+          "mode"
+        ],
+        "title": "MeOut",
+        "type": "object"
+      },
+      "NearbyProjectOut": {
+        "properties": {
+          "distance_m": {
+            "description": "Metres from the point to the project's nearest surveyed expediente.",
+            "title": "Distance M",
+            "type": "number"
+          },
+          "expediente": {
+            "$ref": "#/components/schemas/ExpedienteSummary",
+            "description": "The nearest expediente, the one the distance is to."
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "distance_m",
+          "lon",
+          "lat",
+          "expediente"
+        ],
+        "title": "NearbyProjectOut",
+        "type": "object"
+      },
+      "ProjectOut": {
+        "properties": {
+          "comunas": {
+            "description": "The comunas its expedientes list, by CUT.",
+            "items": {
+              "$ref": "#/components/schemas/ComunaOut"
+            },
+            "title": "Comunas",
+            "type": "array"
+          },
+          "expedientes": {
+            "description": "Newest filing first.",
+            "items": {
+              "$ref": "#/components/schemas/ExpedienteOut"
+            },
+            "title": "Expedientes",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "regions": {
+            "description": "The regions of those comunas, by code.",
+            "items": {
+              "$ref": "#/components/schemas/RegionOut"
+            },
+            "title": "Regions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "expedientes",
+          "comunas",
+          "regions"
+        ],
+        "title": "ProjectOut",
+        "type": "object"
+      },
+      "RegionOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "roman": {
+            "title": "Roman",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "roman"
+        ],
+        "title": "RegionOut",
+        "type": "object"
+      },
+      "State": {
+        "description": "Where a case is.",
+        "enum": [
+          "idea",
+          "pertinencia_requested",
+          "not_required",
+          "outside_seia",
+          "to_be_filed",
+          "filed",
+          "inadmissible",
+          "admitted",
+          "awaiting_adenda",
+          "adenda_review",
+          "new_participation_round",
+          "early_terminated",
+          "reposicion_pending",
+          "returned",
+          "withdrawn",
+          "ice_issued",
+          "awaiting_permit",
+          "delay_denounced",
+          "rca_favourable",
+          "rca_unfavourable",
+          "reclamacion_on_favourable",
+          "reclamacion_on_unfavourable",
+          "decided_on_favourable",
+          "decided_on_unfavourable",
+          "tribunal_on_favourable",
+          "tribunal_on_unfavourable",
+          "sentenced_on_favourable",
+          "sentenced_on_unfavourable",
+          "annulled_on_favourable",
+          "annulled_on_unfavourable",
+          "cassation_on_favourable",
+          "cassation_on_unfavourable",
+          "cassation_on_annulment_favourable",
+          "cassation_on_annulment_unfavourable",
+          "reversed_to_favourable",
+          "reversed_to_unfavourable",
+          "rca_firm_unfavourable",
+          "rca_firm_favourable",
+          "deemed_approved",
+          "executing",
+          "lapse_verified",
+          "rca_lapsed",
+          "revision_underway",
+          "provisionally_suspended",
+          "sanction_procedure",
+          "programme_filed",
+          "programme_running",
+          "sanction_imposed",
+          "sanction_challenged",
+          "closure_in_consulta",
+          "revocation_in_consulta",
+          "rca_revoked"
+        ],
+        "title": "State",
+        "type": "string"
+      },
+      "StepRejectedOut": {
+        "description": "Why the kernel refuses the step, and the rule that says so (null: no rule has this event here).",
+        "properties": {
+          "legal_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Source"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "legal_source"
+        ],
+        "title": "StepRejectedOut",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -111,6 +1025,13 @@
         "title": "ValidationError",
         "type": "object"
       }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "description": "A Cognito access token (ADR-0029).",
+        "scheme": "bearer",
+        "type": "http"
+      }
     }
   },
   "info": {
@@ -119,6 +1040,180 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/auth/config": {
+      "get": {
+        "description": "How the web app signs people in: Cognito's managed login, the dev user, or not at all.",
+        "operationId": "getAuthConfig",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "cognito": "#/components/schemas/CognitoAuthConfig",
+                      "dev": "#/components/schemas/DevAuthConfig",
+                      "disabled": "#/components/schemas/DisabledAuthConfig"
+                    },
+                    "propertyName": "mode"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CognitoAuthConfig"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DevAuthConfig"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DisabledAuthConfig"
+                    }
+                  ],
+                  "title": "Response Getauthconfig"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Auth Config"
+      }
+    },
+    "/api/cases/{case_id}": {
+      "get": {
+        "description": "The case's state, its history, and the events ``actor`` may fire now (for the role switcher).",
+        "operationId": "getCase",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "actor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Actor"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Actor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such case"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Case"
+      }
+    },
+    "/api/cases/{case_id}/events": {
+      "post": {
+        "description": "Take one kernel step on the case; a retry with the same idempotency key returns the first\noutcome. A system-only actor (the clock) fails validation (422).",
+        "operationId": "applyCaseEvent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseEventIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No valid Cognito access token"
+          },
+          "403": {
+            "description": "The account has no verified e-mail"
+          },
+          "404": {
+            "description": "No such case"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StepRejectedOut"
+                }
+              }
+            },
+            "description": "The kernel rejects the step, the case changed, or the key was used for another step"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Authentication is not configured, or Cognito is unreachable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Apply Case Event"
+      }
+    },
     "/api/health": {
       "get": {
         "operationId": "getHealth",
@@ -208,6 +1303,133 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "No valid Cognito access token"
+          },
+          "403": {
+            "description": "The account has no verified e-mail"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Authentication is not configured, or Cognito is unreachable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Item"
+      }
+    },
+    "/api/me": {
+      "get": {
+        "operationId": "getMe",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No valid Cognito access token"
+          },
+          "403": {
+            "description": "The account has no verified e-mail"
+          },
+          "503": {
+            "description": "Authentication is not configured, or Cognito is unreachable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Me"
+      }
+    },
+    "/api/projects": {
+      "get": {
+        "description": "Projects with a surveyed expediente within ``radius_m`` metres of the point, nearest first.\nPlaceholder and missing locations are never included.",
+        "operationId": "listProjectsNear",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lat",
+            "required": true,
+            "schema": {
+              "maximum": 90,
+              "minimum": -90,
+              "title": "Lat",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lon",
+            "required": true,
+            "schema": {
+              "maximum": 180,
+              "minimum": -180,
+              "title": "Lon",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "radius_m",
+            "required": false,
+            "schema": {
+              "default": 10000,
+              "exclusiveMinimum": 0,
+              "maximum": 200000,
+              "title": "Radius M",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NearbyProjectOut"
+                  },
+                  "title": "Response Listprojectsnear",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -219,7 +1441,51 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Create Item"
+        "summary": "List Projects Near"
+      }
+    },
+    "/api/projects/{project_id}": {
+      "get": {
+        "operationId": "getProject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Project Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such project"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Project"
       }
     }
   }

@@ -14,3 +14,6 @@ paths:
 5. Paginate every list endpoint (`limit` with an upper bound).
 6. Endpoints that move money or call an external system take an idempotency key, so a retry
    is safe (see `specs/webhook_idempotency/`).
+7. A route that runs an agent takes `VelumSettingsDep` and `VelumClientDep` from
+   `platform_api.api.llm` and builds the agent with `velum_agent`; it does not catch model errors
+   (the app maps them to 503/502) and never opens its own HTTP client (ADR-0026).
