@@ -1,5 +1,5 @@
-# Benchmark cases: three real data-centre DIAs, end to end
-- Sources: https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2143763121, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2161802015, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2152236746, https://www.latercera.com/pulso/noticia/segundo-tribunal-ambiental-anula-parcialmente-aprobacion-de-proyecto-cerrillos-data-center-y-ordena-incorporar-efectos-del-cambio-climatico-en-la-evaluacion-ambiental/KWPRU6PQ2NDSPHXBXO3S6D4UAU/, https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2024/02/27/anulan-parcialmente-permiso-de-data-center-de-google-piden-que-incluya-efectos-de-cambio-climatico.shtml, https://www.emol.com/noticias/Economia/2024/09/17/1143027/google-data-center-grau.html, https://media-front.elmostrador.cl/2024/02/2024.02.26_Sentencia_R-271-2020_Acum._R_N%C2%B0_270-2020.pdf (ruling text, e-signed by the Tribunal), https://seia.sea.gob.cl/expediente/newPlazos.php?modo=ficha&id_expediente=2161802015, https://seia.sea.gob.cl/archivos/2024/06/03/a3c_1717472866_DFE4ECFC-ED94-4467-BB66-5E396EEE24D2.pdf (ICSARA), https://firma.sea.gob.cl/publicaciones/2024/12/17/1734398125_2163899797 (ICSARA complementario)
+# Benchmark cases: three real data-centre DIAs and one EIA, end to end
+- Sources: https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2143763121, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2161802015, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2152236746, https://www.latercera.com/pulso/noticia/segundo-tribunal-ambiental-anula-parcialmente-aprobacion-de-proyecto-cerrillos-data-center-y-ordena-incorporar-efectos-del-cambio-climatico-en-la-evaluacion-ambiental/KWPRU6PQ2NDSPHXBXO3S6D4UAU/, https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2024/02/27/anulan-parcialmente-permiso-de-data-center-de-google-piden-que-incluya-efectos-de-cambio-climatico.shtml, https://www.emol.com/noticias/Economia/2024/09/17/1143027/google-data-center-grau.html, https://media-front.elmostrador.cl/2024/02/2024.02.26_Sentencia_R-271-2020_Acum._R_N%C2%B0_270-2020.pdf (ruling text, e-signed by the Tribunal), https://seia.sea.gob.cl/expediente/newPlazos.php?modo=ficha&id_expediente=2161802015, https://seia.sea.gob.cl/archivos/2024/06/03/a3c_1717472866_DFE4ECFC-ED94-4467-BB66-5E396EEE24D2.pdf (ICSARA), https://firma.sea.gob.cl/publicaciones/2024/12/17/1734398125_2163899797 (ICSARA complementario), https://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?modo=normal&id_expediente=2160211381
 - Last verified: 2026-12-05
 - Confidence: second-hand
 
@@ -20,9 +20,17 @@ can be compared, and each ends differently, so together they cover the whole pro
 | 1 | Cerrillos Data Center (Google per press, 2019) | Approved → invalidation requests rejected → Tribunal Ambiental partially annuls (ruling) → RCA renounced | Two ICSARA rounds, PAC request refused (reposición rejected), invalidación, judicial review, renuncia |
 | 2 | Datacenter ST5 (Equinix, 2024) | Approved (2025, after DS 30/2023 but before DS 17/2025 and Ley 21.850) | Two ICSARA rounds, field visit, PAC opened for a DIA, PAS, repeated suspensions |
 | 3 | Data Center EDCSCL11 (EdgeConneX, 2021) | Withdrawn 4 weeks after the ICSARA | The negative class: ICSARA observations with no adenda |
+| 4 | Línea HVDC Kimal - Lo Aguirre (2023), **an EIA, not a data centre** | Approved (RCA 2025-11-13); 2 appeals rejected, 3 still open | The large-project path: EIA, interregional, Indigenous consultation, PAC reopened, 12 PAS. See [benchmark-kimal-lo-aguirre.md](benchmark-kimal-lo-aguirre.md) |
+
+Case 4 is a different class (an interregional EIA for a transmission line). Use it for the process path, not for item-by-item comparison with the three DIAs.
 
 ## Traps first
 
+- **The ficha's "Autor" is the office that publishes a resolution, not the body that
+  decided it.** All three DIA fichas list "Servicio Evaluación Ambiental Región
+  Metropolitana" as the RCA's author, yet the Comisión de Evaluación decided Cerrillos and
+  ST5: look for a "Registro de Acta Comisión de Evaluación" in the index, after the RCA
+  (checked 2026-12-05). Res. 524/2020 below shows the same trap for the Dirección Ejecutiva.
 - **A data centre is not itself a typology.** It enters the SEIA through its parts: diesel
   storage for the emergency generators (RSEIA art. 3 letter **ñ3**, cases 2 and 3) or its
   high-voltage line (letter **b1**, case 1). An entry classifier must find the triggering
@@ -224,5 +232,6 @@ Each document type is a gold label for one task:
 The whole population for comparison: an e-SEIA search for "Data Center" returns 26 projects,
 all DIAs: 18 approved, 6 withdrawn, 1 not admitted, 1 RCA renounced (Cerrillos).
 
-**Gap:** none of the three is an EIA, and none has consulta indígena or a Comité de Ministros
-appeal. If the product must handle EIAs, add a fourth case.
+**Gap:** none of the three DIAs is an EIA or has consulta indígena; case 4 (Kimal - Lo
+Aguirre, 2026-12-05) covers both. Whether its recurso de reclamación went to the Comité de
+Ministros is **not verified**.
