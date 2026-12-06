@@ -43,3 +43,12 @@ git fetch origin && git merge origin/dev
 ```
 
 Librerías incluidas: d3 7.9.2 (ISC) y Natural Earth (dominio público); ver `vendor/LICENSES.md` y `geo/README.md`.
+
+## Una sola página (para mostrar desde GitHub)
+
+`territoria-pitch.html` es todo el pitch en un solo archivo: estilos, código e imágenes del muro van
+dentro. Se abre con doble clic, sin servidor. Es un archivo generado: después de cambiar el deck,
+vuelve a crearlo con `node tools/build-single.mjs` y súbelo junto con el cambio.
+
+Para verlo en el navegador desde GitHub:
+https://htmlpreview.github.io/?https://github.com/montanon/hack-infra-futuro/blob/trini/pitch/territoria-pitch.html

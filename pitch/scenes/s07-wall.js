@@ -20,7 +20,8 @@
     mount: function (root) {
       var tiles = U.range(COLS * ROWS).map(function (i) {
         var t = U.el("div", { class: "wall-tile", style: "left:" + (X0 + (i % COLS) * (W + GAP)) + "px;top:" + (Y0 + Math.floor(i / COLS) * (H + GAP)) + "px;width:" + W + "px;height:" + H + "px;opacity:0" }, root);
-        var img = U.el("img", { src: "media/app/" + (i < 9 ? "0" : "") + (i + 1) + ".jpg", alt: "" }, t);
+        var path = "media/app/" + (i < 9 ? "0" : "") + (i + 1) + ".jpg";
+        var img = U.el("img", { src: (Pitch.media && Pitch.media[path]) || path, alt: "" }, t);
         return { t: t, img: img, dx: (U.rand(i + 3) - 0.5) * 30, dy: (U.rand(i + 11) - 0.5) * 18 };
       });
       var card = U.el("div", { class: "wall-card", style: "opacity:0" }, root);
