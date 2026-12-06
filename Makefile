@@ -48,7 +48,7 @@ import-seed: ## Load the territory (needs the private data/seia submodule), the 
 	uv run python -m hif_db.importers seia-expediente data/seed/seia/expedientes/expediente_2147933035_documentos.csv
 
 seed-kimal: ## Replay the Kimal - Lo Aguirre case into the dev database through the kernel (after import-seed; needs data/seia)
-	uv run python -m scripts.seia_replay.seed
+	uv run python -m scripts.seia_replay.seed --data $(SEIA_DATA)
 
 import-cases: ## Open an imported case for every SEIA expediente in a kernel end state (after import-seed; idempotent)
 	uv run python -m scripts.seia_replay.import_cases
@@ -58,7 +58,7 @@ seed-demos: ## Seed every demo (Kimal, Cerrillos, ST5, EDCSCL11): replay, gold, 
 
 seed-demo: ## Seed one demo: make seed-demo CASE=kimal|cerrillos|st5|edcscl11
 	@test -n "$(CASE)" || { echo "usage: make seed-demo CASE=kimal|cerrillos|st5|edcscl11"; exit 2; }
-	uv run python -m scripts.seia_replay.demos $(CASE)
+	uv run python -m scripts.seia_replay.demos --data $(SEIA_DATA) $(PUBLIC_FLAG) $(CASE)
 
 demo-reset: ## Open a fresh simulation for every demo, or for CASE=<slug>; old cases keep their history (public demos on a public clone)
 	uv run python -m scripts.seia_replay.demos --data $(SEIA_DATA) --reset $(PUBLIC_FLAG) $(CASE)

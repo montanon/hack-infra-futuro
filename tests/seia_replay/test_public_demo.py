@@ -13,6 +13,7 @@ from platform_api.services.seia_fsm_gen import State
 from scripts.demo_check import counts
 from scripts.seia_replay.demos import DEMOS, PUBLIC_DEMOS, current_simulation, seed_public_demo
 from scripts.seia_replay.manifest import SANTIAGO
+from scripts.seia_replay.public import PUBLIC_ICSARAS
 from scripts.seia_replay.seed import GOLD, KIMAL, MODE, SIMULATION_DAYS
 from tests.scripts.test_demo_check import _expediente as expediente
 from tests.scripts.test_demo_check import _import_case as import_case
@@ -23,8 +24,9 @@ def _seed(session: Session, *, reset: bool = False) -> dict[str, int]:
     return {slug: seed_public_demo(session, slug, reset=reset, today=TODAY).simulation_case_id for slug in PUBLIC_DEMOS}
 
 
-def test_the_public_demos_are_kimal_and_st5() -> None:
+def test_the_public_demos_are_kimal_and_st5_each_with_a_public_seed() -> None:
     assert sorted(PUBLIC_DEMOS) == ["kimal", "st5"]
+    assert set(PUBLIC_DEMOS.values()) == set(PUBLIC_ICSARAS)
 
 
 def test_kimal_is_an_admitted_eia_simulation_with_a_30_day_pac_open_and_icsara_round_1(session: Session) -> None:

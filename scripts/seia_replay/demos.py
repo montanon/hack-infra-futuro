@@ -33,7 +33,7 @@ from sqlmodel import col
 from hif_db.models import SeiaCase
 from hif_db.service import DatabaseService
 from platform_api.services import cases
-from scripts.seia_replay.public import PUBLIC_ICSARAS, PublicSeedReport, seed_public
+from scripts.seia_replay.public import PublicSeedReport, seed_public
 from scripts.seia_replay.replay import CASES
 from scripts.seia_replay.seed import (
     CERRILLOS,
@@ -50,8 +50,8 @@ from scripts.seia_replay.seed import (
 )
 
 DEMOS: Mapping[str, str] = {"kimal": KIMAL, "cerrillos": CERRILLOS, "st5": ST5, "edcscl11": EDCSCL11}
-# The demos a public clone seeds: those whose seed the corpus covers.
-PUBLIC_DEMOS: Mapping[str, str] = {slug: seia_id for slug, seia_id in DEMOS.items() if seia_id in PUBLIC_ICSARAS}
+# The demos a public clone seeds (J-03): those whose seed the corpus covers, each in ``PUBLIC_ICSARAS``.
+PUBLIC_DEMOS: Mapping[str, str] = {"kimal": KIMAL, "st5": ST5}
 
 
 def seed_demo(session: Session, data: Path, slug: str, *, reset: bool = False, today: date | None = None) -> SeedReport:

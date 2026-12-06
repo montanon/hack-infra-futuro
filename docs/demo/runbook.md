@@ -7,7 +7,7 @@ at `40a4cc4`. UI text is quoted exactly as it appears on screen.
 
 | Step | Command | Notes |
 |---|---|---|
-| Build the demo database | `make demo-up` | 3 to 5 minutes, and safe to re-run. It needs the private `data/seia` submodule and the object store from compose. See the table below for what it runs. |
+| Build the demo database | `make demo-up` | 3 to 5 minutes, and safe to re-run. It needs the object store from compose. Without the private `data/seia` submodule it builds the public demo (below). See the table below for what it runs. |
 | Fresh Kimal simulation | `make demo-reset CASE=kimal` | Run it between runs. It prints `simulation case <N>`, the case id you type below. The old case keeps its history. |
 | API | `make dev-platform-api` | Port 8000, signed in as the dev user unless `PLATFORM_AUTH_MODE` is set (ADR-0029). |
 | Web app | `make dev-platform-web` | Port 5173, proxying `/api` to port 8000. |
