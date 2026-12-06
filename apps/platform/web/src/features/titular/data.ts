@@ -216,11 +216,15 @@ export function useSavedAnswers(caseId: number, icsaraId: number) {
 }
 
 /** What saving one answer came to: every answer now saved, or a text over the server's limit. */
-export type AnswerSaved = { ok: true; answers: IcsaraAnswer[] } | { ok: false; tooLong: true };
+export type AnswerSaved =
+  | { ok: true; answers: IcsaraAnswer[] }
+  | { ok: false; tooLong: true }
+  | { ok: false; closed: true };
 
 /**
  * Save the titular's answer to one observation; blank text clears it. The server's list replaces
- * the cached one. A 422 (over 20.000 characters) resolves; any other failure throws.
+ * the cached one. A 422 (over 20.000 characters) resolves, and so does a 409 (the case no longer
+ * awaits the Adenda, or is a real expediente: the answers are closed); any other failure throws.
  */
 export function useSaveAnswer(caseId: number, icsaraId: number) {
   const client = useQueryClient();
@@ -233,6 +237,9 @@ export function useSaveAnswer(caseId: number, icsaraId: number) {
       } catch (error) {
         if (error instanceof Error && error.message.includes("(HTTP 422)")) {
           return { ok: false, tooLong: true };
+        }
+        if (error instanceof Error && error.message.includes("(HTTP 409)")) {
+          return { ok: false, closed: true };
         }
         throw error;
       }

@@ -15,7 +15,6 @@ demo seed opens its simulation's: a PAC the fork leaves open, and a new particip
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
-from uuid import uuid4
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -61,12 +60,16 @@ class Fork:
     upto_seq: int
 
 
-def fork(session: Session, replay_case_id: int, upto_seq: int, *, today: date) -> Fork:
-    """Open a simulation at the replay's state after step ``upto_seq``, inside the caller's transaction."""
+def fork(session: Session, replay_case_id: int, upto_seq: int, *, today: date, idempotency_key: str) -> Fork:
+    """Open a simulation at the replay's state after step ``upto_seq``, inside the caller's transaction.
+    A retry with the same ``idempotency_key`` (a double click) returns the simulation the first opened."""
     replay = _replay(session, replay_case_id)
     history = [e for e in cases.history(session, replay.id) if e.kind == "step"]
     if not any(e.seq == upto_seq for e in history):
         raise StepOutOfRangeError(f"el expediente real #{replay.id} no tiene un paso {upto_seq}")
+    key = f"{cases.FORK_KEY_PREFIX}{replay.id}:{upto_seq}:{idempotency_key}"
+    if (earlier := cases.opened_once(session, key)) is not None:
+        return Fork(case=earlier, replay_case_id=replay.id, upto_seq=upto_seq)
     own = _expediente(session, replay, upto_seq)
     case = cases.open_case(
         session,
@@ -76,7 +79,7 @@ def fork(session: Session, replay_case_id: int, upto_seq: int, *, today: date) -
         facts=replay.facts,
         assumption=cases.Assumption(
             FORK_REASON.format(seq=upto_seq, case_id=replay.id),
-            f"{cases.FORK_KEY_PREFIX}{replay.id}:{upto_seq}:{uuid4().hex}",
+            key,
         ),
     )
     for row in (e for e in history if e.seq <= upto_seq):

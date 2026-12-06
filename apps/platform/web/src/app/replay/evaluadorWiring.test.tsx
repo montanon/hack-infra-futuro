@@ -62,7 +62,7 @@ describe("the evaluador's case page", () => {
     await waitFor(() => {
       expect(window.location.search).toBe("?screen=evaluador&caso=90");
     });
-    expect(api.startSimulation).toHaveBeenCalledWith(12, 4);
+    expect(api.startSimulation).toHaveBeenCalledWith(12, 4, expect.any(String));
   });
 
   it("tells a role that may not evaluate that only the evaluator may (403)", async () => {

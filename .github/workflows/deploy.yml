@@ -1,6 +1,7 @@
 name: Deploy
 # Production is whatever `main` holds (ADR-0011, ADR-0013). Every push to main runs scripts/deploy.sh: terraform
 # apply, build the ARM64 images, push them to ECR, roll the ECS services, smoke-test the public URL (ADR-0017).
+# docparse is built and rolled only when services/docparse changed (HIF-244); its first build is the slow one.
 # Secrets: only AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY. Everything else is a default in the repo.
 on:
   push:
@@ -21,7 +22,7 @@ jobs:
     # ARM runner: the images are linux/arm64 and the ECS tasks run on Graviton, so nothing is emulated.
     runs-on: ubuntu-24.04-arm
     environment: production
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}

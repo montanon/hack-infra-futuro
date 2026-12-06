@@ -1,11 +1,10 @@
 import { AppShell, Button, Nav, ThemeToggle } from "@hif/web/ui";
-import { type MouseEvent, type ReactNode, useRef } from "react";
+import { type MouseEvent, type ReactNode } from "react";
 
-import { AuthControl, SignedIn } from "@/features/auth";
-import { NotificationBell } from "@/features/notifications";
+import { AuthControl } from "@/features/auth";
 
 import "./shell.css";
-import { noticeHome, type Role, SIGN_IN_SCREEN } from "./roles";
+import { type Role, SIGN_IN_SCREEN } from "./roles";
 import type { Screen } from "./screens";
 import { type BarLink, ROLE_LABEL, roleSwitchAddress, shellBar } from "./shellNav";
 import { leaveDemo, setDemoRole, useDemoRole } from "./useRole";
@@ -49,26 +48,23 @@ export function Shell({ visible, role, current, go, children }: Props) {
           href={`?screen=${bar.home}`}
           onClick={open({ id: bar.home, label: "", leavesRole: false })}
         >
-          Hack Infra Futuro
+          Territoria
         </a>
       }
       nav={<Nav label="Pantallas" items={items} current={current?.id ?? ""} onNavigate={go} />}
       actions={
         <>
-          {bar.kind === "app" && (
-            <SignedIn>
-              <NotificationBell home={noticeHome(role)} />
-            </SignedIn>
+          {bar.link !== null && (
+            <a
+              className="hif-button"
+              data-variant="primary"
+              data-size="sm"
+              href={`?screen=${bar.link.id}`}
+              onClick={open(bar.link)}
+            >
+              {bar.link.label}
+            </a>
           )}
-          <a
-            className="hif-button"
-            data-variant={bar.kind === "app" ? "ghost" : "primary"}
-            data-size="sm"
-            href={`?screen=${bar.link.id}`}
-            onClick={open(bar.link)}
-          >
-            {bar.link.label}
-          </a>
           {demoRole !== null && <DemoRoleSwitch role={demoRole} />}
           {demoRole !== null && (
             <Button size="sm" variant="ghost" onClick={exitDemo}>
@@ -90,40 +86,34 @@ export function Shell({ visible, role, current, go, children }: Props) {
 const SWITCH_ORDER: readonly Role[] = ["vecino", "titular", "evaluador"];
 
 /**
- * Demo mode only: "DEMO: Titular ▾" switches role in place and keeps `?caso=`, so the same
- * expediente opens in another role's view (critique 8). The role is kept for the tab as Ingresar
- * keeps it; the address changes as a new history entry, and popstate tells the screens.
+ * Demo mode only: a quiet segmented control "Vecino · Titular · Evaluador" switches role in
+ * place and keeps `?caso=`, so the same expediente opens in another role's view (critique 8).
+ * The role is kept for the tab as Ingresar keeps it; the address changes as a new history
+ * entry, and popstate tells the screens.
  */
 function DemoRoleSwitch({ role }: { role: Role }) {
-  const menu = useRef<HTMLDetailsElement>(null);
   const switchTo = (next: Role) => {
+    if (next === role) return;
     window.history.pushState(null, "", roleSwitchAddress(window.location.href, next));
     setDemoRole(next);
     window.dispatchEvent(new PopStateEvent("popstate"));
-    if (menu.current) menu.current.open = false;
   };
   return (
-    <details ref={menu} className="hif-demo-switch">
-      <summary className="hif-button" data-variant="secondary" data-size="sm">
-        DEMO: {ROLE_LABEL[role]}
-        <span aria-hidden="true"> ▾</span>
-      </summary>
-      <div className="hif-demo-switch__menu" role="group" aria-label="Cambiar de rol">
-        {SWITCH_ORDER.map((r) => (
-          <Button
-            key={r}
-            size="sm"
-            variant="ghost"
-            disabled={r === role}
-            aria-current={r === role ? "true" : undefined}
-            onClick={() => {
-              switchTo(r);
-            }}
-          >
-            {ROLE_LABEL[r]}
-          </Button>
-        ))}
-      </div>
-    </details>
+    <div className="hif-demo-switch" role="group" aria-label="Ver como">
+      {SWITCH_ORDER.map((r) => (
+        <button
+          key={r}
+          type="button"
+          className="hif-demo-switch__option"
+          aria-pressed={r === role}
+          aria-current={r === role ? "true" : undefined}
+          onClick={() => {
+            switchTo(r);
+          }}
+        >
+          {ROLE_LABEL[r]}
+        </button>
+      ))}
+    </div>
   );
 }

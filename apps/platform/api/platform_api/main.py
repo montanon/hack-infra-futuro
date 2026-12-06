@@ -1,4 +1,6 @@
-"""ASGI entry point: ``uv run uvicorn platform_api.main:app --reload --port 8000``."""
+"""ASGI entry point; run it with ``make dev-platform-api`` (dev sign-in). A bare ``uvicorn`` start
+leaves ``PLATFORM_AUTH_MODE`` unset unless the environment or ``.env`` sets it, and unset refuses
+every write (ADR-0029)."""
 
 import asyncio
 from collections.abc import AsyncGenerator
@@ -19,6 +21,7 @@ from platform_api.api.routers import (
     llm,
     notifications,
     participation,
+    precedentes,
     projects,
     similares,
     simulations,
@@ -90,6 +93,7 @@ def create_app(*, worker: bool) -> FastAPI:
     app.include_router(notifications.router, prefix="/api")
     app.add_exception_handler(inbox.InactiveUserError, notifications.inactive_to_403)
     app.include_router(participation.router, prefix="/api")
+    app.include_router(precedentes.router, prefix="/api")
     add_llm_error_handlers(app)
     add_voice_error_handlers(app)
     return app

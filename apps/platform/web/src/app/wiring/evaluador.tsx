@@ -64,4 +64,11 @@ export const EVALUADOR_SCREENS: Screen[] = [
       import("@/features/evaluador").then((m) => ({ default: m.VistaActoresScreen }))
     ),
   },
+  {
+    // The same blind-test run, read by the evaluador as a review guide (HIF-246).
+    id: "guia-revision",
+    label: "Guía de revisión",
+    roles: ["evaluador"],
+    view: lazy(() => import("@/features/precedents").then((m) => ({ default: m.EvaluadorGuide }))),
+  },
 ];

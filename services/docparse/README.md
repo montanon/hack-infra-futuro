@@ -25,6 +25,9 @@ DOCPARSE_ARTIFACTS_PATH=models HF_HUB_OFFLINE=1 uv run python -m hif_docparse pa
 
 `models/` is git-ignored.
 
+Production: ECS service `docparse` (`infra/docparse.tf`), image built by `scripts/deploy.sh`; import and parse
+procedure in [infra/README.md](../../infra/README.md#documents-import-and-parse-hif-244).
+
 ## API
 
 | Endpoint | What |

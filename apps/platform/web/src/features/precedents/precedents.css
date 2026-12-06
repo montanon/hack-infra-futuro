@@ -1,0 +1,349 @@
+/* HIF-246 "Prueba ciega": the DIA outline read by the agent, its margin notes, the reveal pairs.
+   Tokens only; reduced motion zeroes the duration tokens, so every transition below stops too. */
+
+/* Status hues: tint + ink per coverage status (always shown with an icon and a word). */
+:is(.hif-outline__segment, .hif-outline__count, .hif-margin-note)[data-status="cubierto"] {
+  --status-fg: var(--color-success);
+  --status-bg: var(--color-success-soft);
+}
+:is(.hif-outline__segment, .hif-outline__count, .hif-margin-note)[data-status="parcial"] {
+  --status-fg: var(--color-info);
+  --status-bg: var(--color-info-soft);
+}
+:is(.hif-outline__segment, .hif-outline__count, .hif-margin-note)[data-status="no_encontrado"] {
+  --status-fg: var(--color-warning);
+  --status-bg: var(--color-warning-soft);
+}
+
+/* ---------- Outline ---------- */
+.hif-outline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.hif-outline__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.hif-outline__title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-light);
+  color: var(--color-text-strong);
+}
+
+.hif-outline__chapters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hif-outline__chapter {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-xs);
+  transition:
+    background-color var(--duration-slow) var(--ease-out),
+    box-shadow var(--duration-slow) var(--ease-out),
+    opacity var(--duration-slow) var(--ease-out);
+}
+
+/* Chapters still waiting for the agent sit back a little. */
+.hif-outline__chapter[data-read="false"] {
+  opacity: 0.7;
+}
+
+/* The foco: a lilac band with a navy rail that moves down the outline as the agent reads. */
+.hif-outline__chapter[data-focus="true"] {
+  opacity: 1;
+  background: var(--color-brand-soft);
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.hif-outline__chapter::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--space-3);
+  inset-inline-start: 0;
+  width: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-brand);
+  transform: scaleY(0);
+  transition: transform var(--duration-slow) var(--ease-spring);
+}
+
+.hif-outline__chapter[data-focus="true"]::before {
+  transform: scaleY(1);
+}
+
+.hif-outline__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.hif-outline__chapter-title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-regular);
+  color: var(--color-text-strong);
+}
+
+.hif-outline__counts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.hif-outline__bar {
+  display: flex;
+  gap: var(--space-0);
+  height: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
+}
+
+.hif-outline__segment {
+  flex-basis: 0;
+  min-width: 0;
+  background: var(--status-fg);
+  transition: flex-grow var(--duration-slow) var(--ease-spring);
+}
+
+.hif-outline__legend {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  animation: hif-rise var(--duration-base) var(--ease-out) both;
+}
+
+.hif-outline__legend--pending {
+  color: var(--color-text-subtle);
+  animation: none;
+}
+
+.hif-outline__count .hif-status-icon {
+  color: var(--status-fg);
+}
+
+.hif-outline__empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+
+.hif-outline__notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 0 0 var(--space-4);
+  border-inline-start: var(--border-width) dashed var(--color-border-strong);
+  list-style: none;
+}
+
+/* ---------- Margin note ---------- */
+.hif-margin-note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  animation: hif-rise var(--duration-slow) var(--ease-spring) both;
+}
+
+.hif-margin-note__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.hif-margin-note__where {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.hif-margin-note__advice {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-text-strong);
+}
+
+.hif-margin-note__quote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: var(--space-1) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+}
+
+.hif-margin-note__quote figcaption,
+.hif-margin-note__ref {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-muted);
+}
+
+.hif-margin-note__quote blockquote {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-style: italic;
+  color: var(--color-text);
+}
+
+.hif-margin-note__ref {
+  font-family: var(--font-mono);
+  letter-spacing: normal;
+}
+
+.hif-margin-note__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.hif-margin-note--resolved {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  box-shadow: none;
+  background: var(--color-surface-sunken);
+}
+
+.hif-margin-note__resolved-state {
+  flex-shrink: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-strong);
+}
+
+.hif-margin-note__resolved-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hif-margin-note__declared {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.hif-margin-note__declared summary {
+  cursor: pointer;
+}
+
+.hif-margin-note__declared p {
+  margin: var(--space-1) 0 0;
+}
+
+/* A covered topic folds to one line ("✓ Cubierto · advice · where"); a click opens it. */
+.hif-margin-note--compact {
+  padding: 0;
+  box-shadow: none;
+  background: var(--color-surface-sunken);
+}
+
+.hif-margin-note__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+.hif-margin-note__toggle:hover {
+  color: var(--color-text-strong);
+}
+
+.hif-margin-note__toggle:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.hif-margin-note__compact-state {
+  flex-shrink: 0;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+
+.hif-margin-note__compact-state .hif-status-icon {
+  color: var(--status-fg);
+}
+
+.hif-margin-note__compact-text,
+.hif-margin-note__compact-where {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The where keeps its words; the advice takes what is left, never less than a few words. */
+.hif-margin-note__compact-text {
+  flex: 1 1 0;
+  min-width: var(--space-24);
+}
+
+.hif-margin-note__compact-where {
+  flex: 0 1 auto;
+}
+
+.hif-outline__more {
+  align-self: flex-start;
+  margin-inline-start: var(--space-4);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-brand);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.hif-outline__more:hover {
+  text-decoration: underline;
+}
