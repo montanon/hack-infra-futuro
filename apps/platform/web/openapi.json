@@ -198,7 +198,7 @@
         "type": "object"
       },
       "CaseEventIn": {
-        "description": "One step requested on a case. The guard facts are the server's: derived from the case and its\nhistory, never sent by the client (judge review J-25). The one exception is ``declarations``: what\nthe actor states with this step when the law makes that statement the fact, such as the titular's\nsworn absence of art. 11 effects with ``file_dia`` (ADR-0036); anything else declared is a 422.",
+        "description": "One step requested on a case. The guard facts are the server's: derived from the case and its\nhistory, never sent by the client (judge review J-25). The one exception is ``declarations``: what\nthe actor states with this step when the law makes that statement the fact, such as the titular's\nsworn absence of art. 11 effects with ``file_dia`` (ADR-0037); anything else declared is a 422.",
         "properties": {
           "actor": {
             "$ref": "#/components/schemas/Actor"
@@ -601,8 +601,15 @@
       "CitationOut": {
         "properties": {
           "actuacion_row": {
-            "title": "Actuacion Row",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actuacion Row"
           },
           "expediente": {
             "title": "Expediente",
@@ -618,6 +625,11 @@
               }
             ],
             "title": "Problem Id"
+          },
+          "source": {
+            "default": "expediente",
+            "title": "Source",
+            "type": "string"
           }
         },
         "required": [
@@ -636,6 +648,11 @@
             },
             "title": "Citations",
             "type": "array"
+          },
+          "source": {
+            "default": "expediente",
+            "title": "Source",
+            "type": "string"
           },
           "value": {
             "title": "Value",
@@ -970,11 +987,72 @@
         "title": "ExpedienteCoverageOut",
         "type": "object"
       },
+      "ExpedienteFetchOut": {
+        "description": "Where the on-demand fetch of the expediente's document index stands (HIF-228, ADR-0036).",
+        "properties": {
+          "documents_done": {
+            "title": "Documents Done",
+            "type": "integer"
+          },
+          "documents_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documents Total"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "running",
+              "done",
+              "failed",
+              "blocked"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "documents_total",
+          "documents_done",
+          "error"
+        ],
+        "title": "ExpedienteFetchOut",
+        "type": "object"
+      },
       "ExpedienteFichaOut": {
         "description": "One expediente for the ficha (HIF-51): its e-SEIA listing data, and its extracted\ndocument pack when the expediente was mined \u2014 `null` while it was not, never invented.",
         "properties": {
           "expediente": {
             "$ref": "#/components/schemas/ExpedienteOut"
+          },
+          "fetch": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpedienteFetchOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The on-demand fetch of the document index; null when none was queued (for example, a full queue)."
           },
           "pack": {
             "anyOf": [
@@ -985,11 +1063,21 @@
                 "type": "null"
               }
             ]
+          },
+          "records": {
+            "description": "The expediente's proceedings and their documents from the database, oldest first, undated last.",
+            "items": {
+              "$ref": "#/components/schemas/ExpedienteRecordOut"
+            },
+            "title": "Records",
+            "type": "array"
           }
         },
         "required": [
           "expediente",
-          "pack"
+          "pack",
+          "records",
+          "fetch"
         ],
         "title": "ExpedienteFichaOut",
         "type": "object"
@@ -1227,6 +1315,52 @@
           "problems_coverage"
         ],
         "title": "ExpedientePackOut",
+        "type": "object"
+      },
+      "ExpedienteRecordOut": {
+        "description": "One actuaci\u00f3n of the expediente as the database holds it: a proceeding or a document of one.",
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "kind": {
+            "description": "The proceeding kind or the document type, as stored.",
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The e-SEIA document URL when the database has one.",
+            "title": "Url"
+          }
+        },
+        "required": [
+          "date",
+          "kind",
+          "title",
+          "url"
+        ],
+        "title": "ExpedienteRecordOut",
         "type": "object"
       },
       "ExpedienteSummary": {
@@ -1857,10 +1991,15 @@
           "label": {
             "title": "Label",
             "type": "string"
+          },
+          "label_es": {
+            "title": "Label Es",
+            "type": "string"
           }
         },
         "required": [
           "label",
+          "label_es",
           "fraction",
           "citations"
         ],
@@ -2335,8 +2474,59 @@
         "title": "RegionOut",
         "type": "object"
       },
+      "SimilarDocumentOut": {
+        "description": "One document of a similar's stored e-SEIA index (HIF-243).",
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "date",
+          "kind",
+          "title",
+          "url"
+        ],
+        "title": "SimilarDocumentOut",
+        "type": "object"
+      },
       "SimilarOut": {
         "properties": {
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/SimilarDocumentOut"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
           "estado": {
             "anyOf": [
               {
@@ -2362,9 +2552,32 @@
             "title": "Expediente Coverage",
             "type": "string"
           },
+          "fetch_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "pending",
+                  "running",
+                  "done",
+                  "failed",
+                  "blocked"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fetch Status"
+          },
           "id_expediente": {
             "title": "Id Expediente",
             "type": "string"
+          },
+          "index_documents": {
+            "default": 0,
+            "title": "Index Documents",
+            "type": "integer"
           },
           "lat": {
             "anyOf": [
@@ -2388,6 +2601,28 @@
             ],
             "title": "Lon"
           },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "presented_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presented Year"
+          },
           "reasons": {
             "items": {
               "type": "string"
@@ -2398,6 +2633,28 @@
           "score": {
             "title": "Score",
             "type": "integer"
+          },
+          "titular": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Titular"
+          },
+          "typology_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typology Name"
           }
         },
         "required": [
@@ -2408,7 +2665,9 @@
           "estado",
           "lon",
           "lat",
-          "expediente"
+          "expediente",
+          "documents",
+          "fetch_status"
         ],
         "title": "SimilarOut",
         "type": "object"
@@ -3748,6 +4007,51 @@
         "summary": "Get Expediente"
       }
     },
+    "/api/expedientes/{seia_id}/fetch": {
+      "post": {
+        "description": "Put a failed or blocked fetch of the expediente's document index back in the queue.",
+        "operationId": "retryExpedienteFetch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "seia_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Seia Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpedienteFetchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No fetch was ever queued for that expediente"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retry Expediente Fetch"
+      }
+    },
     "/api/health": {
       "get": {
         "operationId": "getHealth",
@@ -3867,7 +4171,7 @@
     },
     "/api/map/projects": {
       "get": {
-        "description": "Projects with a surveyed expediente inside the box (degrees, west < east, south < north), one point\nper project at its newest expediente there, for a map view; ``truncated`` says the limit cut it.",
+        "description": "Projects with a surveyed expediente inside the box (degrees, west < east, south < north), one point\nper project at its newest expediente there, for a map view; ``truncated`` says the limit cut it.\nCoordinates carry 5 decimals. The answer is cached until the inventory changes and carries an ETag: send\nit back as ``If-None-Match`` for a 304.",
         "operationId": "listMapProjects",
         "parameters": [
           {
@@ -3937,6 +4241,9 @@
               }
             },
             "description": "Successful Response"
+          },
+          "304": {
+            "description": "The If-None-Match ETag is still current"
           },
           "422": {
             "description": "A malformed box"

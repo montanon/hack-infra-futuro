@@ -1,11 +1,13 @@
-import { Notice, Stack, Text, TextInput } from "@hif/web/ui";
+import { Notice, Skeleton, TextInput } from "@hif/web/ui";
 import { useMemo, useState } from "react";
 
 import { useFileAdenda, type Case, type Icsara } from "../data";
-import { answeredCount, localAnswerStore, useAnswers, type Answers } from "../draft";
+import { answeredCount, type Answers } from "../draft";
 import { ChapterNav } from "./ChapterNav";
 import { FilingBar } from "./FilingBar";
 import { ObservationList } from "./ObservationList";
+import { AnswersHeader, LoadFailed } from "./AnswersHeader";
+import { useServerAnswers } from "./useServerAnswers";
 import { PAGE_SIZE, chaptersOf, latestRoundFiled, select, type Filter, type View } from "./rounds";
 
 interface Props {
@@ -13,13 +15,6 @@ interface Props {
   icsara: Icsara;
   expedienteUrl: string | null;
 }
-
-const day = (iso: string) =>
-  new Date(`${iso}T12:00:00`).toLocaleDateString("es-CL", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
 
 const FILTERS: { id: Filter; label: (pending: number, answered: number) => string }[] = [
   { id: "pending", label: (pending) => `Sin responder (${String(pending)})` },
@@ -29,8 +24,12 @@ const FILTERS: { id: Filter; label: (pending: number, answered: number) => strin
 
 /** One ICSARA's observations to answer: chapters, filter, search, 25 a page, and the filing bar. */
 export function Workspace({ current, icsara, expedienteUrl }: Props) {
-  const store = useMemo(() => localAnswerStore(current.id, icsara.id), [current.id, icsara.id]);
-  const { answers, setAnswer } = useAnswers(store);
+  const replay = current.mode === "replay";
+  const { answers, setAnswer, state, tooLong, retry, saved, editable } = useServerAnswers(
+    current.id,
+    icsara.id,
+    !replay
+  );
   const fileAdenda = useFileAdenda(current.id);
   const [view, setView] = useState<View>({ chapter: null, filter: "all", query: "" });
   const [page, setPage] = useState(1);
@@ -42,9 +41,8 @@ export function Workspace({ current, icsara, expedienteUrl }: Props) {
   const chapters = useMemo(() => chaptersOf(observations), [observations]);
   const allIds = useMemo(() => observations.map((o) => o.id), [observations]);
   const answered = answeredCount(answers, allIds);
-  const replay = current.mode === "replay";
   const filed = fileAdenda.data?.ok === true || latestRoundFiled(current);
-  const readOnly = replay || filed;
+  const readOnly = !editable || filed;
 
   const scope =
     view.chapter === null ? allIds : (chapters.find((c) => c.no === view.chapter)?.ids ?? []);
@@ -52,6 +50,8 @@ export function Workspace({ current, icsara, expedienteUrl }: Props) {
   const shown = useMemo(() => select(observations, view, seen), [observations, view, seen]);
   const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
   const onPage = Math.min(page, pages);
+
+  if (saved.isPending) return <Skeleton lines={3} label="Cargando tus respuestas" />;
 
   const change = (next: Partial<View>) => {
     setView({ ...view, ...next });
@@ -61,28 +61,16 @@ export function Workspace({ current, icsara, expedienteUrl }: Props) {
 
   return (
     <div className="icsara">
-      <Stack gap={2}>
-        <Stack direction="row" gap={4} align="center" className="icsara__wrap">
-          <Text size="lg">ICSARA N° {icsara.sequence}</Text>
-          {icsara.answer_due_on && (
-            <Text tone="muted">Adenda vence el {day(icsara.answer_due_on)}</Text>
-          )}
-        </Stack>
-        <progress
-          className="icsara__progress"
-          value={answered}
-          max={Math.max(1, allIds.length)}
-          aria-label="Observaciones respondidas"
-        />
-        <Stack direction="row" gap={4} align="center" className="icsara__wrap">
-          <Text aria-live="polite">
-            Respondiste {answered} de {allIds.length}
-          </Text>
-          <Text tone="muted" size="sm">
-            Guardado en este navegador: tus respuestas siguen aquí si recargas la página.
-          </Text>
-        </Stack>
-      </Stack>
+      <AnswersHeader
+        icsara={icsara}
+        answered={answered}
+        total={allIds.length}
+        status={state}
+        onRetry={() => {
+          void retry();
+        }}
+      />
+      <LoadFailed failed={saved.isError} onRetry={() => void saved.refetch()} />
       {replay && (
         <Notice tone="info" title="Expediente real: solo lectura">
           <p>Puedes leer las observaciones que el SEA hizo en este caso, no responderlas.</p>
@@ -129,6 +117,7 @@ export function Workspace({ current, icsara, expedienteUrl }: Props) {
             observations={shown.slice((onPage - 1) * PAGE_SIZE, onPage * PAGE_SIZE)}
             answers={answers}
             readOnly={readOnly}
+            tooLong={tooLong}
             onAnswer={setAnswer}
             page={onPage}
             pages={pages}

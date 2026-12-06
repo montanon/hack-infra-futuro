@@ -96,12 +96,36 @@ class ExpedienteOut(ExpedienteSummary):
     lat: float | None = Field(description="Set only for a surveyed point.")
 
 
+class ExpedienteRecordOut(BaseModel):
+    """One actuación of the expediente as the database holds it: a proceeding or a document of one."""
+
+    date: date | None
+    kind: str = Field(description="The proceeding kind or the document type, as stored.")
+    title: str
+    url: str | None = Field(description="The e-SEIA document URL when the database has one.")
+
+
+class ExpedienteFetchOut(BaseModel):
+    """Where the on-demand fetch of the expediente's document index stands (HIF-228, ADR-0036)."""
+
+    status: Literal["pending", "running", "done", "failed", "blocked"]
+    documents_total: int | None
+    documents_done: int
+    error: str | None
+
+
 class ExpedienteFichaOut(BaseModel):
     """One expediente for the ficha (HIF-51): its e-SEIA listing data, and its extracted
     document pack when the expediente was mined — `null` while it was not, never invented."""
 
     expediente: ExpedienteOut
     pack: ExpedientePackOut | None
+    records: list[ExpedienteRecordOut] = Field(
+        description="The expediente's proceedings and their documents from the database, oldest first, undated last."
+    )
+    fetch: ExpedienteFetchOut | None = Field(
+        description="The on-demand fetch of the document index; null when none was queued (for example, a full queue)."
+    )
 
 
 class RegionOut(BaseModel):
@@ -174,7 +198,7 @@ class CaseEventIn(BaseModel):
     """One step requested on a case. The guard facts are the server's: derived from the case and its
     history, never sent by the client (judge review J-25). The one exception is ``declarations``: what
     the actor states with this step when the law makes that statement the fact, such as the titular's
-    sworn absence of art. 11 effects with ``file_dia`` (ADR-0036); anything else declared is a 422."""
+    sworn absence of art. 11 effects with ``file_dia`` (ADR-0037); anything else declared is a 422."""
 
     event: Event
     actor: Actor

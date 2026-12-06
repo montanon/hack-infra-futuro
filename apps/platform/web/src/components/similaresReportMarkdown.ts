@@ -1,13 +1,19 @@
 // Serializes the whole similares report to one markdown document, for the "copiar informe"
-// button. Same sections, same order, same "sin evidencia" declarations as the rendered report.
+// button. Same sections, same order as the rendered report; a section with no data is omitted.
 import type { Citation, SimilaresResult } from "@/api/client";
+import { emptyMessage, observaciones, summarize, summaryLine } from "@/lib/similaresObservaciones";
 
+import { citedSummary, outcomeShare } from "./citations";
+import { inventoryLine, minedLine } from "./similaresLabels";
+
+/** Still imported by the section components that render their own empty state. */
 export const SIN_EVIDENCIA = "sin evidencia en el corpus";
 
 /** The API's expediente coverage codes, as the report says them in Spanish. */
 const COVERAGE_LABELS: Record<string, string> = {
   full: "completa",
   sin_expediente: "sin expediente",
+  indice_descargado: "índice descargado",
 };
 
 export function coverageLabel(code: string): string {
@@ -24,11 +30,14 @@ function formatCitations(citations: Citation[]): string {
 }
 
 function similaresSection(report: SimilaresResult): string[] {
-  if (report.similars.length === 0) return [`_ ${SIN_EVIDENCIA}._`];
-  const lines = ["| Expediente | Puntaje | Razones | Cobertura |", "| --- | --- | --- | --- |"];
+  if (report.similars.length === 0) return [];
+  const lines = [
+    "| Expediente | Nombre | Titular · tipología · año | Puntaje | Razones | Cobertura |",
+    "| --- | --- | --- | --- | --- | --- |",
+  ];
   for (const similar of report.similars) {
     lines.push(
-      `| ${similar.id_expediente} | ${String(similar.score)} | ${similar.reasons.join(", ")} | ${coverageLabel(similar.expediente_coverage)} |`
+      `| ${similar.id_expediente} | ${similar.name ?? "—"} | ${inventoryLine(similar) ?? "—"} | ${String(similar.score)} | ${similar.reasons.join(", ")} | ${coverageLabel(similar.expediente_coverage)} |`
     );
   }
   return lines;
@@ -38,15 +47,7 @@ function expedientesSection(report: SimilaresResult): string[] {
   const lines: string[] = [];
   for (const similar of report.similars) {
     const expediente = similar.expediente;
-    if (expediente === null) {
-      lines.push(
-        `### Expediente ${similar.id_expediente}`,
-        "",
-        `_ ${SIN_EVIDENCIA} (expediente no disponible)._`,
-        ""
-      );
-      continue;
-    }
+    if (expediente === null) continue;
     lines.push(`### Expediente ${expediente.id}`, "");
     lines.push("| # | Fecha | Documento | Emisor | Hito |", "| --- | --- | --- | --- | --- |");
     const ordered = [...expediente.actuaciones].sort((a, b) => a.row - b.row);
@@ -58,12 +59,11 @@ function expedientesSection(report: SimilaresResult): string[] {
     }
     lines.push("");
   }
-  if (lines.length === 0) return [`_ ${SIN_EVIDENCIA}._`];
-  return lines.slice(0, -1);
+  return lines.length === 0 ? [] : lines.slice(0, -1);
 }
 
 function timelineSection(report: SimilaresResult): string[] {
-  if (report.timeline.length === 0) return [`_ ${SIN_EVIDENCIA}._`];
+  if (report.timeline.length === 0) return [];
   const lines = [
     "| Hito | n | Mediana días desde presentación | Nota |",
     "| --- | --- | --- | --- |",
@@ -82,7 +82,6 @@ function timelineSection(report: SimilaresResult): string[] {
 }
 
 function catalogSection(report: SimilaresResult): string[] {
-  if (report.catalog.length === 0) return [`_ ${SIN_EVIDENCIA}._`];
   const lines: string[] = [];
   for (const entry of report.catalog) {
     const kind = entry.kind ?? "sin tipo";
@@ -98,17 +97,13 @@ function predictionSection(report: SimilaresResult): string[] {
   const lines: string[] = [];
   if (prediction.dias_hasta_rca !== null) {
     lines.push(
-      `- Días hasta la RCA: ${String(prediction.dias_hasta_rca.value)} (citas: ${formatCitations(prediction.dias_hasta_rca.citations)})`
+      `- Días hasta la RCA: ${citedSummary(prediction.dias_hasta_rca, "días")} (citas: ${formatCitations(prediction.dias_hasta_rca.citations)})`
     );
-  } else {
-    lines.push(`- Días hasta la RCA: ${SIN_EVIDENCIA}.`);
   }
   if (prediction.icsara_rounds !== null) {
     lines.push(
-      `- Rondas ICSARA esperadas: ${String(prediction.icsara_rounds.value)} (citas: ${formatCitations(prediction.icsara_rounds.citations)})`
+      `- Rondas ICSARA: ${citedSummary(prediction.icsara_rounds)} (citas: ${formatCitations(prediction.icsara_rounds.citations)})`
     );
-  } else {
-    lines.push(`- Rondas ICSARA esperadas: ${SIN_EVIDENCIA}.`);
   }
   if (prediction.problemas_esperados.length > 0) {
     lines.push("- Problemas esperados:");
@@ -116,19 +111,33 @@ function predictionSection(report: SimilaresResult): string[] {
       const kind = entry.kind ?? "sin tipo";
       lines.push(`  - ${entry.theme} / ${kind} (citas: ${formatCitations(entry.citations)})`);
     }
-  } else {
-    lines.push(`- Problemas esperados: ${SIN_EVIDENCIA}.`);
   }
   if (prediction.outcome_prevalence.length > 0) {
     const shares = prediction.outcome_prevalence
       .map(
         (p) =>
-          `${p.label}: ${String(Math.round(p.fraction * 100))}% (citas: ${p.citations.map((id) => `expediente ${id}`).join("; ")})`
+          `${outcomeShare(p.label_es, p.fraction)} (citas: ${p.citations.map((id) => `expediente ${id}`).join("; ")})`
       )
       .join(", ");
     lines.push(`- Resultados de los similares: ${shares}`);
   }
+  if (lines.length === 0) return [];
   if (prediction.note !== "") lines.push(`- Nota: ${prediction.note}`);
+  return lines;
+}
+
+function observacionesSection(report: SimilaresResult): string[] {
+  if (report.similars.length === 0) return [];
+  const lines = [summaryLine(summarize(report.similars))];
+  for (const similar of report.similars) {
+    lines.push("", `### ${similar.name ?? "Sin nombre"} (${similar.id_expediente})`);
+    const found = observaciones(similar.documents);
+    if (found.length === 0) lines.push(emptyMessage(similar));
+    for (const doc of found) {
+      const link = doc.url !== null ? ` — [Ver documento](${doc.url})` : "";
+      lines.push(`- ${doc.date ?? "sin fecha"} · ${doc.kind}${link}`);
+    }
+  }
   return lines;
 }
 
@@ -142,21 +151,26 @@ function coverageSection(report: SimilaresResult): string[] {
     `- Similares sin problemas minados: ${coverage.sin_problemas.length > 0 ? coverage.sin_problemas.join(", ") : "ninguno"}`,
   ];
   if (coverage.nota !== "") lines.push(`- Nota: ${coverage.nota}`);
+  lines.push(`- ${minedLine(report.similars)}`);
   return lines;
 }
 
 export function reportToMarkdown(report: SimilaresResult): string {
   const sections: [string, string[]][] = [
-    ["## 1. Proyectos similares", similaresSection(report)],
-    ["## 2. Historial de cada expediente", expedientesSection(report)],
-    ["## 3. Línea de tiempo unificada", timelineSection(report)],
-    ["## 4. Catálogo unificado de problemas", catalogSection(report)],
-    ["## 5. Predicción", predictionSection(report)],
-    ["## 6. Cobertura del resultado", coverageSection(report)],
+    ["Proyectos similares", similaresSection(report)],
+    ["Historial de cada expediente", expedientesSection(report)],
+    ["Línea de tiempo unificada", timelineSection(report)],
+    ["Catálogo unificado de problemas", catalogSection(report)],
+    ["Predicción", predictionSection(report)],
+    ["Observaciones y rechazos de los similares", observacionesSection(report)],
+    ["Cobertura del resultado", coverageSection(report)],
   ];
   const blocks = ["# Informe de proyectos similares"];
-  for (const [heading, lines] of sections) {
-    blocks.push([heading, ...lines].join("\n"));
+  let number = 0;
+  for (const [title, lines] of sections) {
+    if (lines.length === 0) continue;
+    number += 1;
+    blocks.push([`## ${String(number)}. ${title}`, ...lines].join("\n"));
   }
   return blocks.join("\n\n") + "\n";
 }

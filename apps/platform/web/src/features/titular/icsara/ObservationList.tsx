@@ -1,6 +1,6 @@
 import { Button, EmptyState, Text, TextArea } from "@hif/web/ui";
 
-import type { Answers } from "../draft";
+import { MAX_ANSWER, type Answers } from "../draft";
 import type { Observation } from "./rounds";
 
 interface Props {
@@ -8,6 +8,8 @@ interface Props {
   observations: Observation[];
   answers: Answers;
   readOnly: boolean;
+  /** Observations whose answer the server refused as too long. */
+  tooLong?: ReadonlySet<number>;
   onAnswer: (observationId: number, text: string) => void;
   page: number;
   pages: number;
@@ -38,6 +40,7 @@ export function ObservationList({
   observations,
   answers,
   readOnly,
+  tooLong = new Set(),
   onAnswer,
   page,
   pages,
@@ -79,6 +82,12 @@ export function ObservationList({
               label={`Tu respuesta a la observación ${o.number} (capítulo ${o.chapter_no})`}
               rows={3}
               readOnly={readOnly}
+              maxLength={MAX_ANSWER}
+              error={
+                tooLong.has(o.id)
+                  ? "La respuesta supera los 20.000 caracteres: acórtala para guardarla."
+                  : undefined
+              }
               value={answers[String(o.id)] ?? ""}
               onChange={(event) => {
                 onAnswer(o.id, event.target.value);

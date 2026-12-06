@@ -1,4 +1,4 @@
-# 0036. Record the guard facts the server cannot derive as declarations or findings, by actor, with a source
+# 0037. Record the guard facts the server cannot derive as declarations or findings, by actor, with a source
 - Status: Proposed
 - Date: 2026-12-06
 - Linear: HIF-216 (part of HIF-212, the end-to-end gap map)

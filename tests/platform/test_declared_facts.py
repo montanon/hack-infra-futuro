@@ -1,4 +1,4 @@
-"""HIF-216, ADR-0036: a fact the law makes an actor's own statement is declared with that actor's step.
+"""HIF-216, ADR-0037: a fact the law makes an actor's own statement is declared with that actor's step.
 
 The titular files a DIA under oath, with the antecedents that justify that the project has no art. 11
 effect (Ley 19.300 arts. 2 f, 12 bis b and 18): ``file_dia`` carries that declaration. Nothing else may

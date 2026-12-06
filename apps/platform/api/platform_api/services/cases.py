@@ -84,7 +84,7 @@ class SystemActorError(ValueError):
 
 
 class DeclarationNotAllowedError(ValueError):
-    """A request declared a fact that this actor does not state with this step (ADR-0036)."""
+    """A request declared a fact that this actor does not state with this step (ADR-0037)."""
 
 
 class StaleCaseError(RuntimeError):
@@ -237,7 +237,7 @@ def apply_event(
     who fired the step: everyone else on the case is told, in this transaction (ADR-0028).
     ``occurred_at`` is the step's legal time, when a record gives it (a replayed document's date);
     a live step has none. ``declares`` is what the actor states with this step, when the law makes
-    that statement the fact (ADR-0036): judged with the step and kept in its guards, never stored on
+    that statement the fact (ADR-0037): judged with the step and kept in its guards, never stored on
     the case."""
     if refused := undeclarable(event, actor, declares):
         raise DeclarationNotAllowedError(

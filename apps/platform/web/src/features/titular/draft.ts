@@ -1,7 +1,7 @@
-// The titular's answers to an ICSARA, one per observation. No table stores them yet (HIF-142), so
-// the only AnswerStore today keeps them in this browser; a remote one can take its place later
-// behind the same interface. Filing the Adenda does not clear them: they are the record of what
-// was answered, and a new ICSARA is a new store (keyed by its id).
+// The titular's answers to an ICSARA, one per observation. The server keeps them (HIF-213,
+// icsara/useServerAnswers.ts); this browser keeps a copy of every edit too, so a failed save loses
+// nothing and a draft the server lacks is sent on the next visit. Filing the Adenda does not clear
+// them: they are the record of what was answered, and a new ICSARA has its own (keyed by its id).
 import { useCallback, useMemo, useState } from "react";
 
 /** Answer text by observation id. */
@@ -16,7 +16,10 @@ export interface AnswerStore {
 const keyOf = (caseId: number, icsaraId: number) =>
   `hif.titular.adenda.${String(caseId)}.${String(icsaraId)}`;
 
-/** The answers to one case's ICSARA, kept in this browser's localStorage. */
+/** The longest answer the server takes, in characters. */
+export const MAX_ANSWER = 20_000;
+
+/** The answers to one case's ICSARA as this browser keeps them (localStorage). */
 export function localAnswerStore(caseId: number, icsaraId: number): AnswerStore {
   const key = keyOf(caseId, icsaraId);
   return {
@@ -41,6 +44,48 @@ export function localAnswerStore(caseId: number, icsaraId: number): AnswerStore 
       } catch {
         // storage full or blocked: the answers live on in memory for this visit
       }
+    },
+  };
+}
+
+/**
+ * The observations whose latest edit in this browser the server has not confirmed yet (a save
+ * that failed or never left). Their kept text is newer than the server's and is sent on load.
+ */
+export interface UnsentStore {
+  load: () => Set<string>;
+  mark: (observationId: string) => void;
+  clear: (observationId: string) => void;
+}
+
+/** The unsent marks of one case's ICSARA as this browser keeps them (localStorage). */
+export function localUnsentStore(caseId: number, icsaraId: number): UnsentStore {
+  const key = `${keyOf(caseId, icsaraId)}.unsent`;
+  const load = () => {
+    try {
+      const parsed: unknown = JSON.parse(window.localStorage.getItem(key) ?? "[]");
+      return new Set(
+        Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : []
+      );
+    } catch {
+      return new Set<string>(); // storage blocked or corrupt: nothing is known to be unsent
+    }
+  };
+  const write = (ids: Set<string>) => {
+    try {
+      window.localStorage.setItem(key, JSON.stringify([...ids]));
+    } catch {
+      // storage full or blocked: the marks live on in memory for this visit
+    }
+  };
+  return {
+    load,
+    mark: (id) => {
+      write(load().add(id));
+    },
+    clear: (id) => {
+      const ids = load();
+      if (ids.delete(id)) write(ids);
     },
   };
 }

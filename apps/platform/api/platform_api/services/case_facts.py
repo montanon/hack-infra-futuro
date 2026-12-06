@@ -54,7 +54,7 @@ filing (an import, a demo). Never taken from a caller (HIF-162)."""
 
 @dataclass(frozen=True)
 class Declarable:
-    """What an actor states with a step, when the law makes that statement the fact (ADR-0036)."""
+    """What an actor states with a step, when the law makes that statement the fact (ADR-0037)."""
 
     facts: frozenset[str]
     legal_source: str
@@ -67,7 +67,7 @@ DECLARATIONS: Mapping[tuple[fsm.Event, fsm.Actor], Declarable] = {
         frozenset({"no_art_11_effect"}), "Ley 19.300 arts. 2 f, 12 bis b, 18"
     ),
 }
-"""The only facts a request may carry, each with the one step and actor that declares it (ADR-0036).
+"""The only facts a request may carry, each with the one step and actor that declares it (ADR-0037).
 Every other fact is derived, found or stored by the server (J-25)."""
 
 
