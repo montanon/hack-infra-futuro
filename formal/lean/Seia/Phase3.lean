@@ -39,7 +39,7 @@ back (Ley 19.880 arts. 51, 57); not once annulled, and not a reversal still with
 deadline (Ley 19.300 art. 20 e). Phase 5 (HIF-17) starts from these. -/
 def inForceFavourable : List State :=
   [.rcaFavourable, .reclamacionOnFavourable, .decidedOnFavourable, .tribunalOnFavourable,
-   .sentencedOnFavourable, .cassationOnFavourable, .rcaFirmFavourable, .deemedApproved]
+   .sentencedOnFavourable, .cassationOnFavourable, .rcaFirmFavourable, .deemedApproved, .executing]
 
 /-- The court states: in force only if the case did not reach the court from a reversal. -/
 def beforeTheCourts : List State :=
