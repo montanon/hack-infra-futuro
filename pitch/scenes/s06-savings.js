@@ -33,7 +33,10 @@
 
       var calc = U.el("div", { class: "sv2-calc", style: "opacity:0" }, root);
       var vals = ["US$ " + U.int(M.C) + " M", U.dec(M.sigma, 2), U.int(sc.q * 100) + " %"];
-      var syms = " ".repeat(1 + vals[0].length) + C.legend_es.map(function (l) { return l.sym; }).join("  ×  ");
+      var syms = " ".repeat(24).split("");
+      [10, 17, 23].forEach(function (c, k) { syms[c] = C.legend_es[k].sym; });
+      syms[14] = syms[20] = "×";
+      syms = syms.join("");
       [syms, "= " + vals.join(" × "), "≈ US$ " + U.int(n) + " M"].forEach(function (t, k) {
         U.el("div", { class: "sv2-f" + (k === 2 ? " green" : ""), text: t }, calc);
       });
