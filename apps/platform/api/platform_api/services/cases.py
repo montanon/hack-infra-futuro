@@ -62,9 +62,11 @@ def participation_closed(
 ) -> bool:
     """No participation window of ``kind`` (any kind when None) is open, from the case's steps.
 
-    An EIA's PAC is open from admission until it closes (Ley 19.300 art. 29); a DIA's only once the
-    SEA orders it (art. 30 bis). A PCPI and a new round are open from their opening step to their
-    closing one (RSEIA arts. 85, 92, 96). With ``opened_on``, the window opened on that date: only
+    A window is open while due or running, as the TLA spec's ParticipationClosed: an EIA's PAC from
+    admission, a DIA's once ordered (Ley 19.300 arts. 29, 30 bis), a PCPI once the indigenous effect
+    is established (RSEIA art. 85), each until its closing step; a new round from its opening step to
+    its closing one (RSEIA arts. 92, 96). One difference from the spec: the spec reopens the PAC
+    itself for a new round, here the round is its own window, closed by its own step. With ``opened_on``, the window opened on that date: only
     steps from then on count, so a close before it does not close it. One derivation for the case
     service and the participation windows (HIF-168; docs/design/data-model.md, derived facts).
     """
@@ -72,12 +74,25 @@ def participation_closed(
     return not any(_window_open(history, frozenset(facts), k, opened_on) for k in kinds)
 
 
+_DUE_FROM_THE_START: dict[Window, frozenset[str]] = {
+    # An EIA's PAC opens with its extract (Ley 19.300 art. 29); a DIA's once ordered (`pac_due`, art. 30
+    # bis): a request alone is not an order, and the SEA may refuse it. A PCPI is due once the
+    # effect on an indigenous group is established (RSEIA art. 85), whether or not it has started.
+    Window.PAC: frozenset({"is_eia", "pac_due"}),
+    Window.PCPI: frozenset({"indigenous_directly_affected"}),
+    Window.NEW_ROUND: frozenset(),
+}
+
+
 def _window_open(history: Sequence[CaseEvent], facts: frozenset[str], kind: Window, opened_on: datetime | None) -> bool:
-    is_open = opened_on is not None or (kind is Window.PAC and "is_eia" in facts)
+    if opened_on is not None and opened_on.tzinfo is None:
+        raise ValueError("opened_on must carry its timezone: the case's steps are stored with one")
+    is_open = opened_on is not None or bool(_DUE_FROM_THE_START[kind] & facts)
     for event in history:
         if event.kind != "step" or event.event is None:
             continue
-        if opened_on is not None and (event.occurred_at or event.recorded_at) < opened_on:
+        when = event.occurred_at or event.recorded_at  # None only before the step is stored: it counts
+        if opened_on is not None and when is not None and when < opened_on:
             continue
         if event.event in _OPENS[kind]:
             is_open = True
