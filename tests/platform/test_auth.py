@@ -24,7 +24,7 @@ def pool() -> FakePool:
 
 
 def _client(session: Session, authenticator: Authenticator) -> Iterator[TestClient]:
-    app = create_app()
+    app = create_app(worker=False)
     app.dependency_overrides[get_session] = lambda: session
     app.dependency_overrides[get_authenticator] = lambda: authenticator
     with TestClient(app) as c:

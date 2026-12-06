@@ -29,7 +29,7 @@ class SessionBoundService(DatabaseService):
 
 @pytest.fixture
 def client(session: Session) -> Iterator[TestClient]:
-    app = create_app()
+    app = create_app(worker=False)
     app.dependency_overrides[get_session] = lambda: session
     # Route tests are not about authentication: they run as the dev user (ADR-0029; test_auth.py covers it).
     app.dependency_overrides[get_authenticator] = lambda: DevAuthenticator(email="dev@localhost")
