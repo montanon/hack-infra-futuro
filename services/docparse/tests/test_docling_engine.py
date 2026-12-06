@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from hif_docparse.engine import UnparseableError
+from hif_docparse.engine import PageRangeError, ParseOptions, UnparseableError
 from hif_docparse.samples import text_pdf
 from hif_docparse.settings import Settings
 
@@ -55,17 +55,21 @@ BODY = [  # short enough to fit the canvas; PIL's default font has no accented g
 def test_text_layer_by_page(engine, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
     path = tmp_path / "doc.pdf"
     path.write_bytes(text_pdf([["Resolución Exenta N° 12"], ["Declaración de Impacto Ambiental"]]))
-    out = engine.parse(path, max_pages=10, include_document=True)
+    out = engine.parse(path, ParseOptions(max_pages=10, include_document=True))
     assert out["status"] == "success"
     assert [p["page_no"] for p in out["pages"]] == [1, 2]
     assert "Resolución Exenta" in out["pages"][0]["text"]
+    assert [p["ocr"] for p in out["pages"]] == [False, False]
+    assert out["pages"][0]["ocr_confidence"] is None
     assert "Impacto Ambiental" in out["pages"][1]["text"]
     assert out["document"]["schema_name"] == "DoclingDocument"
 
 
 def test_scanned_page_is_read_with_ocr(engine, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
     path = scanned_pdf(tmp_path / "scan.pdf", ["SERVICIO DE EVALUACION AMBIENTAL", "Informe consolidado"])
-    out = engine.parse(path, max_pages=10, include_document=False)
+    out = engine.parse(path, ParseOptions(max_pages=10, include_document=False))
+    assert out["pages"][0]["ocr"] is True
+    assert 0.5 < out["pages"][0]["ocr_confidence"] <= 1.0
     text = out["pages"][0]["text"].upper()
     assert "EVALUACION" in text
     assert "INFORME" in text
@@ -73,7 +77,7 @@ def test_scanned_page_is_read_with_ocr(engine, tmp_path: Path) -> None:  # type:
 
 def test_a_sideways_scan_is_turned_upright(engine, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
     path = scanned_pdf(tmp_path / "sideways.pdf", BODY, rotate=90)
-    text = engine.parse(path, max_pages=10, include_document=False)["pages"][0]["text"]
+    text = engine.parse(path, ParseOptions(max_pages=10, include_document=False))["pages"][0]["text"]
     assert "pronunciamientos" in text
     assert "competencia ambiental" in text
 
@@ -81,14 +85,27 @@ def test_a_sideways_scan_is_turned_upright(engine, tmp_path: Path) -> None:  # t
 def test_max_pages_truncates(engine, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
     path = tmp_path / "long.pdf"
     path.write_bytes(text_pdf([[f"Página {n}"] for n in range(1, 6)]))
-    out = engine.parse(path, max_pages=2, include_document=False)
+    out = engine.parse(path, ParseOptions(max_pages=2, include_document=False))
     assert (out["page_count"], out["truncated"], len(out["pages"])) == (5, True, 2)
+
+
+def test_a_window_of_pages(engine, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+    path = tmp_path / "long.pdf"
+    path.write_bytes(text_pdf([[f"Página {n}"] for n in range(1, 6)]))
+    out = engine.parse(path, ParseOptions(first_page=3, max_pages=2))
+    assert [p["page_no"] for p in out["pages"]] == [3, 4]
+    assert "Página 3" in out["pages"][0]["text"]
+    assert (out["page_count"], out["truncated"]) == (5, True)
+    last = engine.parse(path, ParseOptions(first_page=4, max_pages=10))
+    assert ([p["page_no"] for p in last["pages"]], last["truncated"]) == ([4, 5], False)
+    with pytest.raises(PageRangeError):
+        engine.parse(path, ParseOptions(first_page=6))
 
 
 def test_html_is_one_page(engine, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
     path = tmp_path / "acto.html"
     path.write_text("<html><body><h1>Resolución</h1><p>Se califica favorablemente.</p></body></html>", "utf-8")
-    out = engine.parse(path, max_pages=10, include_document=False)
+    out = engine.parse(path, ParseOptions(max_pages=10, include_document=False))
     assert (out["paginated"], len(out["pages"])) == (False, 1)
     assert "califica favorablemente" in out["pages"][0]["text"]
 
@@ -97,4 +114,4 @@ def test_damaged_pdf_is_unparseable(engine, tmp_path: Path) -> None:  # type: ig
     path = tmp_path / "broken.pdf"
     path.write_bytes(b"%PDF-1.4\n garbage without objects")
     with pytest.raises(UnparseableError):
-        engine.parse(path, max_pages=10, include_document=False)
+        engine.parse(path, ParseOptions(max_pages=10, include_document=False))

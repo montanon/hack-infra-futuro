@@ -16,7 +16,7 @@ from pathlib import Path
 import uvicorn
 
 from hif_docparse.contract import PageOut, ParseResult, Source
-from hif_docparse.engine import EngineError, load_factory
+from hif_docparse.engine import EngineError, ParseOptions, load_factory
 from hif_docparse.settings import Settings
 from hif_docparse.sniff import UnsupportedError, sniff_file
 
@@ -28,6 +28,7 @@ def main(argv: list[str] | None = None) -> int:
     one = commands.add_parser("parse", help="parse one file and print its ParseResult as JSON")
     one.add_argument("file", type=Path)
     one.add_argument("--max-pages", type=int, default=0, help="at most this many pages (default: the setting)")
+    one.add_argument("--first-page", type=int, default=1)
     one.add_argument("--include-document", action="store_true")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -35,10 +36,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "serve":
         uvicorn.run("hif_docparse.server:create_app", factory=True, host=settings.host, port=settings.port, workers=1)
         return 0
-    return _parse_one(settings, args.file, args.max_pages or settings.max_pages, args.include_document)
+    options = ParseOptions(args.first_page, args.max_pages or settings.max_pages, args.include_document)
+    return _parse_one(settings, args.file, options)
 
 
-def _parse_one(settings: Settings, file: Path, max_pages: int, include_document: bool) -> int:
+def _parse_one(settings: Settings, file: Path, options: ParseOptions) -> int:
     data = file.read_bytes()
     try:
         kind = sniff_file(file)
@@ -52,7 +54,7 @@ def _parse_one(settings: Settings, file: Path, max_pages: int, include_document:
         shutil.copyfile(file, path)
         started = time.monotonic()
         try:
-            out = engine.parse(path, max_pages=max_pages, include_document=include_document)
+            out = engine.parse(path, options)
         except EngineError as exc:
             sys.stderr.write(f"{exc.kind}: {exc}\n")
             return 1

@@ -2,6 +2,7 @@
 
 import importlib
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal, NotRequired, Protocol, TypedDict, cast
 
@@ -15,22 +16,47 @@ class EngineError(Exception):
 
 
 class UnparseableError(EngineError):
-    """Corrupt, encrypted, or rejected by the engine: retrying will not help."""
+    """Corrupt, or rejected by the engine: retrying will not help."""
 
     kind = "unparseable"
+
+
+class EncryptedError(UnparseableError):
+    kind = "encrypted"
+
+
+class PageRangeError(EngineError):
+    """``first_page`` is past the end of the document."""
+
+    kind = "page_out_of_range"
+
+
+@dataclass(frozen=True)
+class ParseOptions:
+    """Which pages to parse, and what to return. A window (``first_page``) lets a client split a huge PDF."""
+
+    first_page: int = 1
+    max_pages: int = 500
+    include_document: bool = False
+
+    @property
+    def last_page(self) -> int:
+        return self.first_page + self.max_pages - 1
 
 
 class Page(TypedDict):
     page_no: int
     text: str
     markdown: str
+    ocr: bool  # some of the page's text came from OCR
+    ocr_confidence: float | None  # mean confidence (0-1) of the OCR text on the page; None when there was none
 
 
 class EngineOutput(TypedDict):
     status: Literal["success", "partial"]
     paginated: bool  # False for HTML and Office text: one page holds everything
     page_count: int  # pages in the file, which can exceed the pages parsed
-    truncated: bool
+    truncated: bool  # the file has pages after the last one parsed
     pages: list[Page]
     errors: list[str]  # the engine components that failed on a partial parse, never their messages
     document: NotRequired[dict[str, Any]]  # the lossless DoclingDocument, on request
@@ -41,7 +67,7 @@ class Engine(Protocol):
 
     def warm(self) -> None: ...
 
-    def parse(self, path: Path, *, max_pages: int, include_document: bool) -> EngineOutput: ...
+    def parse(self, path: Path, options: ParseOptions) -> EngineOutput: ...
 
 
 EngineFactory = Callable[[Settings], Engine]

@@ -17,6 +17,8 @@ class PageOut(BaseModel):
     page_no: int  # 1-based; HTML and Office text documents have one page
     text: str
     markdown: str  # keeps tables and headings
+    ocr: bool  # some of the page's text came from OCR
+    ocr_confidence: float | None  # mean confidence (0-1) of the page's OCR text; None when the page had none
 
 
 class ParseResult(BaseModel):
@@ -32,8 +34,8 @@ class ParseResult(BaseModel):
     config_sha256: str
     status: Literal["success", "partial"]
     paginated: bool
-    page_count: int
-    truncated: bool  # the file has more pages than were parsed (``max_pages``)
+    page_count: int  # pages in the whole file, whatever window was parsed
+    truncated: bool  # the file has pages after the last one parsed (``first_page`` + ``max_pages`` - 1)
     pages: list[PageOut]
     errors: list[str]  # engine components that failed on a partial parse
     duration_ms: int

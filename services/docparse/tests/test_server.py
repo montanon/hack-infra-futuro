@@ -1,8 +1,10 @@
 """The HTTP contract: what each failure returns, and that the service survives the document that broke it."""
 
+import hashlib
 import threading
 import time
 from collections.abc import Callable, Iterator
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -32,7 +34,7 @@ def client() -> Iterator[Client]:
         test_client.__exit__(None, None, None)
 
 
-def post(client: TestClient, body: bytes, **params: str | int) -> tuple[int, dict[str, object], dict[str, str]]:
+def post(client: TestClient, body: bytes, **params: str | int) -> tuple[int, dict[str, Any], dict[str, str]]:
     response = client.post("/parse", content=body, params=params)
     return response.status_code, response.json(), dict(response.headers)
 
@@ -57,8 +59,32 @@ def test_max_pages_truncates_and_cannot_exceed_the_setting(client: Client) -> No
     assert status == 200
     assert body["truncated"] is True
     assert body["page_count"] == 5
-    assert len(body["pages"]) == 2  # type: ignore[arg-type]  # JSON body
+    assert len(body["pages"]) == 2
     assert post(c, scripted("ok"), max_pages=11)[0] == 422
+
+
+def test_a_window_and_the_ocr_flags(client: Client) -> None:
+    status, body, _ = post(client(), scripted("ok:6"), first_page=3, max_pages=2)
+    assert status == 200
+    pages = body["pages"]
+    assert [p["page_no"] for p in pages] == [3, 4]
+    assert [p["ocr"] for p in pages] == [False, True]
+    assert [p["ocr_confidence"] for p in pages] == [None, 0.9]
+    assert (body["page_count"], body["truncated"]) == (6, True)
+
+
+def test_a_window_past_the_end_is_400(client: Client) -> None:
+    status, body, _ = post(client(), scripted("ok:2"), first_page=3)
+    assert (status, body["error"]) == (400, "page_out_of_range")
+
+
+def test_the_declared_sha256_is_checked(client: Client) -> None:
+    c = client()
+    body = scripted("ok")
+    good = c.post("/parse", content=body, headers={"x-content-sha256": hashlib.sha256(body).hexdigest().upper()})
+    assert good.status_code == 200
+    bad = c.post("/parse", content=body, headers={"x-content-sha256": "0" * 64})
+    assert (bad.status_code, bad.json()["error"]) == (400, "sha256_mismatch")
 
 
 def test_document_on_request(client: Client) -> None:
@@ -176,7 +202,7 @@ def test_logs_carry_the_hash_not_the_text(client: Client, caplog: pytest.LogCapt
     caplog.set_level("INFO", logger="hif_docparse")
     status, body, _ = post(client(), scripted("ok"))
     assert status == 200
-    sha256 = body["source"]["sha256"]  # type: ignore[index]  # JSON body
+    sha256 = body["source"]["sha256"]
     assert any(sha256 in r.getMessage() for r in caplog.records)
     assert not any("página" in r.getMessage() for r in caplog.records)
 

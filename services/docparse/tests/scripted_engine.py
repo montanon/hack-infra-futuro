@@ -9,7 +9,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from hif_docparse.engine import EngineOutput, UnparseableError
+from hif_docparse.engine import EngineOutput, PageRangeError, ParseOptions, UnparseableError
 from hif_docparse.settings import Settings
 
 
@@ -23,7 +23,7 @@ class ScriptedEngine:
     def warm(self) -> None:
         return
 
-    def parse(self, path: Path, *, max_pages: int, include_document: bool) -> EngineOutput:
+    def parse(self, path: Path, options: ParseOptions) -> EngineOutput:
         data = path.read_bytes()
         match = re.search(rb"%SCRIPT:(\w+)(?::(\d+))?", data)
         action = match.group(1).decode() if match else "ok"
@@ -42,18 +42,27 @@ class ScriptedEngine:
         if action == "boom":
             raise ValueError("a message that could quote the document")
         pages = arg or 2
+        if options.first_page > pages:
+            raise PageRangeError(f"the document has {pages} pages")
+        last = min(pages, options.last_page)
         output: EngineOutput = {
             "status": "partial" if action == "partial" else "success",
             "paginated": True,
             "page_count": pages,
-            "truncated": pages > max_pages,
+            "truncated": pages > last,
             "pages": [
-                {"page_no": n, "text": f"página {n}", "markdown": f"## página {n}"}
-                for n in range(1, min(pages, max_pages) + 1)
+                {
+                    "page_no": n,
+                    "text": f"página {n}",
+                    "markdown": f"## página {n}",
+                    "ocr": n % 2 == 0,
+                    "ocr_confidence": 0.9 if n % 2 == 0 else None,
+                }
+                for n in range(options.first_page, last + 1)
             ],
             "errors": ["ocr"] if action == "partial" else [],
         }
-        if include_document:
+        if options.include_document:
             output["document"] = {"schema_name": "scripted"}
         return output
 

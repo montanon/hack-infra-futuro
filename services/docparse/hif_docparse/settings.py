@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     host: str = "127.0.0.1"  # the image sets 0.0.0.0
     port: int = 8090
     engine: str = "hif_docparse.docling_engine:build"  # "module:factory"; tests swap in a scripted engine
-    max_bytes: int = 100 * 1024 * 1024
+    max_bytes: int = 200 * 1024 * 1024  # the largest e-SEIA file seen is 162 MB
     max_pages: int = 500  # longer PDFs are parsed up to here and flagged ``truncated``
     timeout_s: float = 900.0  # wall clock for one parse; then the child process is killed and restarted
     ready_timeout_s: float = 900.0  # loading and warming the models

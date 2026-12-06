@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 import pypdfium2
+import pypdfium2.raw as pdfium_raw
 from docling.datamodel.accelerator_options import AcceleratorDevice, AcceleratorOptions
 from docling.datamodel.base_models import ConversionStatus, InputFormat
 from docling.datamodel.pipeline_options import PdfPipelineOptions, TesseractCliOcrOptions
@@ -30,7 +31,14 @@ from docling.document_converter import (
     WordFormatOption,
 )
 
-from hif_docparse.engine import EngineOutput, Page, UnparseableError
+from hif_docparse.engine import (
+    EncryptedError,
+    EngineOutput,
+    Page,
+    PageRangeError,
+    ParseOptions,
+    UnparseableError,
+)
 from hif_docparse.samples import text_pdf
 from hif_docparse.settings import Settings
 
@@ -49,6 +57,7 @@ class DoclingEngine:
             do_table_structure=settings.table_structure,
             generate_page_images=False,
             generate_picture_images=False,
+            generate_parsed_pages=True,  # keeps each text cell's from_ocr and confidence, for the per-page OCR flag
             document_timeout=max(settings.timeout_s - _TIMEOUT_MARGIN_S, _TIMEOUT_MARGIN_S),
             accelerator_options=AcceleratorOptions(num_threads=settings.num_threads, device=AcceleratorDevice.CPU),
         )
@@ -87,41 +96,54 @@ class DoclingEngine:
         with tempfile.TemporaryDirectory(prefix="docparse-warm-") as tmp:
             path = Path(tmp) / "warm.pdf"
             path.write_bytes(text_pdf([["Resolución de calificación ambiental"]]))
-            self.parse(path, max_pages=1, include_document=False)
+            self.parse(path, ParseOptions(max_pages=1))
 
-    def parse(self, path: Path, *, max_pages: int, include_document: bool) -> EngineOutput:
+    def parse(self, path: Path, options: ParseOptions) -> EngineOutput:
         page_count = _pdf_page_count(path) if path.suffix == ".pdf" else 0
-        truncated = page_count > max_pages
+        if page_count and options.first_page > page_count:
+            raise PageRangeError(f"first_page {options.first_page} is past the last page ({page_count})")
         result = self._converter.convert(
             path,
             raises_on_error=False,
             max_file_size=self._settings.max_bytes,
-            page_range=(1, max_pages),
+            page_range=(options.first_page, options.last_page),
         )
         if result.status not in {ConversionStatus.SUCCESS, ConversionStatus.PARTIAL_SUCCESS}:
             raise UnparseableError(f"docling could not convert the document ({result.status.value})")
         document = result.document
         numbers = sorted(document.pages)
         if numbers:
+            ocr = _ocr_by_page(result.pages)
             pages = [
                 Page(
                     page_no=n,
                     text=document.export_to_text(page_no=n),
                     markdown=document.export_to_markdown(page_no=n),
+                    ocr=n in ocr,
+                    ocr_confidence=ocr.get(n),
                 )
                 for n in numbers
             ]
         else:  # HTML and Office documents have no pages
-            pages = [Page(page_no=1, text=document.export_to_text(), markdown=document.export_to_markdown())]
+            pages = [
+                Page(
+                    page_no=1,
+                    text=document.export_to_text(),
+                    markdown=document.export_to_markdown(),
+                    ocr=False,
+                    ocr_confidence=None,
+                )
+            ]
+        total = page_count or len(pages)
         output = EngineOutput(
             status="success" if result.status is ConversionStatus.SUCCESS else "partial",
             paginated=bool(numbers),
-            page_count=page_count or len(pages),
-            truncated=truncated,
+            page_count=total,
+            truncated=bool(numbers) and max(numbers) < total,
             pages=pages,
             errors=sorted({str(error.component_type.value) for error in result.errors}),
         )
-        if include_document:
+        if options.include_document:
             exported: dict[str, Any] = document.export_to_dict()
             output["document"] = exported
         return output
@@ -136,11 +158,26 @@ def _pdf_page_count(path: Path) -> int:
     try:
         pdf = pypdfium2.PdfDocument(str(path))
     except pypdfium2.PdfiumError as exc:
-        raise UnparseableError("the PDF is encrypted or damaged") from exc
+        if exc.err_code == pdfium_raw.FPDF_ERR_PASSWORD:
+            raise EncryptedError("the PDF needs a password") from exc
+        raise UnparseableError("the PDF is damaged") from exc
     try:
         return len(pdf)
     finally:
         pdf.close()
+
+
+def _ocr_by_page(pages: list[Any]) -> dict[int, float]:
+    """Page number (1-based, as docling numbers them) to the mean confidence of its OCR cells, for pages with any."""
+    found: dict[int, float] = {}
+    for page in pages:
+        parsed = page.parsed_page
+        if parsed is None:
+            continue
+        scores = [cell.confidence for cell in parsed.textline_cells if cell.from_ocr]
+        if scores:
+            found[page.page_no] = round(sum(scores) / len(scores), 4)
+    return found
 
 
 def _tesseract_version() -> str:

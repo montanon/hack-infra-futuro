@@ -22,14 +22,14 @@ from starlette.concurrency import run_in_threadpool
 from starlette.requests import ClientDisconnect
 
 from hif_docparse.contract import PageOut, ParseResult, Problem, Source
-from hif_docparse.engine import EngineError, EngineOutput
+from hif_docparse.engine import EngineError, EngineOutput, ParseOptions
 from hif_docparse.leg import Leg, LegDiedError, LegState, LegTimeoutError, LegUnavailableError
 from hif_docparse.settings import Settings
 from hif_docparse.sniff import UnsupportedError, sniff_file
 
 log = logging.getLogger("hif_docparse.server")
 
-_ENGINE_STATUS = {"unparseable": 400, "memory": 507, "internal": 500}
+_ENGINE_STATUS = {"unparseable": 400, "encrypted": 400, "page_out_of_range": 400, "memory": 507, "internal": 500}
 
 
 def problem(status: int, error: str, detail: str, *, retry_after: int = 0) -> JSONResponse:
@@ -46,22 +46,25 @@ class ParseService:
         self.slot = asyncio.Semaphore(1)
         self.admitted = 0  # requests past admission: uploading, queued or running
 
-    async def parse(self, request: Request, max_pages: int, include_document: bool) -> JSONResponse:
+    async def parse(self, request: Request, options: ParseOptions) -> JSONResponse:
         refused = self._admit()
         if refused is not None:
             return refused
         self.admitted += 1
         try:
-            return await self._parse_admitted(request, max_pages, include_document)
+            return await self._parse_admitted(request, options)
         finally:
             self.admitted -= 1
 
-    async def _parse_admitted(self, request: Request, max_pages: int, include_document: bool) -> JSONResponse:
+    async def _parse_admitted(self, request: Request, options: ParseOptions) -> JSONResponse:
         with tempfile.TemporaryDirectory(prefix="docparse-", dir=self.settings.work_dir or None) as tmp:
             received = await _receive(request, Path(tmp) / "upload", self.settings)
             if isinstance(received, JSONResponse):
                 return received
             path, source = received
+            claimed = request.headers.get("x-content-sha256", "").lower()
+            if claimed and claimed != source.sha256:
+                return problem(400, "sha256_mismatch", "the body's sha256 differs from X-Content-SHA256")
             try:
                 kind = sniff_file(path)
             except UnsupportedError as exc:
@@ -69,7 +72,7 @@ class ParseService:
             source = source.model_copy(update={"media_type": kind.media_type})
             named = path.rename(path.with_name(f"{source.sha256}{kind.suffix}"))  # the engine reads the suffix
             started = time.monotonic()
-            outcome = await self._run_in_slot(named, source.sha256, max_pages, include_document)
+            outcome = await self._run_in_slot(named, source.sha256, options)
         if isinstance(outcome, JSONResponse):
             return outcome
         return self._respond(source, outcome, round((time.monotonic() - started) * 1000))
@@ -84,18 +87,14 @@ class ParseService:
             return problem(503, "busy", "too many documents waiting", retry_after=retry)
         return None
 
-    async def _run_in_slot(
-        self, path: Path, sha256: str, max_pages: int, include_document: bool
-    ) -> JSONResponse | EngineOutput:
+    async def _run_in_slot(self, path: Path, sha256: str, options: ParseOptions) -> JSONResponse | EngineOutput:
         async with self.slot:
-            return await self._run(path, sha256, max_pages=max_pages, include_document=include_document)
+            return await self._run(path, sha256, options)
 
-    async def _run(
-        self, path: Path, sha256: str, *, max_pages: int, include_document: bool
-    ) -> JSONResponse | EngineOutput:
+    async def _run(self, path: Path, sha256: str, options: ParseOptions) -> JSONResponse | EngineOutput:
         settings = self.settings
         try:
-            return await run_in_threadpool(self.leg.parse, path, max_pages=max_pages, include_document=include_document)
+            return await run_in_threadpool(self.leg.parse, path, options)
         except LegUnavailableError:
             return problem(503, "starting", "the engine is restarting", retry_after=settings.retry_after_s)
         except LegTimeoutError:
@@ -169,10 +168,11 @@ def build_app(settings: Settings, leg: Leg) -> FastAPI:
     async def parse(
         request: Request,
         max_pages: Annotated[int, Query(ge=1, le=settings.max_pages)] = settings.max_pages,
+        first_page: Annotated[int, Query(ge=1)] = 1,
         include_document: bool = False,
     ) -> JSONResponse:
         """Send the file as the raw body. Never an empty 200: see the module docstring for each status."""
-        return await service.parse(request, max_pages, include_document)
+        return await service.parse(request, ParseOptions(first_page, max_pages, include_document))
 
     return app
 

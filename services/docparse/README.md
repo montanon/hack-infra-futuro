@@ -29,7 +29,7 @@ DOCPARSE_ARTIFACTS_PATH=models HF_HUB_OFFLINE=1 uv run python -m hif_docparse pa
 
 | Endpoint | What |
 |---|---|
-| `POST /parse` | The file as the raw body. Query: `max_pages` (up to the setting), `include_document` (the lossless DoclingDocument). Returns a `ParseResult` |
+| `POST /parse` | The file as the raw body. Query: `first_page` (default 1) and `max_pages` (up to the setting) select a window, so a huge PDF can be parsed in parts; `include_document` adds the lossless DoclingDocument. Optional header `X-Content-SHA256` is checked against the body. Returns a `ParseResult` |
 | `GET /health` | Liveness. 503 only when the engine cannot start at all |
 | `GET /ready` | 200 once the models are loaded and warm |
 | `GET /version` | The engine fingerprint and config hash |
@@ -38,7 +38,7 @@ A failure is never an empty 200. Every error body is `{"error": code, "detail": 
 
 | Status | `error` | Retry? |
 |---|---|---|
-| 400 | `empty`, `unparseable` (corrupt or encrypted), `client_disconnected` | no |
+| 400 | `empty`, `unparseable` (damaged), `encrypted`, `page_out_of_range`, `sha256_mismatch`, `client_disconnected` | no |
 | 408 | `upload_timeout`: the body arrived slower than `UPLOAD_TIMEOUT_S` | yes |
 | 413 | `too_large` | no |
 | 415 | `unsupported_format` (archives, XML acts, plain text, legacy or password-protected Office) | no |
@@ -47,6 +47,9 @@ A failure is never an empty 200. Every error body is `{"error": code, "detail": 
 | 503 | `starting`, `busy`, `engine_failed`, with `Retry-After` | yes, after the delay |
 | 504 | `timeout`: the engine was restarted | once, maybe with a lower `max_pages` |
 | 507 | `memory` | no |
+
+Each page carries `text`, `markdown`, `ocr` (some of its text came from OCR) and `ocr_confidence` (the mean, 0-1, or
+`null`). `page_count` is the whole file's, whatever window was parsed; `truncated` says pages follow the window.
 
 A `ParseResult` is identified by `(source.sha256, engine, config_sha256)`. Store it; do not expect byte-identical
 text from another machine or engine version.
@@ -57,7 +60,7 @@ Environment variables with the `DOCPARSE_` prefix (`hif_docparse/settings.py`):
 
 | Variable | Default |
 |---|---|
-| `MAX_BYTES` | 100 MiB |
+| `MAX_BYTES` | 200 MiB (the largest e-SEIA file seen is 162 MB) |
 | `MAX_PAGES` | 500 (longer PDFs are cut and flagged `truncated`) |
 | `TIMEOUT_S` | 900 |
 | `MAX_WAITING` | 4 (requests admitted besides the running one, uploads included) |

@@ -6,6 +6,7 @@ library, the kernel's OOM killer), the server kills the child's whole process gr
 starts a new child in the background. The server itself never loads a model and never crashes with a document.
 """
 
+import dataclasses
 import logging
 import multiprocessing
 import os
@@ -20,7 +21,7 @@ from multiprocessing.process import BaseProcess
 from pathlib import Path
 from typing import Any
 
-from hif_docparse.engine import EngineError, EngineOutput, load_factory
+from hif_docparse.engine import EngineError, EngineOutput, ParseOptions, load_factory
 from hif_docparse.settings import Settings
 
 log = logging.getLogger("hif_docparse.leg")
@@ -67,9 +68,7 @@ def _child_main(conn: Connection, target: str, settings_json: str, scratch: str)
         except EOFError:
             return
         try:
-            output = engine.parse(
-                Path(request["path"]), max_pages=request["max_pages"], include_document=request["include_document"]
-            )
+            output = engine.parse(Path(request["path"]), ParseOptions(**request["options"]))
             conn.send({"type": "ok", "output": output})
         except EngineError as exc:
             conn.send({"type": "error", "kind": exc.kind, "detail": str(exc)})
@@ -168,13 +167,13 @@ class Leg:
         time.sleep(min(2.0**self._failures, 30.0))
         self._spawn()
 
-    def parse(self, path: Path, *, max_pages: int, include_document: bool) -> EngineOutput:
+    def parse(self, path: Path, options: ParseOptions) -> EngineOutput:
         with self._parse_lock:
             conn, process = self._conn, self._process
             if self.state is not LegState.READY or conn is None or process is None:
                 raise LegUnavailableError(self._state.value)
             try:
-                conn.send({"path": str(path), "max_pages": max_pages, "include_document": include_document})
+                conn.send({"path": str(path), "options": dataclasses.asdict(options)})
                 if not conn.poll(self._settings.timeout_s):
                     self._restart(process, conn)
                     raise LegTimeoutError
