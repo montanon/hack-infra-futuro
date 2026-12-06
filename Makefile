@@ -50,7 +50,7 @@ seed-demo: ## Seed one demo: make seed-demo CASE=kimal|cerrillos|st5|edcscl11
 	uv run python -m scripts.seia_replay.demos $(CASE)
 
 demo-up: ## Build the demo database from scratch, in order, then check its counts (idempotent; needs the private data/seia submodule)
-	@test -f data/seia/geodata/layers/ine/ine-comunas-2024.geojson || { echo "demo-up: data/seia is missing; it is a private submodule: git submodule update --init data/seia (needs access)"; exit 2; }
+	@test -f data/seia/geodata/layers/ine/ine-comunas-2024.geojson -a -d data/seia/manifests || { echo "demo-up: data/seia is missing; it is a private submodule: git submodule update --init data/seia (needs access)"; exit 2; }
 	$(MAKE) migrate
 	$(MAKE) import-seed
 	$(MAKE) import-cases
