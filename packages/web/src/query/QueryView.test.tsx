@@ -17,7 +17,7 @@ function Items({ load }: { load: () => Promise<string[]> }) {
 describe("QueryView", () => {
   it("shows a skeleton while loading", () => {
     renderWithQuery(<Items load={() => new Promise(() => undefined)} />);
-    expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Cargando" })).toBeInTheDocument();
   });
 
   it("shows the data", async () => {
@@ -27,14 +27,14 @@ describe("QueryView", () => {
 
   it("shows empty data as empty, not as an error", async () => {
     renderWithQuery(<Items load={() => Promise.resolve([])} />);
-    expect(await screen.findByText("Nothing here yet")).toBeInTheDocument();
+    expect(await screen.findByText("Aún no hay nada aquí")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("shows a failure as an error with a retry, never as empty", async () => {
     renderWithQuery(<Items load={() => Promise.reject(new Error("API down"))} />);
     expect(await screen.findByRole("alert")).toHaveTextContent("API down");
-    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
-    expect(screen.queryByText("Nothing here yet")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
+    expect(screen.queryByText("Aún no hay nada aquí")).not.toBeInTheDocument();
   });
 });
