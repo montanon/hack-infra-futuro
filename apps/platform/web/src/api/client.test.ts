@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getProject, listProjectsNear } from "./client";
+import { getExpediente, getProject, listProjectsNear } from "./client";
 
 // openapi-fetch keeps the fetch it finds when the client is created, so the stub goes in first.
 const fetch = vi.hoisted(() => {
@@ -70,5 +70,41 @@ describe("the projects calls", () => {
 
     answer(500, { detail: "boom" });
     await expect(getProject(7)).rejects.toThrow("No se pudo cargar el proyecto.");
+  });
+});
+
+describe("the expediente call (HIF-183)", () => {
+  beforeEach(() => {
+    fetch.mockReset();
+  });
+
+  it("returns an expediente without a pack as data, never as an error", async () => {
+    const ficha = { expediente: { seia_id: 2160 }, pack: null };
+    answer(200, ficha);
+
+    await expect(getExpediente(2160)).resolves.toEqual(ficha);
+    expect(sent().pathname).toBe("/api/expedientes/2160");
+  });
+
+  it("keeps the not-loaded message for a real 404", async () => {
+    answer(404, { detail: "not found" });
+
+    await expect(getExpediente(1)).rejects.toThrow(
+      "Este expediente no está cargado en la plataforma."
+    );
+  });
+
+  it("says the platform could not be reached when the request never got an answer", async () => {
+    fetch.mockImplementationOnce(() => Promise.reject(new TypeError("Failed to fetch")));
+
+    const failure = getExpediente(1);
+    await expect(failure).rejects.toThrow(/No pudimos conectar con la plataforma/);
+    await expect(failure).rejects.not.toThrow(/no está cargado/);
+  });
+
+  it("says it could not load the expediente on any other answer", async () => {
+    answer(500, { detail: "boom" });
+
+    await expect(getExpediente(1)).rejects.toThrow("No se pudo cargar el expediente.");
   });
 });

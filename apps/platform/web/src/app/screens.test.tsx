@@ -41,7 +41,13 @@ vi.mock("@deck.gl/maplibre", () => ({
     }
   },
 }));
-vi.mock("@/map/projectLayers", () => ({ createProjectLayers: vi.fn(() => []) }));
+// The real module pulls in deck.gl's layers, too heavy for these tests; the overlay also
+// reads its picking radius and hover key.
+vi.mock("@/map/projectLayers", () => ({
+  createProjectLayers: vi.fn(() => []),
+  PICKING_RADIUS_PIXELS: 8,
+  hoverKeyOf: () => null,
+}));
 
 const DATASET: ProjectDataset = {
   projects: [],

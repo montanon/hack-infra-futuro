@@ -348,3 +348,16 @@
 .project-overlay-status--error {
   color: var(--color-danger);
 }
+
+/* HIF-184: the filter panel collapses to a compact pill in the same corner. */
+.project-overlay-controls .filters-toggle {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.project-overlay-controls:has(> .filters-toggle[aria-expanded="false"]) {
+  padding: var(--space-1);
+  border-radius: var(--radius-full);
+}
