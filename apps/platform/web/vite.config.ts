@@ -18,20 +18,38 @@ function mapDataPlugin(): Plugin {
     name: "map-data",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        const name = req.url ? req.url.replace(/^\/map-data\//, "") : "";
-        const file = path.join(MAP_DATA_DIR, name);
-        if (!req.url?.startsWith("/map-data/") || !MAP_DATA_FILES.includes(name)) {
+        const pathname = req.url ? new URL(req.url, "http://localhost").pathname : "";
+        if (!pathname.startsWith("/map-data/")) {
           next();
           return;
         }
+        const name = pathname.slice("/map-data/".length);
+        if (!MAP_DATA_FILES.includes(name)) {
+          next();
+          return;
+        }
+        const file = path.join(MAP_DATA_DIR, name);
+        // An absent dataset means the pipeline skipped (ADR-0014) or `make map-data` was never
+        // run: answer 404, because an unhandled stream error would take the dev server down.
+        if (!existsSync(file)) {
+          res.statusCode = 404;
+          res.end(`${name} is not built yet — run \`make map-data\` with SEIA_DATA_DIR set`);
+          return;
+        }
         res.setHeader("Content-Type", "application/json");
-        createReadStream(file).pipe(res);
+        const stream = createReadStream(file);
+        stream.on("error", next);
+        stream.pipe(res);
       });
     },
     async generateBundle() {
       for (const name of MAP_DATA_FILES) {
         const file = path.join(MAP_DATA_DIR, name);
-        if (!existsSync(file)) continue;
+        // Never ship a build without the dataset: the map would load as a permanent error
+        // panel while CI stays green. Fail here instead.
+        if (!existsSync(file)) {
+          this.error(`map-data: ${file} is missing — run \`make map-data\` with SEIA_DATA_DIR set`);
+        }
         this.emitFile({
           type: "asset",
           fileName: `map-data/${name}`,
