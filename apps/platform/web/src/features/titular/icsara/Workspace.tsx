@@ -11,6 +11,7 @@ import { PAGE_SIZE, chaptersOf, latestRoundFiled, select, type Filter, type View
 interface Props {
   current: Case;
   icsara: Icsara;
+  expedienteUrl: string | null;
 }
 
 const day = (iso: string) =>
@@ -27,7 +28,7 @@ const FILTERS: { id: Filter; label: (pending: number, answered: number) => strin
 ];
 
 /** One ICSARA's observations to answer: chapters, filter, search, 25 a page, and the filing bar. */
-export function Workspace({ current, icsara }: Props) {
+export function Workspace({ current, icsara, expedienteUrl }: Props) {
   const store = useMemo(() => localAnswerStore(current.id, icsara.id), [current.id, icsara.id]);
   const { answers, setAnswer } = useAnswers(store);
   const fileAdenda = useFileAdenda(current.id);
@@ -132,13 +133,14 @@ export function Workspace({ current, icsara }: Props) {
             page={onPage}
             pages={pages}
             onPage={setPage}
+            expedienteUrl={expedienteUrl}
           />
         </div>
       </div>
       {!replay && (
         <FilingBar
           current={current}
-          icsara={icsara}
+          round={icsara.sequence}
           mutation={fileAdenda}
           filed={filed}
           pending={allIds.length - answered}
