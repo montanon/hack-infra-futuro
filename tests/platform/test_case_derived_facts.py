@@ -43,6 +43,17 @@ def test_the_kind_comes_from_the_filing_step_over_any_stored_or_given_fact() -> 
     assert "is_eia" not in dia
 
 
+def test_a_case_refiled_as_the_other_instrument_takes_the_latest_kind() -> None:
+    refiled = cases.guard_facts(log("file_dia", "file_anew", "file_eia"), frozenset(), on=BEFORE)
+    assert "is_eia" in refiled
+    assert "is_dia" not in refiled
+
+
+def test_a_naive_legal_time_is_refused() -> None:
+    with pytest.raises(ValueError, match="timezone"):
+        cases.legal_day(datetime(2026, 11, 2, 12))  # noqa: DTZ001 -- the naive time under test
+
+
 def test_without_a_filing_step_the_stored_kind_holds() -> None:
     assert "is_eia" in cases.guard_facts([], frozenset({"is_eia"}), on=BEFORE)
 
