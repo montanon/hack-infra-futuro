@@ -137,17 +137,17 @@ describe("SimilaresConsulta", () => {
 
     // The newer point's fast response wins…
     expect(await screen.findByTestId("punto-consulta")).toHaveTextContent("-35.2000, -71.5000");
-    expect(screen.getByRole("complementary", { name: "Cobertura del resultado" })).toHaveTextContent(
-      "no comparable project in the inventory"
-    );
+    expect(
+      screen.getByRole("complementary", { name: "Cobertura del resultado" })
+    ).toHaveTextContent("no comparable project in the inventory");
     // …and the stale slow response arriving later changes nothing.
     await act(async () => {
       resolveFirst(fullReport());
       await Promise.resolve();
     });
-    expect(screen.getByRole("complementary", { name: "Cobertura del resultado" })).toHaveTextContent(
-      "no comparable project in the inventory"
-    );
+    expect(
+      screen.getByRole("complementary", { name: "Cobertura del resultado" })
+    ).toHaveTextContent("no comparable project in the inventory");
   });
 
   it("shows a loading state while the consulta runs", async () => {
@@ -172,7 +172,8 @@ describe("SimilaresConsulta", () => {
   });
 
   it("shows an API failure as an error, never as an empty report", async () => {
-    const load = () => Promise.reject(new Error("No se pudo cargar el informe de proyectos similares"));
+    const load = () =>
+      Promise.reject(new Error("No se pudo cargar el informe de proyectos similares"));
     const map = makeMap();
     renderConsulta(map, load);
     chooseTipologia();
@@ -192,9 +193,9 @@ describe("SimilaresConsulta", () => {
     dblclick(map, -70.9, -33.1);
 
     expect(await screen.findByText("Informe de proyectos similares")).toBeInTheDocument();
-    expect(screen.getByRole("complementary", { name: "Cobertura del resultado" })).toHaveTextContent(
-      "no comparable project in the inventory"
-    );
+    expect(
+      screen.getByRole("complementary", { name: "Cobertura del resultado" })
+    ).toHaveTextContent("no comparable project in the inventory");
   });
 
   it("offers no coordinate inputs: the map is the input", () => {

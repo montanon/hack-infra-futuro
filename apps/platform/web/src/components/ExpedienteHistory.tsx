@@ -48,9 +48,7 @@ export function ExpedienteHistory({ similars }: Props) {
         <section key={similar.id_expediente} aria-label={`Expediente ${similar.id_expediente}`}>
           <h5>Expediente {similar.id_expediente}</h5>
           {similar.expediente === null ? (
-            <p>
-              {SIN_EVIDENCIA} (expediente no disponible).
-            </p>
+            <p>{SIN_EVIDENCIA} (expediente no disponible).</p>
           ) : (
             <ExpedienteTable expediente={similar.expediente} />
           )}
