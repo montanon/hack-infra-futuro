@@ -1,7 +1,8 @@
 """Participation routes (HIF-140): a case's participation windows, and filing a citizen observation.
 
 Thin: parse, call ``services.participation``, map errors. Reads are public (project data is public,
-ADR-0024).
+ADR-0024); filing an observation needs a signed-in caller (ADR-0029), though the observation stores no
+trace of who filed it.
 """
 
 from datetime import UTC, date, datetime
@@ -12,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from hif_db.service import DatabaseService, get_db, read_session
+from platform_api.api.auth import CallerDep
 from platform_api.services import cases, participation
 
 router = APIRouter(tags=["participation"])
@@ -98,12 +100,13 @@ def get_case_participation(case_id: CaseId, session: ReadDep, now: NowDep) -> Ca
     operation_id="submitObservation",
     status_code=status.HTTP_201_CREATED,
     responses={
+        401: {"description": "No valid access token"},
         404: {"description": "No such case, or the window is not the case's"},
         409: {"description": "The window is not open, or the key filed another observation"},
     },
 )
 def submit_observation(
-    case_id: CaseId, process_id: ProcessId, payload: ObservationIn, db: DbDep, now: NowDep
+    case_id: CaseId, process_id: ProcessId, payload: ObservationIn, db: DbDep, now: NowDep, _caller: CallerDep
 ) -> ObservationOut:
     """File an observation in an open window. A retry with the same key returns the first one."""
     try:

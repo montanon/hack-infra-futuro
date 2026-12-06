@@ -47,9 +47,18 @@ export async function submitObservation(
   );
   if (data !== undefined) return { ok: true, observation: data };
   if (response.status === 409) return { ok: false, reason: "not_open" };
-  throw new Error(
-    response.status === 422
-      ? "Revisa tu observación: debe tener entre 10 y 5000 caracteres."
-      : "No se pudo enviar tu observación. Inténtalo de nuevo."
-  );
+  throw new Error(failureMessage(response.status));
+}
+
+function failureMessage(status: number): string {
+  switch (status) {
+    case 401:
+      return "Inicia sesión para enviar tu observación.";
+    case 403:
+      return "Confirma tu correo para enviar tu observación.";
+    case 422:
+      return "Revisa tu observación: debe tener entre 10 y 5000 caracteres.";
+    default:
+      return "No se pudo enviar tu observación. Inténtalo de nuevo.";
+  }
 }

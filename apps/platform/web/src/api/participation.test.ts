@@ -86,6 +86,10 @@ describe("submitObservation", () => {
   it("throws on a 422 and on any other failure", async () => {
     answer(422, { detail: [] });
     await expect(submitObservation(5, 31, "corto", "k-1")).rejects.toThrow("entre 10 y 5000");
+    answer(401, { detail: "missing token" });
+    await expect(submitObservation(5, 31, "Me preocupa el agua.", "k-1")).rejects.toThrow(
+      "Inicia sesión"
+    );
     answer(503, {});
     await expect(submitObservation(5, 31, "Me preocupa el agua.", "k-1")).rejects.toThrow(
       "Inténtalo de nuevo"

@@ -12,9 +12,14 @@ from sqlmodel import col
 
 from hif_db.models import CitizenObservation, Document, Expediente, ParticipationProcess, Party, Project, SeiaCase
 from hif_db.repositories.participation import FiledObservation, ParticipationRepository
+from hif_db.service import get_db
+from platform_api.api.auth import get_authenticator
 from platform_api.api.participation import utc_now
+from platform_api.main import create_app
 from platform_api.services import cases, participation
 from platform_api.services import seia_fsm_gen as fsm
+from tests.platform.cognito_fake import FakePool
+from tests.platform.conftest import SessionBoundService
 
 # 15:00 UTC on 2026-12-06 is noon in Santiago: the same date on both sides.
 NOW = datetime(2026, 12, 6, 15, 0, tzinfo=UTC)
@@ -214,3 +219,16 @@ def test_a_concurrent_retry_that_loses_the_race_returns_the_first_observation(
     assert again.observation.id == first.observation.id
     assert len(reads) == 2
     assert len(session.scalars(select(CitizenObservation)).all()) == 1
+
+
+def test_filing_an_observation_needs_a_signed_in_caller(
+    session: Session, expediente: Expediente, case: SeiaCase
+) -> None:
+    process_id = window(session, expediente, date(2026, 11, 20), date(2026, 12, 20), 1)
+    app = create_app()
+    app.dependency_overrides[get_db] = lambda: SessionBoundService(session)
+    app.dependency_overrides[get_authenticator] = lambda: FakePool().verifier()
+    app.dependency_overrides[utc_now] = lambda: NOW
+    with TestClient(app) as anonymous:
+        assert observe(anonymous, case.id, process_id).status_code == 401
+    assert session.scalars(select(CitizenObservation)).all() == []
