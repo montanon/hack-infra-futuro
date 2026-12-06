@@ -11,7 +11,7 @@ A, E, S = fsm.Actor, fsm.Event, fsm.State
 
 
 def test_the_kimal_demo_path_from_admitted_is_unchanged() -> None:
-    facts = frozenset({"is_eia", "icsara_rounds_left", "pac_due"})
+    facts = frozenset({"is_eia", "icsara_rounds_left", "pac_due", "pac_open"})
     state = S.ADMITTED
     for event, actor in [(E.ISSUE_ICSARA, A.SEA), (E.FILE_ADENDA, A.TITULAR), (E.CLOSE_PAC, A.SEA)]:
         result = fsm.step(state, event, actor, facts)
