@@ -40,6 +40,7 @@ DERIVED_FACTS = frozenset(
         "invalidacion_pending",
         "reposicion_pending",
         "icsara_rounds_left",
+        "new_round_due",
         fsm.LAW_BEFORE_21850,
         fsm.LAW_FROM_21850,
     }
@@ -54,27 +55,57 @@ filing (an import, a demo). Never taken from a caller (HIF-162)."""
 
 @dataclass(frozen=True)
 class Declarable:
-    """What an actor states with a step, when the law makes that statement the fact (ADR-0037)."""
+    """What an actor states with a step, when the law makes that statement, or that actor's finding, the
+    fact (ADR-0037). ``after``: a step the case must already have, as the request before an order."""
 
     facts: frozenset[str]
     legal_source: str
+    after: fsm.Event | None = None
 
 
 DECLARATIONS: Mapping[tuple[fsm.Event, fsm.Actor], Declarable] = {
-    # The titular files a DIA under oath, with the antecedents that justify that the project has no
-    # art. 11 effect; the SEA may only overturn it afterwards (arts. 18 bis, 19).
+    # The titular files a DIA under oath, with the antecedents that justify that the project has no art. 11
+    # effect; the SEA may only overturn it afterwards (arts. 18 bis, 19).
     (fsm.Event.FILE_DIA, fsm.Actor.TITULAR): Declarable(
         frozenset({"no_art_11_effect"}), "Ley 19.300 arts. 2 f, 12 bis b, 18"
     ),
+    # The SEA "podrá decretar" a DIA's PAC on a valid request with environmental burdens: its order is
+    # the finding, and a citizen's request is not (corpus seia/participation.md).
+    (fsm.Event.OPEN_PAC, fsm.Actor.SEA): Declarable(
+        frozenset({"pac_due"}), "Ley 19.300 art. 30 bis; RSEIA art. 94", after=fsm.Event.REQUEST_PAC
+    ),
+    # The SEA judges that the Adenda changes the project substantially; that a round is due is derived.
+    (fsm.Event.OPEN_NEW_PARTICIPATION_ROUND, fsm.Actor.SEA): Declarable(
+        frozenset({"adenda_substantive"}), "Ley 19.300 arts. 29, 30 bis; RSEIA arts. 92, 96"
+    ),
+    (fsm.Event.OPEN_PCPI, fsm.Actor.SEA): Declarable(
+        frozenset({"indigenous_directly_affected"}), "RSEIA art. 85; Convenio 169 OIT"
+    ),
+    (fsm.Event.HOLD_INDIGENOUS_MEETINGS, fsm.Actor.SEA): Declarable(
+        frozenset({"indigenous_land_nearby"}), "RSEIA art. 86"
+    ),
 }
-"""The only facts a request may carry, each with the one step and actor that declares it (ADR-0037).
-Every other fact is derived, found or stored by the server (J-25)."""
+"""The only facts a request may carry, each with the one step and actor that states it (ADR-0037).
+Every other fact is derived or stored by the server (J-25)."""
 
 
-def undeclarable(event: fsm.Event, actor: fsm.Actor, declared: Iterable[str]) -> frozenset[str]:
-    """The declared facts this actor may not declare with this step."""
+def declarable(event: fsm.Event, actor: fsm.Actor, history: Sequence[CaseEvent]) -> frozenset[str]:
+    """The facts this actor may state with this step on a case with this history."""
     allowed = DECLARATIONS.get((event, actor))
-    return frozenset(declared) - (allowed.facts if allowed else frozenset())
+    if allowed is None or (allowed.after is not None and not _has_step(history, allowed.after)):
+        return frozenset()
+    return allowed.facts
+
+
+def undeclarable(
+    event: fsm.Event, actor: fsm.Actor, declared: Iterable[str], history: Sequence[CaseEvent]
+) -> frozenset[str]:
+    """The declared facts this actor may not state with this step now."""
+    return frozenset(declared) - declarable(event, actor, history)
+
+
+def _has_step(history: Sequence[CaseEvent], event: fsm.Event) -> bool:
+    return any(e.kind == "step" and e.event == event for e in history)
 
 
 CHILE = ZoneInfo("America/Santiago")
@@ -170,6 +201,9 @@ def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str], *, on: date)
         # Ordinary rounds: the ICSARA and one complementario (RSEIA arts. 41, 43, 53; judge review J-25).
         "icsara_rounds_left": sum(e.kind == "step" and e.event == fsm.Event.ISSUE_ICSARA for e in history)
         < ICSARA_ROUNDS,
+        # A new round is due for an EIA, and for a DIA only if it had its PAC (RSEIA arts. 92, 96).
+        "new_round_due": "is_eia" in given
+        or ("is_dia" in given and ("pac_due" in given or _has_step(history, fsm.Event.OPEN_PAC))),
     }
     # The periods the steps started, by their dates (HIF-215): never from a caller nor a stored fact.
     # A period whose starting step is in the history is judged by its dates alone; one started before the

@@ -38,23 +38,23 @@ The law says who establishes each fact, and it is not always the SEA:
     only the deciding authority settles. Source: corpus `seia/appeals-and-rca.md`.
 
 ## Decision
-We will keep facts out of step requests (J-25), and add three sources the server owns:
+We will keep facts out of step requests (J-25), and add two sources the server owns:
 
 1. **Derived from the record**, in `case_facts`, like the period facts (ADR-0031):
    - `actor_filed_reclamacion` and `actor_requested_invalidacion`, from the caller's own steps;
    - `actor_has_standing` for the reclamación of arts. 20, 29 and 30 bis, from the caller's observation in
      the case's PAC.
-2. **Declared by an actor with a step**, when the law makes that actor's own statement the fact. The step
-   carries the declaration, and the server records it only for that step and that actor. The first and,
-   for now, only one is `no_art_11_effect`, made by the titular with `file_dia` (the sworn DIA).
-3. **Found by an actor**, as a recorded finding on the case: the fact, who recorded it, when, and its legal
-   source. It is stored and audited like a step and never edited. Only the actor the law names may record
-   it, and the SEA's findings are:
-   - `pac_due` on a DIA, only after a `request_pac` in the case;
-   - `adenda_substantive` and `new_round_due`;
-   - `indigenous_directly_affected` and `indigenous_land_nearby`.
+2. **Stated by an actor with the step that rests on it**, when the law makes that actor's statement or
+   finding the fact. The step carries it, the server accepts it only from that actor with that step, and
+   it is kept in the step's guards, never stored on the case. Each of these facts guards one step only:
+   - the titular **declares** `no_art_11_effect` with `file_dia` (the sworn DIA);
+   - the SEA **finds** `pac_due` with `open_pac`, only after a `request_pac` in the case (its order);
+   - the SEA finds `adenda_substantive` with `open_new_participation_round`;
+   - the SEA finds `indigenous_directly_affected` with `open_pcpi`, and `indigenous_land_nearby` with
+     `hold_indigenous_meetings` (RSEIA arts. 85 and 86).
 
-   An evaluador gets a "Registrar antecedente" action for these.
+   `new_round_due` is derived instead: an EIA, or a DIA that had its PAC (RSEIA arts. 92 and 96). A case
+   view lists, with each move, what the actor may state with it (`declarable`), so the screen can ask.
 
 One table maps each fact, and for `actor_has_standing` each recurso, to its source and its legal
 citation. A fact with no row cannot be declared or found by anyone. Adding a fact means adding a row with
@@ -72,6 +72,9 @@ worse than today.
   made with.
 - **Derive `pac_due` from the first `request_pac`**: it would open a DIA's PAC on one person's request,
   where the law needs 2 organisations or 10 people plus the SEA's finding of burdens.
+- **Store each SEA finding as its own record**, with a "Registrar antecedente" action, before the step:
+  it shows a finding the SEA has not acted on yet, but it needs a table, a migration and a screen. A
+  finding no step rests on changes nothing, and each of these facts guards one SEA step only.
 - **Encode the facts in the Lean kernel as steps** (a `declare_no_art_11_effect` step, an `order_pac` step):
   faithful, but it multiplies kernel states and transitions for what is data about a step. It is also a
   kernel change during the hackathon freeze. An `order_pac` step may still be the better model later.
@@ -80,15 +83,15 @@ worse than today.
 - A DIA made in the app can be filed, a DIA's PAC can be ordered and opened, and a citizen who filed
   observations can bring the reclamación. The other buttons that always fail stop showing for the facts
   with a row.
-- A finding is never edited: a correction is a new finding that supersedes it. The case history shows
-  both.
+- A statement is part of its step and, like the step, never edited. The case history shows it in the
+  step's guards.
 - `actor_has_standing` becomes per recurso. The kernel keeps one fact name, so the server computes it
   for the step being taken.
 - **Needed first for the facts derived per caller:** a stored step (`case_event`) records the kernel
   role (`actor`) and an optional `party_id`, not who took it. To derive "this caller filed the
   reclamación" or "this caller sent observations", each step and each observation must record its
   caller. That means a migration, and a choice between the token's subject and a `party`, which is part
-  of this decision. The declared and found facts don't need it.
+  of this decision. The stated facts don't need it.
 - We must watch that nobody adds a row without its legal source. A test checks that every row cites a
   source and names an actor, and that a step request carrying facts is still refused
   (`tests/platform/test_case_actor_identity.py`, J-25).

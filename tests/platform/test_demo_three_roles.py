@@ -33,7 +33,7 @@ from sqlmodel import col
 
 from hif_db.models import Expediente, ParticipationProcess, Project
 from platform_api.api.routers.participation import utc_now
-from platform_api.services import cases
+from platform_api.services import case_facts, cases
 from platform_api.services import seia_fsm_gen as fsm
 from scripts.seia_replay import seed
 from scripts.seia_replay.seed import KIMAL, SIMULATION_REASON, SIMULATIONS
@@ -73,7 +73,15 @@ def pinned(client: TestClient) -> TestClient:
     return client
 
 
-def _kernel_moves(state: str, actor: fsm.Actor, facts: list[str]) -> list[dict[str, Any]]:
+def _declarable(event: fsm.Event, actor: fsm.Actor, missing: list[str], steps: list[str]) -> list[str]:
+    """What the actor may state with the move (ADR-0037), read straight from the table."""
+    allowed = case_facts.DECLARATIONS.get((event, actor))
+    if allowed is None or (allowed.after is not None and allowed.after.value not in steps):
+        return []
+    return [g for g in missing if g in allowed.facts]
+
+
+def _kernel_moves(state: str, actor: fsm.Actor, facts: list[str], steps: list[str]) -> list[dict[str, Any]]:
     return sorted(
         (
             {
@@ -82,6 +90,7 @@ def _kernel_moves(state: str, actor: fsm.Actor, facts: list[str]) -> list[dict[s
                 "legal_source": row.legal_source,
                 "missing_guards": [g for g in row.guards if g not in facts],
                 "inferred": row.inferred,
+                "declarable": _declarable(row.event, actor, [g for g in row.guards if g not in facts], steps),
             }
             for row in fsm.TABLE
             if row.source.value == state
@@ -108,7 +117,7 @@ def _views_agree(client: TestClient, session: Session, case_id: int, state: str)
         assert (view["state"], view["facts"]) == (state, judged), role
         assert view["history"] == history, role
         enabled = sorted(view["enabled"], key=lambda move: (move["event"], move["to_state"]))
-        assert enabled == _kernel_moves(state, ROLES[role], judged), role
+        assert enabled == _kernel_moves(state, ROLES[role], judged, [e["event"] for e in history]), role
     return list(history)
 
 

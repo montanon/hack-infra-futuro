@@ -14,7 +14,7 @@ transaction (``DatabaseService.transaction()``). A rejected step changes nothing
 """
 
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 
 from sqlalchemy import select
@@ -27,8 +27,10 @@ from hif_db.repositories.cases import CaseListing, CaseRepository
 from platform_api.services import inbox, step_records
 from platform_api.services import seia_fsm_gen as fsm
 from platform_api.services.case_facts import (
+    DECLARATIONS,
     KIND_FACTS,
     Window,
+    declarable,
     guard_facts,
     legal_day,
     participation_closed,
@@ -117,6 +119,8 @@ class EnabledEvent:
     legal_source: str
     missing_guards: tuple[str, ...]
     inferred: bool
+    declarable: tuple[str, ...] = ()
+    """The missing guards this actor may state with this step now (ADR-0037)."""
 
 
 @dataclass(frozen=True)
@@ -244,14 +248,12 @@ def apply_event(
     a live step has none. ``declares`` is what the actor states with this step, when the law makes
     that statement the fact (ADR-0037): judged with the step and kept in its guards, never stored on
     the case."""
-    if refused := undeclarable(event, actor, declares):
-        raise DeclarationNotAllowedError(
-            f"{actor.value} no puede declarar {', '.join(sorted(refused))} con {event.value}"
-        )
     if actor in SYSTEM_ACTORS and not system:
         raise SystemActorError(f"{actor.value} is system-only and cannot be sent in a request")
     repo = CaseRepository(session)
     case = get_case(session, case_id)
+    if refused := undeclarable(event, actor, declares, repo.history(case_id)):
+        raise DeclarationNotAllowedError(_refusal(event, actor, refused))
     if (earlier := repo.by_key(case_id, idempotency_key)) is not None:
         return _first_outcome(case, earlier, event, actor)
     state = fsm.State(case.state)
@@ -298,6 +300,14 @@ def apply_event(
     return get_case(session, case_id)
 
 
+def _refusal(event: fsm.Event, actor: fsm.Actor, refused: frozenset[str]) -> str:
+    message = f"{actor.value} no puede declarar {', '.join(sorted(refused))} con {event.value}"
+    allowed = DECLARATIONS.get((event, actor))
+    if allowed is not None and allowed.after is not None and refused <= allowed.facts:
+        message += f": falta antes {allowed.after.value} ({allowed.legal_source})"
+    return message
+
+
 def moves_from(state: fsm.State) -> Callable[[str], list[fanout.Action]]:
     """What a kernel role may fire from ``state``, for the fan-out's "what to do next". A role the
     kernel does not know, or a system role, has nothing to do."""
@@ -326,14 +336,20 @@ ALREADY_HOLDS: dict[fsm.Event, str] = {fsm.Event.OPEN_PAC: "pac_open"}
 """Moves whose outcome already holds: an ordered DIA PAC and an EIA's count as open (HIF-168)."""
 
 
-def offered_events(state: fsm.State, actor: fsm.Actor, facts: Iterable[str]) -> list[EnabledEvent]:
+def offered_events(
+    state: fsm.State, actor: fsm.Actor, facts: Iterable[str], history: Sequence[CaseEvent] = ()
+) -> list[EnabledEvent]:
     """The moves a case view offers: the enabled events, less those with nothing to act on.
 
     A move refused for another reason (the ICE before participation closes) is still offered, with
     what is missing, so the kernel's refusal and its source are shown (HIF-168, rehearsal).
     """
     known = frozenset(facts)
-    return [e for e in enabled_events(state, actor, known) if is_offered(e.event, e.missing_guards, known)]
+    return [
+        replace(e, declarable=tuple(g for g in e.missing_guards if g in declarable(e.event, actor, history)))
+        for e in enabled_events(state, actor, known)
+        if is_offered(e.event, e.missing_guards, known)
+    ]
 
 
 def is_offered(event: fsm.Event, missing_guards: Iterable[str], facts: frozenset[str]) -> bool:

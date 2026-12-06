@@ -815,6 +815,13 @@
       },
       "EnabledEventOut": {
         "properties": {
+          "declarable": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Declarable",
+            "type": "array"
+          },
           "event": {
             "$ref": "#/components/schemas/Event"
           },

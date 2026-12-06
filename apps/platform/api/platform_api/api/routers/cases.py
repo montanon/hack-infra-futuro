@@ -34,7 +34,7 @@ def _case_out(session: Session, case_id: int, actor: Actor | None) -> CaseOut:
     known = cases.guard_facts(history, case.facts, on=cases.legal_day(None))
     # A real expediente (replay) is read-only: it offers no step (a step on it is refused, 409).
     read_only = case.mode == cases.READ_ONLY_MODE
-    enabled = cases.offered_events(state, actor, known) if actor is not None and not read_only else []
+    enabled = cases.offered_events(state, actor, known, history) if actor is not None and not read_only else []
     return CaseOut(
         id=case.id,
         state=state,

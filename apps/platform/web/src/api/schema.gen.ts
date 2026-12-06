@@ -875,6 +875,8 @@ export interface components {
     DocumentKind: "adenda" | "other";
     /** EnabledEventOut */
     EnabledEventOut: {
+      /** Declarable */
+      declarable?: string[];
       event: components["schemas"]["Event"];
       /** Inferred */
       inferred: boolean;

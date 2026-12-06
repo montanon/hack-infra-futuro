@@ -238,6 +238,8 @@ class EnabledEventOut(BaseModel):
     legal_source: str
     missing_guards: list[str]
     inferred: bool
+    declarable: list[str] = Field(default_factory=list)
+    """The missing guards this actor states with this step, in ``declarations`` (ADR-0037)."""
 
 
 class CaseOut(BaseModel):
