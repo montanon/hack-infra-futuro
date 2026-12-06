@@ -56,6 +56,38 @@ describe("TitularScreen", () => {
     expect(await screen.findByRole("list", { name: "Mis proyectos" })).toBeInTheDocument();
   });
 
+  it("lists only the titular's own live and simulated cases, not imported or replayed history", async () => {
+    api.listCases.mockResolvedValue([
+      { ...KIMAL, id: 1, mode: "replay", project: { id: 1, name: "Kimal real" } },
+      {
+        ...KIMAL,
+        id: 2,
+        mode: "live",
+        imported: true,
+        project: { id: 2, name: "Ajeno importado" },
+      },
+      { ...KIMAL, id: 3, mode: "live", project: { id: 3, name: "Mi caso en curso" } },
+      { ...KIMAL, id: 4, mode: "simulation", project: { id: 4, name: "Kimal simulación" } },
+    ]);
+    renderWithQuery(<TitularScreen />);
+
+    const list = await screen.findByRole("list", { name: "Mis proyectos" });
+    const names = within(list)
+      .getAllByRole("button")
+      .map((b) => b.textContent);
+    expect(names).toEqual(["Mi caso en curso", "Kimal simulación"]);
+  });
+
+  it("says nothing waits on the titular when every case is imported or replayed", async () => {
+    api.listCases.mockResolvedValue([
+      { ...KIMAL, mode: "replay" },
+      { ...KIMAL, id: 9, imported: true },
+    ]);
+    renderWithQuery(<TitularScreen />);
+
+    expect(await screen.findByText("Ningún caso espera algo de ti")).toBeInTheDocument();
+  });
+
   it("shows the next deadline in días hábiles when the API gives one", async () => {
     api.listCases.mockResolvedValue([
       { ...KIMAL, next_deadline: "2027-02-15", business_days_left: 12 },
