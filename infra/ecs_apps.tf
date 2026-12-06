@@ -14,7 +14,7 @@ locals {
     essential = true
 
     portMappings = [{ containerPort = var.api_port, protocol = "tcp" }]
-    environment  = concat(local.db_env, local.auth_env, local.notify_env)
+    environment  = concat(local.db_env, local.auth_env, local.notify_env, local.object_store_env)
     secrets      = concat(local.db_password_secret, local.app_secret_env)
 
     healthCheck = {

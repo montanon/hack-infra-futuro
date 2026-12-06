@@ -5,16 +5,19 @@ import type { Map as MaplibreMap } from "maplibre-gl";
 import { ChileMap } from "@/components/ChileMap";
 import { ProjectCard } from "@/components/ProjectCard";
 import { ProjectOverlay, type ProjectsState } from "@/components/ProjectOverlay";
+import { SimilaresConsulta } from "@/components/SimilaresConsulta";
 import type { ProjectSelection } from "@/map/projectLayers";
 
-import { useMapProjects } from "./data";
+import { loadSimilares, useMapProjects } from "./data";
 import { ProjectPanel } from "./ProjectPanel";
 
 import "@/map/projects.css";
+import "./similares-consulta.css";
 
 // The 3D Chile map (HIF-8/HIF-54), with the deck.gl project layer attached through ChileMap's
-// onMapReady and fed from the projects API (HIF-131). Its parts still live in components/ and
-// map/ until HIF-78 moves them here.
+// onMapReady and fed from the projects API (HIF-131). The same map is the similares consulta's
+// input (HIF-46): a double-click on any point fires the report, which renders beside the point
+// over this map. Its parts still live in components/ and map/ until HIF-78 moves them here.
 export function MapScreen() {
   const [map, setMap] = useState<MaplibreMap | null>(null);
   const [selection, setSelection] = useState<ProjectSelection>({ kind: "none" });
@@ -35,6 +38,7 @@ export function MapScreen() {
       {map !== null ? (
         <ProjectOverlay map={map} projects={projects} onSelect={setSelection} />
       ) : null}
+      {map !== null ? <SimilaresConsulta map={map} load={loadSimilares} /> : null}
       {/* One project opens its detail from the API; a hexagon of many keeps the card. */}
       {selection.kind === "project" ? (
         <div className="project-card">

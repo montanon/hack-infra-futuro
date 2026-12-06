@@ -90,6 +90,35 @@ def test_a_prediction_with_one_citation_is_none_and_says_why(
     assert result.prediction.note
 
 
+def test_each_similar_carries_the_coordinates_of_its_inventory_row(
+    session: Session, make_project: Callable[..., Expediente]
+) -> None:
+    subject_row = make_project()
+    make_project(id_expediente="2143763121", letra_tipologia="x.1", comunas="Pudahuel", lon=-70.7, lat=-33.5)
+    make_project(id_expediente="2152236746", letra_tipologia="x.1", comunas="Pudahuel", lon=-71.1, lat=-34.2)
+    result = similar_projects_for_expediente(session, str(subject_row.seia_id))
+    coords = {s.scored.id_expediente: (s.lon, s.lat) for s in result.similars}
+    assert coords["2143763121"] == (-70.7, -33.5)
+    assert coords["2152236746"] == (-71.1, -34.2)
+
+
+def test_a_similar_without_a_surveyed_point_carries_no_coordinates(
+    session: Session, make_project: Callable[..., Expediente]
+) -> None:
+    subject_row = make_project()
+    make_project(
+        id_expediente="2143763121",
+        letra_tipologia="x.1",
+        comunas="Pudahuel",
+        location=None,
+        location_quality="missing",
+    )
+    result = similar_projects_for_expediente(session, str(subject_row.seia_id))
+    similar = next(s for s in result.similars if s.scored.id_expediente == "2143763121")
+    assert similar.lon is None
+    assert similar.lat is None
+
+
 def test_coverage_lists_the_similars_whose_expediente_is_not_available(
     session: Session, make_project: Callable[..., Expediente]
 ) -> None:

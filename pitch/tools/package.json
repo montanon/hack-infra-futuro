@@ -1,0 +1,14 @@
+{
+  "name": "pitch-tools",
+  "private": true,
+  "type": "module",
+  "description": "Dev-only tools for pitch (geo build, headless verification, demo recording). Not a root workspace: npm install at the repo root and CI never install it.",
+  "scripts": {
+    "verify": "node verify.mjs",
+    "geo": "node build-geo.mjs"
+  },
+  "devDependencies": {
+    "mapshaper": "0.6.108",
+    "playwright": "1.49.1"
+  }
+}
