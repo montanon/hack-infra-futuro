@@ -4,7 +4,7 @@ import io
 from collections.abc import Iterator
 
 import pytest
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -13,14 +13,17 @@ from sqlmodel import SQLModel, col
 from hif_db.importing import ImportRunError, SourceRecord, run_import
 from hif_db.models import Comuna, ComunaAlias, DataSource, ImportRun, Region, SourceRecordEntity
 from hif_db.models import SourceRecord as StoredRecord
-from hif_db.provenance import DbProvenance, SourceInfo, payload_sha256
+from hif_db.provenance import DbProvenance, entity_key, payload_sha256
 from hif_db.repositories import ComunaAliasRepository
 from hif_db.service import DatabaseService
 from tests.db.import_probe import ChildRepository, ExplodingAdapter, FakeAdapter, ParentRepository, child, parent
 from tests.db.probe import ProbeBase
 
 ORDER = (ParentRepository, ChildRepository)
-INFO = SourceInfo(title="Fake source", kind="file", publisher="Nobody", licence="CC0-1.0")
+
+
+def info(licence: str = "CC0-1.0", slug: str = "fake-source") -> DataSource:
+    return DataSource(slug=slug, title="Fake source", kind="file", publisher="Nobody", licence=licence)
 
 
 @pytest.fixture
@@ -48,8 +51,9 @@ def source() -> FakeAdapter:
     )
 
 
-def load(db: DatabaseService, adapter: FakeAdapter, info: SourceInfo = INFO) -> None:
-    run_import(db, adapter, ORDER, batch_size=1, provenance=DbProvenance(info, ORDER), out=io.StringIO())
+def load(db: DatabaseService, adapter: FakeAdapter, source: DataSource | None = None) -> None:
+    recorder = DbProvenance(source or info(), ORDER)
+    run_import(db, adapter, ORDER, batch_size=1, provenance=recorder, out=io.StringIO())
 
 
 def runs(s: Session) -> list[ImportRun]:
@@ -70,7 +74,7 @@ def test_a_run_records_its_source_run_records_and_rows(db: DatabaseService) -> N
         assert set(stored) == {"p1", "p2"}
         assert stored["p1"].payload == {"ref": "p1"}
         assert stored["p1"].redacted_fields == ["titular_rut"]
-        assert stored["p1"].payload_sha256 == payload_sha256({"ref": "p1"})
+        assert stored["p1"].payload_sha256 == payload_sha256({"ref": "p1"}, ["titular_rut"])
         assert stored["p1"].first_run_id == stored["p1"].last_run_id == run.id
         links = s.execute(
             select(
@@ -78,10 +82,10 @@ def test_a_run_records_its_source_run_records_and_rows(db: DatabaseService) -> N
             ).join(StoredRecord, col(StoredRecord.id) == col(SourceRecordEntity.source_record_id))
         )
         assert {tuple(row) for row in links} == {
-            ("p1", "import_parent", "p1"),
-            ("p1", "import_child", "p1|a"),
-            ("p1", "import_child", "p1|b"),
-            ("p2", "import_parent", "p2"),
+            ("p1", "import_parent", '["p1"]'),
+            ("p1", "import_child", '["p1","a"]'),
+            ("p1", "import_child", '["p1","b"]'),
+            ("p2", "import_parent", '["p2"]'),
         }
 
 
@@ -100,12 +104,12 @@ def test_a_rerun_keeps_the_first_run_and_adds_no_links(db: DatabaseService) -> N
 def test_a_changed_payload_and_attribution_are_updated(db: DatabaseService) -> None:
     load(db, source())
     changed = FakeAdapter([rec("p1", parent("p1", "Uno"), note="revised")])
-    load(db, changed, SourceInfo(title="Fake source", kind="file", licence="CC-BY-4.0"))
+    load(db, changed, info(licence="CC-BY-4.0"))
     with db.read() as s:
         assert s.scalars(select(DataSource)).one().licence == "CC-BY-4.0"
         p1 = s.scalars(select(StoredRecord).where(col(StoredRecord.source_ref) == "p1")).one()
         assert p1.payload == {"ref": "p1", "note": "revised"}
-        assert p1.payload_sha256 == payload_sha256({"note": "revised", "ref": "p1"})
+        assert p1.payload_sha256 == payload_sha256({"note": "revised", "ref": "p1"}, ["titular_rut"])
 
 
 def test_a_failed_batch_leaves_no_record_and_the_run_is_failed(db: DatabaseService) -> None:
@@ -122,12 +126,79 @@ def test_a_failed_batch_leaves_no_record_and_the_run_is_failed(db: DatabaseServi
 
 def test_record_before_start_is_refused(session: Session) -> None:
     with pytest.raises(RuntimeError, match="start_run"):
-        DbProvenance(INFO, ORDER).record(session, 1, [])
+        DbProvenance(info(), ORDER).record(session, 1, [])
 
 
-def test_payload_hash_ignores_key_order() -> None:
+def test_payload_hash_ignores_key_order_and_sees_redaction() -> None:
     assert payload_sha256({"a": 1, "b": "ñ"}) == payload_sha256({"b": "ñ", "a": 1})
     assert payload_sha256({"a": 1}) != payload_sha256({"a": 2})
+    assert payload_sha256({"a": 1}, ["x", "y"]) == payload_sha256({"a": 1}, ["y", "x"])
+    assert payload_sha256({"a": 1}) != payload_sha256({"a": 1}, ["rut"])
+
+
+def test_entity_keys_keep_nulls_and_never_collide() -> None:
+    assert entity_key(["a|b", "c"]) != entity_key(["a", "b|c"])
+    assert entity_key(["2026-09-18", None]) == '["2026-09-18",null]'
+    assert entity_key(["01101"]) == '["01101"]'
+
+
+def _links(db: DatabaseService) -> set[tuple[str, str, str]]:
+    with db.read() as s:
+        rows = s.execute(
+            select(
+                col(StoredRecord.source_ref), col(SourceRecordEntity.entity_type), col(SourceRecordEntity.entity_key)
+            ).join(StoredRecord, col(StoredRecord.id) == col(SourceRecordEntity.source_record_id))
+        )
+        return {(ref, table, key) for ref, table, key in rows}
+
+
+def test_a_rejected_row_gets_no_link(db: DatabaseService) -> None:
+    load(db, FakeAdapter([rec("orphan", child("nobody", "x")), rec("p1", parent("p1", "Uno"))]))
+    assert _links(db) == {("p1", "import_parent", '["p1"]')}
+
+
+def test_a_record_repeated_in_a_batch_links_the_rows_of_every_copy(db: DatabaseService) -> None:
+    adapter = FakeAdapter([rec("p1", parent("p1", "Uno")), rec("p1", parent("p9", "Nueve"), note="second")])
+    run_import(db, adapter, ORDER, batch_size=2, provenance=DbProvenance(info(), ORDER), out=io.StringIO())
+    assert _links(db) == {("p1", "import_parent", '["p1"]'), ("p1", "import_parent", '["p9"]')}
+    with db.read() as s:
+        assert s.scalars(select(StoredRecord)).one().payload == {"ref": "p1", "note": "second"}
+
+
+def test_derived_rows_are_linked_to_their_record(db: DatabaseService) -> None:
+    load(db, source())
+    with db.transaction() as s:
+        run = runs(s)[0]
+        recorder = DbProvenance(info(), ORDER)
+        recorder.start_run(s, "fake-source", "1")
+        recorder.record(s, run.id, [rec("p2")], derived=[("p2", child("p1", "a")), ("p2", child("p1", "zz"))])
+    assert ("p2", "import_child", '["p1","a"]') in _links(db)
+    assert ("p2", "import_child", '["p1","zz"]') not in _links(db)  # never written: no link
+
+
+def test_a_reseen_record_is_no_longer_gone(db: DatabaseService) -> None:
+    load(db, source())
+    with db.transaction() as s:
+        s.execute(update(StoredRecord).values(gone_at=func.now()))
+    load(db, source())
+    with db.read() as s:
+        assert all(r.gone_at is None for r in s.scalars(select(StoredRecord)))
+
+
+def test_a_newly_redacted_field_is_stored(db: DatabaseService) -> None:
+    load(db, source())
+    redacted = SourceRecord(
+        source_ref="p2", payload={"ref": "p2"}, rows=(parent("p2", "Dos"),), redacted_fields=("titular_rut", "email")
+    )
+    load(db, FakeAdapter([redacted]))
+    with db.read() as s:
+        p2 = s.scalars(select(StoredRecord).where(col(StoredRecord.source_ref) == "p2")).one()
+        assert p2.redacted_fields == ["titular_rut", "email"]
+
+
+def test_a_recorder_for_another_source_is_refused(session: Session) -> None:
+    with pytest.raises(ValueError, match="other"):
+        DbProvenance(info(slug="other"), ORDER).start_run(session, "fake-source", "1")
 
 
 @pytest.fixture
