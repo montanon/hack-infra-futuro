@@ -38,7 +38,9 @@ EVENT_FACTS: Mapping[str, frozenset[str]] = {
     "qualify_favourably": frozenset({"within_5_dias_of_denuncia"}),
     "qualify_unfavourably": frozenset({"within_5_dias_of_denuncia"}),
     "file_reclamacion": frozenset({"within_reclamacion_period"}),
-    "deemed_rejection": frozenset({"decision_requested", "decision_period_lapsed"}),
+    "deemed_rejection": frozenset(
+        {"decision_requested", "decision_period_lapsed", "law_from_21850"}
+    ),  # ADR-0033: the spec models current law
     "sue_in_tribunal": frozenset({"within_court_period"}),
     "appeal_interlocutory": frozenset({"within_interlocutory_period"}),
     "file_casacion": frozenset({"within_casacion_period"}),
