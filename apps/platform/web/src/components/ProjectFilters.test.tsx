@@ -130,6 +130,49 @@ describe("ProjectFilters — years", () => {
   });
 });
 
+describe("ProjectFilters — collapse", () => {
+  it("collapses and expands, keeping a changed filter and not calling onChange", () => {
+    window.sessionStorage.clear();
+    const onToggleOutcome = vi.fn();
+    const { rerender } = render(<ProjectFilters {...props({ onToggleOutcome })} />);
+    const toggle = screen.getByRole("button", { name: "Ocultar filtros" });
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(toggle);
+    expect(screen.getByRole("button", { name: "Mostrar filtros" })).toHaveAttribute(
+      "aria-expanded",
+      "false"
+    );
+    expect(screen.queryByRole("checkbox", { name: OUTCOME_LABELS.aprobado })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar filtros" }));
+    expect(screen.getByRole("checkbox", { name: OUTCOME_LABELS.aprobado })).toBeVisible();
+    expect(onToggleOutcome).not.toHaveBeenCalled();
+
+    rerender(
+      <ProjectFilters {...props({ onToggleOutcome, outcomes: new Set(["no_aprobado"]) })} />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Ocultar filtros" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar filtros" }));
+    expect(screen.getByRole("checkbox", { name: OUTCOME_LABELS.aprobado })).not.toBeChecked();
+  });
+
+  it("persists the state in sessionStorage and starts collapsed when it is 1", () => {
+    window.sessionStorage.clear();
+    const first = render(<ProjectFilters {...props()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Ocultar filtros" }));
+    expect(window.sessionStorage.getItem("hif.mapFilters.collapsed")).toBe("1");
+    first.unmount();
+
+    render(<ProjectFilters {...props()} />);
+    expect(screen.getByRole("button", { name: "Mostrar filtros" })).toHaveAttribute(
+      "aria-expanded",
+      "false"
+    );
+    window.sessionStorage.clear();
+  });
+});
+
 describe("ProjectFilters — year range (J-26)", () => {
   it("never lets 'Desde' pass 'Hasta': the range is clamped, so it cannot cross", () => {
     const onYears = vi.fn();

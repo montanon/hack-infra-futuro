@@ -26,12 +26,17 @@ function matches(tipologia: Tipologia, query: string): boolean {
  * list also closes when the click lands outside or focus leaves — otherwise it would overlay
  * the map and swallow its clicks. What the consulta sends to the API is always the chosen
  * entry's letter — never the typed text.
+ *
+ * The root is a plain div, never a label wrapping the list: a click on non-interactive
+ * content inside a label is forwarded to the control (the label's activation behavior), so a
+ * list inside the label re-opened itself right after the option's own click closed it — the
+ * real-browser bug of HIF-159 that jsdom cannot see. The label associates by `htmlFor`.
  */
 export function TipologiaCombobox({ value, onChange }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const rootRef = useRef<HTMLLabelElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
 
   const options = TIPOLOGIAS.filter((t) => matches(t, query));
 
@@ -99,9 +104,10 @@ export function TipologiaCombobox({ value, onChange }: Props) {
   };
 
   return (
-    <label className="tipologia-combobox" ref={rootRef}>
-      Tipología
+    <div className="tipologia-combobox" ref={rootRef}>
+      <label htmlFor="tipologia-input">Tipología</label>
       <input
+        id="tipologia-input"
         name="tipologia"
         role="combobox"
         aria-expanded={open}
@@ -145,6 +151,6 @@ export function TipologiaCombobox({ value, onChange }: Props) {
           ))}
         </ul>
       )}
-    </label>
+    </div>
   );
 }

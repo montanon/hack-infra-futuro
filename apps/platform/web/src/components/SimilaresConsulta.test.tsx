@@ -20,6 +20,11 @@ vi.mock("maplibre-gl", async () => {
     setWorkerUrl: vi.fn(),
   };
 });
+// The similares are drawn by a deck.gl overlay, which needs WebGL; the fake keeps its layers.
+vi.mock("@deck.gl/maplibre", async () => {
+  const fake = await import("@/test/fakeMaplibre");
+  return { MapLibreOverlay: fake.FakeMapLibreOverlay };
+});
 
 type Load = (q: SimilaresQuery) => Promise<SimilaresResult>;
 
@@ -52,6 +57,34 @@ function chooseTipologia(match = /x\.1 — Centro de almacenamiento de datos/) {
   fireEvent.click(screen.getByRole("option", { name: match }));
 }
 
+/**
+ * The gesture flow (HIF-169): a double-click opens the selector, and only selecting a
+ * tipología in it fires the consulta for that point.
+ */
+function consultar(map: FakeMap, lng: number, lat: number) {
+  dblclick(map, lng, lat);
+  chooseTipologia();
+}
+
+/**
+ * The report as the wire delivers it (HIF-159): rows without a surveyed location carry no
+ * `lon`/`lat` keys at all — the API omits them — so at runtime they are `undefined`.
+ */
+function reportAsTheWireSendsIt(): SimilaresResult {
+  return JSON.parse(
+    JSON.stringify(fullReport(), (key, value: unknown) =>
+      key === "lon" || key === "lat" ? undefined : value
+    )
+  ) as SimilaresResult;
+}
+
+/** A report whose coordinates are finite but impossible: MapLibre rejects the frame. */
+function reportWithInvalidLatitude(): SimilaresResult {
+  const report = fullReport();
+  report.similars = report.similars.map((s) => ({ ...s, lat: 95 }));
+  return report;
+}
+
 describe("SimilaresConsulta", () => {
   beforeEach(() => {
     instances.length = 0;
@@ -74,133 +107,108 @@ describe("SimilaresConsulta", () => {
     expect(map.doubleClickZoom.disabled).toBe(true);
   });
 
-  it("fires the consulta for the double-clicked point and the chosen tipología", async () => {
+  it("shows no tipología selector before any double-click: the combobox is not permanent", () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
+
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  });
+
+  it("a double-click opens the tipología selector anchored to that point, firing nothing yet", () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    const map = makeMap();
+    renderConsulta(map, load);
     dblclick(map, -70.9, -33.1);
+
+    expect(combobox()).toBeInTheDocument();
+    expect(screen.getByTestId("punto-consulta")).toHaveTextContent("-33.1000, -70.9000");
+    // The gesture alone never consults: only a chosen tipología does.
+    expect(load).not.toHaveBeenCalled();
+    expect(FakeMarker.instances).toHaveLength(0);
+  });
+
+  it("keeps the open selector glued to its point while the map pans and zooms", () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    const map = makeMap();
+    renderConsulta(map, load);
+    dblclick(map, -70.9, -33.1);
+
+    const picker = screen.getByRole("dialog", { name: "Selector de tipología" });
+    const anchored = map.project({ lng: -70.9, lat: -33.1 });
+    expect(picker.style.left).toBe(`${String(anchored.x)}px`);
+    expect(picker.style.top).toBe(`${String(anchored.y)}px`);
+
+    act(() => {
+      map.jumpTo({ center: { lng: -71.2, lat: -33.8 }, zoom: 9 });
+    });
+
+    // The card re-projected with the camera: it still sits at its point.
+    const moved = map.project({ lng: -70.9, lat: -33.1 });
+    expect(picker.style.left).toBe(`${String(moved.x)}px`);
+    expect(picker.style.top).toBe(`${String(moved.y)}px`);
+    expect(moved).not.toEqual(anchored);
+  });
+
+  it("fires the consulta for the double-clicked point once the tipología is chosen", async () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    const map = makeMap();
+    renderConsulta(map, load);
+    consultar(map, -70.9, -33.1);
 
     expect(load).toHaveBeenCalledWith({ lon: -70.9, lat: -33.1, letraTipologia: "x.1" });
-    expect(await screen.findByText("Informe de proyectos similares")).toBeInTheDocument();
+    expect(await screen.findByText("Proyectos similares")).toBeInTheDocument();
   });
 
-  it("opens the full tipología list on click, before any typing", () => {
+  it("cancelling the selector before choosing leaves no active consulta", () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();
     renderConsulta(map, load);
-
-    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-    fireEvent.click(combobox());
-
-    const options = screen.getAllByRole("option");
-    // The whole official catalog is offered, not a few suggestions: dozens of entries,
-    // each named in natural language with its letter.
-    expect(options.length).toBeGreaterThan(50);
-    expect(
-      screen.getByRole("option", { name: /x\.1 — Centro de almacenamiento de datos/ })
-    ).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: /e\.1 — Aeropuertos/ })).toBeInTheDocument();
-  });
-
-  it("filters the list as the user types, in natural language", () => {
-    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
-    const map = makeMap();
-    renderConsulta(map, load);
-
-    fireEvent.click(combobox());
-    fireEvent.change(combobox(), { target: { value: "almacenamiento" } });
-
-    expect(
-      screen.getByRole("option", { name: /x\.1 — Centro de almacenamiento de datos/ })
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("option", { name: /Aeropuertos/ })).not.toBeInTheDocument();
-  });
-
-  it("chooses with the keyboard: arrows move through the list and Enter selects", async () => {
-    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
-    const map = makeMap();
-    renderConsulta(map, load);
-
-    fireEvent.click(combobox());
-    // The first option is pre-highlighted; one ArrowDown moves to the second (a.2).
-    fireEvent.keyDown(combobox(), { key: "ArrowDown" });
-    fireEvent.keyDown(combobox(), { key: "Enter" });
-
-    expect(combobox()).toHaveValue("a.2 — Drenaje o desecación");
-    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     dblclick(map, -70.9, -33.1);
-    expect(load).toHaveBeenCalledWith({ lon: -70.9, lat: -33.1, letraTipologia: "a.2" });
-    expect(await screen.findByText("Informe de proyectos similares")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar consulta" }));
+
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    expect(load).not.toHaveBeenCalled();
+    expect(FakeMarker.instances).toHaveLength(0);
+    expect(screen.queryByText("Proyectos similares")).not.toBeInTheDocument();
   });
 
-  it("closes the list on Escape without choosing a tipología", () => {
+  it("cancelling after a consulta leaves the map without an active consulta", async () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();
     renderConsulta(map, load);
+    consultar(map, -70.9, -33.1);
+    await screen.findByText("Proyectos similares");
+
+    // A new double-click reopens the selector; cancelling it clears everything.
+    dblclick(map, -71.5, -35.2);
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar consulta" }));
+
+    expect(screen.queryByText("Proyectos similares")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("punto-consulta")).not.toBeInTheDocument();
+    expect(FakeMarker.instances[0]?.removed).toBe(true);
+  });
+
+  it("closing the list with Escape keeps the selector open: the point is still being prepared", () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    const map = makeMap();
+    renderConsulta(map, load);
+    dblclick(map, -70.9, -33.1);
 
     fireEvent.click(combobox());
-    expect(screen.getByRole("listbox")).toBeInTheDocument();
     fireEvent.keyDown(combobox(), { key: "Escape" });
 
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-    // Nothing was chosen: the consulta is still refused.
-    dblclick(map, -70.9, -33.1);
+    expect(combobox()).toBeInTheDocument();
     expect(load).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert")).toHaveTextContent("tipología");
   });
 
-  it("closes the list when the click lands outside, without choosing a tipología", () => {
+  it("marks the chosen point visibly, on the map and in words", async () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();
     renderConsulta(map, load);
-
-    fireEvent.click(combobox());
-    expect(screen.getByRole("listbox")).toBeInTheDocument();
-    fireEvent.mouseDown(document.body);
-
-    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-    // Nothing was chosen: the consulta is still refused.
-    dblclick(map, -70.9, -33.1);
-    expect(load).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert")).toHaveTextContent("tipología");
-  });
-
-  it("closes the list when focus leaves the combobox, without choosing a tipología", () => {
-    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
-    const map = makeMap();
-    renderConsulta(map, load);
-
-    fireEvent.click(combobox());
-    expect(screen.getByRole("listbox")).toBeInTheDocument();
-    fireEvent.blur(combobox(), { relatedTarget: document.body });
-
-    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-  });
-
-  it("still selects the option the user clicks, even though the click blurs the input", () => {
-    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
-    const map = makeMap();
-    renderConsulta(map, load);
-
-    fireEvent.click(combobox());
-    const option = screen.getByRole("option", { name: /e\.1 — Aeropuertos/ });
-    // A real click on an option first presses the mouse (outside-close must spare it) and
-    // blurs the input with no focus target — the selection must still land.
-    fireEvent.mouseDown(option);
-    fireEvent.blur(combobox(), { relatedTarget: null });
-    fireEvent.click(option);
-
-    expect(combobox()).toHaveValue("e.1 — Aeropuertos");
-    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-  });
-
-  it("marks the chosen point visibly, on the map and in words", () => {
-    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
-    const map = makeMap();
-    renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
+    consultar(map, -70.9, -33.1);
+    await screen.findByText("Proyectos similares");
 
     const marker = FakeMarker.instances[0];
     expect(marker?.lngLat).toEqual({ lng: -70.9, lat: -33.1 });
@@ -208,14 +216,13 @@ describe("SimilaresConsulta", () => {
     expect(screen.getByTestId("punto-consulta")).toHaveTextContent("-33.1000, -70.9000");
   });
 
-  it("redoes the consulta on another double-click, moving the one marker instead of adding", async () => {
+  it("redoes the consulta from a new double-click, moving the one marker instead of adding", async () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
-    dblclick(map, -71.5, -35.2);
+    consultar(map, -70.9, -33.1);
+    await screen.findByText("Proyectos similares");
+    consultar(map, -71.5, -35.2);
 
     expect(load).toHaveBeenLastCalledWith({ lon: -71.5, lat: -35.2, letraTipologia: "x.1" });
     expect(load).toHaveBeenCalledTimes(2);
@@ -223,17 +230,15 @@ describe("SimilaresConsulta", () => {
     expect(FakeMarker.instances[0]?.lngLat).toEqual({ lng: -71.5, lat: -35.2 });
   });
 
-  it("refuses the consulta while no tipología is chosen", () => {
+  it("a double-click alone never fires a consulta: the choice is the trigger", () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();
     renderConsulta(map, load);
     dblclick(map, -70.9, -33.1);
 
     expect(load).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert")).toHaveTextContent("tipología");
-    // A refused consulta marks nothing: the marked point is always the queried one.
+    // A consulta that never fired marks nothing: the marked point is always the queried one.
     expect(FakeMarker.instances).toHaveLength(0);
-    expect(screen.queryByTestId("punto-consulta")).not.toBeInTheDocument();
   });
 
   it("never shows a slow earlier response over a newer point's consulta", async () => {
@@ -247,12 +252,12 @@ describe("SimilaresConsulta", () => {
     );
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
-    dblclick(map, -71.5, -35.2);
+    consultar(map, -70.9, -33.1);
+    consultar(map, -71.5, -35.2);
 
     // The newer point's fast response wins…
-    expect(await screen.findByTestId("punto-consulta")).toHaveTextContent("-35.2000, -71.5000");
+    await screen.findByText("Proyectos similares");
+    expect(screen.getByTestId("punto-consulta")).toHaveTextContent("-35.2000, -71.5000");
     expect(
       screen.getByRole("complementary", { name: "Cobertura del resultado" })
     ).toHaveTextContent("no comparable project in the inventory");
@@ -276,8 +281,7 @@ describe("SimilaresConsulta", () => {
     );
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
+    consultar(map, -70.9, -33.1);
 
     expect(screen.getByRole("status")).toHaveTextContent("Cargando informe");
     await act(async () => {
@@ -292,23 +296,49 @@ describe("SimilaresConsulta", () => {
       Promise.reject(new Error("No se pudo cargar el informe de proyectos similares"));
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
+    consultar(map, -70.9, -33.1);
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "No se pudo cargar el informe de proyectos similares"
     );
-    expect(screen.queryByText("Informe de proyectos similares")).not.toBeInTheDocument();
+    expect(screen.queryByText("Proyectos similares")).not.toBeInTheDocument();
+  });
+
+  it("renders the report when the similars carry no surveyed location, instead of hanging on the spinner (HIF-159)", async () => {
+    // Production payload: the API omits the coordinate keys for unsurveyed rows. Before the
+    // fix the drawing step turned them into NaN, MapLibre threw `Invalid LngLat object`, and
+    // the consulta spun forever with no feedback even though the API had answered 200.
+    const load = () => Promise.resolve(reportAsTheWireSendsIt());
+    const map = makeMap();
+    renderConsulta(map, load);
+    consultar(map, -70.9, -33.1);
+
+    expect(await screen.findByText("Proyectos similares")).toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    // Nothing could be drawn: no overlay added, no frame forced.
+    expect(map.controls).toEqual([]);
+    expect(map.fitBoundsCalls).toHaveLength(0);
+  });
+
+  it("ends the loading state with a visible error when drawing the result fails — never a spinner forever (HIF-159)", async () => {
+    const load = () => Promise.resolve(reportWithInvalidLatitude());
+    const map = makeMap();
+    renderConsulta(map, load);
+    consultar(map, -70.9, -33.1);
+
+    // MapLibre rejects the impossible frame; the consulta must surface that, not spin.
+    expect(await screen.findByRole("alert")).toHaveTextContent("Invalid LngLat latitude");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByText("Proyectos similares")).not.toBeInTheDocument();
   });
 
   it("renders an empty result as a report with coverage, not as an error", async () => {
     const load = () => Promise.resolve(emptyReport());
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
+    consultar(map, -70.9, -33.1);
 
-    expect(await screen.findByText("Informe de proyectos similares")).toBeInTheDocument();
+    expect(await screen.findByText("Proyectos similares")).toBeInTheDocument();
     expect(
       screen.getByRole("complementary", { name: "Cobertura del resultado" })
     ).toHaveTextContent("no comparable project in the inventory");
@@ -318,64 +348,22 @@ describe("SimilaresConsulta", () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();
     renderConsulta(map, load);
+    dblclick(map, -70.9, -33.1);
 
     expect(screen.queryByLabelText("Latitud")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Longitud")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Consultar" })).not.toBeInTheDocument();
   });
 
-  it("removes the marker and restores the zoom gesture when it unmounts", () => {
+  it("removes the marker and restores the zoom gesture when it unmounts", async () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();
     const { unmount } = renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
+    consultar(map, -70.9, -33.1);
+    await screen.findByText("Proyectos similares");
 
     unmount();
     expect(FakeMarker.instances[0]?.removed).toBe(true);
     expect(map.doubleClickZoom.disabled).toBe(false);
-  });
-
-  it("leaves 'Cargando informe…' for an error with a retry when the report fails (J-21)", async () => {
-    const load = vi
-      .fn<Load>()
-      .mockRejectedValueOnce(new Error("No se pudo cargar el informe de proyectos similares"))
-      .mockResolvedValueOnce(fullReport());
-    const map = makeMap();
-    renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.6, -33.4);
-
-    expect(await screen.findByRole("alert")).toHaveTextContent("No se pudo cargar el informe");
-    expect(screen.queryByText("Cargando informe…")).toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
-
-    expect(load).toHaveBeenCalledTimes(2);
-    expect(load.mock.calls[1]?.[0]).toEqual(load.mock.calls[0]?.[0]);
-    expect(await screen.findByText("Informe de proyectos similares")).toBeInTheDocument();
-  });
-
-  it("shows an error, not a stuck loading line, when the response cannot be drawn", async () => {
-    // What an empty error body used to reach the panel as: a resolved call with no report.
-    const load = vi.fn<Load>(() => Promise.resolve(undefined as unknown as SimilaresResult));
-    const map = makeMap();
-    renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.6, -33.4);
-
-    expect(await screen.findByRole("alert")).toBeInTheDocument();
-    expect(screen.queryByText("Cargando informe…")).toBeNull();
-    expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
-  });
-
-  it("tells the screen a consulta started, so it can clear what would cover the report", () => {
-    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
-    const onConsulta = vi.fn();
-    const map = makeMap();
-    render(<SimilaresConsulta map={map as never} load={load} onConsulta={onConsulta} />);
-    chooseTipologia();
-    dblclick(map, -70.6, -33.4);
-    expect(onConsulta).toHaveBeenCalledTimes(1);
   });
 });

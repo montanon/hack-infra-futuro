@@ -8,6 +8,7 @@ rest. The report prints document types and expediente ids only: both are public 
 """
 
 import argparse
+import re
 import sys
 from collections import Counter
 from dataclasses import dataclass, field
@@ -17,7 +18,15 @@ from pathlib import Path
 
 from platform_api.services.seia_fsm_gen import Actor, Event, Rejection, State, Transition, regime_fact, step
 from scripts.seia_replay.clock import OUTSIDE_CALENDAR, Deadline, Participation, deadline_after, due
-from scripts.seia_replay.doc_types import ADMITS, OPENS_INVALIDACION, NotModelled, Skip, Step, classify
+from scripts.seia_replay.doc_types import (
+    ADMITS,
+    INVALIDACION_KIND,
+    OPENS_INVALIDACION,
+    NotModelled,
+    Skip,
+    Step,
+    classify,
+)
 from scripts.seia_replay.manifest import SANTIAGO, Doc, read_case
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -97,6 +106,13 @@ class CaseReport:
     clock: Counter[str] = field(default_factory=Counter)  # clock events fired, by event
 
 
+_DECIDES: dict[Event, str] = {
+    Event.OPEN_INVALIDACION: "invalidacion_pending",
+    Event.REJECT_INVALIDACION: "invalidacion_pending",
+    Event.REJECT_REPOSICION: "reposicion_pending",
+}
+
+
 def _events(mapping: Step, rca: Outcome, expediente: str) -> tuple[Event, ...]:
     if not mapping.qualifies:
         return mapping.events
@@ -116,11 +132,16 @@ def _record(report: CaseReport, accepted: Transition, asserts: frozenset[str], d
 
 
 def _admitted(docs: list[Doc]) -> set[tuple[str, str]]:
-    """The appeal groups the SEA admitted: a reclamación admitted, or an invalidación opened."""
+    """The appeal groups the SEA admitted: a reclamación admitted, or an invalidación opened. An
+    opening admits only an invalidación's own group (HIF-174)."""
     return {
         (d.part, d.group)
         for d in docs
-        if d.part == "recursos" and (ADMITS.match(d.doc_type) or OPENS_INVALIDACION.match(d.doc_type))
+        if d.part == "recursos"
+        and (
+            ADMITS.match(d.doc_type)
+            or (OPENS_INVALIDACION.match(d.doc_type) and re.search(INVALIDACION_KIND, d.group_kind, re.IGNORECASE))
+        )
     }
 
 
@@ -194,6 +215,7 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
     rounds = Participation()
     admitted = _admitted(docs)
     pending: list[Deadline] = []
+    pac_started = False
 
     for n, doc in enumerate(docs, start=1):
         for deadline in due(pending, doc.date.date()):
@@ -212,7 +234,15 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
         asserts = mapping.asserts | (mapping.if_admitted if (doc.part, doc.group) in admitted else frozenset())
         # close_pac needs an open PAC; the check above refused a close of a PAC that is not open.
         pac_open = {"pac_open"} if mapping.closes == "pac" else set()
-        facts = frozenset(base | asserts | closed | pac_open | {regime_fact(doc.date.date())})  # ADR-0033
+        pcpi_open = {"pcpi_open"} if mapping.closes == "pcpi" else set()
+        # open_pac needs a PAC not opened nor closed before: the record's first PAC opening.
+        pac_unopened = {"pac_unopened"} if mapping.opens == "pac" and not pac_started else set()
+        regime = {regime_fact(doc.date.date())}  # ADR-0033
+        # A document deciding a recurso shows one was pending, as the record has it.
+        recurso = {fact for event, fact in _DECIDES.items() if event in mapping.events}
+        facts = frozenset(base | asserts | closed | pac_open | pcpi_open | pac_unopened | regime | recurso)
+        if "pac" in (mapping.opens, mapping.closes):
+            pac_started = True
         if mapping.opens:
             rounds.opens(mapping.opens, n)
         results = [step(state, event, mapping.actor, facts) for event in _events(mapping, rca, expediente)]

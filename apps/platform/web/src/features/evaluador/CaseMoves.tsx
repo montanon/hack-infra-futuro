@@ -1,7 +1,7 @@
 import { Button, Card, EmptyState, Notice, Stack, Text } from "@hif/web/ui";
 
 import { useTakeMove, type CaseActor, type Move } from "./data";
-import { eventLabel, stateLabel } from "./labels";
+import { eventLabel, guardLabel, stateLabel } from "./labels";
 
 interface Props {
   caseId: number;
@@ -42,7 +42,7 @@ export function CaseMoves({ caseId, actor, moves }: Props) {
               <Text size="sm">Fundamento: {move.legal_source}</Text>
               {move.missing_guards.length > 0 && (
                 <Text size="sm" tone="muted">
-                  Falta acreditar: {move.missing_guards.join(", ")}
+                  Falta acreditar: {move.missing_guards.map(guardLabel).join(", ")}
                 </Text>
               )}
             </Stack>

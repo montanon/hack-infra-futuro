@@ -44,6 +44,31 @@ describe("LandingScreen", () => {
     expect(screen.queryByText(/un agente que/i)).not.toBeInTheDocument();
   });
 
+  it("offers the map and sign-in, and no link to the old ciudadanos or titulares screens", () => {
+    render(<LandingScreen />);
+    expect(screen.getByRole("link", { name: "Ingresar" })).toHaveAttribute(
+      "href",
+      "?screen=ingresar"
+    );
+    const hrefs = screen.getAllByRole("link").map((l) => l.getAttribute("href") ?? "");
+    expect(hrefs).toContain("?screen=mapa");
+    expect(hrefs.filter((h) => /screen=(ciudadanos|titulares)/.test(h))).toEqual([]);
+  });
+
+  it("explains citizen observations with their legal source", () => {
+    render(<LandingScreen />);
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Qué es una observación ciudadana" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "La autoridad responde cada observación en la resolución final (RCA). Si no fue considerada, quien la hizo puede reclamar."
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByText(/60 días hábiles/)).toBeInTheDocument();
+    expect(screen.getByText(/Ley 19\.300, arts\. 20, 29 y 30 bis/)).toBeInTheDocument();
+  });
+
   it("says it sends nothing to the SEIA", () => {
     render(<LandingScreen />);
     expect(screen.getByText(/No envía nada al SEIA/)).toBeInTheDocument();

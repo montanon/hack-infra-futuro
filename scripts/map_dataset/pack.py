@@ -20,12 +20,17 @@ empty string or a ``0`` standing in for "unknown" (a real year is never ``0``).
 (:mod:`scripts.map_dataset.territory`) could not reconcile the coordinate with Chile's territory
 plus its marine buffer (HIF-70); the row stays, with the published coordinates untouched —
 flagged, never corrected.
+``location_unvalidated`` is ``true`` for rows that come from the kernel's SEIA snapshot rather
+than the SEA's validated-location export (HIF-167): real projects whose declared coordinates
+never passed the SEA's validation. They carry no SNIFA comuna/sector and are not territorially
+re-checked; the map draws them muted and the UI discloses their count.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from scripts.map_dataset.geojson import ProjectPoint
+from scripts.map_dataset.kernel import KernelProject
 from scripts.map_dataset.snifa import Enrichment
 from scripts.map_dataset.status import parse_estilo
 
@@ -40,6 +45,7 @@ COLUMNS = [
     "sector",
     "year",
     "location_suspect",
+    "location_unvalidated",
 ]
 
 Row = list[int | str | float | bool | None]
@@ -58,6 +64,7 @@ class Dataset:
     with_year: int
     unknown_status: int
     location_suspect: int
+    location_unvalidated: int
 
 
 class _StringTable:
@@ -76,16 +83,39 @@ class _StringTable:
         return self._index[value]
 
 
+def kernel_row(project: KernelProject) -> Row:
+    """Pack one kernel-only project: flagged ``location_unvalidated``, no SNIFA enrichment, and
+    ``location_suspect`` false because its coordinates were never territorially re-checked."""
+    return [
+        project.expediente_id,
+        project.name or None,
+        project.lon,
+        project.lat,
+        project.instrument,
+        project.status,
+        None,
+        None,
+        project.year,
+        False,
+        True,
+    ]
+
+
 def build_dataset(
     points: list[ProjectPoint],
     names: dict[int, str],
     enrichment: dict[int, Enrichment],
     in_territory: Callable[[float, float], bool],
+    kernel: Sequence[KernelProject] = (),
 ) -> Dataset:
     """Join the GeoJSON points, the KMZ names and the SNIFA enrichment into one :class:`Dataset`.
 
     ``in_territory`` is the territorial validation (:meth:`Territory.covers`): a point it
     rejects is packed with ``location_suspect`` true, its coordinates unmodified.
+
+    ``kernel`` is the kernel's SEIA inventory (HIF-167): rows the validated export lacks are
+    appended flagged ``location_unvalidated`` — never duplicated, never re-flagging an export
+    row — so a similares marker never lands where the base map shows nothing.
     """
     comunas = _StringTable()
     sectors = _StringTable()
@@ -119,17 +149,30 @@ def build_dataset(
                 sector_idx,
                 year,
                 suspect,
+                False,
             ]
         )
+
+    export_ids = {point.expediente_id for point in points}
+    location_unvalidated = 0
+    for project in kernel:
+        if project.expediente_id in export_ids:
+            continue
+        rows.append(kernel_row(project))
+        location_unvalidated += 1
+        with_year += project.year is not None
+        if project.status is None:
+            unknown_status += 1
 
     return Dataset(
         comunas=comunas.values,
         sectors=sectors.values,
         rows=rows,
-        total=len(points),
+        total=len(rows),
         with_comuna=with_comuna,
         with_sector=with_sector,
         with_year=with_year,
         unknown_status=unknown_status,
         location_suspect=location_suspect,
+        location_unvalidated=location_unvalidated,
     )

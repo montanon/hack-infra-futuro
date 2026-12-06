@@ -3,6 +3,9 @@
  * by expediente coverage, connector lines back to the consulted point, one automatic frame for
  * the whole set, replacement — never accumulation — on re-run, and nothing drawn for an empty
  * result. Split out of SimilaresConsulta.test.tsx under the megafile limit.
+ *
+ * The result is drawn by a deck.gl overlay, on the same plane as the inventory points, so a
+ * similar's ring sits on its project's point (HIF-188).
  */
 import { act } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -13,9 +16,8 @@ import {
   FIT_OPTIONS,
   SIMILARES_LINES_LAYER_ID,
   SIMILARES_MARKERS_LAYER_ID,
-  SIMILARES_SOURCE_ID,
 } from "@/map/similaresLayers";
-import { FakeGeoJSONSource, FakeMap, FakeMarker, instances } from "@/test/fakeMaplibre";
+import { FakeMap, FakeMapLibreOverlay, FakeMarker, instances } from "@/test/fakeMaplibre";
 import { emptyReport, fullReport } from "@/test/similaresFixtures";
 
 import { SimilaresConsulta } from "./SimilaresConsulta";
@@ -31,6 +33,11 @@ vi.mock("maplibre-gl", async () => {
     Marker: fake.FakeMarker,
     setWorkerUrl: vi.fn(),
   };
+});
+// deck.gl's overlay needs WebGL; the fake keeps the layers it is handed.
+vi.mock("@deck.gl/maplibre", async () => {
+  const fake = await import("@/test/fakeMaplibre");
+  return { MapLibreOverlay: fake.FakeMapLibreOverlay };
 });
 
 type Load = (q: SimilaresQuery) => Promise<SimilaresResult>;
@@ -57,75 +64,78 @@ function chooseTipologia() {
   fireEvent.click(screen.getByRole("option", { name: /x\.1 — Centro de almacenamiento de datos/ }));
 }
 
-interface PaintedLayer {
+/** The gesture flow: a double-click opens the selector, and choosing in it fires the consulta. */
+function consultar(map: FakeMap, lng: number, lat: number) {
+  dblclick(map, lng, lat);
+  chooseTipologia();
+}
+
+interface DrawnLayer {
   id: string;
-  paint?: Record<string, unknown>;
+  data: unknown[];
+  [prop: string]: unknown;
 }
 
-function drawnSource(map: FakeMap): FakeGeoJSONSource {
-  return map.getSource(SIMILARES_SOURCE_ID) as FakeGeoJSONSource;
+/** The overlays the consulta put on the map; at most one at a time. */
+function overlaysOn(map: FakeMap): FakeMapLibreOverlay[] {
+  return map.controls.filter((c) => c instanceof FakeMapLibreOverlay);
 }
 
-function drawnFeatures(map: FakeMap, kind: "marker" | "line") {
-  const fc = drawnSource(map).data as {
-    features: { geometry: { type: string }; properties: { kind: string } }[];
-  };
-  return fc.features.filter((f) => f.properties.kind === kind);
+function drawnLayer(map: FakeMap, id: string): DrawnLayer {
+  const [overlay] = overlaysOn(map);
+  if (overlay === undefined) throw new Error("no deck.gl overlay on the map");
+  const layer = overlay.layers.find((l) => (l as { id: string }).id === id) as
+    { props: DrawnLayer } | undefined;
+  if (layer === undefined) throw new Error(`layer ${id} was never drawn`);
+  return layer.props;
 }
 
-function paintedLayer(map: FakeMap, id: string): PaintedLayer {
-  const entry = map.addedLayers.find((e) => e.layer.id === id);
-  if (entry === undefined) throw new Error(`layer ${id} was never added`);
-  return entry.layer;
+type Accessor = (d: unknown, info: { index: number }) => unknown;
+
+function evaluate(layer: DrawnLayer, name: string): unknown[] {
+  const value = layer[name];
+  return layer.data.map((d, index) =>
+    typeof value === "function" ? (value as Accessor)(d, { index }) : value
+  );
 }
 
 describe("SimilaresConsulta on the map", () => {
   beforeEach(() => {
     instances.length = 0;
     FakeMarker.instances.length = 0;
-    FakeGeoJSONSource.instances.length = 0;
+    FakeMapLibreOverlay.instances.length = 0;
   });
 
   it("draws each similar at its real coordinates and a line back to the consulted point", async () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
+    consultar(map, -70.9, -33.1);
+    await screen.findByText("Proyectos similares");
 
-    const markers = drawnFeatures(map, "marker") as unknown as {
-      geometry: { coordinates: [number, number] };
-      properties: Record<string, unknown>;
-    }[];
-    expect(markers.map((m) => m.geometry.coordinates)).toEqual([
+    const markers = drawnLayer(map, SIMILARES_MARKERS_LAYER_ID);
+    expect(evaluate(markers, "getPosition")).toEqual([
       [-70.7, -33.5],
       [-71.1, -34.2],
     ]);
-    expect(markers[0]?.properties).toMatchObject({ id_expediente: "2161802015", coverage: "full" });
-    expect(markers[1]?.properties).toMatchObject({
-      id_expediente: "9999999999",
-      coverage: "sin_expediente",
-    });
-
-    const lines = drawnFeatures(map, "line") as unknown as {
-      geometry: { coordinates: [number, number][] };
-    }[];
-    expect(lines[0]?.geometry.coordinates).toEqual([
-      [-70.9, -33.1],
-      [-70.7, -33.5],
+    expect(markers.data).toMatchObject([
+      { id_expediente: "2161802015", coverage: "full" },
+      { id_expediente: "9999999999", coverage: "sin_expediente" },
     ]);
-    expect(map.getLayer(SIMILARES_LINES_LAYER_ID)).toBeDefined();
-    expect(map.getLayer(SIMILARES_MARKERS_LAYER_ID)).toBeDefined();
+
+    const lines = drawnLayer(map, SIMILARES_LINES_LAYER_ID);
+    expect(evaluate(lines, "getSourcePosition")[0]).toEqual([-70.9, -33.1, 0]);
+    expect(evaluate(lines, "getTargetPosition")[0]).toEqual([-70.7, -33.5]);
+    // Never MapLibre layers: those drape on the terrain and drift off the inventory points.
+    expect(map.addedLayers).toEqual([]);
   });
 
   it("frames the consulted point and every similar, with padding and no hard cut", async () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
+    consultar(map, -70.9, -33.1);
+    await screen.findByText("Proyectos similares");
 
     expect(map.fitBoundsCalls).toHaveLength(1);
     const call = map.fitBoundsCalls[0];
@@ -140,41 +150,29 @@ describe("SimilaresConsulta on the map", () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
+    consultar(map, -70.9, -33.1);
+    await screen.findByText("Proyectos similares");
 
-    const markers = paintedLayer(map, SIMILARES_MARKERS_LAYER_ID);
-    const color = markers.paint?.["circle-color"] as unknown[];
-    const opacity = markers.paint?.["circle-opacity"] as unknown[];
-    // A match on the coverage property: full and sin_expediente get different ink.
-    expect(color[0]).toBe("match");
-    expect(color[1]).toEqual(["get", "coverage"]);
-    expect(color).toContain("full");
-    expect(color).toContain("sin_expediente");
-    const fullColor = color[color.indexOf("full") + 1];
-    const mutedColor = color[color.indexOf("sin_expediente") + 1];
+    const markers = drawnLayer(map, SIMILARES_MARKERS_LAYER_ID);
+    const [fullColor, mutedColor] = evaluate(markers, "getLineColor");
     expect(fullColor).not.toEqual(mutedColor);
-    expect(opacity[opacity.indexOf("full") + 1]).toBeGreaterThan(
-      opacity[opacity.indexOf("sin_expediente") + 1] as number
-    );
+    const [fullWidth, mutedWidth] = evaluate(markers, "getLineWidth") as number[];
+    expect(fullWidth).toBeGreaterThan(mutedWidth ?? Infinity);
   });
 
   it("replaces the previous result on a re-run instead of accumulating markers", async () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
-    dblclick(map, -71.5, -35.2);
+    consultar(map, -70.9, -33.1);
+    await screen.findByText("Proyectos similares");
+    consultar(map, -71.5, -35.2);
     await screen.findByTestId("punto-consulta");
 
-    // One source ever, rewritten through setData: still exactly two markers, not four.
-    expect(FakeGeoJSONSource.instances).toHaveLength(1);
-    expect(drawnSource(map).setDataCalls).toHaveLength(1);
-    expect(drawnFeatures(map, "marker")).toHaveLength(2);
-    expect(drawnFeatures(map, "line")).toHaveLength(2);
+    // One overlay ever, its layers rewritten: still exactly two markers, not four.
+    expect(FakeMapLibreOverlay.instances).toHaveLength(1);
+    expect(drawnLayer(map, SIMILARES_MARKERS_LAYER_ID).data).toHaveLength(2);
+    expect(drawnLayer(map, SIMILARES_LINES_LAYER_ID).data).toHaveLength(2);
     expect(map.fitBoundsCalls).toHaveLength(2);
     expect(map.fitBoundsCalls[1]?.bounds).toEqual([
       [-71.5, -35.2],
@@ -186,11 +184,10 @@ describe("SimilaresConsulta on the map", () => {
     const load = () => Promise.resolve(emptyReport());
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
+    consultar(map, -70.9, -33.1);
+    await screen.findByText("Proyectos similares");
 
-    expect(map.getSource(SIMILARES_SOURCE_ID)).toBeUndefined();
+    expect(overlaysOn(map)).toEqual([]);
     expect(map.fitBoundsCalls).toHaveLength(0);
     // The coverage story still shows in the panel, as today.
     expect(
@@ -204,15 +201,14 @@ describe("SimilaresConsulta on the map", () => {
     );
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
-    expect(drawnFeatures(map, "marker")).toHaveLength(2);
+    consultar(map, -70.9, -33.1);
+    await screen.findByText("Proyectos similares");
+    expect(drawnLayer(map, SIMILARES_MARKERS_LAYER_ID).data).toHaveLength(2);
 
-    dblclick(map, -71.5, -35.2);
+    consultar(map, -71.5, -35.2);
     await act(async () => Promise.resolve());
 
-    expect(drawnFeatures(map, "marker")).toHaveLength(0);
+    expect(drawnLayer(map, SIMILARES_MARKERS_LAYER_ID).data).toHaveLength(0);
     expect(map.fitBoundsCalls).toHaveLength(1);
   });
 
@@ -220,16 +216,14 @@ describe("SimilaresConsulta on the map", () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
+    consultar(map, -70.9, -33.1);
+    await screen.findByText("Proyectos similares");
 
     fireEvent.click(screen.getByRole("button", { name: "Limpiar consulta" }));
 
-    expect(map.removedLayers).toEqual([SIMILARES_MARKERS_LAYER_ID, SIMILARES_LINES_LAYER_ID]);
-    expect(map.removedSources).toEqual([SIMILARES_SOURCE_ID]);
+    expect(overlaysOn(map)).toEqual([]);
     expect(FakeMarker.instances[0]?.removed).toBe(true);
-    expect(screen.queryByText("Informe de proyectos similares")).not.toBeInTheDocument();
+    expect(screen.queryByText("Proyectos similares")).not.toBeInTheDocument();
     expect(screen.queryByTestId("punto-consulta")).not.toBeInTheDocument();
   });
 
@@ -239,27 +233,24 @@ describe("SimilaresConsulta on the map", () => {
     );
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
-    expect(drawnFeatures(map, "marker")).toHaveLength(2);
+    consultar(map, -70.9, -33.1);
+    await screen.findByText("Proyectos similares");
+    expect(drawnLayer(map, SIMILARES_MARKERS_LAYER_ID).data).toHaveLength(2);
 
-    dblclick(map, -71.5, -35.2);
+    consultar(map, -71.5, -35.2);
     await screen.findByRole("alert");
 
-    expect(map.removedSources).toEqual([SIMILARES_SOURCE_ID]);
+    expect(overlaysOn(map)).toEqual([]);
   });
 
-  it("removes the result layers and source when it unmounts", async () => {
+  it("removes the result overlay when it unmounts", async () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();
     const { unmount } = renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
+    consultar(map, -70.9, -33.1);
+    await screen.findByText("Proyectos similares");
 
     unmount();
-    expect(map.removedLayers).toEqual([SIMILARES_MARKERS_LAYER_ID, SIMILARES_LINES_LAYER_ID]);
-    expect(map.removedSources).toEqual([SIMILARES_SOURCE_ID]);
+    expect(overlaysOn(map)).toEqual([]);
   });
 });
