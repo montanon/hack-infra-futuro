@@ -4,33 +4,46 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@hif/web/qu
 import { useRef } from "react";
 
 import { applyCaseEvent, getCase, newIdempotencyKey } from "@/api/client";
-import type { Case } from "@/api/client";
-
-import type { EvaluatorActor } from "./role";
+import type { Case, CaseEventRequest } from "@/api/client";
 
 export type { Case, StepRejected } from "@/api/client";
 export type Move = Case["enabled"][number];
 export type TimelineEntry = Case["history"][number];
+/** Anyone who may take a step from the platform; the clock is the system's own. */
+export type CaseActor = Exclude<CaseEventRequest["actor"], "clock">;
+
+/** Every actor's view of one case shares this key prefix, so one step refreshes them all. */
+const caseKey = (caseId: number) => ["evaluador", "case", caseId] as const;
+
+/**
+ * Whether the case is a demo run. `mode` joins CaseOut with HIF-139 (#134); until the schema
+ * has it, a case without the field is not a simulation. Once `make gen-api` brings it in, this
+ * becomes `c.mode === "simulation"`.
+ */
+export function isSimulation(c: Case): boolean {
+  return "mode" in c && c.mode === "simulation";
+}
 
 /** The case with the moves `actor` may take now (`enabled`) and its history. */
-export const caseQuery = (caseId: number, actor: EvaluatorActor) =>
+export const caseQuery = (caseId: number, actor: CaseActor) =>
   queryOptions({
-    queryKey: ["evaluador", "case", caseId, actor],
+    queryKey: [...caseKey(caseId), actor],
     queryFn: () => getCase(caseId, actor),
   });
 
-export function useCase(caseId: number, actor: EvaluatorActor) {
+export function useCase(caseId: number, actor: CaseActor) {
   return useQuery(caseQuery(caseId, actor));
 }
 
 /**
  * Takes one move through the kernel. A refusal resolves (not throws) with the kernel's reason and
- * legal source, and the case is read again (another writer may have moved it); a step taken
- * replaces the cached case, so the view shows the new state at once. A retry after a failed send
+ * legal source. A step taken replaces this actor's cached case, so the view shows the new state at
+ * once; either way every actor's view of the case is read again (another writer may have moved
+ * it, and the others' moves change with the state). A retry after a failed send
  * reuses that move's idempotency key, so a step the server took but whose answer was lost is not
  * taken twice; the key is dropped once the kernel has answered.
  */
-export function useTakeMove(caseId: number, actor: EvaluatorActor) {
+export function useTakeMove(caseId: number, actor: CaseActor) {
   const client = useQueryClient();
   const keys = useRef(new Map<Move["event"], string>());
   const keyFor = (move: Move["event"]) => {
@@ -47,7 +60,7 @@ export function useTakeMove(caseId: number, actor: EvaluatorActor) {
     onSuccess: (outcome, move) => {
       keys.current.delete(move);
       if (outcome.ok) client.setQueryData(query.queryKey, outcome.case);
-      else void client.invalidateQueries({ queryKey: query.queryKey });
+      void client.invalidateQueries({ queryKey: caseKey(caseId) });
     },
   });
 }

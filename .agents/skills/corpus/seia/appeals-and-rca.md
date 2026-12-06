@@ -1,5 +1,5 @@
 # Appeals, courts and the RCA
-- Sources: Ley 19.300 arts. 20-25 septies via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (BCN version 2026-10-17, in force 2026-11-01; arts. 88 for días hábiles), Ley 21.850 arts. 11, 14 and noveno transitorio (Diario Oficial 2026-10-17), DS 40/2012 arts. 59-66 and 77-81 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21), https://tribunalambiental.cl/funciones-y-competencia/, https://tribunalambiental.cl/quienes-pueden-iniciar-una-causa/, https://tribunalambiental.cl/preguntas-frecuentes/, Ley 19.880 arts. 15, 21, 25, 53, 54, 57, 59, 62 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=210676 (BCN version 2026-10-17; art. 53 version 2026-10-17), Ley 20.600 arts. 17 N° 5, 6, 8 and 18 N° 5, 7 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1041361 (BCN version 2026-10-17), Ley 19.300 arts. 15 bis, 18 bis, 20 e, 24 bis rechecked 2026-12-06; SEA Instructivo Procedimientos Administrativos (May 2025) at https://www.sea.gob.cl/sites/default/files/imce/archivos/2025/05/14/Instructivo%20Procedimientos%20Administrativos%202025.pdf
+- Sources: Ley 19.300 arts. 20-25 septies via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (BCN version 2026-10-17, in force 2026-11-01; arts. 88 for días hábiles), Ley 21.850 arts. 11, 14 and noveno transitorio (Diario Oficial 2026-10-17), DS 40/2012 arts. 59-66 and 77-81 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21), https://tribunalambiental.cl/funciones-y-competencia/, https://tribunalambiental.cl/quienes-pueden-iniciar-una-causa/, https://tribunalambiental.cl/preguntas-frecuentes/, Ley 19.880 arts. 15, 21, 25, 53, 54, 57, 59, 62 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=210676 (BCN version 2026-10-17; art. 53 version 2026-10-17), Ley 20.600 arts. 17 N° 5, 6, 8 and 18 N° 5, 7 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1041361 (BCN version 2026-10-17), Ley 19.300 arts. 15 bis, 18 bis, 20 e, 24 bis rechecked 2026-12-06; SEA Instructivo Procedimientos Administrativos (May 2025) at https://www.sea.gob.cl/sites/default/files/imce/archivos/2025/05/14/Instructivo%20Procedimientos%20Administrativos%202025.pdf; pre-Ley 21.850 texts: Ley 19.300 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667&idVersion=2020-06-01 (served version 2020-01-23) and idVersion=2025-06-01 (served 2024-04-10), Ley 19.880 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=210676&idVersion=2020-06-01 (served 2017-02-23), Ley 20.600 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1041361&idVersion=2020-06-01 (served 2017-09-05) and idVersion=2025-06-01 (served 2022-06-13), read 2026-12-06
 - Last verified: 2026-12-06
 - Confidence: official
 
@@ -74,6 +74,32 @@ reclamación (art. 18 N° 5).
   expediente's "Recursos Administrativos" tab, with states "Admisión a trámite", "No admitido",
   "Resuelto (acogido / rechazado / acogido parcialmente)" and "Invalidado" (SEA instructivo
   2025, part on invalidación and revisión).
+
+## Before Ley 21.850 (acts up to 2026-10-31)
+
+The kernel applies the law in force on each act's date (ADR-0033). Ley 21.850 has no
+transitional rule for pending cases (`reforms.md`), so an act before 2026-11-01 follows these
+rules. A cell is confidence `official` (read in BCN's dated versions in Sources) unless it is
+marked `second-hand` or `unverified`.
+
+| Rule | Before Ley 21.850 | From 2026-11-01 | Source (pre-reform) |
+|---|---|---|---|
+| Reclamación: who | The proponent (art. 20 inc. 1); PAC observers whose observations were not "debidamente consideradas" (arts. 29 inc. 4, 30 bis inc. 5) | Same, standing limited to the reclamación's arguments | Ley 19.300 arts. 20, 29, 30 bis (versions 2020-01-23, 2024-04-10) |
+| Reclamación: deadline | 30 días from notification | 30 días | art. 20 inc. 1 |
+| Reclamación: who decides, in how long | DIA: Director Ejecutivo; EIA: Comité de Ministros; "plazo fatal de treinta o sesenta días" from filing | Same bodies; counted from the day after the last recurso; deemed rejection by certificate (art. 20 g) | art. 20 inc. 1 |
+| Reclamación: sectoral reports | The Comité must "solicitar siempre" reports on an EIA | Exceptional and optional | art. 20 inc. 2-3 |
+| Then the Tribunal Ambiental | 30 días (art. 20 inc. 4; Ley 20.600 art. 17 N° 5, 6) | 20 días (art. 20 e) | Ley 19.300 art. 20 inc. 4; Ley 20.600 art. 17 N° 5-6 (version 2017-09-05) |
+| Art. 24 bis (no Chapter IV of Ley 19.880 on matters heard in a reclamación) | Did not exist | In force | absent from both Ley 19.300 versions |
+| Invalidación (Ley 19.880 art. 53) | Within **dos años** of notification or publication; ex officio or at a party's request; after a hearing; "impugnable ante los Tribunales de Justicia, en procedimiento breve y sumario" | One year (version 2026-10-17, article dated that day) | Ley 19.880 art. 53 (version 2017-02-23). That the two-year text held until 2026-10-17 is `second-hand`: BCN did not serve a 2025 version, and it is inferred from the article's date (2003-05-29) |
+| Claim against an invalidación decision | Tribunal Ambiental, 30 días from notification, for an "acto administrativo de carácter ambiental" (one tied to an environmental management instrument); standing: whoever requested it or is directly affected | Same, **except the RCA** | Ley 20.600 arts. 17 N° 8, 18 N° 7 (versions 2017-09-05, 2022-06-13) |
+| Did that cover an RCA? | **`unverified`**: the statute does not name the RCA, and no ruling was read from an official source. Leads only: CS rol 3.502-2024; CS rol 122.110-2020. The kernel marks rows resting on it `inferred` (ADR-0033) | No (Ley 21.850) | Ley 20.600 art. 17 N° 8 |
+| Limit on invalidación | For N° 5 and N° 6 claims, the art. 53 power ends once the administrative and judicial recursos are decided or their term has run | — | Ley 20.600 art. 17 N° 8, last inciso |
+| Reposición (Ley 19.880 art. 59) | 5 días to file, decided within 30 | The same text in the version of 2026-10-17 | Ley 19.880 art. 59 (versions 2017-02-23 and 2026-10-17; between them `second-hand`, from the article's date) |
+| Reposición and the reclamación | Not settled in the texts read: art. 20 names the reclamación as the recurso against an RCA. Whether a reposición against an RCA was also open, and whether it stopped the 30 días, is **not in docs** | Art. 24 bis bars it on matters heard in a reclamación | Ley 19.300 art. 20 inc. 1 |
+
+**Not in docs:** whether reposición against an RCA was open before the reform, or suspended the
+reclamación term; how a term already running on 2026-11-01 is counted (ADR-0033); a ruling on "invalidación impropia" (third parties using art. 53 against an RCA,
+and within which term) read from an official source; Ley 19.880 at a 2025 date.
 
 ## Judicial review: Tribunales Ambientales (Ley 20.600)
 

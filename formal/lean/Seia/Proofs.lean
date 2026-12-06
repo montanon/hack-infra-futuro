@@ -37,6 +37,26 @@ theorem dia_needs_no_art_11_effect :
 theorem agency_reports_never_move_a_case :
     table.all (fun t => t.event != .agencyReport || t.target == t.source) = true := by decide +kernel
 
+/-- The ICE visación (RSEIA art. 44) is an agency's, for an EIA only, before the vote, and it
+never moves the case, so it can never block or decide the vote (HIF-116). -/
+theorem ice_visacion_is_an_eia_only_self_loop_before_the_vote :
+    table.all (fun t => t.event != .visaIce ||
+      (t.target == t.source && t.actor == .oaeca && t.guards.contains "is_eia" &&
+       [State.iceIssued, .awaitingPermit, .delayDenounced].contains t.source)) = true ∧
+    (table.filter (·.event == .visaIce)).length = 3 := by decide +kernel
+
+/-- A DIA's PAC ends when its 20 días run out (Ley 19.300 art. 30 bis): only the clock records it,
+only for a DIA, only once the period has lapsed, and it never moves the case (HIF-118). -/
+theorem a_dias_pac_ends_by_the_clock :
+    table.all (fun t => t.event != .pacPeriodEnds ||
+      (t.actor == .clock && t.target == t.source && t.guards.contains "is_dia" &&
+       t.guards.contains "pac_period_lapsed")) = true := by decide +kernel
+
+/-- Participation opens only during the evaluation: never once the ICE is out (HIF-118). -/
+theorem participation_opens_before_the_ice :
+    table.all (fun t => !([Event.requestPac, .openPac, .openPcpi].contains t.event) ||
+      [State.admitted, .awaitingAdenda, .adendaReview].contains t.source) = true := by decide +kernel
+
 /-- Every row cites a legal source. -/
 theorem every_row_cites_a_source : table.all (fun t => t.legalSource != "") = true := by decide +kernel
 
@@ -97,6 +117,24 @@ theorem a_final_decision_is_reachable_from_every_open_state :
     (State.all.filter (fun s => s.phase ≤ 4 && !s.terminal)).all (decisionReachable table) = true := by
   decide +kernel
 
+
+/-- The rows of one regime (ADR-0033): those not guarded by the other regime. -/
+def inRegime (other : String) (rows : List Transition) : List Transition :=
+  rows.filter (!·.guards.contains other)
+
+/-- Liveness holds in each regime on its own (ADR-0033): progress and the reachability of a final
+decision, as above, over the rows of that regime only. -/
+theorem liveness_in_each_regime :
+    [lawFrom21850, lawBefore21850].all (fun other =>
+      (State.all.filter (fun s => s.phase ≤ 4 && !s.terminal && !noCertainExit.contains s)).all
+        (fun s => (inRegime other certain).any
+          (fun t => t.source == s && t.target != s && t.event != .withdraw)) &&
+      (State.all.filter (fun s => s.phase ≤ 4 && !s.terminal &&
+        !decisionReachable (inRegime other certain) s)) == needsInferredRows &&
+      (State.all.filter (fun s => s.phase ≤ 4 && !s.terminal)).all
+        (decisionReachable (inRegime other table))) = true := by
+  decide +kernel
+
 /-- Terminal states have no row out. -/
 theorem terminal_states_are_dead_ends : table.all (fun t => !t.source.terminal) = true := by decide +kernel
 
@@ -105,8 +143,9 @@ theorem terminal_states_are_dead_ends : table.all (fun t => !t.source.terminal) 
 which the proponent or a third party may bring, and the reclamación's decision, which the
 instrument assigns (below). -/
 def multiActorEvents : List Event :=
-  [.fileReclamacion, .rejectReclamacion, .upholdReclamacionModifying, .upholdReclamacionReversing,
-   .sueInTribunal, .appealInterlocutory, .fileCasacion, .requestRevision]
+  [.fileReposicion, .fileReclamacion, .rejectReclamacion, .upholdReclamacionModifying,
+   .upholdReclamacionReversing, .sueInTribunal, .appealInterlocutory, .fileCasacion,
+   .requestInvalidacion, .sueOnInvalidacion, .requestRevision]
 
 theorem one_actor_per_event :
     (Event.all.filter fun e =>
@@ -133,8 +172,8 @@ theorem actors_phases_3_4 :
 clock row names the period whose lapse it records. -/
 theorem clock_fires_only_on_a_lapse :
     table.all (fun t => t.actor != .clock ||
-      ([Event.becomesFirm, .deemedRejection, .permitDeemedGranted].contains t.event &&
-        t.guards.any (fun g => ["permit_period_lapsed", "decision_period_lapsed",
+      ([Event.becomesFirm, .deemedRejection, .permitDeemedGranted, .pacPeriodEnds].contains t.event &&
+        t.guards.any (fun g => ["permit_period_lapsed", "decision_period_lapsed", "pac_period_lapsed",
           "reclamacion_period_lapsed", "court_period_lapsed", "casacion_period_lapsed"].contains g))) = true := by
   decide +kernel
 
@@ -224,15 +263,16 @@ theorem clock_stops_only_by_the_sea :
 records that an early termination is firm, who publishes the monthly DIA list, what follows
 an annulment or a quashed sentence, and in phase 5 the provisional suspension and its end,
 the return to execution after a sanction, and what follows a rejected compliance programme or
-a consulta the Tribunal does not approve. -/
+a consulta the Tribunal does not approve; and the claim against an invalidación decision before
+Ley 21.850 (`Recursos`), whose reach over an RCA is unverified. -/
 theorem inferred_rows :
     ((table.filter (·.inferred)).map (·.event)).eraseDups =
       [.complianceProgrammeSendsIn, .courtOrdersEntry, .terminationFirm, .publishDiaList, .agencyReport,
-       .becomesFirm, .supremeCourtRejectsCasacion, .reopenAfterAnnulment,
+       .openPac, .pacPeriodEnds, .openPcpi, .becomesFirm, .supremeCourtRejectsCasacion, .reopenAfterAnnulment,
        .supremeCourtUpholdsCasacion, .orderProvisionalSuspension, .liftProvisionalSuspension,
        .rejectComplianceProgramme, .consultaRejects, .payFineWithDiscount,
-       .tribunalUpholdsSanction, .tribunalAnnulsSanction] ∧
-    (table.filter (·.inferred)).length = 36 ∧
+        .tribunalUpholdsSanction, .tribunalAnnulsSanction, .sueOnInvalidacion] ∧
+    (table.filter (·.inferred)).length = 118 ∧
     -- in phases 3-4, only rows out of the court states are inferred
     (phase3 ++ phase4).all (fun t => !t.inferred || needsInferredRows.contains t.source) = true := by
   decide +kernel
@@ -242,7 +282,8 @@ needs its grounds, and the revisión state is entered only that way. -/
 theorem revision_only_while_executing :
     table.all (fun t => t.event != .requestRevision ||
       (t.source == .executing && t.guards.contains "revision_grounds")) = true ∧
-    table.all (fun t => t.target != .revisionUnderway || t.event == .requestRevision) = true ∧
+    table.all (fun t => t.target != .revisionUnderway || t.event == .requestRevision ||
+      t.source == .revisionUnderway) = true ∧
     -- not vacuous
     (step table .executing .requestRevision .sea ["revision_grounds"]).isSome = true := by decide +kernel
 
@@ -251,7 +292,7 @@ grave, repeated infringements (Ley 19.300 art. 25 ter; RSEIA art. 73; LOSMA art.
 theorem caducidad_needs_the_sma_then_the_sea :
     table.all (fun t => t.target != .rcaLapsed ||
       (t.source == .lapseVerified && t.event == .declareLapse && t.actor == .sea)) = true ∧
-    table.all (fun t => t.target != .lapseVerified ||
+    table.all (fun t => t.target != .lapseVerified || t.source == .lapseVerified ||
       (t.event == .requireLapseDeclaration && t.actor == .sma &&
         (t.guards.contains "five_anos_without_execution" ||
          t.guards.contains "grave_repeated_infringements"))) = true ∧
@@ -294,5 +335,26 @@ theorem progress_phase_5 :
       [.provisionallySuspended, .sanctionChallenged] ∧
     (State.all.filter (fun s => s.phase == 5 && !s.terminal)).all
       (fun s => table.any (fun t => t.source == s && t.target != s)) = true := by decide +kernel
+
+
+/-- The regime (ADR-0033). No row names both regimes, and every regime-guarded row is a recurso
+or appeal row Ley 21.850 changed. Before it, a party who requested invalidación may take the
+decision to the Tribunal Ambiental (Ley 20.600 art. 17 N° 8); from it, no row allows that. And
+art. 20 g's deemed rejection exists only from Ley 21.850. -/
+theorem regime_rows :
+    table.all (fun t => !(t.guards.contains lawBefore21850 && t.guards.contains lawFrom21850)) = true ∧
+    (table.filter (fun t => t.guards.contains lawBefore21850 || t.guards.contains lawFrom21850)).all
+      (fun t => t.event == .sueOnInvalidacion || t.event == .deemedRejection) = true ∧
+    step table .rcaFavourable .sueOnInvalidacion .citizen
+      [lawBefore21850, "actor_requested_invalidacion", "within_court_period", "actor_has_standing"]
+      = some .rcaFavourable ∧
+    step table .rcaFavourable .sueOnInvalidacion .citizen
+      [lawFrom21850, "actor_requested_invalidacion", "within_court_period", "actor_has_standing"]
+      = none ∧
+    step table .reclamacionOnFavourable .deemedRejection .clock
+      [lawBefore21850, "decision_period_lapsed", "decision_requested"] = none ∧
+    step table .reclamacionOnFavourable .deemedRejection .clock
+      [lawFrom21850, "decision_period_lapsed", "decision_requested"] = some .decidedOnFavourable := by
+  decide +kernel
 
 end Seia

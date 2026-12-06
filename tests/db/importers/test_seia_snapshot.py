@@ -5,18 +5,19 @@ import io
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlmodel import col
 
 from hif_db.importers import territory
 from hif_db.importers.seia_snapshot import TABLES, SnapshotAdapter
 from hif_db.importing import ImportReport, TableCounts, run_import
-from hif_db.models import Expediente, ExpedienteComuna, Project
+from hif_db.models import Comuna, Expediente, ExpedienteComuna, Project
 from hif_db.repositories import ExpedienteRepository
 from hif_db.service import DatabaseService
-from tests.db.importers.layers import LAS_CONDES, LOS_ANGELES, PUNTA_ARENAS, SANTIAGO, write_layer
+from tests.db.importers.layers import LAS_CONDES, LOS_ANGELES, PUNTA_ARENAS, SANTIAGO, feature, square, write_layer
 from tests.db.importers.snapshot_rows import row, write_csv
 
 
@@ -69,7 +70,7 @@ def test_the_point_is_stored_where_the_row_says(territory_loaded: DatabaseServic
     [
         ({"LON": "-70.99999999999994", "LAT": "-32.99999999999994"}, "placeholder"),
         ({"LON": "-70.00000441099996", "LAT": "-29.00000240399993"}, "placeholder"),
-        ({"LON": "-70.0001", "LAT": "-29.0"}, "surveyed"),
+        ({"LON": "-70.0001", "LAT": "-33.0"}, "surveyed"),  # near a whole degree, not at one
         ({"LON": "", "LAT": ""}, "missing"),
     ],
 )
@@ -81,6 +82,79 @@ def test_location_quality(
     e = _expediente(territory_loaded, 1)
     assert e.location_quality == quality
     assert (e.location is None) == (quality == "missing")
+
+
+# HIF-70's rule over the synthetic outlines: Santiago's square spans -70.70..-70.60, -33.50..-33.40.
+@pytest.mark.parametrize(
+    ("lon", "lat", "quality"),
+    [
+        ("-70.651", "-33.452", "surveyed"),  # inside a comuna
+        ("-71.5", "-33.45", "surveyed"),  # about 74 km off the outline: the marine buffer
+        ("-76.6", "-33.45", "offshore"),  # the corrupted-digit kind, about 550 km out
+        ("-70.65", "-29.5", "offshore"),  # far from every outline, on land or not
+    ],
+)
+def test_a_point_off_the_territory_is_graded_offshore(
+    territory_loaded: DatabaseService, tmp_path: Path, lon: str, lat: str, quality: str
+) -> None:
+    _load(territory_loaded, write_csv(tmp_path / "s.csv", row(1, LON=lon, LAT=lat)))
+
+    e = _expediente(territory_loaded, 1)
+    assert e.location_quality == quality
+    assert e.location is not None  # kept as published, never corrected
+
+
+def _island(cut: int, lon: float, lat: float, half: float) -> dict[str, Any]:
+    island = feature(cut, f"ISLA {cut}", region=5, region_name="VALPARAÍSO", lon=lon, lat=lat)
+    island["geometry"]["coordinates"] = square(lon, lat, half)
+    return island
+
+
+# Island outlines far from every other one: an island of Rapa Nui's size, and an islet smaller than the
+# simplification tolerance (0.005°), which must not vanish from the buffer test.
+@pytest.mark.parametrize(
+    ("lon", "lat", "quality"),
+    [
+        ("-109.35", "-27.12", "surveyed"),  # on the island
+        ("-109.45", "-27.2", "surveyed"),  # off its coast, inside the buffer
+        ("-80.3", "-26.3", "surveyed"),  # about 20 km off the islet
+        ("-107.0", "-27.12", "offshore"),  # about 230 km from the island
+    ],
+)
+def test_island_points_stay_surveyed(db: DatabaseService, tmp_path: Path, lon: str, lat: str, quality: str) -> None:
+    layer = write_layer(
+        tmp_path / "comunas.geojson", SANTIAGO, _island(5201, -109.35, -27.12, 0.1), _island(5202, -80.1, -26.3, 0.001)
+    )
+    run_import(db, territory.TerritoryAdapter(layer), territory.TABLES, out=io.StringIO())
+
+    _load(db, write_csv(tmp_path / "s.csv", row(1, LON=lon, LAT=lat)))
+
+    assert _expediente(db, 1).location_quality == quality
+
+
+def test_nothing_is_offshore_of_a_territory_with_no_outlines(territory_loaded: DatabaseService, tmp_path: Path) -> None:
+    with territory_loaded.transaction() as s:
+        s.execute(update(Comuna).values(geom=None))
+
+    _load(territory_loaded, write_csv(tmp_path / "s.csv", row(1, LON="-76.6", LAT="-33.45")))
+
+    assert _expediente(territory_loaded, 1).location_quality == "surveyed"
+
+
+def test_loading_the_outlines_later_regrades_on_the_next_run(territory_loaded: DatabaseService, tmp_path: Path) -> None:
+    csv_path = write_csv(tmp_path / "s.csv", row(1, LON="-76.6", LAT="-33.45"))
+    with territory_loaded.transaction() as s:
+        saved = dict(s.execute(select(col(Comuna.cut), col(Comuna.geom))).all())
+        s.execute(update(Comuna).values(geom=None))
+    _load(territory_loaded, csv_path)
+    with territory_loaded.transaction() as s:
+        for cut, geom in saved.items():
+            s.execute(update(Comuna).where(col(Comuna.cut) == cut).values(geom=geom))
+
+    report = _load(territory_loaded, csv_path)
+
+    assert report.tables["expediente"] == TableCounts(updated=1)
+    assert _expediente(territory_loaded, 1).location_quality == "offshore"
 
 
 def test_an_unknown_qualification_date_and_no_investment_load_as_null(

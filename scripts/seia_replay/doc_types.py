@@ -95,17 +95,17 @@ def step(*events: Event, actor: Actor, asserts: tuple[str, ...] = (), opens: str
 
 QUALIFY = Step((), Actor.SEA, qualifies=True)
 ADMITS = re.compile(r"^Resoluci.n admite a tr.mite recurso de reclamaci.n$", re.IGNORECASE)
+# The SEA opens the procedure only on a request it admits (Ley 19.880 art. 53): standing and the
+# period then hold for that request, as `ADMITS` does for a reclamación
+OPENS_INVALIDACION = re.compile(r"^Resoluci.n Inicia proceso de invalidaci.n$", re.IGNORECASE)
 
 
 FORWARDS = Skip("SEA forwards, notifies or asks for something; the case does not change")
 MEETINGS = Skip("a meeting, a site visit or its minutes")
 CLOCK = Skip("a suspension or extension of the legal period: the legal clock (HIF-18), not the kernel")
 INSIDE_ACT = Skip("a paper inside a larger act that another document records")
-NO_REPOSICION = NotModelled(
-    "no kernel event: a recurso de reposición outside early termination (Ley 19.880 art. 59) is not modelled"
-)
-NO_INVALIDACION = NotModelled(
-    "no kernel event: invalidación (Ley 19.880 art. 53) or another administrative recourse is not modelled"
+NO_RECURSO_KIND = NotModelled(
+    "no kernel event: a 'Recurso Administrativo' whose kind (invalidación or reposición) the record does not give"
 )
 NO_OUTCOME = NotModelled("no kernel event: a Comité de Ministros decision other than rejection is not modelled here")
 DIA_LIST = step(Event.PUBLISH_DIA_LIST, actor=Actor.SEA)
@@ -142,7 +142,7 @@ RULES: tuple[Rule, ...] = (
     ),
     Rule(
         r"^Visaci.n (con observaciones del )?informe consolidado de la evaluaci.n$",
-        step(Event.AGENCY_REPORT, actor=Actor.OAECA),
+        step(Event.VISA_ICE, actor=Actor.OAECA),
     ),
     Rule(r"^Certificado PAS", Skip("SEA certifies a PAS's environmental content; the permit is granted outside")),
     # ICSARA, Adenda, ICE, RCA. The ICSARA's existence is the record that a round was left.
@@ -235,23 +235,72 @@ RULES: tuple[Rule, ...] = (
         scope="appeal",
         appeal_kind="Reclamaci",
     ),
-    # Appeals the kernel has no event for
+    # Invalidación (Ley 19.880 art. 53; Recursos in the kernel): requested, opened, decided
     Rule(
-        r"^(Recurso de Invalidaci.n|Solicita lo que indica|Resoluci.n Inicia proceso de invalidaci.n"
-        r"|Rechaza solicitud de invalidaci.n|Resuelve lo que Indica|Resoluci.n rechaza recurso administrativo)$",
-        NO_INVALIDACION,
+        r"^Recurso de Invalidaci.n$",
+        Step(
+            (Event.REQUEST_INVALIDACION,),
+            Actor.CITIZEN,
+            if_admitted=frozenset({"actor_has_standing", "within_invalidacion_period"}),
+        ),
         scope="appeal",
-        appeal_kind="invalidaci|Recurso Administrativo",
+        appeal_kind="invalidaci",
+    ),
+    Rule(OPENS_INVALIDACION.pattern, step(Event.OPEN_INVALIDACION, actor=Actor.SEA), scope="appeal"),
+    Rule(
+        r"^Rechaza solicitud de invalidaci.n$",
+        step(Event.REJECT_INVALIDACION, actor=Actor.SEA),
+        scope="appeal",
+        appeal_kind="invalidaci",
     ),
     Rule(
-        r"^(Recurso de Reposici.n|Resoluci.n rechaza recurso de reposici.n)$",
-        NO_REPOSICION,
+        r"^Resoluci.n rechaza recurso administrativo$",
+        Skip("the same rejection, as the appeals tab records it"),
+        scope="appeal",
+        appeal_kind="invalidaci",
+    ),
+    Rule(
+        r"^(Solicita lo que indica|Resuelve lo que Indica)$",
+        Skip("a filing or a ruling inside the invalidación procedure"),
+        scope="appeal",
+        appeal_kind="invalidaci",
+    ),
+    # A "Recurso Administrativo": the record does not say which recurso it is
+    Rule(
+        r"^(Solicita lo que indica|Resuelve lo que Indica|Resoluci.n rechaza recurso administrativo)$",
+        NO_RECURSO_KIND,
+        scope="appeal",
+        appeal_kind="Recurso Administrativo",
+    ),
+    # Reposición (Ley 19.880 art. 59): the period runs from the notification of the act it
+    # challenges, which the record does not give, so its filing carries no period fact
+    Rule(
+        r"^Recurso de Reposici.n$",
+        step(Event.FILE_REPOSICION, actor=Actor.CITIZEN),
         scope="appeal",
         appeal_kind=".",  # also a reposición filed inside an invalidación
     ),
     Rule(
-        r"^(Solicita lo que indica|Resuelve lo que Indica|Resoluci.n rechaza recurso administrativo)$",
-        NO_REPOSICION,
+        r"^Resoluci.n rechaza recurso de reposici.n$",
+        step(Event.REJECT_REPOSICION, actor=Actor.SEA),
+        scope="appeal",
+        appeal_kind=".",
+    ),
+    Rule(
+        r"^Solicita lo que indica$",
+        step(Event.FILE_REPOSICION, actor=Actor.CITIZEN),
+        scope="appeal",
+        appeal_kind="Reposici",
+    ),
+    Rule(
+        r"^Resoluci.n rechaza recurso administrativo$",
+        step(Event.REJECT_REPOSICION, actor=Actor.SEA),
+        scope="appeal",
+        appeal_kind="Reposici",
+    ),
+    Rule(
+        r"^Resuelve lo que Indica$",
+        Skip("a ruling on the reposición whose outcome the record does not give"),
         scope="appeal",
         appeal_kind="Reposici",
     ),

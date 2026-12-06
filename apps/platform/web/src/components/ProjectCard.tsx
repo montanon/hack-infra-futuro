@@ -6,7 +6,7 @@ import {
   tallyOutcomes,
 } from "@/map/outcomes";
 import type { ProjectSelection } from "@/map/projectLayers";
-import type { Project } from "@/map/dataset";
+import type { Project } from "@/map/project";
 
 interface Props {
   selection: ProjectSelection;

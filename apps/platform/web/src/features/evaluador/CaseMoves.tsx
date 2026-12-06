@@ -1,12 +1,11 @@
 import { Button, Card, EmptyState, Notice, Stack, Text } from "@hif/web/ui";
 
-import { useTakeMove, type Move } from "./data";
+import { useTakeMove, type CaseActor, type Move } from "./data";
 import { eventLabel, stateLabel } from "./labels";
-import type { EvaluatorActor } from "./role";
 
 interface Props {
   caseId: number;
-  actor: EvaluatorActor;
+  actor: CaseActor;
   moves: readonly Move[];
 }
 

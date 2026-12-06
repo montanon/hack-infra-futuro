@@ -145,13 +145,19 @@ _BY_TYPE: dict[str, type[VoiceApiError]] = {
 
 
 def error_for(failure: ApiFailure) -> VoiceApiError:
-    """By the documented ``detail.type`` (or the ``insufficient_credits`` code) first; by the
-    HTTP status when the type is missing or new."""
-    if failure.code == "insufficient_credits":
-        kind: type[VoiceApiError] = VoiceOutOfCreditsError
-    else:
-        kind = _BY_TYPE.get(failure.type) or _by_status(failure.status)
+    """By a known code first, then the documented ``detail.type``, then the HTTP status when the
+    type is missing or new."""
+    kind = _BY_CODE.get(failure.code) or _BY_TYPE.get(failure.type) or _by_status(failure.status)
     return kind(failure)
+
+
+# Codes whose meaning differs from their type. `paid_plan_required` comes as a 402 when the
+# account's plan cannot use the voice (a library voice on the free plan, seen live 2026-12-06):
+# the account still has credits, so the request is wrong for this plan, not out of credits.
+_BY_CODE: dict[str, type[VoiceApiError]] = {
+    "insufficient_credits": VoiceOutOfCreditsError,
+    "paid_plan_required": VoiceRejectedError,
+}
 
 
 def _by_status(status: int) -> type[VoiceApiError]:

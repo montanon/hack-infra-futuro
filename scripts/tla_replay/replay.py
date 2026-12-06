@@ -13,7 +13,7 @@ allows more (the spec never asks for a second one, so the replay never meets it)
 What the replay cannot check. The time facts (`EVENT_FACTS`, `FIRM_FACTS`) hold whenever the spec
 takes the step, so a kernel guard made only of them never rejects. `actor_has_standing` holds for
 both of the spec's challengers, and `icsara_rounds_left` is read only on adenda_review, where the
-spec never issues an ICSARA. The case facts (`participation_closed`, `pac_due`, `is_eia`/`is_dia`,
+spec never issues an ICSARA. The case facts (`participation_closed`, `pac_open`, `pac_due`, `is_eia`/`is_dia`,
 `indigenous_directly_affected`, `new_round_due`, `actor_filed_reclamacion`,
 `injunction_within_6_months`) do come from the spec state, and a kernel guard on them can reject.
 The filing itself (file_dia, file_eia) is not stepped: the replay starts in `filed`.
@@ -38,7 +38,9 @@ EVENT_FACTS: Mapping[str, frozenset[str]] = {
     "qualify_favourably": frozenset({"within_5_dias_of_denuncia"}),
     "qualify_unfavourably": frozenset({"within_5_dias_of_denuncia"}),
     "file_reclamacion": frozenset({"within_reclamacion_period"}),
-    "deemed_rejection": frozenset({"decision_requested", "decision_period_lapsed"}),
+    "deemed_rejection": frozenset(
+        {"decision_requested", "decision_period_lapsed", "law_from_21850"}
+    ),  # ADR-0033: the spec models current law
     "sue_in_tribunal": frozenset({"within_court_period"}),
     "appeal_interlocutory": frozenset({"within_interlocutory_period"}),
     "file_casacion": frozenset({"within_casacion_period"}),
@@ -60,6 +62,7 @@ STATE_FACTS = frozenset(
         "is_dia",
         "pac_due",
         "participation_closed",
+        "pac_open",
         "indigenous_directly_affected",
         "icsara_rounds_left",
         "new_round_due",
@@ -85,6 +88,9 @@ def _state_facts(before: Step, actor: str) -> set[str]:
         "pac_due": spec.pac == "due",
         # Kernel guard participation_closed = the spec's ParticipationClosed.
         "participation_closed": spec.pac not in open_or_due and spec.pcpi not in open_or_due,
+        # Kernel guard pac_open: the spec's ClosePac needs pac = "open"; "due" counts too, because in
+        # the app an EIA's PAC is open from admission without an opening step.
+        "pac_open": spec.pac in open_or_due,
         # The spec makes a PCPI due only for an EIA that directly affects indigenous groups (Init).
         "indigenous_directly_affected": spec.pcpi != "na",
         "icsara_rounds_left": not spec.adenda_used,

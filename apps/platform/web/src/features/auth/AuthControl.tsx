@@ -1,4 +1,5 @@
 import { Badge, Button, Spinner } from "@hif/web/ui";
+import type { ReactNode } from "react";
 
 import { type Session, signIn, signOut, useSession } from "./data";
 
@@ -52,4 +53,11 @@ function SessionView({ session }: { session: Session }) {
         </>
       );
   }
+}
+
+/** Renders its children only for a signed-in user (or the dev user): the bell, for one. */
+export function SignedIn({ children }: { children: ReactNode }) {
+  const query = useSession();
+  const kind = query.data?.kind;
+  return kind === "signedIn" || kind === "dev" ? children : null;
 }
