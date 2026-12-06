@@ -5,7 +5,7 @@ however many expedientes it has."""
 from dataclasses import dataclass
 
 from geoalchemy2 import Geometry
-from sqlalchemy import ColumnElement, cast, func, select
+from sqlalchemy import ColumnElement, Select, cast, func, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session, aliased
 from sqlmodel import col
@@ -118,11 +118,16 @@ class ProjectGroupQueries:
         return [MapPoint(gid_, e, float(x), float(y)) for gid_, e, x, y in self.session.execute(stmt)]
 
     def offshore_in_box(self, west: float, south: float, east: float, north: float) -> int:
-        """How many expedientes inside the box have a point graded offshore (HIF-144): left off the map, and
-        counted so the map can say so."""
-        offshore = col(Expediente.location_quality) == "offshore"
-        inside = ExpedienteRepository(self.session).in_bbox_stmt(west, south, east, north, where=[offshore]).subquery()
-        return self.session.scalar(select(func.count()).select_from(inside)) or 0
+        """How many groups have a point inside the box graded offshore (HIF-144) and none drawn there: the
+        projects the map leaves out, counted so it can say so."""
+        repo = ExpedienteRepository(self.session)
+
+        def groups(quality: ColumnElement[bool]) -> Select[int]:
+            inside = aliased(Expediente, repo.in_bbox_stmt(west, south, east, north, where=[quality]).subquery())
+            return select(group_id()).join(inside, col(inside.project_id) == col(Project.id))
+
+        at_sea = groups(col(Expediente.location_quality) == "offshore").except_(groups(SURVEYED)).subquery()
+        return self.session.scalar(select(func.count()).select_from(at_sea)) or 0
 
     def group(self, project_id: int) -> ProjectGroup | None:
         """The group the project belongs to (a folded project resolves to its root), or None if no project

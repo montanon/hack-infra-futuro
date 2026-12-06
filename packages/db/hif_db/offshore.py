@@ -47,7 +47,8 @@ def _offshore(session: Session, rows: list[tuple[int, float, float]]) -> set[int
     here = func.ST_SetSRID(func.ST_MakePoint(pts.c.lon, pts.c.lat), spatial.WGS84)
     # Most points are inside a comuna: a planar, indexed test settles them first.
     inside = select(1).where(func.ST_Intersects(outlines, here)).exists()
-    simple = func.ST_Simplify(outlines, SIMPLIFY_DEG)
+    # Collapsed parts are kept: an islet smaller than the tolerance must not vanish from the buffer test.
+    simple = func.ST_Simplify(outlines, SIMPLIFY_DEG, True)
     coast = (
         select(simple.label("planar"), cast(simple, Geography).label("geodesic"))
         .where(outlines.is_not(None))

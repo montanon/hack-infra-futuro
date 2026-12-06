@@ -226,10 +226,13 @@ def test_an_offshore_point_is_left_off_the_map_and_counted(
     session.add(at_sea)
     session.flush()
     _expediente(session, at_sea, 6, dlat=0.03, quality="offshore", filed=date(2022, 1, 1))
+    # A drawn project with a stray point at sea is drawn, not counted as left out.
+    _expediente(session, seeded.nearer, 7, dlat=0.04, quality="offshore", filed=date(2022, 1, 1))
 
     body = _map(client)
 
     assert at_sea.id not in _ids(body)
+    assert seeded.nearer.id in _ids(body)
     assert body["offshore"] == 1
     assert at_sea.id not in {p["id"] for p in _near(client, radius_m=50_000)}
 

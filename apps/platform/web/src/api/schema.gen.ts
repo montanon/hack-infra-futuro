@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+  "/api/auth/config": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Auth Config
+     * @description How the web app signs people in: Cognito's managed login, the dev user, or not at all.
+     */
+    get: operations["getAuthConfig"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/cases/{case_id}": {
     parameters: {
       query?: never;
@@ -93,6 +113,23 @@ export interface paths {
      *     per project at its newest expediente there, for a map view; ``truncated`` says the limit cut it.
      */
     get: operations["listMapProjects"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/me": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Me */
+    get: operations["getMe"];
     put?: never;
     post?: never;
     delete?: never;
@@ -205,6 +242,25 @@ export interface components {
       /** Version */
       version: number;
     };
+    /**
+     * CognitoAuthConfig
+     * @description Sign in through this Cognito user pool's managed login, authorization code + PKCE.
+     */
+    CognitoAuthConfig: {
+      /** Client Id */
+      client_id: string;
+      /** Domain */
+      domain: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      mode: "cognito";
+      /** Region */
+      region: string;
+      /** User Pool Id */
+      user_pool_id: string;
+    };
     /** ComunaOut */
     ComunaOut: {
       /** Cut */
@@ -213,6 +269,30 @@ export interface components {
       name: string;
       /** Region Code */
       region_code: number;
+    };
+    /**
+     * DevAuthConfig
+     * @description Dev mode: no sign-in, every request is this user.
+     */
+    DevAuthConfig: {
+      /** Email */
+      email: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      mode: "dev";
+    };
+    /**
+     * DisabledAuthConfig
+     * @description Authentication is off: reads work, writes answer 503.
+     */
+    DisabledAuthConfig: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      mode: "disabled";
     };
     /** EnabledEventOut */
     EnabledEventOut: {
@@ -339,7 +419,7 @@ export interface components {
       listing_status: string | null;
       /**
        * Location Quality
-       * @description surveyed, placeholder (a whole-degree stand-in) or missing.
+       * @description surveyed, placeholder (a whole-degree stand-in), offshore (off Chile's territory, HIF-70's rule) or missing.
        */
       location_quality: string;
       /**
@@ -451,7 +531,7 @@ export interface components {
     MapProjectsOut: {
       /**
        * Offshore
-       * @description Expedientes in the box whose point lies off Chile's territory (HIF-70's rule): never drawn.
+       * @description Projects with a point in the box that lies off Chile's territory (HIF-70's rule) and none drawn.
        */
       offshore: number;
       /** Projects */
@@ -461,6 +541,27 @@ export interface components {
        * @description True when more projects are in the box than the limit returned.
        */
       truncated: boolean;
+    };
+    /**
+     * MeOut
+     * @description The signed-in caller. ``email`` is verified by Cognito (or the dev user's, in dev mode).
+     */
+    MeOut: {
+      /** Email */
+      email: string;
+      /** Groups */
+      groups: string[];
+      /**
+       * Mode
+       * @enum {string}
+       */
+      mode: "dev" | "cognito";
+      /** Scopes */
+      scopes: string[];
+      /** Sub */
+      sub: string;
+      /** Username */
+      username: string;
     };
     /** NearbyProjectOut */
     NearbyProjectOut: {
@@ -601,6 +702,29 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  getAuthConfig: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json":
+            | components["schemas"]["CognitoAuthConfig"]
+            | components["schemas"]["DevAuthConfig"]
+            | components["schemas"]["DisabledAuthConfig"];
+        };
+      };
+    };
+  };
   getCase: {
     parameters: {
       query?: {
@@ -665,6 +789,20 @@ export interface operations {
           "application/json": components["schemas"]["CaseOut"];
         };
       };
+      /** @description No valid Cognito access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account has no verified e-mail */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
       /** @description No such case */
       404: {
         headers: {
@@ -689,6 +827,13 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
+      };
+      /** @description Authentication is not configured, or Cognito is unreachable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };
@@ -772,6 +917,20 @@ export interface operations {
           "application/json": components["schemas"]["ItemOut"];
         };
       };
+      /** @description No valid Cognito access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account has no verified e-mail */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
       /** @description Validation Error */
       422: {
         headers: {
@@ -780,6 +939,13 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
+      };
+      /** @description Authentication is not configured, or Cognito is unreachable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };
@@ -809,6 +975,47 @@ export interface operations {
       };
       /** @description A malformed box */
       422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getMe: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MeOut"];
+        };
+      };
+      /** @description No valid Cognito access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account has no verified e-mail */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Authentication is not configured, or Cognito is unreachable */
+      503: {
         headers: {
           [name: string]: unknown;
         };

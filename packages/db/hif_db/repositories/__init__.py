@@ -5,6 +5,7 @@ The starter ``items`` functions stay importable from here until the items exampl
 """
 
 from hif_db.repositories.blob import BlobRepository
+from hif_db.repositories.document_text import ChunkRow, PageRow, ParseRunRepository, TextSearch
 from hif_db.repositories.geodata import GeoFeatureRepository, GeoLayerRepository, NearbyFeature, ProjectPartRepository
 from hif_db.repositories.items import add_item, list_items
 from hif_db.repositories.notifications import (
@@ -44,6 +45,7 @@ __all__ = [
     "BlobRepository",
     "CaseAssignmentRepository",
     "CaseFollowerRepository",
+    "ChunkRow",
     "ComunaAliasRepository",
     "ComunaRepository",
     "DataSourceRepository",
@@ -64,6 +66,8 @@ __all__ = [
     "OrganizationAliasRepository",
     "OrganizationMemberRepository",
     "OrganizationRepository",
+    "PageRow",
+    "ParseRunRepository",
     "ProjectGroup",
     "ProjectGroupQueries",
     "ProjectPartRepository",
@@ -72,6 +76,7 @@ __all__ = [
     "RegionRepository",
     "SourceRecordEntityRepository",
     "SourceRecordRepository",
+    "TextSearch",
     "TypologyRepository",
     "add_item",
     "list_items",

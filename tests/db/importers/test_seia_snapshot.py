@@ -5,6 +5,7 @@ import io
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 import pytest
 from sqlalchemy import select, update
@@ -16,7 +17,7 @@ from hif_db.importing import ImportReport, TableCounts, run_import
 from hif_db.models import Comuna, Expediente, ExpedienteComuna, Project
 from hif_db.repositories import ExpedienteRepository
 from hif_db.service import DatabaseService
-from tests.db.importers.layers import LAS_CONDES, LOS_ANGELES, PUNTA_ARENAS, SANTIAGO, write_layer
+from tests.db.importers.layers import LAS_CONDES, LOS_ANGELES, PUNTA_ARENAS, SANTIAGO, feature, square, write_layer
 from tests.db.importers.snapshot_rows import row, write_csv
 
 
@@ -101,6 +102,34 @@ def test_a_point_off_the_territory_is_graded_offshore(
     e = _expediente(territory_loaded, 1)
     assert e.location_quality == quality
     assert e.location is not None  # kept as published, never corrected
+
+
+def _island(cut: int, lon: float, lat: float, half: float) -> dict[str, Any]:
+    island = feature(cut, f"ISLA {cut}", region=5, region_name="VALPARAÍSO", lon=lon, lat=lat)
+    island["geometry"]["coordinates"] = square(lon, lat, half)
+    return island
+
+
+# Island outlines far from every other one: an island of Rapa Nui's size, and an islet smaller than the
+# simplification tolerance (0.005°), which must not vanish from the buffer test.
+@pytest.mark.parametrize(
+    ("lon", "lat", "quality"),
+    [
+        ("-109.35", "-27.12", "surveyed"),  # on the island
+        ("-109.45", "-27.2", "surveyed"),  # off its coast, inside the buffer
+        ("-80.3", "-26.3", "surveyed"),  # about 20 km off the islet
+        ("-107.0", "-27.12", "offshore"),  # about 230 km from the island
+    ],
+)
+def test_island_points_stay_surveyed(db: DatabaseService, tmp_path: Path, lon: str, lat: str, quality: str) -> None:
+    layer = write_layer(
+        tmp_path / "comunas.geojson", SANTIAGO, _island(5201, -109.35, -27.12, 0.1), _island(5202, -80.1, -26.3, 0.001)
+    )
+    run_import(db, territory.TerritoryAdapter(layer), territory.TABLES, out=io.StringIO())
+
+    _load(db, write_csv(tmp_path / "s.csv", row(1, LON=lon, LAT=lat)))
+
+    assert _expediente(db, 1).location_quality == quality
 
 
 def test_nothing_is_offshore_of_a_territory_with_no_outlines(territory_loaded: DatabaseService, tmp_path: Path) -> None:
