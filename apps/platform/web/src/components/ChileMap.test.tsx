@@ -130,9 +130,7 @@ describe("ChileMap", () => {
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
     expect(screen.queryByRole("slider")).not.toBeInTheDocument();
     expect(
-      map.layoutCalls.filter((c) =>
-        [COLOR_RELIEF_LAYER_ID, HILLSHADE_LAYER_ID].includes(c.id)
-      )
+      map.layoutCalls.filter((c) => [COLOR_RELIEF_LAYER_ID, HILLSHADE_LAYER_ID].includes(c.id))
     ).toEqual([
       { id: COLOR_RELIEF_LAYER_ID, name: "visibility", value: "visible" },
       { id: HILLSHADE_LAYER_ID, name: "visibility", value: "visible" },
@@ -158,7 +156,12 @@ describe("ChileMap", () => {
     });
     // A frame for any coalesced listener to fire: the readout used to land on the next one.
     await act(
-      () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => {
+            resolve();
+          })
+        )
     );
     expect(screen.queryByTestId("camera-readout")).not.toBeInTheDocument();
   });
