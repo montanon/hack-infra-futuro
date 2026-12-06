@@ -29,6 +29,7 @@ UNIQUE_VIOLATION = "23505"
 # with indigenous groups through their institutions, not an open call.
 CITIZEN_KINDS = frozenset({"pac", "pac_new_round"})
 # The kernel window each kind of process is; a new round of either kind is the kernel's new round.
+# indigenous_meetings is deliberately unmapped: the kernel has no window for it, and it takes no observations.
 WINDOW_OF = {
     "pac": cases.Window.PAC,
     "pcpi": cases.Window.PCPI,
@@ -92,6 +93,7 @@ def closed_by_sea(process: ParticipationProcess, history: Sequence[CaseEvent], f
     window = WINDOW_OF.get(process.kind)
     if window is None or process.opens_on is None:
         return False
+    # A process has a day, not a time: a close earlier on the day a later round opens also counts (rare).
     opened = datetime.combine(process.opens_on, time.min, tzinfo=CHILE)
     return cases.participation_closed(history, facts, window, opened)
 
