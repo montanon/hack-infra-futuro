@@ -22,6 +22,14 @@ from hif_db.models.evaluation import (
 )
 from hif_db.models.geodata import GeoFeature, GeoFeaturePart, GeoLayer, ProjectPart
 from hif_db.models.items import Base, Item
+from hif_db.models.notification import (
+    AppUser,
+    CaseAssignment,
+    CaseFollower,
+    Notification,
+    NotificationDelivery,
+    OrganizationMember,
+)
 from hif_db.models.parties import Organization, OrganizationAlias
 from hif_db.models.proceedings import (
     CitizenObservation,
@@ -38,9 +46,12 @@ from hif_db.models.territory import Comuna, ComunaAlias, Holiday, Provincia, Reg
 __all__ = [
     "BLOB_CONTENT_TYPES",
     "Adenda",
+    "AppUser",
     "Base",
     "Blob",
+    "CaseAssignment",
     "CaseEvent",
+    "CaseFollower",
     "CitizenObservation",
     "Comuna",
     "ComunaAlias",
@@ -60,10 +71,13 @@ __all__ = [
     "Icsara",
     "ImportRun",
     "Item",
+    "Notification",
+    "NotificationDelivery",
     "Observation",
     "ObservationAttribution",
     "Organization",
     "OrganizationAlias",
+    "OrganizationMember",
     "ParticipationProcess",
     "Party",
     "Pas",

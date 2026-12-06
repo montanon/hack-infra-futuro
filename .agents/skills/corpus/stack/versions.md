@@ -16,7 +16,7 @@
 | openapi-typescript / openapi-fetch | 7 / 0.17 | lock only | Generator and typed client must stay compatible: upgrade together |
 | TLA+ tools | v1.7.4, sha256-pinned in `scripts/checks/tla_check.sh` | **yes** | Latest stable; v1.8.0 is a pre-release |
 | gh-stack (`gh` extension) | latest; needs `gh` ≥ 2.90 and Git ≥ 2.36 | no | Builds the swarm's stacks (ADR-0010); see [gh-stack.md](gh-stack.md) |
-| docling (`services/docparse`) | 2.156.0, exact in `services/docparse/pyproject.toml` and its own `uv.lock` | **yes** | Parsing output depends on the engine version (ADR-0028). CPU-only torch on Linux via the `pytorch-cpu` index. Released 2026-12-02 (https://pypi.org/project/docling/, read 2026-12-06) |
+| docling (`services/docparse`) | 2.156.0, exact in `services/docparse/pyproject.toml` and its own `uv.lock` | **yes** | Parsing output depends on the engine version (ADR-0029). CPU-only torch on Linux via the `pytorch-cpu` index. Released 2026-12-02 (https://pypi.org/project/docling/, read 2026-12-06) |
 | Tesseract (docparse image) | Debian `tesseract-ocr` + `spa`, `eng`, `osd` | distro | `osd` is required: docling runs orientation detection on every OCR region |
 | gitleaks (CI) | 8.30.1, checksum-verified | **yes** | Reproducible secret scanning |
 
