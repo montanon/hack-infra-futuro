@@ -1,6 +1,6 @@
 """Territorial validation (HIF-70): the SEA's "validated" export ships continental land-use
 projects in the open Pacific (e.g. expediente 2149274883 at lon -76.55, lat -33.36, some 500 km
-offshore). A point is valid inside any comuna polygon or within a 25 km marine buffer of the
+offshore). A point is valid inside any comuna polygon or within a 100 km marine buffer of the
 nearest polygon edge — salmon-farming centres in fjords and submarine cables are legitimately
 marine — and suspect anywhere else. These tests use small synthetic polygons, never the real
 147 MB layer.

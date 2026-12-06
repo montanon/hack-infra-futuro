@@ -144,4 +144,8 @@ def test_main_matches_the_audited_counts_on_the_real_pipeline_data(
     suspect_idx = payload["columns"].index("location_suspect")
     row_by_id = {row[0]: row for row in payload["rows"]}
     assert row_by_id[2149274883][suspect_idx] is True
-    assert counts["location_suspect"] >= 17  # at least the continental corrupted-digit projects
+    assert row_by_id[2152000654][suspect_idx] is True  # División Andina
+    assert row_by_id[2141535007][suspect_idx] is True  # Edificio Estacionamientos Plaza Gabriela
+    # Exactly the corrupted-digit continental class (17), one row with projected metre
+    # coordinates, and one far-offshore Magallanes well: no aquaculture false positives.
+    assert counts["location_suspect"] == 19
