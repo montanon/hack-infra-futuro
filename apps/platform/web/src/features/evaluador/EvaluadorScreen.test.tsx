@@ -123,12 +123,10 @@ describe("EvaluadorScreen", () => {
   it("reuses the move's idempotency key when retrying a failed send, and reads the case again after a refusal", async () => {
     api.newIdempotencyKey.mockReturnValueOnce("key-a").mockReturnValueOnce("key-b");
     api.getCase.mockResolvedValue(FILED);
-    api.applyCaseEvent
-      .mockRejectedValueOnce(new Error("HTTP 502"))
-      .mockResolvedValueOnce({
-        ok: false,
-        rejected: { reason: "el caso cambió", legal_source: null },
-      });
+    api.applyCaseEvent.mockRejectedValueOnce(new Error("HTTP 502")).mockResolvedValueOnce({
+      ok: false,
+      rejected: { reason: "el caso cambió", legal_source: null },
+    });
     renderWithQuery(<EvaluadorScreen />);
     openCase("4");
 
