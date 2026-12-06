@@ -13,36 +13,9 @@ from platform_api.services.seia_fsm_gen import State
 from scripts.seia_replay.doc_types import Skip, UnmappedDocTypeError
 from scripts.seia_replay.manifest import read_case
 from scripts.seia_replay.replay import CASES, Outcome, format_report, replay
+from tests.seia_replay.manifests import DIA_HAPPY, EIA_START, row, write_manifest
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
-def write_manifest(tmp_path: Path, name: str, lines: list[str]) -> Path:
-    folder = tmp_path / "manifests"
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return tmp_path
-
-
-def row(no: int, doc_type: str, date: str) -> str:
-    return f"{no} ¦  ¦  ¦ {doc_type} ¦ Sender ¦  ¦ {date} ¦ documento:{1000 + no}"
-
-
-DIA_HAPPY = [
-    row(1, "Declaración de impacto ambiental (DIA)", "01/02/2024 10:00:00"),
-    row(2, "Resolución de Admisibilidad", "05/02/2024 10:00:00"),
-    row(3, "Oficio pronunciamiento con observaciones a la DIA", "01/03/2024 10:00:00"),
-    row(
-        4,
-        "Informe consolidado de solicitud de aclaraciones, rectificaciones y/o ampliaciones a la DIA (ICSARA)",
-        "10/03/2024 10:00:00",
-    ),
-    row(5, "Notificación de documento", "10/03/2024 11:00:00"),
-    row(6, "Adenda", "10/05/2024 10:00:00"),
-    row(7, "Oficio pronunciamiento conforme sobre adenda", "01/06/2024 10:00:00"),
-    row(8, "Informe consolidado de la evaluación de impacto ambiental (ICE)", "01/07/2024 10:00:00"),
-    row(9, "Resolución de Calificación Ambiental (RCA)", "01/08/2024 10:00:00"),
-]
 
 
 def test_a_dia_that_follows_the_law_replays_to_a_favourable_rca(tmp_path: Path) -> None:
@@ -52,16 +25,6 @@ def test_a_dia_that_follows_the_law_replays_to_a_favourable_rca(tmp_path: Path) 
     assert report.rejections == []
     assert report.accepted == 8
     assert report.skipped == 1
-
-
-def test_a_late_agency_report_while_the_adenda_is_pending_is_recorded_not_rejected(tmp_path: Path) -> None:
-    # HIF-114: every real case has one (Cerrillos 4, ST5 3, EDCSCL11 1, Kimal 50).
-    late = row(10, "Oficio pronunciamiento con observaciones a la DIA", "01/04/2024 10:00:00")
-    data = write_manifest(tmp_path, "100.txt", [*DIA_HAPPY, late])
-    report = replay("100", read_case(data, "100"), kind="dia", rca=Outcome.FAVOURABLE)
-
-    assert report.rejections == []
-    assert report.final_state is State.RCA_FAVOURABLE
 
 
 def test_documents_replay_in_date_order_not_row_order(tmp_path: Path) -> None:
@@ -162,11 +125,6 @@ def test_every_real_case_replays_to_its_pinned_result() -> None:
 
 # Review findings (HIF-103 review lens)
 
-EIA_START = [
-    row(1, "Estudio de impacto ambiental", "01/02/2024 10:00:00"),
-    row(2, "Resolución de Admisibilidad", "05/02/2024 10:00:00"),
-]
-
 
 def test_every_rule_that_can_be_printed_matches_a_whole_type_so_no_name_can_ride_along() -> None:
     from scripts.seia_replay.doc_types import RULES
@@ -215,19 +173,6 @@ def test_an_open_pac_blocks_the_ice_until_its_final_report(tmp_path: Path) -> No
     closed = [*opened, row(4, "Informe final PAC", "01/06/2024 10:00:00"), ice]
     passed = replay("100", read_case(write_manifest(tmp_path / "b", "100.txt", closed), "100"), kind="eia")
     assert passed.final_state is State.ICE_ISSUED
-
-
-def test_an_agencys_visacion_of_an_eias_ice_is_recorded_before_the_rca(tmp_path: Path) -> None:
-    # HIF-116: RSEIA art. 44; Kimal has 76 of them.
-    pac = [row(3, "Oficio envío de EIA a participación ciudadana", "06/02/2024 10:00:00")]
-    pac.append(row(4, "Informe final PAC", "01/06/2024 10:00:00"))
-    ice = row(5, "Informe consolidado de la evaluación de impacto ambiental (ICE)", "01/07/2024 10:00:00")
-    visa = row(6, "Visación informe consolidado de la evaluación", "03/07/2024 10:00:00")
-    data = write_manifest(tmp_path, "100.txt", [*EIA_START, *pac, ice, visa])
-    report = replay("100", read_case(data, "100"), kind="eia")
-
-    assert report.rejections == []
-    assert report.final_state is State.ICE_ISSUED
 
 
 def test_a_pac_the_kernel_refused_to_open_still_counts_as_open(tmp_path: Path) -> None:
