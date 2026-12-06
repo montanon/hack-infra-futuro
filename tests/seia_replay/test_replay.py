@@ -54,6 +54,16 @@ def test_a_dia_that_follows_the_law_replays_to_a_favourable_rca(tmp_path: Path) 
     assert report.skipped == 1
 
 
+def test_a_late_agency_report_while_the_adenda_is_pending_is_recorded_not_rejected(tmp_path: Path) -> None:
+    # HIF-114: every real case has one (Cerrillos 4, ST5 3, EDCSCL11 1, Kimal 50).
+    late = row(10, "Oficio pronunciamiento con observaciones a la DIA", "01/04/2024 10:00:00")
+    data = write_manifest(tmp_path, "100.txt", [*DIA_HAPPY, late])
+    report = replay("100", read_case(data, "100"), kind="dia", rca=Outcome.FAVOURABLE)
+
+    assert report.rejections == []
+    assert report.final_state is State.RCA_FAVOURABLE
+
+
 def test_documents_replay_in_date_order_not_row_order(tmp_path: Path) -> None:
     shuffled = [DIA_HAPPY[1], DIA_HAPPY[0], *DIA_HAPPY[2:]]
     shuffled[0] = shuffled[0].replace("2 ¦", "1 ¦", 1)
@@ -131,11 +141,12 @@ def real_data() -> Path:
 
 
 # Pinned from PR #95's table: a rule change that moves a result fails here, locally.
+# HIF-114 (agency reports while the Adenda is pending or in a new round): +4, +3, +1, +50 accepted.
 REAL = {
-    "2143763121": (State.RCA_FAVOURABLE, 59, 24, 39),
-    "2161802015": (State.ADENDA_REVIEW, 48, 21, 47),
-    "2152236746": (State.WITHDRAWN, 27, 1, 12),
-    "2160211381": (State.DECIDED_ON_FAVOURABLE, 193, 139, 1343),
+    "2143763121": (State.RCA_FAVOURABLE, 63, 20, 39),
+    "2161802015": (State.ADENDA_REVIEW, 51, 18, 47),
+    "2152236746": (State.WITHDRAWN, 28, 0, 12),
+    "2160211381": (State.DECIDED_ON_FAVOURABLE, 243, 89, 1343),
 }
 
 
