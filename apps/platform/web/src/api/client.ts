@@ -172,6 +172,48 @@ export async function listCaseIcsaras(caseId: number): Promise<Icsara[]> {
   return data;
 }
 
+export type IcsaraAnswer = components["schemas"]["AnswerOut"];
+
+/**
+ * The titular's answers to one of the case's ICSARAs (HIF-213); unanswered observations are absent.
+ * The titular and the evaluador may read them. A failure throws with its status, e.g. "(HTTP 403)".
+ */
+export async function listIcsaraAnswers(caseId: number, icsaraId: number): Promise<IcsaraAnswer[]> {
+  const { data, response } = await api.GET("/api/cases/{case_id}/icsara/{icsara_id}/answers", {
+    params: { path: { case_id: caseId, icsara_id: icsaraId } },
+  });
+  if (data === undefined) {
+    throw new Error(
+      `No se pudieron cargar las respuestas al ICSARA (HTTP ${String(response.status)})`
+    );
+  }
+  return data.answers;
+}
+
+/**
+ * Save the titular's answer to one observation, replacing any earlier one; blank text clears it.
+ * Returns every answer to the ICSARA, as the read does. Only the titular may (403); a real
+ * expediente is read-only (409).
+ */
+export async function saveIcsaraAnswer(
+  caseId: number,
+  icsaraId: number,
+  observationId: number,
+  text: string
+): Promise<IcsaraAnswer[]> {
+  const { data, response } = await api.PUT(
+    "/api/cases/{case_id}/icsara/{icsara_id}/answers/{observation_id}",
+    {
+      params: { path: { case_id: caseId, icsara_id: icsaraId, observation_id: observationId } },
+      body: { text },
+    }
+  );
+  if (data === undefined) {
+    throw new Error(`No se pudo guardar la respuesta (HTTP ${String(response.status)})`);
+  }
+  return data.answers;
+}
+
 /** The documents uploaded to the case through the platform, newest first (HIF-142). */
 export async function listCaseDocuments(caseId: number): Promise<CaseDocument[]> {
   const { data } = await api.GET("/api/cases/{case_id}/documents", {

@@ -16,6 +16,8 @@ const api = vi.hoisted(() => ({
   uploadCaseDocument: vi.fn(),
   applyCaseEvent: vi.fn(),
   newIdempotencyKey: vi.fn(() => "key-1"),
+  listIcsaraAnswers: vi.fn(),
+  saveIcsaraAnswer: vi.fn(),
 }));
 vi.mock("@/api/client", () => api);
 vi.mock("@/api/participation", () => ({
@@ -24,8 +26,14 @@ vi.mock("@/api/participation", () => ({
 
 const EXPEDIENTE = "https://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?id_expediente=1";
 
-// Where draft.ts keeps case 42's answers to ICSARA 7.
-const savedDraft = ["hif", "titular", "adenda", "42", "7"].join(".");
+/** The answers the server keeps, by observation id (HIF-213). */
+let server = new Map<number, string>();
+const stored = () =>
+  [...server].map(([observation_id, text]) => ({
+    observation_id,
+    text,
+    updated_at: "2026-12-05T15:00:00Z",
+  }));
 
 function show(current: Case = AWAITING) {
   return renderWithQuery(<IcsaraWorkspace current={current} />);
@@ -50,6 +58,15 @@ beforeEach(() => {
   for (const fn of Object.values(api)) fn.mockReset();
   api.newIdempotencyKey.mockReturnValue("key-1");
   window.localStorage.clear();
+  server = new Map();
+  api.listIcsaraAnswers.mockImplementation(() => Promise.resolve(stored()));
+  api.saveIcsaraAnswer.mockImplementation(
+    (_case: number, _icsara: number, observation: number, text: string) => {
+      if (text.trim() === "") server.delete(observation);
+      else server.set(observation, text);
+      return Promise.resolve(stored());
+    }
+  );
 });
 
 describe("the ICSARA workspace", () => {
@@ -64,12 +81,11 @@ describe("the ICSARA workspace", () => {
     expect(screen.queryByRole("button", { name: "Presentar la Adenda" })).not.toBeInTheDocument();
   });
 
-  it("counts the answers out of every observation and says where they are kept", async () => {
+  it("counts the answers out of every observation", async () => {
     api.listCaseIcsaras.mockResolvedValue([bigIcsara()]);
     show();
 
     expect(await screen.findByText("Respondiste 0 de 346")).toBeInTheDocument();
-    expect(screen.getByText(/Guardado en este navegador/)).toBeInTheDocument();
     answer(1, "Se adjunta el trazado.");
     answer(2, "Se corrige.");
     answer(2, "   ");
@@ -145,6 +161,9 @@ describe("the ICSARA workspace", () => {
     await screen.findByText("Respondiste 0 de 346");
     answer(1, "Se adjunta el trazado.");
     first.unmount();
+    await waitFor(() => {
+      expect(server.get(1001)).toBe("Se adjunta el trazado.");
+    });
 
     show();
     expect(await screen.findByText("Respondiste 1 de 346")).toBeInTheDocument();
@@ -177,10 +196,10 @@ describe("the ICSARA workspace", () => {
       idempotency_key: "key-1",
     });
     expect(screen.getByText("Respondiste 1 de 346")).toBeInTheDocument();
-    expect(JSON.parse(window.localStorage.getItem(savedDraft) ?? "{}")).toEqual({
-      "1001": "Se adjunta el trazado.",
-    });
     first.unmount();
+    await waitFor(() => {
+      expect(Object.fromEntries(server)).toEqual({ 1001: "Se adjunta el trazado." });
+    });
 
     // Back later, the case now in review: the answers are still there, read only.
     show(FILED);
