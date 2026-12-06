@@ -1,0 +1,155 @@
+import { renderWithQuery } from "@hif/web/testing";
+import { fireEvent, screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { EvaluadorScreen } from "./EvaluadorScreen";
+import { ADMITTED, FILED } from "./fixtures";
+
+const api = vi.hoisted(() => ({
+  getCase: vi.fn(),
+  applyCaseEvent: vi.fn(),
+  newIdempotencyKey: vi.fn(() => "key-1"),
+}));
+vi.mock("@/api/client", () => api);
+
+const role = vi.hoisted(() => ({ useEvaluatorActor: vi.fn(() => "sea") }));
+vi.mock("./role", () => role);
+
+function openCase(n: string) {
+  fireEvent.change(screen.getByLabelText("Número de caso"), { target: { value: n } });
+  fireEvent.click(screen.getByRole("button", { name: "Abrir" }));
+}
+
+describe("EvaluadorScreen", () => {
+  beforeEach(() => {
+    api.getCase.mockReset();
+    api.applyCaseEvent.mockReset();
+    role.useEvaluatorActor.mockReturnValue("sea");
+  });
+
+  it("opens a case as the signed-in actor: state, timeline and moves with their legal source", async () => {
+    api.getCase.mockResolvedValue(FILED);
+    renderWithQuery(<EvaluadorScreen />);
+    openCase("4");
+
+    expect(await screen.findByRole("heading", { name: "Caso 4" })).toBeInTheDocument();
+    expect(api.getCase).toHaveBeenCalledWith(4, "sea");
+    const timeline = screen.getByRole("list", { name: "Historia del caso" });
+    expect(within(timeline).getByText("Ingresar EIA")).toBeInTheDocument();
+    expect(within(timeline).getByText("Fundamento: Fuente de prueba C")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Admitir a trámite" })).toBeInTheDocument();
+    expect(screen.getByText("Fundamento: Fuente de prueba A")).toBeInTheDocument();
+    expect(screen.getByText("Falta acreditar: falta_informacion_relevante")).toBeInTheDocument();
+  });
+
+  it("asks for the case as an agency when the role is one", async () => {
+    role.useEvaluatorActor.mockReturnValue("oaeca");
+    api.getCase.mockResolvedValue(FILED);
+    renderWithQuery(<EvaluadorScreen />);
+    openCase("4");
+
+    await screen.findByRole("heading", { name: "Caso 4" });
+    expect(api.getCase).toHaveBeenCalledWith(4, "oaeca");
+  });
+
+  it("takes a move through the kernel and shows the case in its new state", async () => {
+    api.getCase.mockResolvedValue(FILED);
+    api.applyCaseEvent.mockResolvedValue({ ok: true, case: ADMITTED });
+    renderWithQuery(<EvaluadorScreen />);
+    openCase("4");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Admitir a trámite" }));
+
+    expect(await screen.findByText("Paso registrado: Admitido a trámite")).toBeInTheDocument();
+    expect(api.applyCaseEvent).toHaveBeenCalledWith(4, {
+      event: "admit",
+      actor: "sea",
+      idempotency_key: "key-1",
+      facts: [],
+    });
+    expect(
+      screen.getByText("El kernel no te permite ningún paso en esta etapa")
+    ).toBeInTheDocument();
+  });
+
+  it("shows the kernel's reason and legal source when it refuses a move", async () => {
+    api.getCase.mockResolvedValue(FILED);
+    api.applyCaseEvent.mockResolvedValue({
+      ok: false,
+      rejected: { reason: "faltan antecedentes", legal_source: "Fuente de prueba B" },
+    });
+    renderWithQuery(<EvaluadorScreen />);
+    openCase("4");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Declarar inadmisible" }));
+
+    const alert = await screen.findByRole("alert");
+    expect(within(alert).getByText("El kernel rechazó el paso")).toBeInTheDocument();
+    expect(within(alert).getByText("faltan antecedentes")).toBeInTheDocument();
+    expect(within(alert).getByText("Fuente legal: Fuente de prueba B")).toBeInTheDocument();
+    // The case did not move: its stage is still the one it was filed in.
+    expect(screen.getByRole("group", { name: "Etapa actual" })).toHaveTextContent("Ingresado");
+  });
+
+  it("says when no rule has the refused event in this state", async () => {
+    api.getCase.mockResolvedValue(FILED);
+    api.applyCaseEvent.mockResolvedValue({
+      ok: false,
+      rejected: { reason: "el caso cambió", legal_source: null },
+    });
+    renderWithQuery(<EvaluadorScreen />);
+    openCase("4");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Admitir a trámite" }));
+
+    expect(
+      await screen.findByText("Fuente legal: ninguna regla permite este paso aquí")
+    ).toBeInTheDocument();
+  });
+
+  it("shows a failed send as an error, not as a refusal", async () => {
+    api.getCase.mockResolvedValue(FILED);
+    api.applyCaseEvent.mockRejectedValue(new Error("HTTP 500"));
+    renderWithQuery(<EvaluadorScreen />);
+    openCase("4");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Admitir a trámite" }));
+
+    expect(await screen.findByText("No se pudo enviar el paso")).toBeInTheDocument();
+    expect(screen.queryByText("El kernel rechazó el paso")).not.toBeInTheDocument();
+  });
+
+  it("shows a case that fails to load as an error with a retry", async () => {
+    api.getCase.mockRejectedValue(new Error("Could not load case 9"));
+    renderWithQuery(<EvaluadorScreen />);
+    openCase("9");
+
+    expect(await screen.findByText("No se pudo cargar el caso 9")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
+  });
+
+  it("shows neither the case nor an error while the case loads", () => {
+    api.getCase.mockReturnValue(new Promise(() => undefined));
+    renderWithQuery(<EvaluadorScreen />);
+    openCase("4");
+
+    expect(screen.queryByRole("heading", { name: "Caso 4" })).not.toBeInTheDocument();
+    expect(screen.queryByText("No se pudo cargar el caso 4")).not.toBeInTheDocument();
+  });
+
+  it("refuses a case number that is not a positive whole number, without asking the API", () => {
+    renderWithQuery(<EvaluadorScreen />);
+    openCase("abc");
+
+    expect(screen.getByText("Escribe un número de caso válido.")).toBeInTheDocument();
+    expect(api.getCase).not.toHaveBeenCalled();
+  });
+
+  it("shows an empty history as such", async () => {
+    api.getCase.mockResolvedValue({ ...FILED, history: [] });
+    renderWithQuery(<EvaluadorScreen />);
+    openCase("4");
+
+    expect(await screen.findByText("El caso aún no tiene pasos registrados")).toBeInTheDocument();
+  });
+});
