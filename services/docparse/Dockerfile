@@ -1,4 +1,4 @@
-# docparse image (ADR-0026). Build context is this directory: docker build -t hif-docparse services/docparse
+# docparse image (ADR-0028). Build context is this directory: docker build -t hif-docparse services/docparse
 # CPU only, linux/arm64 or amd64. The models are baked in; the container never downloads anything at run time.
 FROM python:3.12-slim
 

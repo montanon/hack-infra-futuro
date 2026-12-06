@@ -1,4 +1,4 @@
-"""The docling engine (ADR-0026): the only module that imports docling. It runs inside the leg's child process.
+"""The docling engine (ADR-0028): the only module that imports docling. It runs inside the leg's child process.
 
 PDFs and images go through docling's standard pipeline: the layout model, TableFormer for tables, and Tesseract
 (``spa`` then ``eng``) for regions without a text layer, which in e-SEIA is about half the PDFs. Tesseract runs

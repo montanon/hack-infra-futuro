@@ -1,5 +1,5 @@
 #!/bin/sh
-# Tesseract, except that a low-confidence orientation guess reads as upright (ADR-0026).
+# Tesseract, except that a low-confidence orientation guess reads as upright (ADR-0028).
 #
 # docling runs `tesseract --psm 0 -l osd` on every region it OCRs and rotates the region by the angle Tesseract
 # reports, whatever its confidence. On sparse pages (covers, stamped signature pages, drawings with a few labels)

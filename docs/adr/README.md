@@ -25,7 +25,7 @@
 | [0020](0020-shared-data-model-sqlmodel-repositories.md) | Model the platform's data as SQLModel tables per scope, behind repositories and one sync DatabaseService | Proposed |
 | [0021](0021-shared-frontend-foundation.md) | Share one frontend foundation between the web apps, and keep each app's src/ in levels | Proposed |
 | [0022](0022-run-only-the-platform-app-park-citizen.md) | Run only the platform app; park the citizen app in archive/citizen | Accepted |
-| [0026](0026-parse-documents-with-docling-in-a-standalone-service.md) | Parse documents with docling, in a standalone service with its own lock and image | Proposed |
+| [0028](0028-parse-documents-with-docling-in-a-standalone-service.md) | Parse documents with docling, in a standalone service with its own lock and image | Proposed |
 <!-- adr-index:end -->
 
 Partial overrides: **0018** lifts 0007's "Lean proofs are out of scope" for the SEIA workflow

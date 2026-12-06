@@ -1,4 +1,4 @@
-# 0026. Parse documents with docling, in a standalone service with its own lock and image
+# 0028. Parse documents with docling, in a standalone service with its own lock and image
 - Status: Proposed
 - Date: 2026-12-06
 - Linear: HIF-107 (under HIF-104)

@@ -1,7 +1,7 @@
 [project]
 name = "hif-docparse"
 version = "0.1.0"
-description = "Standalone document-parsing service: file bytes in, text by page out, with docling (ADR-0026)."
+description = "Standalone document-parsing service: file bytes in, text by page out, with docling (ADR-0028)."
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.115",

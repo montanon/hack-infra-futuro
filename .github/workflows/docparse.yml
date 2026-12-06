@@ -1,6 +1,6 @@
 name: docparse
 
-# The standalone parsing service (ADR-0026): its own lock, so its own job. The engine extra (torch, docling,
+# The standalone parsing service (ADR-0028): its own lock, so its own job. The engine extra (torch, docling,
 # models) is not installed here: the tests run on a scripted engine. The real-engine tests skip.
 on:
   push:

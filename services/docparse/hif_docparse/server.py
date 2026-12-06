@@ -1,4 +1,4 @@
-"""The HTTP service (ADR-0026). One heavy parse at a time; the engine lives in a child process (``leg``).
+"""The HTTP service (ADR-0028). One heavy parse at a time; the engine lives in a child process (``leg``).
 
 ``POST /parse`` takes the file as the raw request body. The response is a ``ParseResult``, or a ``Problem`` with a
 status that says whether to retry: 503 (busy or starting, with ``Retry-After``), 504 (timed out), 502 (the
