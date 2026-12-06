@@ -107,7 +107,7 @@ def _has_step(history: Sequence[CaseEvent], event: fsm.Event) -> bool:
     return any(e.kind == "step" and e.event == event for e in history)
 
 
-SERVER_FACTS = DERIVED_FACTS | case_periods.PERIOD_FACTS | {"new_round_due"}
+SERVER_FACTS = DERIVED_FACTS | case_periods.PERIOD_FACTS | case_periods.APPEAL_FACTS | {"new_round_due"}
 """Facts the server can make true on a case later, from its history and the steps' dates (and
 ``new_round_due``, derived when it holds)."""
 
@@ -240,7 +240,7 @@ def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str], *, on: date)
     # history (an imported or seeded case) keeps the facts its record gives, since its dates are unknown.
     is_dia = "is_dia" in given
     dated = case_periods.dated_facts(history, is_dia=is_dia)
-    periods = case_periods.facts_on(history, is_dia=is_dia, on=on)
+    periods = case_periods.facts_on(history, is_dia=is_dia, on=on) | case_periods.act_facts(history, on=on)
     return (given - dated) | {fact for fact, holds in derived.items() if holds} | periods | {fsm.regime_fact(on)}
 
 

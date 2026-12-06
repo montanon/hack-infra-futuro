@@ -8,7 +8,11 @@ días hábiles counted from the day after the act (ADR-0031; corpus `seia/appeal
 |---|---|---|---|---|---|
 | a DIA's PAC opening | `pac_period_ends` | `pac_period_lapsed` | none | 20 | Ley 19.300 art. 30 bis |
 | the RCA | `becomes_firm` | `reclamacion_period_lapsed` | `within_reclamacion_period` | 30 | Ley 19.300 art. 20 |
-| the reclamación decided (or the RCA reversed) | `becomes_firm` | `court_period_lapsed` | none | 30 before Ley 21.850, 20 from it | Ley 19.300 art. 20 inc. 4 (before); art. 20 e (from) |
+| the reclamación decided (or the RCA reversed) | `becomes_firm` | `court_period_lapsed` | `within_court_period` | 30 before Ley 21.850, 20 from it | Ley 19.300 art. 20 inc. 4 (before); art. 20 e (from) |
+
+Two more periods run from any act, with no clock event (``act_facts``): the reposición, 5 días hábiles (Ley
+19.880 arts. 25, 59), and the invalidación, 1 año from Ley 21.850, 2 años before it (Ley 19.880 art. 53).
+The act is the step that brought the case to its state; a clock step is no act.
 
 The replay (`scripts/seia_replay/clock.py`) and the live clock (`case_clock`) share this table. A
 period counts from the act's date, not its notification to each party: it can end a few days early,
@@ -38,7 +42,13 @@ _PAC_ENDS = frozenset({fsm.Event.CLOSE_PAC, fsm.Event.PAC_PERIOD_ENDS})
 PERIOD_FACTS = frozenset(
     {"pac_period_lapsed", "reclamacion_period_lapsed", "within_reclamacion_period", "court_period_lapsed"}
 )
-"""Every fact a period of ``period_started`` sets: the server derives them from the steps' dates."""
+"""Every fact a period of ``period_started`` governs: the server derives them from the steps' dates."""
+APPEAL_FACTS = frozenset({"within_reposicion_period", "within_invalidacion_period", "within_court_period"})
+"""In-time facts the server adds while their period runs and never takes away (HIF-215): counted from the
+act, not its notification, a period can end early, so a replayed record's own in-time fact still stands
+(#349). A live request carries no facts (J-25): on an app case the dates alone decide."""
+REPOSICION_DIAS = 5
+INVALIDACION_YEARS = {fsm.LAW_BEFORE_21850: 2, fsm.LAW_FROM_21850: 1}
 
 
 @dataclass(frozen=True)
@@ -74,7 +84,7 @@ def period_started(event: fsm.Event, source: fsm.State, target: fsm.State, day: 
         return Period(30, fsm.Event.BECOMES_FIRM, "reclamacion_period_lapsed", "within_reclamacion_period")
     if target in DECIDED and source not in DECIDED:
         dias = 30 if fsm.regime_fact(day) == fsm.LAW_BEFORE_21850 else 20
-        return Period(dias, fsm.Event.BECOMES_FIRM, "court_period_lapsed")
+        return Period(dias, fsm.Event.BECOMES_FIRM, "court_period_lapsed", "within_court_period")
     return None
 
 
@@ -135,4 +145,30 @@ def dated_facts(history: Sequence[CaseEvent], *, is_dia: bool) -> frozenset[str]
         period = period_started(fsm.Event(step.event), source, target, step_day(step), is_dia=is_dia)
         if period is not None:
             governed |= {period.lapsed} | ({period.running} if period.running is not None else set())
-    return frozenset(governed)
+    return frozenset(governed - APPEAL_FACTS)
+
+
+def act_facts(history: Sequence[CaseEvent], *, on: date) -> frozenset[str]:
+    """The reposición and invalidación periods open on ``on`` against the act that brought the case to its
+    state: the last step not taken by the clock."""
+    acts = [e for e in history if e.kind == "step" and e.to_state is not None and e.actor != fsm.Actor.CLOCK.value]
+    if not acts:
+        return frozenset()
+    day = step_day(acts[-1])
+    held = set()
+    if on <= _years_after(day, INVALIDACION_YEARS[fsm.regime_fact(day)]):
+        held.add("within_invalidacion_period")
+    try:
+        if on <= fsm.add_dias_habiles(day, REPOSICION_DIAS):
+            held.add("within_reposicion_period")
+    except fsm.CalendarRangeError:  # a day the calendar cannot count is not guessed
+        pass
+    return frozenset(held)
+
+
+def _years_after(day: date, years: int) -> date:
+    """The same calendar day ``years`` later; 29 February falls on the 28th."""
+    try:
+        return day.replace(year=day.year + years)
+    except ValueError:
+        return day.replace(year=day.year + years, day=28)
