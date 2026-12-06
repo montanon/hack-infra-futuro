@@ -3,13 +3,12 @@ import { Badge, Card, Grid, Stack, Stat } from "@hif/web/ui";
 
 import { CaseMoves } from "./CaseMoves";
 import { CaseTimeline } from "./CaseTimeline";
-import { useCase } from "./data";
+import { isSimulation, useCase, type CaseActor } from "./data";
 import { stateLabel } from "./labels";
-import type { EvaluatorActor } from "./role";
 
 interface Props {
   caseId: number;
-  actor: EvaluatorActor;
+  actor: CaseActor;
 }
 
 /** One case: where it is, what I may do now and with which article, and what happened. */
@@ -22,9 +21,12 @@ export function CaseView({ caseId, actor }: Props) {
           <Card
             title={`Caso ${String(c.id)}`}
             actions={
-              <Badge tone="brand" dot>
-                {stateLabel(c.state)}
-              </Badge>
+              <Stack direction="row" gap={2}>
+                {isSimulation(c) && <Badge tone="warning">simulación</Badge>}
+                <Badge tone="brand" dot>
+                  {stateLabel(c.state)}
+                </Badge>
+              </Stack>
             }
           >
             <Grid>

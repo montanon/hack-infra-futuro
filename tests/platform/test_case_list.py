@@ -148,3 +148,15 @@ def test_a_replay_case_with_a_step_is_not_imported(client: TestClient, session: 
     rows = {r["id"]: r for r in client.get("/api/cases", params={"limit": cases.MAX_PAGE}).json()}
 
     assert rows[replayed.id]["imported"] is False
+
+
+def test_history_rows_carry_their_legal_time_when_the_record_gives_one(
+    client: TestClient, session: Session, three_cases: dict[str, SeiaCase]
+) -> None:
+    case = three_cases["older"]
+    filed_on = datetime(2024, 2, 5, 10, tzinfo=UTC)
+    cases.apply_event(session, case.id, fsm.Event.ADMIT, fsm.Actor.SEA, idempotency_key="k1", occurred_at=filed_on)
+
+    [row] = client.get(f"/api/cases/{case.id}").json()["history"]
+
+    assert row["occurred_at"].startswith("2024-02-05")

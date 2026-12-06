@@ -7,8 +7,6 @@ const when = new Intl.DateTimeFormat("es-CL", { dateStyle: "medium", timeStyle: 
 
 function title(entry: TimelineEntry) {
   switch (entry.kind) {
-    case "assumption":
-      return `Se asume la etapa ${stateLabel(entry.from_state)}`;
     case "rejection":
       return `Rechazado: ${eventLabel(entry.event ?? "")}`;
     default:
@@ -24,28 +22,37 @@ export function CaseTimeline({ entries }: { entries: readonly TimelineEntry[] })
         <EmptyState title="El caso aún no tiene pasos registrados" />
       ) : (
         <ol aria-label="Historia del caso">
-          {entries.map((entry) => (
-            <li key={entry.seq}>
-              <Stack gap={1}>
-                <Stack direction="row" gap={2} align="center">
-                  <Text>{title(entry)}</Text>
-                  {entry.to_state !== null && <Badge>{stateLabel(entry.to_state)}</Badge>}
-                  {entry.inferred && <Badge tone="info">Inferido</Badge>}
-                </Stack>
+          {entries.map((entry) =>
+            entry.kind === "assumption" ? (
+              // Not a kernel step: where a replay starts, and why, in the case's own words.
+              <li key={entry.seq}>
                 <Text size="sm" tone="muted">
-                  {[
-                    entry.actor === null ? null : actorLabel(entry.actor),
-                    when.format(new Date(entry.recorded_at)),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
+                  {entry.legal_source ?? `Se asume la etapa ${stateLabel(entry.from_state)}`}
                 </Text>
-                {entry.legal_source !== null && (
-                  <Text size="sm">Fundamento: {entry.legal_source}</Text>
-                )}
-              </Stack>
-            </li>
-          ))}
+              </li>
+            ) : (
+              <li key={entry.seq}>
+                <Stack gap={1}>
+                  <Stack direction="row" gap={2} align="center">
+                    <Text>{title(entry)}</Text>
+                    {entry.to_state !== null && <Badge>{stateLabel(entry.to_state)}</Badge>}
+                    {entry.inferred && <Badge tone="info">Inferido</Badge>}
+                  </Stack>
+                  <Text size="sm" tone="muted">
+                    {[
+                      entry.actor === null ? null : actorLabel(entry.actor),
+                      when.format(new Date(entry.recorded_at)),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </Text>
+                  {entry.legal_source !== null && (
+                    <Text size="sm">Fundamento: {entry.legal_source}</Text>
+                  )}
+                </Stack>
+              </li>
+            )
+          )}
         </ol>
       )}
     </Card>

@@ -75,7 +75,10 @@ export function Timeline({ steps }: { steps: Step[] }) {
             <Stack gap={1}>
               <StepLine step={step} />
               <Text tone="muted" size="sm">
-                {[when(step.recorded_at), step.kind === "assumption" ? null : step.legal_source]
+                {[
+                  when(step.occurred_at ?? step.recorded_at),
+                  step.kind === "assumption" ? null : step.legal_source,
+                ]
                   .filter(Boolean)
                   .join(" · ")}
               </Text>

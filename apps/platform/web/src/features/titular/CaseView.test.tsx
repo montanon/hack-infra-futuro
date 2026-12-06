@@ -51,6 +51,8 @@ describe("CaseView", () => {
     expect(steps[0]).toHaveTextContent("El caso se toma desde su ingreso al SEIA.");
     expect(steps[1]).toHaveTextContent("Admitir a trámite · SEA → Admitido a evaluación");
     expect(steps[2]).toHaveTextContent("RSEIA arts. 38, 50");
+    // The step's legal date, not when the platform recorded it.
+    expect(steps[2]).toHaveTextContent("20 nov 2026");
   });
 
   it("says when it is not the titular's turn instead of an empty list", async () => {

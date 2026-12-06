@@ -21,6 +21,7 @@ export const AWAITING: Case = {
       inferred: false,
       kernel_sha256: "f".repeat(64),
       recorded_at: "2026-11-01T13:00:00Z",
+      occurred_at: null,
     },
     {
       seq: 1,
@@ -33,7 +34,8 @@ export const AWAITING: Case = {
       guards: [],
       inferred: false,
       kernel_sha256: "f".repeat(64),
-      recorded_at: "2026-11-02T13:00:00Z",
+      recorded_at: "2026-12-06T05:00:00Z",
+      occurred_at: "2026-11-02T13:00:00Z",
     },
     {
       seq: 2,
@@ -46,7 +48,8 @@ export const AWAITING: Case = {
       guards: [],
       inferred: false,
       kernel_sha256: "f".repeat(64),
-      recorded_at: "2026-11-20T13:00:00Z",
+      recorded_at: "2026-12-06T05:00:00Z",
+      occurred_at: "2026-11-20T13:00:00Z",
     },
   ],
   enabled: [

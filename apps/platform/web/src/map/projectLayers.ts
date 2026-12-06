@@ -4,7 +4,7 @@ import { ScatterplotLayer } from "@deck.gl/layers";
 import { CELL_PIXELS, POINT_ZOOM, clusterProjects, metresPerPixel } from "@/map/clusters";
 import type { ProjectCluster } from "@/map/clusters";
 import { OUTCOME_COLORS } from "@/map/outcomes";
-import type { Project } from "@/map/dataset";
+import type { Project } from "@/map/project";
 
 /** Which deck.gl view of the projects is on the map. */
 export type LayerMode = "points" | "density";

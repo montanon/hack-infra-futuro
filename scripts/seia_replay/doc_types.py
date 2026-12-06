@@ -142,7 +142,7 @@ RULES: tuple[Rule, ...] = (
     ),
     Rule(
         r"^Visaci.n (con observaciones del )?informe consolidado de la evaluaci.n$",
-        step(Event.AGENCY_REPORT, actor=Actor.OAECA),
+        step(Event.VISA_ICE, actor=Actor.OAECA),
     ),
     Rule(r"^Certificado PAS", Skip("SEA certifies a PAS's environmental content; the permit is granted outside")),
     # ICSARA, Adenda, ICE, RCA. The ICSARA's existence is the record that a round was left.
