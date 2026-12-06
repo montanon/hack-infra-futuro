@@ -1,7 +1,7 @@
 import { Badge, Card, EmptyState, Stack, Text } from "@hif/web/ui";
 
 import type { Case } from "./data";
-import { actorLabel, eventLabel, stateLabel } from "./labels";
+import { actorLabel, eventLabel, guardLabel, stateLabel } from "./labels";
 
 type Move = Case["enabled"][number];
 type Step = Case["history"][number];
@@ -27,7 +27,7 @@ export function Moves({ moves }: { moves: Move[] }) {
           >
             {move.missing_guards.length > 0 && (
               <Text tone="muted" size="sm">
-                Antes falta: {move.missing_guards.join(", ")}
+                Antes falta: {move.missing_guards.map(guardLabel).join(", ")}
               </Text>
             )}
           </Card>

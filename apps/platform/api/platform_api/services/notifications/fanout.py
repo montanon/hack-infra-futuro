@@ -69,32 +69,52 @@ def on_step(
             by_user.setdefault(member.user_id, []).append(member)
     if not by_user:
         return 0
-    project = _project_name(session, case)
+    project = project_name(session, case)
     due = now or datetime.now(UTC)
-    notices, deliveries = NotificationRepository(session), NotificationDeliveryRepository(session)
     moves: dict[str, Sequence[Action]] = {}
     written = 0
     for user_id, roles in by_user.items():
         todo = _dedupe([a for m in roles for a in moves.setdefault(m.role, actions(m.role))])
         notice = compose(project, move, todo)
-        stored, created = notices.add_once(
-            Notification(
-                user_id=user_id,
-                case_id=case.id,
-                case_event_id=step.id,
-                kind=notice.kind,
-                title=notice.title,
-                body=notice.body,
-                action_url=f"/casos/{case.id}",
-                dedup_key=f"case:{case.id}:seq:{step.seq}",  # one notice per user per step, whatever its kind
-            )
+        # One notice per user per step, whatever its kind.
+        key = f"case:{case.id}:seq:{step.seq}"
+        written += write_notice(
+            session, user_id, case.id, notice, key, email=not roles[0].email_opt_out, due=due, step_id=step.id
         )
-        if not created:
-            continue
-        written += 1
-        if not roles[0].email_opt_out:
-            deliveries.add_once(NotificationDelivery(notification_id=stored.id, channel="email", next_attempt_at=due))
     return written
+
+
+def write_notice(
+    session: Session,
+    user_id: int,
+    case_id: int,
+    notice: Notice,
+    dedup_key: str,
+    *,
+    email: bool,
+    due: datetime,
+    step_id: int | None = None,
+) -> int:
+    """Write one notice and, when ``email``, its pending email delivery; 0 if the key was already used."""
+    stored, created = NotificationRepository(session).add_once(
+        Notification(
+            user_id=user_id,
+            case_id=case_id,
+            case_event_id=step_id,
+            kind=notice.kind,
+            title=notice.title,
+            body=notice.body,
+            action_url=f"/casos/{case_id}",
+            dedup_key=dedup_key,
+        )
+    )
+    if not created:
+        return 0
+    if email:
+        NotificationDeliveryRepository(session).add_once(
+            NotificationDelivery(notification_id=stored.id, channel="email", next_attempt_at=due)
+        )
+    return 1
 
 
 def compose(project: str, move: fsm.Transition, todo: Sequence[Action]) -> Notice:
@@ -124,7 +144,7 @@ def _user_id(session: Session, sub: str | None) -> int | None:
     return session.scalar(select(col(AppUser.id)).where(col(AppUser.cognito_sub) == sub))
 
 
-def _project_name(session: Session, case: SeiaCase) -> str:
+def project_name(session: Session, case: SeiaCase) -> str:
     if case.expediente_id is not None:
         return session.get_one(Expediente, case.expediente_id).name
     if case.project_id is not None:

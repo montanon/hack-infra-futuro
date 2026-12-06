@@ -6,6 +6,8 @@ An EIA's PAC is open from admission until it closes (Ley 19.300 art. 29); a DIA'
 (RSEIA arts. 92, 96). The ICE needs every one closed.
 """
 
+import pytest
+
 from hif_db.models import CaseEvent
 from platform_api.services import cases
 
@@ -69,3 +71,37 @@ def test_a_window_opened_on_a_date_ignores_closes_before_it() -> None:
 
 def test_a_caller_cannot_assert_participation_closed() -> None:
     assert "participation_closed" not in cases.guard_facts(log("issue_icsara"), EIA | {"participation_closed"})
+
+
+def test_a_pcpi_that_is_due_blocks_the_ice_until_it_closes() -> None:
+    # TLA ParticipationClosed: pcpi not in {due, open}; the instructivo: no ICE before it ends.
+    due = EIA | {"indigenous_directly_affected"}
+
+    assert not cases.participation_closed(log("close_pac"), due)
+    assert cases.participation_closed(log("close_pac", "open_pcpi", "close_pcpi"), due)
+
+
+def test_a_dia_never_has_a_pcpi_due() -> None:
+    assert cases.participation_closed(log("issue_icsara"), DIA | {"indigenous_directly_affected"})
+
+
+def test_a_dias_pac_already_ordered_is_open_until_it_closes() -> None:
+    ordered = DIA | {"pac_due"}
+
+    assert not cases.participation_closed(log("issue_icsara"), ordered)
+    assert cases.participation_closed(log("issue_icsara", "close_pac"), ordered)
+
+
+def test_a_window_date_must_carry_its_timezone() -> None:
+    from datetime import UTC, datetime
+
+    naive = datetime(2024, 3, 1, tzinfo=UTC).replace(tzinfo=None)
+    with pytest.raises(ValueError, match="timezone"):
+        cases.participation_closed(log("close_pac"), DIA, kind=cases.Window.PAC, opened_on=naive)
+
+
+def test_a_step_with_no_time_yet_counts_for_a_dated_window() -> None:
+    from datetime import UTC, datetime
+
+    opened = datetime(2024, 3, 1, tzinfo=UTC)
+    assert cases.participation_closed(log("close_pac"), DIA, kind=cases.Window.PAC, opened_on=opened)

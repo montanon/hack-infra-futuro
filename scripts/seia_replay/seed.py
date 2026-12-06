@@ -101,9 +101,10 @@ SIMULATIONS: Mapping[str, Simulation] = {
     KIMAL: Simulation("Kimal \u2013 Lo Aguirre (simulación)", fsm.State.ADMITTED, frozenset({"is_eia"})),
     # The DIAs at admitted with their PAC open: a DIA's PAC opens only when requested and granted, so the
     # simulation assumes it was; the assumption row says it is a simulation.
-    CERRILLOS: Simulation("Cerrillos Data Center (simulación)", fsm.State.ADMITTED, frozenset({"is_dia"})),
-    ST5: Simulation("Datacenter ST5 (simulación)", fsm.State.ADMITTED, frozenset({"is_dia"})),
-    EDCSCL11: Simulation("Data Center EDCSCL11 (simulación)", fsm.State.ADMITTED, frozenset({"is_dia"})),
+    # `pac_due` records that order, so the ICE waits for the PAC to close (HIF-168).
+    CERRILLOS: Simulation("Cerrillos Data Center (simulación)", fsm.State.ADMITTED, frozenset({"is_dia", "pac_due"})),
+    ST5: Simulation("Datacenter ST5 (simulación)", fsm.State.ADMITTED, frozenset({"is_dia", "pac_due"})),
+    EDCSCL11: Simulation("Data Center EDCSCL11 (simulación)", fsm.State.ADMITTED, frozenset({"is_dia", "pac_due"})),
 }
 
 

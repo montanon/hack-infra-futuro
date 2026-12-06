@@ -1,5 +1,5 @@
 import { renderWithQuery } from "@hif/web/testing";
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CaseView } from "./CaseView";
@@ -53,6 +53,29 @@ describe("CaseView", () => {
     expect(steps[2]).toHaveTextContent("RSEIA arts. 38, 50");
     // The step's legal date, not when the platform recorded it.
     expect(steps[2]).toHaveTextContent("20 nov 2026");
+  });
+
+  it("names every move and what it still waits on in Spanish, never the kernel's words", async () => {
+    api.getCase.mockResolvedValue({
+      ...AWAITING,
+      enabled: [
+        {
+          event: "publish_radio_notices",
+          to_state: "admitted",
+          legal_source: "RSEIA art. 88",
+          missing_guards: ["decision_period_lapsed"],
+          inferred: false,
+        },
+      ],
+    });
+    open();
+
+    const moves = await screen.findByRole("list", { name: "Lo que puedes hacer ahora" });
+    expect(within(moves).getByText("Publicar avisos radiales")).toBeInTheDocument();
+    expect(
+      within(moves).getByText("Antes falta: que venza el plazo para decidir")
+    ).toBeInTheDocument();
+    expect(moves).not.toHaveTextContent(/Publish|_/);
   });
 
   it("says when it is not the titular's turn instead of an empty list", async () => {
@@ -119,7 +142,7 @@ describe("answering the ICSARA", () => {
   });
 
   it("files the Adenda once the PDF is attached, warning about unanswered observations", async () => {
-    api.getCase.mockResolvedValue(AWAITING);
+    api.getCase.mockResolvedValueOnce(AWAITING).mockResolvedValue(IN_REVIEW);
     api.listCaseIcsaras.mockResolvedValue([ICSARA]);
     api.uploadCaseDocument.mockResolvedValue({ ...UPLOADED, kind: "adenda" });
     api.applyCaseEvent.mockResolvedValue({ ok: true, case: IN_REVIEW });
@@ -139,6 +162,12 @@ describe("answering the ICSARA", () => {
     fireEvent.click(file);
 
     expect(await screen.findByText("Adenda presentada")).toBeInTheDocument();
+    // The case moved on: once filed, no reason why it cannot be filed.
+    await waitFor(() => {
+      expect(api.getCase).toHaveBeenCalledTimes(2);
+    });
+    expect(screen.queryByText(/no permite presentar/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Adjunta el PDF de la Adenda.")).not.toBeInTheDocument();
     expect(api.uploadCaseDocument).toHaveBeenCalledWith(42, adenda, "Adenda 1.pdf", "adenda");
     expect(api.applyCaseEvent).toHaveBeenCalledWith(42, {
       event: "file_adenda",

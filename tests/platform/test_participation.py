@@ -46,7 +46,10 @@ def expediente(session: Session) -> Expediente:
 
 @pytest.fixture
 def case(session: Session, expediente: Expediente) -> SeiaCase:
-    return cases.open_case(session, expediente_id=expediente.id, mode="live", state=fsm.State.ADMITTED)
+    # An EIA, as its expediente: its PAC is open from admission (pac_open, derived), so the SEA may close it.
+    return cases.open_case(
+        session, expediente_id=expediente.id, mode="live", state=fsm.State.ADMITTED, facts={"is_eia"}
+    )
 
 
 def window(
