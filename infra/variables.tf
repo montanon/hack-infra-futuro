@@ -266,6 +266,8 @@ variable "app_secrets" {
   type        = map(string)
   default = {
     RESEND_API_KEY = "resend-api-key"
+    # Production only: the agents that run in the deployed code. Not in .env or Compose (development).
+    VELUM_LABS_API_KEY = "velum-labs-api-key"
   }
 }
 

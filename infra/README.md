@@ -100,7 +100,7 @@ secret. Reads stay public; writes need a signed-in user.
 - **Invite a person** (self sign-up is off, `cognito_self_signup`): `terraform output -raw cognito_invite_command`,
   replace both e-mails, run it. Cognito e-mails a temporary password; the first sign-in asks for a new one.
 - **App secrets** (`app_secrets`, `app_secrets.tf`): the env vars the app reads from `.env` that must not live in the
-  repository. Today `RESEND_API_KEY`, secret `hif/resend-api-key`. Terraform creates each secret with a placeholder,
+  repository. Today `RESEND_API_KEY` (`hif/resend-api-key`, set) and `VELUM_LABS_API_KEY` (`hif/velum-labs-api-key`, for the deployed agents only: production, not in `.env` or Compose; set it once, then roll the api). Terraform creates each secret with a placeholder,
   ECS injects it into the api container under the same env var name, and the execution role may read it; Terraform never
   overwrites the value. Set it once, then roll the api:
   `aws secretsmanager put-secret-value --secret-id hif/resend-api-key --secret-string '<key>'` and
