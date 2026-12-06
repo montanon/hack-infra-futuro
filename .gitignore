@@ -34,6 +34,7 @@ secrets/
 # Devin CLI: machine-local overrides
 .devin/config.local.json
 .devin/mcp_config.local.json
+formal/lean/.lake/
 # Downloaded data lives only in the private submodule data/seia; never commit it here (HIF-2)
 /data/*
 !/data/seia

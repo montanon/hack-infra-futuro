@@ -74,7 +74,7 @@ Run the tests for what you changed first (`uv run pytest tests/test_items.py -q`
 | 2 | **"Ready" means `pr.sh ready N` printed `READY #N` in this turn.** Otherwise say what is still open | `.agents/hooks/ready_claim_gate.py` |
 | 3 | **Red first for every bug fix**: the reproducing test fails before the fix (ADR 0005). Branch `fix/<issue-id>-slug` or label the PR `bug` | CI job `red-first` |
 | 4 | **No secrets, customer data or internal URLs in the repository.** Config comes from `.env` (git-ignored; template `.env.sample`). Never read or print `.env` | CI job `gitleaks`; `.claude/settings.json` denies reading `.env` |
-| 5 | **Generated files are generated**: `web/openapi.json` and `web/src/api/schema.gen.ts` change only through `make gen-api` | CI `contracts` (API drift) |
+| 5 | **Generated files are generated**: `web/openapi.json` and `web/src/api/schema.gen.ts` change only through `make gen-api`; `app/services/seia_fsm_gen.py` only through `make gen-fsm` from `formal/lean/` (ADR-0016) | CI `contracts` (API drift), CI `lean` (kernel drift) |
 | 6 | **Every model change ships with a migration**; one Alembic head | CI `contracts` (`check-migrations`) |
 | 7 | **Layers**: `app/api` → `app/services` → `app/db`; HTTP from the frontend only in `web/src/api/` | `lint-imports`; ESLint |
 | 8 | **Do not weaken a gate to pass it.** No new `noqa`, `type: ignore`, `eslint-disable` or rule ignore without a one-line reason; changing a rule needs an ADR | Review (`review-pr`) |
@@ -123,6 +123,9 @@ Then stop: a human reviews and merges.
   the corpus, logs or test fixtures.
 
 ## 8. Code conventions
+
+**SEIA kernel (ADR-0016, being built in P-HIF-8):** a case's state changes only through the
+kernel machine. Rules change in its Lean table and the Python is regenerated, never hand-edited.
 
 Path-scoped rules load automatically in Claude Code, and in Devin CLI through the generated
 `.devin/rules/` globs (`make sync-agents`); other agents should read them directly:

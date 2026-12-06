@@ -10,6 +10,8 @@ handoff; a human approves them in a PR. One line each: the trap, then what to do
   never resolve them by hand; take either side, then `make gen-api` and commit.
 - Two PRs that each add an Alembic migration leave two heads: the second to merge
   regenerates its migration on top of its base branch (`make migration m="..."`), then `make check-migrations`.
+- `app/services/seia_fsm_gen.py` is generated from `formal/lean/`: on a conflict or a rule change,
+  edit the Lean table, then `make gen-fsm` (needs elan); never set a case's state outside it (ADR-0016).
 
 ## Running things
 - After any `<person> -> dev` release, every other personal branch is behind `dev`: run
