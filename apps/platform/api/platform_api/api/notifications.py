@@ -3,7 +3,8 @@
 from datetime import datetime
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict
 
 from hif_db.service import DatabaseService, get_db
@@ -14,8 +15,16 @@ from platform_api.services.notifications import inbox
 router = APIRouter(tags=["notifications"])
 DbDep = Annotated[DatabaseService, Depends(get_db)]
 
-_AUTH: dict[int | str, dict[str, Any]] = {401: {"description": "No valid token"}}
+_AUTH: dict[int | str, dict[str, Any]] = {
+    401: {"description": "No valid token"},
+    403: {"description": "The account is deactivated"},
+}
 _NOT_FOUND: dict[int | str, dict[str, Any]] = {**_AUTH, 404: {"description": "Not found for this user"}}
+
+
+def inactive_to_403(_request: Request, exc: Exception) -> JSONResponse:
+    """A deactivated account gets 403 from every route here."""
+    return JSONResponse(status_code=status.HTTP_403_FORBIDDEN, content={"detail": str(exc)})
 
 
 class ProfileOut(BaseModel):

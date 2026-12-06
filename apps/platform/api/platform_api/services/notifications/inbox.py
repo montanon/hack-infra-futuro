@@ -16,8 +16,17 @@ class NotFoundError(LookupError):
     """No such row for this caller; the API maps it to 404."""
 
 
+class InactiveUserError(PermissionError):
+    """The caller's account was deactivated; the API maps it to 403."""
+
+
 def sync_user(session: Session, caller: Caller) -> AppUser:
-    return AppUserRepository(session).sync_profile(caller.sub, email=caller.email, display_name=caller.username)
+    """The caller's row, created or refreshed. The Cognito username is often the ``sub`` or a federated
+    id, not a person's name, so it is never stored as ``display_name``: the stored name is kept."""
+    user = AppUserRepository(session).sync_profile(caller.sub, email=caller.email, display_name=None)
+    if not user.active:
+        raise InactiveUserError("this account is deactivated")
+    return user
 
 
 def notices(session: Session, caller: Caller, *, unread: bool, before_id: int | None, limit: int) -> list[Notification]:

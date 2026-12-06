@@ -965,6 +965,13 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description The account is deactivated */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
       /** @description Not found for this user */
       404: {
         headers: {
@@ -1003,6 +1010,13 @@ export interface operations {
       };
       /** @description No valid token */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account is deactivated */
+      403: {
         headers: {
           [name: string]: unknown;
         };
@@ -1208,6 +1222,13 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description The account is deactivated */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
       /** @description Validation Error */
       422: {
         headers: {
@@ -1244,6 +1265,13 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description The account is deactivated */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
     };
   };
   listMyNotifications: {
@@ -1271,6 +1299,13 @@ export interface operations {
       };
       /** @description No valid token */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account is deactivated */
+      403: {
         headers: {
           [name: string]: unknown;
         };
@@ -1312,6 +1347,13 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description The account is deactivated */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
     };
   };
   countMyUnreadNotifications: {
@@ -1339,6 +1381,13 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description The account is deactivated */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
     };
   };
   markMyNotificationRead: {
@@ -1361,6 +1410,13 @@ export interface operations {
       };
       /** @description No valid token */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account is deactivated */
+      403: {
         headers: {
           [name: string]: unknown;
         };

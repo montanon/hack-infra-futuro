@@ -82,6 +82,7 @@ def test_profile_sync_creates_the_caller_from_their_verified_identity(client: Te
 
     assert response.status_code == 200
     assert response.json()["email"] == "dev@localhost"
+    assert response.json()["display_name"] is None  # the Cognito username is not a name
     assert response.json()["email_opt_out"] is False
     assert me(session).email == "dev@localhost"
 
@@ -148,3 +149,17 @@ def test_opting_out_of_email_is_kept_across_profile_syncs(client: TestClient, se
     client.put("/api/me/profile")
 
     assert me(session).email_opt_out is True
+
+
+def test_a_notice_that_does_not_exist_is_404(client: TestClient) -> None:
+    assert client.post("/api/notifications/987654/read").status_code == 404
+
+
+def test_a_deactivated_account_is_403_everywhere(client: TestClient, session: Session) -> None:
+    client.put("/api/me/profile")
+    me(session).active = False
+    session.flush()
+
+    assert client.get("/api/notifications").status_code == 403
+    assert client.put("/api/me/profile").status_code == 403
+    assert me(session).active is False  # a sync never reactivates

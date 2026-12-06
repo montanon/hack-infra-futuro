@@ -1373,6 +1373,9 @@
           "401": {
             "description": "No valid token"
           },
+          "403": {
+            "description": "The account is deactivated"
+          },
           "404": {
             "description": "Not found for this user"
           },
@@ -1416,6 +1419,9 @@
           },
           "401": {
             "description": "No valid token"
+          },
+          "403": {
+            "description": "The account is deactivated"
           },
           "404": {
             "description": "Not found for this user"
@@ -1618,6 +1624,9 @@
           "401": {
             "description": "No valid token"
           },
+          "403": {
+            "description": "The account is deactivated"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -1657,6 +1666,9 @@
           },
           "401": {
             "description": "No valid token"
+          },
+          "403": {
+            "description": "The account is deactivated"
           }
         },
         "security": [
@@ -1733,6 +1745,9 @@
           "401": {
             "description": "No valid token"
           },
+          "403": {
+            "description": "The account is deactivated"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -1771,6 +1786,9 @@
           },
           "401": {
             "description": "No valid token"
+          },
+          "403": {
+            "description": "The account is deactivated"
           }
         },
         "security": [
@@ -1800,6 +1818,9 @@
           },
           "401": {
             "description": "No valid token"
+          },
+          "403": {
+            "description": "The account is deactivated"
           }
         },
         "security": [
@@ -1833,6 +1854,9 @@
           },
           "401": {
             "description": "No valid token"
+          },
+          "403": {
+            "description": "The account is deactivated"
           },
           "404": {
             "description": "Not found for this user"
