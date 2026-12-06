@@ -82,10 +82,10 @@ resource "aws_ecs_task_definition" "db" {
 
     healthCheck = {
       command     = ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $POSTGRES_USER -d $POSTGRES_DB"]
-      interval    = 5
+      interval    = 10
       timeout     = 5
-      retries     = 30
-      startPeriod = 60
+      retries     = 10
+      startPeriod = 120
     }
 
     logConfiguration = {

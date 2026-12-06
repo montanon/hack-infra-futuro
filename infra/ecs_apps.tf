@@ -21,7 +21,7 @@ locals {
       command     = ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:${var.api_port}${var.api_health_path}', timeout=3)"]
       interval    = 10
       timeout     = 5
-      retries     = 12
+      retries     = 10
       startPeriod = 60
     }
 
