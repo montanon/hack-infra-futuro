@@ -171,3 +171,9 @@ name = "hif_documents.storage never imports hif_db"
 type = "forbidden"
 source_modules = ["hif_documents.storage"]
 forbidden_modules = ["hif_db"]
+
+[[tool.importlinter.contracts]]
+name = "hif_documents.chunking and pages never import hif_db or storage"
+type = "forbidden"
+source_modules = ["hif_documents.chunking", "hif_documents.pages"]
+forbidden_modules = ["hif_db", "hif_documents.storage"]
