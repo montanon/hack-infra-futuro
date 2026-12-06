@@ -1,5 +1,5 @@
 # 0017. Host the apps on ECS Fargate with PostgreSQL on EFS
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 - Linear: HIF-7
 ## Context

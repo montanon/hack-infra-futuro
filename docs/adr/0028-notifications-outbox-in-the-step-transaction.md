@@ -1,5 +1,5 @@
 # 0028. Write notifications in the case step's transaction and deliver them from a Postgres outbox
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 - Linear: HIF-112 (project "Notifications: tell each user when a case needs them")
 
