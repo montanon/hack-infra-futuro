@@ -42,6 +42,7 @@ export const SCREENS: Screen[] = [
     bleed: true,
     view: lazy(() => import("@/features/map").then((m) => ({ default: m.MapScreen }))),
   },
+  // No similares screen: the report lives inside the map view (HIF-46).
   {
     id: "proyectos",
     label: "Proyectos",

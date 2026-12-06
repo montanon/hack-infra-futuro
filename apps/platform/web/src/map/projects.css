@@ -151,9 +151,20 @@
   color: var(--color-text-strong);
 }
 
-.project-overlay-controls .hint {
+/* Provenance sits in a collapsed disclosure: quiet type, opened only on demand. */
+.project-overlay-controls .data-provenance {
   color: var(--color-text-muted);
   font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+}
+
+.project-overlay-controls .data-provenance summary {
+  cursor: pointer;
+}
+
+.project-overlay-controls .data-provenance span {
+  display: block;
+  margin-top: var(--space-1);
 }
 
 .project-overlay-controls .data-scope {
