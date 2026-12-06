@@ -38,7 +38,7 @@ class Region(Timestamped, table=True):
 class Comuna(Timestamped, table=True):
     __tablename__ = "comuna"
     __table_args__ = (
-        UniqueConstraint("region_code", "name_key"),
+        UniqueConstraint("name_key"),  # the 345 INE names are unique nationally; adapters match on it
         CheckConstraint("cut ~ '^[0-9]{5}$'", name="cut_digits"),
         Index(None, "geom", postgresql_using="gist"),
     )

@@ -122,12 +122,15 @@ def test_an_expediente_link_cannot_point_to_itself(session: Session, project: Pr
     rejects(session, ExpedienteLink(from_expediente_id=e.id, to_expediente_id=e.id, kind="modification_of"))
 
 
-def test_comuna_codes_are_five_digits_and_names_unique_per_region(session: Session, region: Region) -> None:
+def test_comuna_codes_are_five_digits_and_names_unique_nationally(session: Session, region: Region) -> None:
     rejects(session, Comuna(cut="1310X", region_code=13, name="X", name_key="x"))
     rejects(session, Comuna(cut="1310", region_code=13, name="X", name_key="x"))
     session.add(Comuna(cut="13101", region_code=13, name="Santiago", name_key="santiago"))
     session.flush()
     rejects(session, Comuna(cut="13199", region_code=13, name="SANTIAGO", name_key="santiago"))
+    session.add(Region(code=5, name="Valparaíso", roman="V"))
+    session.flush()
+    rejects(session, Comuna(cut="05199", region_code=5, name="Santiago", name_key="santiago"))  # another region
 
 
 def test_a_comuna_can_exist_without_geometry(session: Session, region: Region) -> None:

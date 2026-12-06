@@ -169,7 +169,7 @@ def upgrade() -> None:
             ["region_code"], ["region.code"], name=op.f("fk_comuna_region_code_region"), ondelete="RESTRICT"
         ),
         sa.PrimaryKeyConstraint("cut", name=op.f("pk_comuna")),
-        sa.UniqueConstraint("region_code", "name_key", name=op.f("uq_comuna_region_code_name_key")),
+        sa.UniqueConstraint("name_key", name=op.f("uq_comuna_name_key")),
     )
     op.create_index(op.f("ix_comuna_geom"), "comuna", ["geom"], unique=False, postgresql_using="gist")
     op.create_index(op.f("ix_comuna_import_run_id"), "comuna", ["import_run_id"], unique=False)
