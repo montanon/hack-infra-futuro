@@ -59,3 +59,12 @@ def test_a_page_without_the_table_has_no_rows() -> None:
 def test_the_challenge_page_is_detected_and_the_index_is_not() -> None:
     assert detect_challenge(_html("challenge.html"))
     assert not detect_challenge(_html("index_current.html"))
+
+
+def test_a_date_without_time_is_read_as_local_midnight() -> None:
+    # The live index (expediente 6274, 2026-12-06) prints "23/10/2013", with no time (HIF-230).
+    html = _html("index_current.html").replace("11/04/2024 09:15:30", "23/10/2013")
+
+    rows = parse_index(html)
+
+    assert rows[0].generated_at == datetime(2013, 10, 23, tzinfo=SANTIAGO)
