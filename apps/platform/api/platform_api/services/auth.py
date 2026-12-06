@@ -342,6 +342,11 @@ ROLE_ACTORS: dict[str, frozenset[str]] = {
 }
 
 
+def groups_for(actor: str) -> list[str]:
+    """The role groups whose members may act as ``actor``, to tell a refused user what to ask for."""
+    return sorted(g for g, actors in ROLE_ACTORS.items() if actor in actors)
+
+
 def may_act_as(caller: Caller, actor: str) -> bool:
     """Whether ``caller`` may fire a kernel step as ``actor``: the dev caller as anyone (local work and
     the ?rol= demo); a signed-in user only as their role groups allow, never as the body claims."""
