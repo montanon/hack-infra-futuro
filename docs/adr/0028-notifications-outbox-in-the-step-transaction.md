@@ -69,7 +69,9 @@ The same loop can later run as its own ECS service from the same image.
 ## Consequences
 - A notice exists if and only if its step committed. A send happens at least once and, with the
   provider's idempotency key, once in practice. A crash between Resend's acceptance and our
-  commit is covered by the key.
+  commit is covered by the key. Two limits (HIF-115): Resend keeps a key for 24 hours, so a
+  retry after a longer outage can send a second copy; and the key includes a hash of the
+  payload, so an email whose content changed between attempts (a renamed user) is a new send.
 - The worker holds a row lock while it calls Resend. That is fine at this scale. A lease column
   is the next step if sends become slow.
 - Fan-out cost grows with the number of members and followers per case, and is paid inside the
