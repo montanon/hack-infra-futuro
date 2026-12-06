@@ -2,10 +2,11 @@ import { renderWithQuery } from "@hif/web/testing";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { CaseView } from "../CaseView";
 import type { Case } from "../data";
 import { AWAITING, ICSARA, IN_REVIEW, UPLOADED } from "../fixtures";
+import { renderCase } from "../testRender";
 import { IcsaraWorkspace } from "./IcsaraWorkspace";
+import { IcsaraSummary } from "./Summary";
 import { ADMITTED, FILED, REPLAY, SECOND_ROUND, bigIcsara } from "./testData";
 
 const api = vi.hoisted(() => ({
@@ -17,6 +18,11 @@ const api = vi.hoisted(() => ({
   newIdempotencyKey: vi.fn(() => "key-1"),
 }));
 vi.mock("@/api/client", () => api);
+vi.mock("@/api/participation", () => ({
+  getCaseParticipation: vi.fn(() => Promise.reject(new Error("sin participación"))),
+}));
+
+const EXPEDIENTE = "https://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?id_expediente=1";
 
 // Where draft.ts keeps case 42's answers to ICSARA 7.
 const savedDraft = ["hif", "titular", "adenda", "42", "7"].join(".");
@@ -219,15 +225,40 @@ describe("the ICSARA workspace", () => {
     expect(await screen.findByText("ICSARA N° 1")).toBeInTheDocument();
   });
 
-  it("names chapters and observations in Spanish, and says when the text is not loaded", async () => {
+  it("names an observation without text by number and chapter, and links the official text (gap A)", async () => {
     api.listCaseIcsaras.mockResolvedValue([ICSARA]);
-    show();
+    renderWithQuery(<IcsaraWorkspace current={AWAITING} expedienteUrl={EXPEDIENTE} />);
 
     expect(await screen.findByText("Aclare el trazado.")).toBeInTheDocument();
+    expect(screen.getByText("Observación N° 1 · Capítulo 2")).toBeInTheDocument();
     expect(
-      screen.getByText("El texto oficial de esta observación no está cargado en este despliegue.")
-    ).toBeInTheDocument();
+      screen.getByRole("link", { name: "Texto oficial: ver el ICSARA en el expediente" })
+    ).toHaveAttribute("href", EXPEDIENTE);
     expect(screen.queryByText(/R1-C1-001/)).not.toBeInTheDocument();
+  });
+
+  it("names the chapter's title when it has one, and says where the text is without a link", async () => {
+    api.listCaseIcsaras.mockResolvedValue([
+      { ...ICSARA, observations: [{ ...ICSARA.observations[0]!, text: null }] },
+    ]);
+    show();
+
+    expect(
+      await screen.findByText("Observación N° 1 · Capítulo 1 · Descripción del proyecto")
+    ).toBeInTheDocument();
+    expect(screen.getByText("Texto oficial: ver el ICSARA en el expediente")).toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("keeps the Adenda's filing when the ICSARA's observations are not loaded (gap B)", async () => {
+    api.listCaseIcsaras.mockResolvedValue([{ ...ICSARA, observations: [] }]);
+    show();
+
+    expect(
+      await screen.findByText("El SEA emitió el ICSARA; sus observaciones no están cargadas.")
+    ).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Presentar la Adenda" })).toBeInTheDocument();
+    expect(screen.queryByText("Ninguna observación coincide")).not.toBeInTheDocument();
   });
 
   it("is read only on the real expediente", async () => {
@@ -292,12 +323,28 @@ describe("the ICSARA workspace", () => {
     });
   });
 
+  it("keeps the Adenda's filing, with a retry, when the ICSARA fails to load", async () => {
+    api.listCaseIcsaras.mockRejectedValue(new Error("HTTP 500"));
+    show();
+    expect(await screen.findByText("No se pudo cargar el ICSARA")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Presentar la Adenda" })).toBeInTheDocument();
+  });
+
+  it("keeps the Adenda reachable from Ahora te toca when the ICSARA fails to load", async () => {
+    api.listCaseIcsaras.mockRejectedValue(new Error("HTTP 500"));
+    renderWithQuery(<IcsaraSummary current={AWAITING} onAnswer={() => undefined} />);
+    expect(await screen.findByText("No se pudo cargar el ICSARA")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Presentar la Adenda" })).toBeInTheDocument();
+  });
+
   it("opens from the case page's ICSARA tab", async () => {
     api.getCase.mockResolvedValue(AWAITING);
     api.listCaseIcsaras.mockResolvedValue([ICSARA]);
-    renderWithQuery(<CaseView caseId={42} title="Línea Kimal – Lo Aguirre" onBack={vi.fn()} />);
+    renderCase(vi.fn());
 
-    fireEvent.click(await screen.findByRole("tab", { name: "Responder ICSARA" }));
+    fireEvent.click(await screen.findByRole("tab", { name: "Preguntas del SEA (ICSARA)" }));
     expect(await screen.findByText("ICSARA N° 1")).toBeInTheDocument();
     expect(screen.getByText("Respondiste 0 de 2")).toBeInTheDocument();
   });

@@ -1,7 +1,7 @@
 import { Badge, Button, Notice, Text } from "@hif/web/ui";
 import { useState } from "react";
 
-import { newFilingKey, type Case, type Icsara, type useFileAdenda } from "../data";
+import { newFilingKey, type Case, type useFileAdenda } from "../data";
 import { stateLabel } from "../labels";
 import { PdfPicker } from "../PdfPicker";
 
@@ -9,7 +9,8 @@ type Mutation = ReturnType<typeof useFileAdenda>;
 
 interface Props {
   current: Case;
-  icsara: Icsara;
+  /** The ICSARA's number, 1 for the first round. */
+  round: number;
   mutation: Mutation;
   /** The Adenda answering this round is filed already. */
   filed: boolean;
@@ -29,7 +30,7 @@ function blocker(filed: boolean, allowed: boolean, file: File | null): string | 
 }
 
 /** The bar fixed under the workspace: attach the Adenda's PDF and file it. */
-export function FilingBar({ current, icsara, mutation, filed, pending }: Props) {
+export function FilingBar({ current, round, mutation, filed, pending }: Props) {
   const [file, setFile] = useState<File | null>(null);
   const [key, setKey] = useState(newFilingKey);
   const filing = current.enabled.find(
@@ -73,8 +74,8 @@ export function FilingBar({ current, icsara, mutation, filed, pending }: Props) 
       {reason === null ? (
         pending > 0 && (
           <Text tone="muted" size="sm">
-            Quedan {pending} observaciones sin respuesta del ICSARA N° {icsara.sequence}. Puedes
-            presentar igual: quedarán sin respuesta en la Adenda.
+            Quedan {pending} observaciones sin respuesta del ICSARA N° {round}. Puedes presentar
+            igual: quedarán sin respuesta en la Adenda.
           </Text>
         )
       ) : (
