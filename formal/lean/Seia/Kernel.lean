@@ -8,7 +8,9 @@ A rule is one row: from `source`, `actor` fires `event` and the case moves to `t
 computes the facts from the case and passes them to `step`; a row whose guards are not all
 among the facts does not apply. The kernel enforces them; it does not compute them.
 `legalSource` cites the article; `inferred` marks a row resting on a fact the corpus marks
-inferred, which no proof may depend on.
+inferred, which no proof may depend on. `sets` and `clears` are the facts the step itself
+establishes or ends (closing the PAC sets `participation_closed`); the app stores the case's
+facts after each step as `factsAfter` gives them (HIF-168).
 -/
 namespace Seia
 
@@ -20,7 +22,17 @@ structure Transition where
   legalSource : String
   guards : List String := []
   inferred : Bool := false
+  sets : List String := []
+  clears : List String := []
   deriving Repr
+
+/-- The case's facts after this row's step: its `clears` removed, its `sets` added. -/
+def Transition.factsAfter (t : Transition) (facts : List String) : List String :=
+  ((facts.filter fun f => !t.clears.contains f) ++ t.sets).eraseDups
+
+/-- The same rows, each also setting `sets` and clearing `clears`. -/
+def withEffects (sets clears : List String) (rows : List Transition) : List Transition :=
+  rows.map fun t => { t with sets, clears }
 
 /-- The same event and actor, staying in each of `states` (activity that does not move the case). -/
 def stays (states : List State) (e : Event) (a : Actor) (src : String)

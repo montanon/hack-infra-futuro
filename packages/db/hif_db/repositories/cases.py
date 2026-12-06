@@ -5,7 +5,7 @@ Only the platform's case service calls the writers here (``add_case``, ``append_
 values are text: this package cannot import the generated kernel, so the service converts at the edge.
 """
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from typing import Any, cast
 
 from sqlalchemy import func, select, update
@@ -45,13 +45,25 @@ class CaseRepository:
         self.session.add(event)
         self.session.flush()
 
-    def compare_and_set(self, case_id: int, *, expected_version: int, state: str, kernel_sha256: str) -> bool:
+    def compare_and_set(
+        self,
+        case_id: int,
+        *,
+        expected_version: int,
+        state: str,
+        kernel_sha256: str,
+        facts: Iterable[str] | None = None,
+    ) -> bool:
         """Move the case to ``state`` and bump its version, only if its version is still the one read.
+        ``facts``, when given, replace the case's standing facts (the step's sets and clears, HIF-168).
         False when another writer got there first: the caller rolls back its event."""
+        values: dict[str, Any] = {"state": state, "version": expected_version + 1, "kernel_sha256": kernel_sha256}
+        if facts is not None:
+            values["facts"] = sorted(set(facts))
         statement = (
             update(SeiaCase)
             .where(col(SeiaCase.id) == case_id, col(SeiaCase.version) == expected_version)
-            .values(state=state, version=expected_version + 1, kernel_sha256=kernel_sha256, state_since=func.now())
+            .values(**values, state_since=func.now())
         )
         result = cast("CursorResult[Any]", self.session.execute(statement))
         return result.rowcount == 1

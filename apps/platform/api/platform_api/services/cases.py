@@ -138,7 +138,11 @@ def apply_event(
             )
             repo.append_event(step)
             if not repo.compare_and_set(
-                case_id, expected_version=version, state=result.target.value, kernel_sha256=fsm.KERNEL_SHA256
+                case_id,
+                expected_version=version,
+                state=result.target.value,
+                kernel_sha256=fsm.KERNEL_SHA256,
+                facts=fsm.facts_after(result, frozenset(case.facts)),
             ):
                 raise StaleCaseError(f"case {case_id} changed since version {version}; reload and retry")
             fanout.on_step(session, case, step, result, actions=_moves_from(result.target), triggered_by=triggered_by)

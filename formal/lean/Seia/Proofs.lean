@@ -45,6 +45,18 @@ theorem ice_visacion_is_an_eia_only_self_loop_before_the_vote :
        [State.iceIssued, .awaitingPermit, .delayDenounced].contains t.source)) = true ∧
     (table.filter (·.event == .visaIce)).length = 3 := by decide +kernel
 
+/-- Participation's fact (HIF-168): only closing the PAC, the PCPI or a new round sets
+`participation_closed`, only opening one clears it, every close sets it, and no row both sets and
+clears a fact. So the ICE, which needs it, can follow every close and never an open. -/
+theorem participation_closed_follows_opens_and_closes :
+    table.all (fun t => !t.sets.contains "participation_closed" ||
+      [Event.closePac, .closePcpi, .closeNewParticipationRound].contains t.event) = true ∧
+    table.all (fun t => !t.clears.contains "participation_closed" ||
+      [Event.openPac, .openPcpi, .openNewParticipationRound].contains t.event) = true ∧
+    table.all (fun t => ![Event.closePac, .closePcpi, .closeNewParticipationRound].contains t.event ||
+      t.sets.contains "participation_closed") = true ∧
+    table.all (fun t => t.sets.all (fun f => !t.clears.contains f)) = true := by decide +kernel
+
 /-- Every row cites a legal source. -/
 theorem every_row_cites_a_source : table.all (fun t => t.legalSource != "") = true := by decide +kernel
 

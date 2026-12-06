@@ -1,4 +1,4 @@
-# GENERATED from formal/lean (sha256 8c1e4d30f70641ccce929b2432b8729f8c71c5a49fce6036ab44728f8a4c7301) by scripts/gen_fsm.py.
+# GENERATED from formal/lean (sha256 0ff80c4ad56eb9344d0f4e3ad053cea9f79bb8a7a1f4be9826740f883ce28695) by scripts/gen_fsm.py.
 # Do not edit: change the Lean table and run `make gen-fsm` (ADR-0018).
 """The SEIA workflow kernel, generated from the Lean transition table (ADR-0018)."""
 
@@ -185,6 +185,8 @@ class Transition:
     legal_source: str
     guards: tuple[str, ...]
     inferred: bool
+    sets: tuple[str, ...]
+    clears: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -203,12 +205,20 @@ TERMINAL: frozenset[State] = frozenset(
 CLOCK_STOPPED: frozenset[State] = frozenset({State.AWAITING_ADENDA, State.NEW_PARTICIPATION_ROUND})
 """States in which the legal clock does not run."""
 
-KERNEL_SHA256: str = "8c1e4d30f70641ccce929b2432b8729f8c71c5a49fce6036ab44728f8a4c7301"
+KERNEL_SHA256: str = "0ff80c4ad56eb9344d0f4e3ad053cea9f79bb8a7a1f4be9826740f883ce28695"
 """The sha256 of the Lean sources this file was generated from; filled in by scripts/gen_fsm.py."""
 
 TABLE: tuple[Transition, ...] = (
     Transition(
-        State.IDEA, Event.REQUEST_PERTINENCIA, Actor.TITULAR, State.PERTINENCIA_REQUESTED, "RSEIA art. 26", (), False
+        State.IDEA,
+        Event.REQUEST_PERTINENCIA,
+        Actor.TITULAR,
+        State.PERTINENCIA_REQUESTED,
+        "RSEIA art. 26",
+        (),
+        False,
+        (),
+        (),
     ),
     Transition(
         State.PERTINENCIA_REQUESTED,
@@ -218,6 +228,8 @@ TABLE: tuple[Transition, ...] = (
         "RSEIA art. 26",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.PERTINENCIA_REQUESTED,
@@ -227,6 +239,8 @@ TABLE: tuple[Transition, ...] = (
         "RSEIA art. 26",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.IDEA,
@@ -236,6 +250,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 10; RSEIA arts. 2 g, 3",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.IDEA,
@@ -245,15 +261,41 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 10; RSEIA art. 3",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
-        State.NOT_REQUIRED, Event.ENTER_VOLUNTARILY, Actor.TITULAR, State.TO_BE_FILED, "Ley 19.300 art. 9", (), False
+        State.NOT_REQUIRED,
+        Event.ENTER_VOLUNTARILY,
+        Actor.TITULAR,
+        State.TO_BE_FILED,
+        "Ley 19.300 art. 9",
+        (),
+        False,
+        (),
+        (),
     ),
     Transition(
-        State.OUTSIDE_SEIA, Event.ENTER_VOLUNTARILY, Actor.TITULAR, State.TO_BE_FILED, "Ley 19.300 art. 9", (), False
+        State.OUTSIDE_SEIA,
+        Event.ENTER_VOLUNTARILY,
+        Actor.TITULAR,
+        State.TO_BE_FILED,
+        "Ley 19.300 art. 9",
+        (),
+        False,
+        (),
+        (),
     ),
     Transition(
-        State.NOT_REQUIRED, Event.STAY_OUTSIDE, Actor.TITULAR, State.OUTSIDE_SEIA, "Ley 19.300 art. 9", (), False
+        State.NOT_REQUIRED,
+        Event.STAY_OUTSIDE,
+        Actor.TITULAR,
+        State.OUTSIDE_SEIA,
+        "Ley 19.300 art. 9",
+        (),
+        False,
+        (),
+        (),
     ),
     Transition(
         State.TO_BE_FILED,
@@ -263,6 +305,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 arts. 11, 18; RSEIA arts. 19, 107",
         ("no_art_11_effect",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.TO_BE_FILED,
@@ -272,8 +316,12 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 11; RSEIA arts. 18, 107",
         (),
         False,
+        (),
+        (),
     ),
-    Transition(State.IDEA, Event.SMA_REQUIRES_ENTRY, Actor.SMA, State.TO_BE_FILED, "LOSMA art. 3 i-k", (), False),
+    Transition(
+        State.IDEA, Event.SMA_REQUIRES_ENTRY, Actor.SMA, State.TO_BE_FILED, "LOSMA art. 3 i-k", (), False, (), ()
+    ),
     Transition(
         State.PERTINENCIA_REQUESTED,
         Event.SMA_REQUIRES_ENTRY,
@@ -282,12 +330,30 @@ TABLE: tuple[Transition, ...] = (
         "LOSMA art. 3 i-k",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
-        State.NOT_REQUIRED, Event.SMA_REQUIRES_ENTRY, Actor.SMA, State.TO_BE_FILED, "LOSMA art. 3 i-k", (), False
+        State.NOT_REQUIRED,
+        Event.SMA_REQUIRES_ENTRY,
+        Actor.SMA,
+        State.TO_BE_FILED,
+        "LOSMA art. 3 i-k",
+        (),
+        False,
+        (),
+        (),
     ),
     Transition(
-        State.OUTSIDE_SEIA, Event.SMA_REQUIRES_ENTRY, Actor.SMA, State.TO_BE_FILED, "LOSMA art. 3 i-k", (), False
+        State.OUTSIDE_SEIA,
+        Event.SMA_REQUIRES_ENTRY,
+        Actor.SMA,
+        State.TO_BE_FILED,
+        "LOSMA art. 3 i-k",
+        (),
+        False,
+        (),
+        (),
     ),
     Transition(
         State.IDEA,
@@ -297,6 +363,8 @@ TABLE: tuple[Transition, ...] = (
         "LOSMA art. 42 (compliance programme)",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
         State.PERTINENCIA_REQUESTED,
@@ -306,6 +374,8 @@ TABLE: tuple[Transition, ...] = (
         "LOSMA art. 42 (compliance programme)",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
         State.NOT_REQUIRED,
@@ -315,6 +385,8 @@ TABLE: tuple[Transition, ...] = (
         "LOSMA art. 42 (compliance programme)",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
         State.OUTSIDE_SEIA,
@@ -324,6 +396,8 @@ TABLE: tuple[Transition, ...] = (
         "LOSMA art. 42 (compliance programme)",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
         State.IDEA,
@@ -333,6 +407,8 @@ TABLE: tuple[Transition, ...] = (
         "court ruling (process-map.md, phase 0)",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
         State.PERTINENCIA_REQUESTED,
@@ -342,6 +418,8 @@ TABLE: tuple[Transition, ...] = (
         "court ruling (process-map.md, phase 0)",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
         State.NOT_REQUIRED,
@@ -351,6 +429,8 @@ TABLE: tuple[Transition, ...] = (
         "court ruling (process-map.md, phase 0)",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
         State.OUTSIDE_SEIA,
@@ -360,10 +440,16 @@ TABLE: tuple[Transition, ...] = (
         "court ruling (process-map.md, phase 0)",
         (),
         True,
+        (),
+        (),
     ),
-    Transition(State.FILED, Event.ADMIT, Actor.SEA, State.ADMITTED, "RSEIA art. 31", (), False),
-    Transition(State.FILED, Event.DECLARE_INADMISSIBLE, Actor.SEA, State.INADMISSIBLE, "RSEIA art. 31", (), False),
-    Transition(State.ADMITTED, Event.ISSUE_ICSARA, Actor.SEA, State.AWAITING_ADENDA, "RSEIA arts. 38, 50", (), False),
+    Transition(State.FILED, Event.ADMIT, Actor.SEA, State.ADMITTED, "RSEIA art. 31", (), False, (), ()),
+    Transition(
+        State.FILED, Event.DECLARE_INADMISSIBLE, Actor.SEA, State.INADMISSIBLE, "RSEIA art. 31", (), False, (), ()
+    ),
+    Transition(
+        State.ADMITTED, Event.ISSUE_ICSARA, Actor.SEA, State.AWAITING_ADENDA, "RSEIA arts. 38, 50", (), False, (), ()
+    ),
     Transition(
         State.ADENDA_REVIEW,
         Event.ISSUE_ICSARA,
@@ -372,6 +458,8 @@ TABLE: tuple[Transition, ...] = (
         "RSEIA arts. 41, 43, 53",
         ("icsara_rounds_left",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.AWAITING_ADENDA,
@@ -381,6 +469,8 @@ TABLE: tuple[Transition, ...] = (
         "RSEIA arts. 38, 41, 50, 53",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.AWAITING_ADENDA,
@@ -390,6 +480,8 @@ TABLE: tuple[Transition, ...] = (
         "RSEIA arts. 37, 41, 43, 53-55",
         ("adenda_deadline_lapsed", "participation_closed"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.ADENDA_REVIEW,
@@ -399,6 +491,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 arts. 29, 30 bis; RSEIA arts. 92, 96",
         ("adenda_substantive", "new_round_due"),
         False,
+        (),
+        ("participation_closed",),
     ),
     Transition(
         State.NEW_PARTICIPATION_ROUND,
@@ -408,6 +502,8 @@ TABLE: tuple[Transition, ...] = (
         "RSEIA arts. 92, 96",
         (),
         False,
+        ("participation_closed",),
+        (),
     ),
     Transition(
         State.ADMITTED,
@@ -417,6 +513,8 @@ TABLE: tuple[Transition, ...] = (
         "RSEIA arts. 44, 56",
         ("participation_closed",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.ADENDA_REVIEW,
@@ -426,6 +524,8 @@ TABLE: tuple[Transition, ...] = (
         "RSEIA arts. 44, 56",
         ("participation_closed",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.ADMITTED,
@@ -435,6 +535,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 arts. 15 bis, 18 bis; RSEIA arts. 36, 48",
         ("within_early_termination_window",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.EARLY_TERMINATED,
@@ -444,6 +546,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 arts. 15 bis, 18 bis",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.EARLY_TERMINATED,
@@ -453,6 +557,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 arts. 15 bis, 18 bis",
         ("reposicion_period_lapsed",),
         True,
+        (),
+        (),
     ),
     Transition(
         State.REPOSICION_PENDING,
@@ -462,6 +568,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 arts. 15 bis, 18 bis",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.REPOSICION_PENDING,
@@ -471,21 +579,55 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 arts. 15 bis, 18 bis",
         (),
         False,
+        (),
+        (),
     ),
-    Transition(State.FILED, Event.WITHDRAW, Actor.TITULAR, State.WITHDRAWN, "Ley 19.880 art. 42", (), False),
-    Transition(State.EARLY_TERMINATED, Event.WITHDRAW, Actor.TITULAR, State.WITHDRAWN, "Ley 19.880 art. 42", (), False),
+    Transition(State.FILED, Event.WITHDRAW, Actor.TITULAR, State.WITHDRAWN, "Ley 19.880 art. 42", (), False, (), ()),
     Transition(
-        State.REPOSICION_PENDING, Event.WITHDRAW, Actor.TITULAR, State.WITHDRAWN, "Ley 19.880 art. 42", (), False
+        State.EARLY_TERMINATED, Event.WITHDRAW, Actor.TITULAR, State.WITHDRAWN, "Ley 19.880 art. 42", (), False, (), ()
     ),
-    Transition(State.ADMITTED, Event.WITHDRAW, Actor.TITULAR, State.WITHDRAWN, "Ley 19.880 art. 42", (), False),
-    Transition(State.AWAITING_ADENDA, Event.WITHDRAW, Actor.TITULAR, State.WITHDRAWN, "Ley 19.880 art. 42", (), False),
-    Transition(State.ADENDA_REVIEW, Event.WITHDRAW, Actor.TITULAR, State.WITHDRAWN, "Ley 19.880 art. 42", (), False),
     Transition(
-        State.NEW_PARTICIPATION_ROUND, Event.WITHDRAW, Actor.TITULAR, State.WITHDRAWN, "Ley 19.880 art. 42", (), False
+        State.REPOSICION_PENDING,
+        Event.WITHDRAW,
+        Actor.TITULAR,
+        State.WITHDRAWN,
+        "Ley 19.880 art. 42",
+        (),
+        False,
+        (),
+        (),
     ),
-    Transition(State.FILED, Event.REQUEST_URGENCY, Actor.TITULAR, State.FILED, "RSEIA art. 67", ("is_eia",), False),
+    Transition(State.ADMITTED, Event.WITHDRAW, Actor.TITULAR, State.WITHDRAWN, "Ley 19.880 art. 42", (), False, (), ()),
     Transition(
-        State.FILED, Event.DECLARE_SPECIAL_REGIME, Actor.TITULAR, State.FILED, "Ley 19.300 art. 25 septies", (), False
+        State.AWAITING_ADENDA, Event.WITHDRAW, Actor.TITULAR, State.WITHDRAWN, "Ley 19.880 art. 42", (), False, (), ()
+    ),
+    Transition(
+        State.ADENDA_REVIEW, Event.WITHDRAW, Actor.TITULAR, State.WITHDRAWN, "Ley 19.880 art. 42", (), False, (), ()
+    ),
+    Transition(
+        State.NEW_PARTICIPATION_ROUND,
+        Event.WITHDRAW,
+        Actor.TITULAR,
+        State.WITHDRAWN,
+        "Ley 19.880 art. 42",
+        (),
+        False,
+        (),
+        (),
+    ),
+    Transition(
+        State.FILED, Event.REQUEST_URGENCY, Actor.TITULAR, State.FILED, "RSEIA art. 67", ("is_eia",), False, (), ()
+    ),
+    Transition(
+        State.FILED,
+        Event.DECLARE_SPECIAL_REGIME,
+        Actor.TITULAR,
+        State.FILED,
+        "Ley 19.300 art. 25 septies",
+        (),
+        False,
+        (),
+        (),
     ),
     Transition(
         State.ADMITTED,
@@ -495,6 +637,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 28; RSEIA arts. 32, 88",
         ("is_eia",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.AWAITING_ADENDA,
@@ -504,6 +648,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 28; RSEIA arts. 32, 88",
         ("is_eia",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.ADENDA_REVIEW,
@@ -513,6 +659,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 28; RSEIA arts. 32, 88",
         ("is_eia",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.NEW_PARTICIPATION_ROUND,
@@ -522,9 +670,19 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 28; RSEIA arts. 32, 88",
         ("is_eia",),
         False,
+        (),
+        (),
     ),
     Transition(
-        State.ADMITTED, Event.PUBLISH_DIA_LIST, Actor.SEA, State.ADMITTED, "Ley 19.300 art. 30", ("is_dia",), True
+        State.ADMITTED,
+        Event.PUBLISH_DIA_LIST,
+        Actor.SEA,
+        State.ADMITTED,
+        "Ley 19.300 art. 30",
+        ("is_dia",),
+        True,
+        (),
+        (),
     ),
     Transition(
         State.AWAITING_ADENDA,
@@ -534,6 +692,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 30",
         ("is_dia",),
         True,
+        (),
+        (),
     ),
     Transition(
         State.ADENDA_REVIEW,
@@ -543,6 +703,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 30",
         ("is_dia",),
         True,
+        (),
+        (),
     ),
     Transition(
         State.NEW_PARTICIPATION_ROUND,
@@ -552,9 +714,19 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 30",
         ("is_dia",),
         True,
+        (),
+        (),
     ),
     Transition(
-        State.ADMITTED, Event.PUBLISH_RADIO_NOTICES, Actor.TITULAR, State.ADMITTED, "Ley 19.300 art. 30 ter", (), False
+        State.ADMITTED,
+        Event.PUBLISH_RADIO_NOTICES,
+        Actor.TITULAR,
+        State.ADMITTED,
+        "Ley 19.300 art. 30 ter",
+        (),
+        False,
+        (),
+        (),
     ),
     Transition(
         State.AWAITING_ADENDA,
@@ -564,6 +736,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 30 ter",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.ADENDA_REVIEW,
@@ -573,6 +747,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 30 ter",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.NEW_PARTICIPATION_ROUND,
@@ -582,6 +758,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 30 ter",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.ADMITTED,
@@ -591,6 +769,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 9; RSEIA arts. 35, 40, 47, 52",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.ADENDA_REVIEW,
@@ -600,6 +780,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 9; RSEIA arts. 35, 40, 47, 52",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.AWAITING_ADENDA,
@@ -609,6 +791,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 9; RSEIA arts. 35, 47 (the norms are silent on this state)",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
         State.NEW_PARTICIPATION_ROUND,
@@ -618,6 +802,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 9; RSEIA arts. 35, 47 (the norms are silent on this state)",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
         State.FILED,
@@ -627,6 +813,8 @@ TABLE: tuple[Transition, ...] = (
         "RSEIA art. 109; Ley 19.300 art. 24",
         ("pas_requested",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.ADMITTED,
@@ -636,6 +824,8 @@ TABLE: tuple[Transition, ...] = (
         "RSEIA art. 109; Ley 19.300 art. 24",
         ("pas_requested",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.AWAITING_ADENDA,
@@ -645,6 +835,8 @@ TABLE: tuple[Transition, ...] = (
         "RSEIA art. 109; Ley 19.300 art. 24",
         ("pas_requested",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.ADENDA_REVIEW,
@@ -654,6 +846,8 @@ TABLE: tuple[Transition, ...] = (
         "RSEIA art. 109; Ley 19.300 art. 24",
         ("pas_requested",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.NEW_PARTICIPATION_ROUND,
@@ -663,6 +857,8 @@ TABLE: tuple[Transition, ...] = (
         "RSEIA art. 109; Ley 19.300 art. 24",
         ("pas_requested",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.ADMITTED,
@@ -672,6 +868,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 30 bis; RSEIA art. 94",
         ("is_dia",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.ADMITTED,
@@ -681,8 +879,20 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 arts. 29, 30 bis; RSEIA arts. 90, 94",
         ("pac_due",),
         False,
+        (),
+        ("participation_closed",),
     ),
-    Transition(State.ADMITTED, Event.CLOSE_PAC, Actor.SEA, State.ADMITTED, "Ley 19.300 arts. 29, 30 bis", (), False),
+    Transition(
+        State.ADMITTED,
+        Event.CLOSE_PAC,
+        Actor.SEA,
+        State.ADMITTED,
+        "Ley 19.300 arts. 29, 30 bis",
+        (),
+        False,
+        ("participation_closed",),
+        (),
+    ),
     Transition(
         State.AWAITING_ADENDA,
         Event.CLOSE_PAC,
@@ -691,9 +901,19 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 arts. 29, 30 bis",
         (),
         False,
+        ("participation_closed",),
+        (),
     ),
     Transition(
-        State.ADENDA_REVIEW, Event.CLOSE_PAC, Actor.SEA, State.ADENDA_REVIEW, "Ley 19.300 arts. 29, 30 bis", (), False
+        State.ADENDA_REVIEW,
+        Event.CLOSE_PAC,
+        Actor.SEA,
+        State.ADENDA_REVIEW,
+        "Ley 19.300 arts. 29, 30 bis",
+        (),
+        False,
+        ("participation_closed",),
+        (),
     ),
     Transition(
         State.NEW_PARTICIPATION_ROUND,
@@ -703,6 +923,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 arts. 29, 30 bis",
         (),
         False,
+        ("participation_closed",),
+        (),
     ),
     Transition(
         State.ADMITTED,
@@ -712,10 +934,42 @@ TABLE: tuple[Transition, ...] = (
         "RSEIA art. 85",
         ("is_eia", "indigenous_directly_affected"),
         False,
+        (),
+        ("participation_closed",),
     ),
-    Transition(State.ADMITTED, Event.CLOSE_PCPI, Actor.SEA, State.ADMITTED, "RSEIA art. 85", (), False),
-    Transition(State.AWAITING_ADENDA, Event.CLOSE_PCPI, Actor.SEA, State.AWAITING_ADENDA, "RSEIA art. 85", (), False),
-    Transition(State.ADENDA_REVIEW, Event.CLOSE_PCPI, Actor.SEA, State.ADENDA_REVIEW, "RSEIA art. 85", (), False),
+    Transition(
+        State.ADMITTED,
+        Event.CLOSE_PCPI,
+        Actor.SEA,
+        State.ADMITTED,
+        "RSEIA art. 85",
+        (),
+        False,
+        ("participation_closed",),
+        (),
+    ),
+    Transition(
+        State.AWAITING_ADENDA,
+        Event.CLOSE_PCPI,
+        Actor.SEA,
+        State.AWAITING_ADENDA,
+        "RSEIA art. 85",
+        (),
+        False,
+        ("participation_closed",),
+        (),
+    ),
+    Transition(
+        State.ADENDA_REVIEW,
+        Event.CLOSE_PCPI,
+        Actor.SEA,
+        State.ADENDA_REVIEW,
+        "RSEIA art. 85",
+        (),
+        False,
+        ("participation_closed",),
+        (),
+    ),
     Transition(
         State.NEW_PARTICIPATION_ROUND,
         Event.CLOSE_PCPI,
@@ -724,6 +978,8 @@ TABLE: tuple[Transition, ...] = (
         "RSEIA art. 85",
         (),
         False,
+        ("participation_closed",),
+        (),
     ),
     Transition(
         State.ADMITTED,
@@ -733,6 +989,8 @@ TABLE: tuple[Transition, ...] = (
         "RSEIA art. 86",
         ("indigenous_land_nearby",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.ICE_ISSUED,
@@ -742,6 +1000,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 9 bis; RSEIA art. 59",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.DELAY_DENOUNCED,
@@ -751,6 +1011,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 9 bis; RSEIA art. 59",
         ("within_5_dias_of_denuncia",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.ICE_ISSUED,
@@ -760,6 +1022,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 9 bis; RSEIA art. 59",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.DELAY_DENOUNCED,
@@ -769,6 +1033,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 9 bis; RSEIA art. 59",
         ("within_5_dias_of_denuncia",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.ICE_ISSUED,
@@ -778,6 +1044,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 9 bis; RSEIA art. 59",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.DELAY_DENOUNCED,
@@ -787,6 +1055,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 9 bis; RSEIA art. 59",
         ("within_5_dias_of_denuncia",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.ICE_ISSUED,
@@ -796,6 +1066,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 arts. 15, 18",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.AWAITING_PERMIT,
@@ -805,6 +1077,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 arts. 15, 18; RSEIA arts. 46, 58",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.AWAITING_PERMIT,
@@ -814,6 +1088,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 arts. 15, 18; RSEIA arts. 46, 58; Ley 21.770 art. 4 a",
         ("permit_period_lapsed",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.AWAITING_PERMIT,
@@ -823,6 +1099,8 @@ TABLE: tuple[Transition, ...] = (
         "RSEIA arts. 46, 58",
         ("art_161_pronouncement", "permit_period_lapsed"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.ICE_ISSUED,
@@ -832,6 +1110,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.880 art. 64; Ley 19.300 art. 19 bis",
         ("decision_period_lapsed",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.DELAY_DENOUNCED,
@@ -841,17 +1121,43 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.880 art. 64; Ley 19.300 art. 19 bis; RSEIA art. 66",
         ("denuncia_plus_5_dias",),
         False,
-    ),
-    Transition(State.ICE_ISSUED, Event.VISA_ICE, Actor.OAECA, State.ICE_ISSUED, "RSEIA art. 44", ("is_eia",), False),
-    Transition(
-        State.AWAITING_PERMIT, Event.VISA_ICE, Actor.OAECA, State.AWAITING_PERMIT, "RSEIA art. 44", ("is_eia",), False
+        (),
+        (),
     ),
     Transition(
-        State.DELAY_DENOUNCED, Event.VISA_ICE, Actor.OAECA, State.DELAY_DENOUNCED, "RSEIA art. 44", ("is_eia",), False
+        State.ICE_ISSUED, Event.VISA_ICE, Actor.OAECA, State.ICE_ISSUED, "RSEIA art. 44", ("is_eia",), False, (), ()
     ),
-    Transition(State.ICE_ISSUED, Event.WITHDRAW, Actor.TITULAR, State.WITHDRAWN, "Ley 19.880 art. 42", (), False),
-    Transition(State.AWAITING_PERMIT, Event.WITHDRAW, Actor.TITULAR, State.WITHDRAWN, "Ley 19.880 art. 42", (), False),
-    Transition(State.DELAY_DENOUNCED, Event.WITHDRAW, Actor.TITULAR, State.WITHDRAWN, "Ley 19.880 art. 42", (), False),
+    Transition(
+        State.AWAITING_PERMIT,
+        Event.VISA_ICE,
+        Actor.OAECA,
+        State.AWAITING_PERMIT,
+        "RSEIA art. 44",
+        ("is_eia",),
+        False,
+        (),
+        (),
+    ),
+    Transition(
+        State.DELAY_DENOUNCED,
+        Event.VISA_ICE,
+        Actor.OAECA,
+        State.DELAY_DENOUNCED,
+        "RSEIA art. 44",
+        ("is_eia",),
+        False,
+        (),
+        (),
+    ),
+    Transition(
+        State.ICE_ISSUED, Event.WITHDRAW, Actor.TITULAR, State.WITHDRAWN, "Ley 19.880 art. 42", (), False, (), ()
+    ),
+    Transition(
+        State.AWAITING_PERMIT, Event.WITHDRAW, Actor.TITULAR, State.WITHDRAWN, "Ley 19.880 art. 42", (), False, (), ()
+    ),
+    Transition(
+        State.DELAY_DENOUNCED, Event.WITHDRAW, Actor.TITULAR, State.WITHDRAWN, "Ley 19.880 art. 42", (), False, (), ()
+    ),
     Transition(
         State.RCA_FAVOURABLE,
         Event.GRANT_PAS_ENVIRONMENTAL,
@@ -860,6 +1166,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 21.770 art. 4 a; RSEIA art. 108",
         ("pas_requested", "pas_environmental_only", "rca_not_suspended"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RCA_FAVOURABLE,
@@ -869,6 +1177,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 21.770 art. 4 a; RSEIA art. 108",
         ("pas_requested", "pas_mixed", "rca_not_suspended"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RECLAMACION_ON_FAVOURABLE,
@@ -878,6 +1188,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 21.770 art. 4 a; RSEIA art. 108",
         ("pas_requested", "pas_environmental_only", "rca_not_suspended"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RECLAMACION_ON_FAVOURABLE,
@@ -887,6 +1199,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 21.770 art. 4 a; RSEIA art. 108",
         ("pas_requested", "pas_mixed", "rca_not_suspended"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.DECIDED_ON_FAVOURABLE,
@@ -896,6 +1210,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 21.770 art. 4 a; RSEIA art. 108",
         ("pas_requested", "pas_environmental_only", "rca_not_suspended"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.DECIDED_ON_FAVOURABLE,
@@ -905,6 +1221,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 21.770 art. 4 a; RSEIA art. 108",
         ("pas_requested", "pas_mixed", "rca_not_suspended"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.TRIBUNAL_ON_FAVOURABLE,
@@ -914,6 +1232,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 21.770 art. 4 a; RSEIA art. 108",
         ("pas_requested", "pas_environmental_only", "rca_not_suspended", "reversal_in_effect"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.TRIBUNAL_ON_FAVOURABLE,
@@ -923,6 +1243,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 21.770 art. 4 a; RSEIA art. 108",
         ("pas_requested", "pas_mixed", "rca_not_suspended", "reversal_in_effect"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.SENTENCED_ON_FAVOURABLE,
@@ -932,6 +1254,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 21.770 art. 4 a; RSEIA art. 108",
         ("pas_requested", "pas_environmental_only", "rca_not_suspended", "reversal_in_effect"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.SENTENCED_ON_FAVOURABLE,
@@ -941,6 +1265,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 21.770 art. 4 a; RSEIA art. 108",
         ("pas_requested", "pas_mixed", "rca_not_suspended", "reversal_in_effect"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.CASSATION_ON_FAVOURABLE,
@@ -950,6 +1276,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 21.770 art. 4 a; RSEIA art. 108",
         ("pas_requested", "pas_environmental_only", "rca_not_suspended", "reversal_in_effect"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.CASSATION_ON_FAVOURABLE,
@@ -959,6 +1287,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 21.770 art. 4 a; RSEIA art. 108",
         ("pas_requested", "pas_mixed", "rca_not_suspended", "reversal_in_effect"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RCA_FIRM_FAVOURABLE,
@@ -968,6 +1298,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 21.770 art. 4 a; RSEIA art. 108",
         ("pas_requested", "pas_environmental_only", "rca_not_suspended"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RCA_FIRM_FAVOURABLE,
@@ -977,6 +1309,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 21.770 art. 4 a; RSEIA art. 108",
         ("pas_requested", "pas_mixed", "rca_not_suspended"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.DEEMED_APPROVED,
@@ -986,6 +1320,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 21.770 art. 4 a; RSEIA art. 108",
         ("pas_requested", "pas_environmental_only", "rca_not_suspended"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.DEEMED_APPROVED,
@@ -995,6 +1331,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 21.770 art. 4 a; RSEIA art. 108",
         ("pas_requested", "pas_mixed", "rca_not_suspended"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.EXECUTING,
@@ -1004,6 +1342,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 21.770 art. 4 a; RSEIA art. 108",
         ("pas_requested", "pas_environmental_only", "rca_not_suspended"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.EXECUTING,
@@ -1013,6 +1353,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 21.770 art. 4 a; RSEIA art. 108",
         ("pas_requested", "pas_mixed", "rca_not_suspended"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RCA_UNFAVOURABLE,
@@ -1022,6 +1364,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 24; RSEIA art. 108",
         ("rca_not_suspended",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RECLAMACION_ON_UNFAVOURABLE,
@@ -1031,6 +1375,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 24; RSEIA art. 108",
         ("rca_not_suspended",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.DECIDED_ON_UNFAVOURABLE,
@@ -1040,6 +1386,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 24; RSEIA art. 108",
         ("rca_not_suspended",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.TRIBUNAL_ON_UNFAVOURABLE,
@@ -1049,6 +1397,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 24; RSEIA art. 108",
         ("rca_not_suspended", "reversal_in_effect"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.SENTENCED_ON_UNFAVOURABLE,
@@ -1058,6 +1408,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 24; RSEIA art. 108",
         ("rca_not_suspended", "reversal_in_effect"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.CASSATION_ON_UNFAVOURABLE,
@@ -1067,6 +1419,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 24; RSEIA art. 108",
         ("rca_not_suspended", "reversal_in_effect"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RCA_FIRM_UNFAVOURABLE,
@@ -1076,6 +1430,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 24; RSEIA art. 108",
         ("rca_not_suspended",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RCA_FAVOURABLE,
@@ -1085,6 +1441,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 arts. 20, 29, 30 bis (Ley 21.850)",
         ("within_reclamacion_period",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RCA_FAVOURABLE,
@@ -1094,6 +1452,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 arts. 20, 29, 30 bis (Ley 21.850)",
         ("within_reclamacion_period", "actor_has_standing"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RECLAMACION_ON_FAVOURABLE,
@@ -1103,6 +1463,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 d (Ley 21.850)",
         ("within_reclamacion_period",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RECLAMACION_ON_FAVOURABLE,
@@ -1112,6 +1474,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 d (Ley 21.850)",
         ("within_reclamacion_period", "actor_has_standing"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RCA_FAVOURABLE,
@@ -1121,6 +1485,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 arts. 20, 25",
         ("reclamacion_period_lapsed",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RECLAMACION_ON_FAVOURABLE,
@@ -1130,6 +1496,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 (Ley 21.850)",
         ("is_dia",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RECLAMACION_ON_FAVOURABLE,
@@ -1139,6 +1507,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 (Ley 21.850)",
         ("is_eia",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RECLAMACION_ON_FAVOURABLE,
@@ -1148,6 +1518,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 (Ley 21.850)",
         ("is_dia",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RECLAMACION_ON_FAVOURABLE,
@@ -1157,6 +1529,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 (Ley 21.850)",
         ("is_eia",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RECLAMACION_ON_FAVOURABLE,
@@ -1166,6 +1540,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 (Ley 21.850)",
         ("is_dia",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RECLAMACION_ON_FAVOURABLE,
@@ -1175,6 +1551,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 (Ley 21.850)",
         ("is_eia",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RECLAMACION_ON_FAVOURABLE,
@@ -1184,6 +1562,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 g (Ley 21.850)",
         ("decision_period_lapsed", "decision_requested"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.DECIDED_ON_FAVOURABLE,
@@ -1193,6 +1573,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 e; Ley 20.600 arts. 17 N° 5, 6, 18 N° 5",
         ("actor_filed_reclamacion", "within_court_period"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.DECIDED_ON_FAVOURABLE,
@@ -1202,6 +1584,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 e; Ley 20.600 arts. 17 N° 5, 6, 18 N° 5",
         ("actor_filed_reclamacion", "within_court_period", "actor_has_standing"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.DECIDED_ON_FAVOURABLE,
@@ -1211,6 +1595,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 e",
         ("court_period_lapsed",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.REVERSED_TO_FAVOURABLE,
@@ -1220,6 +1606,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 e; Ley 20.600 arts. 17 N° 5, 6, 18 N° 5",
         ("actor_filed_reclamacion", "within_court_period"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.REVERSED_TO_FAVOURABLE,
@@ -1229,6 +1617,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 e; Ley 20.600 arts. 17 N° 5, 6, 18 N° 5",
         ("actor_filed_reclamacion", "within_court_period", "actor_has_standing"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.REVERSED_TO_FAVOURABLE,
@@ -1238,6 +1628,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 e",
         ("court_period_lapsed",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.TRIBUNAL_ON_FAVOURABLE,
@@ -1247,6 +1639,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 arts. 17 N° 5, 30",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.TRIBUNAL_ON_FAVOURABLE,
@@ -1256,6 +1650,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 30",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.TRIBUNAL_ON_FAVOURABLE,
@@ -1265,6 +1661,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 24 (Ley 21.850)",
         ("injunction_within_6_months",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.TRIBUNAL_ON_FAVOURABLE,
@@ -1274,6 +1672,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         ("within_interlocutory_period",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.TRIBUNAL_ON_FAVOURABLE,
@@ -1283,6 +1683,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         ("within_interlocutory_period", "actor_has_standing"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.TRIBUNAL_ON_FAVOURABLE,
@@ -1292,6 +1694,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.SENTENCED_ON_FAVOURABLE,
@@ -1301,6 +1705,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         ("within_casacion_period",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.SENTENCED_ON_FAVOURABLE,
@@ -1310,6 +1716,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         ("within_casacion_period", "actor_has_standing"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.ANNULLED_ON_FAVOURABLE,
@@ -1319,6 +1727,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         ("within_casacion_period",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.ANNULLED_ON_FAVOURABLE,
@@ -1328,6 +1738,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         ("within_casacion_period", "actor_has_standing"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.SENTENCED_ON_FAVOURABLE,
@@ -1337,6 +1749,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         ("casacion_period_lapsed",),
         True,
+        (),
+        (),
     ),
     Transition(
         State.CASSATION_ON_FAVOURABLE,
@@ -1346,6 +1760,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
         State.ANNULLED_ON_FAVOURABLE,
@@ -1355,6 +1771,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 arts. 17 N° 5, 30",
         ("casacion_period_lapsed",),
         True,
+        (),
+        (),
     ),
     Transition(
         State.CASSATION_ON_ANNULMENT_FAVOURABLE,
@@ -1364,6 +1782,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 arts. 26, 30",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
         State.CASSATION_ON_FAVOURABLE,
@@ -1373,6 +1793,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
         State.CASSATION_ON_ANNULMENT_FAVOURABLE,
@@ -1382,6 +1804,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
         State.RCA_UNFAVOURABLE,
@@ -1391,6 +1815,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 arts. 20, 29, 30 bis (Ley 21.850)",
         ("within_reclamacion_period",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RCA_UNFAVOURABLE,
@@ -1400,6 +1826,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 arts. 20, 29, 30 bis (Ley 21.850)",
         ("within_reclamacion_period", "actor_has_standing"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RECLAMACION_ON_UNFAVOURABLE,
@@ -1409,6 +1837,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 d (Ley 21.850)",
         ("within_reclamacion_period",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RECLAMACION_ON_UNFAVOURABLE,
@@ -1418,6 +1848,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 d (Ley 21.850)",
         ("within_reclamacion_period", "actor_has_standing"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RCA_UNFAVOURABLE,
@@ -1427,6 +1859,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 arts. 20, 25",
         ("reclamacion_period_lapsed",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RECLAMACION_ON_UNFAVOURABLE,
@@ -1436,6 +1870,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 (Ley 21.850)",
         ("is_dia",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RECLAMACION_ON_UNFAVOURABLE,
@@ -1445,6 +1881,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 (Ley 21.850)",
         ("is_eia",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RECLAMACION_ON_UNFAVOURABLE,
@@ -1454,6 +1892,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 (Ley 21.850)",
         ("is_dia",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RECLAMACION_ON_UNFAVOURABLE,
@@ -1463,6 +1903,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 (Ley 21.850)",
         ("is_eia",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RECLAMACION_ON_UNFAVOURABLE,
@@ -1472,6 +1914,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 (Ley 21.850)",
         ("is_dia",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RECLAMACION_ON_UNFAVOURABLE,
@@ -1481,6 +1925,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 (Ley 21.850)",
         ("is_eia",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RECLAMACION_ON_UNFAVOURABLE,
@@ -1490,6 +1936,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 g (Ley 21.850)",
         ("decision_period_lapsed", "decision_requested"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.DECIDED_ON_UNFAVOURABLE,
@@ -1499,6 +1947,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 e; Ley 20.600 arts. 17 N° 5, 6, 18 N° 5",
         ("actor_filed_reclamacion", "within_court_period"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.DECIDED_ON_UNFAVOURABLE,
@@ -1508,6 +1958,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 e; Ley 20.600 arts. 17 N° 5, 6, 18 N° 5",
         ("actor_filed_reclamacion", "within_court_period", "actor_has_standing"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.DECIDED_ON_UNFAVOURABLE,
@@ -1517,6 +1969,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 e",
         ("court_period_lapsed",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.REVERSED_TO_UNFAVOURABLE,
@@ -1526,6 +1980,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 e; Ley 20.600 arts. 17 N° 5, 6, 18 N° 5",
         ("actor_filed_reclamacion", "within_court_period"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.REVERSED_TO_UNFAVOURABLE,
@@ -1535,6 +1991,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 e; Ley 20.600 arts. 17 N° 5, 6, 18 N° 5",
         ("actor_filed_reclamacion", "within_court_period", "actor_has_standing"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.REVERSED_TO_UNFAVOURABLE,
@@ -1544,6 +2002,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 20 e",
         ("court_period_lapsed",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.TRIBUNAL_ON_UNFAVOURABLE,
@@ -1553,6 +2013,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 arts. 17 N° 5, 30",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.TRIBUNAL_ON_UNFAVOURABLE,
@@ -1562,6 +2024,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 30",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.TRIBUNAL_ON_UNFAVOURABLE,
@@ -1571,6 +2035,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 24 (Ley 21.850)",
         ("injunction_within_6_months",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.TRIBUNAL_ON_UNFAVOURABLE,
@@ -1580,6 +2046,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         ("within_interlocutory_period",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.TRIBUNAL_ON_UNFAVOURABLE,
@@ -1589,6 +2057,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         ("within_interlocutory_period", "actor_has_standing"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.TRIBUNAL_ON_UNFAVOURABLE,
@@ -1598,6 +2068,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.SENTENCED_ON_UNFAVOURABLE,
@@ -1607,6 +2079,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         ("within_casacion_period",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.SENTENCED_ON_UNFAVOURABLE,
@@ -1616,6 +2090,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         ("within_casacion_period", "actor_has_standing"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.ANNULLED_ON_UNFAVOURABLE,
@@ -1625,6 +2101,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         ("within_casacion_period",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.ANNULLED_ON_UNFAVOURABLE,
@@ -1634,6 +2112,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         ("within_casacion_period", "actor_has_standing"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.SENTENCED_ON_UNFAVOURABLE,
@@ -1643,6 +2123,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         ("casacion_period_lapsed",),
         True,
+        (),
+        (),
     ),
     Transition(
         State.CASSATION_ON_UNFAVOURABLE,
@@ -1652,6 +2134,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
         State.ANNULLED_ON_UNFAVOURABLE,
@@ -1661,6 +2145,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 arts. 17 N° 5, 30",
         ("casacion_period_lapsed",),
         True,
+        (),
+        (),
     ),
     Transition(
         State.CASSATION_ON_ANNULMENT_UNFAVOURABLE,
@@ -1670,6 +2156,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 arts. 26, 30",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
         State.CASSATION_ON_UNFAVOURABLE,
@@ -1679,6 +2167,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
         State.CASSATION_ON_ANNULMENT_UNFAVOURABLE,
@@ -1688,9 +2178,19 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 26",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
-        State.RCA_FIRM_UNFAVOURABLE, Event.FILE_ANEW, Actor.TITULAR, State.TO_BE_FILED, "Ley 19.300 art. 21", (), False
+        State.RCA_FIRM_UNFAVOURABLE,
+        Event.FILE_ANEW,
+        Actor.TITULAR,
+        State.TO_BE_FILED,
+        "Ley 19.300 art. 21",
+        (),
+        False,
+        (),
+        (),
     ),
     Transition(
         State.RCA_FIRM_FAVOURABLE,
@@ -1700,6 +2200,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 25 ter; RSEIA art. 73",
         ("within_5_anos_of_notification",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.RCA_FIRM_FAVOURABLE,
@@ -1709,6 +2211,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 25 ter; RSEIA art. 73; LOSMA art. 3 l",
         ("five_anos_without_execution",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.DEEMED_APPROVED,
@@ -1718,6 +2222,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 25 ter; RSEIA art. 73",
         ("within_5_anos_of_notification",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.DEEMED_APPROVED,
@@ -1727,6 +2233,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 25 ter; RSEIA art. 73; LOSMA art. 3 l",
         ("five_anos_without_execution",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.EXECUTING,
@@ -1736,6 +2244,8 @@ TABLE: tuple[Transition, ...] = (
         "LOSMA art. 3 l",
         ("grave_repeated_infringements",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.LAPSE_VERIFIED,
@@ -1745,6 +2255,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 25 ter; RSEIA art. 73; LOSMA art. 3 l",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.EXECUTING,
@@ -1754,6 +2266,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 25 quinquies; RSEIA art. 74",
         ("revision_grounds",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.EXECUTING,
@@ -1763,6 +2277,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 25 quinquies; RSEIA art. 74",
         ("revision_grounds",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.EXECUTING,
@@ -1772,6 +2288,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 25 quinquies; RSEIA art. 74",
         ("revision_grounds",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.EXECUTING,
@@ -1781,6 +2299,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 25 quinquies; RSEIA art. 74",
         ("revision_grounds", "actor_directly_affected"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.REVISION_UNDERWAY,
@@ -1790,8 +2310,10 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.300 art. 25 quinquies; RSEIA art. 74",
         ("revision_hearing_held",),
         False,
+        (),
+        (),
     ),
-    Transition(State.EXECUTING, Event.INSPECT, Actor.SMA, State.EXECUTING, "LOSMA arts. 24-26", (), False),
+    Transition(State.EXECUTING, Event.INSPECT, Actor.SMA, State.EXECUTING, "LOSMA arts. 24-26", (), False, (), ()),
     Transition(
         State.EXECUTING,
         Event.ORDER_PROVISIONAL_SUSPENSION,
@@ -1800,6 +2322,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 17 N° 4",
         ("tribunal_authorised",),
         True,
+        (),
+        (),
     ),
     Transition(
         State.PROVISIONALLY_SUSPENDED,
@@ -1809,6 +2333,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 17 N° 4",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
         State.EXECUTING,
@@ -1818,6 +2344,8 @@ TABLE: tuple[Transition, ...] = (
         "LOSMA arts. 36, 37",
         ("infringement_found", "within_3_anos_of_offence"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.SANCTION_PROCEDURE,
@@ -1827,6 +2355,8 @@ TABLE: tuple[Transition, ...] = (
         "LOSMA art. 42",
         ("within_10_dias_of_charges", "programme_not_barred"),
         False,
+        (),
+        (),
     ),
     Transition(
         State.PROGRAMME_FILED,
@@ -1836,6 +2366,8 @@ TABLE: tuple[Transition, ...] = (
         "LOSMA art. 42",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.PROGRAMME_FILED,
@@ -1845,9 +2377,19 @@ TABLE: tuple[Transition, ...] = (
         "LOSMA art. 42",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
-        State.PROGRAMME_RUNNING, Event.DECLARE_PROGRAMME_MET, Actor.SMA, State.EXECUTING, "LOSMA art. 42", (), False
+        State.PROGRAMME_RUNNING,
+        Event.DECLARE_PROGRAMME_MET,
+        Actor.SMA,
+        State.EXECUTING,
+        "LOSMA art. 42",
+        (),
+        False,
+        (),
+        (),
     ),
     Transition(
         State.PROGRAMME_RUNNING,
@@ -1857,6 +2399,8 @@ TABLE: tuple[Transition, ...] = (
         "LOSMA art. 42",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.SANCTION_PROCEDURE,
@@ -1866,6 +2410,8 @@ TABLE: tuple[Transition, ...] = (
         "LOSMA arts. 38, 39",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.SANCTION_PROCEDURE,
@@ -1875,6 +2421,8 @@ TABLE: tuple[Transition, ...] = (
         "LOSMA arts. 38, 39; Ley 20.600 art. 17 N° 4",
         ("class_grave_or_gravisima",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.SANCTION_PROCEDURE,
@@ -1884,6 +2432,8 @@ TABLE: tuple[Transition, ...] = (
         "LOSMA arts. 38, 39; Ley 20.600 art. 17 N° 4",
         ("class_grave_or_gravisima",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.CLOSURE_IN_CONSULTA,
@@ -1893,6 +2443,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 17 N° 4",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.REVOCATION_IN_CONSULTA,
@@ -1902,6 +2454,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 17 N° 4",
         (),
         False,
+        (),
+        (),
     ),
     Transition(
         State.CLOSURE_IN_CONSULTA,
@@ -1911,6 +2465,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 17 N° 4",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
         State.REVOCATION_IN_CONSULTA,
@@ -1920,6 +2476,8 @@ TABLE: tuple[Transition, ...] = (
         "Ley 20.600 art. 17 N° 4",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
         State.SANCTION_IMPOSED,
@@ -1929,6 +2487,8 @@ TABLE: tuple[Transition, ...] = (
         "LOSMA art. 56",
         ("within_15_dias_habiles_of_sanction",),
         False,
+        (),
+        (),
     ),
     Transition(
         State.SANCTION_IMPOSED,
@@ -1938,6 +2498,8 @@ TABLE: tuple[Transition, ...] = (
         "LOSMA art. 56",
         ("within_5_dias_habiles_of_sanction", "sanction_is_fine"),
         True,
+        (),
+        (),
     ),
     Transition(
         State.SANCTION_IMPOSED,
@@ -1947,6 +2509,8 @@ TABLE: tuple[Transition, ...] = (
         "LOSMA art. 56",
         ("court_period_lapsed",),
         True,
+        (),
+        (),
     ),
     Transition(
         State.SANCTION_CHALLENGED,
@@ -1956,6 +2520,8 @@ TABLE: tuple[Transition, ...] = (
         "LOSMA art. 56",
         (),
         True,
+        (),
+        (),
     ),
     Transition(
         State.SANCTION_CHALLENGED,
@@ -1965,6 +2531,8 @@ TABLE: tuple[Transition, ...] = (
         "LOSMA art. 56",
         (),
         True,
+        (),
+        (),
     ),
 )
 
@@ -1989,6 +2557,11 @@ def step(state: State, event: Event, actor: Actor, facts: frozenset[str] = froze
             f"{actor.value} may not {event.value} a case in state {state.value}; only {allowed}", rows[0].legal_source
         )
     return Rejection(f"{event.value} is not allowed in state {state.value}", None)
+
+
+def facts_after(row: Transition, facts: frozenset[str]) -> frozenset[str]:
+    """The case's facts after `row`'s step, as `Seia.Transition.factsAfter`: its clears removed, its sets added."""
+    return (facts - frozenset(row.clears)) | frozenset(row.sets)
 
 
 def transition(state: State, event: Event, actor: Actor, facts: frozenset[str] = frozenset()) -> State | Rejection:

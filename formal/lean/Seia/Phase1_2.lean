@@ -40,9 +40,9 @@ def phase1_2 : List Transition := [
   -- a substantive Adenda reopens participation, with the clock stopped
   { source := .adendaReview, event := .openNewParticipationRound, actor := .sea,
     target := .newParticipationRound, legalSource := "Ley 19.300 arts. 29, 30 bis; RSEIA arts. 92, 96",
-    guards := ["adenda_substantive", "new_round_due"] },
+    guards := ["adenda_substantive", "new_round_due"], clears := ["participation_closed"] },
   { source := .newParticipationRound, event := .closeNewParticipationRound, actor := .sea,
-    target := .adendaReview, legalSource := "RSEIA arts. 92, 96" },
+    target := .adendaReview, legalSource := "RSEIA arts. 92, 96", sets := ["participation_closed"] },
   -- the ICE (phase 3 continues from it)
   { source := .admitted, event := .issueIce, actor := .sea, target := .iceIssued,
     legalSource := "RSEIA arts. 44, 56", guards := ["participation_closed"] },
@@ -84,10 +84,15 @@ def phase1_2 : List Transition := [
   stays ([.filed] ++ evaluating) .notifySmaOfPas .oaeca "RSEIA art. 109; Ley 19.300 art. 24" ["pas_requested"] ++
   -- participation, first rounds (new rounds above)
   stays [.admitted] .requestPac .citizen "Ley 19.300 art. 30 bis; RSEIA art. 94" ["is_dia"] ++
-  stays [.admitted] .openPac .sea "Ley 19.300 arts. 29, 30 bis; RSEIA arts. 90, 94" ["pac_due"] ++
-  stays evaluating .closePac .sea "Ley 19.300 arts. 29, 30 bis" ++
-  stays [.admitted] .openPcpi .sea "RSEIA art. 85" ["is_eia", "indigenous_directly_affected"] ++
-  stays evaluating .closePcpi .sea "RSEIA art. 85" ++
+  -- HIF-168: opening participation clears `participation_closed`, closing it sets it, so the ICE
+  -- (which needs it) can follow the close. Limitation: with a PAC and a PCPI open at once, closing
+  -- either sets it; the two are not yet tracked apart (HIF-172).
+  withEffects [] ["participation_closed"]
+    (stays [.admitted] .openPac .sea "Ley 19.300 arts. 29, 30 bis; RSEIA arts. 90, 94" ["pac_due"]) ++
+  withEffects ["participation_closed"] [] (stays evaluating .closePac .sea "Ley 19.300 arts. 29, 30 bis") ++
+  withEffects [] ["participation_closed"]
+    (stays [.admitted] .openPcpi .sea "RSEIA art. 85" ["is_eia", "indigenous_directly_affected"]) ++
+  withEffects ["participation_closed"] [] (stays evaluating .closePcpi .sea "RSEIA art. 85") ++
   stays [.admitted] .holdIndigenousMeetings .sea "RSEIA art. 86" ["indigenous_land_nearby"]
 
 end Seia
