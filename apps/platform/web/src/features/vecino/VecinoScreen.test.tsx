@@ -1,8 +1,8 @@
 import { renderWithQuery } from "@hif/web/testing";
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Case, CaseParticipation, ParticipationWindow } from "./data";
+import { CASE, CLOSED, OPEN, openCase, STEP, UPCOMING, withWindows } from "./testFixtures";
 import { VecinoScreen } from "./VecinoScreen";
 
 const client = vi.hoisted(() => ({
@@ -16,75 +16,6 @@ const participation = vi.hoisted(() => ({
 }));
 vi.mock("@/api/client", () => client);
 vi.mock("@/api/participation", () => participation);
-
-const STEP: Case["history"][number] = {
-  seq: 1,
-  kind: "step",
-  event: "admit",
-  actor: "sea",
-  from_state: "filed",
-  to_state: "admitted",
-  legal_source: "RSEIA art. 31",
-  guards: [],
-  inferred: false,
-  kernel_sha256: "a".repeat(64),
-  recorded_at: "2026-12-06T04:00:00Z",
-  occurred_at: "2023-10-31T15:00:00Z",
-};
-
-const CASE: Case = {
-  id: 5,
-  state: "admitted",
-  mode: "live",
-  version: 1,
-  facts: [],
-  kernel_sha256: "a".repeat(64),
-  history: [STEP],
-  enabled: [],
-};
-
-const OPEN: ParticipationWindow = {
-  id: 31,
-  kind: "pac",
-  round: 1,
-  opens_on: "2026-11-20",
-  closes_on: "2026-12-20",
-  status: "open",
-  observations: 2,
-};
-
-const UPCOMING: ParticipationWindow = {
-  ...OPEN,
-  id: 32,
-  round: 2,
-  opens_on: "2027-01-10",
-  closes_on: "2027-02-10",
-  status: "upcoming",
-  observations: 0,
-};
-
-const CLOSED: ParticipationWindow = {
-  ...OPEN,
-  id: 30,
-  kind: "pcpi",
-  round: null,
-  opens_on: "2024-01-05",
-  closes_on: "2024-03-05",
-  status: "closed",
-  observations: 1,
-};
-
-const withWindows = (windows: ParticipationWindow[]): CaseParticipation => ({
-  case_id: 5,
-  project_id: 9,
-  project_name: "Línea Sintética",
-  expediente_name: "Línea Sintética EIA",
-  windows,
-});
-
-function openCase(id = 5) {
-  window.history.replaceState(null, "", `/?screen=vecino&caso=${String(id)}`);
-}
 
 let keys = 0;
 beforeEach(() => {
@@ -353,103 +284,5 @@ describe("a case for a neighbour", () => {
     fireEvent.click(await screen.findByRole("button", { name: "← Volver" }));
     expect(screen.getByRole("heading", { name: "Proyectos que te afectan" })).toBeInTheDocument();
     expect(window.location.search).toBe("?screen=vecino");
-  });
-});
-
-describe("sending an observation", () => {
-  async function write(text: string) {
-    openCase();
-    renderWithQuery(<VecinoScreen />);
-    const form = await screen.findByRole("form", { name: /Observación para/ });
-    fireEvent.change(within(form).getByRole("textbox", { name: "Tu observación" }), {
-      target: { value: text },
-    });
-    return form;
-  }
-
-  const send = (form: HTMLElement) => {
-    fireEvent.click(within(form).getByRole("button", { name: "Enviar observación" }));
-  };
-
-  it("files it in the open window and confirms it", async () => {
-    participation.submitObservation.mockResolvedValue({
-      ok: true,
-      observation: { id: 1, participation_process_id: 31, submitted_at: "2026-12-06T15:00:00Z" },
-    });
-    const form = await write("  Me preocupa el agua del estero.  ");
-    send(form);
-
-    expect(await screen.findByText("Recibimos tu observación")).toBeInTheDocument();
-    expect(participation.submitObservation).toHaveBeenCalledWith(
-      5,
-      31,
-      "Me preocupa el agua del estero.",
-      expect.stringMatching(/^key-/)
-    );
-    expect(within(form).getByRole("textbox", { name: "Tu observación" })).toHaveValue("");
-    await waitFor(() => {
-      expect(participation.getCaseParticipation).toHaveBeenCalledTimes(2);
-    });
-  });
-
-  it("refuses a text that is too short without calling the API", async () => {
-    const form = await write("corto");
-    send(form);
-    expect(await within(form).findByText("Escribe al menos 10 caracteres.")).toBeInTheDocument();
-    expect(participation.submitObservation).not.toHaveBeenCalled();
-  });
-
-  it("keeps the refusal and the draft when the reload shows the window closed", async () => {
-    participation.submitObservation.mockResolvedValue({ ok: false, reason: "not_open" });
-    const form = await write("Me preocupa el agua del estero.");
-    participation.getCaseParticipation.mockResolvedValue(
-      withWindows([CLOSED, { ...OPEN, status: "closed" }])
-    );
-    send(form);
-
-    expect(await screen.findByText("El plazo ya no está abierto")).toBeInTheDocument();
-    await waitFor(() => {
-      expect(screen.getAllByText("Cerrada")).toHaveLength(2);
-    });
-    const kept = screen.getByRole("form", { name: /Observación para/ });
-    expect(screen.getByText("El plazo ya no está abierto")).toBeInTheDocument();
-    expect(within(kept).getByRole("textbox", { name: "Tu observación" })).toHaveValue(
-      "Me preocupa el agua del estero."
-    );
-    expect(within(kept).getByRole("button", { name: "Enviar observación" })).toBeDisabled();
-  });
-
-  it("hides the confirmation once the citizen writes again", async () => {
-    participation.submitObservation.mockResolvedValue({
-      ok: true,
-      observation: { id: 1, participation_process_id: 31, submitted_at: "2026-12-06T15:00:00Z" },
-    });
-    const form = await write("Me preocupa el agua del estero.");
-    send(form);
-    await screen.findByText("Recibimos tu observación");
-    const box = within(form).getByRole("textbox", { name: "Tu observación" });
-    fireEvent.change(box, { target: { value: "otra" } });
-    fireEvent.change(box, { target: { value: "" } });
-    expect(screen.queryByText("Recibimos tu observación")).not.toBeInTheDocument();
-  });
-
-  it("shows the error and resends the same text with the same key", async () => {
-    participation.submitObservation.mockRejectedValueOnce(
-      new Error("No se pudo enviar tu observación. Inténtalo de nuevo.")
-    );
-    const form = await write("Me preocupa el agua del estero.");
-    send(form);
-    expect(
-      await screen.findByText("No se pudo enviar tu observación. Inténtalo de nuevo.")
-    ).toBeInTheDocument();
-
-    participation.submitObservation.mockResolvedValue({
-      ok: true,
-      observation: { id: 1, participation_process_id: 31, submitted_at: "2026-12-06T15:00:00Z" },
-    });
-    send(form);
-    await screen.findByText("Recibimos tu observación");
-    const [first, second] = participation.submitObservation.mock.calls;
-    expect(second?.[3]).toBe(first?.[3]);
   });
 });
