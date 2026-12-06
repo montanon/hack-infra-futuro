@@ -61,10 +61,21 @@ export function shellBar(
   };
 }
 
+/** Each role's name in the demo role switch. */
+export const ROLE_LABEL: Record<Role, string> = {
+  vecino: "Vecino",
+  titular: "Titular",
+  evaluador: "Evaluador",
+};
+
 /**
- * The link is followed with a page load instead of switching in place: leaving the application in
- * a development build whose role came from `?rol=`, which the link's address drops.
+ * Where the demo role switch goes: `role`'s home, keeping the case (`?caso=`) and the rest of the
+ * address, so the same expediente opens in the other role's view. `?rol=` is dropped: it would win
+ * over the role just picked.
  */
-export function followsLink(link: BarLink, dev: boolean, search: string): boolean {
-  return link.leavesRole && dev && new URLSearchParams(search).has("rol");
+export function roleSwitchAddress(href: string, role: Role): string {
+  const address = new URL(href);
+  address.searchParams.set("screen", ROLE_HOME[role]);
+  address.searchParams.delete("rol");
+  return address.toString();
 }

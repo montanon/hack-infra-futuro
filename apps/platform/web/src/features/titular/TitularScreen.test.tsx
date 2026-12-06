@@ -23,7 +23,7 @@ const KIMAL = {
   imported: false,
 };
 
-type Row = typeof KIMAL & { next_deadline?: string; business_days_left?: number };
+type Row = typeof KIMAL & { next_deadline?: string; business_days_left?: number; forked?: boolean };
 
 /** The API's /api/cases: filtered by mode when asked, like the server. */
 function serve(rows: Row[]) {
@@ -121,6 +121,18 @@ describe("TitularScreen", () => {
     const rows = within(list).getAllByRole("listitem");
     expect(rows).toHaveLength(3);
     expect(list).not.toHaveTextContent("ICE emitido");
+    fireEvent.click(within(list).getByRole("button", { name: "Línea Kimal – Lo Aguirre" }));
+    expect(api.getCase).toHaveBeenCalledWith(29200, "titular");
+  });
+
+  it("never takes a fork started from the real expediente as the current simulation", async () => {
+    serve([
+      { ...KIMAL, id: 29900, mode: "simulation", forked: true },
+      { ...KIMAL, id: 29200, mode: "simulation" },
+    ]);
+    renderWithQuery(<TitularScreen />);
+
+    const list = await screen.findByRole("list", { name: "Mis proyectos" });
     fireEvent.click(within(list).getByRole("button", { name: "Línea Kimal – Lo Aguirre" }));
     expect(api.getCase).toHaveBeenCalledWith(29200, "titular");
   });

@@ -17,12 +17,14 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+from sqlmodel import col
 
 from hif_db.models import CaseEvent, SeiaCase
 from hif_db.repositories.cases import CaseListing, CaseRepository
-from platform_api.services import inbox
+from platform_api.services import inbox, step_records
 from platform_api.services import seia_fsm_gen as fsm
 from platform_api.services.case_facts import KIND_FACTS, Window, guard_facts, legal_day, participation_closed
 from platform_api.services.notifications import fanout
@@ -166,6 +168,25 @@ def list_cases(
     )
 
 
+FORK_KEY_PREFIX = "simulation:fork:"
+"""A fork's assumption row (``services/simulations``) carries an idempotency key with this prefix."""
+
+
+def forked(session: Session, case_ids: Iterable[int]) -> set[int]:
+    """Which of these cases are forks of a real expediente ("reproducir desde aquí"), not a seeded demo."""
+    ids = list(case_ids)
+    if not ids:
+        return set()
+    rows = session.scalars(
+        select(col(CaseEvent.case_id)).where(
+            col(CaseEvent.case_id).in_(ids),
+            col(CaseEvent.kind) == "assumption",
+            col(CaseEvent.idempotency_key).startswith(FORK_KEY_PREFIX),
+        )
+    )
+    return set(rows)
+
+
 def is_imported(listing: CaseListing) -> bool:
     """A replay case opened at its state (from the SEIA snapshot) with no kernel step of its own."""
     return listing.case.mode == "replay" and not listing.has_steps
@@ -240,6 +261,8 @@ def apply_event(
                 case_id, expected_version=version, state=result.target.value, kernel_sha256=fsm.KERNEL_SHA256
             ):
                 raise StaleCaseError(f"case {case_id} changed since version {version}; reload and retry")
+            # The record the step stands for (a participation window, an ICSARA), in this savepoint (HIF-217).
+            step_records.on_step(session, case, result.event, known, legal_day(occurred_at))
             fanout.on_step(session, case, step, result, actions=moves_from(result.target), triggered_by=triggered_by)
     except IntegrityError as exc:
         # Only the unique keys of case_event mean another writer got there first; any other

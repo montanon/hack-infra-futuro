@@ -21,6 +21,7 @@ from platform_api.api.routers import (
     participation,
     projects,
     similares,
+    simulations,
     voice,
 )
 from platform_api.api.voice import add_voice_error_handlers
@@ -81,6 +82,7 @@ def create_app(*, worker: bool) -> FastAPI:
     app.include_router(projects.router, prefix="/api")
     app.include_router(similares.router, prefix="/api")
     app.include_router(cases.router, prefix="/api")
+    app.include_router(simulations.router, prefix="/api")
     app.include_router(llm.router, prefix="/api")
     app.include_router(icsara.router, prefix="/api")
     app.include_router(documents.router, prefix="/api")
