@@ -195,7 +195,7 @@ def get_case(case_id: int, session: ReadDep, actor: Actor | None = None) -> Case
         },
     },
 )
-def apply_case_event(case_id: int, payload: CaseEventIn, db: DbDep, _caller: CallerDep) -> CaseOut | JSONResponse:
+def apply_case_event(case_id: int, payload: CaseEventIn, db: DbDep, caller: CallerDep) -> CaseOut | JSONResponse:
     """Take one kernel step on the case; a retry with the same idempotency key returns the first
     outcome. A system-only actor (the clock) fails validation (422)."""
     try:
@@ -207,6 +207,7 @@ def apply_case_event(case_id: int, payload: CaseEventIn, db: DbDep, _caller: Cal
                 payload.actor,
                 idempotency_key=payload.idempotency_key,
                 facts=payload.facts,
+                triggered_by=caller.sub,
             )
             return _case_out(session, case_id, payload.actor)
     except cases.CaseNotFoundError as exc:
