@@ -34,7 +34,8 @@ jobs:
       - run: uv run lint-imports
       - run: uv run pytest
 
-  web:
+  web-app:
+    name: web (${{ matrix.app }})
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -56,6 +57,13 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  # The `protect-dev` ruleset requires a check named exactly `web`; a matrix only reports `web (<app>)`.
+  web:
+    needs: web-app
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.web-app.result }}" = "success"
   contracts:
     # ADR index, skill files, one migration head + round-trip, frontend types match the backend.
     runs-on: ubuntu-latest
