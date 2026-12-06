@@ -1,6 +1,8 @@
 // The feature's data: the only file here that may call @/api (ADR-0021).
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@hif/web/query";
 
+import { useRef } from "react";
+
 import { applyCaseEvent, getCase, newIdempotencyKey } from "@/api/client";
 import type { Case } from "@/api/client";
 
@@ -23,20 +25,29 @@ export function useCase(caseId: number, actor: EvaluatorActor) {
 
 /**
  * Takes one move through the kernel. A refusal resolves (not throws) with the kernel's reason and
- * legal source; a step taken replaces the cached case, so the view shows the new state at once.
+ * legal source, and the case is read again (another writer may have moved it); a step taken
+ * replaces the cached case, so the view shows the new state at once. A retry after a failed send
+ * reuses that move's idempotency key, so a step the server took but whose answer was lost is not
+ * taken twice; the key is dropped once the kernel has answered.
  */
 export function useTakeMove(caseId: number, actor: EvaluatorActor) {
   const client = useQueryClient();
+  const keys = useRef(new Map<Move["event"], string>());
+  const keyFor = (move: Move["event"]) => {
+    const known = keys.current.get(move);
+    if (known !== undefined) return known;
+    const fresh = newIdempotencyKey();
+    keys.current.set(move, fresh);
+    return fresh;
+  };
+  const query = caseQuery(caseId, actor);
   return useMutation({
     mutationFn: (move: Move["event"]) =>
-      applyCaseEvent(caseId, {
-        event: move,
-        actor,
-        idempotency_key: newIdempotencyKey(),
-        facts: [],
-      }),
-    onSuccess: (outcome) => {
-      if (outcome.ok) client.setQueryData(caseQuery(caseId, actor).queryKey, outcome.case);
+      applyCaseEvent(caseId, { event: move, actor, idempotency_key: keyFor(move), facts: [] }),
+    onSuccess: (outcome, move) => {
+      keys.current.delete(move);
+      if (outcome.ok) client.setQueryData(query.queryKey, outcome.case);
+      else void client.invalidateQueries({ queryKey: query.queryKey });
     },
   });
 }

@@ -51,7 +51,7 @@ export function CaseMoves({ caseId, actor, moves }: Props) {
         )}
         {take.isError && (
           <Notice tone="danger" title="No se pudo enviar el paso">
-            <p>{take.error.message}</p>
+            <p>Revisa tu conexión y vuelve a intentarlo: el reintento no repite el paso.</p>
           </Notice>
         )}
         {outcome?.ok === false && (

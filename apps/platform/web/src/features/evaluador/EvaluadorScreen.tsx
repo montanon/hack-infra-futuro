@@ -6,8 +6,10 @@ import { useEvaluatorActor } from "./role";
 
 /** A positive whole number, or null. */
 function caseNumber(raw: string): number | null {
-  const n = Number(raw.trim());
-  return Number.isInteger(n) && n > 0 ? n : null;
+  const digits = raw.trim();
+  if (!/^\d+$/.test(digits)) return null;
+  const n = Number(digits);
+  return n > 0 ? n : null;
 }
 
 /**

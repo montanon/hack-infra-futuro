@@ -1,5 +1,5 @@
 import { renderWithQuery } from "@hif/web/testing";
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EvaluadorScreen } from "./EvaluadorScreen";
@@ -24,6 +24,7 @@ describe("EvaluadorScreen", () => {
   beforeEach(() => {
     api.getCase.mockReset();
     api.applyCaseEvent.mockReset();
+    api.newIdempotencyKey.mockReset().mockReturnValue("key-1");
     role.useEvaluatorActor.mockReturnValue("sea");
   });
 
@@ -119,6 +120,41 @@ describe("EvaluadorScreen", () => {
     expect(screen.queryByText("El kernel rechazó el paso")).not.toBeInTheDocument();
   });
 
+  it("reuses the move's idempotency key when retrying a failed send, and reads the case again after a refusal", async () => {
+    api.newIdempotencyKey.mockReturnValueOnce("key-a").mockReturnValueOnce("key-b");
+    api.getCase.mockResolvedValue(FILED);
+    api.applyCaseEvent
+      .mockRejectedValueOnce(new Error("HTTP 502"))
+      .mockResolvedValueOnce({
+        ok: false,
+        rejected: { reason: "el caso cambió", legal_source: null },
+      });
+    renderWithQuery(<EvaluadorScreen />);
+    openCase("4");
+
+    const admit = await screen.findByRole("button", { name: "Admitir a trámite" });
+    fireEvent.click(admit);
+    await screen.findByText("No se pudo enviar el paso");
+    fireEvent.click(screen.getByRole("button", { name: "Admitir a trámite" }));
+    await screen.findByText("El kernel rechazó el paso");
+
+    const keys = api.applyCaseEvent.mock.calls.map(
+      (call: unknown[]) => (call[1] as { idempotency_key: string }).idempotency_key
+    );
+    expect(keys).toEqual(["key-a", "key-a"]);
+    await waitFor(() => {
+      expect(api.getCase).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it("refuses a case number written in another notation", () => {
+    renderWithQuery(<EvaluadorScreen />);
+    openCase("1e3");
+
+    expect(screen.getByText("Escribe un número de caso válido.")).toBeInTheDocument();
+    expect(api.getCase).not.toHaveBeenCalled();
+  });
+
   it("shows a case that fails to load as an error with a retry", async () => {
     api.getCase.mockRejectedValue(new Error("Could not load case 9"));
     renderWithQuery(<EvaluadorScreen />);
@@ -128,11 +164,12 @@ describe("EvaluadorScreen", () => {
     expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
   });
 
-  it("shows neither the case nor an error while the case loads", () => {
+  it("shows a loading state, neither the case nor an error, while the case loads", () => {
     api.getCase.mockReturnValue(new Promise(() => undefined));
     renderWithQuery(<EvaluadorScreen />);
     openCase("4");
 
+    expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
     expect(screen.queryByRole("heading", { name: "Caso 4" })).not.toBeInTheDocument();
     expect(screen.queryByText("No se pudo cargar el caso 4")).not.toBeInTheDocument();
   });
