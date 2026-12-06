@@ -109,12 +109,44 @@ describe("SimilaresReport", () => {
   it("renders the prediction with its citations", () => {
     render(<SimilaresReport report={fullReport()} />);
     expect(screen.getByText("Días hasta la RCA:")).toBeInTheDocument();
-    expect(screen.getByText("253")).toBeInTheDocument();
-    // every prevalence entry names the expedientes behind its fraction
     expect(
-      screen.getByText("approved: 67% (2 expediente(s): 2143763121, 2161802015)")
+      screen.getByText("mediana 253 días (fuente: expedientes minados, 2 proyectos)")
     ).toBeInTheDocument();
-    expect(screen.getByText("rejected: 33% (1 expediente(s): 2152236746)")).toBeInTheDocument();
+    // every prevalence entry names the expedientes behind its fraction, in Spanish
+    expect(
+      screen.getByText("Aprobado 67 % (2 expediente(s): 2143763121, 2161802015)")
+    ).toBeInTheDocument();
+    expect(screen.getByText("Rechazado 33 % (1 expediente(s): 2152236746)")).toBeInTheDocument();
+    expect(screen.queryByText(/approved|rejected/)).toBeNull();
+  });
+
+  it("names the inventory and the downloaded documents as sources", () => {
+    const report = fullReport();
+    report.prediction.dias_hasta_rca = {
+      value: 200,
+      source: "inventario",
+      citations: [
+        { expediente: "1", actuacion_row: null, problem_id: null, source: "inventario" },
+        { expediente: "2", actuacion_row: null, problem_id: null, source: "inventario" },
+      ],
+    };
+    report.prediction.icsara_rounds = {
+      value: 1,
+      source: "documentos",
+      citations: [
+        { expediente: "3", actuacion_row: null, problem_id: null, source: "documentos" },
+        { expediente: "4", actuacion_row: null, problem_id: null, source: "documentos" },
+      ],
+    };
+    render(<SimilaresReport report={report} />);
+    expect(
+      screen.getByText("mediana 200 días (fuente: inventario, 2 proyectos)")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("mediana 1 (fuente: documentos descargados, 2 proyectos)")
+    ).toBeInTheDocument();
+    expect(screen.getByText("expediente 1 (inventario)")).toBeInTheDocument();
+    expect(screen.getByText("expediente 3 (documentos descargados)")).toBeInTheDocument();
   });
 
   it("always shows the coverage box, listing sin_expediente, sin_problemas and widened", () => {

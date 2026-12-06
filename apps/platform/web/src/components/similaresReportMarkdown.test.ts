@@ -32,9 +32,11 @@ describe("reportToMarkdown", () => {
     expect(markdown.indexOf("| 40 |")).toBeLessThan(markdown.indexOf("| 41 |"));
     expect(markdown).toContain("| icsara_1 | 3 | 46 | días calendario desde presentación |");
     expect(markdown).toContain("expediente 2161802015, actuación 40, problema R1-C3-1");
-    expect(markdown).toContain("Días hasta la RCA: 253");
     expect(markdown).toContain(
-      "approved: 67% (citas: expediente 2143763121; expediente 2161802015), rejected: 33% (citas: expediente 2152236746)"
+      "Días hasta la RCA: mediana 253 días (fuente: expedientes minados, 2 proyectos)"
+    );
+    expect(markdown).toContain(
+      "Aprobado 67 % (citas: expediente 2143763121; expediente 2161802015), Rechazado 33 % (citas: expediente 2152236746)"
     );
   });
 
