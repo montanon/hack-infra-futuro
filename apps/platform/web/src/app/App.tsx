@@ -2,7 +2,8 @@ import { QueryProvider } from "@hif/web/query";
 import { AppShell, Nav, Notice, Skeleton, ThemeToggle } from "@hif/web/ui";
 import { Suspense, useMemo } from "react";
 
-import { AuthControl, type Groups, useGroups } from "@/features/auth";
+import { AuthControl, type Groups, SignedIn, useGroups } from "@/features/auth";
+import { NotificationBell } from "@/features/notifications";
 
 import { SCREENS, type Screen, visibleScreens } from "./screens";
 import { useRole } from "./useRole";
@@ -44,6 +45,9 @@ function Frame({ screens, me }: FrameProps) {
       nav={<Nav label="Pantallas" items={items} current={current?.id ?? ""} onNavigate={go} />}
       actions={
         <>
+          <SignedIn>
+            <NotificationBell />
+          </SignedIn>
           <AuthControl />
           <ThemeToggle />
         </>

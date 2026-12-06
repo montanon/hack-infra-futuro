@@ -38,7 +38,15 @@ export const SCREENS: Screen[] = [
   {
     id: "evaluador",
     label: "Evaluación",
-    view: lazy(() => import("@/features/evaluador").then((m) => ({ default: m.EvaluadorScreen }))),
+    view: lazy(async () => {
+      const [{ EvaluadorScreen }, { FollowButton }] = await Promise.all([
+        import("@/features/evaluador"),
+        import("@/features/notifications"),
+      ]);
+      return {
+        default: () => <EvaluadorScreen caseActions={(id) => <FollowButton caseId={id} />} />,
+      };
+    }),
   },
   {
     id: "vista-actores",
@@ -46,6 +54,12 @@ export const SCREENS: Screen[] = [
     view: lazy(() =>
       import("@/features/evaluador").then((m) => ({ default: m.VistaActoresScreen }))
     ),
+  },
+  {
+    id: "titular",
+    label: "Titular",
+    roles: ["titular"],
+    view: lazy(() => import("@/features/titular").then((m) => ({ default: m.TitularScreen }))),
   },
   // The component kit, to build screens from (development builds only).
   ...(import.meta.env.DEV

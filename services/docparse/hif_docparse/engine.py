@@ -8,6 +8,11 @@ from typing import Any, Literal, NotRequired, Protocol, TypedDict, cast
 
 from hif_docparse.settings import Settings
 
+# Bump when docparse's own code changes what it returns for the same input (a parse's text, or the members an
+# unpack lists and how it names them), so a client keying results on it re-parses or re-unpacks.
+# 2: a paragraph across a page break is split by page. 3: signed acts, KML and KMZ. 4: /unpack.
+OUTPUT_REVISION = "4"
+
 
 class EngineError(Exception):
     """A failure that belongs to the document. Its message is ours and never quotes the document."""
