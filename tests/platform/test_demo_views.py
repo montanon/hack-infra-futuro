@@ -46,7 +46,10 @@ def _kernel_moves(state: str, actor: fsm.Actor, facts: list[str]) -> list[dict[s
                 "inferred": row.inferred,
             }
             for row in fsm.TABLE
-            if row.source.value == state and row.actor is actor
+            if row.source.value == state
+            and row.actor is actor
+            # A move with nothing to act on (closing a PAC that is not open) is not offered (HIF-168).
+            and not (cases.NOTHING_TO_ACT_ON & (set(row.guards) - set(facts)))
         ),
         key=lambda move: (move["event"], move["to_state"]),
     )
