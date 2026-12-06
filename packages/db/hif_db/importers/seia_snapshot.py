@@ -23,7 +23,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Final
 
-from sqlalchemy import select
+from sqlalchemy import delete, select, tuple_
 from sqlalchemy.orm import Session
 from sqlmodel import SQLModel, col
 
@@ -51,6 +51,7 @@ UNKNOWN_DATE: Final = "1900-01-01"
 WHOLE_DEGREE: Final = 1e-5
 MAX_LON: Final = 180.0
 MAX_LAT: Final = 90.0
+MAX_BIGINT: Final = 2**63 - 1
 
 # The expediente columns this source writes, which its content hash covers (the location as its
 # coordinates, not its binary form).
@@ -95,10 +96,20 @@ class Listing:
 
 
 def parse(row: Mapping[str, str]) -> Listing:
-    """The row as a ``Listing``, or ``RejectedRowError`` saying which rule it breaks."""
+    """The row as a ``Listing``, or ``RejectedRowError`` saying which rule it breaks: a malformed
+    coordinate or date rejects its row, never the run."""
+    try:
+        return _parse(row)
+    except RejectedRowError:
+        raise
+    except ValueError as exc:
+        raise RejectedRowError(f"{row['ID_EXPEDIENTE'].strip()}: {exc}") from exc
+
+
+def _parse(row: Mapping[str, str]) -> Listing:
     raw_id = row["ID_EXPEDIENTE"].strip()
-    if not raw_id.isdigit() or int(raw_id) <= 0:
-        raise RejectedRowError(f"ID_EXPEDIENTE {raw_id!r} is not a positive number")
+    if not raw_id.isdigit() or not 0 < int(raw_id) <= MAX_BIGINT:
+        raise RejectedRowError(f"ID_EXPEDIENTE {raw_id!r} is not a positive bigint")
     name = row["NOMBRE_PROYECTO"].strip()
     if not name:
         raise RejectedRowError(f"{raw_id}: no project name")
@@ -191,7 +202,10 @@ class SnapshotAdapter:
         )
         # The project goes into the hash by its key, never its id; project_id is insert-only.
         values = {name: getattr(expediente, name) for name in HASHED}
-        canonical = {**values, "lon_lat": listing.lon_lat, "project": listing.project_key}
+        # The resolved comunas are rows of their own, not columns: hash them too, so a changed list is a
+        # changed expediente.
+        listed = sorted({cuts[name_key(n)] for n in listing.comuna_names if name_key(n) in cuts})
+        canonical = {**values, "lon_lat": listing.lon_lat, "project": listing.project_key, "comunas": listed}
         expediente.content_sha256 = content_sha256(self.version, canonical)
         return expediente
 
@@ -206,6 +220,7 @@ class SnapshotAdapter:
         cuts = _comuna_cuts(session)
         rows: list[SQLModel] = []
         origins: list[str] = []
+        listed: set[tuple[int, str]] = set()
         for listing in listings:
             for comuna in listing.comuna_names:
                 cut = cuts.get(name_key(comuna))
@@ -214,7 +229,27 @@ class SnapshotAdapter:
                     continue
                 rows.append(ExpedienteComuna(expediente_id=ids[listing.seia_id], comuna_cut=cut, basis="listed"))
                 origins.append(str(listing.seia_id))
+                listed.add((ids[listing.seia_id], cut))
+        _drop_unlisted(session, set(ids.values()), listed)
         return Derived(rows, rejected, origins)
+
+
+def _drop_unlisted(session: Session, expediente_ids: set[int], listed: set[tuple[int, str]]) -> None:
+    """The snapshot is authoritative for the comunas it lists: a comuna an expediente no longer lists
+    loses its "listed" link (links found by other bases stay)."""
+    current = session.execute(
+        select(col(ExpedienteComuna.expediente_id), col(ExpedienteComuna.comuna_cut)).where(
+            col(ExpedienteComuna.expediente_id).in_(expediente_ids), col(ExpedienteComuna.basis) == "listed"
+        )
+    )
+    stale = [(e, c) for e, c in current if (e, c) not in listed]
+    if stale:
+        session.execute(
+            delete(ExpedienteComuna).where(
+                tuple_(col(ExpedienteComuna.expediente_id), col(ExpedienteComuna.comuna_cut)).in_(stale),
+                col(ExpedienteComuna.basis) == "listed",
+            )
+        )
 
 
 def _listings(records: Sequence[SourceRecord]) -> tuple[list[Listing], int]:

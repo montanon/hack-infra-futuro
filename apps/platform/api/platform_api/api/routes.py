@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy.orm import Session
 
 from hif_db.health import database_ok
@@ -71,7 +71,7 @@ def list_projects_near(
 
 
 @router.get("/projects/{project_id}", operation_id="getProject", responses={404: {"description": "No such project"}})
-def get_project(project_id: int, session: SessionDep) -> ProjectOut:
+def get_project(project_id: Annotated[int, Path(ge=1, le=2**63 - 1)], session: SessionDep) -> ProjectOut:
     try:
         group = projects.get(session, project_id)
     except projects.ProjectNotFoundError as exc:

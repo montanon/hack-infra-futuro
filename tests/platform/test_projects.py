@@ -168,3 +168,8 @@ def test_a_missing_project_is_404(client: TestClient, seeded: Seeded) -> None:
     missing = max(p.id for p in (seeded.near, seeded.nearer, seeded.far, seeded.placeholder, seeded.folded)) + 1
 
     assert client.get(f"/api/projects/{missing}").status_code == 404
+
+
+@pytest.mark.parametrize("project_id", ["0", "99999999999999999999", "abc"])
+def test_an_impossible_project_id_is_422(client: TestClient, project_id: str) -> None:
+    assert client.get(f"/api/projects/{project_id}").status_code == 422

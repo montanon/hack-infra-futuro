@@ -110,13 +110,21 @@ def test_listed_comunas_are_matched_across_the_country(territory_loaded: Databas
 def test_a_row_that_breaks_a_rule_loads_nothing_and_is_counted(
     territory_loaded: DatabaseService, tmp_path: Path
 ) -> None:
-    rows = [row(1), row(2, ESTADO_EVALUACION="Aprobada"), row(3, VIA_EVALUACION="XYZ"), row(4, INVERSION_US="-5")]
+    rows = [
+        row(1),
+        row(2, ESTADO_EVALUACION="Aprobada"),
+        row(3, VIA_EVALUACION="XYZ"),
+        row(4, INVERSION_US="-5"),
+        row(5, LON="N/A"),
+        row(6, FECHA_PRESENTACION_ISO="2020-13-01"),
+        row(2**63),
+    ]
 
     report = _load(territory_loaded, write_csv(tmp_path / "s.csv", *rows))
 
     assert report.tables["project"] == TableCounts(inserted=1)
-    assert report.tables["expediente"] == TableCounts(inserted=1, rejected=3)
-    assert report.tables["expediente_comuna"] == TableCounts(inserted=1, rejected=3)
+    assert report.tables["expediente"] == TableCounts(inserted=1, rejected=6)
+    assert report.tables["expediente_comuna"] == TableCounts(inserted=1, rejected=6)
 
 
 def test_an_unchanged_rerun_writes_nothing(territory_loaded: DatabaseService, tmp_path: Path) -> None:
@@ -146,3 +154,16 @@ def test_staff_usernames_never_reach_the_payload(tmp_path: Path) -> None:
 
     assert "USUARIO" not in record.payload
     assert record.redacted_fields == ("USUARIO",)
+
+
+def test_a_changed_comuna_list_updates_the_expediente_and_drops_the_unlisted_link(
+    territory_loaded: DatabaseService, tmp_path: Path
+) -> None:
+    _load(territory_loaded, write_csv(tmp_path / "a.csv", row(1, COMUNAS="Santiago-Las Condes")))
+
+    report = _load(territory_loaded, write_csv(tmp_path / "b.csv", row(1, COMUNAS="Santiago-Los Angeles")))
+
+    assert report.tables["expediente"] == TableCounts(updated=1)
+    with territory_loaded.read() as s:
+        cuts = s.scalars(select(col(ExpedienteComuna.comuna_cut)).order_by(col(ExpedienteComuna.comuna_cut)))
+        assert list(cuts) == ["08301", "13101"]

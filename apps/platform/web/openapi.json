@@ -697,6 +697,8 @@
             "name": "project_id",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
               "title": "Project Id",
               "type": "integer"
             }
