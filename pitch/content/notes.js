@@ -11,7 +11,7 @@ Pitch.data.notes = {
       "title_es": "Del mundo a Dominga",
       "slotMs": 5000,
       "notes_es": [
-        "¿Cuánto tarda Chile en decir sí o no a un proyecto?"
+        "Les cuento dos historias: una real, y otra que todavía no pasa."
       ],
       "copy_es": {
         "kicker_es": "Proyecto",
@@ -24,10 +24,10 @@ Pitch.data.notes = {
       "title_es": "Dominga: 13 años en el SEIA",
       "slotMs": 14000,
       "notes_es": [
-        "Dominga, en Coquimbo, ingresó en 2013. En 2017: rechazado.",
+        "La real: Dominga, en Coquimbo, ingresó al SEIA en 2013. En 2017: rechazado.",
         "En 2021: aprobado.",
         "En 2023 y 2025: rechazado otra vez.",
-        "Hoy, trece años después, sigue en disputa. Y tiene para rato."
+        "Trece años después, sigue esperando. Y tiene para rato."
       ],
       "copy_es": {
         "subtitle_es": "Mina y puerto en La Higuera · cada hoja es un año en evaluación",
@@ -46,7 +46,7 @@ Pitch.data.notes = {
       "title_es": "Lo que está en juego",
       "slotMs": 14000,
       "notes_es": [
-        "Y hay mucho en juego: casi cien mil millones de dólares esperan veredicto, cerca del veintiocho por ciento del PIB. Ahora imaginen que el expediente no tuviera que ir y venir."
+        "Y Camila no está sola: casi cien mil millones de dólares esperan veredicto, cerca del veintiocho por ciento del PIB. Ahora imaginen que el expediente no tuviera que ir y venir."
       ],
       "copy_es": {
         "subtitle_es": "Inversión declarada de los proyectos que pasan por el SEIA",
@@ -66,9 +66,9 @@ Pitch.data.notes = {
       "title_es": "Estamos perdiendo plata",
       "slotMs": 18000,
       "notes_es": [
-        "Dominga no es la excepción. La ley da seis meses para evaluar; en 2025 se tomó, en promedio, más de dos años.",
+        "Y Dominga no es la excepción. La ley da seis meses para evaluar; en 2025 se tomó, en promedio, más de dos años.",
         "Tres de cada cuatro proyectos, fuera de plazo.",
-        "Chile pierde hasta ocho millones de dólares cada día: casi tres mil millones al año."
+        "Eso le cuesta a Chile hasta ocho millones de dólares cada día."
       ],
       "copy_es": {
         "subtitle_es": "Estudio de impacto ambiental (EIA): plazo legal contra tiempo real",
@@ -90,7 +90,7 @@ Pitch.data.notes = {
       "title_es": "Detrás de cada expediente, personas",
       "slotMs": 10000,
       "notes_es": [
-        "Y no es solo plata: son cuarenta mil empleos esperando, energía y agua que llegan tarde, y comunidades que esperan años una respuesta."
+        "Y detrás de cada expediente hay personas: cuarenta mil empleos esperando, energía y agua que llegan tarde, comunidades sin respuesta."
       ],
       "copy_es": {
         "build_es": "empleos de construcción",
@@ -105,15 +105,15 @@ Pitch.data.notes = {
     },
     "seia-delay": {
       "title_es": "El expediente va y viene",
-      "slotMs": 22000,
+      "slotMs": 25000,
       "notes_es": [
-        "¿Por qué pasa?",
-        "El titular ingresa su estudio al SEA.",
-        "El SEA lo envía a decenas de servicios y a la ciudadanía.",
-        "Vuelven las observaciones.",
-        "El titular responde con una adenda, y empieza otra ronda.",
-        "Si hay desacuerdo: Comité de Ministros y tribunales.",
-        "Dos de cada tres días, el expediente está detenido esperando."
+        "Ahora, la otra historia. Imaginen a Camila: quiere construir un parque solar.",
+        "Ingresa su estudio al SEA.",
+        "El SEA consulta a decenas de servicios y a la ciudadanía.",
+        "Vuelven decenas de observaciones.",
+        "Camila responde, y empieza otra ronda.",
+        "Si alguien no está de acuerdo: Comité de Ministros y tribunales.",
+        "Dos de cada tres días, su expediente espera. Es un ping-pong."
       ],
       "copy_es": {
         "subtitle_es": "Muchos actores trabajan sobre un mismo expediente",
@@ -156,10 +156,10 @@ Pitch.data.notes = {
       "title_es": "Nuestra solución",
       "slotMs": 20000,
       "notes_es": [
-        "Hoy cada uno trabaja con su propia versión, y el expediente va y viene.",
-        "Con Territoria, titular, Estado y ciudadanía trabajan sobre un mismo expediente.",
+        "Hoy Camila, el SEA y los servicios trabajan cada uno con su versión.",
+        "Con Territoria, todos trabajan sobre un mismo expediente.",
         "Y un agente que conoce el SEIA revisa antes de cada envío:",
-        "anticipa las observaciones,",
+        "anticipa observaciones,",
         "guía las respuestas",
         "y avisa los plazos."
       ],
@@ -210,7 +210,7 @@ Pitch.data.notes = {
     },
     "demo": {
       "title_es": "La plataforma hoy",
-      "slotMs": 27000,
+      "slotMs": 24000,
       "notes_es": [
         "Y no es una maqueta: es Territoria, con los treinta mil proyectos reales del SEIA. Se los muestro en vivo."
       ],
@@ -252,9 +252,9 @@ Pitch.data.notes = {
       "slotMs": 29000,
       "section_es": "La solución",
       "notes_es": [
-        "En el caso real que usamos, el SEA tardó cincuenta y tres días en su primer ICSARA. Nuestro agente entrega su versión en menos de un minuto.",
-        "Anticipa una de cada cuatro observaciones del Estado antes de presentar, y cerca de la mitad de lo que dice coincide con una real. Cada revisión cuesta tres centavos.",
-        "El titular llega al SEIA sabiendo antes parte de lo que le van a preguntar."
+        "Volvamos a Camila. En un caso real, el SEA tardó cincuenta y tres días en su primera ronda de observaciones. Nuestro agente entrega la suya en menos de un minuto.",
+        "Anticipa una de cada cuatro observaciones del Estado, y cerca de la mitad de lo que dice coincide con una real. Por tres centavos.",
+        "Camila llega al SEIA sabiendo antes parte de lo que le van a preguntar. Menos idas y vueltas."
       ],
       "copy_es": {
         "subtitle_es": "Nuestro agente, medido contra un expediente real del SEIA",
@@ -277,7 +277,7 @@ Pitch.data.notes = {
       "title_es": "Cierre",
       "slotMs": 10000,
       "notes_es": [
-        "Dominga lleva trece años esperando, y no es la única. Con Territoria, el próximo proyecto no tiene por qué. Hagámoslo juntos."
+        "Dominga lleva trece años. La historia de Camila todavía no se escribe, y puede ser distinta. Territoria: menos idas y vueltas."
       ],
       "copy_es": {
         "main_es": "Dominga lleva 13 años.<br>El próximo proyecto no tiene por qué.",
