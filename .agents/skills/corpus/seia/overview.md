@@ -1,6 +1,6 @@
 # Overview, actors, legal framework, glossary
 - Sources: https://www.sea.gob.cl/que-es-el-seia-0, https://www.sea.gob.cl/normativa-ambiental-aplicable, https://www.sea.gob.cl/modificacion-reglamento-seia, Ley 19.300 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (BCN version 2026-10-17, in force 2026-11-01, checked 2026-12-05), Ley 20.600 and Ley 21.600 (BCN versions 2026-11-01), Diario Oficial 2026-01-21 (DS 17/2025 MMA), DS 40/2012 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (consolidated version 2026-01-21)
-- Last verified: 2026-12-05
+- Last verified: 2026-12-06
 - Confidence: official
 
 The **SEIA** (Sistema de Evaluación de Impacto Ambiental) is Chile's preventive environmental
@@ -40,6 +40,9 @@ is `actors.md`.
 esta ley serán de días hábiles", Ley art. 88), and so is every plazo in the Reglamento (Monday
 to Friday, holidays excluded, counted from the day after notification; RSEIA art. 23). One
 exception: court injunctions suspending an RCA run in **días corridos** (Ley 20.600 art. 24).
+Periods inside the Tribunal Ambiental (e.g. the 10-día appeal) follow the Código de
+Procedimiento Civil (Ley 20.600 art. 47), not art. 88; see `process-map.md`. Which days are
+holidays, 2021-2027, and under which law: `holidays.md`.
 
 ## Glossary
 
