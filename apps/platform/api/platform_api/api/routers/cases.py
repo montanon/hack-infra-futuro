@@ -124,7 +124,6 @@ def apply_case_event(case_id: int, payload: CaseEventIn, db: DbDep, caller: Call
                 payload.event,
                 payload.actor,
                 idempotency_key=payload.idempotency_key,
-                facts=payload.facts,
                 triggered_by=caller.sub,
             )
             return _case_out(session, case_id, payload.actor)

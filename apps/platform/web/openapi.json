@@ -159,21 +159,13 @@
         "type": "object"
       },
       "CaseEventIn": {
-        "description": "One step requested on a case. ``facts`` add to the case's standing guard facts for this step.",
+        "description": "One step requested on a case. The guard facts are the server's: derived from the case and its\nhistory, never sent by the client (judge review J-25).",
         "properties": {
           "actor": {
             "$ref": "#/components/schemas/Actor"
           },
           "event": {
             "$ref": "#/components/schemas/Event"
-          },
-          "facts": {
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 50,
-            "title": "Facts",
-            "type": "array"
           },
           "idempotency_key": {
             "maxLength": 200,
