@@ -256,6 +256,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/expedientes/{seia_id}/fetch": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Retry Expediente Fetch
+     * @description Put a failed or blocked fetch of the expediente's document index back in the queue.
+     */
+    post: operations["retryExpedienteFetch"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/health": {
     parameters: {
       query?: never;
@@ -302,6 +322,8 @@ export interface paths {
      * List Map Projects
      * @description Projects with a surveyed expediente inside the box (degrees, west < east, south < north), one point
      *     per project at its newest expediente there, for a map view; ``truncated`` says the limit cut it.
+     *     Coordinates carry 5 decimals. The answer is cached until the inventory changes and carries an ETag: send
+     *     it back as ``If-None-Match`` for a 304.
      */
     get: operations["listMapProjects"];
     put?: never;
@@ -755,16 +777,26 @@ export interface components {
     /** CitationOut */
     CitationOut: {
       /** Actuacion Row */
-      actuacion_row: number;
+      actuacion_row: number | null;
       /** Expediente */
       expediente: string;
       /** Problem Id */
       problem_id: string | null;
+      /**
+       * Source
+       * @default expediente
+       */
+      source: string;
     };
     /** CitedNumberOut */
     CitedNumberOut: {
       /** Citations */
       citations: components["schemas"]["CitationOut"][];
+      /**
+       * Source
+       * @default expediente
+       */
+      source: string;
       /** Value */
       value: number;
     };
@@ -965,13 +997,37 @@ export interface components {
       senders_unclassified: number;
     };
     /**
+     * ExpedienteFetchOut
+     * @description Where the on-demand fetch of the expediente's document index stands (HIF-228, ADR-0036).
+     */
+    ExpedienteFetchOut: {
+      /** Documents Done */
+      documents_done: number;
+      /** Documents Total */
+      documents_total: number | null;
+      /** Error */
+      error: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "pending" | "running" | "done" | "failed" | "blocked";
+    };
+    /**
      * ExpedienteFichaOut
      * @description One expediente for the ficha (HIF-51): its e-SEIA listing data, and its extracted
      *     document pack when the expediente was mined — `null` while it was not, never invented.
      */
     ExpedienteFichaOut: {
       expediente: components["schemas"]["ExpedienteOut"];
+      /** @description The on-demand fetch of the document index; null when none was queued (for example, a full queue). */
+      fetch: components["schemas"]["ExpedienteFetchOut"] | null;
       pack: components["schemas"]["ExpedientePackOut"] | null;
+      /**
+       * Records
+       * @description The expediente's proceedings and their documents from the database, oldest first, undated last.
+       */
+      records: components["schemas"]["ExpedienteRecordOut"][];
     };
     /** ExpedienteOut */
     ExpedienteOut: {
@@ -1036,6 +1092,26 @@ export interface components {
       problems_coverage: components["schemas"]["ProblemsCoverageOut"];
       /** Source */
       source: string;
+    };
+    /**
+     * ExpedienteRecordOut
+     * @description One actuación of the expediente as the database holds it: a proceeding or a document of one.
+     */
+    ExpedienteRecordOut: {
+      /** Date */
+      date: string | null;
+      /**
+       * Kind
+       * @description The proceeding kind or the document type, as stored.
+       */
+      kind: string;
+      /** Title */
+      title: string;
+      /**
+       * Url
+       * @description The e-SEIA document URL when the database has one.
+       */
+      url: string | null;
     };
     /**
      * ExpedienteSummary
@@ -1290,6 +1366,8 @@ export interface components {
       fraction: number;
       /** Label */
       label: string;
+      /** Label Es */
+      label_es: string;
     };
     /** ParticipationObservationOut */
     ParticipationObservationOut: {
@@ -1464,23 +1542,54 @@ export interface components {
       /** Roman */
       roman: string;
     };
+    /**
+     * SimilarDocumentOut
+     * @description One document of a similar's stored e-SEIA index (HIF-243).
+     */
+    SimilarDocumentOut: {
+      /** Date */
+      date: string | null;
+      /** Kind */
+      kind: string;
+      /** Title */
+      title: string;
+      /** Url */
+      url: string | null;
+    };
     /** SimilarOut */
     SimilarOut: {
+      /** Documents */
+      documents: components["schemas"]["SimilarDocumentOut"][];
       /** Estado */
       estado: string | null;
       expediente: components["schemas"]["ExpedientePackOut"] | null;
       /** Expediente Coverage */
       expediente_coverage: string;
+      /** Fetch Status */
+      fetch_status: ("pending" | "running" | "done" | "failed" | "blocked") | null;
       /** Id Expediente */
       id_expediente: string;
+      /**
+       * Index Documents
+       * @default 0
+       */
+      index_documents: number;
       /** Lat */
       lat: number | null;
       /** Lon */
       lon: number | null;
+      /** Name */
+      name?: string | null;
+      /** Presented Year */
+      presented_year?: number | null;
       /** Reasons */
       reasons: string[];
       /** Score */
       score: number;
+      /** Titular */
+      titular?: string | null;
+      /** Typology Name */
+      typology_name?: string | null;
     };
     /** SimilaresResultOut */
     SimilaresResultOut: {
@@ -2404,6 +2513,44 @@ export interface operations {
       };
     };
   };
+  retryExpedienteFetch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        seia_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExpedienteFetchOut"];
+        };
+      };
+      /** @description No fetch was ever queued for that expediente */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   getHealth: {
     parameters: {
       query?: never;
@@ -2539,6 +2686,13 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["MapProjectsOut"];
         };
+      };
+      /** @description The If-None-Match ETag is still current */
+      304: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description A malformed box */
       422: {

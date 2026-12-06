@@ -44,6 +44,15 @@ function awaitMoveEnd(map: maplibregl.Map): Promise<void> {
   });
 }
 
+/**
+ * Zoom past which the elevation tiles are over-zoomed instead of fetched: the relief reads the
+ * same at street level but the requests stop growing four-fold per level.
+ */
+const DEM_MAX_ZOOM = 11;
+
+/** Tiles each source keeps decoded; the default is generous for a 3D view on a phone. */
+const TILE_CACHE_SIZE = 150;
+
 /** How long the basemap may take before the loading state turns into an error. */
 const LOADING_TIMEOUT_MS = 20_000;
 
@@ -124,6 +133,14 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
           return { center: new maplibregl.LngLat(lng, lat), zoom };
         },
         attributionControl: { compact: true },
+        // Speed: tiles appear at once instead of cross-fading, retina is capped at 2x (a 3x
+        // phone shades 2.25x more pixels for no visible gain), tiles in flight for a zoom level
+        // we already left are dropped, and cached tiles are not re-fetched when they expire.
+        fadeDuration: 0,
+        pixelRatio: Math.min(window.devicePixelRatio, 2),
+        maxTileCacheSize: TILE_CACHE_SIZE,
+        refreshExpiredTiles: false,
+        cancelPendingTileRequestsWhileZooming: true,
       });
     } catch (err: unknown) {
       fail(err);
@@ -131,14 +148,18 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
     }
     mapRef.current = map;
 
-    // Pitch and bearing are already draggable with the right mouse button (or ctrl+drag),
-    // but nothing on screen says so. The compass makes it discoverable: drag it to rotate
-    // and tilt, click it to face north again.
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true, showCompass: true }));
+    // No zoom/compass control: it overlapped "Volar por Chile" in the top-right corner, and the
+    // wheel, pinch and right-drag already zoom, tilt and rotate (HIF-236).
 
-    map.on("load", () => {
+    // Set up on `style.load` (the style is parsed) rather than `load`, which waits for every tile
+    // in view, DEM included: the overlay can draw as soon as the basemap style is there. `load`
+    // stays as the fallback, and the guard makes the setup run once.
+    let prepared = false;
+    const prepare = () => {
+      if (prepared) return;
+      prepared = true;
       try {
-        map.addSource(spec.terrainSourceId, spec.terrainSource);
+        map.addSource(spec.terrainSourceId, { ...spec.terrainSource, maxzoom: DEM_MAX_ZOOM });
         map.setTerrain(spec.terrain);
         map.setSky(spec.sky);
         map.setProjection(spec.projection);
@@ -147,7 +168,10 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
         // and lowers quality. The tint goes in first so the shading draws on top of it, and
         // both go under the basemap's buildings, roads and labels.
         const reliefSpec = buildReliefSpec({ intensity: MAX_INTENSITY });
-        map.addSource(reliefSpec.hillshadeSourceId, reliefSpec.hillshadeSource);
+        map.addSource(reliefSpec.hillshadeSourceId, {
+          ...reliefSpec.hillshadeSource,
+          maxzoom: DEM_MAX_ZOOM,
+        });
         const before = resolveInsertBefore(map.getStyle().layers.map((layer) => layer.id));
         map.addLayer(reliefSpec.colorReliefLayer, before);
         map.addLayer(reliefSpec.hillshadeLayer, before);
@@ -157,7 +181,9 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
       }
       setStatus({ kind: "ready" });
       onMapReadyRef.current?.(map);
-    });
+    };
+    map.on("style.load", prepare);
+    map.on("load", prepare);
 
     map.on("error", (e) => {
       const message = describeError(e.error);

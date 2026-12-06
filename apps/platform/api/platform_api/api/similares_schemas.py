@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -65,23 +66,46 @@ class ExpedientePackOut(BaseModel):
     problems_coverage: ProblemsCoverageOut
 
 
+class SimilarDocumentOut(BaseModel):
+    """One document of a similar's stored e-SEIA index (HIF-243)."""
+
+    date: date | None
+    kind: str
+    title: str
+    url: str | None
+
+
 class SimilarOut(BaseModel):
     id_expediente: str
+    # Inventory identity, null when the inventory row is missing or lacks the field.
+    name: str | None = None
+    titular: str | None = None
+    typology_name: str | None = None
+    presented_year: int | None = None
     score: int
     reasons: list[str]
+    # "full" (mined pack), "indice_descargado" (stored e-SEIA documents) or "sin_expediente".
     expediente_coverage: str
+    index_documents: int = 0
     # None only when the inventory row itself carries no listing status.
     estado: str | None
     # The inventory row's surveyed point; null when the row has no surveyed location.
     lon: float | None
     lat: float | None
     expediente: ExpedientePackOut | None
+    # The stored e-SEIA index documents by date, undated last; empty when none were downloaded.
+    documents: list[SimilarDocumentOut]
+    # The status of its on-demand index download; null when it was never requested.
+    fetch_status: Literal["pending", "running", "done", "failed", "blocked"] | None
 
 
 class CitationOut(BaseModel):
     expediente: str
-    actuacion_row: int
+    # Null for an inventory or downloaded-documents citation, which has no pack row.
+    actuacion_row: int | None
     problem_id: str | None
+    # "expediente" (mined pack), "inventario" or "documentos" (downloaded e-SEIA index).
+    source: str = "expediente"
 
 
 class HitoDateOut(BaseModel):
@@ -109,6 +133,7 @@ class CatalogEntryOut(BaseModel):
 
 class CitedNumberOut(BaseModel):
     value: float
+    source: str = "expediente"
     citations: list[CitationOut]
 
 
@@ -117,7 +142,8 @@ class OutcomePrevalenceOut(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
-    label: str
+    label: str  # stable machine key: "approved" | "rejected"
+    label_es: str  # the Spanish display label ("Aprobado" | "Rechazado")
     fraction: float
     citations: list[str]
 

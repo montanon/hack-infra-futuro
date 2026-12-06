@@ -189,6 +189,21 @@ describe("SimilaresConsulta", () => {
     expect(FakeMarker.instances[0]?.removed).toBe(true);
   });
 
+  it("reports when the report panel opens and closes (HIF-225)", async () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    const onReportOpenChange = vi.fn();
+    const map = makeMap();
+    render(
+      <SimilaresConsulta map={map as never} load={load} onReportOpenChange={onReportOpenChange} />
+    );
+    consultar(map, -70.9, -33.1);
+    await screen.findByText("Proyectos similares");
+    expect(onReportOpenChange).toHaveBeenLastCalledWith(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Limpiar consulta" }));
+    expect(onReportOpenChange).toHaveBeenLastCalledWith(false);
+  });
+
   it("closing the list with Escape keeps the selector open: the point is still being prepared", () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();

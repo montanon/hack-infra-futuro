@@ -3,6 +3,17 @@
    choosing in it fires the consulta, and the report slides over the right edge beside the
    point it came from. */
 
+.map-screen {
+  display: contents;
+  /* The report's width, shared so the ficha can stop short of it. */
+  --similares-panel-width: min(var(--size-panel), 92%);
+}
+
+/* With a report open the ficha's bottom sheet keeps clear of it: the report keeps full height. */
+.map-screen--report-open .project-ficha {
+  right: calc(var(--similares-panel-width) + var(--space-6));
+}
+
 .similares-consulta__picker {
   position: absolute;
   z-index: 11;
@@ -113,7 +124,7 @@
   right: var(--space-3);
   bottom: var(--space-3);
   z-index: 10;
-  width: min(var(--size-panel), 92%);
+  width: var(--similares-panel-width);
   overflow-y: auto;
   padding: var(--space-4);
   border-radius: var(--radius-lg);

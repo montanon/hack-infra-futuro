@@ -10,6 +10,7 @@ import { OUTCOME_COLORS, OUTCOMES } from "@/map/outcomes";
 import {
   HOVER_GROW_PIXELS,
   MAX_CLUSTER_RADIUS_PIXELS,
+  MAX_POINT_RADIUS_PIXELS,
   POINT_RADIUS_PIXELS,
   POINT_ZOOM,
   STROKE_ZOOM,
@@ -21,6 +22,7 @@ import {
 } from "@/map/projectLayers";
 import type { ProjectSelection } from "@/map/projectLayers";
 import type { Project } from "@/map/project";
+import { zoomBand } from "@/map/zoomBands";
 
 /** A deterministic grid of fixture projects, spread apart in pseudo-random-looking steps. */
 function generateProjects(count: number, seed: number): Project[] {
@@ -267,7 +269,7 @@ describe("createProjectLayers — density mode", () => {
       throw new Error("expected hexagon layers");
     }
     expect(close.props.radius).toBeLessThan(far.props.radius);
-    expect(far.props.radius).toBe(hexagonRadiusMetres(4));
+    expect(far.props.radius).toBe(hexagonRadiusMetres(zoomBand(4)));
   });
 
   it("emits the clicked hexagon as a cluster selection", () => {
@@ -291,5 +293,64 @@ describe("the grid the aggregation uses", () => {
     const far = clusterProjects(projects, 4).length;
     const nearer = clusterProjects(projects, 6).length;
     expect(far).toBeLessThanOrEqual(nearer);
+  });
+});
+
+describe("createProjectLayers — fixed zoom bands (HIF-237)", () => {
+  function radiusAt(zoom: number): unknown {
+    const props = scatterplotProps(createProjectLayers(projects, "points", zoom));
+    return accessor(props.getRadius)(projects[0], { index: 0 });
+  }
+
+  it("draws identical points anywhere inside one band, and changes at the edge", () => {
+    expect(radiusAt(13.6)).toBe(radiusAt(14.9));
+    expect(radiusAt(13.6)).not.toBe(radiusAt(15));
+  });
+
+  it("clusters identically inside a band and differently across an edge", () => {
+    const base = projects[0]!;
+    const pair: Project[] = [
+      { ...base, id: 1, position: [-70.6, -33.4] },
+      { ...base, id: 2, position: [-70.55, -33.4] },
+    ];
+    const at = (zoom: number): ProjectCluster[] =>
+      clustersOf(scatterplotProps(createProjectLayers(pair, "points", zoom)));
+    expect(at(4.5)).toEqual(at(5.9));
+    expect(at(4.5)).toHaveLength(1);
+    // Several bands in, the same two projects have split into two symbols.
+    expect(at(13.5)).toHaveLength(2);
+  });
+
+  it("sizes hexagons per band", () => {
+    const radiusOf = (zoom: number): number => {
+      const layer = createProjectLayers(projects, "density", zoom)[0];
+      if (!(layer instanceof HexagonLayer)) throw new Error("expected hexagon layer");
+      return layer.props.radius;
+    };
+    expect(radiusOf(6.1)).toBe(radiusOf(7.4));
+    expect(radiusOf(7.4)).toBeGreaterThan(radiusOf(7.5));
+  });
+
+  it("switches from clusters to points, and the outline on, only on a band edge", () => {
+    const idAt = (zoom: number): unknown =>
+      scatterplotProps(createProjectLayers(projects, "points", zoom)).id;
+    expect(idAt(POINT_ZOOM - 0.1)).toBe("projects-clusters");
+    expect(idAt(POINT_ZOOM)).toBe("projects-points");
+    const stroked = (zoom: number): unknown =>
+      scatterplotProps(createProjectLayers(projects, "points", zoom)).stroked;
+    expect(stroked(STROKE_ZOOM + 1.4)).toBe(true);
+    expect(stroked(STROKE_ZOOM - 0.1)).toBe(false);
+  });
+
+  it("has several distinct point sizes across the bands, capped", () => {
+    const sizes = new Set([12, 13.5, 15, 16.5, 18].map((z) => pointRadiusPixels(z)));
+    expect(sizes.size).toBeGreaterThanOrEqual(4);
+    expect(Math.max(...sizes)).toBe(MAX_POINT_RADIUS_PIXELS);
+  });
+
+  it("re-evaluates radii only when the band changes", () => {
+    const triggers = (zoom: number): unknown =>
+      scatterplotProps(createProjectLayers(projects, "points", zoom)).updateTriggers;
+    expect(triggers(13.6)).toEqual(triggers(14.9));
   });
 });
