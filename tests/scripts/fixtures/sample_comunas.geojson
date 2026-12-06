@@ -1,0 +1,21 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-75.3, -39.2],
+            [-69.5, -39.2],
+            [-69.5, -32.5],
+            [-75.3, -32.5],
+            [-75.3, -39.2]
+          ]
+        ]
+      },
+      "properties": { "COMUNA": "Comuna Sintética" }
+    }
+  ]
+}

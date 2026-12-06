@@ -12,12 +12,15 @@ Rules from the seed's documentation: ``1900-01-01`` is an unknown date; a point 
 both coordinates is a placeholder, not a location; the ``_ISO`` date columns are the ones to read.
 ``USUARIO`` (SEA staff usernames) is dropped from the stored payload. ``TITULAR`` stays as published,
 on the expediente only. A row that breaks a rule (an unknown status, a bad id) loads nothing and counts
-as rejected, as does a listed comuna name that matches no comuna (it stays in ``comunas_text``).
+as rejected, as does a listed comuna name that matches no comuna or alias (it stays in ``comunas_text``). A listed
+name that is a province's (the SEA lists "Malleco") is left unlinked at region level, not rejected; the
+report's notes count both kinds by name.
 """
 
 import csv
+from collections import Counter
 from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -30,7 +33,7 @@ from sqlmodel import SQLModel, col
 from hif_db import spatial
 from hif_db.importers._hash import content_sha256
 from hif_db.importing import Derived, SourceRecord
-from hif_db.models import Comuna, DataSource, Expediente, ExpedienteComuna, Project
+from hif_db.models import Comuna, ComunaAlias, DataSource, Expediente, ExpedienteComuna, Project, Provincia
 from hif_db.models.project import INSTRUMENTS, LISTING_STATUSES
 from hif_db.repositories import ExpedienteComunaRepository, ExpedienteRepository, ProjectRepository
 from hif_db.text import name_key
@@ -142,10 +145,58 @@ def _parse(row: Mapping[str, str]) -> Listing:
 
 
 @dataclass(frozen=True)
+class Places:
+    """How listed names resolve: a comuna's own ``name_key``, then a curated alias; a name that is a
+    province's (and no comuna's) is recognised as province-level and left unlinked."""
+
+    cuts: Mapping[str, str]
+    provinces: frozenset[str]
+
+    @classmethod
+    def load(cls, session: Session) -> "Places":
+        own = dict(session.execute(select(col(Comuna.name_key), col(Comuna.cut))).all())
+        aliases = dict(session.execute(select(col(ComunaAlias.alias_key), col(ComunaAlias.comuna_cut))).all())
+        provinces = frozenset(session.scalars(select(col(Provincia.name_key))))
+        return cls({**aliases, **own}, provinces - own.keys())
+
+
+@dataclass
+class NameTally:
+    """Listed names the run could not link, by ``name_key``, over the whole run."""
+
+    province_level: Counter[str] = field(default_factory=Counter)
+    unresolved: Counter[str] = field(default_factory=Counter)
+
+    def notes(self) -> list[str]:
+        lines = []
+        if self.province_level:
+            total = self.province_level.total()
+            lines.append(f"province-level names left unlinked, {total} mentions: {_listed(self.province_level)}")
+        if self.unresolved:
+            total = self.unresolved.total()
+            lines.append(f"names that matched no comuna or alias, {total} mentions: {_listed(self.unresolved)}")
+        return lines
+
+
+# Names a note lists at most, most frequent first: enough to see the next gap, short enough to read.
+NOTE_NAMES: Final = 20
+
+
+def _listed(counts: Counter[str]) -> str:
+    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    shown = ", ".join(f"{name} ({n})" for name, n in ranked[:NOTE_NAMES])
+    return shown + (f" and {len(ranked) - NOTE_NAMES} more" if len(ranked) > NOTE_NAMES else "")
+
+
+@dataclass(frozen=True)
 class SnapshotAdapter:
     path: Path
     data_source_slug: str = SOURCE.slug
     version: str = "1"
+    tally: NameTally = field(default_factory=NameTally, compare=False)
+
+    def notes(self) -> list[str]:
+        return self.tally.notes()
 
     def records(self) -> Iterator[SourceRecord]:
         with self.path.open(encoding="utf-8", newline="") as f:
@@ -172,7 +223,7 @@ class SnapshotAdapter:
         projects = dict(
             session.execute(select(col(Project.key), col(Project.id)).where(col(Project.key).in_(keys))).all()
         )
-        cuts = _comuna_cuts(session)
+        cuts = Places.load(session).cuts
         rows = [self._expediente(listing, projects[listing.project_key], cuts) for listing in listings]
         return Derived(rows, rejected, origins=[str(listing.seia_id) for listing in listings])
 
@@ -217,14 +268,20 @@ class SnapshotAdapter:
                 select(col(Expediente.seia_id), col(Expediente.id)).where(col(Expediente.seia_id).in_(seia_ids))
             ).all()
         )
-        cuts = _comuna_cuts(session)
+        places = Places.load(session)
         rows: list[SQLModel] = []
         origins: list[str] = []
         listed: set[tuple[int, str]] = set()
         for listing in listings:
             for comuna in listing.comuna_names:
-                cut = cuts.get(name_key(comuna))
+                key = name_key(comuna)
+                cut = places.cuts.get(key)
+                if cut is None and key in places.provinces:
+                    self.tally.province_level[key] += 1  # a province, not a comuna: left unlinked
+                    continue
                 if cut is None or listing.seia_id not in ids:
+                    if cut is None:
+                        self.tally.unresolved[key] += 1
                     rejected += 1
                     continue
                 rows.append(ExpedienteComuna(expediente_id=ids[listing.seia_id], comuna_cut=cut, basis="listed"))
@@ -262,10 +319,6 @@ def _listings(records: Sequence[SourceRecord]) -> tuple[list[Listing], int]:
         except RejectedRowError:
             rejected += 1
     return listings, rejected
-
-
-def _comuna_cuts(session: Session) -> dict[str, str]:
-    return dict(session.execute(select(col(Comuna.name_key), col(Comuna.cut))).all())
 
 
 def _quality(listing: Listing) -> str:
