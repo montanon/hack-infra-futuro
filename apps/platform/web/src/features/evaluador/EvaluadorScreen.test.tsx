@@ -146,9 +146,9 @@ describe("EvaluadorScreen", () => {
     });
   });
 
-  it("refuses a case number written in another notation", () => {
+  it.each(["1e3", "99999999999999999999"])("refuses the case number %s", (raw) => {
     renderWithQuery(<EvaluadorScreen />);
-    openCase("1e3");
+    openCase(raw);
 
     expect(screen.getByText("Escribe un número de caso válido.")).toBeInTheDocument();
     expect(api.getCase).not.toHaveBeenCalled();

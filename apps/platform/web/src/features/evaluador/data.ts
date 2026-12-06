@@ -17,7 +17,8 @@ const caseKey = (caseId: number) => ["evaluador", "case", caseId] as const;
 
 /**
  * Whether the case is a demo run. `mode` joins CaseOut with HIF-139 (#134); until the schema
- * has it, a case without the field is not a simulation.
+ * has it, a case without the field is not a simulation. Once `make gen-api` brings it in, this
+ * becomes `c.mode === "simulation"`.
  */
 export function isSimulation(c: Case): boolean {
   return "mode" in c && c.mode === "simulation";
