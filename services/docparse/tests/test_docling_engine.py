@@ -138,3 +138,8 @@ def test_a_paragraph_across_a_page_break_is_split_by_page(engine, tmp_path: Path
     ]
     assert "de Antofagasta" in pages[1]["markdown"]
     assert "Antofagasta" not in pages[0]["markdown"]
+
+
+def test_the_fingerprint_carries_docparse_output_revision(engine) -> None:  # type: ignore[no-untyped-def]
+    """A change in docparse's own output must change the identity of a parse, not only docling's versions."""
+    assert engine.fingerprint()["docparse_output"] == "2"

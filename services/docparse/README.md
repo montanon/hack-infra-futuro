@@ -50,6 +50,8 @@ A failure is never an empty 200. Every error body is `{"error": code, "detail": 
 
 Each page carries `text`, `markdown`, `ocr` (some of its text came from OCR) and `ocr_confidence` (the mean, 0-1, or
 `null`). `page_count` is the whole file's, whatever window was parsed; `truncated` says pages follow the window.
+`engine.docparse_output` is a revision bumped whenever docparse's own code changes what a parse returns for the same
+input, so a client keying parses on the engine fingerprint re-parses after such a change.
 A paragraph that runs across a page break is split, so each page carries only its own words. Blank pages
 are kept, with empty text.
 
