@@ -6,7 +6,7 @@
   "use strict";
   var U = Pitch.util;
   var N = Pitch.data.notes.scenes.cost, C = N.copy_es;
-  var LEN = 14000, BEATS = [5200, 9200];
+  var LEN = 11200, BEATS = [5200, 9200];
   var DAYS_PER_MONTH = 30.44;
 
   function stat(root, left, kicker, cls, sub) {
@@ -50,12 +50,12 @@
       tl.at(BEATS[0] + 100, 600, show(c.b), { ease: "cubicOut" });
       tl.at(BEATS[0] + 300, 2000, function (e) { c.v.textContent = U.int(late.value * e) + " %"; }, { ease: "cubicOut" });
 
-      tl.at(BEATS[1] + 100, 700, show(card), { ease: "cubicOut" });
-      tl.at(BEATS[1] + 400, 2600, function (e) {
+      tl.at(BEATS[1], 400, show(card), { ease: "cubicOut" });
+      tl.at(BEATS[1] + 100, 900, function (e) {
         money.textContent = C.cost_es.replace("{wait}", U.int(wait.value * e));
-      }, { ease: "cubicInOut" });
+      }, { ease: "cubicOut" });
 
-      tl.at(BEATS[1] + 3200, 900, function (e) { foot.style.opacity = e; });
+      tl.at(BEATS[1] + 1200, 700, function (e) { foot.style.opacity = e; });
       return { timeline: tl, destroy: function () {} };
     },
   });

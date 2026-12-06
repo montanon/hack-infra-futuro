@@ -20,7 +20,7 @@ Es inventada (la típica de los ejemplos de energía) y le da humor y corazón a
 |---|---|
 | Diapo 3 (plata) | La presentas |
 | Diapo 8 (diferencia) | "Sí: hasta la señora Juanita" ve el mismo expediente |
-| Diapo 9 (cierre) | "Y la señora Juanita, por fin, sabe qué va a pasar" |
+| Diapo 10 (cierre) | "Y la señora Juanita, por fin, sabe qué va a pasar" |
 
 Si el público se ríe con ella, ¡bien! Espera un segundo antes de seguir.
 
@@ -42,15 +42,16 @@ No competimos con el SEIA: lo usamos. Territoria prepara a la empresa para llega
 | **1 · El problema** | 1 a 3 | Dominga, 13 años. No es la excepción: más de 2 años en vez de 6 meses; casi US$ 100.000 M parados, más de un cuarto del PIB. La señora Juanita espera | 0:00 – 0:44 |
 | **2 · La solución y la demo** | 4 a 7 | Sin Territoria, un ping-pong. La frase. Un expediente compartido y un agente. Proyectos que avanzan: 40.000 + 23.000 empleos, agua y energía a tiempo, comunidades con respuesta. Video de la app | 0:44 – 2:03 |
 | **3 · Lo que nos diferencia** | 8 | En qué nos diferenciamos (hasta la señora Juanita ve el expediente) | 2:03 – 2:16 |
-| **4 · La frase otra vez** | 9 y 10 | "Para terminar: hicimos Territoria para que…" y la señora Juanita. El equipo: "¿Quieres tu propio agente? Escríbenos. ¡Muchas gracias!" | 2:16 – 2:40 |
+| **4 · Qué sigue** | 9 | Llevarlo a todo el SEIA: ahorro estimado de US$ 260 M a 680 M al año | 2:16 – 2:32 |
+| **5 · La frase otra vez** | 10 y 11 | "Para terminar: hicimos Territoria para que…" y la señora Juanita. El equipo: "¿Quieres tu propio agente? Escríbenos. ¡Muchas gracias!" | 2:32 – 2:56 |
 
-Las diapos suman 2:40; la narración dura unos 2:15 a ritmo tranquilo, más el video. Las diapos "Lo difícil" y "Qué sigue" se sacaron: si el jurado pregunta por el agente o el ahorro, las respuestas están abajo. 
+Las diapos suman 2:56. La diapo "Lo difícil" se sacó: si el jurado pregunta por el agente, la respuesta está abajo. 
 
 ## Cómo responde a la rúbrica
 
 | Criterio | Peso | Dónde lo ganamos |
 |---|---|---|
-| Impacto | 35 % | Dominga; US$ 99.793 M parados (≈ 28 % del PIB); del lado de la solución, 40.000 + 23.000 empleos esperando |
+| Impacto | 35 % | Dominga; US$ 99.793 M parados (≈ 28 % del PIB); del lado de la solución, 40.000 + 23.000 empleos esperando y un ahorro estimado de hasta US$ 680 M al año |
 | Creatividad | 25 % | Corregir *antes* de ingresar, no después: la diapo "¿En qué nos diferenciamos?" |
 | Funcionalidad | 25 % | El muro de capturas reales y el video de la app funcionando |
 | Complejidad técnica | 15 % | El video del agente revisando un borrador real y 30 mil proyectos reales (lo medido del agente, solo si preguntan) |
@@ -109,12 +110,19 @@ Así funciona, en la app real.
 
 **[→ clic]** Y todos ven el mismo expediente. Sí: hasta la señora Juanita.
 
-### 9. Cierre: la frase otra vez · 16 s (de 2:16 a 2:32)
+### 9. Qué sigue · Qué sigue · 16 s (de 2:16 a 2:32)
+¿Qué sigue? Llevarlo a todo el SEIA. La espera nos cuesta casi tres mil millones al año; si Territoria evita una parte, Chile ahorra unos doscientos sesenta millones.
+
+**[→ clic]** Y si se usa en cada ronda, hasta seiscientos ochenta.
+
+> Son una estimación nuestra (está escrito en la diapo). Si preguntan cómo se calcula, la respuesta está abajo.
+
+### 10. Cierre: la frase otra vez · 16 s (de 2:32 a 2:48)
 **Para terminar: hicimos Territoria para que quien quiere construir en Chile pueda corregir su proyecto antes de entrar al SEIA, sin perder meses en idas y vueltas.** Y la señora Juanita, por fin, sabe qué va a pasar.
 
 > Detrás crecen las pilas de hojas: cada hoja es un año en el SEIA, Dominga en rojo. Termina y quédate en silencio un segundo.
 
-### 10. El equipo · 8 s (de 2:32 a 2:40)
+### 11. El equipo · 8 s (de 2:48 a 2:56)
 Somos un equipo de energía, informática y mecánica. ¿Quieres tu propio agente? Escríbenos. **¡Muchas gracias!**
 
 > Las fotos aparecen una a una: Ricardo Olalquiaga, Sebastián Montagna, Alonso Utreras y Trinidad Valenzuela. Termina con "¡Muchas gracias!" y sonríe.

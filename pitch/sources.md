@@ -152,7 +152,7 @@ Generated reading of `evidence/numbers.md` (last frame of each scene) mapped by 
 | 6 `seia-delay` (fuera del corte desde 2026-12-06) | "2 de cada 3" días esperando al titular | T8 | N = 2, said on the slide |
 | 6 `seia-delay` (fuera del corte desde 2026-12-06) | 660 observaciones descartadas, 120 informes, may 2025 - may 2026 | T10 | Sofofa Prisma |
 | 7 `solution` | none (before and after hub drawing around one Territoria card; the agent's four checks are the proposal, tagged "propuesta") | none | |
-| 8 `savings` (fuera del corte) | ≈ US$ 260 M and ≈ US$ 680 M al año (two circles, area proportional; the method is not on screen, see M1-M6); "si ninguna ronda desaparece, el ahorro es 0" | M6 (M3-M5) | "estimación"; q from our labels on real expedientes; rounded down to tens |
+| 8 `savings` | ≈ US$ 260 M and ≈ US$ 680 M al año (two circles, area proportional; the method is not on screen, see M1-M6); "si ninguna ronda desaparece, el ahorro es 0" | M6 (M3-M5) | "estimación"; q from our labels on real expedientes; rounded down to tens |
 | 9 `demo` | 30.002 proyectos del SEIA; wall of 12 screenshots of the real app (`media/app/`) | A1 | screenshots taken 2026-12-06 from the running app with the public data |
 | 9a `compare` | "53 días en el caso que medimos" (hoy) vs "antes de ingresar, en menos de un minuto"; the other two rows describe the app, not figures | AG1 | same case as `platform` |
 | 9b `platform` (fuera del corte) | 53 días vs < 1 minuto; 1 de cada 4 observaciones anticipadas; cerca de la mitad coincide; US$ 0,03; 125 observaciones, 15 organismos | AG1-AG5 | "caso de desarrollo" said on the slide |

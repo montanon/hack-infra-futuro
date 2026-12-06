@@ -215,6 +215,21 @@ Pitch.data.notes = {
         ]
       }
     },
+    "savings": {
+      "title_es": "Qué sigue",
+      "slotMs": 16000,
+      "notes_es": [
+        "¿Qué sigue? Llevarlo a todo el SEIA. La espera nos cuesta casi tres mil millones al año; si Territoria evita una parte, Chile ahorra unos doscientos sesenta millones.",
+        "Y si se usa en cada ronda, hasta seiscientos ochenta."
+      ],
+      "copy_es": {
+        "subtitle_es": "Llevarlo a todo el SEIA: ahorro anual estimado si Territoria evita parte de la espera",
+        "tag_es": "estimación",
+        "foot_es": "Estimación propia con datos públicos, no una promesa: si ninguna ronda desaparece, el ahorro es 0. Un piloto permitiría medirlo.",
+        "per_year_es": "al año"
+      },
+      "section_es": "Qué sigue"
+    },
     "close": {
       "title_es": "Cierre",
       "slotMs": 16000,
