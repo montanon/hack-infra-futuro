@@ -1,5 +1,5 @@
 // Test data shared by the vecino screen's tests: a case, its windows, and the address that opens it.
-import type { Case, CaseParticipation, ParticipationWindow } from "./data";
+import type { Case, CaseParticipation, ParticipationWindow, Project } from "./data";
 
 export const STEP: Case["history"][number] = {
   seq: 1,
@@ -70,3 +70,37 @@ export const withWindows = (windows: ParticipationWindow[]): CaseParticipation =
 export function openCase(id = 5) {
   window.history.replaceState(null, "", `/?screen=vecino&caso=${String(id)}`);
 }
+
+/** The case's project, with made-up names and the shape of Kimal's figures. */
+export const PROJECT: Project = {
+  id: 9,
+  name: "Línea Sintética",
+  regions: [
+    { code: 2, name: "Antofagasta", roman: "II" },
+    { code: 13, name: "Metropolitana", roman: "RM" },
+  ],
+  comunas: [
+    { cut: "02101", name: "Antofagasta", region_code: 2 },
+    { cut: "13101", name: "Santiago", region_code: 13 },
+    { cut: "13102", name: "Cerrillos", region_code: 13 },
+  ],
+  expedientes: [
+    {
+      name: "Línea Sintética EIA",
+      seia_id: 1,
+      instrument: "EIA",
+      typology_name: "Líneas de transmisión eléctrica de alto voltaje",
+      typology_letter: "b",
+      titular_name: "Transmisora Sintética S.A.",
+      investment_usd: "1480000000",
+      url: "https://seia.sea.gob.cl/expediente/1",
+      filed_on: "2023-10-31",
+      qualified_on: null,
+      listing_status: "En Calificación",
+      region_label: null,
+      lat: null,
+      lon: null,
+      location_quality: "none",
+    },
+  ],
+};

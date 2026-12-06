@@ -2,11 +2,12 @@ import { renderWithQuery } from "@hif/web/testing";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { CASE, CLOSED, OPEN, openCase, withWindows } from "./testFixtures";
+import { CASE, CLOSED, OPEN, openCase, PROJECT, withWindows } from "./testFixtures";
 import { VecinoScreen } from "./VecinoScreen";
 
 const client = vi.hoisted(() => ({
   getCase: vi.fn(),
+  getProject: vi.fn(),
   listCases: vi.fn(),
   newIdempotencyKey: vi.fn(),
 }));
@@ -29,6 +30,7 @@ beforeEach(() => {
   keys = 0;
   client.newIdempotencyKey.mockImplementation(() => `key-${String(++keys)}`);
   client.getCase.mockResolvedValue(CASE);
+  client.getProject.mockResolvedValue(PROJECT);
   participation.getCaseParticipation.mockResolvedValue(withWindows([CLOSED, OPEN]));
 });
 
@@ -36,9 +38,16 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
+/** The case page on its Participa tab, where the windows and the form are. */
+async function renderParticipa() {
+  const view = renderWithQuery(<VecinoScreen />);
+  fireEvent.click(await screen.findByRole("tab", { name: "Participa" }));
+  return view;
+}
+
 async function openForm() {
   openCase();
-  const view = renderWithQuery(<VecinoScreen />);
+  const view = await renderParticipa();
   const form = await screen.findByRole("form", { name: /Observación para/ });
   return { form, view };
 }
@@ -226,7 +235,7 @@ describe("windows that take no observation", () => {
       withWindows([{ ...OPEN, status: "closed" }])
     );
     openCase();
-    renderWithQuery(<VecinoScreen />);
+    await renderParticipa();
     expect(await screen.findByText("Cerrada")).toBeInTheDocument();
     expect(screen.queryByRole("form")).not.toBeInTheDocument();
   });
@@ -236,7 +245,7 @@ describe("windows that take no observation", () => {
       withWindows([{ ...OPEN, status: "upcoming" }])
     );
     openCase();
-    renderWithQuery(<VecinoScreen />);
+    await renderParticipa();
     expect(await screen.findByText("Próximamente")).toBeInTheDocument();
     expect(screen.queryByRole("form")).not.toBeInTheDocument();
   });
@@ -246,7 +255,7 @@ describe("windows that take no observation", () => {
       withWindows([{ ...OPEN, kind: "pcpi", round: null }])
     );
     openCase();
-    renderWithQuery(<VecinoScreen />);
+    await renderParticipa();
     expect(await screen.findByText(/no recibe observaciones del público/)).toBeInTheDocument();
     expect(screen.queryByRole("form")).not.toBeInTheDocument();
   });
