@@ -1,14 +1,15 @@
-"""Spatial helpers on BaseRepository, on a geography point column with a GiST index (real PostGIS)."""
+"""Spatial queries on SpatialRepository, on a geography point column with a GiST index (real PostGIS)."""
 
 import math
-from typing import Any
+from typing import Any, ClassVar
 
 import pytest
 from sqlalchemy import Select, func, insert, select
 from sqlalchemy.orm import Session
 from sqlmodel import col
 
-from tests.db.probe import GeoProbe, GeoProbeRepository, ProbeBase, ProbeRepository
+from hif_db.spatial_repository import SpatialRepository
+from tests.db.probe import GeoProbe, GeoProbeRepository, ProbeBase
 
 # Plaza de Armas, Santiago, and points due north of it. One degree of latitude is about 111 km.
 PLAZA = (-70.6506, -33.4378)
@@ -110,9 +111,33 @@ def test_in_bbox_refuses_bad_boxes(geo: GeoProbeRepository, box: dict[str, Any],
         geo.in_bbox(**box, limit=1)
 
 
-def test_a_repository_without_a_geography_column_refuses(session: Session) -> None:
-    with pytest.raises(TypeError, match="geo_column"):
-        ProbeRepository(session).within_radius(*PLAZA, radius_m=10, limit=1)
+def test_a_spatial_repository_must_name_its_geography_column() -> None:
+    with pytest.raises(TypeError, match="must name"):
+
+        class Unnamed(SpatialRepository[GeoProbe]):
+            model = GeoProbe
+
+
+def test_a_spatial_repository_does_not_inherit_another_table_s_column() -> None:
+    with pytest.raises(TypeError, match="must name"):
+
+        class Other(GeoProbeRepository):
+            model = GeoProbe
+
+
+def test_a_spatial_repository_names_a_real_column() -> None:
+    with pytest.raises(TypeError, match="'locaton' is not a column"):
+
+        class Typo(SpatialRepository[GeoProbe]):
+            model = GeoProbe
+            geo_column: ClassVar[str] = "locaton"
+
+
+def test_an_abstract_spatial_layer_needs_no_column() -> None:
+    class Layer(SpatialRepository[GeoProbe]):
+        pass
+
+    assert "geo_column" not in Layer.__dict__
 
 
 def _plan(session: Session, statement: Select[*tuple[Any, ...]]) -> str:
@@ -136,8 +161,8 @@ def test_radius_and_box_queries_use_the_gist_index(geo: GeoProbeRepository, sess
     session.connection().exec_driver_sql("ANALYZE geo_probe")
 
     surveyed = [col(GeoProbe.quality) == "surveyed"]  # Q1 filters on location quality too
-    radius_plan = _plan(session, geo.within_radius_stmt(*PLAZA, radius_m=1_000, limit=10, where=surveyed))
-    box_plan = _plan(session, geo.in_bbox_stmt(west=lon, south=lat, east=lon + 0.05, north=lat + 0.05, limit=10))
+    radius_plan = _plan(session, geo.within_radius_stmt(*PLAZA, radius_m=1_000, where=surveyed).limit(10))
+    box_plan = _plan(session, geo.in_bbox_stmt(west=lon, south=lat, east=lon + 0.05, north=lat + 0.05).limit(10))
 
     assert "idx_geo_probe_location" in radius_plan, radius_plan
     assert "idx_geo_probe_location" in box_plan, box_plan
@@ -182,8 +207,8 @@ def test_in_bbox_refuses_a_box_half_the_world_wide(geo: GeoProbeRepository) -> N
 def test_the_statements_compose_without_a_limit(geo: GeoProbeRepository, session: Session) -> None:
     """A slice that groups rows (parts back to features) builds on the statement with no limit."""
     lon, lat = PLAZA
-    near = geo.within_radius_stmt(lon, lat, radius_m=2_000, limit=None).subquery()
-    box = geo.in_bbox_stmt(west=lon - 1, south=lat - 1, east=lon + 1, north=lat + 1, limit=None).subquery()
+    near = geo.within_radius_stmt(lon, lat, radius_m=2_000).subquery()
+    box = geo.in_bbox_stmt(west=lon - 1, south=lat - 1, east=lon + 1, north=lat + 1).subquery()
 
     assert session.scalar(select(func.count()).select_from(near)) == 3
     assert session.scalar(select(func.count()).select_from(box)) == 4

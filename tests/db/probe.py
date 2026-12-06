@@ -12,6 +12,7 @@ from sqlalchemy import Column, DateTime, MetaData, UniqueConstraint
 from sqlmodel import Field, SQLModel
 
 from hif_db.repository import BaseRepository
+from hif_db.spatial_repository import SpatialRepository
 
 
 def _now() -> datetime:
@@ -82,6 +83,6 @@ class GeoProbe(ProbeBase, table=True):
     location: Any = Field(default=None, sa_column=Column(Geography("POINT", srid=4326), nullable=False))
 
 
-class GeoProbeRepository(BaseRepository[GeoProbe]):
+class GeoProbeRepository(SpatialRepository[GeoProbe]):
     model = GeoProbe
-    geo_column: ClassVar[str | None] = "location"
+    geo_column: ClassVar[str] = "location"

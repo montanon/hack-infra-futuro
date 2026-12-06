@@ -132,6 +132,8 @@ filing). Neither is used here; treat both as **unverified**.
   PAC reopened after an Adenda, two suspension extensions and an extended deadline.
 - **Agency fan-out:** the requests for evaluation went to 118 recipients, 6 regional
   governments and 37 municipalities; ST5's first round had 16 pronouncement letters.
-- **Labelled (a sample):** 346 of its 1,697 round-1 ICSARA observations; 13.1% ± 3.1 were
-  detectable before filing, 18.8% without the PAS and line-base chapters (ST5: 21%). See
+- **Labelled (a sample):** 346 of its 1,697 round-1 ICSARA observations; 12.8% ± 3.1 were
+  detectable before filing, 18.1% without the PAS and line-base chapters (ST5: 21%). Two
+  annexes the evaluators read (the PAS 150 expert reports, the biodiversity offset plan) are
+  not on e-SEIA; a request to deliver one on physical media is on file. See
   [gold-kimal-icsara1.md](gold-kimal-icsara1.md).
