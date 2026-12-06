@@ -87,7 +87,11 @@ export function ProjectCard({ selection, onClose }: Props) {
     case "none":
       return (
         <aside className="project-card project-card-empty">
-          <p>Selecciona un proyecto en el mapa.</p>
+          {/* The gestures (HIF-169): click = ficha, double-click = consulta de similares. */}
+          <p>
+            Selecciona un proyecto en el mapa para ver su ficha. Doble clic en cualquier punto para
+            consultar proyectos similares ahí.
+          </p>
         </aside>
       );
     case "project":

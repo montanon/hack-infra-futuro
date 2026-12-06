@@ -680,6 +680,30 @@
         "title": "ExpedienteCoverageOut",
         "type": "object"
       },
+      "ExpedienteFichaOut": {
+        "description": "One expediente for the ficha (HIF-51): its e-SEIA listing data, and its extracted\ndocument pack when the expediente was mined \u2014 `null` while it was not, never invented.",
+        "properties": {
+          "expediente": {
+            "$ref": "#/components/schemas/ExpedienteOut"
+          },
+          "pack": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpedientePackOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "expediente",
+          "pack"
+        ],
+        "title": "ExpedienteFichaOut",
+        "type": "object"
+      },
       "ExpedienteOut": {
         "properties": {
           "filed_on": {
@@ -1903,6 +1927,51 @@
           }
         ],
         "summary": "Apply Case Event"
+      }
+    },
+    "/api/expedientes/{seia_id}": {
+      "get": {
+        "description": "One expediente for the ficha: its listing data, and its document pack when mined.",
+        "operationId": "getExpediente",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "seia_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Seia Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpedienteFichaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No expediente carries that e-SEIA id"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Expediente"
       }
     },
     "/api/health": {

@@ -209,6 +209,14 @@ class ExpedienteOut(ExpedienteSummary):
     lat: float | None = Field(description="Set only for a surveyed point.")
 
 
+class ExpedienteFichaOut(BaseModel):
+    """One expediente for the ficha (HIF-51): its e-SEIA listing data, and its extracted
+    document pack when the expediente was mined — `null` while it was not, never invented."""
+
+    expediente: ExpedienteOut
+    pack: ExpedientePackOut | None
+
+
 class RegionOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

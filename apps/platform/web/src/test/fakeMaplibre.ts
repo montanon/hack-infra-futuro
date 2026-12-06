@@ -220,6 +220,30 @@ export class FakeMap {
     return this;
   }
 
+  /**
+   * Deterministic stand-in for the real projection: a web-mercator-shaped formula against
+   * the fake's camera, so a test that moves the map sees a projected element move too.
+   */
+  project(lngLat: { lng: number; lat: number }): { x: number; y: number } {
+    const scale = 100 * 2 ** (this.camera.zoom - 7);
+    return {
+      x: Math.round((lngLat.lng - this.camera.lng) * scale + 512),
+      y: Math.round((this.camera.lat - lngLat.lat) * scale + 384),
+    };
+  }
+
+  /** Immediate camera move, like the real method: it fires "move", then "moveend". */
+  jumpTo(options: { center?: { lng: number; lat: number }; zoom?: number }): this {
+    if (options.center !== undefined) {
+      this.camera.lng = options.center.lng;
+      this.camera.lat = options.center.lat;
+    }
+    if (options.zoom !== undefined) this.camera.zoom = options.zoom;
+    this.emit("move");
+    this.emit("moveend");
+    return this;
+  }
+
   fitBoundsCalls: FakeFitBoundsCall[] = [];
 
   fitBounds(bounds?: unknown, options?: unknown): this {

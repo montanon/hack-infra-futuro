@@ -35,4 +35,102 @@ describe("TipologiaCombobox", () => {
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ letra: "e.1" }));
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
+
+  it("opens the full tipología list on click, before any typing", () => {
+    render(<TipologiaCombobox value={null} onChange={vi.fn()} />);
+
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("combobox", { name: "Tipología" }));
+
+    const options = screen.getAllByRole("option");
+    // The whole official catalog is offered, not a few suggestions: dozens of entries,
+    // each named in natural language with its letter.
+    expect(options.length).toBeGreaterThan(50);
+    expect(
+      screen.getByRole("option", { name: /x\.1 — Centro de almacenamiento de datos/ })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: /e\.1 — Aeropuertos/ })).toBeInTheDocument();
+  });
+
+  it("filters the list as the user types, in natural language", () => {
+    render(<TipologiaCombobox value={null} onChange={vi.fn()} />);
+    const combobox = screen.getByRole("combobox", { name: "Tipología" });
+
+    fireEvent.click(combobox);
+    fireEvent.change(combobox, { target: { value: "almacenamiento" } });
+
+    expect(
+      screen.getByRole("option", { name: /x\.1 — Centro de almacenamiento de datos/ })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: /Aeropuertos/ })).not.toBeInTheDocument();
+  });
+
+  it("chooses with the keyboard: arrows move through the list and Enter selects", () => {
+    const onChange = vi.fn();
+    render(<TipologiaCombobox value={null} onChange={onChange} />);
+    const combobox = screen.getByRole("combobox", { name: "Tipología" });
+
+    fireEvent.click(combobox);
+    // The first option is pre-highlighted; one ArrowDown moves to the second (a.2).
+    fireEvent.keyDown(combobox, { key: "ArrowDown" });
+    fireEvent.keyDown(combobox, { key: "Enter" });
+
+    // The field's displayed value is the parent's state; what the combobox owns is the call.
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ letra: "a.2" }));
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  });
+
+  it("closes the list on Escape without choosing a tipología", () => {
+    const onChange = vi.fn();
+    render(<TipologiaCombobox value={null} onChange={onChange} />);
+    const combobox = screen.getByRole("combobox", { name: "Tipología" });
+
+    fireEvent.click(combobox);
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    fireEvent.keyDown(combobox, { key: "Escape" });
+
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("closes the list when the click lands outside, without choosing a tipología", () => {
+    const onChange = vi.fn();
+    render(<TipologiaCombobox value={null} onChange={onChange} />);
+    const combobox = screen.getByRole("combobox", { name: "Tipología" });
+
+    fireEvent.click(combobox);
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    fireEvent.mouseDown(document.body);
+
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("closes the list when focus leaves the combobox, without choosing a tipología", () => {
+    render(<TipologiaCombobox value={null} onChange={vi.fn()} />);
+    const combobox = screen.getByRole("combobox", { name: "Tipología" });
+
+    fireEvent.click(combobox);
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    fireEvent.blur(combobox, { relatedTarget: document.body });
+
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  });
+
+  it("still selects the option the user clicks, even though the click blurs the input", () => {
+    const onChange = vi.fn();
+    render(<TipologiaCombobox value={null} onChange={onChange} />);
+    const combobox = screen.getByRole("combobox", { name: "Tipología" });
+
+    fireEvent.click(combobox);
+    const option = screen.getByRole("option", { name: /e\.1 — Aeropuertos/ });
+    // A real click on an option first presses the mouse (outside-close must spare it) and
+    // blurs the input with no focus target — the selection must still land.
+    fireEvent.mouseDown(option);
+    fireEvent.blur(combobox, { relatedTarget: null });
+    fireEvent.click(option);
+
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ letra: "e.1" }));
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  });
 });
