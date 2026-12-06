@@ -1,23 +1,25 @@
 import { QueryView } from "@hif/web/query";
 import { EmptyState, Heading, Stack, Text } from "@hif/web/ui";
-import { useState } from "react";
-
-import { CaseList, type CaseRow } from "./CaseList";
+import { useCaseInAddress } from "./address";
+import { CaseList } from "./CaseList";
 import { CaseView } from "./CaseView";
 import { useMyCases } from "./data";
 
 /** The project owner's screen: the cases waiting on them, and one case to act on (HIF-142). */
 export function TitularScreen() {
-  const [open, setOpen] = useState<CaseRow | null>(null);
+  const { caseId, open } = useCaseInAddress();
   const cases = useMyCases();
 
-  if (open !== null) {
+  if (caseId !== null) {
+    // After a reload the list may still be loading: the case number stands in for the name.
+    const row = cases.data?.find((r) => r.id === caseId);
     return (
       <CaseView
-        caseId={open.id}
-        title={open.project}
+        key={caseId}
+        caseId={caseId}
+        title={row?.project ?? `Caso ${String(caseId)}`}
         onBack={() => {
-          setOpen(null);
+          open(null);
         }}
       />
     );
@@ -42,7 +44,14 @@ export function TitularScreen() {
         }
         errorTitle="No se pudieron cargar tus proyectos"
       >
-        {(rows) => <CaseList rows={rows} onOpen={setOpen} />}
+        {(rows) => (
+          <CaseList
+            rows={rows}
+            onOpen={(row) => {
+              open(row.id);
+            }}
+          />
+        )}
       </QueryView>
     </Stack>
   );
