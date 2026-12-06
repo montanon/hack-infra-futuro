@@ -256,6 +256,8 @@ export interface components {
     };
     /** SimilarOut */
     SimilarOut: {
+      /** Estado */
+      estado: string | null;
       expediente: components["schemas"]["ExpedienteOut"] | null;
       /** Expediente Coverage */
       expediente_coverage: string;

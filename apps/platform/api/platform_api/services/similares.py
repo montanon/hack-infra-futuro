@@ -4,11 +4,14 @@ Services own the call into ``hif_similares``: the API layer never imports it (AD
 """
 
 from decimal import Decimal
+from typing import Any
 
 from sqlalchemy.orm import Session
 
+from hif_similares.expediente import Expediente
 from hif_similares.matching import subject_from_query
 from hif_similares.service import SimilaresResult, similar_projects
+from hif_similares.unify import CatalogEntry, Citation, UnifiedHito
 
 
 def similares_report(
@@ -38,3 +41,131 @@ def similares_report(
         inversion_us=inversion_us,
     )
     return similar_projects(session, subject)
+
+
+def _citation_payload(citation: Citation) -> dict[str, Any]:
+    return {
+        "expediente": citation.expediente,
+        "actuacion_row": citation.actuacion_row,
+        "problem_id": citation.problem_id,
+    }
+
+
+def _expediente_payload(expediente: Expediente) -> dict[str, Any]:
+    return {
+        "id": expediente.id,
+        "source": expediente.source,
+        "captured": expediente.captured,
+        "actuaciones": [
+            {
+                "row": a.row,
+                "doc_type": a.doc_type,
+                "date": a.date,
+                "folio": a.folio,
+                "numero_oficial": a.numero_oficial,
+                "emisor_kind": str(a.emisor_kind),
+                "agency": a.agency,
+                "hito": str(a.hito) if a.hito is not None else None,
+            }
+            for a in expediente.actuaciones
+        ],
+        "hitos": {str(hito): row for hito, row in expediente.hitos.items()},
+        "problems": [
+            {
+                "id": p.id,
+                "round": p.round,
+                "actuacion_row": p.actuacion_row,
+                "theme": str(p.theme),
+                "kind": p.kind,
+                "detectable": p.detectable,
+                "evidence_refs": list(p.evidence_refs),
+                "outcome": p.outcome,
+                "summary": p.summary,
+                "agency": p.agency,
+            }
+            for p in expediente.problems
+        ],
+        "coverage": {
+            "rows": expediente.coverage.rows,
+            "rows_with_date": expediente.coverage.rows_with_date,
+            "senders_unclassified": expediente.coverage.senders_unclassified,
+            "level": expediente.coverage.level,
+            "missing": list(expediente.coverage.missing),
+        },
+        "problems_coverage": {
+            "mined_rows": list(expediente.problems_coverage.mined_rows),
+            "not_mined_rows": list(expediente.problems_coverage.not_mined_rows),
+            "level": expediente.problems_coverage.level,
+            "note": expediente.problems_coverage.note,
+        },
+    }
+
+
+def _unified_hito_payload(entry: UnifiedHito) -> dict[str, Any]:
+    return {
+        "hito": str(entry.hito),
+        "n": entry.n,
+        "dates": [{"expediente": expediente_id, "date": day} for expediente_id, day in entry.dates],
+        "mediana_dias_desde_presentacion": entry.mediana_dias_desde_presentacion,
+        "nota": entry.nota,
+    }
+
+
+def _catalog_entry_payload(entry: CatalogEntry) -> dict[str, Any]:
+    return {
+        "theme": str(entry.theme),
+        "kind": entry.kind,
+        "n_expedientes": entry.n_expedientes,
+        "n_problems": entry.n_problems,
+        "citations": [_citation_payload(c) for c in entry.citations],
+    }
+
+
+def _cited_number_payload(number: Any) -> dict[str, Any] | None:
+    if number is None:
+        return None
+    return {"value": number.value, "citations": [_citation_payload(c) for c in number.citations]}
+
+
+def to_payload(result: SimilaresResult) -> dict[str, Any]:
+    """The report as plain data shaped like ``SimilaresResultOut``.
+
+    The API layer never imports ``hif_similares`` (ADR 0003), so the frozen dataclasses are
+    unfolded here, where importing them is allowed. Dates stay ``date`` objects and enums
+    become their string values; Pydantic validates the rest.
+    """
+    prediction = result.prediction
+    coverage = result.coverage
+    return {
+        "similars": [
+            {
+                "id_expediente": s.scored.id_expediente,
+                "score": s.scored.score,
+                "reasons": list(s.scored.reasons),
+                "expediente_coverage": s.expediente_coverage,
+                "estado": s.estado,
+                "expediente": _expediente_payload(s.expediente) if s.expediente is not None else None,
+            }
+            for s in result.similars
+        ],
+        "timeline": [_unified_hito_payload(entry) for entry in result.timeline],
+        "catalog": [_catalog_entry_payload(entry) for entry in result.catalog],
+        "prediction": {
+            "dias_hasta_rca": _cited_number_payload(prediction.dias_hasta_rca),
+            "icsara_rounds": _cited_number_payload(prediction.icsara_rounds),
+            "problemas_esperados": [_catalog_entry_payload(e) for e in prediction.problemas_esperados],
+            "outcome_prevalence": [
+                {"label": entry.label, "fraction": entry.fraction, "citations": list(entry.citations)}
+                for entry in prediction.outcome_prevalence
+            ],
+            "note": prediction.note,
+        },
+        "coverage": {
+            "stage": coverage.stage,
+            "widened": list(coverage.widened),
+            "considered": coverage.considered,
+            "sin_expediente": list(coverage.sin_expediente),
+            "sin_problemas": list(coverage.sin_problemas),
+            "nota": coverage.nota,
+        },
+    }

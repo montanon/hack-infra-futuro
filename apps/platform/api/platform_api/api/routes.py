@@ -59,4 +59,4 @@ def list_similares(
         via=via,
         inversion_us=inversion_us,
     )
-    return SimilaresResultOut.from_result(result)
+    return SimilaresResultOut.model_validate(similares.to_payload(result))

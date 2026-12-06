@@ -603,6 +603,17 @@
       },
       "SimilarOut": {
         "properties": {
+          "estado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estado"
+          },
           "expediente": {
             "anyOf": [
               {
@@ -638,6 +649,7 @@
           "score",
           "reasons",
           "expediente_coverage",
+          "estado",
           "expediente"
         ],
         "title": "SimilarOut",
