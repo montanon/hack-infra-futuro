@@ -1,7 +1,7 @@
 # Demo runbook: the Kimal simulation, three roles
 
 For the presenter at the 10:00 rehearsal and the 13:00 submission. It was checked against `seba`
-at `40a4cc4`. UI text is quoted exactly as it appears on screen.
+at `40a4cc4`; section 4 was updated after #170 merged. UI text is quoted exactly as it appears on screen.
 
 ## 1. Setup (before the audience arrives)
 
@@ -43,7 +43,7 @@ The simulation starts at "Admitido a trámite". It is an EIA, so its PAC is open
 | 6 | Titular, tab "Documentos" (optional) | "Subir un PDF al caso", then "Subir documento" | The file listed with its "Lectura" status. "Subir un documento no cambia el estado del caso." |
 | 7 | Evaluador, reopen `N` | Look at "Emitir ICE" before closing anything | "Falta acreditar: participation_closed". The kernel will not issue the ICE while the PAC is open |
 | 8 | Evaluador | "Cerrar participación ciudadana" | The case stays in "Revisión de Adenda". The "Cerrar participación ciudadana" button disappears: a closed PAC has nothing to close |
-| 9 | Vecino, reload the case | (look) | In the timeline: "Se cerró la participación ciudadana". The window badge: see the gap in section 4 |
+| 9 | Vecino, reload the case | (look) | In the timeline: "Se cerró la participación ciudadana". The window badge reads "Cerrada", with "El SEA cerró esta etapa antes de su plazo" |
 | 10 | Evaluador | "Emitir ICE" | "Paso registrado: ICE emitido" |
 
 The titular's buttons say "Presentar la Adenda" and the evaluador's say "Ingresar Adenda". It is the same kernel step, `file_adenda`.
@@ -68,7 +68,7 @@ The kernel rows quoted here are from the generated kernel (`apps/platform/api/pl
 
 - **The evaluador has no queue.** Type the case id in "Número de caso". `?screen=evaluador&caso=N` opens it directly.
 - **There is no ownership model.** Every evaluador sees every case, and every titular sees every simulation. Do not open a second titular tab on another case: open Kimal by name.
-- **The vecino's window badge may still say "Abierta" after step 8.** Marking a window closed once the SEA closed the PAC is #170, which is not merged at `40a4cc4`. Point at the timeline line "Se cerró la participación ciudadana" instead. A late observation may still be accepted until #170 lands.
+- **After step 8 the PAC is closed for the vecino too** (#170, merged). The window badge reads "Cerrada", with "El SEA cerró esta etapa antes de su plazo", and the API refuses a late observation with 409. To show an observation being accepted, do steps 1-2 before step 8.
 - **Raw guard codes:** the evaluador's "Falta acreditar:" line shows codes such as `participation_closed`. The titular's "Antes falta:" shows them in Spanish. Read them aloud as "the kernel needs participation closed".
 
 ## 5. If something breaks

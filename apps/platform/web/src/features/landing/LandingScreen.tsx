@@ -10,7 +10,10 @@ import "./landing.css";
 
 const PROMISES = [
   { title: "Datos públicos del SEIA", text: "Los expedientes reales, consultados solo para leer." },
-  { title: "Un agente que cita", text: "Cada afirmación lleva la fuente que la respalda." },
+  {
+    title: "Cada paso cita su ley",
+    text: "Cada movimiento del caso lleva el artículo que lo permite.",
+  },
   { title: "Días por etapa", text: "Cuánto tomó cada paso, incluidas las rondas repetidas." },
 ];
 
@@ -32,8 +35,8 @@ function Hero() {
         </Heading>
         <Text size="lg" prose>
           Las empresas que presentan proyectos, los equipos del Estado que los evalúan y la
-          ciudadanía que vive cerca trabajan sobre el mismo expediente, con un agente que conoce el
-          SEIA.
+          ciudadanía que vive cerca trabajan sobre el mismo expediente, con las reglas del SEIA
+          verificadas y la fuente legal de cada paso.
         </Text>
         <Stack direction="row" gap={3} justify="center">
           <a className="hif-button" data-variant="primary" data-size="lg" href="?screen=mapa">
