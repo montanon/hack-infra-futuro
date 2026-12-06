@@ -21,6 +21,8 @@ import "./similares-consulta.css";
 // over this map. Its parts still live in components/ and map/ until HIF-78 moves them here.
 // Picking a project opens its ficha (HIF-51); picking a hexagon bin shows its outcome breakdown.
 export function MapScreen({ onOpenProject }: { onOpenProject?: OpenProject } = {}) {
+  // "Ver el proyecto" on the panel and the ficha, when app/ supplies where to open it.
+  const open = onOpenProject === undefined ? {} : { onOpenProject };
   const [map, setMap] = useState<MaplibreMap | null>(null);
   const [selection, setSelection] = useState<ProjectSelection>({ kind: "none" });
   const query = useMapProjects();
@@ -46,14 +48,10 @@ export function MapScreen({ onOpenProject }: { onOpenProject?: OpenProject } = {
       {/* One project opens its e-SEIA ficha; a project from another origin has none and opens its
           detail; a hexagon of many keeps the card. */}
       {selection.kind === "project" && selection.project.seiaId !== null ? (
-        <ProjectFicha seiaId={selection.project.seiaId} onClose={close} />
+        <ProjectFicha seiaId={selection.project.seiaId} onClose={close} {...open} />
       ) : selection.kind === "project" ? (
         <div className="project-card">
-          <ProjectPanel
-            id={selection.project.id}
-            onClose={close}
-            {...(onOpenProject && { onOpenProject })}
-          />
+          <ProjectPanel id={selection.project.id} onClose={close} {...open} />
         </div>
       ) : (
         <ProjectCard selection={selection} onClose={close} />

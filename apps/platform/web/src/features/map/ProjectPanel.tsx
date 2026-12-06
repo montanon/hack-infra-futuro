@@ -62,7 +62,8 @@ const MESSAGE: Partial<Record<Outcome, string>> = {
   failed: "No pudimos abrir el proyecto. Inténtalo de nuevo.",
 };
 
-function OpenButton({ seiaId, open }: { seiaId: number; open: OpenProject }) {
+/** "Ver el proyecto": opens the project in the app (app/ decides where, by role). */
+export function OpenButton({ seiaId, open }: { seiaId: number; open: OpenProject }) {
   const [outcome, setOutcome] = useState<Outcome>("idle");
   const click = () => {
     setOutcome("opening");
