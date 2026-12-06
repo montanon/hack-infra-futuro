@@ -84,7 +84,7 @@ if [[ "$RUN_IMAGES" == 1 ]]; then
     docker push --quiet "${REGISTRY}/${2}:${TAG}"
     docker push --quiet "${REGISTRY}/${2}:latest"
   }
-  for service in "${APP_SERVICES[@]}" "${WORKER_SERVICES[@]}"; do push"${PROJECT}-${service}" "${PROJECT}-${service}"; done
+  for service in "${APP_SERVICES[@]}" "${WORKER_SERVICES[@]}"; do push "${PROJECT}-${service}" "${PROJECT}-${service}"; done
   # docparse (ADR-0032, HIF-244): rebuilt only when services/docparse changed. The image is large (torch, models) and a
   # roll restarts every parse in flight, so it is tagged with the directory's git tree hash and skipped when ECR has it.
   DOCPARSE_TAG="docparse-$(git rev-parse HEAD:services/docparse)"
