@@ -72,8 +72,9 @@ The `hif/structure` rule in the shared ESLint preset enforces these rules, and
   (`Dockerfile.dockerignore`).
 - A new screen is a new folder in `features/`, plus one line in `app/`. A new component that
   belongs to no domain goes into `packages/web/src/ui/`, with a test.
-- The platform app uses the shared package with the folder levels off (`structure: false`) until
-  its files move into `app/` and `features/`. That follow-up waits for the map PR (#49), so the
-  two changes do not conflict.
+- The platform app checks the folder levels on new code in `app/` and `features/`. Its older
+  `components/`, `map/` and `test/` folders are declared `legacy` (tolerated, unchecked) until
+  HIF-78 moves them into `features/`; `legacy` only names folders that already exist, and a new
+  one cannot be added without a review of `eslint.config.js`.
 - Enforced by: `hif/structure` and `import-x/no-cycle` (ESLint, in `make lint`), the fixture tests
   in `packages/web/eslint/structure.test.ts`, and the token test in `packages/web/src/ui/ui.test.tsx`.

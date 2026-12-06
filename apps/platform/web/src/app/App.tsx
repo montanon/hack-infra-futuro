@@ -14,6 +14,7 @@ interface Props {
 // fetches (ADR-0021).
 export function App({ screens = SCREENS }: Props) {
   const { current, go } = useScreen(screens);
+  const View = current?.view;
   const items = screens.map((s) => ({ id: s.id, label: s.label, href: `?screen=${s.id}` }));
   return (
     <QueryProvider>
@@ -23,7 +24,7 @@ export function App({ screens = SCREENS }: Props) {
         actions={<ThemeToggle />}
         bleed={current?.bleed === true}
       >
-        <Suspense fallback={<Skeleton lines={4} />}>{current?.render()}</Suspense>
+        <Suspense fallback={<Skeleton lines={4} />}>{View && <View />}</Suspense>
       </AppShell>
     </QueryProvider>
   );

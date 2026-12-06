@@ -5,8 +5,8 @@ import { App } from "./App";
 import type { Screen } from "./screens";
 
 const SCREENS: Screen[] = [
-  { id: "uno", label: "Uno", render: () => <p>pantalla uno</p> },
-  { id: "dos", label: "Dos", render: () => <p>pantalla dos</p> },
+  { id: "uno", label: "Uno", view: () => <p>pantalla uno</p> },
+  { id: "dos", label: "Dos", view: () => <p>pantalla dos</p> },
 ];
 
 function at(search: string) {

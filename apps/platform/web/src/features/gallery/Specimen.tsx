@@ -58,11 +58,13 @@ export function Specimen() {
       </Grid>
 
       <Stack direction="row" gap={2} align="center">
-        <Button>Primario</Button>
+        <Button variant="primary">Primario</Button>
         <Button variant="secondary">Secundario</Button>
         <Button variant="ghost">Fantasma</Button>
         <Button variant="danger">Peligro</Button>
-        <Button loading>Cargando</Button>
+        <Button variant="primary" loading>
+          Cargando
+        </Button>
         <Spinner />
       </Stack>
 
