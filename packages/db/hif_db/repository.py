@@ -22,14 +22,12 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
-from sqlalchemy import ColumnElement, Select, Table, and_, func, literal_column, or_, select, tuple_
+from sqlalchemy import Table, and_, func, literal_column, or_, select, tuple_
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.dml import ReturningInsert
 from sqlalchemy.sql.elements import ColumnClause
 from sqlmodel import SQLModel
-
-from hif_db import spatial
 
 UPDATED_AT = "updated_at"
 # The SQL keyword DEFAULT, usable per row inside a multi-row VALUES list.
@@ -52,8 +50,6 @@ class BaseRepository[ModelT: SQLModel]:
     # The column holding the hash of a row's content. A table that has no such column is compared
     # column by column.
     hash_column: ClassVar[str] = "content_sha256"
-    # The geography column the spatial helpers query (a GiST-indexed geography(...,4326)), if any.
-    geo_column: ClassVar[str | None] = None
 
     def __init__(self, session: Session) -> None:
         self.session = session
@@ -95,78 +91,6 @@ class BaseRepository[ModelT: SQLModel]:
             raise ValueError(f"offset must not be negative, got {offset}")
         stmt = select(self.model).order_by(*self._order()).limit(limit).offset(offset)
         return list(self.session.scalars(stmt))
-
-    # ── spatial ──────────────────────────────────────────────────────────────────
-
-    def within_radius(
-        self, lon: float, lat: float, radius_m: float, *, limit: int, where: Iterable[ColumnElement[bool]] = ()
-    ) -> list[tuple[ModelT, float]]:
-        """Rows within ``radius_m`` metres of the point, nearest first (ties by id), with their distance in metres."""
-        rows = self.session.execute(self.within_radius_stmt(lon, lat, radius_m, limit=limit, where=where))
-        return [(obj, float(distance)) for obj, distance in rows]
-
-    def within_radius_stmt(
-        self,
-        lon: float,
-        lat: float,
-        radius_m: float,
-        *,
-        limit: int | None,
-        where: Iterable[ColumnElement[bool]] = (),
-    ) -> Select[ModelT, float]:
-        """The query behind ``within_radius``; ``limit=None`` to compose it (group, join) before limiting."""
-        spatial.check_point(lon, lat)
-        spatial.check_positive("radius_m", radius_m)
-        geog, here = self._geo(), spatial.point(lon, lat)
-        # Order by the distance it reports (the spheroid), not by <-> (a sphere): the two disagree by up
-        # to about 0.5%, which would make the list non-monotonic. ST_DWithin still uses the index.
-        distance = func.ST_Distance(geog, here)
-        stmt = (
-            select(self.model, distance.label("distance_m"))
-            .where(func.ST_DWithin(geog, here, radius_m), *where)
-            .order_by(distance, self._pk())
-        )
-        return self._limited(stmt, limit)
-
-    def in_bbox(
-        self,
-        west: float,
-        south: float,
-        east: float,
-        north: float,
-        *,
-        limit: int,
-        where: Iterable[ColumnElement[bool]] = (),
-    ) -> list[ModelT]:
-        """Rows inside the box (degrees, west < east, south < north), in id order: one map view.
-
-        The result stops at ``limit`` without saying so: ask for one more row than you show to know
-        whether the view was cut."""
-        return list(self.session.scalars(self.in_bbox_stmt(west, south, east, north, limit=limit, where=where)))
-
-    def in_bbox_stmt(
-        self,
-        west: float,
-        south: float,
-        east: float,
-        north: float,
-        *,
-        limit: int | None,
-        where: Iterable[ColumnElement[bool]] = (),
-    ) -> Select[ModelT]:
-        """The query behind ``in_bbox``; ``limit=None`` to compose it before limiting. The box's edges are
-        geodesic (see ``hif_db.spatial``)."""
-        spatial.check_box(west, south, east, north)
-        area = spatial.box(west, south, east, north)
-        stmt = select(self.model).where(func.ST_Intersects(self._geo(), area), *where).order_by(self._pk())
-        return self._limited(stmt, limit)
-
-    @staticmethod
-    def _limited[S: Select[*tuple[Any, ...]]](stmt: S, limit: int | None) -> S:
-        if limit is None:
-            return stmt
-        spatial.check_limit(limit)
-        return stmt.limit(limit)
 
     # ── writes ───────────────────────────────────────────────────────────────────
 
@@ -276,11 +200,6 @@ class BaseRepository[ModelT: SQLModel]:
         if not isinstance(table, Table):  # pragma: no cover - SQLModel table models always have one
             raise TypeError(f"{self.model.__name__} is not a table model")
         return table
-
-    def _geo(self) -> Any:
-        if self.geo_column is None:
-            raise TypeError(f"{type(self).__name__} must set geo_column to use the spatial helpers")
-        return self._table().c[self.geo_column]
 
     def _pk(self) -> Any:
         pks = list(self._table().primary_key.columns)

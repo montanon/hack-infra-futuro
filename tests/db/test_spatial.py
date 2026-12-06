@@ -1,4 +1,4 @@
-"""Spatial helpers on BaseRepository, on a geography point column with a GiST index (real PostGIS)."""
+"""Spatial queries on SpatialRepository, on a geography point column with a GiST index (real PostGIS)."""
 
 import math
 from typing import Any
@@ -8,7 +8,8 @@ from sqlalchemy import Select, func, insert, select
 from sqlalchemy.orm import Session
 from sqlmodel import col
 
-from tests.db.probe import GeoProbe, GeoProbeRepository, ProbeBase, ProbeRepository
+from hif_db.spatial_repository import SpatialRepository
+from tests.db.probe import GeoProbe, GeoProbeRepository, ProbeBase
 
 # Plaza de Armas, Santiago, and points due north of it. One degree of latitude is about 111 km.
 PLAZA = (-70.6506, -33.4378)
@@ -110,9 +111,11 @@ def test_in_bbox_refuses_bad_boxes(geo: GeoProbeRepository, box: dict[str, Any],
         geo.in_bbox(**box, limit=1)
 
 
-def test_a_repository_without_a_geography_column_refuses(session: Session) -> None:
+def test_a_spatial_repository_must_name_its_geography_column() -> None:
     with pytest.raises(TypeError, match="geo_column"):
-        ProbeRepository(session).within_radius(*PLAZA, radius_m=10, limit=1)
+
+        class Unnamed(SpatialRepository[GeoProbe]):
+            model = GeoProbe
 
 
 def _plan(session: Session, statement: Select[*tuple[Any, ...]]) -> str:
