@@ -43,7 +43,7 @@ Pitch.demos = {
       "clip": "clips/journey",
       "title_es": "Titular, evaluador y vecino",
       "caption_es": "Una toma: la empresa presenta con el agente, el SEA revisa con el agente, el vecino observa.",
-      "seconds": 88.3
+      "seconds": 88.1
     },
     {
       "id": "recorrido",

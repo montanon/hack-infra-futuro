@@ -626,7 +626,7 @@ async function recordRecorrido(page, mark) {
   await click(page, page.getByRole("tab", { name: "Participa" }));
   const form = page.getByRole("form", { name: /Observación para/ });
   await form.waitFor();
-  await scrollTo(page, form.getByLabel("¿Qué te preocupa?"), "center");
+  await scrollTo(page, form.getByLabel("¿Qué te preocupa?"), "start");
   await page.waitForTimeout(1000);
   mark.start();
   await cap(page, "El vecino observa en la participación ciudadana", "Vecino");
@@ -859,7 +859,7 @@ async function recordJourney(page, mark) {
   await click(page, page.getByRole("tab", { name: "Participa" }));
   const form = page.getByRole("form", { name: /Observación para/ });
   await form.waitFor();
-  await scrollTo(page, form.getByLabel("¿Qué te preocupa?"), "center");
+  await scrollTo(page, form.getByLabel("¿Qué te preocupa?"), "start");
   await mark.speed(3);
   await typeInto(page, form.getByLabel("¿Qué te preocupa?"), "las torres pasan a metros de las casas", 18);
   await typeInto(page, form.getByLabel("¿Dónde?"), "Tiltil, junto a la escuela y las parcelas", 18);
@@ -876,6 +876,7 @@ async function recordJourney(page, mark) {
   await click(page, form.getByRole("button", { name: "Enviar observación" }));
   const dialog = page.getByRole("dialog");
   await dialog.waitFor();
+  await dialog.evaluate((d) => d.scrollIntoView({ block: "center" })).catch(() => {});
   await page.waitForTimeout(700);
   await click(page, dialog.getByRole("button", { name: "Enviar", exact: true }));
   await dialog.waitFor({ state: "detached" });
