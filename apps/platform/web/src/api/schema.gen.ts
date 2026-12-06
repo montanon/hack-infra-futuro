@@ -431,18 +431,6 @@ export interface components {
       /** Version */
       version: number;
     };
-    /** CitizenObservationOut */
-    CitizenObservationOut: {
-      /** Id */
-      id: number;
-      /** Participation Process Id */
-      participation_process_id: number;
-      /**
-       * Submitted At
-       * Format: date-time
-       */
-      submitted_at: string;
-    };
     /**
      * CognitoAuthConfig
      * @description Sign in through this Cognito user pool's managed login, authorization code + PKCE.
@@ -829,6 +817,18 @@ export interface components {
        * @description SEA's official text, when loaded (private submodule only).
        */
       text: string | null;
+    };
+    /** ParticipationObservationOut */
+    ParticipationObservationOut: {
+      /** Id */
+      id: number;
+      /** Participation Process Id */
+      participation_process_id: number;
+      /**
+       * Submitted At
+       * Format: date-time
+       */
+      submitted_at: string;
     };
     /** ParticipationWindowOut */
     ParticipationWindowOut: {
@@ -1362,7 +1362,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["CitizenObservationOut"];
+          "application/json": components["schemas"]["ParticipationObservationOut"];
         };
       };
       /** @description No valid Cognito access token */

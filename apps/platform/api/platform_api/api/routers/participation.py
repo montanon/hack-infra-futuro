@@ -55,7 +55,7 @@ class ObservationIn(BaseModel):
     idempotency_key: str = Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9_-]+$")
 
 
-class CitizenObservationOut(BaseModel):
+class ParticipationObservationOut(BaseModel):
     id: int
     participation_process_id: int
     submitted_at: datetime
@@ -104,7 +104,7 @@ def get_case_participation(case_id: CaseId, session: ReadDep, now: NowDep) -> Ca
 )
 def submit_observation(
     case_id: CaseId, process_id: ProcessId, payload: ObservationIn, db: DbDep, now: NowDep, _caller: CallerDep
-) -> CitizenObservationOut:
+) -> ParticipationObservationOut:
     """File an observation in an open window. A retry with the same key returns the first one."""
     try:
         with db.transaction() as session:
@@ -112,7 +112,7 @@ def submit_observation(
                 session, case_id, process_id, text=payload.text, idempotency_key=payload.idempotency_key, now=now
             )
             observation = filed.observation
-            return CitizenObservationOut(
+            return ParticipationObservationOut(
                 id=observation.id,
                 participation_process_id=observation.participation_process_id,
                 submitted_at=observation.submitted_at or now,

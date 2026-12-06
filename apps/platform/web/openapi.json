@@ -401,30 +401,6 @@
         "title": "CaseSummaryOut",
         "type": "object"
       },
-      "CitizenObservationOut": {
-        "properties": {
-          "id": {
-            "title": "Id",
-            "type": "integer"
-          },
-          "participation_process_id": {
-            "title": "Participation Process Id",
-            "type": "integer"
-          },
-          "submitted_at": {
-            "format": "date-time",
-            "title": "Submitted At",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "participation_process_id",
-          "submitted_at"
-        ],
-        "title": "CitizenObservationOut",
-        "type": "object"
-      },
       "CognitoAuthConfig": {
         "description": "Sign in through this Cognito user pool's managed login, authorization code + PKCE.",
         "properties": {
@@ -1310,6 +1286,30 @@
         "title": "ObservationOut",
         "type": "object"
       },
+      "ParticipationObservationOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "participation_process_id": {
+            "title": "Participation Process Id",
+            "type": "integer"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "participation_process_id",
+          "submitted_at"
+        ],
+        "title": "ParticipationObservationOut",
+        "type": "object"
+      },
       "ParticipationWindowOut": {
         "properties": {
           "closes_on": {
@@ -2177,7 +2177,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CitizenObservationOut"
+                  "$ref": "#/components/schemas/ParticipationObservationOut"
                 }
               }
             },
