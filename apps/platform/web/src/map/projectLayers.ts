@@ -162,6 +162,42 @@ export function hoverKeyOf(object: unknown): string | null {
   return null;
 }
 
+/**
+ * The layers are rebuilt on every hover change (HIF-183). deck.gl regenerates every attribute
+ * when a layer gets a new `data` array, so the same input must yield the same arrays: the
+ * split and the clustering are cached per input instead of recomputed per hover.
+ */
+const splits = new WeakMap<
+  readonly Project[],
+  { validated: readonly Project[]; unvalidated: Project[] }
+>();
+
+function splitByValidation(projects: readonly Project[]) {
+  let split = splits.get(projects);
+  if (split === undefined) {
+    const unvalidated = projects.filter((p) => p.locationUnvalidated);
+    // Keep the caller's array untouched when there is nothing to split out.
+    const validated =
+      unvalidated.length === 0 ? projects : projects.filter((p) => !p.locationUnvalidated);
+    split = { validated, unvalidated };
+    splits.set(projects, split);
+  }
+  return split;
+}
+
+let lastClusters: {
+  projects: readonly Project[];
+  zoom: number;
+  clusters: ProjectCluster[];
+} | null = null;
+
+function clustersFor(projects: readonly Project[], zoom: number): ProjectCluster[] {
+  if (lastClusters?.projects !== projects || lastClusters.zoom !== zoom) {
+    lastClusters = { projects, zoom, clusters: clusterProjects(projects, zoom) };
+  }
+  return lastClusters.clusters;
+}
+
 /** A cell holding one project is that project, so the reader gets the project card. */
 function selectCluster(cluster: ProjectCluster): ProjectSelection {
   if (cluster.project) return { kind: "project", project: cluster.project };
@@ -174,7 +210,7 @@ function clusterLayer(
   hovered: string | null,
   onSelect?: (selection: ProjectSelection) => void
 ): ScatterplotLayer<ProjectCluster> {
-  const clusters = clusterProjects(projects, zoom);
+  const clusters = clustersFor(projects, zoom);
   return new ScatterplotLayer<ProjectCluster>({
     id: "projects-clusters",
     data: clusters,
@@ -283,10 +319,7 @@ export function createProjectLayers(
   handlers: ProjectLayerHandlers = {}
 ): (ScatterplotLayer<Project> | ScatterplotLayer<ProjectCluster> | HexagonLayer<Project>)[] {
   const { onSelect, hovered = null } = handlers;
-  const unvalidated = projects.filter((p) => p.locationUnvalidated);
-  // Keep the caller's array untouched when there is nothing to split out.
-  const validated =
-    unvalidated.length === 0 ? projects : projects.filter((p) => !p.locationUnvalidated);
+  const { validated, unvalidated } = splitByValidation(projects);
   const muted: (
     ScatterplotLayer<Project> | ScatterplotLayer<ProjectCluster> | HexagonLayer<Project>
   )[] = unvalidated.length > 0 ? [unvalidatedLayer(unvalidated, zoom, hovered, onSelect)] : [];

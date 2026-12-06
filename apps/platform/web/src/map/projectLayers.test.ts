@@ -123,6 +123,19 @@ describe("createProjectLayers — zoomed in on the projects", () => {
     expect(props.transitions).toHaveProperty("getRadius");
   });
 
+  it("hands deck.gl the same data on a hover change, so it does not re-upload every point", () => {
+    const mixed: Project[] = [...projects, { ...projects[0]!, id: 777, locationUnvalidated: true }];
+    for (const zoom of [CLOSE, FAR]) {
+      const before = createProjectLayers(mixed, "points", zoom, { hovered: null });
+      const after = createProjectLayers(mixed, "points", zoom, {
+        hovered: hoverKeyOf(projects[1]),
+      });
+      before.forEach((layer, i) => {
+        expect(after[i]?.props.data).toBe(layer.props.data);
+      });
+    }
+  });
+
   it("gives every pickable symbol a stable hover key, and nothing else one", () => {
     const project = projects[0]!;
     expect(hoverKeyOf(project)).toBe(`project:${String(project.id)}`);
