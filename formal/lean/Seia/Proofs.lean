@@ -45,6 +45,18 @@ theorem ice_visacion_is_an_eia_only_self_loop_before_the_vote :
        [State.iceIssued, .awaitingPermit, .delayDenounced].contains t.source)) = true ∧
     (table.filter (·.event == .visaIce)).length = 3 := by decide +kernel
 
+/-- A DIA's PAC ends when its 20 días run out (Ley 19.300 art. 30 bis): only the clock records it,
+only for a DIA, only once the period has lapsed, and it never moves the case (HIF-118). -/
+theorem a_dias_pac_ends_by_the_clock :
+    table.all (fun t => t.event != .pacPeriodEnds ||
+      (t.actor == .clock && t.target == t.source && t.guards.contains "is_dia" &&
+       t.guards.contains "pac_period_lapsed")) = true := by decide +kernel
+
+/-- Participation opens only during the evaluation: never once the ICE is out (HIF-118). -/
+theorem participation_opens_before_the_ice :
+    table.all (fun t => !([Event.requestPac, .openPac, .openPcpi].contains t.event) ||
+      [State.admitted, .awaitingAdenda, .adendaReview].contains t.source) = true := by decide +kernel
+
 /-- Every row cites a legal source. -/
 theorem every_row_cites_a_source : table.all (fun t => t.legalSource != "") = true := by decide +kernel
 
@@ -141,8 +153,8 @@ theorem actors_phases_3_4 :
 clock row names the period whose lapse it records. -/
 theorem clock_fires_only_on_a_lapse :
     table.all (fun t => t.actor != .clock ||
-      ([Event.becomesFirm, .deemedRejection, .permitDeemedGranted].contains t.event &&
-        t.guards.any (fun g => ["permit_period_lapsed", "decision_period_lapsed",
+      ([Event.becomesFirm, .deemedRejection, .permitDeemedGranted, .pacPeriodEnds].contains t.event &&
+        t.guards.any (fun g => ["permit_period_lapsed", "decision_period_lapsed", "pac_period_lapsed",
           "reclamacion_period_lapsed", "court_period_lapsed", "casacion_period_lapsed"].contains g))) = true := by
   decide +kernel
 
@@ -236,11 +248,11 @@ a consulta the Tribunal does not approve. -/
 theorem inferred_rows :
     ((table.filter (·.inferred)).map (·.event)).eraseDups =
       [.complianceProgrammeSendsIn, .courtOrdersEntry, .terminationFirm, .publishDiaList, .agencyReport,
-       .becomesFirm, .supremeCourtRejectsCasacion, .reopenAfterAnnulment,
+       .openPac, .pacPeriodEnds, .openPcpi, .becomesFirm, .supremeCourtRejectsCasacion, .reopenAfterAnnulment,
        .supremeCourtUpholdsCasacion, .orderProvisionalSuspension, .liftProvisionalSuspension,
        .rejectComplianceProgramme, .consultaRejects, .payFineWithDiscount,
        .tribunalUpholdsSanction, .tribunalAnnulsSanction] ∧
-    (table.filter (·.inferred)).length = 36 ∧
+    (table.filter (·.inferred)).length = 40 ∧
     -- in phases 3-4, only rows out of the court states are inferred
     (phase3 ++ phase4).all (fun t => !t.inferred || needsInferredRows.contains t.source) = true := by
   decide +kernel

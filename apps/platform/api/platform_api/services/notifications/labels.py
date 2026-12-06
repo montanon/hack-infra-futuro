@@ -98,6 +98,7 @@ EVENT: dict[fsm.Event, str] = {
     E.AGENCY_REPORT: "emitir el pronunciamiento sectorial",
     E.NOTIFY_SMA_OF_PAS: "informar los PAS a la SMA",
     E.VISA_ICE: "visar el ICE",
+    E.PAC_PERIOD_ENDS: "cerrar la PAC al vencer su plazo",
     E.REQUEST_PAC: "solicitar participación ciudadana",
     E.OPEN_PAC: "abrir la participación ciudadana",
     E.CLOSE_PAC: "cerrar la participación ciudadana",

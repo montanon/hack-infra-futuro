@@ -142,4 +142,28 @@ def test_a_paragraph_across_a_page_break_is_split_by_page(engine, tmp_path: Path
 
 def test_the_fingerprint_carries_docparse_output_revision(engine) -> None:  # type: ignore[no-untyped-def]
     """A change in docparse's own output must change the identity of a parse, not only docling's versions."""
-    assert engine.fingerprint()["docparse_output"] == "2"
+    assert engine.fingerprint()["docparse_output"] == "4"
+
+
+def test_a_signed_act_is_one_page_without_its_signer(engine, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+    from tests.test_formats import FAKE_RUT, FAKE_SIGNER, act
+
+    path = tmp_path / "act.xml"
+    path.write_bytes(act("<p><b>Santiago, 29 de agosto de 2019</b></p><p>Se notifica el ICSARA.</p>"))
+    out = engine.parse(path, ParseOptions())
+    assert [p["page_no"] for p in out["pages"]] == [1]
+    assert out["paginated"] is False
+    assert "Se notifica el ICSARA." in out["pages"][0]["text"]
+    assert FAKE_RUT not in str(out)
+    assert FAKE_SIGNER not in str(out)
+
+
+def test_a_kmz_is_one_page_of_names_and_data(engine, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+    from tests.test_formats import kmz
+
+    path = tmp_path / "a.kmz"
+    path.write_bytes(kmz())
+    text = engine.parse(path, ParseOptions())["pages"][0]["text"]
+    assert "Pozo 1" in text
+    assert "12 l/s" in text
+    assert "-70.1" not in text
