@@ -16,6 +16,10 @@ items are read from the documents.
 
 - **Round 2 has 46 items, not 58.** Item 5.1 embeds the summary-sheet template, and its
   headings (5.2-5.13) look like items to a numbering parser.
+Statements in this file about the documents' wording (how an item cites round 1, which
+answer copies which, where an answer sits) were checked against the texts in the private
+`data/seia`; the CSVs carry only ids and own-words notes.
+
 - **"Respuesta N de la Adenda" is how round 2 cites round 1**, but not always. Items 3.3, 3.5
   and 9.3 follow up round-1 observations 55, 62 and 88 without that phrase: 21 items follow
   up round 1, not 18.
@@ -54,8 +58,12 @@ complementaria by item number.
 
 | Labels | First pass | Blind second pass | Agreement |
 |---|---|---|---|
-| `answer_status` (4 values) | two annotators, 62-63 each | one annotator, all 125 | 113 of 125 (90%), kappa 0.79 |
+| `answer_status` (4 values) | two annotators, 63 and 62 (`first_batch`) | one annotator, all 125 | 113 of 125 (90%), kappa 0.79 |
 | round-2 `label` | one annotator | one annotator | 43 of 46 (93%), kappa 0.87 |
+
+The tables compare the first pass (`first_status`, `first_label`) with the blind pass
+(`blind_status`, `blind_label`), before adjudication, so their row sums (84/25/15/1) differ
+from the final counts.
 
 | | Blind: complete | Blind: partial | Blind: deflected | Blind: missing |
 |---|---|---|---|---|
@@ -69,10 +77,17 @@ complementaria by item number.
 | **First: detectable** | 25 | 0 |
 | **First: judgement** | 3 | 18 |
 
-Disagreements were adjudicated by checking whether the answer text mentions the disputed ask.
-Most were the first pass finding a dropped ask that the blind pass missed: obs 49 commits to
-daily monitoring only once a permit is obtained, while weekly monitoring was asked. The
-tie-breakers in the table above come from this step. `final_status` had one pass only. All
+**Adjudication rule.** For `answer_status`, each disputed ask was looked up in the answer
+text: an ask the text does not mention, or meets only with a smaller, conditional or stale
+substitute, is unanswered, and the status follows from the table above. The extra clauses in
+the `partial` and `deflected` rows were written at this step, for the cases the first wording
+did not settle. Eleven of the 12 went to the stricter status (the exception, obs 94, offers
+a smaller measure, so `partial` rather than `deflected`): most were the first pass finding a
+dropped ask the blind pass missed (obs 49 commits to daily monitoring only once a permit is
+obtained, while weekly monitoring was asked). For round-2 `label`, the definition decides: a
+PAC answer that only points elsewhere is detectable (10.19); a request for more depth or a
+different format on an ask the Adenda did answer is judgement (3.2, 10.3). `final_status` had
+one pass only. All
 annotators were Claude Opus 5.5 (model-vs-model), and no person has reviewed the labels.
 
 ## Results
@@ -87,10 +102,11 @@ annotators were Claude Opus 5.5 (model-vs-model), and no person has reviewed the
 | missing | 1 | 0 |
 
 The 21 round-2 follow-ups point to 16 distinct round-1 observations. Partial answers were
-reopened more than twice as often as complete ones. **No deflected answer and not the missing
-one were reopened.** The SEA accepted 14 declined or empty answers and did not notice that
-answer 32 repeats answer 31 *(our reading: a mechanical check catches what a reader under time
-pressure misses)*.
+reopened more than twice as often as complete ones. **No round-2 item has a deflected or
+missing answer as its parent**: 15 observations whose ask went unmet did not come back by
+number. They may have been absorbed into another item or accepted on substance; we read it as
+the evaluator not catching them, including answer 32, which repeats answer 31 *(our reading: a
+mechanical check catches what a reader under time pressure misses)*.
 
 **Round-2 items: 26 of 46 (57%) were catchable in the Adenda before it was filed.**
 
@@ -113,13 +129,16 @@ from the ICSARA (2024-06-03) to the Adenda (2024-11-11), and **92 days** from th
 complementario (2024-12-16) to the Adenda complementaria (2025-03-18). These spans are
 computed from the index dates and match the Plazos view's total.
 
-How many days a pre-filing check would have saved is **not established**. It depends on an
-assumption, so we give the range:
+How many days a check would have saved is **not established**. The two rounds need different
+checks: round-1 items are caught by checking the DIA before it is filed, round-2 items by
+checking the Adenda before it is filed. Both rows assume removing round-1 items does not
+change which round-2 items exist, although some round-2 items follow up round-1 answers. It
+depends on a further assumption, so we give the range:
 
-| Assumption | Round 1 (161 d) | Round 2 (92 d) | Saved of 253 |
+| Assumption | Round 1 (161 d), DIA check | Round 2 (92 d), Adenda check | Saved of 253 |
 |---|---|---|---|
 | **Rounds are the unit**: days fall only if a round disappears. Round 2 would still have 20 judgement items | 0 | 0 | **0 days** |
-| **Effort is proportional**: suspended time scales with the number of items to answer | 26 of 125 detectable: about 33 d | 26 of 46 detectable: about 52 d | **about 85 days (34%)** |
+| **Effort is proportional**: suspended time scales with the number of items to answer | 26 of 125 detectable: 33.5 d | 26 of 46 detectable: 52.0 d | **about 86 days (34%)** |
 
 Neither assumption is validated. The titular's answering time is not proportional to item
 count: one observation (the fossil monitoring) ran through both rounds. And some suspension
@@ -134,13 +153,14 @@ between the two rows *(our inference)*. What the labels do establish:
 ## Columns
 
 `st5-adenda-answers.csv`: `obs_id` (as in `st5-icsara1.csv`), `answer_ref`
-(`adenda1#p<page>` of the Adenda answer PDF), `answer_status`, `blind_status`, `passes`
-(`agreed`/`adjudicated`), `confidence`, `asks` and `asks_answered` (as counted by the first
+(`adenda1#p<page>` of the Adenda answer PDF), `answer_status` (final), `first_status`, `blind_status`,
+`first_batch` (`1-63` or `64-125`: which first-pass annotator), `passes` (`agreed`/`adjudicated`), `confidence`, `asks` and `asks_answered` (as counted by the first
 pass), `notes` (own words).
 
 `st5-icsara2.csv`: `obs_id` (`R2-C<n>-<N.M>`), `parent_obs_id`, `thread` (`linked`, `pac`,
-`new`), `label`, `detect_kind`, `blind_label`, `blind_kind`, `evidence_ref` (`adenda1#p<n>`,
-`adenda1-pac#<respuesta n>` or `dia-*` locators, no text), `round2_outcome`, `final_status`,
+`new`), `label` and `detect_kind` (final), `first_label`, `blind_label`, `blind_kind`, `evidence_ref` (`adenda1#p<n>`,
+`adenda1-pac#<respuesta n>` or `dia-*` locators, no text), `round2_outcome` (what the item asks, from its own wording: `reiterated`,
+`complement` or `reformulate`; blank for the 5 new items), `final_status`,
 `passes`, `confidence`, `notes`.
 
 The Adenda PDFs are in `data/seia` under `docs/2161802015/evaluacion/072_Adenda/adjuntos/`
