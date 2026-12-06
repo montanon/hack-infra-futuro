@@ -39,7 +39,8 @@ async function follows(source: CaseSource, ids: number[]) {
 
 export function useWorkspace(source: CaseSource, actor: Actor, filters: CaseFilters = {}) {
   const list = useQuery({
-    queryKey: [...KEY, "list", filters],
+    // By actor: each role lists its own cases (the titular only its own), so a role switch never reuses another role's list.
+    queryKey: [...KEY, "list", actor, filters],
     queryFn: () => source.listCases({ ...filters, limit: 100 }),
   });
   const rows = list.data ?? [];
