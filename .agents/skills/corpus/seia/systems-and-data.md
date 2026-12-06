@@ -11,8 +11,8 @@
 - The terms say e-SEIA is "gratuito y público" and every file can be consulted by anyone
   (terms clauses 7-8, last updated 2017-12-05), but **they say nothing about automated
   access**. Fetch politely (low rate, cache results) and prefer the downloadable reports.
-- Expedientes contain **personal data** of proponents and observers (terms clause 14). Do not
-  republish it.
+- Expedientes show names and contacts of proponents and observers; the terms (clause 14) mention
+  personal data. The team treats the data as public (ADR-0024).
 - Some PDFs carry an advanced electronic signature and need a plug-in to validate.
 
 ## e-SEIA (the electronic file system)

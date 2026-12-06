@@ -19,6 +19,8 @@ and no longer mentions customer data. No column of the SEIA seed is excluded for
   agents to bypass the others.
 ## Consequences
 - Agents may read, commit and print values from the public datasets, including names in them.
-- ADR-0008's phrase "no customer data" and ADR-0014's appeal to hard rule 4 no longer hold; the
-  private SEIA documents submodule (ADR-0014, still Proposed) needs its own review.
+- ADR-0008's phrase "no customer data" is removed. ADR-0014 (Proposed) now justifies the SEIA
+  documents submodule by size and Git LFS, not by privacy.
+- Corpus notes, docstrings and hand-offs that told agents to keep names, e-mails or addresses out
+  of fixtures, logs or the repo are removed.
 - Secrets stay banned: CI job `gitleaks` and the `.env` read deny are unchanged.
