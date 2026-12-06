@@ -83,8 +83,8 @@ Writing rules:
 4. **One confidence per file.** If a file mixes official and second-hand facts, give the file
    the lower level and mark the official facts inline ("official, docs 2026-11-29"), or split it.
 5. **Nothing confidential**: no keys or tokens (only placeholders and published sample values
-   marked as such), no personal emails or phone numbers, no private company information, no
-   content the user marked as internal. Public repo.
+   marked as such), no private company information, no content the user marked as internal.
+   Public repo.
 
 ## 5. Consolidate with what was there
 

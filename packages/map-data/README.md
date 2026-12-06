@@ -5,11 +5,15 @@ The map's project dataset, **generated** by `make map-data` (which runs
 ADR-0014) and committed so the app and CI work without access to that pipeline.
 
 - `projects.json` — one row per project: id, name, position, instrument, status, comuna,
-  sector, filing year. Unknowns are `null`, never invented. The column order is fixed; the
-  frontend loader in `apps/platform/web/src/map/dataset.ts` validates it, and
-  `make check-map-data` fails if the artefact and the code drift apart.
+  sector, filing year, and `location_suspect`. Unknowns are `null`, never invented. The column
+  order is fixed; the frontend loader in `apps/platform/web/src/map/dataset.ts` validates it,
+  and `make check-map-data` fails if the artefact and the code drift apart.
+- `location_suspect` is `true` when the coordinate could not be reconciled with Chile's
+  territory plus a 100 km marine buffer (the SEA's "validated" export ships some continental
+  projects in the open Pacific — HIF-70). The row stays, coordinates unmodified; the map does
+  not draw it and the UI discloses the count.
 - `manifest.json` — provenance: every source file, its publisher, its licence, the capture
-  date, the scope and the counts.
+  date, the scope and the counts (including the `location_suspect` count).
 
 ## Licence: this data is NOT under the repository's MIT licence
 
