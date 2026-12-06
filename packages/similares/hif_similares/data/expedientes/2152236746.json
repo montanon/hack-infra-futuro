@@ -1,0 +1,420 @@
+{
+  "id": "2152236746",
+  "source": "montanon/seia-benchmark-data (private submodule, ADR-0014)",
+  "captured": "2026-12-05",
+  "actuaciones": [
+    {
+      "row": 1,
+      "doc_type": "Carta de envío texto radiodifusión",
+      "date": "2021-07-19",
+      "folio": "2021-13-113-1",
+      "numero_oficial": null,
+      "emisor_kind": "titular",
+      "agency": null,
+      "hito": null
+    },
+    {
+      "row": 2,
+      "doc_type": "Declaración de impacto ambiental (DIA)",
+      "date": "2021-07-19",
+      "folio": "2021-13-113-2",
+      "numero_oficial": null,
+      "emisor_kind": "titular",
+      "agency": null,
+      "hito": "presentacion"
+    },
+    {
+      "row": 3,
+      "doc_type": "Resolución de Admisibilidad",
+      "date": "2021-07-23",
+      "folio": "2021-13-113-3",
+      "numero_oficial": "534/2021",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": "admision"
+    },
+    {
+      "row": 4,
+      "doc_type": "Notificación de documento",
+      "date": "2021-07-23",
+      "folio": "2021-13-113-4",
+      "numero_oficial": null,
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 5,
+      "doc_type": "Carta de visación del texto para difusión",
+      "date": "2021-07-23",
+      "folio": "2021-13-113-5",
+      "numero_oficial": "0996",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 6,
+      "doc_type": "Solicitud de evaluación de DIA a gobierno regional",
+      "date": "2021-07-23",
+      "folio": "2021-13-113-6",
+      "numero_oficial": "0997",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 7,
+      "doc_type": "Solicitud de evaluación de DIA a municipalidad",
+      "date": "2021-07-23",
+      "folio": "2021-13-113-7",
+      "numero_oficial": "0998",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 8,
+      "doc_type": "Oficio solicitud de evaluación DIA",
+      "date": "2021-07-23",
+      "folio": "2021-13-113-8",
+      "numero_oficial": "0999",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 9,
+      "doc_type": "Notificación de documento",
+      "date": "2021-07-23",
+      "folio": "2021-13-113-9",
+      "numero_oficial": null,
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 10,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2021-07-26",
+      "folio": "2021-13-113-10",
+      "numero_oficial": "0324",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Desarrollo Social y Familia",
+      "hito": null
+    },
+    {
+      "row": 11,
+      "doc_type": "Solicitud especial de pronunciamiento",
+      "date": "2021-07-26",
+      "folio": "2021-13-113-11",
+      "numero_oficial": "1007",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 12,
+      "doc_type": "Registro de publicación en Diario Oficial",
+      "date": "2021-08-02",
+      "folio": "2021-13-113-12",
+      "numero_oficial": null,
+      "emisor_kind": "oaeca",
+      "agency": "Servicio de Evaluación Ambiental Dirección Ejecutiva",
+      "hito": null
+    },
+    {
+      "row": 13,
+      "doc_type": "Registro de publicación en diario de circulación nacional o regional",
+      "date": "2021-08-02",
+      "folio": "2021-13-113-13",
+      "numero_oficial": null,
+      "emisor_kind": "oaeca",
+      "agency": "Servicio de Evaluación Ambiental Dirección Ejecutiva",
+      "hito": null
+    },
+    {
+      "row": 14,
+      "doc_type": "Oficio de distribución para municipalidades y direcciones regionales SEA",
+      "date": "2021-08-02",
+      "folio": "2021-13-113-14",
+      "numero_oficial": "210090",
+      "emisor_kind": "oaeca",
+      "agency": "Servicio de Evaluación Ambiental Dirección Ejecutiva",
+      "hito": null
+    },
+    {
+      "row": 15,
+      "doc_type": "Oficio no participación en la evaluación",
+      "date": "2021-08-02",
+      "folio": "2021-13-113-15",
+      "numero_oficial": "114-EA/2021",
+      "emisor_kind": "oaeca",
+      "agency": "CONAF",
+      "hito": null
+    },
+    {
+      "row": 16,
+      "doc_type": "Oficio pronunciamiento conforme sobre DIA",
+      "date": "2021-08-10",
+      "folio": "2021-13-113-16",
+      "numero_oficial": "227",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Agricultura",
+      "hito": null
+    },
+    {
+      "row": 17,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2021-08-10",
+      "folio": "2021-13-113-17",
+      "numero_oficial": "111",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Energía",
+      "hito": null
+    },
+    {
+      "row": 18,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2021-08-11",
+      "folio": "2021-13-113-18",
+      "numero_oficial": "2559",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Salud",
+      "hito": null
+    },
+    {
+      "row": 19,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2021-08-12",
+      "folio": "2021-13-113-19",
+      "numero_oficial": "485",
+      "emisor_kind": "oaeca",
+      "agency": "Superintendencia de Servicios Sanitarios",
+      "hito": null
+    },
+    {
+      "row": 20,
+      "doc_type": "Oficio pronunciamiento conforme sobre DIA",
+      "date": "2021-08-12",
+      "folio": "2021-13-113-20",
+      "numero_oficial": "1321",
+      "emisor_kind": "oaeca",
+      "agency": "SAG",
+      "hito": null
+    },
+    {
+      "row": 21,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2021-08-12",
+      "folio": "2021-13-113-21",
+      "numero_oficial": "1031",
+      "emisor_kind": "oaeca",
+      "agency": "DGA",
+      "hito": null
+    },
+    {
+      "row": 22,
+      "doc_type": "Oficio no participación en la evaluación",
+      "date": "2021-08-12",
+      "folio": "2021-13-113-22",
+      "numero_oficial": "9771",
+      "emisor_kind": "oaeca",
+      "agency": "SEC",
+      "hito": null
+    },
+    {
+      "row": 23,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2021-08-13",
+      "folio": "2021-13-113-23",
+      "numero_oficial": "221/2021 (sea-seia-dia)",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI MOP Región Metropolitana de Santiago",
+      "hito": null
+    },
+    {
+      "row": 24,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2021-08-13",
+      "folio": "2021-13-113-24",
+      "numero_oficial": "835",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI Medio Ambiente",
+      "hito": null
+    },
+    {
+      "row": 25,
+      "doc_type": "Solicitud de inicio de PAC grupo de personas naturales",
+      "date": "2021-08-16",
+      "folio": "2021-13-113-25",
+      "numero_oficial": "S/N",
+      "emisor_kind": "unknown",
+      "agency": null,
+      "hito": null
+    },
+    {
+      "row": 26,
+      "doc_type": "Oficio no participación en la evaluación",
+      "date": "2021-08-17",
+      "folio": "2021-13-113-26",
+      "numero_oficial": "787",
+      "emisor_kind": "oaeca",
+      "agency": "Corporación Nacional de Desarrollo Indígena",
+      "hito": null
+    },
+    {
+      "row": 27,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2021-08-18",
+      "folio": "2021-13-113-27",
+      "numero_oficial": "3714",
+      "emisor_kind": "oaeca",
+      "agency": "Consejo de Monumentos Nacionales",
+      "hito": null
+    },
+    {
+      "row": 28,
+      "doc_type": "Acreditación aviso radial",
+      "date": "2021-08-19",
+      "folio": "2021-13-113-28",
+      "numero_oficial": null,
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 29,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2021-08-19",
+      "folio": "2021-13-113-29",
+      "numero_oficial": "18793/2021",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Transportes y Telecomunicaciones",
+      "hito": null
+    },
+    {
+      "row": 30,
+      "doc_type": "Oficio no participación en la evaluación",
+      "date": "2021-08-23",
+      "folio": "2021-13-113-30",
+      "numero_oficial": "2762",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Bienes Nacionales",
+      "hito": null
+    },
+    {
+      "row": 31,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2021-08-25",
+      "folio": "2021-13-113-31",
+      "numero_oficial": "2528",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Vivienda y Urbanismo",
+      "hito": null
+    },
+    {
+      "row": 32,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2021-08-26",
+      "folio": "2021-13-113-32",
+      "numero_oficial": "2528",
+      "emisor_kind": "oaeca",
+      "agency": "SEREMI de Vivienda y Urbanismo",
+      "hito": null
+    },
+    {
+      "row": 33,
+      "doc_type": "Oficio pronunciamiento con observaciones a la DIA",
+      "date": "2021-08-26",
+      "folio": "2021-13-113-33",
+      "numero_oficial": "821",
+      "emisor_kind": "oaeca",
+      "agency": "Municipalidad de San Bernardo",
+      "hito": null
+    },
+    {
+      "row": 34,
+      "doc_type": "Oficio pronunciamiento Gobierno Regional",
+      "date": "2021-08-27",
+      "folio": "2021-13-113-34",
+      "numero_oficial": "1815",
+      "emisor_kind": "oaeca",
+      "agency": "Gobierno Regional",
+      "hito": null
+    },
+    {
+      "row": 35,
+      "doc_type": "Informe consolidado de solicitud de aclaraciones, rectificaciones y/o ampliaciones a la DIA (ICSARA)",
+      "date": "2021-09-03",
+      "folio": "2021-13-113-35",
+      "numero_oficial": "202113103264",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": "icsara_1"
+    },
+    {
+      "row": 36,
+      "doc_type": "Notificación de documento",
+      "date": "2021-09-03",
+      "folio": "2021-13-113-36",
+      "numero_oficial": null,
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    },
+    {
+      "row": 37,
+      "doc_type": "Oficio pronunciamiento conforme sobre DIA",
+      "date": "2021-09-09",
+      "folio": "2021-13-113-37",
+      "numero_oficial": "3058",
+      "emisor_kind": "oaeca",
+      "agency": "Servicio de Vivienda y Urbanización SERVIU",
+      "hito": null
+    },
+    {
+      "row": 38,
+      "doc_type": "Carta solicitud de desistimiento",
+      "date": "2021-10-01",
+      "folio": "2021-13-113-38",
+      "numero_oficial": null,
+      "emisor_kind": "titular",
+      "agency": null,
+      "hito": null
+    },
+    {
+      "row": 39,
+      "doc_type": "Resolución de desistimiento",
+      "date": "2021-10-04",
+      "folio": "2021-13-113-39",
+      "numero_oficial": "20211300197",
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": "desistimiento"
+    },
+    {
+      "row": 40,
+      "doc_type": "Notificación de documento",
+      "date": "2021-10-04",
+      "folio": "2021-13-113-40",
+      "numero_oficial": null,
+      "emisor_kind": "sea",
+      "agency": "Servicio Evaluación Ambiental Región Metropolitana",
+      "hito": null
+    }
+  ],
+  "hitos": {
+    "presentacion": 2,
+    "admision": 3,
+    "icsara_1": 35,
+    "desistimiento": 39
+  },
+  "coverage": {
+    "rows": 40,
+    "rows_with_date": 40,
+    "senders_unclassified": 1,
+    "level": "full",
+    "missing": []
+  }
+}
