@@ -51,7 +51,9 @@ _CLOSES: dict[Window, frozenset[str]] = {
     Window.PCPI: frozenset({fsm.Event.CLOSE_PCPI}),
     Window.NEW_ROUND: frozenset({fsm.Event.CLOSE_NEW_PARTICIPATION_ROUND}),
 }
-DERIVED_FACTS = frozenset({"participation_closed", "pac_open", fsm.LAW_BEFORE_21850, fsm.LAW_FROM_21850})
+DERIVED_FACTS = frozenset(
+    {"participation_closed", "pac_open", "icsara_rounds_left", fsm.LAW_BEFORE_21850, fsm.LAW_FROM_21850}
+)
 """Guard facts computed at each step, from the history and the step's date, never stored nor taken
 from a caller."""
 
@@ -60,6 +62,10 @@ KIND_FACTS: Mapping[str, str] = {"file_dia": "is_dia", "file_eia": "is_eia"}
 filing (an import, a demo). Never taken from a caller (HIF-162)."""
 
 CHILE = ZoneInfo("America/Santiago")
+
+ICSARA_ROUNDS = 2
+"""The ICSARA and its complementario. The EIA's third round needs a justification the kernel does
+not model yet, so it is not derived."""
 
 
 def participation_closed(
@@ -129,6 +135,9 @@ def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str], *, on: date)
         "participation_closed": participation_closed(history, given),
         # close_pac needs an open PAC (HIF-168, rehearsal): the PAC window is not closed.
         "pac_open": not participation_closed(history, given, Window.PAC),
+        # Ordinary rounds: the ICSARA and one complementario (RSEIA arts. 41, 43, 53; judge review J-25).
+        "icsara_rounds_left": sum(e.kind == "step" and e.event == fsm.Event.ISSUE_ICSARA for e in history)
+        < ICSARA_ROUNDS,
     }
     return given | {fact for fact, holds in derived.items() if holds} | {fsm.regime_fact(on)}
 
