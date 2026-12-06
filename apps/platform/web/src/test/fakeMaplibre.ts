@@ -72,6 +72,9 @@ export class FakeMap {
 
   controls: unknown[] = [];
 
+  /** MapLibre zooms on double-click by default; a screen that reowns the gesture disables this. */
+  readonly doubleClickZoom = new FakeDoubleClickZoom();
+
   addControl(control: unknown): this {
     this.controls.push(control);
     return this;
@@ -188,6 +191,46 @@ export class FakeLngLat {
     readonly lng: number,
     readonly lat: number
   ) {}
+}
+
+/** The map's built-in double-click zoom handler; a screen can disable it to reown the gesture. */
+export class FakeDoubleClickZoom {
+  disabled = false;
+
+  disable(): void {
+    this.disabled = true;
+  }
+
+  enable(): void {
+    this.disabled = false;
+  }
+}
+
+/** A point marker on the map: where it sits, which map it is on, whether it was removed. */
+export class FakeMarker {
+  static instances: FakeMarker[] = [];
+
+  lngLat: { lng: number; lat: number } | null = null;
+  addedTo: unknown = null;
+  removed = false;
+
+  constructor(readonly options: Record<string, unknown> = {}) {
+    FakeMarker.instances.push(this);
+  }
+
+  setLngLat(lngLat: { lng: number; lat: number }): this {
+    this.lngLat = lngLat;
+    return this;
+  }
+
+  addTo(map: unknown): this {
+    this.addedTo = map;
+    return this;
+  }
+
+  remove(): void {
+    this.removed = true;
+  }
 }
 
 export class FakeNavigationControl {

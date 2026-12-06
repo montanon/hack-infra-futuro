@@ -1,70 +1,138 @@
+import { act } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SimilaresQuery, SimilaresResult } from "@/api/client";
+import type { FakeMap } from "@/test/fakeMaplibre";
+import { FakeMarker, instances } from "@/test/fakeMaplibre";
 import { emptyReport, fullReport } from "@/test/similaresFixtures";
 
 import { SimilaresConsulta } from "./SimilaresConsulta";
 
-function fillForm(overrides: Record<string, string> = {}) {
-  const values: Record<string, string> = {
-    Latitud: "-33.44",
-    Longitud: "-70.66",
-    "Tipología (letra)": "x.1",
-    ...overrides,
+// `vi.mock` is hoisted above the imports, so the fake is pulled in from inside the factory
+// rather than referenced from module scope.
+vi.mock("maplibre-gl", async () => {
+  const fake = await import("@/test/fakeMaplibre");
+  return {
+    Map: fake.FakeMap,
+    LngLat: fake.FakeLngLat,
+    NavigationControl: fake.FakeNavigationControl,
+    Marker: fake.FakeMarker,
+    setWorkerUrl: vi.fn(),
   };
-  for (const [label, value] of Object.entries(values)) {
-    fireEvent.change(screen.getByLabelText(label), { target: { value } });
-  }
+});
+
+type Load = (q: SimilaresQuery) => Promise<SimilaresResult>;
+
+function lastMap(): FakeMap {
+  const map = instances[instances.length - 1];
+  if (!map) throw new Error("expected the component to construct a map");
+  return map;
+}
+
+/** Renders the consulta and carries its map through `load`, the moment it is usable. */
+function renderReady(load: Load): FakeMap {
+  render(<SimilaresConsulta load={load} />);
+  const map = lastMap();
+  act(() => {
+    map.emit("load");
+  });
+  return map;
+}
+
+function dblclick(map: FakeMap, lng: number, lat: number) {
+  act(() => {
+    map.emit("dblclick", { lngLat: { lng, lat } });
+  });
+}
+
+function chooseTipologia(value = "x.1") {
+  fireEvent.change(screen.getByLabelText("Tipología (letra)"), { target: { value } });
 }
 
 describe("SimilaresConsulta", () => {
-  it("submits the parsed query and renders the report", async () => {
-    const load = vi.fn<(q: SimilaresQuery) => Promise<SimilaresResult>>(() => Promise.resolve(fullReport()));
-    render(<SimilaresConsulta load={load} />);
-    fillForm({ "Comuna (opcional)": "Pudahuel", "Costo US$ (opcional)": "1000000" });
-    fireEvent.click(screen.getByRole("button", { name: "Consultar" }));
-    expect(load).toHaveBeenCalledWith({
-      lon: -70.66,
-      lat: -33.44,
-      letraTipologia: "x.1",
-      comuna: "Pudahuel",
-      inversionUs: 1000000,
-    });
+  beforeEach(() => {
+    instances.length = 0;
+    FakeMarker.instances.length = 0;
+  });
+
+  it("takes the map's double-click away from zooming, so the gesture means consulta", () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    const map = renderReady(load);
+    expect(map.doubleClickZoom.disabled).toBe(true);
+  });
+
+  it("fires the consulta for the double-clicked point and the chosen tipología", async () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    const map = renderReady(load);
+    chooseTipologia();
+    dblclick(map, -70.9, -33.1);
+
+    expect(load).toHaveBeenCalledWith({ lon: -70.9, lat: -33.1, letraTipologia: "x.1" });
     expect(await screen.findByText("Informe de proyectos similares")).toBeInTheDocument();
   });
 
-  it("omits the optional fields when they are left empty", () => {
-    const load = vi.fn<(q: SimilaresQuery) => Promise<SimilaresResult>>(() => Promise.resolve(fullReport()));
-    render(<SimilaresConsulta load={load} />);
-    fillForm();
-    fireEvent.click(screen.getByRole("button", { name: "Consultar" }));
-    expect(load).toHaveBeenCalledWith({ lon: -70.66, lat: -33.44, letraTipologia: "x.1" });
+  it("marks the chosen point visibly, on the map and in words", () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    const map = renderReady(load);
+    chooseTipologia();
+    dblclick(map, -70.9, -33.1);
+
+    const marker = FakeMarker.instances[0];
+    expect(marker?.lngLat).toEqual({ lng: -70.9, lat: -33.1 });
+    expect(marker?.addedTo).toBe(map);
+    expect(screen.getByTestId("punto-consulta")).toHaveTextContent("-33.1000, -70.9000");
   });
 
-  it("rejects non-numeric coordinates before calling the API", () => {
-    const load = vi.fn<(q: SimilaresQuery) => Promise<SimilaresResult>>(() => Promise.resolve(fullReport()));
-    render(<SimilaresConsulta load={load} />);
-    fillForm({ Latitud: "abc" });
-    fireEvent.click(screen.getByRole("button", { name: "Consultar" }));
-    expect(load).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert")).toHaveTextContent("Latitud y longitud deben ser números");
+  it("redoes the consulta on another double-click, moving the one marker instead of adding", async () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    const map = renderReady(load);
+    chooseTipologia();
+    dblclick(map, -70.9, -33.1);
+    await screen.findByText("Informe de proyectos similares");
+    dblclick(map, -71.5, -35.2);
+
+    expect(load).toHaveBeenLastCalledWith({ lon: -71.5, lat: -35.2, letraTipologia: "x.1" });
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(FakeMarker.instances).toHaveLength(1);
+    expect(FakeMarker.instances[0]?.lngLat).toEqual({ lng: -71.5, lat: -35.2 });
   });
 
-  it("requires a tipología", () => {
-    const load = vi.fn<(q: SimilaresQuery) => Promise<SimilaresResult>>(() => Promise.resolve(fullReport()));
-    render(<SimilaresConsulta load={load} />);
-    fillForm({ "Tipología (letra)": "  " });
-    fireEvent.click(screen.getByRole("button", { name: "Consultar" }));
+  it("refuses the consulta while no tipología is chosen", () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    const map = renderReady(load);
+    dblclick(map, -70.9, -33.1);
+
     expect(load).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert")).toHaveTextContent("La tipología es obligatoria");
+    expect(screen.getByRole("alert")).toHaveTextContent("tipología");
+  });
+
+  it("shows a loading state while the consulta runs", async () => {
+    let resolve: (report: SimilaresResult) => void = () => undefined;
+    const load = vi.fn<Load>(
+      () =>
+        new Promise<SimilaresResult>((res) => {
+          resolve = res;
+        })
+    );
+    const map = renderReady(load);
+    chooseTipologia();
+    dblclick(map, -70.9, -33.1);
+
+    expect(screen.getByRole("status")).toHaveTextContent("Cargando informe");
+    await act(async () => {
+      resolve(fullReport());
+      await Promise.resolve();
+    });
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("shows an API failure as an error, never as an empty report", async () => {
     const load = () => Promise.reject(new Error("No se pudo cargar el informe de proyectos similares"));
-    render(<SimilaresConsulta load={load} />);
-    fillForm();
-    fireEvent.click(screen.getByRole("button", { name: "Consultar" }));
+    const map = renderReady(load);
+    chooseTipologia();
+    dblclick(map, -70.9, -33.1);
+
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "No se pudo cargar el informe de proyectos similares"
     );
@@ -73,12 +141,37 @@ describe("SimilaresConsulta", () => {
 
   it("renders an empty result as a report with coverage, not as an error", async () => {
     const load = () => Promise.resolve(emptyReport());
-    render(<SimilaresConsulta load={load} />);
-    fillForm();
-    fireEvent.click(screen.getByRole("button", { name: "Consultar" }));
+    const map = renderReady(load);
+    chooseTipologia();
+    dblclick(map, -70.9, -33.1);
+
     expect(await screen.findByText("Informe de proyectos similares")).toBeInTheDocument();
     expect(screen.getByRole("complementary", { name: "Cobertura del resultado" })).toHaveTextContent(
       "no comparable project in the inventory"
     );
+  });
+
+  it("offers no coordinate inputs: the map is the input", () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    renderReady(load);
+
+    expect(screen.queryByLabelText("Latitud")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Longitud")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Consultar" })).not.toBeInTheDocument();
+  });
+
+  it("removes the marker and restores the zoom gesture when it unmounts", () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    const { unmount } = render(<SimilaresConsulta load={load} />);
+    const map = lastMap();
+    act(() => {
+      map.emit("load");
+    });
+    chooseTipologia();
+    dblclick(map, -70.9, -33.1);
+
+    unmount();
+    expect(FakeMarker.instances[0]?.removed).toBe(true);
+    expect(map.doubleClickZoom.disabled).toBe(false);
   });
 });
