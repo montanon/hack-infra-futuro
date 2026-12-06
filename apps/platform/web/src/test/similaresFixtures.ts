@@ -31,6 +31,8 @@ export function fullReport(): SimilaresResult {
         reasons: ["misma comuna", "misma tipología exacta"],
         expediente_coverage: "full",
         estado: "Aprobado",
+        lon: -70.7,
+        lat: -33.5,
         expediente: {
           id: "2161802015",
           source: "montanon/seia-benchmark-data (private submodule, ADR-0014)",
@@ -113,6 +115,8 @@ export function fullReport(): SimilaresResult {
         reasons: ["misma región"],
         expediente_coverage: "sin_expediente",
         estado: "No calificado",
+        lon: -71.1,
+        lat: -34.2,
         expediente: null,
       },
     ],

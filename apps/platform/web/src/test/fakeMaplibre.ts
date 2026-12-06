@@ -17,6 +17,30 @@ export interface FakeFlyToOptions {
   pitch: number;
 }
 
+export interface FakeFitBoundsCall {
+  bounds: unknown;
+  options: unknown;
+}
+
+/** A GeoJSON source as MapLibre returns it from `getSource`: its data, rewritable via `setData`. */
+export class FakeGeoJSONSource {
+  static instances: FakeGeoJSONSource[] = [];
+
+  data: unknown;
+  setDataCalls: unknown[] = [];
+
+  constructor(spec: Record<string, unknown>) {
+    this.data = spec.data;
+    FakeGeoJSONSource.instances.push(this);
+  }
+
+  setData(data: unknown): this {
+    this.data = data;
+    this.setDataCalls.push(data);
+    return this;
+  }
+}
+
 export class FakeMap {
   static instances: FakeMap[] = [];
   /** When set, the next construction throws this error (e.g. no WebGL). */
@@ -85,9 +109,40 @@ export class FakeMap {
     return this;
   }
 
+  removedLayers: string[] = [];
+  removedSources: string[] = [];
+
   addSource(id: string, source: unknown): this {
-    this.sources.set(id, source);
+    // A geojson spec comes back from `getSource` as a source object with `setData`.
+    const isGeojson =
+      typeof source === "object" &&
+      source !== null &&
+      (source as { type?: unknown }).type === "geojson";
+    this.sources.set(
+      id,
+      isGeojson ? new FakeGeoJSONSource(source as Record<string, unknown>) : source
+    );
     this.callOrder.push("addSource");
+    return this;
+  }
+
+  getSource(id: string): unknown {
+    return this.sources.get(id);
+  }
+
+  removeSource(id: string): this {
+    this.removedSources.push(id);
+    this.sources.delete(id);
+    return this;
+  }
+
+  getLayer(id: string): { id: string } | undefined {
+    return this.layerOrder.includes(id) ? { id } : undefined;
+  }
+
+  removeLayer(id: string): this {
+    this.removedLayers.push(id);
+    this.layerOrder = this.layerOrder.filter((layerId) => layerId !== id);
     return this;
   }
 
@@ -165,8 +220,11 @@ export class FakeMap {
     return this;
   }
 
-  fitBounds(): this {
+  fitBoundsCalls: FakeFitBoundsCall[] = [];
+
+  fitBounds(bounds?: unknown, options?: unknown): this {
     this.callOrder.push("fitBounds");
+    this.fitBoundsCalls.push({ bounds, options });
     this.emit("moveend");
     return this;
   }
