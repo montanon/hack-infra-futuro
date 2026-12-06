@@ -52,3 +52,5 @@ override.tf.json
 .terraformrc
 terraform.rc
 infra/backend.hcl
+# Web (npm workspaces, ADR-0021): one node_modules at the root
+node_modules/

@@ -1,126 +1,126 @@
-obs_id,answer_ref,answer_status,first_status,blind_status,first_batch,passes,confidence,asks,asks_answered,notes
-R1-C1-001,adenda1#p8,complete,complete,complete,1-63,agreed,high,1,1,Total built surface clarified and summary sheet corrected in a named annex
-R1-C1-002,adenda1#p8,complete,complete,complete,1-63,agreed,high,1,1,Two interior floors plus a rooftop mechanical level explained against the building code
-R1-C1-003,adenda1#p8,complete,complete,complete,1-63,agreed,high,1,1,States the project is not phased under Art 14; the four stages are construction scheduling only
-R1-C1-004,adenda1#p9,complete,complete,complete,1-63,agreed,high,1,1,Confirms 33.5 year lifespan with phase breakdown
-R1-C1-005,adenda1#p9,complete,complete,complete,1-63,agreed,medium,1,1,Gives a start milestone table per phase; does not frame it explicitly as the minimum act for lapse purposes
-R1-C1-006,adenda1#p10,complete,complete,complete,1-63,agreed,high,2,2,"No underground level; the layer shows buried utility networks, so no surface to add"
-R1-C1-007,adenda1#p10,complete,complete,complete,1-63,agreed,high,1,1,Summary tables of temporary and permanent surfaces per phase supplied
-R1-C1-008,adenda1#p13,complete,complete,complete,1-63,agreed,medium,3,3,"Green area, irrigation demand and impermeable surface given with named plans; temporary works not itemised in the impermeable total"
-R1-C1-009,adenda1#p13,complete,complete,complete,1-63,agreed,high,3,3,Street is public and already urbanised pending final reception; certificates attached
-R1-C1-010,adenda1#p14,complete,complete,complete,1-63,agreed,high,2,2,Construction route table with origin and destination plus a new operation route table
-R1-C1-011,adenda1#p16,complete,complete,complete,1-63,agreed,high,3,3,"Preventive actions table covers floods, heat effects and domestic water security"
-R1-C1-012,adenda1#p16,deflected,deflected,deflected,1-63,agreed,medium,1,0,Only refers back to the climate analysis already filed with the DIA; no methodology explanation supplied
-R1-C1-013,adenda1#p17,partial,partial,partial,1-63,agreed,high,6,5,"Plan, maintenance program, rainfall and infiltration data, contamination handling and infiltration depth given; the no increase in runoff guarantee is answered with unrelated flood extent results"
-R1-C1-014,adenda1#p19,complete,complete,complete,1-63,agreed,medium,1,1,"Expands the drought justification with low water use, closed loop cooling and no groundwater"
-R1-C1-015,adenda1#p19,complete,complete,complete,1-63,agreed,high,3,3,"Describes all temporary works with coordinates, surface, level and purpose in a new table"
-R1-C1-016,adenda1#p23,complete,complete,complete,1-63,agreed,high,2,2,Figure of the internal road and road added to the temporary surfaces table
-R1-C1-017,adenda1#p24,complete,complete,complete,1-63,agreed,high,1,1,Sanitary feasibility certificates for all eight lots attached in a named annex
-R1-C1-018,adenda1#p25,complete,complete,complete,1-63,agreed,high,2,2,Site installation stays for the full 8 years and is already in the schedule
-R1-C1-019,adenda1#p25,complete,complete,complete,1-63,agreed,high,1,1,Access coordinates per phase given
-R1-C1-020,adenda1#p27,complete,complete,complete,1-63,agreed,high,1,1,Spill containment for both warehouses described
-R1-C1-021,adenda1#p27,partial,partial,partial,1-63,agreed,high,4,1,"Only the cooling system question is answered; discharge monitoring, water volume and efficiency measures, and sustainable use measures are not addressed"
-R1-C1-022,adenda1#p28,deflected,deflected,deflected,1-63,agreed,high,1,0,Argues a water balance does not apply because the cooling loop is closed
-R1-C1-023,adenda1#p28,complete,complete,complete,1-63,agreed,medium,2,2,Impermeable floor and retention capacity offered as justification; no emergency procedure beyond that
-R1-C1-024,adenda1#p28,complete,complete,complete,1-63,agreed,high,1,1,Adopts the required waste container and collection conditions
-R1-C1-025,adenda1#p28,complete,complete,complete,1-63,agreed,high,1,1,Concrete slab already considered
-R1-C1-026,adenda1#p29,complete,complete,complete,1-63,agreed,medium,2,2,Concrete washing pad adopted; certificate ask made moot by managing wash water as hazardous waste instead of discharging to sewer
-R1-C1-027,adenda1#p29,partial,partial,partial,1-63,agreed,medium,3,2,Narrative of permanent works and surfaces via named plans; no georeferenced summary table or figure like the temporary works ones
-R1-C1-028,adenda1#p31,partial,partial,partial,1-63,agreed,medium,3,1,"Landscaping and irrigation projects attached; native tree diversity, the dense planting technique and native vascular flora not addressed"
-R1-C1-029,adenda1#p32,partial,partial,partial,1-63,agreed,high,3,1,Construction actions moved to a corrected summary sheet; excavated soil use and the renewable resources contradiction not answered
-R1-C1-030,adenda1#p33,complete,complete,complete,1-63,agreed,medium,2,2,"States the ditches were made by a third party and are not part of the works, so not added to emission or noise studies"
-R1-C1-031,adenda1#p33,complete,complete,complete,1-63,agreed,high,1,1,Chemical toilets for the whole construction phase
-R1-C1-032,adenda1#p33,missing,missing,missing,1-63,agreed,medium,2,0,The Adenda text under this item repeats the chemical toilet answer of the previous item; nothing on hydrocarbon leaks or contingency procedures
-R1-C1-033,adenda1#p33,complete,complete,complete,1-63,agreed,medium,2,2,"Masterplan in a named annex shows fuel reception zones, spill chambers and hydrocarbon separators"
-R1-C1-034,adenda1#p33,partial,partial,partial,1-63,agreed,medium,2,1,"Water and sewer connection points described in text; no graphic, and provisional power connection not covered"
-R1-C1-035,adenda1#p34,complete,complete,complete,1-63,agreed,high,1,1,Paragraph rewritten
-R1-C1-036,adenda1#p34,complete,complete,complete,1-63,agreed,high,1,1,"Declares no dust suppressant or road wetting, so the conditional details do not arise"
-R1-C1-037,adenda1#p35,partial,partial,complete,1-63,adjudicated,medium,4,3,Water use table by phase and closed loop fill volume and nature given; final disposal of effluents not addressed
-R1-C1-038,adenda1#p36,complete,complete,complete,1-63,agreed,medium,4,4,"Supply source, consumption, connection route and feasibility resolution given; no graphic and no annual figure"
-R1-C1-039,adenda1#p38,deflected,deflected,deflected,1-63,agreed,medium,1,0,Points back to the fuel system memo already in the DIA without adding technical characteristics
-R1-C1-040,adenda1#p38,partial,partial,partial,1-63,agreed,medium,3,2,Tank removal by supplier and double wall described; contaminated soil management not addressed
-R1-C1-041,adenda1#p38,complete,complete,complete,1-63,agreed,high,2,2,Origin of wood waste and content of other waste clarified
-R1-C2-042,adenda1#p39,complete,complete,complete,1-63,agreed,high,2,2,Aviation authority certificate obtained and attached
-R1-C2-043,adenda1#p39,partial,partial,partial,1-63,agreed,medium,9,5,"Maintenance, monitoring, responsibles, complaint contact and management measures given; no source map, receptor identification, compliance indicators or formal plan objective"
-R1-C2-044,adenda1#p41,complete,complete,complete,1-63,agreed,high,2,2,Yearly tonnage table and conclusion that it is not a cargo generating company
-R1-C2-045,adenda1#p42,complete,complete,complete,1-63,agreed,high,2,2,Compliance stated for both rules
-R1-C2-046,adenda1#p42,complete,complete,complete,1-63,agreed,high,1,1,Commits to stop works and notify the heritage council
-R1-C3-047,adenda1#p43,complete,complete,complete,1-63,agreed,high,1,1,Commits to controlled disturbance of reptiles as a voluntary commitment
-R1-C4-048,adenda1#p44,complete,complete,complete,1-63,agreed,high,3,3,"Map, table and specialist credentials in a corrected report"
-R1-C4-049,adenda1#p46,partial,partial,complete,1-63,adjudicated,medium,4,3,"Adopts find protocol, daily monitoring after finds and induction talks; the weekly monitoring of earthworks by a paleontologist is not committed"
-R1-C4-050,adenda1#p48,complete,complete,complete,1-63,agreed,high,3,3,Corrected emissions report and KMZ files in named annexes
-R1-C4-051,adenda1#p49,complete,complete,complete,1-63,agreed,medium,8,8,All eight points answered or moved to a new emissions report; verification of the particulate filter is thin
-R1-C4-052,adenda1#p51,complete,complete,complete,1-63,agreed,medium,8,8,All points answered with corrected noise report and KMZ; barrier dimensions not stated
-R1-C4-053,adenda1#p60,deflected,deflected,deflected,1-63,agreed,high,1,0,"Refuses a new field survey, defending the interviews and arguing the cited guide does not apply"
-R1-C4-054,adenda1#p62,complete,complete,complete,1-63,agreed,high,1,1,Metro reference corrected
-R1-C4-055,adenda1#p62,complete,complete,complete,1-63,agreed,high,10,10,Each lettered request answered in text or in the corrected mobility report
-R1-C4-056,adenda1#p69,complete,complete,complete,1-63,agreed,high,2,2,"Resurvey shows the trees are another species, so the protected species is absent and abundance is moot"
-R1-C4-057,adenda1#p70,partial,partial,partial,1-63,agreed,low,2,1,Reclassifies taxa instead of giving abundance; declines restoration except replacing the thorn trees
-R1-C4-058,adenda1#p71,partial,partial,partial,1-63,agreed,medium,2,1,"Census of 90 individuals with coordinates; no replacement proposal in this answer, only mentioned under the previous item"
-R1-C4-059,adenda1#p73,deflected,deflected,deflected,1-63,agreed,high,1,0,States the project type does not call for participatory monitoring
-R1-C4-060,adenda1#p73,complete,complete,complete,1-63,agreed,high,2,2,Corrected summary sheet and compliance chapter named
-R1-C4-061,adenda1#p74,deflected,deflected,deflected,1-63,agreed,high,2,0,"Declines to characterise the inspection plant, saying trend growth already covers it"
-R1-C4-062,adenda1#p74,partial,partial,complete,1-63,adjudicated,medium,3,2,"Travel time table with and without project given; daily truck, pedestrian, cycle and transit flow table not supplied"
-R1-C4-063,adenda1#p76,complete,complete,complete,1-63,agreed,medium,1,1,Field visits and enquiries used to rule out recreational use
-R1-C5-064,adenda1#p77,complete,complete,complete,64-125,agreed,high,1,1,Emergency phone of the MOP roads office added to corrected contingency plan in annex A-05.
-R1-C5-065,adenda1#p77,complete,complete,complete,64-125,agreed,medium,1,1,Commits to coordinate with the municipal disaster risk office; forward-looking commitment with no detail of how.
-R1-C5-066,adenda1#p77,complete,complete,complete,64-125,agreed,high,1,1,Water authority emergency phone added to corrected contingency plan in annex A-05.
-R1-C5-067,adenda1#p77,complete,complete,complete,64-125,agreed,high,2,2,Spill risk added for construction and closure; corrected plan in annex A-05.
-R1-C5-068,adenda1#p77,complete,complete,complete,64-125,agreed,high,1,1,Chemical toilet spill risk and protocol incorporated in corrected plan in annex A-05.
-R1-C5-069,adenda1#p77,complete,complete,complete,64-125,agreed,high,1,1,Protocol for mixer and wheel wash water spills added to corrected plan in annex A-05.
-R1-C5-070,adenda1#p78,deflected,deflected,deflected,64-125,agreed,medium,1,0,Argues the original plan already covered groundwater upwelling; no expanded measures supplied here (obs 80 later points to corrected chapter 2).
-R1-C5-071,adenda1#p78,deflected,deflected,complete,64-125,adjudicated,medium,1,0,Explains the two tables cover different works and makes no rectification; argues no correction needed.
-R1-C5-072,adenda1#p78,complete,complete,complete,64-125,agreed,high,1,1,Construction-phase spill risk analysis added in corrected plan in annex A-05.
-R1-C6-073,adenda1#p79,complete,complete,complete,64-125,agreed,medium,1,1,Main ask is updated summary sheets for all phases; corrected sheets pointed to annex A-05. Template format compliance not verifiable.
-R1-C7-074,adenda1#p80,complete,complete,complete,64-125,agreed,medium,2,2,Single pointer to updated strategic evaluation chapter in annex A-05 for both the vision analysis and the zoning compatibility analysis; does not state that each item is covered.
-R1-C7-075,adenda1#p80,complete,complete,complete,64-125,agreed,medium,2,2,Corrected PRMS and PRC location figures presented inline; no accompanying written description of zoning or risk areas.
-R1-C7-076,adenda1#p82,partial,partial,partial,64-125,agreed,high,4,2,LEED explained and some water and recycling goals named; biodiversity objectives and congruence with commitments not addressed; requested regional water efficiency commitments declined by deferring to LEED.
-R1-C7-077,adenda1#p83,partial,partial,complete,64-125,adjudicated,medium,2,1,Commits to campaigns and workshops for workers; adaptation to different age groups not addressed.
-R1-C8-078,adenda1#p84,complete,complete,complete,64-125,agreed,medium,2,2,Points to corrected chapter 4 in annex A-05 for the regional strategy analysis; content not visible.
-R1-C8-079,adenda1#p84,complete,complete,complete,64-125,agreed,high,1,1,Corrected chapter 5 with updated national energy policy in annex A-05.
-R1-C9-080,adenda1#p85,complete,complete,complete,64-125,agreed,medium,2,2,States the whole site lies in the upwelling risk area and points to corrected chapter 2 for measures.
-R1-C9-081,adenda1#p85,partial,partial,partial,64-125,agreed,medium,4,2,Property history and subdivision provided with annexes; easement deed attached instead of the lot cession; public utility declaration origin for the three streets and the detailed graphic of public access not addressed (only cross-reference to obs 9).
-R1-C9-082,adenda1#p86,partial,complete,partial,64-125,adjudicated,medium,5,5,"Provider clarified, feasibility certificates listed in annex A-02, chapter 4 corrected, permit notice acknowledged, conditional item moot given feasibility. Certificates cover lots 1 to 8 only and dated mid 2023; validity window not checkable."
-R1-C10-083,adenda1#p88,complete,complete,complete,64-125,agreed,high,3,3,"Program, 500 maps and coordination with the regional environment office committed; corrected chapters 7 and 10 named."
-R1-C10-084,adenda1#p88,complete,complete,complete,64-125,agreed,high,1,1,Municipal risk office added to the firefighter coordination commitment.
-R1-C10-085,adenda1#p88,partial,partial,complete,64-125,adjudicated,medium,2,1,Graphic material added to the archaeology commitment; coordination with the municipal communications unit omitted.
-R1-C10-086,adenda1#p89,complete,complete,complete,64-125,agreed,high,3,3,"Vector control cordon, periodic plan by authorized firm and on-site record all committed."
-R1-C10-087,adenda1#p89,complete,complete,complete,64-125,agreed,medium,4,4,Waste valorization commitment added; organic recycling phrased as will keep in mind; inorganic regulation and recycler network covered.
-R1-C10-088,adenda1#p90,partial,partial,partial,64-125,agreed,high,2,1,"Shuttle buses committed only for construction; operation phase declined citing few permanent workers, whereas request was all phases."
-R1-C10-089,adenda1#p90,partial,partial,partial,64-125,agreed,medium,3,1,Points to landscape project with native low-water species; no commitment made and the 70 percent native share and size specifications not addressed.
-R1-C10-090,adenda1#p90,complete,complete,complete,64-125,agreed,medium,2,2,Firefighter coordination commitment and fire training subscribed; the firefighter inspection record is not named explicitly.
-R1-C10-091,adenda1#p91,deflected,deflected,deflected,64-125,agreed,high,1,0,Rainwater storage evaluated and rejected as ineffective; low-water landscaping offered instead.
-R1-C10-092,adenda1#p91,complete,complete,complete,64-125,agreed,medium,1,1,"Confirms waste training in construction and operation, which satisfies the conditional ask; wording garbled and no pointer."
-R1-C10-093,adenda1#p91,deflected,deflected,deflected,64-125,agreed,medium,2,0,Green roofs and solar panels not adopted; reflective membrane and shade trees offered as alternative without a commitment; solar not discussed.
-R1-C10-094,adenda1#p91,partial,deflected,partial,64-125,adjudicated,medium,1,0,"Defers to LEED minimums (2 percent charging, 5 percent preferential) instead of the requested commitment of at least 10 percent."
-R1-C10-095,adenda1#p92,complete,complete,complete,64-125,agreed,medium,2,2,Truck identification commitment subscribed with pointer to corrected chapters 7 and 10; the four-monthly report to the authority is not mentioned in the answer text.
-R1-C10-096,adenda1#p92,complete,complete,complete,64-125,agreed,medium,2,2,Vehicle control commitment at the access subscribed with pointer to corrected chapters; no traffic analysis in the answer text.
-R1-C10-097,adenda1#p93,complete,complete,complete,64-125,agreed,high,1,1,Road condition monitoring plan subscribed as a commitment in corrected chapters.
-R1-C10-098,adenda1#p93,deflected,deflected,deflected,64-125,agreed,high,2,0,Only names a corporate community program; no website or app and no dedicated community liaison professional.
-R1-C10-099,adenda1#p93,partial,partial,partial,64-125,agreed,high,2,1,Local hiring via municipal job office committed; the 30 percent minimum share is not adopted.
-R1-C10-100,adenda1#p94,partial,partial,partial,64-125,agreed,high,5,3,"Training reframed as workplace harassment law training, lighting and cameras committed; violence signage and murals or tactical urbanism omitted."
-R1-C10-101,adenda1#p94,complete,complete,complete,64-125,agreed,medium,2,2,Extends talks to certified schools; social organizations and municipal staff phrased as will keep in mind.
-R1-C10-102,adenda1#p95,partial,partial,complete,64-125,adjudicated,medium,4,2,Induction talks and monthly monitoring report with listed contents committed; per-induction reports to the regulator within 15 days and professional degree certificates not addressed.
-R1-C11-103,adenda1#p97,complete,complete,complete,64-125,agreed,high,1,1,Acknowledges avoiding groundwater extraction in all phases.
-R1-C11-104,adenda1#p97,deflected,deflected,deflected,64-125,agreed,medium,5,0,"One-line generic acknowledgement; none of the requested training contents, traffic coordination measures, dust suppressant commitment or alert-episode measures supplied."
-R1-C11-105,adenda1#p98,complete,complete,complete,64-125,agreed,medium,2,2,"Acknowledges the restriction and commits to an on-site record, framed as waste removal record rather than leachate verification."
-R1-C11-106,adenda1#p98,complete,complete,complete,64-125,agreed,high,1,1,Acknowledges generator responsibility and waste hierarchy.
-R1-C11-107,adenda1#p98,partial,partial,complete,64-125,adjudicated,medium,2,1,Commits to authorized disposal sites; the inert-only rule for fill pits is not acknowledged.
-R1-C11-108,adenda1#p98,complete,complete,complete,64-125,agreed,high,1,1,Acknowledges hazardous waste storage regulation.
-R1-C11-109,adenda1#p99,complete,complete,complete,64-125,agreed,medium,1,1,Restates the spill recovery and storage procedure; explicit regulatory compliance sentence omitted but covered in obs 108.
-R1-C11-110,adenda1#p99,complete,complete,complete,64-125,agreed,high,1,1,Acknowledges road manual consideration.
-R1-C11-111,adenda1#p99,complete,complete,complete,64-125,agreed,high,1,1,Acknowledges prior approval of works on ministry roads.
-R1-C11-112,adenda1#p100,complete,complete,complete,64-125,agreed,high,3,3,"Waste hierarchy, monthly construction waste record sent to the regulator, and pollutant register declaration all committed."
-R1-C11-113,adenda1#p101,complete,complete,complete,64-125,agreed,high,1,1,Acknowledges the regulator reporting resolutions.
-R1-C11-114,adenda1#p102,partial,partial,partial,64-125,agreed,high,4,3,"Firebreaks, staging sites and smoking ban committed; coordination with firefighters, forestry agency, municipality and disaster service to build a wildfire prevention plan not addressed."
-R1-C11-115,adenda1#p102,complete,complete,complete,64-125,agreed,medium,2,2,Updated named plans in annex A-01 for both items; content not verifiable.
-R1-C11-116,adenda1#p102,complete,complete,complete,64-125,agreed,medium,2,2,Cartography folder reattached and corrected noise report in annex A-04; the kmz fix itself is not named.
-R1-C11-117,adenda1#p103,partial,partial,complete,64-125,adjudicated,medium,3,1,Corrected accessibility project attached but only the mechanical floor is named; level +2 and roof not mentioned.
-R1-C11-118,adenda1#p103,complete,complete,complete,64-125,agreed,high,1,1,Species selection justification in the corrected landscape specifications named in annex A-01.
-R1-C11-119,adenda1#p103,deflected,deflected,deflected,64-125,agreed,high,2,0,Argues the native share was overstated in the baseline and declines native-species commitment; forestry decree not added to chapter 6.
-R1-C11-120,adenda1#p104,complete,complete,complete,64-125,agreed,high,1,1,"COT file in SHP and KMZ attached in corrected flora report, annex A-04."
-R1-C11-121,adenda1#p104,complete,complete,complete,64-125,agreed,high,1,1,Pending annexes of the flood study attached in annex A-03.
-R1-C11-122,adenda1#p104,complete,complete,complete,64-125,agreed,high,1,1,Pending annexes of the aquifer study attached in annex A-03.
-R1-C11-123,adenda1#p104,complete,complete,complete,64-125,agreed,medium,1,1,States index updated; no location given.
-R1-C11-124,adenda1#p105,complete,complete,complete,64-125,agreed,medium,1,1,States summary updated; observation mislabels the study type.
-R1-C11-125,adenda1#p105,deflected,deflected,complete,64-125,adjudicated,medium,1,0,"Bare acceptance; the answers do not indicate the page or sheet where each observation is addressed. Neither argued nor postponed, so the fit to deflected is loose."
+obs_id,answer_ref,answer_status,pointer_check,status_before_pointer_check,first_status,blind_status,first_batch,passes,confidence,asks,asks_answered,notes
+R1-C1-001,adenda1#p8,complete,present,complete,complete,complete,1-63,agreed,high,1,1,Total built surface clarified and summary sheet corrected in a named annex
+R1-C1-002,adenda1#p8,complete,,complete,complete,complete,1-63,agreed,high,1,1,Two interior floors plus a rooftop mechanical level explained against the building code
+R1-C1-003,adenda1#p8,complete,,complete,complete,complete,1-63,agreed,high,1,1,States the project is not phased under Art 14; the four stages are construction scheduling only
+R1-C1-004,adenda1#p9,complete,,complete,complete,complete,1-63,agreed,high,1,1,Confirms 33.5 year lifespan with phase breakdown
+R1-C1-005,adenda1#p9,complete,,complete,complete,complete,1-63,agreed,medium,1,1,Gives a start milestone table per phase; does not frame it explicitly as the minimum act for lapse purposes
+R1-C1-006,adenda1#p10,complete,,complete,complete,complete,1-63,agreed,high,2,2,"No underground level; the layer shows buried utility networks, so no surface to add"
+R1-C1-007,adenda1#p10,complete,,complete,complete,complete,1-63,agreed,high,1,1,Summary tables of temporary and permanent surfaces per phase supplied
+R1-C1-008,adenda1#p13,complete,,complete,complete,complete,1-63,agreed,medium,3,3,"Green area, irrigation demand and impermeable surface given with named plans; temporary works not itemised in the impermeable total"
+R1-C1-009,adenda1#p13,complete,,complete,complete,complete,1-63,agreed,high,3,3,Street is public and already urbanised pending final reception; certificates attached
+R1-C1-010,adenda1#p14,complete,,complete,complete,complete,1-63,agreed,high,2,2,Construction route table with origin and destination plus a new operation route table
+R1-C1-011,adenda1#p16,complete,,complete,complete,complete,1-63,agreed,high,3,3,"Preventive actions table covers floods, heat effects and domestic water security"
+R1-C1-012,adenda1#p16,deflected,,deflected,deflected,deflected,1-63,agreed,medium,1,0,Only refers back to the climate analysis already filed with the DIA; no methodology explanation supplied
+R1-C1-013,adenda1#p17,partial,,partial,partial,partial,1-63,agreed,high,6,5,"Plan, maintenance program, rainfall and infiltration data, contamination handling and infiltration depth given; the no increase in runoff guarantee is answered with unrelated flood extent results"
+R1-C1-014,adenda1#p19,complete,,complete,complete,complete,1-63,agreed,medium,1,1,"Expands the drought justification with low water use, closed loop cooling and no groundwater"
+R1-C1-015,adenda1#p19,complete,,complete,complete,complete,1-63,agreed,high,3,3,"Describes all temporary works with coordinates, surface, level and purpose in a new table"
+R1-C1-016,adenda1#p23,complete,,complete,complete,complete,1-63,agreed,high,2,2,Figure of the internal road and road added to the temporary surfaces table
+R1-C1-017,adenda1#p24,complete,,complete,complete,complete,1-63,agreed,high,1,1,Sanitary feasibility certificates for all eight lots attached in a named annex
+R1-C1-018,adenda1#p25,complete,,complete,complete,complete,1-63,agreed,high,2,2,Site installation stays for the full 8 years and is already in the schedule
+R1-C1-019,adenda1#p25,complete,,complete,complete,complete,1-63,agreed,high,1,1,Access coordinates per phase given
+R1-C1-020,adenda1#p27,complete,,complete,complete,complete,1-63,agreed,high,1,1,Spill containment for both warehouses described
+R1-C1-021,adenda1#p27,partial,,partial,partial,partial,1-63,agreed,high,4,1,"Only the cooling system question is answered; discharge monitoring, water volume and efficiency measures, and sustainable use measures are not addressed"
+R1-C1-022,adenda1#p28,deflected,,deflected,deflected,deflected,1-63,agreed,high,1,0,Argues a water balance does not apply because the cooling loop is closed
+R1-C1-023,adenda1#p28,complete,,complete,complete,complete,1-63,agreed,medium,2,2,Impermeable floor and retention capacity offered as justification; no emergency procedure beyond that
+R1-C1-024,adenda1#p28,complete,,complete,complete,complete,1-63,agreed,high,1,1,Adopts the required waste container and collection conditions
+R1-C1-025,adenda1#p28,complete,,complete,complete,complete,1-63,agreed,high,1,1,Concrete slab already considered
+R1-C1-026,adenda1#p29,complete,,complete,complete,complete,1-63,agreed,medium,2,2,Concrete washing pad adopted; certificate ask made moot by managing wash water as hazardous waste instead of discharging to sewer
+R1-C1-027,adenda1#p29,partial,,partial,partial,partial,1-63,agreed,medium,3,2,Narrative of permanent works and surfaces via named plans; no georeferenced summary table or figure like the temporary works ones
+R1-C1-028,adenda1#p31,partial,,partial,partial,partial,1-63,agreed,medium,3,1,"Landscaping and irrigation projects attached; native tree diversity, the dense planting technique and native vascular flora not addressed"
+R1-C1-029,adenda1#p32,partial,partial,partial,partial,partial,1-63,agreed,high,3,1,Construction actions moved to a corrected summary sheet; excavated soil use and the renewable resources contradiction not answered
+R1-C1-030,adenda1#p33,complete,,complete,complete,complete,1-63,agreed,medium,2,2,"States the ditches were made by a third party and are not part of the works, so not added to emission or noise studies"
+R1-C1-031,adenda1#p33,complete,,complete,complete,complete,1-63,agreed,high,1,1,Chemical toilets for the whole construction phase
+R1-C1-032,adenda1#p33,missing,,missing,missing,missing,1-63,agreed,medium,2,0,The Adenda text under this item repeats the chemical toilet answer of the previous item; nothing on hydrocarbon leaks or contingency procedures
+R1-C1-033,adenda1#p33,complete,,complete,complete,complete,1-63,agreed,medium,2,2,"Masterplan in a named annex shows fuel reception zones, spill chambers and hydrocarbon separators"
+R1-C1-034,adenda1#p33,partial,,partial,partial,partial,1-63,agreed,medium,2,1,"Water and sewer connection points described in text; no graphic, and provisional power connection not covered"
+R1-C1-035,adenda1#p34,complete,,complete,complete,complete,1-63,agreed,high,1,1,Paragraph rewritten
+R1-C1-036,adenda1#p34,complete,,complete,complete,complete,1-63,agreed,high,1,1,"Declares no dust suppressant or road wetting, so the conditional details do not arise"
+R1-C1-037,adenda1#p35,partial,,partial,partial,complete,1-63,adjudicated,medium,4,3,Water use table by phase and closed loop fill volume and nature given; final disposal of effluents not addressed
+R1-C1-038,adenda1#p36,complete,,complete,complete,complete,1-63,agreed,medium,4,4,"Supply source, consumption, connection route and feasibility resolution given; no graphic and no annual figure"
+R1-C1-039,adenda1#p38,deflected,,deflected,deflected,deflected,1-63,agreed,medium,1,0,Points back to the fuel system memo already in the DIA without adding technical characteristics
+R1-C1-040,adenda1#p38,partial,,partial,partial,partial,1-63,agreed,medium,3,2,Tank removal by supplier and double wall described; contaminated soil management not addressed
+R1-C1-041,adenda1#p38,complete,,complete,complete,complete,1-63,agreed,high,2,2,Origin of wood waste and content of other waste clarified
+R1-C2-042,adenda1#p39,complete,,complete,complete,complete,1-63,agreed,high,2,2,Aviation authority certificate obtained and attached
+R1-C2-043,adenda1#p39,partial,,partial,partial,partial,1-63,agreed,medium,9,5,"Maintenance, monitoring, responsibles, complaint contact and management measures given; no source map, receptor identification, compliance indicators or formal plan objective"
+R1-C2-044,adenda1#p41,complete,,complete,complete,complete,1-63,agreed,high,2,2,Yearly tonnage table and conclusion that it is not a cargo generating company
+R1-C2-045,adenda1#p42,complete,,complete,complete,complete,1-63,agreed,high,2,2,Compliance stated for both rules
+R1-C2-046,adenda1#p42,complete,,complete,complete,complete,1-63,agreed,high,1,1,Commits to stop works and notify the heritage council
+R1-C3-047,adenda1#p43,complete,,complete,complete,complete,1-63,agreed,high,1,1,Commits to controlled disturbance of reptiles as a voluntary commitment
+R1-C4-048,adenda1#p44,complete,,complete,complete,complete,1-63,agreed,high,3,3,"Map, table and specialist credentials in a corrected report"
+R1-C4-049,adenda1#p46,partial,,partial,partial,complete,1-63,adjudicated,medium,4,3,"Adopts find protocol, daily monitoring after finds and induction talks; the weekly monitoring of earthworks by a paleontologist is not committed"
+R1-C4-050,adenda1#p48,complete,,complete,complete,complete,1-63,agreed,high,3,3,Corrected emissions report and KMZ files in named annexes
+R1-C4-051,adenda1#p49,complete,,complete,complete,complete,1-63,agreed,medium,8,8,All eight points answered or moved to a new emissions report; verification of the particulate filter is thin
+R1-C4-052,adenda1#p51,complete,,complete,complete,complete,1-63,agreed,medium,8,8,All points answered with corrected noise report and KMZ; barrier dimensions not stated
+R1-C4-053,adenda1#p60,deflected,,deflected,deflected,deflected,1-63,agreed,high,1,0,"Refuses a new field survey, defending the interviews and arguing the cited guide does not apply"
+R1-C4-054,adenda1#p62,complete,,complete,complete,complete,1-63,agreed,high,1,1,Metro reference corrected
+R1-C4-055,adenda1#p62,complete,,complete,complete,complete,1-63,agreed,high,10,10,Each lettered request answered in text or in the corrected mobility report
+R1-C4-056,adenda1#p69,complete,,complete,complete,complete,1-63,agreed,high,2,2,"Resurvey shows the trees are another species, so the protected species is absent and abundance is moot"
+R1-C4-057,adenda1#p70,partial,,partial,partial,partial,1-63,agreed,low,2,1,Reclassifies taxa instead of giving abundance; declines restoration except replacing the thorn trees
+R1-C4-058,adenda1#p71,partial,,partial,partial,partial,1-63,agreed,medium,2,1,"Census of 90 individuals with coordinates; no replacement proposal in this answer, only mentioned under the previous item"
+R1-C4-059,adenda1#p73,deflected,,deflected,deflected,deflected,1-63,agreed,high,1,0,States the project type does not call for participatory monitoring
+R1-C4-060,adenda1#p73,partial,partial,complete,complete,complete,1-63,agreed,high,2,2,Corrected summary sheet and compliance chapter named
+R1-C4-061,adenda1#p74,deflected,,deflected,deflected,deflected,1-63,agreed,high,2,0,"Declines to characterise the inspection plant, saying trend growth already covers it"
+R1-C4-062,adenda1#p74,partial,,partial,partial,complete,1-63,adjudicated,medium,3,2,"Travel time table with and without project given; daily truck, pedestrian, cycle and transit flow table not supplied"
+R1-C4-063,adenda1#p76,complete,,complete,complete,complete,1-63,agreed,medium,1,1,Field visits and enquiries used to rule out recreational use
+R1-C5-064,adenda1#p77,complete,present,complete,complete,complete,64-125,agreed,high,1,1,Emergency phone of the MOP roads office added to corrected contingency plan in annex A-05.
+R1-C5-065,adenda1#p77,complete,,complete,complete,complete,64-125,agreed,medium,1,1,Commits to coordinate with the municipal disaster risk office; forward-looking commitment with no detail of how.
+R1-C5-066,adenda1#p77,complete,present,complete,complete,complete,64-125,agreed,high,1,1,Water authority emergency phone added to corrected contingency plan in annex A-05.
+R1-C5-067,adenda1#p77,complete,present,complete,complete,complete,64-125,agreed,high,2,2,Spill risk added for construction and closure; corrected plan in annex A-05.
+R1-C5-068,adenda1#p77,complete,present,complete,complete,complete,64-125,agreed,high,1,1,Chemical toilet spill risk and protocol incorporated in corrected plan in annex A-05.
+R1-C5-069,adenda1#p77,complete,present,complete,complete,complete,64-125,agreed,high,1,1,Protocol for mixer and wheel wash water spills added to corrected plan in annex A-05.
+R1-C5-070,adenda1#p78,deflected,,deflected,deflected,deflected,64-125,agreed,medium,1,0,Argues the original plan already covered groundwater upwelling; no expanded measures supplied here (obs 80 later points to corrected chapter 2).
+R1-C5-071,adenda1#p78,deflected,,deflected,deflected,complete,64-125,adjudicated,medium,1,0,Explains the two tables cover different works and makes no rectification; argues no correction needed.
+R1-C5-072,adenda1#p78,complete,present,complete,complete,complete,64-125,agreed,high,1,1,Construction-phase spill risk analysis added in corrected plan in annex A-05.
+R1-C6-073,adenda1#p79,complete,present,complete,complete,complete,64-125,agreed,medium,1,1,Main ask is updated summary sheets for all phases; corrected sheets pointed to annex A-05. Template format compliance not verifiable.
+R1-C7-074,adenda1#p80,partial,partial,complete,complete,complete,64-125,agreed,medium,2,2,Single pointer to updated strategic evaluation chapter in annex A-05 for both the vision analysis and the zoning compatibility analysis; does not state that each item is covered.
+R1-C7-075,adenda1#p80,complete,,complete,complete,complete,64-125,agreed,medium,2,2,Corrected PRMS and PRC location figures presented inline; no accompanying written description of zoning or risk areas.
+R1-C7-076,adenda1#p82,partial,,partial,partial,partial,64-125,agreed,high,4,2,LEED explained and some water and recycling goals named; biodiversity objectives and congruence with commitments not addressed; requested regional water efficiency commitments declined by deferring to LEED.
+R1-C7-077,adenda1#p83,partial,,partial,partial,complete,64-125,adjudicated,medium,2,1,Commits to campaigns and workshops for workers; adaptation to different age groups not addressed.
+R1-C8-078,adenda1#p84,partial,partial,complete,complete,complete,64-125,agreed,medium,2,2,Points to corrected chapter 4 in annex A-05 for the regional strategy analysis; content not visible.
+R1-C8-079,adenda1#p84,complete,present,complete,complete,complete,64-125,agreed,high,1,1,Corrected chapter 5 with updated national energy policy in annex A-05.
+R1-C9-080,adenda1#p85,complete,present,complete,complete,complete,64-125,agreed,medium,2,2,States the whole site lies in the upwelling risk area and points to corrected chapter 2 for measures.
+R1-C9-081,adenda1#p85,partial,,partial,partial,partial,64-125,agreed,medium,4,2,Property history and subdivision provided with annexes; easement deed attached instead of the lot cession; public utility declaration origin for the three streets and the detailed graphic of public access not addressed (only cross-reference to obs 9).
+R1-C9-082,adenda1#p86,partial,present,partial,complete,partial,64-125,adjudicated,medium,5,5,"Provider clarified, feasibility certificates listed in annex A-02, chapter 4 corrected, permit notice acknowledged, conditional item moot given feasibility. Certificates cover lots 1 to 8 only and dated mid 2023; validity window not checkable."
+R1-C10-083,adenda1#p88,complete,present,complete,complete,complete,64-125,agreed,high,3,3,"Program, 500 maps and coordination with the regional environment office committed; corrected chapters 7 and 10 named."
+R1-C10-084,adenda1#p88,complete,present,complete,complete,complete,64-125,agreed,high,1,1,Municipal risk office added to the firefighter coordination commitment.
+R1-C10-085,adenda1#p88,partial,present,partial,partial,complete,64-125,adjudicated,medium,2,1,Graphic material added to the archaeology commitment; coordination with the municipal communications unit omitted.
+R1-C10-086,adenda1#p89,complete,present,complete,complete,complete,64-125,agreed,high,3,3,"Vector control cordon, periodic plan by authorized firm and on-site record all committed."
+R1-C10-087,adenda1#p89,complete,present,complete,complete,complete,64-125,agreed,medium,4,4,Waste valorization commitment added; organic recycling phrased as will keep in mind; inorganic regulation and recycler network covered.
+R1-C10-088,adenda1#p90,partial,present,partial,partial,partial,64-125,agreed,high,2,1,"Shuttle buses committed only for construction; operation phase declined citing few permanent workers, whereas request was all phases."
+R1-C10-089,adenda1#p90,partial,,partial,partial,partial,64-125,agreed,medium,3,1,Points to landscape project with native low-water species; no commitment made and the 70 percent native share and size specifications not addressed.
+R1-C10-090,adenda1#p90,complete,present,complete,complete,complete,64-125,agreed,medium,2,2,Firefighter coordination commitment and fire training subscribed; the firefighter inspection record is not named explicitly.
+R1-C10-091,adenda1#p91,deflected,,deflected,deflected,deflected,64-125,agreed,high,1,0,Rainwater storage evaluated and rejected as ineffective; low-water landscaping offered instead.
+R1-C10-092,adenda1#p91,complete,,complete,complete,complete,64-125,agreed,medium,1,1,"Confirms waste training in construction and operation, which satisfies the conditional ask; wording garbled and no pointer."
+R1-C10-093,adenda1#p91,deflected,,deflected,deflected,deflected,64-125,agreed,medium,2,0,Green roofs and solar panels not adopted; reflective membrane and shade trees offered as alternative without a commitment; solar not discussed.
+R1-C10-094,adenda1#p91,partial,,partial,deflected,partial,64-125,adjudicated,medium,1,0,"Defers to LEED minimums (2 percent charging, 5 percent preferential) instead of the requested commitment of at least 10 percent."
+R1-C10-095,adenda1#p92,complete,present,complete,complete,complete,64-125,agreed,medium,2,2,Truck identification commitment subscribed with pointer to corrected chapters 7 and 10; the four-monthly report to the authority is not mentioned in the answer text.
+R1-C10-096,adenda1#p92,complete,present,complete,complete,complete,64-125,agreed,medium,2,2,Vehicle control commitment at the access subscribed with pointer to corrected chapters; no traffic analysis in the answer text.
+R1-C10-097,adenda1#p93,partial,partial,complete,complete,complete,64-125,agreed,high,1,1,Road condition monitoring plan subscribed as a commitment in corrected chapters.
+R1-C10-098,adenda1#p93,deflected,,deflected,deflected,deflected,64-125,agreed,high,2,0,Only names a corporate community program; no website or app and no dedicated community liaison professional.
+R1-C10-099,adenda1#p93,partial,,partial,partial,partial,64-125,agreed,high,2,1,Local hiring via municipal job office committed; the 30 percent minimum share is not adopted.
+R1-C10-100,adenda1#p94,partial,present,partial,partial,partial,64-125,agreed,high,5,3,"Training reframed as workplace harassment law training, lighting and cameras committed; violence signage and murals or tactical urbanism omitted."
+R1-C10-101,adenda1#p94,partial,partial,complete,complete,complete,64-125,agreed,medium,2,2,Extends talks to certified schools; social organizations and municipal staff phrased as will keep in mind.
+R1-C10-102,adenda1#p95,partial,,partial,partial,complete,64-125,adjudicated,medium,4,2,Induction talks and monthly monitoring report with listed contents committed; per-induction reports to the regulator within 15 days and professional degree certificates not addressed.
+R1-C11-103,adenda1#p97,complete,,complete,complete,complete,64-125,agreed,high,1,1,Acknowledges avoiding groundwater extraction in all phases.
+R1-C11-104,adenda1#p97,deflected,,deflected,deflected,deflected,64-125,agreed,medium,5,0,"One-line generic acknowledgement; none of the requested training contents, traffic coordination measures, dust suppressant commitment or alert-episode measures supplied."
+R1-C11-105,adenda1#p98,complete,,complete,complete,complete,64-125,agreed,medium,2,2,"Acknowledges the restriction and commits to an on-site record, framed as waste removal record rather than leachate verification."
+R1-C11-106,adenda1#p98,complete,,complete,complete,complete,64-125,agreed,high,1,1,Acknowledges generator responsibility and waste hierarchy.
+R1-C11-107,adenda1#p98,partial,,partial,partial,complete,64-125,adjudicated,medium,2,1,Commits to authorized disposal sites; the inert-only rule for fill pits is not acknowledged.
+R1-C11-108,adenda1#p98,complete,,complete,complete,complete,64-125,agreed,high,1,1,Acknowledges hazardous waste storage regulation.
+R1-C11-109,adenda1#p99,complete,,complete,complete,complete,64-125,agreed,medium,1,1,Restates the spill recovery and storage procedure; explicit regulatory compliance sentence omitted but covered in obs 108.
+R1-C11-110,adenda1#p99,complete,,complete,complete,complete,64-125,agreed,high,1,1,Acknowledges road manual consideration.
+R1-C11-111,adenda1#p99,complete,,complete,complete,complete,64-125,agreed,high,1,1,Acknowledges prior approval of works on ministry roads.
+R1-C11-112,adenda1#p100,complete,,complete,complete,complete,64-125,agreed,high,3,3,"Waste hierarchy, monthly construction waste record sent to the regulator, and pollutant register declaration all committed."
+R1-C11-113,adenda1#p101,complete,,complete,complete,complete,64-125,agreed,high,1,1,Acknowledges the regulator reporting resolutions.
+R1-C11-114,adenda1#p102,partial,,partial,partial,partial,64-125,agreed,high,4,3,"Firebreaks, staging sites and smoking ban committed; coordination with firefighters, forestry agency, municipality and disaster service to build a wildfire prevention plan not addressed."
+R1-C11-115,adenda1#p102,complete,,complete,complete,complete,64-125,agreed,medium,2,2,Updated named plans in annex A-01 for both items; content not verifiable.
+R1-C11-116,adenda1#p102,complete,,complete,complete,complete,64-125,agreed,medium,2,2,Cartography folder reattached and corrected noise report in annex A-04; the kmz fix itself is not named.
+R1-C11-117,adenda1#p103,partial,,partial,partial,complete,64-125,adjudicated,medium,3,1,Corrected accessibility project attached but only the mechanical floor is named; level +2 and roof not mentioned.
+R1-C11-118,adenda1#p103,complete,,complete,complete,complete,64-125,agreed,high,1,1,Species selection justification in the corrected landscape specifications named in annex A-01.
+R1-C11-119,adenda1#p103,deflected,,deflected,deflected,deflected,64-125,agreed,high,2,0,Argues the native share was overstated in the baseline and declines native-species commitment; forestry decree not added to chapter 6.
+R1-C11-120,adenda1#p104,complete,,complete,complete,complete,64-125,agreed,high,1,1,"COT file in SHP and KMZ attached in corrected flora report, annex A-04."
+R1-C11-121,adenda1#p104,complete,,complete,complete,complete,64-125,agreed,high,1,1,Pending annexes of the flood study attached in annex A-03.
+R1-C11-122,adenda1#p104,complete,,complete,complete,complete,64-125,agreed,high,1,1,Pending annexes of the aquifer study attached in annex A-03.
+R1-C11-123,adenda1#p104,complete,,complete,complete,complete,64-125,agreed,medium,1,1,States index updated; no location given.
+R1-C11-124,adenda1#p105,complete,,complete,complete,complete,64-125,agreed,medium,1,1,States summary updated; observation mislabels the study type.
+R1-C11-125,adenda1#p105,deflected,,deflected,deflected,complete,64-125,adjudicated,medium,1,0,"Bare acceptance; the answers do not indicate the page or sheet where each observation is addressed. Neither argued nor postponed, so the fit to deflected is loose."

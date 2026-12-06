@@ -3,9 +3,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 
-import react from "@vitejs/plugin-react";
+import { webAppConfig } from "@hif/web/vite";
 import type { Plugin } from "vite";
-import { defineConfig } from "vitest/config";
 
 // `packages/map-data` is a sibling package, not part of this app: it must not be copied into
 // the repository a second time (e.g. via `publicDir`). This plugin serves its two files under
@@ -60,13 +59,9 @@ function mapDataPlugin(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), mapDataPlugin()],
-  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
-  server: { port: 5173, strictPort: true, proxy: { "/api": "http://localhost:8000" } },
-  test: {
-    environment: "jsdom",
-    setupFiles: ["./src/test-setup.ts"],
-    restoreMocks: true,
-  },
+export default webAppConfig({
+  root: import.meta.dirname,
+  port: 5173,
+  apiPort: 8000,
+  plugins: [mapDataPlugin()],
 });

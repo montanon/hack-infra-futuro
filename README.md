@@ -111,6 +111,7 @@ Node 22 (also in non-interactive shells, which agents use), and Linear signed in
 ```
 apps/platform/api/   operator API (api → services → db)  apps/platform/web/  its React + Vite frontend
 packages/db/         shared models + migrations           compose.yaml        db, API and web
+packages/web/        shared frontend: design system, data layer, lint (ADR-0021)
 archive/citizen/     parked citizen app (ADR-0022)
 tests/               backend and tooling tests            scripts/            checks and generators
 specs/               TLA+ models                          docs/adr/           decisions
