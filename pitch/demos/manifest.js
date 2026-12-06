@@ -8,35 +8,35 @@ Pitch.demos = {
       "clip": "clips/mapa",
       "title_es": "Mapa de proyectos",
       "caption_es": "Filtras, vuelas a Kimal y abres su ficha.",
-      "seconds": 16.2
+      "seconds": 16.7
     },
     {
-      "id": "titular",
-      "clip": "clips/titular",
-      "title_es": "Vista del titular",
-      "caption_es": "Su etapa y qué le toca, con la ley.",
-      "seconds": 13.5
+      "id": "ingreso",
+      "clip": "clips/ingreso",
+      "title_es": "El agente revisa antes de presentar",
+      "caption_es": "La empresa corrige su DIA antes del SEA.",
+      "seconds": 24.7
     },
     {
-      "id": "observaciones",
-      "clip": "clips/observaciones",
-      "title_es": "Observaciones del ICSARA",
-      "caption_es": "Responde el ICSARA real, por capítulo.",
-      "seconds": 15.7
+      "id": "guia",
+      "clip": "clips/guia",
+      "title_es": "El agente prepara el ICSARA",
+      "caption_es": "El evaluador incluye, edita y copia.",
+      "seconds": 26
     },
     {
-      "id": "evaluador",
-      "clip": "clips/evaluador",
-      "title_es": "Vista del evaluador",
-      "caption_es": "El ICE espera el cierre de la participación.",
-      "seconds": 14.4
+      "id": "recorrido",
+      "clip": "clips/recorrido",
+      "title_es": "Un expediente, tres actores",
+      "caption_es": "Vecino, SEA y titular avanzan el mismo caso.",
+      "seconds": 42.6
     },
     {
-      "id": "revision",
-      "clip": "clips/revision",
-      "title_es": "Revisión con el agente",
-      "caption_es": "Revisa tu DIA con precedentes del SEA.",
-      "seconds": 18.1
+      "id": "real",
+      "clip": "clips/real",
+      "title_es": "El expediente real",
+      "caption_es": "Kimal: 744 días, reconstruido paso a paso.",
+      "seconds": 16.6
     }
   ]
 };
