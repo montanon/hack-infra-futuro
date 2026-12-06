@@ -22,14 +22,17 @@ const FILTERS: { id: Filter; label: (pending: number, answered: number) => strin
   { id: "all", label: () => "Todas" },
 ];
 
+/** The server takes answers only while a simulated or live case awaits the Adenda. */
+const takesAnswers = (current: Case) =>
+  current.mode !== "replay" && current.state === "awaiting_adenda";
+
 /** One ICSARA's observations to answer: chapters, filter, search, 25 a page, and the filing bar. */
 export function Workspace({ current, icsara, expedienteUrl }: Props) {
   const replay = current.mode === "replay";
-  // The server takes answers only while the case awaits the Adenda; otherwise nothing is sent.
   const { answers, setAnswer, state, tooLong, retry, saved, editable } = useServerAnswers(
     current.id,
     icsara.id,
-    !replay && current.state === "awaiting_adenda"
+    takesAnswers(current)
   );
   const fileAdenda = useFileAdenda(current.id);
   const [view, setView] = useState<View>({ chapter: null, filter: "all", query: "" });
