@@ -127,6 +127,7 @@ export function useProject(id: number | null) {
 
 /** The calls the shared case page makes, read as the citizen (app/case CaseFrameLoaders). */
 export const caseFrameLoaders = {
+  viewer: "vecino",
   getCase: (id: number) => getCase(id, "citizen"),
   // Arrows, so a test's partial mock of the client fails only the call it leaves out.
   getParticipation: (id: number) => getCaseParticipation(id),
