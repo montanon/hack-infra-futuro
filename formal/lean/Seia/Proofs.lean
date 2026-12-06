@@ -33,6 +33,10 @@ theorem dia_needs_no_art_11_effect :
     step table .toBeFiled .fileDia .titular [] = none ∧
     step table .toBeFiled .fileDia .titular ["no_art_11_effect"] = some .filed := by decide +kernel
 
+/-- An agency report never moves a case: every `agency_report` row is a self-loop (HIF-114). -/
+theorem agency_reports_never_move_a_case :
+    table.all (fun t => t.event != .agencyReport || t.target == t.source) = true := by decide +kernel
+
 /-- Every row cites a legal source. -/
 theorem every_row_cites_a_source : table.all (fun t => t.legalSource != "") = true := by decide +kernel
 

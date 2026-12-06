@@ -1,4 +1,4 @@
-# GENERATED from formal/lean (sha256 f4540dec5a6d7bac3411fec8779ef692dcd8743c7cfb525483188fa4e5507d0d) by scripts/gen_fsm.py.
+# GENERATED from formal/lean (sha256 e1805703a13203b9b76a7cf4f3162de3d7e2731e6a207657b442463bbe76fbaa) by scripts/gen_fsm.py.
 # Do not edit: change the Lean table and run `make gen-fsm` (ADR-0018).
 """The SEIA workflow kernel, generated from the Lean transition table (ADR-0018)."""
 
@@ -201,7 +201,7 @@ TERMINAL: frozenset[State] = frozenset(
 CLOCK_STOPPED: frozenset[State] = frozenset({State.AWAITING_ADENDA, State.NEW_PARTICIPATION_ROUND})
 """States in which the legal clock does not run."""
 
-KERNEL_SHA256: str = "f4540dec5a6d7bac3411fec8779ef692dcd8743c7cfb525483188fa4e5507d0d"
+KERNEL_SHA256: str = "e1805703a13203b9b76a7cf4f3162de3d7e2731e6a207657b442463bbe76fbaa"
 """The sha256 of the Lean sources this file was generated from; filled in by scripts/gen_fsm.py."""
 
 TABLE: tuple[Transition, ...] = (
@@ -586,7 +586,16 @@ TABLE: tuple[Transition, ...] = (
         Event.AGENCY_REPORT,
         Actor.OAECA,
         State.ADMITTED,
-        "Ley 19.300 arts. 8, 9 ter; RSEIA art. 107",
+        "Ley 19.300 arts. 8, 9 ter, 81 a; RSEIA arts. 35, 40, 47, 52, 107",
+        (),
+        False,
+    ),
+    Transition(
+        State.AWAITING_ADENDA,
+        Event.AGENCY_REPORT,
+        Actor.OAECA,
+        State.AWAITING_ADENDA,
+        "Ley 19.300 arts. 8, 9 ter, 81 a; RSEIA arts. 35, 40, 47, 52, 107",
         (),
         False,
     ),
@@ -595,7 +604,16 @@ TABLE: tuple[Transition, ...] = (
         Event.AGENCY_REPORT,
         Actor.OAECA,
         State.ADENDA_REVIEW,
-        "Ley 19.300 arts. 8, 9 ter; RSEIA art. 107",
+        "Ley 19.300 arts. 8, 9 ter, 81 a; RSEIA arts. 35, 40, 47, 52, 107",
+        (),
+        False,
+    ),
+    Transition(
+        State.NEW_PARTICIPATION_ROUND,
+        Event.AGENCY_REPORT,
+        Actor.OAECA,
+        State.NEW_PARTICIPATION_ROUND,
+        "Ley 19.300 arts. 8, 9 ter, 81 a; RSEIA arts. 35, 40, 47, 52, 107",
         (),
         False,
     ),

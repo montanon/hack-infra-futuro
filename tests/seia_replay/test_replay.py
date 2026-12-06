@@ -141,11 +141,12 @@ def real_data() -> Path:
 
 
 # Pinned from PR #95's table: a rule change that moves a result fails here, locally.
+# HIF-114 (agency reports while the Adenda is pending or in a new round): +4, +3, +1, +50 accepted.
 REAL = {
-    "2143763121": (State.RCA_FAVOURABLE, 59, 24, 39),
-    "2161802015": (State.ADENDA_REVIEW, 48, 21, 47),
-    "2152236746": (State.WITHDRAWN, 27, 1, 12),
-    "2160211381": (State.DECIDED_ON_FAVOURABLE, 193, 139, 1343),
+    "2143763121": (State.RCA_FAVOURABLE, 63, 20, 39),
+    "2161802015": (State.ADENDA_REVIEW, 51, 18, 47),
+    "2152236746": (State.WITHDRAWN, 28, 0, 12),
+    "2160211381": (State.DECIDED_ON_FAVOURABLE, 243, 89, 1343),
 }
 
 
