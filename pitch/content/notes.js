@@ -26,14 +26,15 @@ Pitch.data.notes = {
         "Ingresó a evaluación ambiental en 2013. Trece años, veintisiete organismos del Estado y más de mil doscientas observaciones ciudadanas después, sigue sin respuesta. Tiene para rato."
       ],
       "copy_es": {
-        "subtitle_es": "Mina y puerto en La Higuera, Región de Coquimbo",
+        "subtitle_es": "Mina y puerto en La Higuera · cada hoja es un año en evaluación",
         "years_es": "en el SEIA, y sigue sin resolverse",
         "obs_es": "observaciones ciudadanas en la evaluación",
         "agencies_es": "organismos del Estado opinaron",
-        "tag_es": "En disputa",
-        "dispute_es": "Hoy sigue en disputa, con solicitudes de invalidación pendientes. Tiene para rato.",
         "source_es": "Fuentes: SEA, Ministerio del Medio Ambiente, La Tercera, CNN Chile (sources.md, D1 a D12)",
-        "years_unit_es": "años"
+        "years_unit_es": "años",
+        "doc_es": "Estudio de Impacto Ambiental · Dominga",
+        "today_es": "hoy",
+        "rato_es": "Tiene para rato."
       }
     },
     "seia-money": {
@@ -52,7 +53,8 @@ Pitch.data.notes = {
         "gdp_es": "del PIB de un año (PIB 2025: US$ {gdp} M)",
         "own_es": "cálculo propio",
         "later_es": "Inversión que podría entrar a Chile, pero sigue esperando.",
-        "foot_es": "Inversión (capex) declarada por los titulares. Fuentes: SEA (5 ene 2026); SEA, Cuenta Pública vía BioBioChile (30 jul 2026); PIB: Banco Mundial."
+        "foot_es": "Inversión (capex) declarada por los titulares. Fuentes: SEA (5 ene 2026); SEA, Cuenta Pública vía BioBioChile (30 jul 2026); PIB: Banco Mundial.",
+        "coin_es": "Cada moneda ≈ US$ {n} M"
       }
     },
     "cost": {
@@ -70,7 +72,7 @@ Pitch.data.notes = {
         "law_sub_es": "≈ 6 meses",
         "real_es": "Lo que pasa en la realidad (2025)",
         "real_val_es": "{n} días",
-        "real_sub_es": "más de 2 años",
+        "real_sub_es": "≈ {m} meses: más de 2 años",
         "late_es": "de los proyectos, <b>fuera de plazo</b>",
         "cost_kicker_es": "Costo de esperar, cada año",
         "cost_es": "US$ {lo} – {hi} M",
@@ -95,46 +97,66 @@ Pitch.data.notes = {
       }
     },
     "seia-delay": {
-      "title_es": "Muchos actores, un mismo expediente",
-      "slotMs": 24000,
+      "title_es": "El expediente va y viene",
+      "slotMs": 30000,
       "notes_es": [
-        "¿Por qué tarda tanto? Porque en un mismo expediente participan muchos: el titular, el SEA, decenas de servicios públicos, la ciudadanía, el Comité de Ministros y los tribunales. Cada observación abre otra ronda. Dos de cada tres días, el expediente espera respuestas del titular. Y en un año se descartaron seiscientas sesenta observaciones que no correspondían."
+        "¿Por qué tarda tanto? El titular ingresa su estudio al SEA, que lo envía a decenas de servicios públicos y a la ciudadanía.",
+        "Vuelven las observaciones. El titular responde con una adenda, y empieza otra ronda. Dos de cada tres días, el expediente espera al titular.",
+        "Y si hay desacuerdo, llega al Comité de Ministros y a los tribunales. En un año se descartaron seiscientas sesenta observaciones que no correspondían."
       ],
       "copy_es": {
-        "subtitle_es": "Titular · SEA · servicios públicos · ciudadanía · Comité de Ministros · tribunales",
-        "loop_es": "otra ronda",
-        "chips_es": [
-          "Revisión previa del expediente",
-          "Anticipar observaciones",
-          "Respuestas guiadas",
-          "Alertas de plazo",
-          "Riesgo de reclamación",
-          "Seguimiento del caso"
+        "subtitle_es": "Muchos actores trabajan sobre un mismo expediente",
+        "scheme_es": "esquema simplificado",
+        "center_es": "El expediente",
+        "actors_es": [
+          "Titular (empresa)",
+          "SEA",
+          "Servicios públicos",
+          "Ciudadanía",
+          "Comité de Ministros",
+          "Tribunales"
         ],
-        "wait_kicker_es": "Tiempo perdido en idas y vueltas",
+        "steps_es": [
+          "El titular ingresa su estudio al SEA",
+          "El SEA consulta a decenas de servicios públicos y a la ciudadanía",
+          "Vuelven las observaciones: el titular debe responder",
+          "El titular responde (Adenda)… y empieza otra ronda",
+          "Si hay desacuerdo: Comité de Ministros y tribunales"
+        ],
+        "days_es": "días en evaluación: promedio de un EIA en 2025",
         "wait_big_es": "2 de cada 3",
-        "wait_es": "de los días, el expediente espera respuestas del titular (2 expedientes de referencia)",
-        "obs_kicker_es": "Trabajo que no suma",
-        "obs_es": "observaciones descartadas por improcedentes",
-        "obs_sub_es": "en {n} informes, en un año (may 2025 – may 2026)"
+        "wait_es": "días, el expediente espera respuestas del titular (2 expedientes de referencia)",
+        "obs_es": "observaciones descartadas por improcedentes en un año (may 2025 – may 2026)"
       }
     },
     "solution": {
-      "title_es": "Una plataforma, tres miradas",
-      "slotMs": 16000,
+      "title_es": "Nuestra solución",
+      "slotMs": 24000,
       "notes_es": [
-        "Nuestra propuesta: una sola plataforma donde titular, Estado y ciudadanía ven el mismo expediente, con un agente que conoce el SEIA y recomienda en cada etapa: antes de ingresar, en cada ronda y antes de la decisión."
+        "Hoy cada actor trabaja con su propia versión y el expediente va y viene.",
+        "Nuestra solución: una sola plataforma donde titular, Estado y ciudadanía ven el mismo expediente.",
+        "Y un agente que conoce el SEIA revisa antes de ingresar, anticipa observaciones, guía las respuestas y avisa los plazos. Menos rondas, menos espera."
       ],
       "copy_es": {
-        "subtitle_es": "Titular, Estado y ciudadanía sobre el mismo expediente, con ayuda en cada paso",
+        "subtitle_es": "El problema que resolvemos y cómo",
         "tag_es": "propuesta",
-        "brackets_es": [
-          "Antes de ingresar",
-          "En cada ronda",
-          "Antes de la decisión",
-          "Si hay recurso"
+        "before_es": "Hoy",
+        "after_es": "Con nuestra plataforma",
+        "who_es": [
+          "Titular",
+          "Estado",
+          "Ciudadanía"
         ],
-        "caption_es": "Cada etapa recibe su recomendación antes de convertirse en una ronda más."
+        "before_cap_es": "Cada uno con su versión. El expediente va y viene.",
+        "shared_es": "Un solo expediente",
+        "agent_es": "Un agente que conoce el SEIA",
+        "checks_es": [
+          "Revisa el expediente antes de ingresarlo",
+          "Anticipa las observaciones",
+          "Guía las respuestas",
+          "Avisa los plazos"
+        ],
+        "after_cap_es": "Menos rondas, menos espera."
       }
     },
     "savings": {
@@ -154,7 +176,7 @@ Pitch.data.notes = {
     },
     "demo": {
       "title_es": "La plataforma hoy",
-      "slotMs": 36000,
+      "slotMs": 24000,
       "notes_es": [
         "Y no es una maqueta: se los mostramos funcionando."
       ],

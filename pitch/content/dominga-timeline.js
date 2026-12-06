@@ -1,5 +1,5 @@
-/* Dominga: five milestones for slide 2 (shortened for the 3-minute cut; full list in sources.md D1-D12). `src` is the ID in pitch/sources.md; `kind` sets the colour,
-   `side` and `cx` place the card (stage px).
+/* Dominga: five milestones for slide 2 (shortened for the 3-minute cut; full list in sources.md D1-D12). `src` is the ID in pitch/sources.md; `kind` sets the stamp colour
+   (the 2013 filing is the bottom of the pile, every other event is a stamp on the expediente).
    Strict JSON after the `=` (tests parse it). */
 Pitch.data.dominga = {
   "filed": "2013-09-13",
@@ -7,9 +7,6 @@ Pitch.data.dominga = {
   "events": [
     {
       "id": "ingreso",
-      "side": "up",
-      "cx": 290,
-      "w": 280,
       "date": "2013-09-13",
       "kind": "filed",
       "short_es": "2013",
@@ -18,9 +15,6 @@ Pitch.data.dominga = {
     },
     {
       "id": "coeva17",
-      "side": "down",
-      "cx": 620,
-      "w": 260,
       "date": "2017-03-09",
       "kind": "reject",
       "short_es": "2017",
@@ -29,9 +23,6 @@ Pitch.data.dominga = {
     },
     {
       "id": "coeva21",
-      "side": "up",
-      "cx": 1000,
-      "w": 260,
       "date": "2021-08-11",
       "kind": "approve",
       "short_es": "2021",
@@ -40,9 +31,6 @@ Pitch.data.dominga = {
     },
     {
       "id": "comite23",
-      "side": "down",
-      "cx": 1300,
-      "w": 300,
       "date": "2023-01-18",
       "kind": "reject",
       "short_es": "2023 y 2025",
@@ -51,9 +39,6 @@ Pitch.data.dominga = {
     },
     {
       "id": "disputa",
-      "side": "up",
-      "cx": 1690,
-      "w": 280,
       "date": "2026-12-06",
       "kind": "dispute",
       "short_es": "Hoy",

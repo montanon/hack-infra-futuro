@@ -19,7 +19,8 @@ expediente y puede ser más eficiente (cuánto).
 `zoom` (globo a Dominga) → `dominga` (13 años en el SEIA) → `seia-money` (lo que está en juego) → `cost` (estamos
 perdiendo plata, 3 clics) → `people` (empleos y comunidades) → `seia-delay` (muchos actores) → `solution` → `savings`
 (cuánto más eficiente) → `demo` (anuncia la demo en vivo mientras no haya clips) → `close` → `sources` (siempre última).
-`scenes/s06b-benchmark.js` sigue en el repositorio pero fuera de este corte de 3 minutos.
+`scenes/s06b-benchmark.js` y `scenes/diagram.js` siguen en el repositorio pero fuera de este corte de 3 minutos.
+Los íconos de los dibujos están en `scenes/icons.js`.
 Guion y tiempos en `content/notes.js`; cifras en `content/figures.js` (IDs de `sources.md`).
 La petición final (`ask_es`) es provisional. La escena `demo` se omite mientras `demos/manifest.js` esté vacío.
 

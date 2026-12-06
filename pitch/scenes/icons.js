@@ -1,0 +1,23 @@
+/* Small line-art icons shared by the explanatory scenes (actors of the SEIA, documents, stamps).
+   Each returns an SVG string drawn in a 64x64 box with currentColor, so CSS sets the colour. */
+(function () {
+  "use strict";
+  var S = function (body) { return '<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">' + body + "</svg>"; };
+  Pitch.icons = {
+    company: S('<path d="M8 56V30l14 8V30l14 8V16h10v40z"/><path d="M8 56h48"/><path d="M40 10h4v6"/>'),
+    sea: S('<path d="M8 24L32 10l24 14z"/><path d="M14 28v20M26 28v20M38 28v20M50 28v20"/><path d="M8 54h48"/>'),
+    services: S('<rect x="6" y="26" width="16" height="28" rx="2"/><rect x="24" y="14" width="16" height="40" rx="2"/><rect x="42" y="30" width="16" height="24" rx="2"/><path d="M11 34h6M11 42h6M29 22h6M29 30h6M29 38h6M47 38h6M47 46h6"/>'),
+    people: S('<circle cx="22" cy="20" r="7"/><path d="M8 52v-6a14 14 0 0 1 28 0v6"/><circle cx="44" cy="24" r="6"/><path d="M38 52v-4a12 12 0 0 1 20-8"/>'),
+    ministers: S('<circle cx="16" cy="22" r="6"/><circle cx="32" cy="18" r="6"/><circle cx="48" cy="22" r="6"/><path d="M6 54h52M10 54V40h44v14"/>'),
+    court: S('<path d="M32 10v44M18 54h28"/><path d="M12 20h40"/><path d="M12 20l-7 16h14zM52 20l-7 16h14z"/>'),
+    doc: S('<path d="M16 6h22l12 12v40H16z"/><path d="M38 6v12h12"/><path d="M23 30h18M23 38h18M23 46h12"/>'),
+    screen: S('<rect x="6" y="10" width="52" height="34" rx="3"/><path d="M22 54h20M32 44v10"/>'),
+    agent: S('<rect x="14" y="20" width="36" height="28" rx="8"/><circle cx="26" cy="34" r="3"/><circle cx="38" cy="34" r="3"/><path d="M32 20v-8M28 12h8"/><path d="M8 32v6M56 32v6"/>'),
+    check: S('<path d="M12 34l12 12 28-28"/>'),
+    clock: S('<circle cx="32" cy="34" r="22"/><path d="M32 20v14l10 6"/><path d="M26 6h12"/>'),
+  };
+  /* An icon inside a positioned element: Pitch.icon(parent, "sea", "cls", "left:..;top:..") */
+  Pitch.icon = function (parent, name, cls, style) {
+    return Pitch.util.el("div", { class: "ico " + (cls || ""), style: style || "", html: Pitch.icons[name] }, parent);
+  };
+})();

@@ -1,0 +1,77 @@
+/* Explanatory drawings: icons, Dominga's pile and stamps, coins, calendars, actors, before/after, circles */
+.ico { position: absolute; width: 64px; height: 64px; }
+.ico svg { width: 100%; height: 100%; display: block; }
+/* Dominga */
+.dom-years { left: 110px; top: 190px; }
+.dom-years .big { font-size: 150px; }
+.dom-years-u { font-family: var(--font-display); font-weight: var(--weight-bold); font-size: 64px; color: var(--c-blue); }
+.dom-years .note { font-size: var(--text-sm); margin-top: 4px; }
+.dom-sheet { width: 380px; height: 26px; border-radius: 4px; background: var(--c-surface); border: 1px solid var(--c-line); box-shadow: 0 2px 4px rgba(11, 31, 58, .08);
+  background-image: linear-gradient(to right, var(--c-line) 0 60%, transparent 60%); background-size: 70% 3px; background-repeat: no-repeat; background-position: 24px 11px; }
+.dom-pile-y { font-size: var(--text-xs); color: var(--c-muted); font-family: var(--font-mono); }
+.dom-doc { left: 640px; top: 200px; width: 580px; height: 760px; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: 6px; box-shadow: var(--shadow); padding: 40px 44px; }
+.dom-doc > i { display: block; height: 12px; border-radius: 6px; background: var(--c-line); margin: 0 0 34px; }
+.dom-doc-h { position: static; font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-md); margin-bottom: 36px; color: var(--c-fg); }
+.stamp { position: absolute; padding: 8px 22px; border: 5px solid currentColor; border-radius: 10px; background: rgba(255, 255, 255, .88); text-align: center; text-transform: uppercase; letter-spacing: .06em; }
+.stamp b { display: block; font-family: var(--font-display); font-size: 34px; line-height: 1.05; }
+.stamp span { display: block; font-size: var(--text-sm); font-weight: var(--weight-bold); }
+.dom-fact { left: 1290px; width: 520px; height: 200px; padding: 24px 28px 24px 120px; }
+.dom-fact .ico { left: 30px; top: 30px; }
+.dom-fact .big { font-size: 84px; }
+.dom-fact-t { font-size: var(--text-sm); color: var(--c-muted); }
+.dom-rato { left: 1290px; top: 790px; font-family: var(--font-display); font-weight: var(--weight-bold); font-size: 64px; color: var(--c-red); }
+/* Coins */
+.coin { width: 300px; height: 40px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .55); box-shadow: 0 4px 0 rgba(11, 31, 58, .25); }
+.coin.blue { background: var(--c-blue); } .coin.yellow { background: var(--c-yellow); }
+.money-clock { left: 1050px; top: 640px; width: 96px; height: 96px; }
+/* Calendars */
+.cal-row { left: 110px; right: 110px; height: 140px; }
+.cal-row > * { position: absolute; }
+.cal-grid { left: 560px; top: 0; }
+.cal { position: absolute; width: 72px; height: 62px; border-radius: 8px; background: var(--c-surface); border: 2px solid currentColor; }
+.cal::before { content: ""; position: absolute; left: -2px; right: -2px; top: -2px; height: 16px; border-radius: 8px 8px 0 0; background: currentColor; }
+/* Actors around the expediente */
+.actor { width: 190px; text-align: center; z-index: 2; }
+.actor .ico { position: relative; margin: 0 auto 8px; width: 96px; height: 96px; padding: 14px; border-radius: 50%; background: var(--c-surface); border: 1px solid var(--c-line); box-shadow: var(--shadow); box-sizing: border-box; }
+.actor span { display: block; font-size: var(--text-xs); font-weight: var(--weight-bold); line-height: 1.15; }
+.hub-center { width: 160px; text-align: center; z-index: 2; }
+.hub-center .ico { position: relative; margin: 0 auto; width: 130px; height: 130px; }
+.hub-center b { display: block; font-size: var(--text-sm); }
+.tokens { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.tok { position: absolute; left: 0; top: 0; width: 30px; height: 38px; border-radius: 4px; box-shadow: 0 2px 6px rgba(11, 31, 58, .25); }
+.tok.doc { background: var(--c-blue); } .tok.obs { background: var(--c-red); width: 26px; height: 26px; border-radius: 6px; }
+.steps { left: 1150px; top: 200px; width: 660px; }
+.step { position: relative; display: flex; gap: 18px; align-items: baseline; font-size: var(--text-sm); line-height: 1.25; margin-bottom: 20px; }
+.step b { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--c-line); color: var(--c-fg); font-size: 24px; display: grid; place-items: center; }
+.step.on b { background: var(--c-blue); color: var(--c-surface); }
+.hub-clock { left: 1150px; top: 660px; width: 660px; height: 116px; padding: 14px 22px 14px 96px; display: flex; align-items: center; gap: 18px; }
+.hub-clock .ico { left: 18px; top: 20px; width: 60px; height: 60px; }
+.hub-clock .big { font-size: 60px; }
+.hub-clock .note { font-size: var(--text-xs); }
+.hub-fact { top: 800px; width: 320px; height: 200px; padding: 14px 20px; }
+.hub-fact .big { font-size: 44px; white-space: nowrap; }
+.hub-fact .note { font-size: 21px; }
+/* Before / after */
+.split-line { left: 958px; top: 200px; width: 3px; height: 780px; background: var(--c-line); }
+.split-h { top: 190px; font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-lg); }
+.split-cap { top: 930px; width: 800px; font-size: var(--text-md); }
+.actor.small .ico { width: 84px; height: 84px; padding: 12px; }
+.ico.copy { width: 60px; height: 60px; }
+.ico.copy em { position: absolute; right: -6px; bottom: -4px; font: 700 18px var(--font-body); font-style: normal; background: var(--c-surface); border-radius: 6px; padding: 0 4px; }
+.shared { left: 1135px; top: 470px; width: 200px; text-align: center; z-index: 2; background: var(--c-surface); border: 3px solid var(--c-green); border-radius: var(--radius); padding: 14px 10px; box-shadow: var(--shadow); }
+.shared .ico { position: relative; margin: 0 auto 4px; width: 80px; height: 80px; }
+.shared b { font-size: var(--text-xs); }
+.agent { left: 1480px; top: 270px; width: 340px; padding: 22px 24px; }
+.agent-h { position: relative; display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.agent-h .ico { position: relative; flex: none; width: 60px; height: 60px; }
+.agent-h b { font-size: var(--text-sm); line-height: 1.2; }
+.agent-c { position: relative; display: flex; gap: 10px; align-items: flex-start; font-size: var(--text-xs); line-height: 1.25; margin: 0 0 16px; }
+.agent-c .ico { position: relative; flex: none; width: 30px; height: 30px; }
+/* Savings circles */
+.bub-col { top: 400px; width: 320px; height: 520px; }
+.bub-col > * { position: absolute; }
+.bub { border-radius: 50%; background: var(--c-green); opacity: .9; box-shadow: var(--shadow); }
+.bub.empty { background: none; border: 3px dashed var(--c-line); box-shadow: none; }
+.bub-v { left: 0; right: 0; text-align: center; font-size: var(--text-md); color: var(--c-fg); }
+.bub-l { left: 0; right: 0; text-align: center; font-size: var(--text-xs); color: var(--c-muted); line-height: 1.25; }
+.save-how { top: 950px; }
