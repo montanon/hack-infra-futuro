@@ -104,7 +104,10 @@ export function SignInPage({ status, onSignIn, onRetry, devHref }: Props) {
           <Heading level={1} size="xl" id="ingresar-title">
             Entra con tu cuenta y ve el expediente <em>desde tu rol</em>
           </Heading>
-          <StatusBlock status={status} onSignIn={onSignIn} onRetry={onRetry} />
+          {/* Only the dev links on the cards pick a role; without them there is nothing to point at. */}
+          {(status.kind !== "pickRole" || devHref !== undefined) && (
+            <StatusBlock status={status} onSignIn={onSignIn} onRetry={onRetry} />
+          )}
         </Stack>
       </section>
       <Grid min="var(--size-grid-min)" gap={6}>
