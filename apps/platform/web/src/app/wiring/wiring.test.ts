@@ -95,6 +95,18 @@ describe("each role's wiring", () => {
     ]);
   });
 
+  it("mounts the shared case workspace as the evaluador's Casos, with «Abrir por número»", async () => {
+    const view = EVALUADOR_SCREENS[0]?.view;
+    if (view === undefined) throw new Error("no evaluador screen");
+    renderWithQuery(
+      createElement(ToastProvider, null, createElement(Suspense, null, createElement(view)))
+    );
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Casos" })).toBeInTheDocument();
+    expect(screen.getByRole("form", { name: "Abrir un caso" })).toBeInTheDocument();
+    expect(api.listCases).toHaveBeenCalled();
+  });
+
   it("gives the vecino and the titular their Mis proyectos", () => {
     expect(summary(VECINO_SCREENS)).toEqual([
       { id: "vecino", label: "Mis proyectos", roles: ["vecino"] },

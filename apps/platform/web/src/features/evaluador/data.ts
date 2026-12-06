@@ -3,10 +3,24 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@hif/web/qu
 
 import { useRef } from "react";
 
-import { applyCaseEvent, getCase, listCases, newIdempotencyKey } from "@/api/client";
+import {
+  applyCaseEvent,
+  getCase,
+  getProject,
+  isFollowingCase,
+  listCaseDocuments,
+  listCaseIcsaras,
+  listCases,
+  newIdempotencyKey,
+  setFollowingCase,
+} from "@/api/client";
 import type { Case, CaseEventRequest, CaseSummary } from "@/api/client";
+import { getCaseParticipation } from "@/api/participation";
 
-export type { Case, StepRejected } from "@/api/client";
+import { moveGroups } from "./moveGroups";
+
+export type { Case, CaseDocument, Icsara, StepRejected } from "@/api/client";
+export type { ParticipationWindow } from "@/api/participation";
 export type Move = Case["enabled"][number];
 export type TimelineEntry = Case["history"][number];
 /** Anyone who may take a step from the platform; the clock is the system's own. */
@@ -16,6 +30,8 @@ export type CaseActor = Exclude<CaseEventRequest["actor"], "clock">;
 const caseKey = (caseId: number) => ["evaluador", "case", caseId] as const;
 /** Every actor's queue; a step taken may move a case in or out of any of them. */
 const queueKey = ["evaluador", "queue"] as const;
+/** app/case's frame and app/workspace's list cache under these prefixes; a step stales both. */
+const APP_KEYS = [["case-frame"], ["workspace"]] as const;
 
 /**
  * Whether the case is a demo run. `mode` joins CaseOut with HIF-139 (#134); until the schema
@@ -64,6 +80,8 @@ export function useTakeMove(caseId: number, actor: CaseActor) {
       if (outcome.ok) client.setQueryData(query.queryKey, outcome.case);
       void client.invalidateQueries({ queryKey: caseKey(caseId) });
       void client.invalidateQueries({ queryKey: queueKey });
+      // The case page's frame (ribbon, deadlines) and the workspace's rows cache under app/'s keys.
+      for (const queryKey of APP_KEYS) void client.invalidateQueries({ queryKey });
     },
   });
 }
@@ -112,14 +130,61 @@ export function byDeadline(cases: readonly QueueCase[]): QueueCase[] {
   );
 }
 
-/**
- * One ICSARA observation (S5 tables) as the screen shows it. A view model, not an API type: once
- * HIF-142's `GET /api/cases/{id}/icsara` is in the schema, a query here maps its rows to this.
- */
-export interface IcsaraObservation {
-  key: string;
-  chapter: string;
-  number: string;
-  /** SEA's text; null where only the numbering is loaded. */
-  text: string | null;
+/** The API calls the case page's frame makes, reading the case as `actor` (app/case loaders). */
+export function frameLoaders(actor: CaseActor) {
+  return {
+    viewer: `evaluador:${actor}`,
+    getCase: (caseId: number) => getCase(caseId, actor),
+    getParticipation: getCaseParticipation,
+    getProject,
+    listDocuments: listCaseDocuments,
+  };
+}
+
+/** The API calls the case list makes (app/workspace's CaseSource). */
+export const caseSource = {
+  listCases: (filters: Parameters<typeof listCases>[0]) => listCases(filters),
+  getCase: (caseId: number, actor?: CaseEventRequest["actor"]) => getCase(caseId, actor),
+  isFollowing: (caseId: number) => isFollowingCase(caseId),
+  setFollowing: (caseId: number, following: boolean) => setFollowingCase(caseId, following),
+};
+
+/** "Te toca" for the evaluador: the first move of "Ahora te toca" (moveGroups), or nothing. */
+export function evaluadorNextMove(detail: Case): { label: string } | null {
+  const first = moveGroups(detail).find((g) => g.key === "now")?.moves[0];
+  return first === undefined ? null : { label: first.label };
+}
+
+/** The case's ICSARAs with their observations (`GET /cases/{id}/icsara`). */
+export function useCaseIcsaras(caseId: number) {
+  return useQuery({
+    queryKey: ["evaluador", "icsara", caseId],
+    queryFn: () => listCaseIcsaras(caseId),
+  });
+}
+
+/** The case's participation windows with the observations each received. */
+export function useCaseParticipation(caseId: number) {
+  return useQuery({
+    queryKey: ["evaluador", "participation", caseId],
+    queryFn: () => getCaseParticipation(caseId),
+  });
+}
+
+/** The e-SEIA page of the project's newest expediente, once its project is known; else null. */
+export function useExpedienteUrl(projectId: number | null) {
+  return useQuery({
+    queryKey: ["evaluador", "expediente-url", projectId],
+    queryFn: async () =>
+      projectId === null ? null : ((await getProject(projectId)).expedientes[0]?.url ?? null),
+    enabled: projectId !== null,
+  });
+}
+
+/** The documents uploaded to the case. */
+export function useCaseDocuments(caseId: number) {
+  return useQuery({
+    queryKey: ["evaluador", "documents", caseId],
+    queryFn: () => listCaseDocuments(caseId),
+  });
 }
