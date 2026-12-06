@@ -1,0 +1,582 @@
+{
+  "problems": [
+    {
+      "id": "R2-C1-001",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "reiterated",
+      "summary": "Se reitera la observación 2 del ICSARA, respecto de presentar un plano, a escala adecuada con la ubicación donde fue tomada cada fotografía e identificación de la instalación o sector que muestra la fotografía, junto con las partes y obras del proyecto existente y del Proyecto. Adicionalmente, se…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-002",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1#Anexo A-02"
+      ],
+      "outcome": "complement",
+      "summary": "En el plano “33 Cuadro superficies” adjunto en el Anexo A-02 de la Adenda, el bloque E donde se emplazará el Proyecto se encuentra divido en 3 partes. Al respecto, se solicita al Titular aclarar lo anterior, en atención que en la respuesta 1 de la Adenda, entre otras, se declara que el Proyecto se…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-003",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "reiterated",
+      "summary": "Se reitera la observación 10 del ICSARA, respecto de aclarar en una tabla resumen, cuál es la cantidad (l/s) y origen del recurso hídrico del proyecto existente. Se solicita utilizar la siguiente planilla, con la estructura de datos señalada a continuación: Fase Origen Periodo Consumo…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-004",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "En la respuesta 13 de la Adenda, el Titular declara que: “(...)la instalación y habilitación de equipos corresponden a actividades para la fase de operación, al igual que el retiro de los seguros de los estanques de combustible.”. Al respecto, se solicita al Titular indicar qué equipos se…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-005",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "Respecto de la respuesta 15 de la Adenda, se indica al Titular que deberá contar con un programa sistemático y detallado relacionado a las horas de uso de los 16 grupos electrógenos y mantención preventiva, de tal forma de evitar emisiones de gases de hidrocarburos por mala combustión interna del…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-006",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "reiterated",
+      "summary": "Se reitera la observación 27 del ICSARA, en cuanto a indicar el flujo máximo horario de vehículos del proyecto existente y de la fase de operación y cierre del Proyecto. Además, se solicita al Titular completar la información requerida en la siguiente tabla para el proyecto existente, independiente…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-007",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se reitera la observación 14 y 29.2 del ICSARA, respecto si el Proyecto generará residuos líquidos por concepto de lavado de equipos, o sistemas de enfriamiento, aguas de casino, u otros, estimando el volumen a generar y describiendo cómo se dará tratamiento y disposición a esos residuos.",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-008",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "En caso que el Proyecto generará residuos líquidos, se reitera la observación 29.2 del ICSARA, y se solicita al Titular ampliar la presentación, respecto de la gestión de residuos líquidos que pudiesen generarse en la fase de operación del Proyecto, producto de eventuales mantenciones del sistema…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-009",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "reiterated",
+      "summary": "Se reitera la observación 32 del ICSARA, respecto de presentar la caracterización cualitativa y cuantitativa (ton/mes) de los residuos sólidos (domésticos, industriales, peligrosos, entre otros) generados por el proyecto existente, conforme al siguiente formato: Actividad Residuo Tipo Cantidad…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-010",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "En base a las respuestas 31, 35, 45 y 46 de la Adenda, y tomando en consideración que dentro del sitio del Proyecto existen diferentes canales de regadíos, es una zona de acuífero somero, y que el nivel estático se encuentra a 5 metros de profundidad, e independiente que la mantención de las…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-011",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "En cuanto a la respuesta 46 de la Adenda, téngase presente que el Titular será responsable que el manejo y disposición final de los residuos peligrosos durante la fase de cierre cumpla con la normativa aplicable, sin perjuicio que lo anterior sea ejecutado por un tercero.",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-012",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "En el registro fotográfico adjunto en el Anexo 1, parte 5 de la Adenda, 1.4.3 Además, y las imágenes de Google Earth se observan en los patios del condominio industrial MEGAFLEX y en la parte anterior a la nave del Data Center, una cantidad considerable de residuos. Al respecto, se solicita al…",
+      "agency": null
+    },
+    {
+      "id": "R2-C2-013",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.10",
+        "adenda1#Anexo A-06"
+      ],
+      "outcome": null,
+      "summary": "En la forma de cumplimiento del D.S. Nº47/1992, del MINVU, artículo 5.8.3 Nº4 que se presenta en el punto 1.10 del Anexo A-06 de la Adenda, se solicita al Titular ampliar y detallar la forma que dará cumplimiento al citado Decreto durante la fase de operación y cierre, por separado. Asimismo, se…",
+      "agency": null
+    },
+    {
+      "id": "R2-C2-014",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.10",
+        "adenda1#Anexo A-06"
+      ],
+      "outcome": null,
+      "summary": "En la forma de cumplimiento del D.S. Nº47/1992, del MINVU, artículo 5.8.3 y 5.8.5 (emisiones atmosféricas), que se presenta en el punto 1.10 del Anexo A-06 de la Adenda, se solicita al Titular ampliar y detallar la forma que dará cumplimiento al citado Decreto durante la fase de operación y cierre,…",
+      "agency": null
+    },
+    {
+      "id": "R2-C2-015",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "En la respuesta 42.2 de la Adenda, el Titular declara que se proyectan 48 hr/año de operación de los grupos electrógenos de respaldo, luego estas horas de operación o las que en la práctica se diesen, deberán estar respaldado por un horómetro, el cual deberá ser inviolable y sin vuelta a cero de…",
+      "agency": null
+    },
+    {
+      "id": "R2-C2-016",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "En el estudio de emisiones atmosféricas adjunto en el AnexoA-04 de la Adenda, el Titular no indica si los grupos electrógenos serán utilizados en horas punta en época de invierno, bajo convenio con la distribuidora eléctrica, pues se entiende que las horas de operación señaladas corresponderían a…",
+      "agency": null
+    },
+    {
+      "id": "R2-C2-017",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.10",
+        "adenda1#Anexo A-06"
+      ],
+      "outcome": "complement",
+      "summary": "En la forma de cumplimiento de la Ley Nº17.288/1970 y del D.S. Nº484/1990, ambos del MINEDUC, que se presenta en el punto 1.10 del Anexo A-06 de la Adenda, el Titular declara que: “Si durante la ejecución de cualquiera de las actividades de la fase de construcción, del Proyecto, se produce algún…",
+      "agency": null
+    },
+    {
+      "id": "R2-C3-018",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "pas",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.11",
+        "adenda1#Anexo A-06",
+        "adenda1#Anexo A-02"
+      ],
+      "outcome": "complement",
+      "summary": "En relación a los antecedentes técnicos y formales del PAS del artículo 140 del D.S. Nº40/2012, del MMA, que se presentan en la respuesta 44 y Anexo A-06 de la Adenda, se tienen las siguientes observaciones: 18.1. En cuanto al literal a.1) sobre el emplazamiento de almacenamiento de residuos no…",
+      "agency": null
+    },
+    {
+      "id": "R2-C3-019",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "pas",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "En caso que el Proyecto requiera de un sitio de almacenamiento de residuos no peligrosos para el manejo de los residuos en los patios del condominio industrial MEGAFLEX y en la parte anterior a la nave del Data Center, de acuerdo a lo observado en el registro fotográfico adjunto en el Anexo 1,…",
+      "agency": null
+    },
+    {
+      "id": "R2-C3-020",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "pas",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap48#48.4",
+        "dia-cap48#48.5",
+        "adenda1#Anexo A-04"
+      ],
+      "outcome": "complement",
+      "summary": "En relación a los antecedentes del pronunciamiento del artículo 161 del D.S. Nº40/2012, del MMA, que se presentan en la respuesta 48 de la Adenda, se tienen las siguientes observaciones: 20.1. Se solicita al Titular aclarar si las 5 bodegas de almacenamiento para clientes son parte del Proyecto.…",
+      "agency": null
+    },
+    {
+      "id": "R2-C4-021",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": ".En atención a las observaciones efectuadas en el presente ICSARA Complementario, se solicita al Titular actualizar las fechas de inicio y termino de cada una de las fases del Proyecto acorde a la siguiente tabla: Tabla Cronología de las fases del Proyecto o actividad Fase de Construcción Fecha…",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-022",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se reitera el punto 50 del ICSARA, y se solicita al Titular actualizar, en los casos que correspondan, el análisis de los artículos 5 al 10 del D.S. N° 40/2012, del MMA, considerando la suma de los impactos del proyecto existente y el presente Proyecto, de acuerdo a lo establecido en el artículo 11…",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-023",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "En relación a la respuesta 53.3 de la Adenda, se solicita al Titular superponer el AI del medio humano definitiva sobre la indicada en la Figura 11 de la Adenda.",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-024",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap53#53.4"
+      ],
+      "outcome": "reiterated",
+      "summary": "En relación a la respuesta 53.4 de la Adenda, se reitera al Titular la solicitud del punto 53.4 del ICSARA, respecto de los instrumentos de recolección de información aplicados, sus respectivas pautas (pauta guía de la observación, pautas de entrevistas, y set de preguntas del cuestionario…",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-025",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.9",
+        "adenda1#Anexo A-06"
+      ],
+      "outcome": null,
+      "summary": "Se solicita al Titular actualizar el análisis del artículo 5 del D.S. Nº40/2012, del MMA, que se presenta en el punto 1.9 del Anexo A-06 de la Adenda, considerando las observaciones del presente ICSARA sobre los residuos sólidos y líquidos. Artículo 6 del D.S. N° 40/2012, del MMA",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-026",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.9",
+        "adenda1#Anexo A-06"
+      ],
+      "outcome": null,
+      "summary": "Se solicita al Titular actualizar el análisis del artículo 6 del D.S. Nº40/2012, del MMA, que se presenta en el punto 1.9 del Anexo A-06 de la Adenda, considerando las observaciones del presente ICSARA sobre los residuos sólidos y líquidos. Artículo 7 del D.S. N° 40/2012, del MMA",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-027",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "Respecto a la respuesta 27 de la Adenda, y la Tabla 5 de la citada respuesta, se solicita al Titular presentar un análisis que permita identificar cómo se relaciona el Proyecto con los tiempos de desplazamientos (segundos y/o minutos) presentes en el AI del medio humano, con el fin de descartar los…",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-028",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap3#3.13.3"
+      ],
+      "outcome": "reiterated",
+      "summary": "En relación a la respuesta 61 de la Adenda, se reitera la solicitud al Titular del punto 61 del ICSARA y responder cada una de las observaciones por separado, toda vez que en la citada respuesta solamente hace referencia a una actualización de descarte de los artículos 5 al 10 del D.S. Nº40/25012,…",
+      "agency": null
+    },
+    {
+      "id": "R2-C6-029",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "En consideración a lo declarado en la DIA y la Adenda, “Ficha Resumen” y a lo establecido en el artículo 19, letra f) del D.S. N° 40/2012, del MMA, el Titular deberá actualizar los antecedentes presentados en virtud de las observaciones del presente ICSARA para todas las fases del Proyecto,…",
+      "agency": null
+    },
+    {
+      "id": "R2-C12-030",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "En la actualización de la ficha resumen, se solicita al Titular considerar solamente las partes, obras y acciones del Proyecto en evaluación en el capítulo de descripción de proyecto.",
+      "agency": null
+    },
+    {
+      "id": "R2-C7-031",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Téngase presente que en el sitio del Proyecto se deberán tomar todas las medidas preventivas y/o correctivas para evitar emisiones, emanaciones y/o contaminantes atmosféricos, de cualquiera naturaleza, incluidas la reducción de las emisiones de radiación electromagnética a partir de las salas…",
+      "agency": null
+    },
+    {
+      "id": "R2-C7-032",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se aclarar al Titular que no puede traspasar la responsabilidad del traslado de los residuos no peligrosos a terceros, debiendo cumplir con lo señalado en el artículo 19 del D.S. Nº594/1999, del MINSAL, es decir, deberá solicitar a la SEREMI de Salud, RMS, la autorización para la disposición final…",
+      "agency": null
+    },
+    {
+      "id": "R2-C7-033",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "otras",
+      "kind": "missing_mandatory",
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap44#44.2",
+        "dia-cap1#1.8.10.2"
+      ],
+      "outcome": null,
+      "summary": "Se reitera la letra c) del punto 44.2 del ICSARA, en atención que el Titular no adjunta en la Adenda el comprobante de cancelación y/o llenado del formulario para almacenamiento de residuos no peligrosos: En el punto 1.8.10.2 de la DIA, el Titular declara que: “Además se ha ingresado la solicitud…",
+      "agency": null
+    },
+    {
+      "id": "R2-C7-034",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "En atención que en la respuesta 56 de la Adenda el Titular declara la disposición de aguas tratadas mediante drenes de infiltración, debe tener presente si requiere dar cumplimiento al procedimiento de caracterización de las aguas ante la Superintendencia del Medio Ambiente, según lo establece la…",
+      "agency": null
+    },
+    {
+      "id": "R2-C7-035",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "Respecto de la respuesta 79 de la Adenda, se solicita al Titular pronunciarse a lo señalado por la SEREMI de Transportes y Telecomunicaciones, Región Metropolitana de Santiago, en su oficio ORD. Nº27552/2021, de fecha 16 de noviembre de 2021: “Se reitera Titular lo indicado en el oficio N° 21918…",
+      "agency": null
+    },
+    {
+      "id": "R2-C8-036",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "planes_regionales",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap92#92.3"
+      ],
+      "outcome": null,
+      "summary": "Respecto de la repuesta 92.3 de la Adenda, sin perjuicio que el Proyecto no realiza obras exteriores al condominio industrial, se reitera la solicitud del punto 92.3 del ICSARA, se solicita al Titular evaluar la incorporación de techos verdes como techos fotovoltaicos, considerando los beneficios…",
+      "agency": null
+    },
+    {
+      "id": "R2-C8-037",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "planes_regionales",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap92#92.4"
+      ],
+      "outcome": "reiterated",
+      "summary": "En relación al objetivo estratégico “Promover un uso sustentable y estratégico del agua” y la respuesta 92.4 de la Adenda, se reitera la solicitud de la letra d) del punto 92.4 del ICSARA, de indicar las medidas que tomará el Titular para conseguir el enfriamiento en caso de falla del sistema.",
+      "agency": null
+    },
+    {
+      "id": "R2-C9-038",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.5.1",
+        "dia-cap1#1.5.5"
+      ],
+      "outcome": "complement",
+      "summary": "En la respuesta 94 de la Adenda, el Titular declara que: “Se aclara que, la habilitación interior de la bodega E2 no modifica un proyecto o actividad existente según lo indicado en el artículo 2 de la letra g) del Reglamento del SEIA y por tanto, no aplica lo indicado en el Artículo 11 ter de la…",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-039",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "reiterated",
+      "summary": "Respecto de la respuesta 99 de la Adenda, y sin perjuicio que el flujo vehicular que generará el Proyecto, se reitera la solicitud del punto 99 del ICSARA, en atención a los conflictos de flujo vehicular en el cruce de Av. Del Valle con caletera poniente, debido principalmente a que el movimiento…",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-040",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.12",
+        "adenda1#Anexo A-06"
+      ],
+      "outcome": null,
+      "summary": "En relación al compromiso ambiental voluntario “Contratación de mano obra local” que se presenta en el punto 1.12 del Anexo A-06 de la Adenda, se tienen las siguientes observaciones: 40.1. Se solicita al Titular aclarar la fase del Proyecto en que aplica el presente compromiso ambiental voluntario,…",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-041",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.12",
+        "adenda1#Anexo A-06"
+      ],
+      "outcome": null,
+      "summary": "En relación al compromiso ambiental voluntario “Plan de difusión a la comunidad de las actividades de la fase de cierre” que se presenta en el punto 1.12 del Anexo A-06 de la Adenda, se tienen las siguientes observaciones: 41.1. Se solicita al Titular indicar el tiempo de respuesta de las posibles…",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-042",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.12",
+        "adenda1#Anexo A-06"
+      ],
+      "outcome": null,
+      "summary": "En relación al compromiso ambiental voluntario “Implementación de bicicleteros” que se presenta en el punto 1.12 del Anexo A-06 de la Adenda, se tienen las siguientes observaciones: 42.1. Se solicita al Titular rectificar la numeración del presente compromiso ambiental voluntario. 42.2. Se solicita…",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-043",
+      "round": 2,
+      "actuacion_row": 51,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "Se reitera el punto 101 del ICSARA, y se solicita al Titular considerar como parte de los indicadores de cumplimiento de los compromisos ambientales voluntarios, y para los nuevos compromisos ambientales voluntarios, en caso que correspondan, el envío de un informe a la SMA, con los medios de…",
+      "agency": null
+    }
+  ],
+  "problems_coverage": {
+    "mined_rows": [
+      51
+    ],
+    "not_mined_rows": [
+      37
+    ],
+    "level": "partial",
+    "note": "Mined offline from the expediente's ICSARA PDFs (scripts/icsara_miner, HIF-85). detectable is always false: pre-filing detectability needs the filed DIA, which the miner does not read. kind is a keyword heuristic over each observation's own text; null when the text does not state it. agency attribution cross-references the expediente's pronouncement oficios; unattributable observations keep null. Known limitation: summaries strip e-mails but do not redact person names appearing mid-sentence in an observation's body; artifact review is required before any mined artifact is committed (ADR-0025).",
+    "unattributed": 43,
+    "unmined_reasons": {
+      "37": "no PDF downloaded for this actuación"
+    }
+  }
+}
