@@ -43,48 +43,61 @@ def on_step(session: Session, case: SeiaCase, event: fsm.Event, facts: frozenset
     if case.mode not in PLATFORM_MODES or case.expediente_id is None:
         return
     if event in _WINDOWS:
-        _open_window(session, case.expediente_id, _WINDOWS[event], is_eia="is_eia" in facts, day=day)
+        _open_window(session, case, case.expediente_id, event, is_eia="is_eia" in facts, day=day)
     elif event is fsm.Event.ISSUE_ICSARA:
         _record_icsara(session, case, case.expediente_id, day=day)
 
 
-def _open_window(
-    session: Session, expediente_id: int, window: tuple[str, int | None, int | None], *, is_eia: bool, day: date
-) -> None:
-    kind, eia_days, dia_days = window
-    rows = list(
-        session.scalars(
-            select(ParticipationProcess).where(
-                col(ParticipationProcess.expediente_id) == expediente_id, col(ParticipationProcess.kind) == kind
-            )
+def _steps_taken(session: Session, case: SeiaCase, event: fsm.Event) -> int:
+    """How many ``event`` steps the case has, this one included: the number of the record it stands for."""
+    taken = session.scalar(
+        select(func.count()).where(
+            col(CaseEvent.case_id) == case.id, col(CaseEvent.kind) == "step", col(CaseEvent.event) == event.value
         )
     )
-    if kind not in _NUMBERED and rows:
-        return  # already on record (a seeded or imported window): kept as it is
+    return taken or 0
+
+
+def _open_window(
+    session: Session, case: SeiaCase, expediente_id: int, event: fsm.Event, *, is_eia: bool, day: date
+) -> None:
+    """A window already on record (seeded or imported) is the one the step opens, kept as it is: the only
+    one of a ``pac`` or ``pcpi``; the round with the step's number for a new round."""
+    kind, eia_days, dia_days = _WINDOWS[event]
+    number = _steps_taken(session, case, event) if kind in _NUMBERED else None
+    on_record_query = select(func.count()).where(
+        col(ParticipationProcess.expediente_id) == expediente_id, col(ParticipationProcess.kind) == kind
+    )
+    if number is not None:  # a pac or pcpi on record counts whatever round a seed gave it
+        on_record_query = on_record_query.where(col(ParticipationProcess.round) == number)
+    on_record = session.scalar(on_record_query)
+    if on_record:
+        return
     days = eia_days if is_eia else dia_days
     session.add(
         ParticipationProcess(
-            expediente_id=expediente_id,
-            kind=kind,
-            round=len(rows) + 1 if kind in _NUMBERED else None,
-            opens_on=day,
-            closes_on=fsm.add_dias_habiles(day, days) if days is not None else None,
+            expediente_id=expediente_id, kind=kind, round=number, opens_on=day, closes_on=_closing_day(day, days)
         )
     )
     session.flush()
 
 
+def _closing_day(day: date, days: int | None) -> date | None:
+    """The term's last día hábil; None for no fixed term, or past the kernel's holiday calendar, where the
+    day is unknown (the window still opens; the SEA closes it with a step)."""
+    if days is None:
+        return None
+    try:
+        return fsm.add_dias_habiles(day, days)
+    except fsm.CalendarRangeError:
+        return None
+
+
 def _record_icsara(session: Session, case: SeiaCase, expediente_id: int, *, day: date) -> None:
     """The case's n-th ``issue_icsara`` step issues ICSARA n; one already on record (a simulation seeded
     with the real ICSARA and its observations) is the one it issues, kept as it is."""
-    sequence = session.scalar(
-        select(func.count()).where(
-            col(CaseEvent.case_id) == case.id,
-            col(CaseEvent.kind) == "step",
-            col(CaseEvent.event) == fsm.Event.ISSUE_ICSARA.value,
-        )
-    )
-    if sequence is None or sequence < 1:
+    sequence = _steps_taken(session, case, fsm.Event.ISSUE_ICSARA)
+    if sequence < 1:
         return
     on_record = session.scalar(
         select(func.count()).where(col(Icsara.expediente_id) == expediente_id, col(Icsara.sequence) == sequence)

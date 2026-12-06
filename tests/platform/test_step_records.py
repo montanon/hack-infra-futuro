@@ -21,6 +21,7 @@ from sqlmodel import col
 from hif_db.models import Document, Expediente, Icsara, ParticipationProcess, Project, SeiaCase
 from platform_api.services import cases
 from platform_api.services import seia_fsm_gen as fsm
+from platform_api.services.notifications import fanout
 
 E, A, S = fsm.Event, fsm.Actor, fsm.State
 STEP_DAY = date(2026, 12, 7)  # a Monday
@@ -154,3 +155,51 @@ def test_an_icsara_already_on_record_is_the_one_the_step_issues(session: Session
     _step(session, case, E.ISSUE_ICSARA)
 
     assert [(i.sequence, i.document_id) for i in _icsaras(session, case)] == [(1, document.id)]
+
+
+def test_a_seeded_new_round_is_the_one_the_step_opens(session: Session) -> None:
+    case = _case(session, facts={"is_eia"}, state=S.ADENDA_REVIEW)
+    assert case.expediente_id is not None
+    seeded = ParticipationProcess(expediente_id=case.expediente_id, kind="pac_new_round", round=1, opens_on=STEP_DAY)
+    session.add(seeded)
+    session.flush()
+
+    _step(session, case, E.OPEN_NEW_PARTICIPATION_ROUND, frozenset({"adenda_substantive", "new_round_due"}))
+
+    assert [(w.id, w.round) for w in _windows(session, case)] == [(seeded.id, 1)]
+
+
+def test_a_repeated_step_creates_its_record_once(session: Session) -> None:
+    case = _case(session, facts={"is_eia"})
+    for _ in range(2):
+        cases.apply_event(session, case.id, E.ISSUE_ICSARA, A.SEA, idempotency_key="same", occurred_at=AT)
+
+    assert len(_icsaras(session, case)) == 1
+
+
+def test_a_step_that_fails_after_its_record_leaves_no_record(session: Session, monkeypatch: pytest.MonkeyPatch) -> None:
+    case = _case(session, facts={"is_dia", "pac_due"})
+
+    def fail(*_args: object, **_kwargs: object) -> None:
+        raise RuntimeError("notification failed")
+
+    monkeypatch.setattr(fanout, "on_step", fail)
+    with pytest.raises(RuntimeError):
+        _step(session, case, E.OPEN_PAC)
+
+    assert _windows(session, case) == []
+
+
+def test_a_term_past_the_holiday_calendar_opens_the_window_without_a_closing_day(
+    session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    case = _case(session, facts={"is_dia", "pac_due"})
+
+    def out_of_range(_start: date, _n: int) -> date:
+        raise fsm.CalendarRangeError("past the calendar")
+
+    monkeypatch.setattr(fsm, "add_dias_habiles", out_of_range)
+    _step(session, case, E.OPEN_PAC)
+
+    [window] = _windows(session, case)
+    assert (window.opens_on, window.closes_on) == (STEP_DAY, None)
