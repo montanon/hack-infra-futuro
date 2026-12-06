@@ -8,6 +8,7 @@
 | PRC/PRMS zoning and permitted uses, urban limits, campamentos, indicators, health and schools, GTFS, roads | [urban-planning.md](urban-planning.md) |
 | Tsunami, volcanic, wildfire and landslide layers, climate risk by commune, DEM and satellite imagery | [hazards-and-imagery.md](hazards-and-imagery.md) |
 | Conversion commands, ArcGIS REST and WFS querying, storage choice for this repo, MapLibre and basemaps, licences | [tooling.md](tooling.md) |
+| Which downloaded file (in `data/seia/geodata/`) answers which need, with feature counts | [layers-index.md](layers-index.md) |
 
 Open spatial data for Chile, researched on 2026-12-05 for Track 01 (Ciudades y Territorio).
 Every endpoint marked *tested* answered a script on that day. Government servers are slow and
@@ -24,7 +25,9 @@ only the geodata:
 
 GeoJSON in EPSG:4326 is in
 `layers/`; files as published are in `raw/`; licences and credit lines are in `SOURCES.md`. Keep
-it out of this public repo. Turning the downloader into a tested script here: Linear HIF-2.
+it out of this public repo. **Which file answers which need: [layers-index.md](layers-index.md).**
+Refresh or rebuild it with `uv run python -m scripts.geodata_download [manifest id prefix …]`
+(HIF-10; the sources are in `scripts/geodata/manifest.json`).
 
 ## Start here: the shortest path to a demo
 
