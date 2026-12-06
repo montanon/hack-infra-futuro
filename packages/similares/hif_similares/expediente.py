@@ -78,6 +78,20 @@ class ProblemsCoverage:
 
 
 @dataclass(frozen=True)
+class ProblemsArtifact:
+    """A committed problems artifact on its own (HIF-129).
+
+    Some corpus expedientes have mined ICSARA problems committed but no expediente pack:
+    they still cite expediente + actuación, so their problems enter the catalog even though
+    the expediente itself is reported ``sin_expediente`` (HIF-148).
+    """
+
+    id: str
+    problems: tuple[Problem, ...]
+    coverage: ProblemsCoverage
+
+
+@dataclass(frozen=True)
 class Expediente:
     id: str
     source: str
@@ -130,19 +144,39 @@ def _problem_from_json(raw: dict[str, Any]) -> Problem:
     )
 
 
+def load_problems(expediente_id: str) -> ProblemsArtifact | None:
+    """Load only the committed problems artifact, or None when no artifact exists.
+
+    Unlike ``load_expediente`` this does not require the expediente pack (HIF-148).
+    """
+    problems_file = DATA_DIR / "problems" / f"{expediente_id}.json"
+    if not problems_file.is_file():
+        return None
+    raw_problems = json.loads(problems_file.read_text(encoding="utf-8"))
+    coverage_raw = raw_problems["problems_coverage"]
+    return ProblemsArtifact(
+        id=expediente_id,
+        problems=tuple(_problem_from_json(p) for p in raw_problems["problems"]),
+        coverage=ProblemsCoverage(
+            mined_rows=tuple(coverage_raw["mined_rows"]),
+            not_mined_rows=tuple(coverage_raw["not_mined_rows"]),
+            level=str(coverage_raw["level"]),
+            note=str(coverage_raw["note"]),
+        ),
+    )
+
+
 def load_expediente(expediente_id: str) -> Expediente:
     """Load the committed artifact for ``expediente_id``, joining its two JSON files."""
     expediente_file = DATA_DIR / "expedientes" / f"{expediente_id}.json"
-    problems_file = DATA_DIR / "problems" / f"{expediente_id}.json"
-    if not expediente_file.is_file() or not problems_file.is_file():
+    artifact = load_problems(expediente_id)
+    if not expediente_file.is_file() or artifact is None:
         raise ExpedienteNotAvailableError(expediente_id)
 
     raw_expediente = json.loads(expediente_file.read_text(encoding="utf-8"))
-    raw_problems = json.loads(problems_file.read_text(encoding="utf-8"))
 
     actuaciones = tuple(_actuacion_from_json(a) for a in raw_expediente["actuaciones"])
     hitos = {Hito(key): int(value) for key, value in raw_expediente["hitos"].items()}
-    problems = tuple(_problem_from_json(p) for p in raw_problems["problems"])
     coverage_raw = raw_expediente["coverage"]
     coverage = ExpedienteCoverage(
         rows=int(coverage_raw["rows"]),
@@ -151,13 +185,6 @@ def load_expediente(expediente_id: str) -> Expediente:
         level=str(coverage_raw["level"]),
         missing=tuple(coverage_raw["missing"]),
     )
-    problems_coverage_raw = raw_problems["problems_coverage"]
-    problems_coverage = ProblemsCoverage(
-        mined_rows=tuple(problems_coverage_raw["mined_rows"]),
-        not_mined_rows=tuple(problems_coverage_raw["not_mined_rows"]),
-        level=str(problems_coverage_raw["level"]),
-        note=str(problems_coverage_raw["note"]),
-    )
 
     return Expediente(
         id=str(raw_expediente["id"]),
@@ -165,9 +192,9 @@ def load_expediente(expediente_id: str) -> Expediente:
         captured=str(raw_expediente["captured"]),
         actuaciones=actuaciones,
         hitos=hitos,
-        problems=problems,
+        problems=artifact.problems,
         coverage=coverage,
-        problems_coverage=problems_coverage,
+        problems_coverage=artifact.coverage,
     )
 
 
