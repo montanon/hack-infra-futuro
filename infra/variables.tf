@@ -238,7 +238,7 @@ variable "container_insights" {
 }
 
 variable "cognito_self_signup" {
-  description = "Let anyone create an account from the sign-in page (ADR-0026). Off: an operator invites each person (infra/README.md)."
+  description = "Let anyone create an account from the sign-in page (ADR-0029). Off: an operator invites each person (infra/README.md)."
   type        = bool
   default     = false
 }

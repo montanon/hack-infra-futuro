@@ -13,8 +13,9 @@ document-heavy, and the construction chamber (CChC) sponsors the event.
 | How a sectoral permit (PAS) moves through the SEIA (flow diagram), which 51 PAS exist (111-161), under which norm, and which agency likely grants each | [pas-permits.md](pas-permits.md) |
 | Must a project enter the SEIA, and as a DIA or an EIA? (decision diagram) | [entry.md](entry.md) |
 | What are the stages and deadlines of a DIA and an EIA? (both flow diagrams) | [procedure.md](procedure.md) |
-| When is there PAC or consulta indígena, and for how long? | [participation.md](participation.md) |
-| How is a decision appealed, and what does an RCA do? | [appeals-and-rca.md](appeals-and-rca.md) |
+| What is each agency's (OAECA) deadline to report on a DIA, EIA or Adenda, what happens if it reports late or not at all, when may it report, and how does the EIA ICE visación work? | [agency-reports.md](agency-reports.md) |
+| When is there PAC or consulta indígena, for how long, and when does each run against the ICSARA and Adenda? | [participation.md](participation.md) |
+| How is a decision appealed (reclamación, invalidación, reposición, courts), and what does an RCA do? | [appeals-and-rca.md](appeals-and-rca.md) |
 | Who enforces RCAs, and where is enforcement data? | [enforcement.md](enforcement.md) |
 | How do I find projects and documents; is there an API? | [systems-and-data.md](systems-and-data.md) |
 | What changed recently (Ley 21.850), and which reforms are pending? | [reforms.md](reforms.md) |
@@ -26,6 +27,7 @@ document-heavy, and the construction chamber (CChC) sponsors the event.
 | What an expediente's document index, deadline view and PAC tab contain, how an ICSARA is structured, and how to download its documents | [expediente-anatomy.md](expediente-anatomy.md) |
 | Which ST5 Adenda answers that point to a corrected chapter really deliver the content, and which chapter was filed empty? | [gold-st5-pointer-check.md](gold-st5-pointer-check.md) |
 | How many of Kimal - Lo Aguirre's 1,697 round-1 ICSARA observations could have been caught before filing, and how does that compare with ST5? | [gold-kimal-icsara1.md](gold-kimal-icsara1.md) |
+| Which days are holidays in 2021-2027, under which law, and how días hábiles are counted around them | [holidays.md](holidays.md) |
 
 Traps: deadlines are **días hábiles**; Ley 21.850 (published 2026-10-17, in force 2026-11-01) changed the law and the regulation has
 not caught up (judicial review: 20 días in the law, 30 in the regulation; new RSEIA due by 2027-10-17); there is

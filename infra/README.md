@@ -89,7 +89,7 @@ ACM validates the certificate with DNS records in the new zone, which only works
 The apply succeeds with no images in ECR. The services start failing to pull images until CI pushes them
 (see Troubleshooting).
 
-## Sign-in (Cognito, ADR-0026)
+## Sign-in (Cognito, ADR-0029)
 
 `cognito.tf` creates a user pool where people sign in with their e-mail, a public app client (authorization code +
 PKCE, no secret) and the managed login pages on our own domain, `auth.<domain_name>` (variable `auth_subdomain`; a Cognito custom domain served from CloudFront, using the wildcard ACM certificate; creating it takes 10 to 20 minutes). The forgot-password link is on that page. The api task gets

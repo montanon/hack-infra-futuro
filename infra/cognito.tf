@@ -1,4 +1,4 @@
-# Sign-in (ADR-0026): one Cognito user pool, people sign in with their e-mail through the managed login pages,
+# Sign-in (ADR-0029): one Cognito user pool, people sign in with their e-mail through the managed login pages,
 # and the web app is a public client using the authorization code grant with PKCE (no client secret). The API
 # verifies the access tokens; it gets the pool's coordinates as plain env vars (none of them is secret).
 

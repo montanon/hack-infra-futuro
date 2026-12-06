@@ -1,0 +1,203 @@
+"""The case service: the only code that changes a case's state, and only through the generated kernel
+(ADR-0018). Its protocol is the one HIF-96 model-checks (``specs/case_writer``):
+
+1. read the case (state, version) and take the kernel step on its facts plus the request's;
+2. in a savepoint, append the event with ``seq = version + 1``, then compare-and-set the case on the
+   version read; if another writer moved it first, nothing is kept and the caller gets a conflict;
+3. an idempotency key already recorded returns the first outcome instead of a second step; the same
+   key with a different event or actor is a conflict.
+
+A unique violation (another writer took this seq or this key) is the usual conflict path, as the spec
+shows; the 0-row compare-and-set is the second guard. The service only flushes: the caller owns the
+transaction (``DatabaseService.transaction()``). A rejected step changes nothing and is reported with the kernel's reason and legal source. The
+``clock`` actor is system-only: no request may fire it.
+"""
+
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
+
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from hif_db.models import CaseEvent, SeiaCase
+from hif_db.repositories.cases import CaseRepository
+from platform_api.services import seia_fsm_gen as fsm
+from platform_api.services.notifications import fanout
+
+SYSTEM_ACTORS = frozenset({fsm.Actor.CLOCK})
+UNIQUE_VIOLATION = "23505"
+KERNEL_ROLES = frozenset(a.value for a in fsm.Actor if a not in SYSTEM_ACTORS)
+
+
+class CaseNotFoundError(LookupError):
+    """No case has this id; the API maps it to 404."""
+
+
+class SystemActorError(ValueError):
+    """A request named a system-only actor; the API maps it to 422."""
+
+
+class StaleCaseError(RuntimeError):
+    """Another writer moved the case first; the API maps it to 409 and the client reloads."""
+
+
+class IdempotencyKeyReusedError(ValueError):
+    """The key already recorded a different event or actor on this case; the API maps it to 409."""
+
+
+class StepRejectedError(Exception):
+    """The kernel rejects the step; the API maps it to 409 with the reason and the legal source."""
+
+    def __init__(self, rejection: fsm.Rejection) -> None:
+        super().__init__(rejection.reason)
+        self.rejection = rejection
+
+
+@dataclass(frozen=True)
+class EnabledEvent:
+    """An event the actor may fire from the case's state, and the facts still missing for it."""
+
+    event: fsm.Event
+    to_state: fsm.State
+    legal_source: str
+    missing_guards: tuple[str, ...]
+    inferred: bool
+
+
+def open_case(
+    session: Session,
+    *,
+    mode: str,
+    state: fsm.State = fsm.State.IDEA,
+    expediente_id: int | None = None,
+    project_id: int | None = None,
+    facts: Iterable[str] = (),
+) -> SeiaCase:
+    case = SeiaCase(
+        expediente_id=expediente_id,
+        project_id=project_id,
+        mode=mode,
+        state=state.value,
+        facts=sorted(set(facts)),
+        kernel_sha256=fsm.KERNEL_SHA256,
+    )
+    return CaseRepository(session).add_case(case)
+
+
+def get_case(session: Session, case_id: int) -> SeiaCase:
+    case = CaseRepository(session).get(case_id)
+    if case is None:
+        raise CaseNotFoundError(f"no case {case_id}")
+    return case
+
+
+def history(session: Session, case_id: int) -> Sequence[CaseEvent]:
+    return CaseRepository(session).history(case_id)
+
+
+def apply_event(
+    session: Session,
+    case_id: int,
+    event: fsm.Event,
+    actor: fsm.Actor,
+    *,
+    idempotency_key: str,
+    facts: Iterable[str] = (),
+    system: bool = False,
+    triggered_by: str | None = None,
+) -> SeiaCase:
+    """Take one kernel step on the case, inside the caller's transaction. ``system`` is set only by
+    the app's own timers (the clock). ``triggered_by`` is the Cognito ``sub`` of the person who fired
+    the step: everyone else on the case is told, in this transaction (ADR-0028)."""
+    if actor in SYSTEM_ACTORS and not system:
+        raise SystemActorError(f"{actor.value} is system-only and cannot be sent in a request")
+    repo = CaseRepository(session)
+    case = get_case(session, case_id)
+    if (earlier := repo.by_key(case_id, idempotency_key)) is not None:
+        return _first_outcome(case, earlier, event, actor)
+    state = fsm.State(case.state)
+    result = fsm.step(state, event, actor, frozenset(case.facts) | frozenset(facts))
+    if isinstance(result, fsm.Rejection):
+        raise StepRejectedError(result)
+    version = case.version
+    try:
+        with session.begin_nested():
+            step = CaseEvent(
+                case_id=case_id,
+                seq=version + 1,
+                kind="step",
+                event=result.event.value,
+                actor=result.actor.value,
+                from_state=result.source.value,
+                to_state=result.target.value,
+                guards=list(result.guards),
+                inferred=result.inferred,
+                legal_source=result.legal_source,
+                kernel_sha256=fsm.KERNEL_SHA256,
+                idempotency_key=idempotency_key,
+            )
+            repo.append_event(step)
+            if not repo.compare_and_set(
+                case_id, expected_version=version, state=result.target.value, kernel_sha256=fsm.KERNEL_SHA256
+            ):
+                raise StaleCaseError(f"case {case_id} changed since version {version}; reload and retry")
+            fanout.on_step(session, case, step, result, actions=_moves_from(result.target), triggered_by=triggered_by)
+    except IntegrityError as exc:
+        # Only the unique keys of case_event mean another writer got there first; any other
+        # violation is a bug, not a conflict.
+        if getattr(exc.orig, "sqlstate", None) != UNIQUE_VIOLATION:
+            raise
+        if (earlier := repo.by_key(case_id, idempotency_key)) is not None:
+            return _first_outcome(get_case(session, case_id), earlier, event, actor)
+        raise StaleCaseError(f"case {case_id} changed since version {version}; reload and retry") from exc
+    return get_case(session, case_id)
+
+
+def _moves_from(state: fsm.State) -> Callable[[str], list[fanout.Action]]:
+    """What a kernel role may fire from ``state``, for the fan-out's "what to do next". A role the
+    kernel does not know, or a system role, has nothing to do."""
+
+    def moves(role: str) -> list[fanout.Action]:
+        if role not in KERNEL_ROLES:
+            return []
+        return [fanout.Action(e.event, e.legal_source) for e in enabled_events(state, fsm.Actor(role))]
+
+    return moves
+
+
+def _first_outcome(case: SeiaCase, earlier: CaseEvent, event: fsm.Event, actor: fsm.Actor) -> SeiaCase:
+    if (earlier.event, earlier.actor) != (event.value, actor.value):
+        raise IdempotencyKeyReusedError(
+            f"key already used for {earlier.event} by {earlier.actor} on case {case.id}; use a new key"
+        )
+    return case
+
+
+def enabled_events(state: fsm.State, actor: fsm.Actor, facts: Iterable[str] = ()) -> list[EnabledEvent]:
+    """The events ``actor`` has a rule for in ``state``, with the guard facts not yet among ``facts``."""
+    known = frozenset(facts)
+    return [
+        EnabledEvent(
+            event=row.event,
+            to_state=row.target,
+            legal_source=row.legal_source,
+            missing_guards=tuple(g for g in row.guards if g not in known),
+            inferred=row.inferred,
+        )
+        for row in fsm.TABLE
+        if row.source is state and row.actor is actor
+    ]
+
+
+def unknown_kernel_values(session: Session) -> list[str]:
+    """Stored states, events and actors the generated enums lack: the platform must not serve a case
+    whose history it cannot read (design §5.5)."""
+    members = {
+        "state": {s.value for s in fsm.State},
+        "event": {e.value for e in fsm.Event},
+        "actor": {a.value for a in fsm.Actor},
+    }
+    stored = CaseRepository(session).stored_kernel_values()
+    return [
+        f"{kind} {value!r}" for kind in ("state", "event", "actor") for value in sorted(stored[kind] - members[kind])
+    ]
