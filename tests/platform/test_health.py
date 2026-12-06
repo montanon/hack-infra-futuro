@@ -10,6 +10,6 @@ def test_health_reports_the_database_as_ok(client: TestClient) -> None:
 
 
 def test_health_is_503_when_the_database_is_unreachable(unreachable_session: Session) -> None:
-    app = create_app()
+    app = create_app(worker=False)
     app.dependency_overrides[get_session] = lambda: unreachable_session
     assert TestClient(app).get("/api/health").status_code == 503
