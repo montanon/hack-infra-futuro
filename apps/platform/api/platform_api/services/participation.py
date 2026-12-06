@@ -121,14 +121,16 @@ def next_deadline(session: Session, case: SeiaCase, today: date) -> Deadline | N
     with no expediente, or no open window with a closing day."""
     if case.mode not in DEADLINE_MODES or case.expediente_id is None:
         return None
-    history = cases.history(session, case.id)
-    days = [
-        w.process.closes_on
+    # Open by their dates first: the case's history is read only when some window could still be open.
+    dated = [
+        w.process
         for w in ParticipationRepository(session).windows(case.expediente_id)
-        if w.process.closes_on is not None
-        and _view(w.process, w.observations, today, closed=closed_by_sea(w.process, history, case.facts)).status
-        == "open"
+        if w.process.closes_on is not None and status_on(w.process, today) == "open"
     ]
+    if not dated:
+        return None
+    history = cases.history(session, case.id)
+    days = [p.closes_on for p in dated if p.closes_on is not None and not closed_by_sea(p, history, case.facts)]
     if not days:
         return None
     on = min(days)

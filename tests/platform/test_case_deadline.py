@@ -40,8 +40,10 @@ def expediente(session: Session) -> Expediente:
 
 @pytest.fixture
 def opened(session: Session, expediente: Expediente) -> Callable[[str], SeiaCase]:
-    def open_(mode: str) -> SeiaCase:
-        return cases.open_case(session, expediente_id=expediente.id, mode=mode, state=fsm.State.ADMITTED)
+    def open_(mode: str) -> SeiaCase:  # an EIA, as its expediente: its PAC is open from admission (pac_open)
+        return cases.open_case(
+            session, expediente_id=expediente.id, mode=mode, state=fsm.State.ADMITTED, facts={"is_eia"}
+        )
 
     return open_
 
@@ -99,12 +101,14 @@ def test_a_window_closed_by_its_dates_gives_no_deadline(
 def test_a_window_the_sea_closed_gives_no_deadline(
     client: TestClient, session: Session, expediente: Expediente, opened: Callable[[str], SeiaCase]
 ) -> None:
-    today = pin(client, datetime.now(UTC))  # the close is dated when it is recorded: today, for real
+    pin(client, NOW)
     case = opened("simulation")
-    window(session, expediente, today - timedelta(days=5), today + timedelta(days=20))
+    window(session, expediente, TODAY - timedelta(days=5), TODAY + timedelta(days=20))
     assert listed(client, case)["next_deadline"] is not None
 
-    cases.apply_event(session, case.id, fsm.Event.CLOSE_PAC, fsm.Actor.SEA, idempotency_key="close-pac")
+    cases.apply_event(
+        session, case.id, fsm.Event.CLOSE_PAC, fsm.Actor.SEA, idempotency_key="close-pac", occurred_at=NOW
+    )
 
     row = listed(client, case)
     assert (row["next_deadline"], row["business_days_left"]) == (None, None)
@@ -130,3 +134,26 @@ def test_a_deadline_today_leaves_zero_dias_habiles(
     window(session, expediente, date(2026, 12, 1), date(2026, 12, 7))
 
     assert (listed(client, case)["next_deadline"], listed(client, case)["business_days_left"]) == ("2026-12-07", 0)
+
+
+def test_today_is_the_date_in_chile_not_in_utc(
+    client: TestClient, session: Session, expediente: Expediente, opened: Callable[[str], SeiaCase]
+) -> None:
+    pin(client, datetime(2026, 12, 8, 1, 0, tzinfo=UTC))  # still Monday the 7th, 22:00 in Santiago
+    case = opened("live")
+    window(session, expediente, date(2026, 12, 1), date(2026, 12, 7))
+
+    row = listed(client, case)
+
+    assert (row["next_deadline"], row["business_days_left"]) == ("2026-12-07", 0)
+
+
+def test_a_window_with_no_last_day_and_a_case_with_no_expediente_give_no_deadline(
+    client: TestClient, session: Session, expediente: Expediente, opened: Callable[[str], SeiaCase]
+) -> None:
+    pin(client, NOW)
+    case = opened("live")
+    session.add(ParticipationProcess(expediente_id=expediente.id, kind="pac", round=1, opens_on=TODAY, closes_on=None))
+    draft = cases.open_case(session, project_id=expediente.project_id, mode="simulation", state=fsm.State.IDEA)
+
+    assert (listed(client, case)["next_deadline"], listed(client, draft)["next_deadline"]) == (None, None)
