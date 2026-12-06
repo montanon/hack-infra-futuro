@@ -118,9 +118,9 @@ def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str], *, on: date)
     derived now. The filing step, when the history has one, sets the case's kind over any stored
     kind; the regime is the law in force on ``on`` (ADR-0033)."""
     given = frozenset(facts) - DERIVED_FACTS
-    filed = next((KIND_FACTS[e.event] for e in history if e.kind == "step" and e.event in KIND_FACTS), None)
-    if filed is not None:
-        given = given - frozenset(KIND_FACTS.values()) | {filed}
+    filed = {KIND_FACTS[e.event] for e in history if e.kind == "step" and e.event is not None and e.event in KIND_FACTS}
+    if filed:
+        given = given - frozenset(KIND_FACTS.values()) | filed
     derived = {
         "participation_closed": participation_closed(history, given),
         # close_pac needs an open PAC (HIF-168, rehearsal): the PAC window is not closed.
