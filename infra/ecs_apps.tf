@@ -12,6 +12,9 @@ locals {
     name      = "api"
     image     = "${aws_ecr_repository.image["${app}-api"].repository_url}:${var.image_tag}"
     essential = true
+    # Seconds between SIGTERM and SIGKILL on a deploy (Fargate default 30, maximum 120). A running SEIA evaluation
+    # (HIF-219) uses them to save its checkpoint and release its lease before the task stops.
+    stopTimeout = 120
 
     portMappings = [{ containerPort = var.api_port, protocol = "tcp" }]
     environment  = concat(local.db_env, local.auth_env, local.notify_env, local.llm_env, local.object_store_env)
