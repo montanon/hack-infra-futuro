@@ -9,9 +9,9 @@ Pitch.data.notes = {
   "scenes": {
     "zoom": {
       "title_es": "Del mundo a Dominga",
-      "slotMs": 8000,
+      "slotMs": 5000,
       "notes_es": [
-        "Este punto en la costa de Coquimbo es Dominga, un proyecto minero y portuario."
+        "Esto es Dominga, un proyecto minero en Coquimbo."
       ],
       "copy_es": {
         "kicker_es": "Proyecto",
@@ -21,12 +21,12 @@ Pitch.data.notes = {
     },
     "dominga": {
       "title_es": "Dominga: 13 años en el SEIA",
-      "slotMs": 18000,
+      "slotMs": 13000,
       "notes_es": [
-        "Dominga ingresó al sistema de evaluación ambiental en 2013. Lleva trece años, con veintisiete organismos del Estado opinando y más de mil doscientas observaciones ciudadanas, y todavía no tiene una respuesta definitiva. Tiene para rato."
+        "Ingresó a evaluación ambiental en 2013. Trece años, veintisiete organismos del Estado y más de mil doscientas observaciones ciudadanas después, sigue sin respuesta. Tiene para rato."
       ],
       "copy_es": {
-        "subtitle_es": "Mina y puerto en La Higuera · cada página es un año desde el ingreso",
+        "subtitle_es": "Mina y puerto en La Higuera, Región de Coquimbo",
         "years_es": "en el SEIA, y sigue sin resolverse",
         "obs_es": "observaciones ciudadanas en la evaluación",
         "agencies_es": "organismos del Estado opinaron",
@@ -154,7 +154,7 @@ Pitch.data.notes = {
     },
     "demo": {
       "title_es": "La plataforma hoy",
-      "slotMs": 28000,
+      "slotMs": 36000,
       "notes_es": [
         "Y no es una maqueta: se los mostramos funcionando."
       ],

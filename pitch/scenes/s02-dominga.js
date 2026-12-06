@@ -4,7 +4,7 @@
   "use strict";
   var U = Pitch.util;
   var D = Pitch.data.dominga, N = Pitch.data.notes.scenes.dominga, C = N.copy_es;
-  var DOT = 42, AX = 640, X0 = 150, X1 = 1770, LEN = 24000 / 1.4, SWEEP = [1200, 19800];
+  var DOT = 42, AX = 640, X0 = 150, X1 = 1770, LEN = 24000 / 2.2, SWEEP = [1200, 19800];
   var t0 = Date.parse(D.filed), span = Date.parse(D.asOf) - t0;
   var DAYS = span / 86400000;
   function frac(d) { return (Date.parse(d) - t0) / span; }
@@ -54,13 +54,12 @@
         U.el("div", { class: "ev-text", text: e.text_es }, card);
         return { e: e, f: f, x: x, up: up, lead: lead, stem: stem, dot: dot, card: card };
       });
-      var banner = U.el("div", { class: "dispute-banner", html: '<span class="tag">' + C.tag_es + "</span> " + C.dispute_es, style: "opacity:0" }, root);
       U.el("div", { class: "src", style: "left:110px;bottom:28px", text: C.source_es }, root);
       var head = U.svg("circle", { cx: X0, cy: AX, r: 11, fill: "var(--c-yellow)", opacity: 0 }, over);
       head.setAttribute("style", "filter:drop-shadow(0 0 12px var(--c-yellow))");
 
       var tl = Pitch.timeline({ lengthMs: LEN });
-      var SP = 1.4;   // 40 % faster than the first cut: every start and duration is divided by SP
+      var SP = 2.2;   // faster than the first cut (1.4, then 2.2 for the 3-minute cut): every start and duration is divided by SP
       function at(s, d, fn, o) { return tl.at(s / SP, d / SP, fn, o); }
       at(0, 800, function (e) { title.style.opacity = e; counters.forEach(function (c, i) { c.card.style.opacity = U.sub(e, i * 0.12, 0.6 + i * 0.12); }); });
       at(200, 900, function (e) { axis.setAttribute("stroke-dasharray", e < 1 ? (X1 - X0) * e + " 3000" : "none"); });
@@ -81,7 +80,6 @@
         var obs = evs[1];
         byKey.obs.num.textContent = U.int(Pitch.fig("D2").value * d3.easeCubicOut(U.sub(u, 0, obs.f + 0.03)));
       });
-      at(21500, 1400, function (e) { banner.style.opacity = e; banner.style.transform = "translateY(" + (1 - e) * 20 + "px)"; }, { ease: "cubicOut" });
       return { timeline: tl, destroy: function () {} };
     },
   });

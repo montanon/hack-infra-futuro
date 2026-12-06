@@ -128,8 +128,7 @@ Generated reading of `evidence/numbers.md` (last frame of each scene) mapped by 
 | 2 `dominga` | 13,2 años; 13 pages numbered 1-13; axis 2013 and 2026 | D11, D1 | "años en el SEIA, y sigue sin resolverse": 4.832 days / 365,25 |
 | 2 `dominga` | 1.231 observaciones ciudadanas | D2 | SEA 2017 note |
 | 2 `dominga` | 27 organismos del Estado | D2 | SEA 2017 note ("27 agencies") |
-| 2 `dominga` | event dates (13 sep 2013 ... 8 ene 2025), votes 3-2 and 11-1 | D1-D8 | one card per event; `content/dominga-timeline.js` |
-| 2 `dominga` | "En disputa", invalidation requests pending | D9, D12 | shown as a dispute |
+| 2 `dominga` | five milestones: 2013 ingresa, 2017 rechazado, 2021 aprobado, 2023 y 2025 rechazado otra vez, hoy en disputa | D1, D2, D5, D6, D8, D12 | one card per milestone; `content/dominga-timeline.js` |
 | 3 `seia-money` | US$ 41.530 M, 356 proyectos, "récord desde 1993", 2025 | N1 | official, SEA 2026-01-05; column height proportional |
 | 3 `seia-money` | US$ 99.793 M, 373 proyectos, julio 2026 | N3 | second-hand (BioBioChile on the SEA) |
 | 3 `seia-money` | ≈ 28 %; PIB 2025 US$ 357.371 M | N4 | "equivale a", "cálculo propio"; GDP from the World Bank API |
