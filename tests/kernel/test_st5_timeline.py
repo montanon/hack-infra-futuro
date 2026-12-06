@@ -6,12 +6,12 @@ What matches, and what does not:
   the record's "78 legales". Counted forward, the 23 that remain after the Adenda complementaria end
   on that very day. The ICE came 6 días hábiles before it, on 2025-04-10; the deadline had been
   extended on 2025-03-19 (Res. 202513001108).
-- The PAC: unexplained. The record's "Fin Participación Ciudadana" is 2024-08-22, 32 días hábiles
-  after the resolution that opened it (2024-07-05); Ley 19.300 art. 30 bis gives 20 días. The corpus
-  dates no act 20 días before 08-22 ("DIA sent to PAC" on 07-30 gives 08-28), and lists observations
-  up to 09-02 and the Informe final on 09-06, after that end. The start of ST5's PAC is not in the
-  corpus (`scripts/seia_replay/seed.py` keeps it unknown too). The replay (HIF-128) counts from the
-  opening resolution, which ends it on 2024-08-05; ST5's outcome does not change.
+- The PAC: its 20 días hábiles run from the publication of the last notice of the resolution that
+  opened it, not from the resolution (RSEIA art. 94; the resolution, No. 202413001287, says so; corpus
+  `seia/participation.md`). The notice is not in the document index; the record's "Fin Participación
+  Ciudadana" (2024-08-22) puts it on about 2024-07-24, 32 días hábiles after the resolution
+  (2024-07-05). The replay (HIF-128) and the live clock count from the opening resolution, so they end
+  ST5's PAC on 2024-08-05, early; ST5's outcome does not change.
 """
 
 import itertools
@@ -68,4 +68,4 @@ def test_the_evaluation_deadline_is_the_running_clock_counted_forward() -> None:
 def test_the_records_pac_end_is_not_20_dias_from_its_opening_resolution() -> None:
     opened = next(s.day for s in ST5 if s.event is fsm.Event.OPEN_PAC)
     assert fsm.add_dias_habiles(opened, 20) < PAC_ENDED  # the replay's count (HIF-128)
-    assert fsm.dias_habiles_between(opened, PAC_ENDED) == 32  # unexplained: see the module docstring
+    assert fsm.dias_habiles_between(opened, PAC_ENDED) == 32  # counted from the notice: see above
