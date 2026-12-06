@@ -236,3 +236,44 @@ variable "container_insights" {
   type        = bool
   default     = false
 }
+
+variable "cognito_self_signup" {
+  description = "Let anyone create an account from the sign-in page (ADR-0026). Off: an operator invites each person (infra/README.md)."
+  type        = bool
+  default     = false
+}
+
+variable "cognito_local_redirect_urls" {
+  description = "Extra sign-in and sign-out redirect URLs besides each app's https://<host>/, so a developer can sign in against the real pool from the dev server."
+  type        = list(string)
+  default     = ["http://localhost:5173/"]
+}
+
+variable "cognito_deletion_protection" {
+  description = "Refuse to delete the user pool (deleting it deletes every account)."
+  type        = bool
+  default     = true
+}
+
+variable "auth_subdomain" {
+  description = "Cognito's sign-in domain is <auth_subdomain>.<domain_name> (Cognito custom domain, served from CloudFront)."
+  type        = string
+  default     = "auth"
+}
+
+variable "resend_env_name" {
+  description = "Name of the env var that carries the Resend API key into the api containers (the key itself is set by hand in Secrets Manager, see infra/README.md)."
+  type        = string
+  default     = "PLATFORM_RESEND_API_KEY"
+}
+
+variable "extra_dns_records" {
+  description = "Extra records in the Route 53 zone, for example the SPF/DKIM/MX records Resend asks for to verify the sending domain. name is relative to domain_name (empty = the apex)."
+  type = list(object({
+    name    = string
+    type    = string
+    ttl     = optional(number, 300)
+    records = list(string)
+  }))
+  default = []
+}

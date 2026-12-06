@@ -89,6 +89,35 @@ ACM validates the certificate with DNS records in the new zone, which only works
 The apply succeeds with no images in ECR. The services start failing to pull images until CI pushes them
 (see Troubleshooting).
 
+## Sign-in (Cognito, ADR-0026)
+
+`cognito.tf` creates a user pool where people sign in with their e-mail, a public app client (authorization code +
+PKCE, no secret) and the managed login pages on our own domain, `auth.<domain_name>` (variable `auth_subdomain`; a Cognito custom domain served from CloudFront, using the wildcard ACM certificate; creating it takes 10 to 20 minutes). The forgot-password link is on that page. The api task gets
+`PLATFORM_AUTH_MODE=cognito` and the pool's `PLATFORM_COGNITO_*` values; `scripts/deploy.sh` rolls the services onto
+the latest task definition revision so they reach the running tasks. Nothing needs setting by hand and CI needs no new
+secret. Reads stay public; writes need a signed-in user.
+
+- **Invite a person** (self sign-up is off, `cognito_self_signup`): `terraform output -raw cognito_invite_command`,
+  replace both e-mails, run it. Cognito e-mails a temporary password; the first sign-in asks for a new one.
+- **Resend** (all e-mail from the app; Cognito only does OAuth): Terraform creates the secret `hif/resend-api-key`
+  with a placeholder and injects it into the api container as `PLATFORM_RESEND_API_KEY` (`resend_env_name`). Set the real
+  key once, then roll the api:
+  `aws secretsmanager put-secret-value --secret-id hif/resend-api-key --secret-string '<key>'` and `scripts/deploy.sh --skip-terraform`.
+  To verify the sending domain, put the records Resend shows (SPF, DKIM, MX) in `extra_dns_records` in `terraform.tfvars`
+  (each as `{ name = "<host Resend shows>", type = "<TXT, MX or CNAME>", records = ["<value Resend shows>"] }`) and apply.
+  Cognito's own mails (invitation, verification code, forgot password) still use Cognito's default sender: sending them
+  through Resend needs a Cognito mail trigger (a Lambda), which is not built yet.
+- **E-mail quota**: Cognito's default sender has a small daily limit. To invite many people at once, configure SES as
+  the pool's sender first.
+- **Sign in from the dev server against the real pool**: `http://localhost:5173/` is an allowed redirect
+  (`cognito_local_redirect_urls`). Run the API with `PLATFORM_AUTH_MODE=cognito` and `PLATFORM_COGNITO_REGION`,
+  `PLATFORM_COGNITO_USER_POOL_ID`, `PLATFORM_COGNITO_CLIENT_ID`, `PLATFORM_COGNITO_DOMAIN` from the outputs.
+- **Local work without Cognito**: `make dev-platform-api` and Compose default to `PLATFORM_AUTH_MODE=dev`: every
+  request is `PLATFORM_DEV_USER_EMAIL` (default `dev@localhost`) and the web app shows that user instead of a sign-in
+  button. With no mode set at all, the API refuses writes with 503.
+- **Deleting the pool deletes every account**: `cognito_deletion_protection` is on, so `terraform destroy` and any change
+  that replaces the pool (e.g. editing its `schema`) fail by design. Turn it off first, knowing every account goes.
+
 ## Change the domain
 
 `domain_name` in `variables.tf` is the only place (or pass `-var domain_name=...`, or set it in `terraform.tfvars`). A

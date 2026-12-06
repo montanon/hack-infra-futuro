@@ -100,3 +100,23 @@ output "migrate_run_task_command" {
   description = "Command that runs the one-off migration task. Wait for it with aws ecs wait tasks-stopped and check containers[0].exitCode."
   value       = "aws ecs run-task --cluster ${aws_ecs_cluster.main.name} --launch-type FARGATE --task-definition ${aws_ecs_task_definition.migrate.family} --count 1 --network-configuration \"awsvpcConfiguration={subnets=[${join(",", aws_subnet.private[*].id)}],securityGroups=[${aws_security_group.api.id}],assignPublicIp=DISABLED}\""
 }
+
+output "cognito_user_pool_id" {
+  description = "Cognito user pool the API trusts (ADR-0026)."
+  value       = aws_cognito_user_pool.main.id
+}
+
+output "cognito_client_id" {
+  description = "Public app client of the web app (no secret)."
+  value       = aws_cognito_user_pool_client.web.id
+}
+
+output "cognito_domain" {
+  description = "Host of the managed login pages."
+  value       = local.auth_domain
+}
+
+output "cognito_invite_command" {
+  description = "Invites one person: replace both e-mails. Cognito e-mails them a temporary password."
+  value       = "aws cognito-idp admin-create-user --region ${var.region} --user-pool-id ${aws_cognito_user_pool.main.id} --username person@example.com --user-attributes Name=email,Value=person@example.com Name=email_verified,Value=true --desired-delivery-mediums EMAIL"
+}

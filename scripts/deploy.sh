@@ -77,7 +77,10 @@ if [[ "$RUN_IMAGES" == 1 ]]; then
 
   log "Roll the services (they pull :latest; the API migrates on start)"
   for service in "${APP_SERVICES[@]}"; do
-    aws ecs update-service --cluster "$CLUSTER" --service "$service" --force-new-deployment >/dev/null
+    # The family name (no revision) means the latest ACTIVE revision, so env and secret changes made by
+    # `terraform apply` reach the service; the services ignore task_definition in Terraform.
+    aws ecs update-service --cluster "$CLUSTER" --service "$service" \
+      --task-definition "${PROJECT}-${service}" --force-new-deployment >/dev/null
   done
   if [[ "$RUN_DB" == 1 ]]; then
     aws ecs update-service --cluster "$CLUSTER" --service db --force-new-deployment >/dev/null
