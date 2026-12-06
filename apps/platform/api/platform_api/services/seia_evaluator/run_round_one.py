@@ -1,13 +1,18 @@
 """Command line for round 1: read a ``RoundOneRequest`` JSON file, run the agent, write the ``RoundOneEvaluation``.
 
     uv run python -m platform_api.services.seia_evaluator.run_round_one REQUEST.json OUTPUT.json \\
-        [--input full|dedupe] [--probe-tokens N]
+        [--input full|dedupe] [--checks] [--consensus N] [--verify] [--probe-tokens N]
+
+``--checks``, ``--consensus N`` and ``--verify`` are the switches of ``round_one_pipeline``; any
+combination works, e.g. ``--input dedupe --checks --consensus 3 --verify``.
 
 It calls the endpoint ``PLATFORM_LLM_PROVIDER`` selects (``velum`` or ``openai``) live, with its key
 from the environment or from ``.env`` in the working directory, within ``SeiaEvaluatorSettings``.
 Next to ``OUTPUT.json`` it writes ``OUTPUT.run-meta.json`` (``runs/a.json`` gets ``runs/a.run-meta.json``,
-so runs sharing a folder keep their own): the commit, endpoint, input variant and size, the lines the
-dedupe removed, limits, and per attempt the usage, cost, each request's time and finish reason, and the outcome.
+so runs sharing a folder keep their own): the commit, endpoint, switches, input variant and size, the lines
+the dedupe removed, limits, the stats of the checks, consensus and verification, and per attempt the
+usage, cost, each request's call, time and finish reason, and the outcome. With ``--verify`` the
+dropped observations and why go to ``OUTPUT.verify-dropped.json``.
 It holds no filing or output text, and it is written when the run fails too; the failure is then
 raised as is, so a caller sees an auth, quota, limit or outage error as such.
 
@@ -25,6 +30,7 @@ import subprocess
 import time
 import warnings
 from collections.abc import Sequence
+from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -33,6 +39,7 @@ from pydantic_ai.exceptions import ModelHTTPError, UnexpectedModelBehavior, Usag
 from platform_api.services.llm import model_http_client
 from platform_api.services.seia_evaluator.evaluation_contracts import RoundOneEvaluation, RoundOneRequest
 from platform_api.services.seia_evaluator.filing_dedupe import CHARACTERS_PER_TOKEN, InputVariant
+from platform_api.services.seia_evaluator.round_one_pipeline import RoundOneOptions
 from platform_api.services.seia_evaluator.run_record import RunRecord
 from platform_api.services.seia_evaluator.seia_evaluator_agent import evaluate_round_one
 from platform_api.settings import (
@@ -43,6 +50,7 @@ from platform_api.settings import (
 )
 
 META_SUFFIX = ".run-meta.json"
+DROPPED_SUFFIX = ".verify-dropped.json"
 PROBE_TRIES = 3
 
 
@@ -51,10 +59,15 @@ def meta_path(output: Path) -> Path:
     return output.with_name(output.stem + META_SUFFIX)
 
 
+def dropped_path(output: Path) -> Path:
+    """Where the observations the verification dropped go: beside ``output``, named after it."""
+    return output.with_name(output.stem + DROPPED_SUFFIX)
+
+
 def positive_int(value: str) -> int:
     number = int(value)
     if number <= 0:
-        raise argparse.ArgumentTypeError(f"must be a positive number of tokens, got {value}")
+        raise argparse.ArgumentTypeError(f"must be a positive number, got {value}")
     return number
 
 
@@ -116,9 +129,13 @@ async def _evaluate(
     limits: SeiaEvaluatorSettings,
     variant: InputVariant,
     record: RunRecord,
+    *,
+    options: RoundOneOptions,
 ) -> RoundOneEvaluation:
     async with model_http_client() as client:
-        return await evaluate_round_one(request, settings, client, limits=limits, input_variant=variant, record=record)
+        return await evaluate_round_one(
+            request, settings, client, limits=limits, input_variant=variant, options=options, record=record
+        )
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -126,10 +143,14 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("request", type=Path, help="RoundOneRequest as JSON")
     parser.add_argument("output", type=Path, help="where to write the RoundOneEvaluation as JSON")
     parser.add_argument("--input", type=InputVariant, choices=list(InputVariant), default=InputVariant.FULL)
+    parser.add_argument("--checks", action="store_true", help="give the model the mandatory-content checks")
+    parser.add_argument("--consensus", type=positive_int, default=1, help="merge N concurrent runs (default 1)")
+    parser.add_argument("--verify", action="store_true", help="drop observations the filing does not support")
     parser.add_argument(
         "--probe-tokens", type=positive_int, help="probe: cut the filing to about N tokens, up to 3 tries"
     )
     args = parser.parse_args(argv)
+    options = RoundOneOptions(checks=args.checks, consensus=args.consensus, verify=args.verify)
     raw = args.request.read_bytes()
     request = RoundOneRequest.model_validate_json(raw)
     if args.probe_tokens:
@@ -150,6 +171,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         "output_retries": settings.output_retries,
         "limits": limits.model_dump(),
         "input_variant": str(args.input),
+        "switches": {"input": str(args.input)} | asdict(options),
         "probe_tokens": args.probe_tokens,
     }
     attempts: list[dict[str, object]] = []
@@ -162,7 +184,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             with warnings.catch_warnings():
                 # A response without usage would leave the token cap unenforced: fail instead (ADR-0035).
                 warnings.simplefilter("error", UsageLimitUnavailableWarning)
-                evaluation = asyncio.run(_evaluate(request, settings, limits, args.input, record))
+                evaluation = asyncio.run(_evaluate(request, settings, limits, args.input, record, options=options))
         except Exception as exc:  # noqa: BLE001 - recorded in the run metadata, raised once no try is left
             error = exc
             attempts.append(attempt_meta(record, time.monotonic() - started, None, exc))
@@ -179,11 +201,19 @@ def main(argv: Sequence[str] | None = None) -> None:
         "input_before": None if record.input_before is None else vars(record.input_before),
         "input_after": None if record.input_after is None else vars(record.input_after),
         "dedupe_removed": None if record.dedupe_removed is None else vars(record.dedupe_removed),
+        "checks": None if record.checks is None else asdict(record.checks),
+        "consensus": None if record.consensus is None else asdict(record.consensus),
+        "verification": None if record.verification is None else asdict(record.verification),
         "passed": error is None,
         "attempts": attempts,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     meta_path(args.output).write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    if options.verify and error is None:
+        dropped = [
+            {"stage": d.stage, "reason": d.reason, "observation": d.observation.model_dump()} for d in record.dropped
+        ]
+        dropped_path(args.output).write_text(json.dumps(dropped, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if error is not None:
         raise error
 

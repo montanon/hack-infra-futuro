@@ -54,6 +54,14 @@ class ObservationCategory(StrEnum):
     INSUFFICIENT_ANSWER = "respuesta_insuficiente"  # round 2 only; gold round-2 unanswered_request
 
 
+class Confidence(StrEnum):
+    """How sure the model is that the SEA would make an observation; consensus keeps every ``alta`` one."""
+
+    HIGH = "alta"
+    MEDIUM = "media"
+    LOW = "baja"
+
+
 class FollowUpKind(StrEnum):
     # gold round2_outcome, plus items new in round 2.
     COMPLEMENT = "complementa"
@@ -114,11 +122,30 @@ class ObservationBase(BaseModel):
 
 class Observation(ObservationBase):
     number: int = Field(ge=1, description="Número de la observación, consecutivo de 1 a n.")
+    confidence: Confidence = Field(
+        default=Confidence.MEDIUM,
+        description="Confianza en que el SEA haría esta observación: alta, media o baja (definición, sección 4).",
+    )
 
 
 class RoundOneEvaluation(BaseModel):
     summary: str = Field(description="Síntesis del ICSARA en dos o tres oraciones.")
     observations: list[Observation] = Field(description="Las observaciones del ICSARA.")
+
+
+# ── Round 1 verification output ─────────────────────────────────────────────────
+
+
+class ObservationVerdict(BaseModel):
+    number: int = Field(ge=1, description="Número de la observación revisada.")
+    supported: bool = Field(
+        description="Verdadero si lo que la observación cita existe en la presentación y respalda lo que afirma."
+    )
+    reason: str = Field(min_length=1, description="Por qué, en una oración.")
+
+
+class VerificationReport(BaseModel):
+    verdicts: list[ObservationVerdict] = Field(description="Un veredicto por cada observación recibida.")
 
 
 # ── Round 2 input ───────────────────────────────────────────────────────────────

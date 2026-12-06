@@ -87,7 +87,7 @@ endpoint ``PLATFORM_LLM_PROVIDER`` selects; ``SeiaEvaluatorSettings`` bounds eve
 """
 
 import asyncio
-from pathlib import Path
+from collections.abc import Awaitable
 
 import httpx2
 from pydantic_ai import Agent, AgentRetries, ModelRetry, RunContext, ToolOutput
@@ -95,6 +95,7 @@ from pydantic_ai.models import Model
 from pydantic_ai.usage import UsageLimits
 
 from platform_api.services.llm import responses_model
+from platform_api.services.seia_evaluator.agent_definition import AGENT_DEFINITION
 from platform_api.services.seia_evaluator.context_packs import (
     CONTEXT_PACKS,
     ContextPack,
@@ -113,22 +114,19 @@ from platform_api.services.seia_evaluator.evaluation_contracts import (
     RoundTwoRequest,
     SeiaPhase,
     VerdictProposal,
+    VerificationReport,
 )
 from platform_api.services.seia_evaluator.filing_dedupe import InputVariant, prepare_round_one_request
+from platform_api.services.seia_evaluator.round_one_pipeline import (
+    RoundOneOptions,
+    check_evidence,
+    run_round_one_calls,
+)
 from platform_api.services.seia_evaluator.run_record import RunRecord, run_recorded
 from platform_api.services.seia_evaluator.seia_evaluator_tools import SeiaEvaluatorDeps, seia_evaluator_toolset
 from platform_api.services.seia_evaluator.similar_projects import SimilarProjectsFinder, placeholder_similar_projects
+from platform_api.services.seia_evaluator.verification import verifier_agent
 from platform_api.settings import ModelEndpointSettings, SeiaEvaluatorSettings, get_seia_evaluator_settings
-
-DEFINITION_PATH = Path(__file__).with_name("SEIA_EVALUATOR_AGENT_DEFINITION.md")
-
-
-def load_agent_definition() -> str:
-    """The agent definition (the system prompt), read from this package's folder."""
-    return DEFINITION_PATH.read_text(encoding="utf-8")
-
-
-AGENT_DEFINITION = load_agent_definition()
 
 # Round 2 may call the similar-projects tool: one or two tool calls and an output call; a few retries
 # fit, a looping model does not. Round 1 has no tool, so it is one request plus its output retries.
@@ -271,6 +269,7 @@ async def evaluate_round_one(
     *,
     limits: SeiaEvaluatorSettings | None = None,
     input_variant: InputVariant = InputVariant.FULL,
+    options: RoundOneOptions | None = None,
     record: RunRecord | None = None,
     context_packs: tuple[ContextPack, ...] = CONTEXT_PACKS,
     excluded_expedientes: frozenset[str] = frozenset(),
@@ -278,6 +277,9 @@ async def evaluate_round_one(
     """The summarised ICSARA the SEA would issue on the Titular's first filing.
 
     ``input_variant`` ``dedupe`` removes repeated text from the filing first (``filing_dedupe``).
+    ``options`` turns on the checks, consensus and verification (``round_one_pipeline``); every
+    call shares one usage, the token cap and the run deadline, and the request limit is one
+    request plus the output retries per call.
     ``record``, when given, receives the usage, each request and the input size, even if the run fails.
     ``limits`` defaults to ``get_seia_evaluator_settings()``.
 
@@ -286,6 +288,7 @@ async def evaluate_round_one(
     output stays invalid after ``settings.output_retries`` retries. None of them is retried.
     """
     limits = limits or get_seia_evaluator_settings()
+    options = options or RoundOneOptions()
     record = record if record is not None else RunRecord()
     prepared, record.input_before, record.input_after, record.dedupe_removed = prepare_round_one_request(
         request, input_variant
@@ -297,20 +300,45 @@ async def evaluate_round_one(
         context_packs=context_packs,
         excluded_expedientes=excluded_expedientes,
     )
+    evidence = check_evidence(prepared, options, record)
     prompt = (
         "Presentación inicial del Titular (ronda 1). Evalúala y entrega el ICSARA resumido con "
-        f"`{ROUND_ONE_OUTPUT_TOOL}`.\n\n{prepared.model_dump_json(indent=2)}\n\n{ROUND_ONE_CLOSING_REMINDER}"
+        f"`{ROUND_ONE_OUTPUT_TOOL}`.\n\n{prepared.model_dump_json(indent=2)}\n\n"
+        + (f"{evidence}\n\n" if evidence else "")
+        + ROUND_ONE_CLOSING_REMINDER
     )
-    async with asyncio.timeout(limits.run_timeout_seconds):
-        return await run_recorded(
+    model = _model(settings, limits, http_client)
+    retries = AgentRetries(output=settings.output_retries)
+    usage_limits = _usage_limits(
+        limits, request_limit=options.calls * (1 + settings.output_retries), tool_calls_limit=None
+    )
+
+    def evaluate(call: str) -> Awaitable[RoundOneEvaluation]:
+        return run_recorded(
             round_one_agent,
             prompt,
             record,
-            model=_model(settings, limits, http_client),
+            model=model,
             deps=deps,
-            retries=AgentRetries(output=settings.output_retries),
-            usage_limits=_usage_limits(limits, request_limit=1 + settings.output_retries, tool_calls_limit=None),
+            retries=retries,
+            usage_limits=usage_limits,
+            call=call,
         )
+
+    def verify(verification_prompt: str) -> Awaitable[VerificationReport]:
+        return run_recorded(
+            verifier_agent,
+            verification_prompt,
+            record,
+            model=model,
+            deps=deps,
+            retries=retries,
+            usage_limits=usage_limits,
+            call="verify",
+        )
+
+    async with asyncio.timeout(limits.run_timeout_seconds):
+        return await run_round_one_calls(prepared, options, record, evaluate, verify)
 
 
 async def evaluate_round_two(

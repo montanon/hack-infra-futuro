@@ -9,6 +9,11 @@ from pydantic_ai import UnexpectedModelBehavior, UsageLimitExceeded
 from pydantic_ai.messages import UserPromptPart
 
 from platform_api.services import seia_evaluator
+from platform_api.services.seia_evaluator.agent_definition import (
+    AGENT_DEFINITION,
+    DEFINITION_PATH,
+    load_agent_definition,
+)
 from platform_api.services.seia_evaluator.context_packs import ContextPack, ContextPackMetadata, PackKind
 from platform_api.services.seia_evaluator.evaluation_contracts import (
     ComplementaryIcsaraProposal,
@@ -18,15 +23,12 @@ from platform_api.services.seia_evaluator.evaluation_contracts import (
     VerdictProposal,
 )
 from platform_api.services.seia_evaluator.seia_evaluator_agent import (
-    AGENT_DEFINITION,
     COMPLEMENTARY_ICSARA_OUTPUT_TOOL,
-    DEFINITION_PATH,
     ROUND_ONE_CLOSING_REMINDER,
     ROUND_ONE_OUTPUT_TOOL,
     VERDICT_OUTPUT_TOOL,
     evaluate_round_one,
     evaluate_round_two,
-    load_agent_definition,
     round_one_agent,
     round_two_agent,
 )
