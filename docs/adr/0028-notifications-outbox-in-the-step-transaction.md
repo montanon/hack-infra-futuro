@@ -18,7 +18,7 @@ Facts that shaped the choices:
   is computable for every step.
 - The platform runs as one API service on ECS Fargate with PostgreSQL (ADR-0017, ADR-0022).
   There is no Redis, no message broker and no worker service.
-- Users sign in with a Cognito user pool (ADR-0026). Its access tokens carry `sub` but no
+- Users sign in with a Cognito user pool (HIF-111, whose ADR is in review). Its access tokens carry `sub` but no
   `email` claim. The ID token carries the email.
 - Resend's send endpoint takes an `Idempotency-Key` header, so a retried request with the same
   key sends one email.

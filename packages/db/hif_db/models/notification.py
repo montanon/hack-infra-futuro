@@ -1,6 +1,6 @@
 """Users and the notices they get when a case needs them (ADR-0028, HIF-112).
 
-A user is one Cognito subject (ADR-0026); the email comes from a verified ID token, because access
+A user is one Cognito subject (HIF-111); the email comes from a verified ID token, because access
 tokens carry none. A user reaches a case in three ways: as a member of the expediente's titular or
 evaluating organisation, as a member of an organisation assigned to the case in a kernel role, or
 by following it.
