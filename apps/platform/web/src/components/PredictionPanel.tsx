@@ -55,12 +55,19 @@ export function PredictionPanel({ prediction }: Props) {
         </p>
       )}
       {prediction.outcome_prevalence.length > 0 && (
-        <p>
-          <strong>Resultados de los similares:</strong>{" "}
-          {prediction.outcome_prevalence
-            .map((p) => `${p.outcome}: ${String(Math.round(p.share * 100))}%`)
-            .join(", ")}
-        </p>
+        <div>
+          <p>
+            <strong>Resultados de los similares:</strong>
+          </p>
+          <ul>
+            {prediction.outcome_prevalence.map((p) => (
+              <li key={p.label}>
+                {p.label}: {String(Math.round(p.fraction * 100))}% ({p.citations.length}{" "}
+                expediente(s): {p.citations.join(", ")})
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {prediction.note !== "" && <p>{prediction.note}</p>}
     </div>

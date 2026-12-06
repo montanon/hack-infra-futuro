@@ -64,7 +64,11 @@ describe("SimilaresReport", () => {
     render(<SimilaresReport report={fullReport()} />);
     expect(screen.getByText("Días hasta la RCA:")).toBeInTheDocument();
     expect(screen.getByText("253")).toBeInTheDocument();
-    expect(screen.getByText("approved: 67%, rejected: 33%")).toBeInTheDocument();
+    // every prevalence entry names the expedientes behind its fraction
+    expect(
+      screen.getByText("approved: 67% (2 expediente(s): 2143763121, 2161802015)")
+    ).toBeInTheDocument();
+    expect(screen.getByText("rejected: 33% (1 expediente(s): 2152236746)")).toBeInTheDocument();
   });
 
   it("always shows the coverage box, listing sin_expediente, sin_problemas and widened", () => {

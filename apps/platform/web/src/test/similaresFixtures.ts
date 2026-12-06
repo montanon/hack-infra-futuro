@@ -133,8 +133,8 @@ export function fullReport(): SimilaresResult {
       icsara_rounds: { value: 2, citations: [citationR1, citationR2] },
       problemas_esperados: [catalogEntry],
       outcome_prevalence: [
-        { outcome: "approved", share: 0.67 },
-        { outcome: "rejected", share: 0.33 },
+        { label: "approved", fraction: 0.67, citations: ["2143763121", "2161802015"] },
+        { label: "rejected", fraction: 0.33, citations: ["2152236746"] },
       ],
       note: "estimación con tres expedientes",
     },
@@ -159,7 +159,7 @@ export function emptyReport(): SimilaresResult {
       icsara_rounds: null,
       problemas_esperados: [],
       outcome_prevalence: [],
-      note: "",
+      note: "no prediction: no comparable project in the inventory",
     },
     coverage: {
       stage: 4,

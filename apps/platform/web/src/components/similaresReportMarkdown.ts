@@ -111,7 +111,10 @@ function predictionSection(report: SimilaresResult): string[] {
   }
   if (prediction.outcome_prevalence.length > 0) {
     const shares = prediction.outcome_prevalence
-      .map((p) => `${p.outcome}: ${String(Math.round(p.share * 100))}%`)
+      .map(
+        (p) =>
+          `${p.label}: ${String(Math.round(p.fraction * 100))}% (citas: ${p.citations.map((id) => `expediente ${id}`).join("; ")})`
+      )
       .join(", ");
     lines.push(`- Resultados de los similares: ${shares}`);
   }

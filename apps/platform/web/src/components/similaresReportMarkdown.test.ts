@@ -31,12 +31,16 @@ describe("reportToMarkdown", () => {
     expect(markdown).toContain("| icsara_1 | 3 | 46 | días calendario desde presentación |");
     expect(markdown).toContain("expediente 2161802015, actuación 40, problema R1-C3-1");
     expect(markdown).toContain("Días hasta la RCA: 253");
-    expect(markdown).toContain("approved: 67%, rejected: 33%");
+    expect(markdown).toContain(
+      "approved: 67% (citas: expediente 2143763121; expediente 2161802015), rejected: 33% (citas: expediente 2152236746)"
+    );
   });
 
   it("declares the similar without expediente", () => {
     const markdown = reportToMarkdown(fullReport());
-    expect(markdown).toContain(`### Expediente 9999999999\n\n_ ${SIN_EVIDENCIA} (expediente no disponible)._`);
+    expect(markdown).toContain(
+      `### Expediente 9999999999\n\n_ ${SIN_EVIDENCIA} (expediente no disponible)._`
+    );
   });
 
   it("lists the coverage: widened criteria, sin_expediente and sin_problemas", () => {
