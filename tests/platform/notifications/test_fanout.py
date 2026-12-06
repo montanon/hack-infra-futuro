@@ -17,6 +17,7 @@ from sqlmodel import col
 from hif_db.models import (
     AppUser,
     CaseAssignment,
+    CaseEvent,
     CaseFollower,
     Expediente,
     Notification,
@@ -61,7 +62,9 @@ def _member(session: Session, sub: str, org: Organization | None = None, *, emai
     return user
 
 
-def build_world(session: Session, *, mode: str = "live", follower_opts_out: bool = False) -> World:
+def build_world(
+    session: Session, *, mode: str = "live", follower_opts_out: bool = False, state: fsm.State = S.FILED
+) -> World:
     titular, office = _org(session, "eolica-sur", "company"), _org(session, "sea-biobio", "sea_office")
     agency, sma = _org(session, "sag", "agency"), _org(session, "sma", "agency")
     project = Project(key="seia:4242", name="Parque Eólico Sur")
@@ -76,7 +79,7 @@ def build_world(session: Session, *, mode: str = "live", follower_opts_out: bool
     )
     session.add(expediente)
     session.flush()
-    case = cases.open_case(session, expediente_id=expediente.id, mode=mode, state=S.FILED)
+    case = cases.open_case(session, expediente_id=expediente.id, mode=mode, state=state)
     session.add_all(
         [
             CaseAssignment(case_id=case.id, organization_id=agency.id, role="oaeca"),
@@ -255,6 +258,70 @@ def test_the_route_does_not_tell_the_caller(client: TestClient, session: Session
     got = notices(session, world.case.id)
     assert dev.id not in got
     assert world.follower.id in got
+
+
+def test_acronyms_and_the_titulars_next_move_survive_into_the_notice(session: Session) -> None:
+    world = build_world(session, state=S.ADMITTED)
+    cases.apply_event(session, world.case.id, E.ISSUE_ICSARA, A.SEA, idempotency_key="k1", triggered_by="beto")
+
+    titular = notices(session, world.case.id)[world.titular.id]
+    assert titular.kind == "action_required"
+    assert "Último paso: emitir el ICSARA (Servicio de Evaluación Ambiental;" in titular.body
+    assert "presentar la Adenda" in titular.body
+    assert "esperando la Adenda (ICSARA emitido)" in titular.title
+
+
+def test_a_simulation_case_tells_its_people_too(session: Session) -> None:
+    world = build_world(session, mode="simulation")
+    admit(session, world)
+
+    assert world.titular.id in notices(session, world.case.id)
+
+
+def test_an_unknown_sub_excludes_no_one(session: Session, world: World) -> None:
+    """A caller with no app_user row cannot be in the audience, so there is no one to leave out."""
+    admit(session, world, by="never-synced")
+
+    assert world.evaluator.id in notices(session, world.case.id)
+
+
+def test_a_role_the_kernel_does_not_know_is_told_what_happened(session: Session, world: World) -> None:
+    other = _org(session, "consultora", "company")
+    session.add(CaseAssignment(case_id=world.case.id, organization_id=other.id, role="observer"))
+    consultant = _member(session, "fabian", other)
+    admit(session, world)
+
+    assert notices(session, world.case.id)[consultant.id].kind == "state_changed"
+
+
+def test_running_the_fan_out_twice_for_one_step_writes_nothing_more(session: Session, world: World) -> None:
+    from platform_api.services.notifications import fanout
+
+    admit(session, world)
+    [step] = session.scalars(select(CaseEvent).where(col(CaseEvent.case_id) == world.case.id))
+    move = fsm.step(S.FILED, E.ADMIT, A.SEA)
+    assert isinstance(move, fsm.Transition)
+    before = len(deliveries(session, world.case.id))
+
+    again = fanout.on_step(session, world.case, step, move, actions=lambda _: [], triggered_by="beto")
+
+    assert again == 0
+    assert len(deliveries(session, world.case.id)) == before
+
+
+def test_a_case_with_no_expediente_is_named_by_its_project_or_its_number(session: Session, world: World) -> None:
+    from platform_api.services.notifications import fanout
+
+    expediente = session.get_one(Expediente, world.case.expediente_id)
+    no_file = SeiaCase(
+        project_id=expediente.project_id, mode="simulation", state="filed", kernel_sha256=fsm.KERNEL_SHA256
+    )
+    session.add(no_file)
+    session.flush()
+
+    assert fanout._project_name(session, no_file) == "Parque Eólico Sur"
+    no_file.project_id = None
+    assert fanout._project_name(session, no_file) == f"Caso {no_file.id}"
 
 
 @pytest.mark.parametrize(

@@ -13,7 +13,7 @@ transaction (``DatabaseService.transaction()``). A rejected step changes nothing
 ``clock`` actor is system-only: no request may fire it.
 """
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
 from sqlalchemy.exc import IntegrityError
@@ -26,6 +26,7 @@ from platform_api.services.notifications import fanout
 
 SYSTEM_ACTORS = frozenset({fsm.Actor.CLOCK})
 UNIQUE_VIOLATION = "23505"
+KERNEL_ROLES = frozenset(a.value for a in fsm.Actor if a not in SYSTEM_ACTORS)
 
 
 class CaseNotFoundError(LookupError):
@@ -140,15 +141,7 @@ def apply_event(
                 case_id, expected_version=version, state=result.target.value, kernel_sha256=fsm.KERNEL_SHA256
             ):
                 raise StaleCaseError(f"case {case_id} changed since version {version}; reload and retry")
-            known = frozenset(case.facts) | frozenset(facts)
-            actions = {
-                actor.value: [
-                    fanout.Action(e.event, e.legal_source) for e in enabled_events(result.target, actor, known)
-                ]
-                for actor in fsm.Actor
-                if actor not in SYSTEM_ACTORS
-            }
-            fanout.on_step(session, case, step, result, actions=actions, triggered_by=triggered_by)
+            fanout.on_step(session, case, step, result, actions=_moves_from(result.target), triggered_by=triggered_by)
     except IntegrityError as exc:
         # Only the unique keys of case_event mean another writer got there first; any other
         # violation is a bug, not a conflict.
@@ -158,6 +151,18 @@ def apply_event(
             return _first_outcome(get_case(session, case_id), earlier, event, actor)
         raise StaleCaseError(f"case {case_id} changed since version {version}; reload and retry") from exc
     return get_case(session, case_id)
+
+
+def _moves_from(state: fsm.State) -> Callable[[str], list[fanout.Action]]:
+    """What a kernel role may fire from ``state``, for the fan-out's "what to do next". A role the
+    kernel does not know, or a system role, has nothing to do."""
+
+    def moves(role: str) -> list[fanout.Action]:
+        if role not in KERNEL_ROLES:
+            return []
+        return [fanout.Action(e.event, e.legal_source) for e in enabled_events(state, fsm.Actor(role))]
+
+    return moves
 
 
 def _first_outcome(case: SeiaCase, earlier: CaseEvent, event: fsm.Event, actor: fsm.Actor) -> SeiaCase:

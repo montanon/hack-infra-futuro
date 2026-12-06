@@ -35,8 +35,8 @@ the database as the queue.
 - `case_assignment`: an organisation assigned to a case in a kernel role, beyond the
   expediente's titular and evaluating office.
 - `notification`: the in-app inbox. Unique `(user_id, dedup_key)`, where the key names the
-  step (`case:{id}:seq:{seq}:{kind}`). A retried step can therefore never write a second
-  notice.
+  step (`case:{id}:seq:{seq}`), without the notice kind. A retried step, or the fan-out run again
+  for it, can therefore never write a second notice for the same user.
 - `notification_delivery`: the outbox, one row per notice and channel, unique
   `(notification_id, channel)`. Its `status` is `pending`, `sent`, `failed` or `skipped`, with
   `attempts` and `next_attempt_at`.

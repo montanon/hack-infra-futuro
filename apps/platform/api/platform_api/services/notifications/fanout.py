@@ -6,7 +6,7 @@ in the new state gets ``action_required`` with those events; everyone else gets 
 One notice per user per step; the user who fired the step gets none; ``replay`` cases get none.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
@@ -49,14 +49,16 @@ def on_step(
     step: CaseEvent,
     move: fsm.Transition,
     *,
-    actions: Mapping[str, Sequence[Action]],
+    actions: Callable[[str], Sequence[Action]],
     triggered_by: str | None = None,
     now: datetime | None = None,
 ) -> int:
     """Write the step's notices and their email deliveries; returns how many notices it wrote.
 
-    ``actions`` maps a kernel role to what it may do in the new state; ``triggered_by`` is the
-    Cognito ``sub`` of the user who fired the step, when a person did. ``step`` is the logged row,
+    ``actions(role)`` is what a kernel role may do in the new state, asked only for roles present.
+    ``triggered_by`` is the Cognito ``sub`` of the user who fired the step, when a person did; a user
+    with no ``app_user`` row is never in the audience, so an unknown ``sub`` excludes no one and
+    needs nothing. ``step`` is the logged row,
     ``move`` the kernel row it records."""
     if case.mode in SILENT_MODES:
         return 0
@@ -70,9 +72,10 @@ def on_step(
     project = _project_name(session, case)
     due = now or datetime.now(UTC)
     notices, deliveries = NotificationRepository(session), NotificationDeliveryRepository(session)
+    moves: dict[str, Sequence[Action]] = {}
     written = 0
     for user_id, roles in by_user.items():
-        todo = _dedupe([a for m in roles for a in actions.get(m.role, ())])
+        todo = _dedupe([a for m in roles for a in moves.setdefault(m.role, actions(m.role))])
         notice = compose(project, move, todo)
         stored, created = notices.add_once(
             Notification(
@@ -83,7 +86,7 @@ def on_step(
                 title=notice.title,
                 body=notice.body,
                 action_url=f"/casos/{case.id}",
-                dedup_key=f"case:{case.id}:seq:{step.seq}:{notice.kind}",
+                dedup_key=f"case:{case.id}:seq:{step.seq}",  # one notice per user per step, whatever its kind
             )
         )
         if not created:
@@ -97,8 +100,10 @@ def on_step(
 def compose(project: str, move: fsm.Transition, todo: Sequence[Action]) -> Notice:
     """The notice's Spanish title and body: the project, the state reached, and what to do next."""
     state = state_label(move.target)
-    what = f"{event_label(move.event).capitalize()}, por {actor_label(move.actor)}"
-    happened = f"«{project}» pasó a: {state}.\n{what} ({move.legal_source})."
+    happened = (
+        f"«{project}» pasó a: {state}.\n"
+        f"Último paso: {event_label(move.event)} ({actor_label(move.actor)}; {move.legal_source})."
+    )
     if todo:
         steps = "\n".join(f"- {event_label(a.event)} ({a.legal_source})" for a in todo)
         return Notice(
