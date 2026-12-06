@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import fixtureJson from "./fixture.json";
@@ -174,7 +174,10 @@ describe("IngresoForm", () => {
     fireEvent.click(screen.getByRole("button", { name: "Revisar con el agente" }));
     const inField = within(field(theme));
     fireEvent.click(await inField.findByRole("button", { name: "Lo corregí" }));
-    expect(screen.getByRole("button", { name: "Presentar al SEA" })).toBeEnabled();
+    // The gate opens once every chapter's live review is back, not when this one answers.
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Presentar al SEA" })).toBeEnabled();
+    });
     fireEvent.click(inField.getByRole("button", { name: "Deshacer" }));
     expect(screen.getByRole("button", { name: "Presentar al SEA" })).toBeDisabled();
   });

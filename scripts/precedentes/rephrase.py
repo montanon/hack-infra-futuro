@@ -51,7 +51,11 @@ def _ok(text: str) -> bool:
 
 
 async def _rewrite(settings: ModelEndpointSettings, client: Any, batch: list[dict[str, Any]]) -> dict[str, str]:
-    items = [{"id": f["id"], "status": f["status"], "where": f["where"], "advice": f["advice"]} for f in batch]
+    # Only the first place the finding cites, so the observation stays within MAX_CHARS.
+    items = [
+        {"id": f["id"], "status": f["status"], "where": (f["where"] or "").split(";")[0] or None, "advice": f["advice"]}
+        for f in batch
+    ]
     result = await model_agent(settings, client, Rewrites, INSTRUCTIONS).run(json.dumps(items, ensure_ascii=False))
     counts = Counter(r.id for r in result.output.rewrites)
     wanted = {f["id"] for f in batch}

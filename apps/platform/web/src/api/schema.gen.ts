@@ -668,10 +668,14 @@ export interface components {
     /**
      * CaseEventIn
      * @description One step requested on a case. The guard facts are the server's: derived from the case and its
-     *     history, never sent by the client (judge review J-25).
+     *     history, never sent by the client (judge review J-25). The one exception is ``declarations``: what
+     *     the actor states with this step when the law makes that statement the fact, such as the titular's
+     *     sworn absence of art. 11 effects with ``file_dia`` (ADR-0037); anything else declared is a 422.
      */
     CaseEventIn: {
       actor: components["schemas"]["Actor"];
+      /** Declarations */
+      declarations?: string[];
       event: components["schemas"]["Event"];
       /** Idempotency Key */
       idempotency_key: string;
@@ -912,6 +916,8 @@ export interface components {
     DocumentKind: "adenda" | "other";
     /** EnabledEventOut */
     EnabledEventOut: {
+      /** Declarable */
+      declarable?: string[];
       event: components["schemas"]["Event"];
       /** Inferred */
       inferred: boolean;
