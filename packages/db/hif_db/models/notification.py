@@ -97,7 +97,7 @@ class CaseAssignment(Timestamped, table=True):
 
 
 class Notification(Timestamped, table=True):
-    """One notice in a user's inbox. ``dedup_key`` names what caused it (``case:{id}:seq:{seq}:{kind}``)."""
+    """One notice in a user's inbox. ``dedup_key`` names what caused it (``case:{id}:seq:{seq}`` for a step: one per user per step, whatever its kind)."""
 
     __tablename__ = "notification"
     __table_args__ = (

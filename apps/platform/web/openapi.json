@@ -106,6 +106,18 @@
             ],
             "title": "Legal Source"
           },
+          "occurred_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurred At"
+          },
           "recorded_at": {
             "format": "date-time",
             "title": "Recorded At",
@@ -138,6 +150,7 @@
           "guards",
           "inferred",
           "kernel_sha256",
+          "occurred_at",
           "recorded_at"
         ],
         "title": "CaseEventOut",
@@ -174,6 +187,10 @@
             "title": "Kernel Sha256",
             "type": "string"
           },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
           "state": {
             "$ref": "#/components/schemas/State"
           },
@@ -185,6 +202,7 @@
         "required": [
           "id",
           "state",
+          "mode",
           "version",
           "facts",
           "kernel_sha256",
@@ -192,6 +210,79 @@
           "enabled"
         ],
         "title": "CaseOut",
+        "type": "object"
+      },
+      "CaseProjectOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "CaseProjectOut",
+        "type": "object"
+      },
+      "CaseSummaryOut": {
+        "description": "One row of a role's case list. ``last_step_at`` is when the case entered its state.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "imported": {
+            "title": "Imported",
+            "type": "boolean"
+          },
+          "last_step_at": {
+            "format": "date-time",
+            "title": "Last Step At",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "project": {
+            "$ref": "#/components/schemas/CaseProjectOut"
+          },
+          "seia_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seia Id"
+          },
+          "state": {
+            "$ref": "#/components/schemas/State"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "mode",
+          "version",
+          "project",
+          "seia_id",
+          "last_step_at",
+          "imported"
+        ],
+        "title": "CaseSummaryOut",
         "type": "object"
       },
       "CognitoAuthConfig": {
@@ -345,6 +436,7 @@
           "publish_radio_notices",
           "agency_report",
           "notify_sma_of_pas",
+          "visa_ice",
           "request_pac",
           "open_pac",
           "close_pac",
@@ -744,6 +836,121 @@
         "title": "ItemOut",
         "type": "object"
       },
+      "MapProjectOut": {
+        "description": "One project group on the map, at its newest surveyed expediente inside the box.",
+        "properties": {
+          "comunas_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The comunas as e-SEIA lists them.",
+            "title": "Comunas Text"
+          },
+          "filed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filed On"
+          },
+          "id": {
+            "description": "The group's id, as GET /api/projects/{project_id} takes it.",
+            "title": "Id",
+            "type": "integer"
+          },
+          "instrument": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrument"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "listing_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As e-SEIA states it; never inferred.",
+            "title": "Listing Status"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "typology_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typology Name"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "lon",
+          "lat",
+          "instrument",
+          "listing_status",
+          "typology_name",
+          "comunas_text",
+          "filed_on"
+        ],
+        "title": "MapProjectOut",
+        "type": "object"
+      },
+      "MapProjectsOut": {
+        "properties": {
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/MapProjectOut"
+            },
+            "title": "Projects",
+            "type": "array"
+          },
+          "truncated": {
+            "description": "True when more projects are in the box than the limit returned.",
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "projects",
+          "truncated"
+        ],
+        "title": "MapProjectsOut",
+        "type": "object"
+      },
       "MeOut": {
         "description": "The signed-in caller. ``email`` is verified by Cognito (or the dev user's, in dev mode).",
         "properties": {
@@ -1102,6 +1309,126 @@
         "summary": "Auth Config"
       }
     },
+    "/api/cases": {
+      "get": {
+        "description": "Cases newest step first. With ``actor``, only the cases where that actor has a kernel rule\nfrom the current state (what waits on that role now); ``seia_id``, ``project_id`` and ``mode``\nnarrow to one expediente's cases, one project's (its simulations included) and one kind of run. Open one with ``GET /cases/{id}?actor=`` for its\nhistory and enabled events.",
+        "operationId": "listCases",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "actor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Actor"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Actor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "seia_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Seia Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "project_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "replay",
+                    "live",
+                    "simulation"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CaseSummaryOut"
+                  },
+                  "title": "Response Listcases",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Cases"
+      }
+    },
     "/api/cases/{case_id}": {
       "get": {
         "description": "The case's state, its history, and the events ``actor`` may fire now (for the role switcher).",
@@ -1355,6 +1682,86 @@
         "summary": "Create Item"
       }
     },
+    "/api/map/projects": {
+      "get": {
+        "description": "Projects with a surveyed expediente inside the box (degrees, west < east, south < north), one point\nper project at its newest expediente there, for a map view; ``truncated`` says the limit cut it.",
+        "operationId": "listMapProjects",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "west",
+            "required": true,
+            "schema": {
+              "maximum": 180,
+              "minimum": -180,
+              "title": "West",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "south",
+            "required": true,
+            "schema": {
+              "maximum": 90,
+              "minimum": -90,
+              "title": "South",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "east",
+            "required": true,
+            "schema": {
+              "maximum": 180,
+              "minimum": -180,
+              "title": "East",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "north",
+            "required": true,
+            "schema": {
+              "maximum": 90,
+              "minimum": -90,
+              "title": "North",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 40000,
+              "maximum": 40000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapProjectsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "A malformed box"
+          }
+        },
+        "summary": "List Map Projects"
+      }
+    },
     "/api/me": {
       "get": {
         "operationId": "getMe",
@@ -1534,7 +1941,10 @@
             "description": "The audio, streamed"
           },
           "401": {
-            "description": "No valid sign-in"
+            "description": "No valid Cognito access token"
+          },
+          "403": {
+            "description": "The account has no verified e-mail"
           },
           "422": {
             "description": "Empty or too long text, or a voice ElevenLabs refuses"
@@ -1543,7 +1953,7 @@
             "description": "ElevenLabs or our account failed (key, credits, configuration, server error)"
           },
           "503": {
-            "description": "Voice not configured, or busy: try again shortly"
+            "description": "Voice or sign-in not configured, or busy or unreachable: try again shortly"
           }
         },
         "security": [
