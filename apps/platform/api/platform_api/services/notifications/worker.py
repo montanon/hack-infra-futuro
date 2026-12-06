@@ -8,12 +8,14 @@ tasks may each run the loop: ``SKIP LOCKED`` gives every delivery to one of them
 import asyncio
 import contextlib
 import logging
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from functools import partial
 
-from hif_db.service import get_database_service
+from hif_db.service import DatabaseService, get_database_service
+from platform_api.services.notifications import reminders
 from platform_api.services.notifications.delivery import deliver_due
 from platform_api.services.notifications.mailer import ResendMailer, mailer_from_settings
 from platform_api.services.notifications.settings import NotifySettings
@@ -42,17 +44,50 @@ class DeliveryPass:
 def delivery_pass(settings: NotifySettings, stop: asyncio.Event) -> DeliveryPass:
     """Real database, the configured mailer, the wall clock; a pass ends early once ``stop`` is set."""
     mailer = mailer_from_settings(settings)
-    run = partial(
+    db = get_database_service()
+    deliver = partial(
         deliver_due,
-        get_database_service(),
+        db,
         mailer,
         now=lambda: datetime.now(UTC),
         base_url=settings.app_base_url,
         limit=settings.batch_size,
         should_stop=stop.is_set,  # a plain flag read; safe from the pass's thread
     )
+    hourly = HourlySweep(lambda: _sweep(db))
+
+    def run() -> object:
+        hourly.maybe_run()
+        return deliver()
+
     close = mailer.close if isinstance(mailer, ResendMailer) else _nothing
     return DeliveryPass(run=run, close=close)
+
+
+class HourlySweep:
+    """Runs the deadline-reminder sweep (HIF-122) at most once per ``every`` seconds, on the delivery
+    loop. A failing sweep is logged and retried at the next window; deliveries go on regardless."""
+
+    def __init__(
+        self, sweep: Callable[[], object], *, every: float = 3600.0, clock: Callable[[], float] = time.monotonic
+    ) -> None:
+        self._sweep, self._every, self._clock = sweep, every, clock
+        self._last: float | None = None
+
+    def maybe_run(self) -> None:
+        now = self._clock()
+        if self._last is not None and now - self._last < self._every:
+            return
+        self._last = now
+        try:
+            self._sweep()
+        except Exception:  # a bad sweep must not stop email delivery
+            log.exception("deadline reminder sweep failed")
+
+
+def _sweep(db: DatabaseService) -> int:
+    with db.transaction() as session:
+        return reminders.sweep(session)
 
 
 def _nothing() -> None:
