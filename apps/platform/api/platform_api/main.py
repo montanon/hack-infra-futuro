@@ -8,7 +8,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from platform_api.api.llm import add_llm_error_handlers
-from platform_api.api.routers import auth, cases, documents, health, icsara, items, llm, projects
+from platform_api.api.routers import auth, cases, documents, health, icsara, items, llm, projects, voice
+from platform_api.api.voice import add_voice_error_handlers
 from platform_api.services.auth import load_authenticator
 from platform_api.services.llm import velum_http_client
 from platform_api.services.notifications.settings import get_notify_settings
@@ -53,6 +54,8 @@ def create_app(*, worker: bool) -> FastAPI:
         allow_origins=settings.cors_origins,
         allow_methods=["*"],
         allow_headers=["*"],
+        # The voice route reports ElevenLabs' request id and the characters billed in headers.
+        expose_headers=["X-Voice-Request-Id", "X-Voice-Character-Cost"],
     )
     app.include_router(auth.router, prefix="/api")
     app.include_router(health.router, prefix="/api")
@@ -62,7 +65,9 @@ def create_app(*, worker: bool) -> FastAPI:
     app.include_router(llm.router, prefix="/api")
     app.include_router(icsara.router, prefix="/api")
     app.include_router(documents.router, prefix="/api")
+    app.include_router(voice.router, prefix="/api")
     add_llm_error_handlers(app)
+    add_voice_error_handlers(app)
     return app
 
 
