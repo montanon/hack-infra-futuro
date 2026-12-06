@@ -29,6 +29,7 @@ but its evaluation starts only after round 1 passes its bar.
 | `similar_projects.py` | The similar-projects query/result models, the finder protocol and the placeholder finder |
 | `seia_evaluator_tools.py` | `SeiaEvaluatorDeps` (frozen dataclass) and the `find_similar_projects` tool |
 | `seia_evaluator_agent.py` | Module docstring (glossary, example workflow, expediente URLs, knowledge paths), the two agents, validators and `evaluate_round_one` / `evaluate_round_two` |
+| `run_round_one.py` | Command line: runs `evaluate_round_one` live on a `RoundOneRequest` JSON file and writes the `RoundOneEvaluation` JSON |
 
 Data flow:
 
@@ -90,6 +91,21 @@ make db && make check    # the full gate, as CI runs it
 
 Live checks follow the `HIF_LIVE_LLM=1` convention of `tests/platform/test_llm_live.py`. None is
 added for this agent yet.
+
+## Running round 1 live
+
+`run_round_one.py` runs the real agent on Velum, for evaluation runs by hand or by a loop:
+
+```sh
+uv run python -m platform_api.services.seia_evaluator.run_round_one REQUEST.json OUTPUT.json
+```
+
+`REQUEST.json` is a `RoundOneRequest`; `OUTPUT.json` receives the `RoundOneEvaluation`. Run it
+from the repository root, where `get_velum_settings` reads `PLATFORM_VELUM_API_KEY` from `.env`.
+A large filing can take longer than the default 120 s per attempt: raise
+`PLATFORM_VELUM_TIMEOUT_SECONDS` in the environment for that run. Velum errors (bad key, quota,
+outage) propagate unchanged. Keep request and output files of real cases outside the repository
+(`data/seia` content is private).
 
 A test asserts that the definition contains no marker of a held-out test case (its id, name,
 owner or commune). Keep it passing: the definition is a prompt, and any test-case content in it

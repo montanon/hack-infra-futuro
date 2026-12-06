@@ -24,8 +24,20 @@ evaluated here, by the user's order.
 - **Sources** (private, `data/seia`, not copied here):
   `data/seia/docs/2161802015/evaluacion/002_Declaración_de_impacto_ambiental_DIA/`: the form
   (`DIA-form.xml`) and the chapter PDFs listed for that row in `data/seia/index.csv`.
-- **Reduction:** to be filled in after assembly.
-- **sha256 of `frozen-input.json`:** to be filled in after assembly.
+  The 10 chapter PDFs are Git LFS objects; their sha256 match `index.csv`.
+- **Assembly:** one `RoundOneRequest` with 11 filing sections (the form, then the chapter files in
+  chapter order, then the start-of-execution note and the annex index), text extracted with pypdf
+  5.4.0 per page with page markers, whitespace normalised. The project profile holds only what the
+  form states; `special_needs` is empty, because the needs found for this case came from
+  documents dated after filing.
+- **Size:** 1,055,154 bytes of JSON, about 1.01 million characters (about 151,000 words) of filing
+  text, roughly 250,000 to 340,000 tokens.
+- **Reduction:** none. Inkling 2 mini's context is 1,048,576 tokens (corpus `sponsors/velum.md`),
+  so the whole filing fits.
+- **sha256 of `frozen-input.json`:** `01654d4468ed1749a5b7658be09a5a4c679c86aed81d4991c3cf866000a6474c`.
+- **Run command:** `uv run python -m platform_api.services.seia_evaluator.run_round_one
+  <eval>/frozen-input.json <eval>/iter-<n>/raw-output.json`, from the worktree root, with
+  `PLATFORM_VELUM_TIMEOUT_SECONDS=600` (exact line in `<eval>/RUN_COMMAND.md`).
 
 ## Gold (private, read only by the evaluator)
 
