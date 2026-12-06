@@ -127,6 +127,7 @@ const PROJECT: Project = {
   comuna: null,
   sector: null,
   year: null,
+  locationUnvalidated: false,
 };
 
 function inventoryOnlyFicha() {
