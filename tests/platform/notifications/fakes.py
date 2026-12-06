@@ -4,10 +4,10 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
-from platform_api.services.notifications.mailer import EmailMessage, MailerError
 from sqlalchemy.orm import Session
 
 from hif_db.models import AppUser, Expediente, Notification, NotificationDelivery, Project, SeiaCase
+from platform_api.services.notifications.mailer import EmailMessage, MailerError
 
 NOW = datetime(2026, 12, 6, 9, 0, tzinfo=UTC)
 
