@@ -7,7 +7,7 @@ RUN useradd --system --uid 10001 --create-home app
 
 # Tesseract with Spanish, English and orientation data (docling runs `-l osd` on every OCR region).
 RUN apt-get update \
- && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-spa tesseract-ocr-eng tesseract-ocr-osd \
+ && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-spa tesseract-ocr-eng tesseract-ocr-osd libarchive-tools \
     libglib2.0-0 \
  && apt-get clean && rm -rf /var/lib/apt/lists/*
 

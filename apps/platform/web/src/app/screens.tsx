@@ -56,6 +56,7 @@ export const SCREENS: Screen[] = [
   {
     id: "titular",
     label: "Titular",
+    roles: ["titular"],
     view: lazy(() => import("@/features/titular").then((m) => ({ default: m.TitularScreen }))),
   },
   // The component kit, to build screens from (development builds only).
