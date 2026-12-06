@@ -20,8 +20,8 @@ All figures are sourced, dated and rated in [`pitch/sources.md`](pitch/sources.m
 | Legal deadline for an evaluation | DIA 60 días hábiles, EIA 120 (Ley 19.300; [T1], official) |
 | Real average time in 2025 | DIA **304 days**, EIA **790 days**, calendar days (USS 2026; [T2, T3], second-hand) |
 | Projects past their legal terms | **77%** in 2025 (USS 2026; [T6], second-hand) |
-| Investment waiting for a verdict | **US$99.793 M** in 373 projects on 2026-07-29, about 28% of Chile's 2025 GDP (SEA via BioBioChile; GDP from the World Bank, our calculation; [N3, N4], second-hand) |
-| Cost of the delay | **US$1.300 M** (U. de Chile, 2025, partial) to **US$2.960 M** (USS, 2025) a year ([C1, C2], second-hand) |
+| Investment waiting for a verdict | **US$99.8 billion** in 373 projects on 2026-07-29, about 28% of Chile's 2025 GDP (SEA via BioBioChile; GDP from the World Bank, our calculation; [N3, N4], second-hand) |
+| Cost of the delay | **US$1.3 billion** (U. de Chile, 2025, partial) to **US$2.96 billion** (USS, 2025) a year ([C1, C2], second-hand) |
 | Time spent waiting for the titular's answers | **67%** of Kimal - Lo Aguirre's 744 days, 69% of a data-centre DIA's (e-SEIA Plazos views; [T8], our reading, N = 2) |
 
 Much of that time is the case waiting for the titular's answers to rounds of observations (ICSARA
@@ -38,7 +38,7 @@ expediente, and nothing checks that a step is legal before it is taken.
 
 ## What works today
 
-On `dev`, with the demo database loaded (see [Demo](#demo-in-5-steps)):
+On `main`, with the demo database loaded (see [Demo](#demo-in-5-steps)):
 
 - **A map of the SEIA's projects** from the national inventory (ADR-0019), served by
   `GET /api/map/projects`.
@@ -66,9 +66,9 @@ fallbacks are in [`docs/demo/runbook.md`](docs/demo/runbook.md). Start with
    observation and send it ("Recibimos tu observación").
 2. **Evaluador**: open case `N`. Each possible step shows its "Fundamento"; "Emitir ICSARA" cites
    RSEIA arts. 38, 50. The case moves to "Esperando Adenda".
-3. **Titular**: open Kimal, tab "Responder ICSARA": the 346 real round-1 observations. Answer a few,
-   attach a PDF, "Presentar Adenda".
-4. **Evaluador**: "Emitir ICE" is refused, "Falta acreditar: participation_closed": the kernel will
+3. **Titular**: open Kimal, tab "Preguntas del SEA (ICSARA)": 346 real round-1 observations (a labelled sample
+   of the 1,697). Answer a few, attach a PDF, "Presentar la Adenda".
+4. **Evaluador**: "Emitir ICE" is refused, "Falta acreditar: que se cierre la participación ciudadana": the kernel will
    not issue the ICE while the PAC is open. "Cerrar participación ciudadana", then "Emitir ICE".
 5. **Vecino**: reload. The timeline says "Se cerró la participación ciudadana", the window reads
    "Cerrada", and a late observation is refused.
@@ -259,8 +259,9 @@ team's archive of real SEIA expedientes, access by invitation; ADR-0014;
 
 ### With Docker
 
-`compose.yaml` defines the whole local stack as five services: `db`, `platform-api`,
-`platform-web`, `s3` and `s3-init` (a one-shot that creates the bucket). `make up` builds and
+`compose.yaml` defines the whole local stack as six services: `db`, `platform-api`,
+`platform-web`, `s3`, `s3-init` (a one-shot that creates the bucket) and `seia-fetcher` (on-demand
+expediente downloads, ADR-0036). `make up` builds and
 starts them and returns once they are healthy; the API applies the Alembic migrations when it
 starts. `make down` stops them and keeps the database volume `db-data`; `docker compose down -v`
 deletes it and every row in it. Production runs the same services on ECS Fargate.
@@ -286,6 +287,7 @@ packages/similares/  the similar-projects matcher and its committed expediente d
 packages/documents/  document storage (S3) and text
 packages/web/        shared frontend: design system, data layer, lint (ADR-0021)
 packages/map-data/   the map dataset's manifest and licences
+packages/seia_fetch/ the on-demand expediente fetcher (ADR-0036)
 services/docparse/   the document parsing service (docling, ADR-0032)
 formal/lean/         the SEIA kernel in Lean 4 (ADR-0018)   specs/   TLA+ models
 infra/               Terraform for AWS (ADR-0017)           compose.yaml   the local stack
