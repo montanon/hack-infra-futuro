@@ -1,0 +1,31 @@
+{
+  "capture_date": "2026-12-05",
+  "scope": "Projects with a validated location only (the SEA's generarKMZ.php?validado=1 export, labelled 'Proyectos con información de localización validada' on the SEA's map search page), not every SEIA project.",
+  "sources": [
+    {
+      "file": "geodata/layers/sea/seia_proyectos.geojson",
+      "publisher": "Servicio de Evaluación Ambiental",
+      "licence": "No licence stated.",
+      "attribution": "Servicio de Evaluación Ambiental, e-SEIA"
+    },
+    {
+      "file": "geodata/raw/sea/seia_proyectos.kmz",
+      "publisher": "Servicio de Evaluación Ambiental",
+      "licence": "No licence stated.",
+      "attribution": "Servicio de Evaluación Ambiental, e-SEIA"
+    },
+    {
+      "file": "geodata/raw/sma/UF_Instrumentos.csv",
+      "publisher": "Superintendencia del Medio Ambiente",
+      "licence": "No licence text; datos.gob.cl: cc-nc",
+      "attribution": "Superintendencia del Medio Ambiente"
+    }
+  ],
+  "counts": {
+    "total": 29368,
+    "with_comuna": 18062,
+    "with_sector": 17646,
+    "with_year": 17930,
+    "unknown_status": 23
+  }
+}
