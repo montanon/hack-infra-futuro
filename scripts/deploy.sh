@@ -101,6 +101,8 @@ if [[ "$RUN_SEED" == 1 ]]; then
   log "Seed the public demo (one-off task, the migrate task definition with seed_public.sh as its command)"
   run_task="$(terraform -chdir=infra output -raw migrate_run_task_command)"
   task="$(eval "$run_task --overrides '{\"containerOverrides\":[{\"name\":\"migrate\",\"command\":[\"sh\",\"scripts/seed_public.sh\"]}]}' --query 'tasks[0].taskArn' --output text")"
+  # run-task exits 0 with no task and a `failures` list when it cannot place one: say so, not a bad-ARN error.
+  [[ "$task" == arn:* ]] || { echo "run-task placed no task (${task}): see its failures" >&2; exit 1; }
   echo "task: ${task}"
   aws ecs wait tasks-stopped --cluster "$CLUSTER" --tasks "$task"
   code="$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$task" --query 'tasks[0].containers[0].exitCode' --output text)"

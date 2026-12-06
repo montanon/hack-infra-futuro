@@ -58,6 +58,11 @@ def test_deploy_runs_the_seed_only_when_asked() -> None:
     text = (ROOT / "scripts" / "deploy.sh").read_text()
     assert "--seed) RUN_SEED=1" in text
     assert 'if [[ "$RUN_SEED" == 1 ]]' in text
-    assert "scripts/seed_public.sh" in text
+    override = re.search(r'containerOverrides.*?"name\\?":\\?"(\w+)\\?".*?"command\\?":\[(.*?)\]', text)
+    assert override, "deploy.sh must override the task's command"
+    assert override.group(1) == "migrate", "the override must name the migrate task's container"
+    assert "scripts/seed_public.sh" in override.group(2)
+    assert '[[ "$task" == arn:* ]]' in text, "a task run-task could not place must fail the deploy"
+    assert '[[ "$code" == 0 ]]' in text, "a failed seed must fail the deploy"
     workflow = (ROOT / ".github/workflows/deploy.yml").read_text()
     assert "inputs.seed && '--seed'" in workflow
