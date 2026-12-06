@@ -38,7 +38,9 @@ export function MapScreen() {
       {map !== null ? (
         <ProjectOverlay map={map} projects={projects} onSelect={setSelection} />
       ) : null}
-      {map !== null ? <SimilaresConsulta map={map} load={loadSimilares} /> : null}
+      {map !== null ? (
+        <SimilaresConsulta map={map} load={loadSimilares} onConsulta={close} />
+      ) : null}
       {/* One project opens its detail from the API; a hexagon of many keeps the card. */}
       {selection.kind === "project" ? (
         <div className="project-card">

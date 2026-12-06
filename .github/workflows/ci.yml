@@ -182,14 +182,6 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - run: make check-fsm-drift
 
-  api-image:
-    # make up and scripts/deploy.sh build this image; the Python tests run on the full workspace and
-    # cannot see a package the image leaves out (HIF-187).
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: docker build -f apps/platform/api/Dockerfile -t platform-api:ci .
-      - run: docker run --rm platform-api:ci python -c "import platform_api.main"
   gitleaks:
     runs-on: ubuntu-latest
     env:
@@ -207,3 +199,23 @@ jobs:
           sha256sum --check --ignore-missing "gitleaks_${GITLEAKS_VERSION}_checksums.txt"
           tar -xzf "$tarball" gitleaks
       - run: ./gitleaks git --redact --no-banner --verbose .
+
+  images:
+    # J-01: build the images `make up` and the deploy use, so a package left out of a Dockerfile or
+    # .dockerignore fails here instead of at deploy. Build only, no push; layers cached per image.
+    name: image (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [platform-api, platform-web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/platform/${{ matrix.image == 'platform-api' && 'api' || 'web' }}/Dockerfile
+          push: false
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}

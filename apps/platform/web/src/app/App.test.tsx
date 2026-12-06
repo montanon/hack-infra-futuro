@@ -104,11 +104,13 @@ describe("App", () => {
       expect(navLabels()).toEqual(["Uno", "Dos", "Evaluador"]);
     });
 
-    it("does not open another role's screen by its address", async () => {
-      at("?screen=evaluador");
+    it("opens another role's screen link on the user's own home, keeping the case", async () => {
+      // A notice link names the screen the server guessed; the reader's group decides.
+      at("?screen=evaluador&caso=7");
       render(<App screens={GATED} me={known(["vecino"])} />);
-      expect(await screen.findByText("pantalla uno")).toBeInTheDocument();
+      expect(await screen.findByText("pantalla vecino")).toBeInTheDocument();
       expect(screen.queryByText("pantalla evaluador")).not.toBeInTheDocument();
+      expect(new URLSearchParams(window.location.search).get("caso")).toBe("7");
     });
 
     it("leaves a screen the user lost access to when the groups change", async () => {

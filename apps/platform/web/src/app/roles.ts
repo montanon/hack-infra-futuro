@@ -22,6 +22,11 @@ export const ROLE_HOME: Record<Role, string> = {
   titular: "titular",
 };
 
+/** Where a notice's older case link opens for this reader: their role's home, a vecino's without a role. */
+export function noticeHome(role: Role | null): string {
+  return ROLE_HOME[role ?? "vecino"];
+}
+
 /** The screen a signed-out visitor is sent to, and where they sign in. */
 export const SIGN_IN_SCREEN = "ingresar";
 

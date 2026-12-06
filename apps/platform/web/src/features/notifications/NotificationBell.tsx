@@ -11,8 +11,11 @@ import {
 } from "./data";
 import { appHref, badgeText } from "./link";
 
-/** The bell in the top bar, with the unread count; it opens the inbox. Shown only when signed in. */
-export function NotificationBell() {
+/**
+ * The bell in the top bar, with the unread count; it opens the inbox. Shown only when signed in.
+ * `home`: the reader's role screen, where an older notice's case link opens.
+ */
+export function NotificationBell({ home }: { home: string }) {
   useProfileSync();
   const unread = useUnreadCount();
   const [open, setOpen] = useState(false);
@@ -33,6 +36,7 @@ export function NotificationBell() {
       </Button>
       {open && (
         <Inbox
+          home={home}
           onClose={() => {
             setOpen(false);
           }}
@@ -42,13 +46,13 @@ export function NotificationBell() {
   );
 }
 
-export function Inbox({ onClose }: { onClose: () => void }) {
+export function Inbox({ home, onClose }: { home: string; onClose: () => void }) {
   const notices = useNotices(true);
   const markRead = useMarkRead();
   const markAll = useMarkAllRead();
   const openNotice = async (n: Notice) => {
     if (n.read_at === null) await markRead.mutateAsync(n.id).catch(() => undefined);
-    window.location.assign(appHref(n.action_url));
+    window.location.assign(appHref(n.action_url, home));
   };
   const list = notices.data ?? [];
   return (
