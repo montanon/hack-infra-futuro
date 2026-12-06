@@ -8,7 +8,7 @@ Pitch.demos = {
       "clip": "clips/mapa",
       "title_es": "Mapa de proyectos",
       "caption_es": "Filtras, vuelas a Kimal y abres su ficha.",
-      "seconds": 14.2
+      "seconds": 16.2
     },
     {
       "id": "titular",
@@ -22,14 +22,21 @@ Pitch.demos = {
       "clip": "clips/observaciones",
       "title_es": "Observaciones del ICSARA",
       "caption_es": "Responde el ICSARA real, por capítulo.",
-      "seconds": 14.6
+      "seconds": 15.7
     },
     {
       "id": "evaluador",
       "clip": "clips/evaluador",
       "title_es": "Vista del evaluador",
       "caption_es": "El ICE espera el cierre de la participación.",
-      "seconds": 15
+      "seconds": 14.4
+    },
+    {
+      "id": "revision",
+      "clip": "clips/revision",
+      "title_es": "Revisión con el agente",
+      "caption_es": "Revisa tu DIA con precedentes del SEA.",
+      "seconds": 17.8
     }
   ]
 };

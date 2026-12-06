@@ -34,10 +34,11 @@ ninguna función. Para volver a grabarlos, con una base de demo (`make demo-up`)
 make demo-reset CASE=kimal                       # imprime "simulation case <N>"
 cd pitch/tools && node record-demos.mjs --case <N> --web http://localhost:5173
 ```
-El script graba cuatro clips (mapa, titular, observaciones, evaluador), hace avanzar el caso `N`
-(ICSARA, una respuesta, la Adenda, cierre de la participación, ICE) y reescribe `demos/manifest.js`.
-Úsalo sobre una simulación recién creada; `--only mapa,titular` graba solo esos clips y no toca el
-manifiesto. En un clon público las observaciones del ICSARA no traen texto (solo su número y capítulo).
+El script graba cinco clips (mapa, titular, observaciones, evaluador y revisión con el agente), hace
+avanzar el caso `N` (ICSARA, una respuesta, la Adenda, cierre de la participación, ICE) y reescribe
+`demos/manifest.js`. Úsalo sobre una simulación recién creada; `--only mapa,titular` graba solo esos
+clips y el manifiesto conserva los demás. En un clon público las observaciones del ICSARA no traen
+texto (solo su número y capítulo); con el submódulo privado, sí.
 
 ## Mantener la rama al día con `dev`
 ```bash
