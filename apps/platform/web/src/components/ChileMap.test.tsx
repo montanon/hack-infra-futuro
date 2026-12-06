@@ -1,10 +1,15 @@
 import { act } from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ChileMap } from "@/components/ChileMap";
 import { CHILE_FLY_WAYPOINTS, INITIAL_PITCH, MIN_ZOOM, TERRAIN_SOURCE_ID } from "@/map/mapStyle";
-import { COLOR_RELIEF_LAYER_ID, HILLSHADE_LAYER_ID, HILLSHADE_SOURCE_ID } from "@/map/relief";
+import {
+  COLOR_RELIEF_LAYER_ID,
+  HILLSHADE_LAYER_ID,
+  HILLSHADE_SOURCE_ID,
+  MAX_INTENSITY,
+} from "@/map/relief";
 
 import { FakeMap, FakeNavigationControl, instances } from "@/test/fakeMaplibre";
 
@@ -114,46 +119,32 @@ describe("ChileMap", () => {
     expect(relief.every((entry) => entry.before === "building")).toBe(true);
   });
 
-  it("hides and restores the relief layers from the toggle, without rebuilding the map", () => {
-    render(<ChileMap />);
-    const map = lastMap();
-    act(() => {
-      map.emit("load");
-    });
-    const built = instances.length;
-    const toggle = screen.getByRole("checkbox", { name: /shaded relief/i });
-
-    fireEvent.click(toggle);
-    const hidden = map.layoutCalls
-      .filter((c) => c.value === "none" && !c.id.startsWith("env-"))
-      .map((c) => c.id);
-    expect(hidden).toEqual([COLOR_RELIEF_LAYER_ID, HILLSHADE_LAYER_ID]);
-
-    fireEvent.click(toggle);
-    expect(map.layoutCalls.filter((c) => !c.id.startsWith("env-")).at(-1)).toMatchObject({
-      value: "visible",
-    });
-    // Re-styling the live map, not tearing it down and loading every tile again.
-    expect(instances.length).toBe(built);
-    expect(map.removed).toBe(false);
-  });
-
-  it("re-shades through a paint property when the intensity changes", () => {
+  it("keeps the shaded relief always on at maximum intensity, with no controls", () => {
     render(<ChileMap />);
     const map = lastMap();
     act(() => {
       map.emit("load");
     });
 
-    fireEvent.change(screen.getByRole("slider", { name: /intensity/i }), {
-      target: { value: "0.9" },
-    });
-
-    expect(map.paintCalls.at(-1)).toEqual({
+    // Fixed configuration, not user state: there is nothing to toggle or slide.
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("slider")).not.toBeInTheDocument();
+    expect(
+      map.layoutCalls.filter((c) =>
+        [COLOR_RELIEF_LAYER_ID, HILLSHADE_LAYER_ID].includes(c.id)
+      )
+    ).toEqual([
+      { id: COLOR_RELIEF_LAYER_ID, name: "visibility", value: "visible" },
+      { id: HILLSHADE_LAYER_ID, name: "visibility", value: "visible" },
+    ]);
+    expect(map.paintCalls).toContainEqual({
       id: HILLSHADE_LAYER_ID,
       name: "hillshade-exaggeration",
-      value: 0.9,
+      value: MAX_INTENSITY,
     });
+    // Re-styling the live map, not tearing it down and loading every tile again.
+    expect(instances.length).toBe(1);
+    expect(map.removed).toBe(false);
   });
 
   it("reads the camera back out after a move, so the invisible constrain can be seen", async () => {
