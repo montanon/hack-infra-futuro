@@ -179,9 +179,20 @@ export type ExpedienteFicha = components["schemas"]["ExpedienteFichaOut"];
  * is `null` for the rest, never an invented history.
  */
 export async function getExpediente(seiaId: number): Promise<ExpedienteFicha> {
-  const { data, response } = await api.GET("/api/expedientes/{seia_id}", {
-    params: { path: { seia_id: seiaId } },
-  });
+  let answer;
+  try {
+    answer = await api.GET("/api/expedientes/{seia_id}", {
+      params: { path: { seia_id: seiaId } },
+    });
+  } catch (error: unknown) {
+    // fetch rejects with a TypeError only when no answer came back at all: never call that a
+    // missing expediente. Anything else (an unreadable body, an abort) keeps its own error.
+    if (!(error instanceof TypeError)) throw error;
+    throw new Error("No pudimos conectar con la plataforma. Revisa tu conexión y reintenta.", {
+      cause: error,
+    });
+  }
+  const { data, response } = answer;
   if (data === undefined) {
     throw new Error(
       response.status === 404
