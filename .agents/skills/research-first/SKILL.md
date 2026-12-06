@@ -122,7 +122,7 @@ In the language of the conversation; omit empty sections; one line per bullet.
 Keep facts and recommendation apart: the decision goes in step 7. Apply a big-company practice
 only after asking what problem it solved and whether that problem exists at this team's scale.
 
-**Where the brief lives** (the repository is public: no personal data, secrets or internal URLs):
+**Where the brief lives** (the repository is public: no secrets or internal URLs):
 - Building an issue: a comment on the Linear issue, and its gist in the PR body.
 - A decision: the ADR's Context and Alternatives sections (skill `adr`).
 - Durable facts about the outside world (a sponsor API, a SEIA rule, a version pitfall): add

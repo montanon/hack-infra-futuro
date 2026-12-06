@@ -1,33 +1,37 @@
 name: Deploy
-
-# Production is whatever `main` holds (ADR-0011, ADR-0013). Kept light on purpose: one POST to the
-# host's deploy hook (Render, Railway, Vercel and Fly all offer one). Until the repository secret
-# DEPLOY_HOOK_URL exists, the job only says so and passes.
-
+# Production is whatever `main` holds (ADR-0011, ADR-0013). Every push to main runs scripts/deploy.sh: terraform
+# apply, build the ARM64 images, push them to ECR, roll the ECS services, smoke-test the public URL (ADR-0017).
+# Secrets: only AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY. Everything else is a default in the repo.
 on:
   push:
     branches: [main]
   workflow_dispatch:
-
 concurrency:
   group: deploy-production
   cancel-in-progress: false
-
 permissions:
   contents: read
-
 jobs:
   production:
-    runs-on: ubuntu-latest
+    # ARM runner: the images are linux/arm64 and the ECS tasks run on Graviton, so nothing is emulated.
+    runs-on: ubuntu-24.04-arm
     environment: production
+    timeout-minutes: 45
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_REGION: us-east-1
     steps:
-      - name: Trigger the host's deploy hook
-        env:
-          DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~> 1.15.0"
+          terraform_wrapper: false
+      - name: Check the AWS secrets exist
         run: |
-          if [ -z "$DEPLOY_HOOK_URL" ]; then
-            echo "::notice::DEPLOY_HOOK_URL is not set: nothing deployed."
-            exit 0
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
+            echo "::error::Set the repository secrets AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY."
+            exit 1
           fi
-          curl -fsS -X POST "$DEPLOY_HOOK_URL" > /dev/null
-          echo "Deploy of ${GITHUB_SHA::7} requested."
+      - name: Deploy
+        run: bash scripts/deploy.sh

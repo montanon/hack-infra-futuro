@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Deploy to AWS (ECS Fargate, ARM64): terraform apply, build and push the images to ECR, roll the services,
+# smoke-test the public URL. The same script runs in GitHub Actions (.github/workflows/deploy.yml) and on a
+# laptop. Credentials: AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY from the environment (GitHub secrets), or, when
+# they are unset, from the git-ignored `.awscredentials` file at the repo root (lines of `export NAME=value`).
+#
+#   scripts/deploy.sh                    everything
+#   scripts/deploy.sh --skip-terraform   images and services only
+#   scripts/deploy.sh --skip-images      terraform only
+#   scripts/deploy.sh --db               also rebuild the database image and restart the db service (short downtime)
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+REGION="${AWS_REGION:-us-east-1}"
+PROJECT="${PROJECT:-hif}"
+CLUSTER="${CLUSTER:-$PROJECT}"
+APP_SERVICES=(platform-api platform-web)
+RUN_TERRAFORM=1
+RUN_IMAGES=1
+RUN_DB=0
+
+for arg in "$@"; do
+  case "$arg" in
+    --skip-terraform) RUN_TERRAFORM=0 ;;
+    --skip-images) RUN_IMAGES=0 ;;
+    --db) RUN_DB=1 ;;
+    -h | --help) sed -n '2,11p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    *) echo "unknown option: $arg" >&2; exit 2 ;;
+  esac
+done
+
+log() { printf '\n==> %s\n' "$*"; }
+
+if [[ -z "${AWS_ACCESS_KEY_ID:-}" || -z "${AWS_SECRET_ACCESS_KEY:-}" ]]; then
+  if [[ -f .awscredentials ]]; then
+    # shellcheck disable=SC1091
+    eval "$(cat .awscredentials)"
+  else
+    echo "No AWS credentials: set AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, or create .awscredentials" >&2
+    exit 1
+  fi
+fi
+export AWS_DEFAULT_REGION="$REGION" AWS_REGION="$REGION" AWS_PAGER=""
+
+ACCOUNT="$(aws sts get-caller-identity --query Account --output text)"
+REGISTRY="${ACCOUNT}.dkr.ecr.${REGION}.amazonaws.com"
+TAG="$(git rev-parse --short HEAD)"
+[[ -z "$(git status --porcelain --untracked-files=no)" ]] || TAG="${TAG}-dirty"
+log "Deploying ${TAG} to account ${ACCOUNT}, region ${REGION}"
+
+log "Terraform"
+terraform -chdir=infra init -input=false -backend-config="bucket=${PROJECT}-tfstate-${ACCOUNT}" >/dev/null
+if [[ "$RUN_TERRAFORM" == 1 ]]; then
+  terraform -chdir=infra apply -auto-approve -input=false
+fi
+
+if [[ "$RUN_IMAGES" == 1 ]]; then
+  log "Build (linux/arm64) and push to ECR"
+  # The ECS tasks are ARM64: build for it everywhere (native on Apple Silicon and on GitHub's ARM runners).
+  export DOCKER_DEFAULT_PLATFORM=linux/arm64
+  # compose.yaml demands DB_PASSWORD even to build; the build never reads it.
+  DB_PASSWORD="${DB_PASSWORD:-build-only}" docker compose build "${APP_SERVICES[@]}"
+  aws ecr get-login-password | docker login --username AWS --password-stdin "$REGISTRY" >/dev/null
+  push() { # <local image> <ecr repository>
+    docker tag "$1" "${REGISTRY}/${2}:${TAG}"
+    docker tag "$1" "${REGISTRY}/${2}:latest"
+    docker push --quiet "${REGISTRY}/${2}:${TAG}"
+    docker push --quiet "${REGISTRY}/${2}:latest"
+  }
+  for service in "${APP_SERVICES[@]}"; do push "${PROJECT}-${service}" "${PROJECT}-${service}"; done
+  if [[ "$RUN_DB" == 1 ]]; then
+    docker build --quiet -t "${PROJECT}-db:build" packages/db/postgis
+    push "${PROJECT}-db:build" "${PROJECT}-db"
+  fi
+
+  log "Roll the services (they pull :latest; the API migrates on start)"
+  for service in "${APP_SERVICES[@]}"; do
+    aws ecs update-service --cluster "$CLUSTER" --service "$service" --force-new-deployment >/dev/null
+  done
+  if [[ "$RUN_DB" == 1 ]]; then
+    aws ecs update-service --cluster "$CLUSTER" --service db --force-new-deployment >/dev/null
+  fi
+  aws ecs wait services-stable --cluster "$CLUSTER" --services "${APP_SERVICES[@]}"
+  [[ "$RUN_DB" == 0 ]] || aws ecs wait services-stable --cluster "$CLUSTER" --services db
+fi
+
+log "Smoke test"
+FAILED=0
+while read -r app url; do
+  code="$(curl -s -o /dev/null -m 20 -w '%{http_code}' "${url}/api/health" || true)"
+  echo "${app}: ${url}/api/health -> ${code}"
+  [[ "$code" == 200 ]] || FAILED=1
+done < <(terraform -chdir=infra output -json app_urls | python3 -c 'import json,sys; print("platform", json.load(sys.stdin)["platform"])')
+exit "$FAILED"

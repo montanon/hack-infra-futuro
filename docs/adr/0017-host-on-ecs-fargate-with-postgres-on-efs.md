@@ -37,7 +37,7 @@ private subnet. Security groups: internet to ALB on 80/443, ALB to app tasks, ba
 database, database to EFS (2049).
 
 **Entry.** One ALB. HTTP redirects to HTTPS. An ACM certificate (DNS validation) covers
-`infrafuturo.hedgie.cl` and `*.infrafuturo.hedgie.cl`. Each app is served at
+`territoria.hedgie.cl` and `*.territoria.hedgie.cl`. Each app is served at
 `<app>.<domain>`: `/api/*` goes to its backend target group, everything else to its frontend.
 Terraform creates the Route 53 hosted zone; a person delegates it with NS records at
 `hedgie.cl`, so the first apply is in two steps (zone first, then the rest). The domain is the
