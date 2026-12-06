@@ -14,8 +14,15 @@ export function signInStatus(session: Session, groups: Groups, role: Role | null
     case "signInFailed":
       return { kind: "failed", message: session.message };
     case "dev":
+      // Dev sign-in has no Cognito groups: the presenter picks a role with ?rol= on a card.
+      return withGroups(groups, { kind: "pickRole" });
     case "signedIn":
-      if (groups.status === "failed") return { kind: "unavailable" };
-      return groups.status === "known" ? { kind: "noRole" } : { kind: "loading" };
+      return withGroups(groups, { kind: "noRole" });
   }
+}
+
+/** A signed-in session's status while `/api/me` answers; `none` once it says: no role group. */
+function withGroups(groups: Groups, none: SignInStatus): SignInStatus {
+  if (groups.status === "failed") return { kind: "unavailable" };
+  return groups.status === "known" ? none : { kind: "loading" };
 }

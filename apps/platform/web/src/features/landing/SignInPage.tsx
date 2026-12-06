@@ -15,6 +15,7 @@ export type SignInStatus =
   | { kind: "signedOut" }
   | { kind: "failed"; message: string } // Cognito sent them back without a session
   | { kind: "noRole" } // signed in, in no role group
+  | { kind: "pickRole" } // development sign-in: no role picked yet (`?rol=`)
   | { kind: "signedIn" }; // signed in with a role: on the way to their home
 
 const CARDS: readonly { role: SignInRole; audience: AudienceId; title: string; does: string }[] = [
@@ -72,6 +73,8 @@ function StatusBlock({ status, onSignIn, onRetry }: Omit<Props, "devHref">) {
           titular; luego vuelve a ingresar.
         </Notice>
       );
+    case "pickRole":
+      return <Text tone="muted">Elige un rol abajo para entrar.</Text>;
     case "signedIn":
       return <Skeleton lines={1} label="Abriendo tu inicio" />;
     case "failed":
