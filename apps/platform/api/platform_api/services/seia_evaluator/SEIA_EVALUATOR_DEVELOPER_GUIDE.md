@@ -144,13 +144,27 @@ Decided 2026-12-06 by the user, as a **temporary, experimental** choice to be re
 first experiments.
 
 - **Round 1, fold F1:** train on Cerrillos Data Center (2143763121) and Data Center EDCSCL11
-  (2152236746); test on Datacenter ST5 (2161802015).
+  (2152236746); ST5 was chosen as the test case (its id and details are in the case-taxonomy
+  report, outside this folder).
 - **Kimal - Lo Aguirre** (EIA, 2160211381) is held out of every DIA context, as the future first
   EIA test case.
 
+**Update (2026-12-06): ST5 is now a development case, not a test case.** The HIF-147 adversarial
+evaluation loop runs this agent on ST5's round-1 filing, has a separate evaluator compare the
+output with ST5's real ICSARA, and changes the definition, packs and code to fix the errors it
+finds (log: `docs/research/hif-147-seia-evaluator-iterations.md`, outside this folder). An agent
+tuned on a case cannot be measured on it, so every ST5 score is a development score. Before
+claiming any result, pick a fresh, untouched test case (closed, typical of its class, filed after
+the train cases, never run in the loop and never read by the people or agents tuning it), hold it
+out the same way, and score it once.
+
+Fixes made in the loop must be generic: no ST5 fact (its id, commune, figures, names or the
+wording of its observations) enters this folder. Each iteration checks this with a grep and
+records the check in the log.
+
 Rationale: all three DIAs are closed in evaluation and typical of their class (same instrument,
-Región Metropolitana, regional office). ST5 is the best-labelled case (125 round-1 and 46 round-2
-labelled observations). F1 keeps time order: both train cases were filed before the test case.
+Región Metropolitana, regional office). ST5 is the best-labelled case in the corpus gold. F1 keeps
+time order: both train cases were filed before ST5.
 Cerrillos cannot be a round-1 test input, since its DIA chapters are missing from the submodule.
 
 Consequences for the code: the fold's test ids go into `excluded_expedientes`; no pack derived
@@ -163,7 +177,8 @@ Still open (from the case-taxonomy investigation):
 - Three DIAs cannot support class statistics; "typical" needs 3 to 5 more approved RM
   data-centre DIAs (26 on e-SEIA).
 - No rejected, inadmissible or early-terminated case; no case under DS 17/2025 or Ley 21.850.
-- Round 2 F1 would train on Cerrillos (Adenda plus ICSARA complementario) and test on ST5.
+- Round 2 F1 would train on Cerrillos (Adenda plus ICSARA complementario) and test on ST5; now
+  that ST5 is a round-1 development case, round 2 also needs a fresh test case.
 - Score recall on detectable and judgement observations separately; exclude field-visit
   observations from recall; report predictions that match a court finding separately.
 
