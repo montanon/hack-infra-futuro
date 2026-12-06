@@ -143,7 +143,8 @@
         "problem_id": "R1-C1-1.3",
         "quote": "Se solicita incorporar un esquema con la distribución de los estacionamientos al interior del proyecto detallando aquellos asociados al Data Center SCL02 y SCL03, diferenciado aquellos estacionamientos para camiones, señalados en la descripción del proyecto, punto 1.5.1 de la DIA."
       },
-      "weight": 32
+      "weight": 32,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en los capítulos 1, numerales 1.5.1 y 1.6.3, con un plano que diferencie los estacionamientos por tipo de vehículo y uso, y una comparación entre los cupos requeridos y los proyectados."
     },
     {
       "id": "F02",
@@ -157,7 +158,8 @@
         "problem_id": "R1-C1-1.5",
         "quote": "En el punto 1.7.1.1 de la DIA, Tabla 1-11, el Titular señala “Se colocará un cierre perimetral con malla rachel para evitar la dispersión de polvo” al respecto, se solicita aclarar de donde provendría el polvo y la altura de la malla."
       },
-      "weight": 32
+      "weight": 32,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numeral 1.7.1.3, y capítulo 6, numeral 6.4.1, indicando el posible origen del polvo y la altura y ubicación de los cierres o mallas considerados para su control."
     },
     {
       "id": "F03",
@@ -171,7 +173,8 @@
         "problem_id": "R1-C1-1.6",
         "quote": "Sobre los caminos de acceso señalados en el punto 1.6.4.1 de la DIA, se solicita al titular señalar el horario de transporte de material de carga, y cantidad de vueltas diarias, ya que la vía de acceso corresponde a una vía principal de circulación, la cual tiene una carga ocupacional alta, en…"
       },
-      "weight": 32
+      "weight": 32,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numerales 1.6.4.1 y 1.8.6.6, desglosando los viajes de carga por día y hora e indicando los horarios de circulación y su distribución en cada fase."
     },
     {
       "id": "F04",
@@ -185,7 +188,8 @@
         "problem_id": "R1-C1-1.7",
         "quote": "El Titular señala que el suministro de agua y alcantarillado será a través de empresa sanitaria Aguas Maquehue S.A., sin embargo, el certificado de factibilidad presentado en Anexo 1.2 de la DIA, ha perdido su vigencia (12 meses). Al respecto, se solicita al Titular acreditar con documento vigente,…"
       },
-      "weight": 32
+      "weight": 32,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numerales 1.7.1.2 y 1.9.1.9, adjuntando una factibilidad sanitaria vigente que respalde el abastecimiento de agua potable y la conexión al alcantarillado."
     },
     {
       "id": "F05",
@@ -213,7 +217,8 @@
         "problem_id": "R1-C1-1.9",
         "quote": "Según lo señalado en el punto 1.9.1.4, se solicita al Titular describir la impermeabilización de la zona de descarga y almacenamiento de combustible en el área de proyecto. Además, deberá indicar en plano y claramente, las zonas de recepción y descarga de sustancias peligrosas y combustible, en…"
       },
-      "weight": 32
+      "weight": 32,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numeral 1.9.1.4, describiendo la impermeabilización y contención de derrames en las zonas de descarga y almacenamiento de combustible, y representándolas claramente en planos."
     },
     {
       "id": "F07",
@@ -227,7 +232,8 @@
         "problem_id": "R1-C1-1.10",
         "quote": "En complemento al punto 1.9.1.4 de la DIA, donde el titular señala “Los equipos electrógenos se encuentran sobre pavimento radier afinado, e: 15 cm (Hormigón) y por tanto no se verá afectado el recurso hídrico por derrame de hidrocarburos y/o los canales cercanos” se solicita al Titular declarar…"
       },
-      "weight": 32
+      "weight": 32,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numeral 1.9.1.4, explicando las medidas para detectar y controlar fugas de combustible y verificar sus efectos en las aguas superficiales y subterráneas."
     },
     {
       "id": "F08",
@@ -241,7 +247,8 @@
         "problem_id": "R1-C1-1.11",
         "quote": "En complemento a lo señalado en el punto 1.9.1.9 de la DIA, se solicita al Titular aclarar en una Tabla Resumen, cuál es la cantidad (l/s), origen y periodo en que el recurso hídrico es requerido para materializar su proyecto, en todas sus Fases, para los usos: doméstico, industrial (refrigeración,…"
       },
-      "weight": 32
+      "weight": 32,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numerales 1.8.6.2, 1.9.6.1 y 1.10.4.2, con una tabla por fase y uso que indique el origen, caudal y periodo requerido del agua, incluidos los usos domésticos, de enfriamiento y de emergencia."
     },
     {
       "id": "F09",
@@ -255,7 +262,8 @@
         "problem_id": "R1-C1-1.12",
         "quote": "En complemento al punto 1.9.1 de la DIA, se solicita describir la solución de aguas lluvias que considera el proyecto, la que se debe hacer cargo de los efectos generados por la construcción de superficies impermeables y que producirían una afectación del escurrimiento superficial y la recarga…"
       },
-      "weight": 32
+      "weight": 32,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numeral 1.6.5.1, describiendo el diseño y capacidad de la solución de aguas lluvias y el manejo de la escorrentía e infiltración asociadas a las superficies impermeables."
     },
     {
       "id": "F10",
@@ -283,7 +291,8 @@
         "problem_id": "R1-C1-1.14",
         "quote": "A objeto de acreditar que se encuentran debidamente identificados los residuos generados por el proyecto, su transporte y destino, en especial su disposición o eliminación conforme lo establece la normativa aplicable a esta materia, se solicita: 1.14.1. Ampliar la presentación respecto de la…"
       },
-      "weight": 32
+      "weight": 32,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numeral 1.8.9.2, capítulo 6, numerales 6.4.1 y 6.4.2, con la cuantificación y caracterización de residuos por fase y un registro mensual de transporte y destino autorizado, respaldado documentalmente."
     },
     {
       "id": "F12",
@@ -297,7 +306,8 @@
         "problem_id": "R1-C1-1.15",
         "quote": "Considerando lo anterior y debido a la cantidad generada de residuos peligrosos en etapa de operación, punto 1.9.10.3 de la DIA y cierre, punto 1.10.7.2 de la DIA, se solicita al titular evaluar si existe capacidad técnica para el retiro diario de estos residuos o la posibilidad de contar con una…"
       },
-      "weight": 32
+      "weight": 32,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numeral 1.9.10.2, y capítulo 6, numeral 6.4.2, aclarando si los residuos peligrosos se retirarán con la frecuencia prevista o se almacenarán en bodega, e indicando las condiciones y capacidad de esta."
     },
     {
       "id": "F13",
@@ -325,7 +335,8 @@
         "problem_id": "R1-C1-1.18",
         "quote": "Respecto de las actividades de Mantenimiento, punto 1.9.5 de la DIA, se solicita al Titular declarar el manejo y destino de las aguas residuales y residuos sólidos provenientes de éstos, a fin de asegurar que no se ocasionará un detrimento del recurso hídrico del área del proyecto. Sistema de…"
       },
-      "weight": 32
+      "weight": 32,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numeral 1.9.5, indicando el manejo y destino de las aguas residuales y los residuos sólidos que puedan generarse durante las mantenciones de equipos."
     },
     {
       "id": "F15",
@@ -339,7 +350,8 @@
         "problem_id": "R1-C1-1.19",
         "quote": "En específico, dada la tipología de proyecto y el almacenamiento de combustible, se solicita al Titular aclarar cuál será el origen del agua de uso en el sistema de extinción de incendios, punto 1.9.1.8 de la DIA, declarando si confirma o descarta el uso del recurso hídrico mediante su extracción…"
       },
-      "weight": 32
+      "weight": 32,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numerales 1.9.1.8 y 1.9.6.1, identificando el origen del agua para el sistema contra incendios y aclarando si contempla captaciones propias o suministro de terceros."
     },
     {
       "id": "F16",
@@ -353,7 +365,8 @@
         "problem_id": "R1-C1-1.20",
         "quote": "Para cada Estructura/Salas, Estanques de Combustible y Equipos (Electrógenos incluidos), Bodegas de Sustancias Peligrosas y respecto del recurso hídrico subterráneo y superficial del área de influencia del proyecto, se solicita al Titular presentar: a) Plano de planta y elevación en escala 1:1000 y…"
       },
-      "weight": 32
+      "weight": 32,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en los capítulos 1, numerales 1.6.2 y 1.9.1.4, y 3, Hidrología e Hidrogeología, informando las distancias y relaciones de las instalaciones de combustible y equipos relevantes con las aguas superficiales y subterráneas del área."
     },
     {
       "id": "F17",
@@ -367,7 +380,8 @@
         "problem_id": "R1-C1-1.22",
         "quote": "Se solicita mencionar de quién es la tuición de la ruta de acceso mencionada y graficada en la figura l-3 del punto 1.6.4.1 de la DIA. Fase de cierre"
       },
-      "weight": 32
+      "weight": 32,
+      "icsara_draft": "Se solicita al titular identificar quién tiene la tuición de cada ruta de acceso al proyecto e incorporar su ubicación en un plano."
     },
     {
       "id": "F18",
@@ -381,7 +395,8 @@
         "problem_id": "R1-C1-1.23",
         "quote": "Respecto de la Fase de Cierre, punto 1.10 de la DIA, se solicita al Titular referirse al desmantelamiento de estaques de combustibles, la gestión de suelos contaminados con hidrocarburos y las medidas de gestión ambiental para evitar un detrimento del recurso hídrico subterráneo y superficial del…"
       },
-      "weight": 32
+      "weight": 32,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numeral 1.10, describiendo el retiro y desmantelamiento de los estanques de combustible, la verificación y manejo de suelos contaminados y las medidas para proteger las aguas superficiales y subterráneas."
     },
     {
       "id": "F19",
@@ -395,7 +410,8 @@
         "problem_id": "R1-C1-1.24",
         "quote": "Ampliar con información sobre la restauración que se efectuará en la fase de cierre del proyecto, dado que el titular señala que \"El Proyecto no realizará actividades que generen un impacto al suelo, considerando que se mantendrá la estructura del bloque y pavimentos que utiliza el Proyecto. Las…"
       },
-      "weight": 32
+      "weight": 32,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numerales 1.10 y 1.10.8, detallando las áreas que restaurará y cómo quedarán sus suelos y superficies, incluidas las obras o pavimentos que mantendrá."
     },
     {
       "id": "F20",
@@ -465,7 +481,8 @@
         "problem_id": "R1-C1-1.30",
         "quote": "Dada la proximidad de la ruta 57 (Los Libertadores); incluir en el Plan de Contingencias y Emergencias a la Inspección Fiscal de la Dirección General de Concesiones de la Ruta, a la Sociedad Concesionaria de la vía, y, a la Dirección Regional de Vialidad del MOP RMS (Jefatura Provincial de Vialidad…"
       },
-      "weight": 32
+      "weight": 32,
+      "icsara_draft": "Se solicita al titular identificar a las autoridades y administradores de las vías que podrían involucrarse en una emergencia asociada al transporte del proyecto e incorporarlos a las comunicaciones previstas."
     },
     {
       "id": "F25",
@@ -479,7 +496,8 @@
         "problem_id": "R1-C1-1.31",
         "quote": "Se solicita al titular actualizar la información y entregar para cada situación de riesgo/contingencia y situación de emergencia la información de acuerdo a la tabla 6.8 del presente ICSARA."
       },
-      "weight": 32
+      "weight": 32,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 2, numeral 2.8, presentando para cada riesgo una ficha que indique fase y ubicación, prevención, respuesta, responsables, comunicación y seguimiento."
     },
     {
       "id": "F26",
@@ -493,7 +511,8 @@
         "problem_id": "R1-C2-2.1",
         "quote": "En base a lo señalado en el punto 1.2 de este ICSARA, se solicita al titular que incorpore todas las actividades asociadas a la fase de construcción que no fueron contempladas en las estimación de emisiones atmosféricas, asociado a la construcción de las bodegas y urbanización de proyecto,…"
       },
-      "weight": 9
+      "weight": 9,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numerales 1.8.8.1 y 1.9.9.1, y capítulo 3, Calidad del aire, acreditando que el inventario considera todas las obras y fases, fichas y cargas de grupos electrógenos, factores de emisión, equivalencias y análisis de cumplimiento o compensación."
     },
     {
       "id": "F27",
@@ -507,7 +526,8 @@
         "problem_id": "R1-C2-2.7",
         "quote": "En base a lo señalado en el punto 1.2 de este ICSARA, se solicita al titular que incorpore todas las actividades asociadas a la fase de construcción que no fueron contempladas en las estimación de emisiones de ruido y vibraciones, asociado a la construcción de las bodegas y urbanización de…"
       },
-      "weight": 9
+      "weight": 9,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numeral 1.8.8.1 y tablas 1-25 a 1-37, acreditando que la evaluación de ruido y vibraciones considera todas las actividades, obras y escenarios de construcción, junto con sus medidas de control."
     },
     {
       "id": "F28",
@@ -535,7 +555,8 @@
         "problem_id": "R1-C2-2.9",
         "quote": "En relación a la normativa aplicable y presentada en el capítulo 6 de la DIA, se solicita actualizar la información conforme a la tabla 6.10 del presente ICSARA."
       },
-      "weight": 9
+      "weight": 9,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 6, numeral 6.2, verificando que el listado de normativa aplicable esté actualizado y que cada norma cuente con una forma de cumplimiento y seguimiento pertinente para el proyecto."
     },
     {
       "id": "F30",
@@ -549,7 +570,8 @@
         "problem_id": "R1-C3-3.1",
         "quote": "Considerando lo señalado en el punto 1.15 del presente ICSARA, se solicita al titular evaluar si existe capacidad técnica para el retiro diario de los residuos peligrosos o la posibilidad de contar con una bodega de Respel. En caso de contar con bodega para estos residuos, deberá presentar los…"
       },
-      "weight": 3
+      "weight": 3,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 6, numeral 6.4.2, acreditando la capacidad de retiro de residuos peligrosos y describiendo, si corresponde, la bodega, cantidades y condiciones de almacenamiento, así como la gestión mediante el permiso ambiental sectorial que corresponda."
     },
     {
       "id": "F31",
@@ -563,7 +585,8 @@
         "problem_id": "R1-C3-3.2",
         "quote": "Respecto de los cauces presentados en la Figura 3-5 de la DIA, se observa y se solicita: a) Declarar el distanciamiento del “Canal Regadío Menor S/N Límite Norte Predio Proyecto” (Figura 3-5) respecto del predio en que se localizará el Data Center SCL02-SCL03, pues este se presenta inmediatamente…"
       },
-      "weight": 3
+      "weight": 3,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 3, Hidrología e Hidrogeología, precisando los cauces cercanos, sus distancias a las obras y si se requieren permisos para intervenirlos o ejecutar obras en sus cercanías."
     },
     {
       "id": "F32",
@@ -577,7 +600,8 @@
         "problem_id": "R1-C3-3.3",
         "quote": "En relación al pronunciamiento contenido en el artículo 161 del Reglamento del SEIA, presentado en el punto 6.4.2 del Capítulo 6 de la DIA, relacionado con la Calificación de los establecimientos industriales o de bodegaje a que se refiere el art. 4.14.2 del D.S. 47/92 del MINVU, Ordenanza General…"
       },
-      "weight": 3
+      "weight": 3,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 6, numeral 6.3, fundamentando la aplicabilidad de la calificación industrial o de bodegaje y presentando, si corresponde, los antecedentes y la clasificación pertinentes."
     },
     {
       "id": "F33",
@@ -605,7 +629,8 @@
         "problem_id": "R1-C7-7.1",
         "quote": "Téngase presente que el titular deberá obtener la calificación de instalaciones industriales a que se refiere el art. 4.14.2 de la OGUC (art. 161 del Título VII del Decreto Supremo Nº 40/12 MMA) durante el proceso de evaluación del proyecto en cuestión, la cual deberá corresponder a industria…"
       },
-      "weight": 20
+      "weight": 20,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 6, numeral 6.3, indicando si la instalación requiere calificación industrial o de bodegaje y, si sostiene que no aplica, fundamentando dicha conclusión."
     },
     {
       "id": "F35",
@@ -619,7 +644,8 @@
         "problem_id": "R1-C7-7.2",
         "quote": "Según información aportada por el titular en el punto 4.3.1 de la DIA, sólo el Data Center SCL 02 (Bloque G) cuenta con permiso de edificación, pero no indica si el Data Center SCL 03 (Bloque I) tiene algún permiso otorgado por la DOM de Colina. Al respecto, se solicita aclara si el Bloque I ha…"
       },
-      "weight": 20
+      "weight": 20,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 6, numeral 6.2.1, informando el estado de los permisos municipales de construcción y recepción."
     },
     {
       "id": "F36",
@@ -647,7 +673,8 @@
         "problem_id": "R1-C7-7.4",
         "quote": "Se solicita al Titular un pronunciamiento respecto de que los residuos sólidos de la construcción provenientes de excavaciones y los catalogados como escombros, generados en la Fase de Construcción y Cierre del proyecto que sean enviados a un sitio autorizado para su disposición final, no podrán…"
       },
-      "weight": 20
+      "weight": 20,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numerales 1.8.1.2 y 1.8.9.2, y capítulo 6, numeral 6.2.1, detallando tipos y cantidades de residuos de excavación y escombros, rutas y destinos autorizados, y cómo verificará que su recepción esté permitida."
     },
     {
       "id": "F38",
@@ -675,7 +702,8 @@
         "problem_id": "R1-C7-7.6",
         "quote": "El titular señala que no se contempla almacenamiento de residuos peligrosos en ninguna de las fases del proyecto, indicando que en caso de generarse este tipo de residuos los contratistas que realicen mantenciones deberán retirar los RESPEL que estos generen. Al respecto se informa que el titular…"
       },
-      "weight": 20
+      "weight": 20,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numeral 1.9.10.2, y capítulo 6, numeral 6.4.2, precisando quién responderá por los residuos peligrosos y si se almacenarán temporalmente en la instalación, con las autorizaciones correspondientes."
     },
     {
       "id": "F40",
@@ -703,7 +731,8 @@
         "problem_id": "R1-C7-7.8",
         "quote": "Para efectos de posibilitar evaluar más adecuadamente la pertinencia de la aplicación del artículo 53 del DFL MOP 850/97, vinculado a aspectos del transporte y de residuos sólidos de la construcción, se solicita ampliar la información del material que ingresará y que saldrá del predio, con motivo…"
       },
-      "weight": 20
+      "weight": 20,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numeral 1.6.4.1, tablas 1-5 y 1-6, y numeral 1.8.1.2, tabla 1-16, cuantificando los materiales que ingresarán y los residuos o excedentes que saldrán, e indicando medios de transporte y destinos."
     },
     {
       "id": "F42",
@@ -745,7 +774,8 @@
         "problem_id": "R1-C7-7.11",
         "quote": "Se estima conveniente que todas las temáticas relacionadas a la Accesibilidad y Conectividad Vial descritas en la DIA, deben desarrollarse teniendo siempre en consideración, entre otros antecedentes concernientes, el Manual de Carreteras Volumen 9 de la Dirección de Vialidad del MOP, sobre Estudios…"
       },
-      "weight": 20
+      "weight": 20,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numerales 1.6.4.1 y 1.8.6.6, explicando los criterios y referencias técnicas utilizados en el análisis de accesibilidad y conectividad vial."
     },
     {
       "id": "F45",
@@ -759,7 +789,8 @@
         "problem_id": "R1-C7-7.12",
         "quote": "Tener presente que cualquier iniciativa o acción que producto del presente proyecto pudiere eventualmente implicar algún tipo de intervención en vialidad de tuición del MOP, debe ser previamente presentada y aprobada por los Servicios competentes del MOP."
       },
-      "weight": 20
+      "weight": 20,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 6, numeral 6.2.1, identificando los accesos o intervenciones del proyecto en vías de tuición pública y acreditando los permisos o aprobaciones requeridos antes de ejecutarlos."
     },
     {
       "id": "F46",
@@ -773,7 +804,8 @@
         "problem_id": "R1-C7-7.13",
         "quote": "Restaurar a su estado original (o reponer en caso de que resultasen destruidas) cualquier vía, espacio público, u otra infraestructura que resultasen afectadas por faenas de construcción del proyecto"
       },
-      "weight": 20
+      "weight": 20,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 6, numeral 6.2.1, indicando cómo reparará o repondrá las vías, espacios públicos u otra infraestructura que pudieran verse afectados por las faenas."
     },
     {
       "id": "F47",
@@ -787,7 +819,8 @@
         "problem_id": "R1-C7-7.14",
         "quote": "El Titular deberá ingresar el proyecto al SEIM del Ministerio de Transporte y Telecomunicaciones, para consultar qué tipo de IMIV deberá desarrollar, en base los requerimientos de la Ley N°20.958."
       },
-      "weight": 20
+      "weight": 20,
+      "icsara_draft": "Se solicita al titular informar si ingresó el proyecto al sistema de evaluación de impacto de movilidad y señalar el resultado respecto del instrumento que debe desarrollar."
     },
     {
       "id": "F48",
@@ -801,7 +834,8 @@
         "problem_id": "R1-C7-7.15",
         "quote": "En la fase de construcción se debe considerar: a) El ingreso y permanencia de vehículos al interior del proyecto, tanto para vehículos mayores como para menores. No se considera utilizar el Bien Nacional de Uso Público para efectuar esta labor. b) Se realizará una planificación de la carga y…"
       },
-      "weight": 20
+      "weight": 20,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numeral 1.7.1.3, tabla 1-9, y numeral 1.8.6.6, detallando dónde estacionarán los vehículos y cómo planificará la carga y descarga durante la construcción."
     },
     {
       "id": "F49",
@@ -815,7 +849,8 @@
         "problem_id": "R1-C7-7.16",
         "quote": "En relación a las obras que se realicen en la vía pública, se solicita considerar lo dispuesto en Capítulo Nº 5 \"Señalización Transitoria y Medidas de Seguridad para Trabajos en la Vía\" del Manual de Señalización de Tránsito y sus Anexos."
       },
-      "weight": 20
+      "weight": 20,
+      "icsara_draft": "Se solicita al titular indicar la señalización transitoria y las medidas de seguridad que aplicará si las obras del proyecto afectan una vía pública."
     },
     {
       "id": "F50",
@@ -857,7 +892,8 @@
         "problem_id": "R1-C9-9.1",
         "quote": "En el Capítulo 4 de la DIA, se descarta las relaciones del proyecto con Objetivos Estratégicos de la ERD señalando “De acuerdo a la tipología del Proyecto, no se evidencia una relación con el objetivo planteado”, sin argumentar tales aseveraciones. Al respecto se solicita ampliar la presentación…"
       },
-      "weight": 11
+      "weight": 11,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 4, numeral 4.2.2, relacionando cada objetivo regional pertinente con las características y efectos del proyecto y fundamentando las conclusiones."
     },
     {
       "id": "F53",
@@ -871,7 +907,8 @@
         "problem_id": "R1-C9-9.2",
         "quote": "En relación con el Compromiso Ambiental Voluntario 3 del capítulo 7 de la DIA - Plan de difusión a la comunidad de las actividades de la fase de construcción y cierre, se solicita completar lo indicado por Titular con la entrega de cartillas o folletos a los menos en los cuadrantes que rodean el…"
       },
-      "weight": 11
+      "weight": 11,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 7, tabla 7-1, precisando los destinatarios y sectores a informar sobre las obras, horarios, molestias y canales de contacto."
     },
     {
       "id": "F54",
@@ -885,7 +922,8 @@
         "problem_id": "R1-C9-9.3",
         "quote": "En vista del Compromiso Ambiental Voluntario N°2 del Capítulo 7 de la DIA, sobre Contratación de mano de obra local, se le solicita al Titular especificar aproximadamente a cuantos puestos de trabajo son equivalentes un “mínimo de un 20% sobre el promedio de trabajadores” para cada una de sus…"
       },
-      "weight": 11
+      "weight": 11,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 7, tabla 7-1, cuantificando los puestos de trabajo equivalentes al porcentaje comprometido de contratación local, según la dotación del proyecto."
     },
     {
       "id": "F55",
@@ -899,7 +937,8 @@
         "problem_id": "R1-C9-9.4",
         "quote": "Se solicita al Titular suscribir como Compromiso Ambiental Voluntario, sostener con bomberos reuniones de coordinación a fin de evaluar potenciales riesgos, rutas de acceso, costos posibles, consecuencias y efectos de emergencias, a fin de incluir dichas recomendaciones en el “Plan de Emergencia y…"
       },
-      "weight": 11
+      "weight": 11,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 7, tabla 7-1, precisando cuándo realizará reuniones de coordinación con bomberos para revisar riesgos, accesos y evacuación, y cómo registrará sus recomendaciones."
     },
     {
       "id": "F56",
@@ -913,7 +952,8 @@
         "problem_id": "R1-C9-9.6",
         "quote": "Atendiendo a la modificación de la Ordenanza General de Urbanismo y Construcciones que fomenta la construcción de techos verdes que contemplen especies vegetales y/o paneles fotovoltaicos, se solicita al Titular evaluar la incorporación de este tipo de tratamiento, considerando que las macro…"
       },
-      "weight": 11
+      "weight": 11,
+      "icsara_draft": "Se solicita al titular evaluar alternativas para incorporar techos verdes o paneles fotovoltaicos en el proyecto y explicar la decisión adoptada."
     },
     {
       "id": "F57",
@@ -927,7 +967,8 @@
         "problem_id": "R1-C9-9.7",
         "quote": "Se solicita al Titular suscribir como Compromiso Ambiental Voluntario un Proyecto Paisajístico aplicado en cierres, espacios comunes, accesos y estacionamientos incluyendo especies nativas en las zonas de áreas verdes, como por ejemplo Peumo (Cryptocarya alba), Quillay (Quillaja saponaria) y…"
       },
-      "weight": 11
+      "weight": 11,
+      "icsara_draft": "Se solicita al titular presentar un proyecto paisajístico para cierres, accesos, espacios comunes y estacionamientos, e indicar las especies vegetales que utilizará."
     },
     {
       "id": "F58",
@@ -941,7 +982,8 @@
         "problem_id": "R1-C9-9.8",
         "quote": "Sobre el uso de agua durante la fase de operación se solicita aportar información de los siguientes puntos a fin de contar con antecedentes para definir el tipo de relación que se establece con el Objetivo Estratégico en cuestión: a. Se solicita al Titular aclarar que el sistema de enfriamiento del…"
       },
-      "weight": 11
+      "weight": 11,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numerales 1.9.1.5 y 1.9.6.1, cuantificando el agua que utilizará el sistema de enfriamiento e indicando su origen, recirculación y necesidades de reposición."
     },
     {
       "id": "F59",
@@ -955,7 +997,8 @@
         "problem_id": "R1-C9-9.9",
         "quote": "Se solicita al Titular adoptar un Compromiso Ambiental Voluntario orientado a la acumulación de aguas lluvias, a través de la instalación de estanques y canales adecuados, para uso de riego de áreas verdes al interior del Proyecto. Objetivo Estratégico: Incentivar el uso de energías limpias"
       },
-      "weight": 11
+      "weight": 11,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numeral 1.6.5.1, evaluando la acumulación y reutilización de aguas lluvias y, si adopta la medida, describiendo las obras necesarias."
     },
     {
       "id": "F60",
@@ -969,7 +1012,8 @@
         "problem_id": "R1-C9-9.10",
         "quote": "Se sugiere al Titular suscribir un Compromiso Ambiental Voluntario de Certificación de energía limpias, en el cual certificará que toda la energía consumida en su operación será suministrada 100% proveniente de energías renovables de acuerdo al Protocolo de Gases de Efecto Invernadero…"
       },
-      "weight": 11
+      "weight": 11,
+      "icsara_draft": "Se solicita al titular indicar qué proporción de la energía utilizada durante la operación provendrá de fuentes renovables y cómo acreditará dicha proporción."
     },
     {
       "id": "F61",
@@ -997,7 +1041,8 @@
         "problem_id": "R1-C10-10.1",
         "quote": "En atención al almacenamiento de combustible, punto 1.9.1.4 de la DIA, se solicita al Titular un pronunciamiento respecto de implementar el monitoreo de niveles y calidad de las aguas subterráneas en Fase de Operación. Ello, a fin de conocer cómo evolucionan estas variables en el tiempo,…"
       },
-      "weight": 7
+      "weight": 7,
+      "icsara_draft": "Se solicita al titular complementar lo señalado en el capítulo 1, numeral 1.9.1.4, tabla 1-45, especificando los parámetros, frecuencia y puntos de muestreo del monitoreo de nivel y calidad de aguas subterráneas durante la operación."
     },
     {
       "id": "F63",
@@ -1011,7 +1056,8 @@
         "problem_id": "R1-C10-10.2",
         "quote": "En atención a las actividades de desarme de la Fase de Cierre, punto 1.10.3 de la DIA, y en consideración a que se planifica un proyecto con almacenamiento de combustible en un área con acuífero somero, se solicita al Titular proponer compromiso voluntario, que al momento de efectuar el…"
       },
-      "weight": 7
+      "weight": 7,
+      "icsara_draft": "Se solicita al titular indicar cómo evaluará el suelo al retirar los estanques de combustible y gestionará cualquier contaminación detectada antes del cierre."
     },
     {
       "id": "F64",
@@ -1025,7 +1071,8 @@
         "problem_id": "R1-C10-10.3",
         "quote": "Se solicita al titular, incluir como compromiso voluntario la utilización de maquinaria fuera de ruta Tier 4/Stage V, como se puede observar en la Tabla 10 Anexo 1.4 de la DIA. Además, presentar a la Superintendencia del Medio Ambiente, con copia a la Secretaría Regional del Medio Ambiente Región…"
       },
-      "weight": 7
+      "weight": 7,
+      "icsara_draft": "Se solicita al titular indicar si utilizará maquinaria fuera de ruta con estándar de emisiones mejorado y cómo acreditará el cumplimiento de dicho estándar."
     },
     {
       "id": "F65",
@@ -1039,7 +1086,8 @@
         "problem_id": "R1-C10-10.4",
         "quote": "Se solicita al titular considerar un compromiso voluntario que considere que el tránsito de camiones desde y hacia la obras se realice fuera del horario de mayor cogestión en la comuna."
       },
-      "weight": 7
+      "weight": 7,
+      "icsara_draft": "Se solicita al titular indicar cómo programará el tránsito de camiones fuera de los periodos de mayor congestión y cómo verificará los horarios utilizados."
     },
     {
       "id": "F66",
@@ -1067,7 +1115,8 @@
         "problem_id": "R1-C10-10.6",
         "quote": "Se solicita al titular implementar compromiso voluntario asociado a las emisiones atmosféricas, que considere un plan de mediciones, monitoreos y homologación de mediciones que permitan corroborar las estimaciones presentadas en esta DIA. En caso de que las emisiones medidas sobrepasen las…"
       },
-      "weight": 7
+      "weight": 7,
+      "icsara_draft": "Se solicita al titular incorporar un plan de mediciones y monitoreos de emisiones, que permita compararlas con las estimaciones presentadas en la DIA."
     },
     {
       "id": "F68",

@@ -85,6 +85,11 @@ export interface Finding {
   };
   /** Precedent frequency weight for the evaluador's ordering (rows in this theme). */
   weight: number;
+  /**
+   * The ICSARA observation the agent proposes to the evaluador for an open topic, in the SEA's
+   * voice (HIF-257), from the same recorded run. Absent on cubierto findings.
+   */
+  icsara_draft?: string;
 }
 
 /** A shown side-by-side pair: agent warning before filing vs. the real SEA observation. */
