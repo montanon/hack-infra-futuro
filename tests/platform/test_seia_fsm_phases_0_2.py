@@ -178,6 +178,8 @@ def test_rows_resting_on_inferred_facts_are_flagged() -> None:
         E.TERMINATION_FIRM,
         E.PUBLISH_DIA_LIST,
         E.AGENCY_REPORT,
+        E.OPEN_PAC,
+        E.PAC_PERIOD_ENDS,
         E.OPEN_PCPI,
         E.BECOMES_FIRM,
         E.REOPEN_AFTER_ANNULMENT,

@@ -248,11 +248,11 @@ a consulta the Tribunal does not approve. -/
 theorem inferred_rows :
     ((table.filter (·.inferred)).map (·.event)).eraseDups =
       [.complianceProgrammeSendsIn, .courtOrdersEntry, .terminationFirm, .publishDiaList, .agencyReport,
-       .openPcpi, .becomesFirm, .supremeCourtRejectsCasacion, .reopenAfterAnnulment,
+       .openPac, .pacPeriodEnds, .openPcpi, .becomesFirm, .supremeCourtRejectsCasacion, .reopenAfterAnnulment,
        .supremeCourtUpholdsCasacion, .orderProvisionalSuspension, .liftProvisionalSuspension,
        .rejectComplianceProgramme, .consultaRejects, .payFineWithDiscount,
        .tribunalUpholdsSanction, .tribunalAnnulsSanction] ∧
-    (table.filter (·.inferred)).length = 38 ∧
+    (table.filter (·.inferred)).length = 40 ∧
     -- in phases 3-4, only rows out of the court states are inferred
     (phase3 ++ phase4).all (fun t => !t.inferred || needsInferredRows.contains t.source) = true := by
   decide +kernel
