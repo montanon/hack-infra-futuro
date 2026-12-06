@@ -249,3 +249,37 @@ verbatim gold text, no personal names), and what was changed to fix them.
   pre-existing (the case label in the developer guide's split-decision text, which the task
   requires, and one corpus gold file path in a code comment); 0 hits in the definition; 0 hits
   in the lines added this iteration (`git diff -U0 | grep '^+' | grep -ciF -f <terms>`).
+
+### Iteration 3
+
+- **Date:** 2026-12-06 (run 07:36-07:50 UTC, 875 s, exit 1).
+- **Tested commit:** `afd39f7e7bcf5caa1bf81aefa4f445a44c3758e6`.
+- **Model:** Velum `inkling-2-mini` (live), default settings.
+- **Input sha256:** `01654d4468ed1749a5b7658be09a5a4c679c86aed81d4991c3cf866000a6474c` (check OK).
+- **Outcome:** agent failure, not a Velum failure. Velum answered every request (no HTTP error),
+  but the model replied in plain text instead of calling `entregar_icsara`, on the first attempt
+  and on both output retries, so the run ended with `UnexpectedModelBehavior: Exceeded maximum
+  output retries (2)` and wrote no output. Scored as zero observations.
+- **Metrics** (field-visit excluded: 2 rows):
+
+  | Metric | Iteration 1 | Iteration 2 | Iteration 3 |
+  |---|---|---|---|
+  | Gold detectable / judgement | 26 / 97 | 26 / 97 | 26 / 97 |
+  | Agent observations | 16 | 64 | 0 |
+  | Matched (detectable + judgement) | 3 (2 + 1) | 15 (7 + 8) | 0 |
+  | **Detectable recall** | 0.077 | 0.269 | **0.000** |
+  | Judgement recall | 0.010 | 0.082 | 0.000 |
+  | **Precision** | 0.188 | 0.234 | **n/a** (0/0) |
+  | Category / chapter / legal-basis accuracy (matched) | 0.667 / 1.000 / 0.667 | 0.533 / 0.867 / 1.000 | n/a |
+  | Detectable recall on input-visible rows (diagnostic) | 0.091 | 0.318 | 0.000 |
+
+  Target met: no.
+- **Evaluator's errors** (paraphrased, E1-E3):
+  - *Format (E1).* No structured result: on the full filing the model answered in prose instead
+    of the structured-output tool call, three times, and the run aborted after about 15
+    minutes. An output-contract failure of the agent.
+  - *Missed detectable (E2).* All 26 scored detectable observations missed, including the 7
+    matched in iteration 2.
+  - *Missed judgement (E3).* All 97 scored judgement observations missed, including the 8
+    matched in iteration 2.
+  - Iteration 2's content errors stay untested, because there was no output to score.
