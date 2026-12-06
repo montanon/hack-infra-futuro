@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def heads(ini: Path = ROOT / "alembic.ini") -> list[str]:
     config = Config(str(ini))
-    config.set_main_option("script_location", str(ini.parent / "alembic"))
+    config.set_main_option("script_location", str(ini.parent / "packages" / "db" / "migrations"))
     return list(ScriptDirectory.from_config(config).get_heads())
 
 

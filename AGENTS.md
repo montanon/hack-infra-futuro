@@ -4,8 +4,10 @@ This is the one set of instructions for every coding agent working in this repos
 Claude Code (via `CLAUDE.md`, which imports this file), Codex, Cursor, Copilot, Gemini and any
 tool that reads `AGENTS.md`. People should read [ONBOARDING.md](ONBOARDING.md) first.
 
-**The repository.** A Python backend (`app/`: FastAPI, SQLAlchemy 2, Alembic, managed with uv)
-and a TypeScript frontend (`web/`: React, Vite, strict TypeScript). Work is tracked in Linear;
+**The repository.** Two apps, `apps/platform` (operator) and `apps/citizen`, each with an `api`
+(FastAPI, managed with uv) and a `web` (React, Vite, strict TypeScript). They share `packages/db`
+(SQLAlchemy 2 models and Alembic migrations) on PostgreSQL 18 + PostGIS, run with Docker Compose
+(`compose.yaml`). Work is tracked in Linear;
 decisions are recorded in `docs/adr/`; facts about the outside world live in the `corpus` skill.
 The repository is **public under MIT**: everything you commit is published.
 
@@ -49,7 +51,9 @@ Load a skill before doing what it covers; follow it instead of improvising.
 | Command | What |
 |---|---|
 | `make setup` | Install Python and web dependencies, the pre-push hook and the `.claude/` links |
-| `make dev-api` / `make dev-web` | Run the API on :8000 (docs at `/docs`) and the web app on :5173 |
+| `make db` / `make migrate` | Start only the database (Compose); apply migrations to it |
+| `make dev-platform-api` / `make dev-citizen-api` | Run an API on :8000 / :8001 (docs at `/docs`) |
+| `make dev-platform-web` / `make dev-citizen-web` | Run a web app on :5173 / :5174 |
 | `make check-fast` | Quick loop: ruff, mypy, tests stopping at the first failure, web lint and types |
 | `make check` | Every gate CI runs: lint, types, tests, contracts |
 | `make fmt` | Format and auto-fix |
@@ -63,8 +67,9 @@ Load a skill before doing what it covers; follow it instead of improvising.
 | `bash .agents/scripts/pr.sh ready N` | The hand-over gate for PR `N` |
 | `bash .agents/scripts/pr.sh ready-stack N` | The gate on every layer of the stack whose top PR is `N` |
 
-Run the tests for what you changed first (`uv run pytest tests/test_items.py -q`,
-`cd web && npx vitest run src/components`), then `make check` before pushing.
+Run the tests for what you changed first (`uv run pytest tests/platform/test_items.py -q`,
+`cd apps/platform/web && npx vitest run src/components`), then `make check` before pushing.
+Tests need the database: `make db`.
 
 ## 4. Hard rules
 
@@ -74,9 +79,9 @@ Run the tests for what you changed first (`uv run pytest tests/test_items.py -q`
 | 2 | **"Ready" means `pr.sh ready N` printed `READY #N` in this turn.** Otherwise say what is still open | `.agents/hooks/ready_claim_gate.py` |
 | 3 | **Red first for every bug fix**: the reproducing test fails before the fix (ADR 0005). Branch `fix/<issue-id>-slug` or label the PR `bug` | CI job `red-first` |
 | 4 | **No secrets, customer data or internal URLs in the repository.** Config comes from `.env` (git-ignored; template `.env.sample`). Never read or print `.env` | CI job `gitleaks`; `.claude/settings.json` denies reading `.env` |
-| 5 | **Generated files are generated**: `web/openapi.json` and `web/src/api/schema.gen.ts` change only through `make gen-api`; `app/services/seia_fsm_gen.py` only through `make gen-fsm` from `formal/lean/` (ADR-0016) | CI `contracts` (API drift), CI `lean` (kernel drift) |
+| 5 | **Generated files are generated**: `apps/<app>/web/openapi.json` and `apps/<app>/web/src/api/schema.gen.ts` change only through `make gen-api`; `seia_fsm_gen.py` only via `make gen-fsm` (ADR-0018) | CI `contracts`, `lean` |
 | 6 | **Every model change ships with a migration**; one Alembic head | CI `contracts` (`check-migrations`) |
-| 7 | **Layers**: `app/api` → `app/services` → `app/db`; HTTP from the frontend only in `web/src/api/` | `lint-imports`; ESLint |
+| 7 | **Layers**: `apps/<app>/api`: api → services → `packages/db`; the apps never import each other; HTTP from the frontend only in `apps/<app>/web/src/api/` | `lint-imports`; ESLint |
 | 8 | **Do not weaken a gate to pass it.** No new `noqa`, `type: ignore`, `eslint-disable` or rule ignore without a one-line reason; changing a rule needs an ADR | Review (`review-pr`) |
 | 9 | **One issue per branch and PR** (a swarm issue: one stack, one layer per task, ADR 0010). Note unrelated problems as new Linear issues | Review |
 | 10 | **Facts about the event, sponsors and the SEIA come from the corpus or a cited source**, never from memory | Review; `corpus` skill |
@@ -124,19 +129,18 @@ Then stop: a human reviews and merges.
 
 ## 8. Code conventions
 
-**SEIA kernel (ADR-0016, being built in P-HIF-8):** a case's state changes only through the
-kernel machine. Rules change in its Lean table and the Python is regenerated, never hand-edited.
+**SEIA kernel (ADR-0018):** case state changes only through it; edit the Lean, not the Python.
 
 Path-scoped rules load automatically in Claude Code, and in Devin CLI through the generated
 `.devin/rules/` globs (`make sync-agents`); other agents should read them directly:
 
 | Rule file | Applies to |
 |---|---|
-| `.agents/rules/python.md` | `app/`, `scripts/` |
-| `.agents/rules/api.md` | `app/api/` |
-| `.agents/rules/database.md` | `app/db/`, `alembic/` |
+| `.agents/rules/python.md` | `apps/*/api/`, `packages/`, `scripts/` |
+| `.agents/rules/api.md` | `apps/*/api/*/api/` |
+| `.agents/rules/database.md` | `packages/db/` |
 | `.agents/rules/testing.md` | `tests/`, web tests |
-| `.agents/rules/frontend.md` | `web/` |
+| `.agents/rules/frontend.md` | `apps/*/web/` |
 | `.agents/rules/specs.md` | `specs/` |
 
 ## 9. Knowledge: the corpus
@@ -177,9 +181,10 @@ confidence when you answer. When it is missing or stale, use `corpus-ingest`.
 
 | Path | What |
 |---|---|
-| `app/api`, `app/services`, `app/db` | Backend layers (ADR 0003) |
-| `alembic/` | Migrations |
-| `web/src/api/client.ts` | The only place the frontend does HTTP (typed from OpenAPI) |
+| `apps/platform/`, `apps/citizen/` | One app each: `api` (layers api → services, ADR 0003) and `web` |
+| `packages/db/` | Shared models, session, repositories and the one Alembic history (`migrations/`) |
+| `apps/platform/web/src/api/client.ts` | The only place a frontend does HTTP (one per app, typed from OpenAPI) |
+| `compose.yaml` | Docker Compose: the database, and each app's API and web |
 | `tests/` | Backend tests; `tests/checks/` and `tests/repo/` test the tooling |
 | `scripts/checks/` | Mechanical checks CI runs |
 | `scripts/corpus_tool.py`, `scripts/link_agents.py` | Corpus scaffolder; `.claude/` link maker |
@@ -235,7 +240,7 @@ Codex code review reads this section when it reviews a PR; the full checklist is
 - A behaviour with no test that fails without it; a `fix/*` branch with no red-first evidence.
 - A model change with no migration; an API change with no regenerated `web/openapi.json` and
   `web/src/api/schema.gen.ts`.
-- A layer break (`app/api` → `app/services` → `app/db`; frontend HTTP outside `web/src/api/`).
+- A layer break (hard rule 7).
 - A secret, token, internal URL or personal data; a new `noqa`, `type: ignore` or
   `eslint-disable` with no reason; a rule or gate loosened with no ADR; a corpus fact with no
   source, date or confidence.

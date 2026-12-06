@@ -128,7 +128,7 @@ filing). Neither is used here; treat both as **unverified**.
 
 ## What to use it for
 
-- **Kernel and clock (ADR-0016):** an EIA path with PCPI running alongside the evaluation,
+- **Kernel and clock (ADR-0018):** an EIA path with PCPI running alongside the evaluation,
   PAC reopened after an Adenda, two suspension extensions and an extended deadline.
 - **Agency fan-out:** the requests for evaluation went to 118 recipients, 6 regional
   governments and 37 municipalities; ST5's first round had 16 pronouncement letters.

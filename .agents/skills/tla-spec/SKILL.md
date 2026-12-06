@@ -7,7 +7,7 @@ description: Model a concurrency, retry or duplication-sensitive flow (payments,
 
 Worth it when a bug would come from an **interleaving**: a retry after a timeout, a webhook
 delivered twice, two workers on one job, an agent and a human acting on the same record.
-Not worth it for CRUD. Proofs in Lean are used only for the SEIA workflow kernel (ADR-0016);
+Not worth it for CRUD. Proofs in Lean are used only for the SEIA workflow kernel (ADR-0018);
 there, the TLA+ spec checks the parallel protocol and its traces replay against the Python
 generated from Lean.
 

@@ -19,22 +19,25 @@ def _adr(adr_dir: Path, number: str, status: str) -> None:
 
 
 def test_a_source_file_over_the_limit_fails_unless_allowlisted(tmp_path: Path) -> None:
-    (tmp_path / "app").mkdir()
-    (tmp_path / "app" / "big.py").write_text("x = 1\n" * 401)
-    (tmp_path / "app" / "small.py").write_text("x = 1\n" * 400)
-    files = ["app/big.py", "app/small.py"]
+    (tmp_path / "packages").mkdir()
+    (tmp_path / "packages" / "big.py").write_text("x = 1\n" * 401)
+    (tmp_path / "packages" / "small.py").write_text("x = 1\n" * 400)
+    files = ["packages/big.py", "packages/small.py"]
     assert megafile_check.oversized(tmp_path, files, set()) == [
-        "app/big.py: 401 lines (limit 400); split it into modules"
+        "packages/big.py: 401 lines (limit 400); split it into modules"
     ]
-    assert megafile_check.oversized(tmp_path, files, {"app/big.py"}) == []
+    assert megafile_check.oversized(tmp_path, files, {"packages/big.py"}) == []
 
 
 def test_generated_and_unscanned_files_are_skipped(tmp_path: Path) -> None:
-    for rel in ("web/src/api/schema.gen.ts", "docs/long.py", "app/data.json"):
+    for rel in ("apps/platform/web/src/api/schema.gen.ts", "docs/long.py", "apps/platform/data.json"):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text("x\n" * 900)
     assert (
-        megafile_check.oversized(tmp_path, ["web/src/api/schema.gen.ts", "docs/long.py", "app/data.json"], set()) == []
+        megafile_check.oversized(
+            tmp_path, ["apps/platform/web/src/api/schema.gen.ts", "docs/long.py", "apps/platform/data.json"], set()
+        )
+        == []
     )
 
 
@@ -57,12 +60,12 @@ def test_a_reference_to_a_missing_or_superseded_adr_fails(tmp_path: Path) -> Non
     adr_dir = tmp_path / "docs" / "adr"
     _adr(adr_dir, "0001", "Accepted")
     _adr(adr_dir, "0002", "Superseded by 0001")
-    (tmp_path / "app").mkdir()
-    (tmp_path / "app" / "a.py").write_text(f"# follows {ADR}0001\n# and {ADR}0002\n# and {ADR[:-1]} 0099\n")
+    (tmp_path / "packages").mkdir()
+    (tmp_path / "packages" / "a.py").write_text(f"# follows {ADR}0001\n# and {ADR}0002\n# and {ADR[:-1]} 0099\n")
     errors = decision_refs_check.check(tmp_path, adr_dir)
     assert errors == [
-        "app/a.py:2: ADR 0002 is 'Superseded by 0001'; cite the ADR that replaced it",
-        f"app/a.py:3: {ADR[:-1]} 0099 does not exist in docs/adr/",
+        "packages/a.py:2: ADR 0002 is 'Superseded by 0001'; cite the ADR that replaced it",
+        f"packages/a.py:3: {ADR[:-1]} 0099 does not exist in docs/adr/",
     ]
 
 

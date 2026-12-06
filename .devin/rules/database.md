@@ -1,8 +1,7 @@
 ---
 trigger: glob
 globs:
-  - "app/db/**"
-  - "alembic/**"
+  - "packages/db/**"
 ---
 <!-- Generated from .agents/rules/database.md by `make sync-agents`. Edit the source. -->
 # Database rules
@@ -16,5 +15,5 @@ globs:
 4. `downgrade()` reverses `upgrade()`, or raises with a reason when it cannot (data loss).
 5. Uniqueness that protects correctness (an idempotency key, one row per external id) is a
    database constraint, not a check in Python: a check-then-insert races (see the TLA+ spec).
-6. Repositories (`app/db/repositories.py`) take a `Session` and return ORM objects; they
-   never import from `app/api`.
+6. Repositories (`packages/db/hif_db/repositories.py`) take a `Session` and return ORM objects;
+   they never import from an app.

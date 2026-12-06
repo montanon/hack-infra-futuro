@@ -6,11 +6,7 @@ __pycache__/
 .ruff_cache/
 .pytest_cache/
 .import_linter_cache/
-*.db
 # Web
-web/node_modules/
-web/dist/
-web/coverage/
 *.tsbuildinfo
 # Tooling caches (TLC jar, model-check state, scratch DBs)
 .cache/
@@ -38,3 +34,21 @@ formal/lean/.lake/
 # Downloaded data lives only in the private submodule data/seia; never commit it here (HIF-2)
 /data/*
 !/data/seia
+# AWS and Terraform (HIF-7): .awscredentials holds AWS keys locally; never commit it.
+# Lock files (.terraform.lock.hcl) are committed on purpose.
+.awscredentials
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfplan
+*.tfvars
+*.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+infra/backend.hcl

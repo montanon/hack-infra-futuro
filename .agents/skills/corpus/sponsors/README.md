@@ -14,7 +14,7 @@ endpoint. When the file and the live docs disagree, the live docs win: update th
 
 ## Rules for any sponsor integration
 
-1. Keys go in `.env` (git-ignored), read through `app/settings.py`; never in code, tests,
+1. Keys go in `.env` (git-ignored), read through the app's `settings.py` (`apps/<app>/api/<app>_api/settings.py`); never in code, tests,
    commits or prompts.
 2. Anything that moves money or messages real people runs in the sandbox until a human
    says otherwise.

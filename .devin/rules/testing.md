@@ -2,8 +2,8 @@
 trigger: glob
 globs:
   - "tests/**"
-  - "web/src/**/*.test.ts"
-  - "web/src/**/*.test.tsx"
+  - "apps/*/web/src/**/*.test.ts"
+  - "apps/*/web/src/**/*.test.tsx"
 ---
 <!-- Generated from .agents/rules/testing.md by `make sync-agents`. Edit the source. -->
 # Testing rules
@@ -14,10 +14,11 @@ globs:
 2. Test behaviour through the public surface (HTTP client, service function, rendered UI),
    not private helpers. One behaviour per test, named as a sentence.
 3. **No live network** in tests. Stub external APIs at the client boundary.
-4. Python fixtures live in `tests/conftest.py` (`session`, `client`): an in-memory database per
-   test. Do not define a second database fixture layer.
+4. Python fixtures live in `tests/conftest.py` (`session`: one rolled-back transaction on the
+   Postgres test database `hif_test`) and `tests/<app>/conftest.py` (`client`). Start the
+   database with `make db`. Do not define a second database fixture layer.
 5. Frontend: Testing Library queries by role or text, as a user would. Cover the loading,
    error and empty states, not just the happy path.
-6. Run what you changed first (`uv run pytest tests/test_items.py -q`, `npx vitest run path`),
+6. Run what you changed first (`uv run pytest tests/platform/test_items.py -q`, `npx vitest run path`),
    then `make check` before you push.
 7. A flaky test is a bug: fix it or delete it with a Linear issue, never retry it into green.
