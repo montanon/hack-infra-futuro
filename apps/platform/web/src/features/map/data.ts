@@ -4,6 +4,7 @@ import { queryOptions, useQuery } from "@hif/web/query";
 import {
   getExpediente,
   getProject,
+  listCases,
   listMapProjects,
   listSimilares,
   type Box,
@@ -97,4 +98,10 @@ export const expedienteFichaQuery = (seiaId: number) =>
 
 export function useExpedienteFicha(seiaId: number) {
   return useQuery(expedienteFichaQuery(seiaId));
+}
+
+/** The case replaying a project's real expediente, by its e-SEIA id; null when there is none. */
+export async function findProjectCase(seiaId: number): Promise<number | null> {
+  const [found] = await listCases({ seia_id: seiaId, mode: "replay", limit: 1 });
+  return found?.id ?? null;
 }

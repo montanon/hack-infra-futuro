@@ -10,11 +10,13 @@ from dataclasses import dataclass
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from sqlalchemy.orm import Session
+from sqlmodel import col
 
-from hif_db.models import Document, Expediente, Icsara, Observation, Project, SeiaCase
+from hif_db.models import Document, Expediente, Icsara, IcsaraAnswer, Observation, Project, SeiaCase
 from platform_api.api.auth import get_authenticator
-from platform_api.services import cases
+from platform_api.services import cases, icsara_answers
 from platform_api.services import seia_fsm_gen as fsm
 from platform_api.services.auth import Caller
 
@@ -181,7 +183,38 @@ def test_unknown_case_icsara_or_observation_is_404(
     client: TestClient, session: Session, project: Project, live: Round
 ) -> None:
     other_icsara, other_obs = _icsara(session, _expediente(session, project, origin="platform"), ["R1-C9-001"])
-    assert client.get(f"/api/cases/999999999/icsara/{live.icsara.id}/answers").status_code == 404
+    unknown = client.get(f"/api/cases/999999999/icsara/{live.icsara.id}/answers")
+    assert unknown.status_code == 404
+    assert "999999999" in unknown.json()["detail"]  # the service's message, not a missing route's
+    assert (
+        client.put(
+            f"/api/cases/999999999/icsara/{live.icsara.id}/answers/{live.observations[0].id}", json={"text": "x"}
+        ).status_code
+        == 404
+    )
     # An ICSARA that is not the case's, and an observation of another ICSARA.
-    assert client.get(_url(Round(live.case, other_icsara, other_obs))).status_code == 404
+    not_its = client.get(_url(Round(live.case, other_icsara, other_obs)))
+    assert not_its.status_code == 404
+    assert "ICSARA" in not_its.json()["detail"]
     assert client.put(_url(live, other_obs[0]), json={"text": "x"}).status_code == 404
+
+
+def test_an_answer_over_the_limit_is_refused(client: TestClient, live: Round) -> None:
+    too_long = "a" * (icsara_answers.MAX_ANSWER + 1)
+    assert client.put(_url(live, live.observations[0]), json={"text": too_long}).status_code == 422
+    assert _answers(client, live) == {}
+
+
+def test_the_answer_records_the_callers_opaque_subject(
+    as_role: Callable[[str], TestClient], session: Session, live: Round
+) -> None:
+    """``answered_by`` is the token's subject, never the user's name or e-mail."""
+    as_role("titular").put(_url(live, live.observations[0]), json={"text": "Respuesta."})
+    [stored] = session.scalars(select(IcsaraAnswer).where(col(IcsaraAnswer.case_id) == live.case.id))
+    assert stored.answered_by == "user-titular"
+
+
+def test_a_caller_with_no_role_group_cannot_read_or_answer(as_role: Callable[[str], TestClient], live: Round) -> None:
+    nobody = as_role("sin-rol")
+    assert nobody.get(_url(live)).status_code == 403
+    assert nobody.put(_url(live, live.observations[0]), json={"text": "x"}).status_code == 403

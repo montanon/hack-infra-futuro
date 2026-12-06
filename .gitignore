@@ -45,6 +45,8 @@ crash.*.log
 *.tfplan
 *.tfvars
 *.tfvars.json
+# Public DNS records CI must apply (Resend verification); without this exception the next apply deletes them.
+!infra/extra_dns_records.auto.tfvars
 override.tf
 override.tf.json
 *_override.tf
