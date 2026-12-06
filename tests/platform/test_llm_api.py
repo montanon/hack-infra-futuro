@@ -3,7 +3,6 @@
 A route on a real app runs a real agent; only the Velum client is swapped for a mocked transport.
 """
 
-import json
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -16,7 +15,8 @@ from platform_api.api.llm import VelumClientDep, VelumSettingsDep, get_velum_cli
 from platform_api.main import create_app
 from platform_api.services.llm import velum_agent, velum_model
 from platform_api.settings import get_velum_settings
-from tests.platform.test_llm import KEY, Footprint, Handler, client_for, completion
+from tests.platform.llm_wire import function_call
+from tests.platform.test_llm import KEY, Footprint, Handler, client_for
 
 PATH = "/api/test-footprint"
 
@@ -50,12 +50,8 @@ def call(handler: Handler, fallback: Handler | None = None) -> httpx2.Response:
         return http.post(PATH)
 
 
-def tool_call_answer(request: httpx2.Request) -> httpx2.Response:
-    (tool,) = json.loads(request.content)["tools"]
-    function = {"name": tool["function"]["name"], "arguments": '{"comuna": "Quilicura", "hectares": 12.5}'}
-    return completion(
-        {"content": None, "tool_calls": [{"id": "c1", "type": "function", "function": function}]}, "tool_calls"
-    )
+def tool_call_answer(_request: httpx2.Request) -> httpx2.Response:
+    return function_call('{"comuna": "Quilicura", "hectares": 12.5}')
 
 
 def test_the_app_opens_one_client_for_its_lifetime_and_closes_it(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -97,10 +93,8 @@ def status(code: int) -> Handler:
 def test_output_that_never_validates_is_502(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("PLATFORM_VELUM_API_KEY", KEY)
 
-    def wrong_shape(request: httpx2.Request) -> httpx2.Response:
-        (tool,) = json.loads(request.content)["tools"]
-        function = {"name": tool["function"]["name"], "arguments": '{"comuna": 1}'}
-        return completion({"content": None, "tool_calls": [{"id": "c", "type": "function", "function": function}]})
+    def wrong_shape(_request: httpx2.Request) -> httpx2.Response:
+        return function_call('{"comuna": 1}')
 
     assert call(wrong_shape).status_code == 502
 

@@ -1,0 +1,382 @@
+{
+  "about": "What a DIA must contain, by article, for the deterministic checks of mandatory_checks.py (HIF-147). Built from the regulation only, never from a case or its ICSARA. Requirements: official, read from the official texts below. Detectors (heading, elements, stop) are keyword heuristics written for this checklist: they are not in the regulation and are unverified against filings. Patterns are regular expressions matched on lowercase text without accents.",
+  "sources": [
+    "Ley 19.300 arts. 11, 12 bis, 18: BCN consolidated text, idNorma 30667 (https://nuevo.leychile.cl/servicios/Navegar/get_norma_json?idNorma=30667), read 2026-12-06",
+    "DS 40/2012 (RSEIA) arts. 5-10, 12, 12 bis, 13-17, 19, 102-104, 107: BCN consolidated text, idNorma 1053563, version 2026-01-21 (art. 19 as amended by DS 30/2024 MMA), read 2026-12-06",
+    "Corpus .agents/skills/corpus/seia/procedure.md, 'What a DIA and an EIA must contain' (official); entry.md (Ley art. 11 effects and RSEIA arts. 5-10)"
+  ],
+  "notes": [
+    "RSEIA art. 19 b.7 (Plan de Seguimiento in a DIA) comes from the DS 30/2024 text; the corpus table in procedure.md marks the monitoring plan as not required for a DIA. The official text wins; the corpus row needs an update.",
+    "RSEIA art. 19 e (conformity certification) applies only under Ley arts. 18 ter and 18 quáter and is not checked.",
+    "The titular's identification (art. 19 a.1) may be only in the e-SEIA form, which a filing's chapter text can lack (unverified)."
+  ],
+  "instrument": "DIA",
+  "items": [
+    {
+      "id": "modificacion-de-proyecto",
+      "article": "RSEIA art. 12",
+      "icsara_chapter": "Descripción de proyecto",
+      "applies": "siempre",
+      "requirement": "Indicar si el proyecto modifica un proyecto o actividad y, si aplica, las RCA que modifica y de qué forma.",
+      "elements": [
+        {"name": "declaración de si modifica un proyecto existente", "patterns": ["\\bmodifica\\w* (de )?(un|una|algun|ningun|otro)\\w* (proyecto|actividad)", "\\b(no )?(constituye|corresponde a|se trata de) (una )?modificacion", "\\bproyecto nuevo\\b"]}
+      ]
+    },
+    {
+      "id": "cambio-climatico",
+      "article": "RSEIA art. 12 bis",
+      "icsara_chapter": "Descripción de proyecto",
+      "applies": "siempre",
+      "requirement": "Considerar los efectos adversos del cambio climático y las medidas de adaptación y resiliencia; si corresponde, la mitigación de gases de efecto invernadero.",
+      "elements": [
+        {"name": "efectos del cambio climático", "patterns": ["\\bcambio climatico\\b"]},
+        {"name": "adaptación o resiliencia", "patterns": ["\\badaptacion\\b", "\\bresiliencia\\b"]}
+      ]
+    },
+    {
+      "id": "planes-de-desarrollo-comunal",
+      "article": "RSEIA art. 13",
+      "icsara_chapter": "Relación con los planes de desarrollo comunal",
+      "applies": "siempre",
+      "requirement": "Describir cómo el proyecto se relaciona con los planes de desarrollo comunal vigentes del área de influencia, qué objetivos favorece o perjudica y si es compatible con sus medidas.",
+      "elements": [
+        {"name": "plan de desarrollo comunal", "patterns": ["\\bplan(es)? de desarrollo comunal\\b", "\\bpladeco\\b"]},
+        {"name": "objetivos del instrumento", "patterns": ["\\bobjetivos?\\b", "\\blineamientos?\\b", "\\bdefiniciones estrategicas\\b"]}
+      ]
+    },
+    {
+      "id": "politicas-de-desarrollo-regional",
+      "article": "RSEIA art. 13",
+      "icsara_chapter": "Relación con las políticas, planes y programas de desarrollo regional",
+      "applies": "siempre",
+      "requirement": "Describir cómo el proyecto se relaciona con las políticas, planes y programas de desarrollo regional vigentes y qué objetivos favorece o perjudica.",
+      "elements": [
+        {"name": "políticas, planes o estrategia de desarrollo regional", "patterns": ["\\bdesarrollo regional\\b", "\\bestrategia regional\\b"]}
+      ]
+    },
+    {
+      "id": "planes-climaticos-hidricos-y-de-riesgo",
+      "article": "RSEIA art. 13",
+      "icsara_chapter": "Relación con las políticas, planes y programas de desarrollo regional",
+      "applies": "cuando corresponda",
+      "requirement": "Relación con la estrategia climática de largo plazo, los planes de mitigación y adaptación, los planes de acción de cambio climático, los planes estratégicos de recursos hídricos en cuenca y los planes de gestión del riesgo de desastres, vigentes en el área de influencia.",
+      "elements": [
+        {"name": "estrategia climática de largo plazo", "patterns": ["\\bestrategia climatica de largo plazo\\b"]},
+        {"name": "planes de acción o sectoriales de cambio climático", "patterns": ["\\bplan(es)? de accion (regional|comunal)\\w* de cambio climatico\\b", "\\bplan(es)? sectorial(es)? de (mitigacion|adaptacion)\\b"]},
+        {"name": "plan estratégico de recursos hídricos en cuenca", "patterns": ["\\bplan(es)? estrategicos? de recursos hidricos\\b"]},
+        {"name": "plan de gestión del riesgo de desastres", "patterns": ["\\bgestion del riesgo de desastres\\b"]}
+      ]
+    },
+    {
+      "id": "ejecucion-por-etapas",
+      "article": "RSEIA art. 14",
+      "icsara_chapter": "Descripción de proyecto",
+      "applies": "siempre",
+      "requirement": "Indicar expresamente si el proyecto se desarrollará por etapas y, si es así, el objetivo, las razones, las obras y la duración de cada una.",
+      "elements": [
+        {"name": "declaración de si se ejecuta por etapas", "patterns": ["\\bpor etapas\\b", "\\ben (una )?(sola|unica) etapa\\b", "\\b(se|sera|seran) (desarrollad|ejecutad|construid)\\w* en \\w+ etapas\\b"]}
+      ]
+    },
+    {
+      "id": "planes-evaluados-estrategicamente",
+      "article": "RSEIA art. 15",
+      "icsara_chapter": "Relación con las políticas, planes y programas de desarrollo regional",
+      "applies": "siempre",
+      "requirement": "Identificar las políticas y planes evaluados estratégicamente que sean atingentes y la compatibilidad del proyecto con ellos.",
+      "elements": [
+        {"name": "políticas o planes evaluados estratégicamente", "patterns": ["\\bevaluacion ambiental estrategica\\b", "\\bevaluad\\w* estrategicamente\\b"]}
+      ]
+    },
+    {
+      "id": "inicio-de-ejecucion",
+      "article": "RSEIA art. 16",
+      "icsara_chapter": "Descripción de proyecto",
+      "applies": "siempre",
+      "requirement": "Indicar la gestión, acto o faena mínima que da cuenta del inicio de la ejecución del proyecto de modo sistemático y permanente.",
+      "elements": [
+        {"name": "gestión, acto o faena mínima de inicio", "patterns": ["\\binicio de (la )?ejecucion\\b", "\\bfaena minima\\b", "\\bacto minimo\\b", "\\bgestion, acto o faena\\b"]}
+      ]
+    },
+    {
+      "id": "negociaciones",
+      "article": "RSEIA art. 17",
+      "icsara_chapter": "Otras consideraciones relacionadas con el proceso de evaluación",
+      "applies": "siempre",
+      "requirement": "Informar si hubo negociaciones con interesados para acordar medidas de compensación o mitigación y, si las hubo, con quién, su contenido y resultado.",
+      "elements": [
+        {"name": "información sobre negociaciones", "patterns": ["\\bnegociacion\\w*\\b"]}
+      ]
+    },
+    {
+      "id": "identificacion-del-titular",
+      "article": "RSEIA art. 19 letra a.1",
+      "icsara_chapter": "Descripción de proyecto",
+      "applies": "siempre",
+      "requirement": "Identificar al titular, su sociedad matriz si la hay y su representante legal, con su domicilio.",
+      "elements": [
+        {"name": "titular", "patterns": ["\\btitular\\b"]},
+        {"name": "representante legal", "patterns": ["\\brepresentante legal\\b"]},
+        {"name": "domicilio", "patterns": ["\\bdomicilio\\b"]}
+      ]
+    },
+    {
+      "id": "antecedentes-generales",
+      "article": "RSEIA art. 19 letra a.2",
+      "icsara_chapter": "Descripción de proyecto",
+      "applies": "siempre",
+      "requirement": "Nombre, descripción breve, objetivo general, tipología del art. 3 (del proyecto y de sus partes), monto estimado de inversión y vida útil.",
+      "elements": [
+        {"name": "objetivo general", "patterns": ["\\bobjetivo (general )?del proyecto\\b", "\\bobjetivo general\\b"]},
+        {"name": "tipología del art. 3", "patterns": ["\\btipologia\\b", "\\bart(iculo|\\.)? 3\\b"]},
+        {"name": "monto estimado de inversión", "patterns": ["\\bmonto (estimado )?de (la )?inversion\\b", "\\binversion (estimada|total)\\b"]},
+        {"name": "vida útil", "patterns": ["\\bvida util\\b"]}
+      ]
+    },
+    {
+      "id": "localizacion",
+      "article": "RSEIA art. 19 letra a.3",
+      "icsara_chapter": "Descripción de proyecto",
+      "applies": "siempre",
+      "requirement": "Región, provincia y comuna; cartografía en Datum WGS84; superficie total; caminos de acceso; justificación de la localización; condición de riesgo climático de la zona.",
+      "elements": [
+        {"name": "región", "patterns": ["\\bregion\\b"]},
+        {"name": "provincia", "patterns": ["\\bprovincia\\b"]},
+        {"name": "comuna", "patterns": ["\\bcomuna\\b"]},
+        {"name": "Datum WGS84", "patterns": ["\\bwgs ?84\\b"]},
+        {"name": "superficie total", "patterns": ["\\bsuperficie (total|del proyecto|del terreno|del predio|predial)\\b"]},
+        {"name": "caminos de acceso", "patterns": ["\\bcaminos? de acceso\\b", "\\bvias? de acceso\\b", "\\baccesos? (al proyecto|al predio|vial\\w*)\\b"]},
+        {"name": "justificación de la localización", "patterns": ["\\bjustificacion de la (localizacion|ubicacion)\\b", "\\bjustific\\w* .{0,40}\\b(localizacion|emplazamiento)\\b"]},
+        {"name": "condición de riesgo climático", "patterns": ["\\briesgo climatico\\b", "\\bamenazas? climatic\\w*\\b"]}
+      ]
+    },
+    {
+      "id": "partes-y-obras",
+      "article": "RSEIA art. 19 letra a.4",
+      "icsara_chapter": "Descripción de proyecto",
+      "applies": "siempre",
+      "requirement": "Describir las partes, acciones y obras físicas que componen el proyecto.",
+      "elements": [
+        {"name": "partes, acciones u obras físicas", "patterns": ["\\bpartes,? (acciones )?(y )?obras\\b", "\\bobras (fisicas|permanentes|temporales)\\b"]}
+      ]
+    },
+    {
+      "id": "fase-de-construccion",
+      "article": "RSEIA art. 19 letra a.5",
+      "icsara_chapter": "Descripción de proyecto",
+      "applies": "si hay fase de construcción",
+      "requirement": "Partes, obras y acciones de la fase; fecha e hito de inicio y término; cronograma; mano de obra; suministros básicos (energía, agua, servicios higiénicos, alimentación, transporte); emisiones, con las de efecto invernadero, y su control; residuos y sustancias.",
+      "heading": ["fase de construccion"],
+      "stop": ["fase de operacion", "fase de cierre", "fase de abandono"],
+      "elements": [
+        {"name": "inicio y término de la fase", "patterns": ["\\binicio\\b.{0,80}\\btermino\\b", "\\bfecha estimada\\b"]},
+        {"name": "cronograma", "patterns": ["\\bcronograma\\b", "\\bcarta gantt\\b", "\\bdiagrama de gantt\\b"]},
+        {"name": "mano de obra", "patterns": ["\\bmano de obra\\b", "\\btrabajadores\\b"]},
+        {"name": "energía", "patterns": ["\\benergia\\b", "\\belectricidad\\b"]},
+        {"name": "agua", "patterns": ["\\bagua potable\\b", "\\b(abastecimiento|suministro) de agua\\b"]},
+        {"name": "servicios higiénicos", "patterns": ["\\bservicios higienicos\\b", "\\bbanos quimicos\\b"]},
+        {"name": "alimentación", "patterns": ["\\balimentacion\\b", "\\bcolacion\\w*\\b"]},
+        {"name": "transporte", "patterns": ["\\btransporte\\b"]},
+        {"name": "emisiones", "patterns": ["\\bemisiones\\b"]},
+        {"name": "residuos", "patterns": ["\\bresiduos\\b"]}
+      ]
+    },
+    {
+      "id": "fase-de-operacion",
+      "article": "RSEIA art. 19 letra a.6",
+      "icsara_chapter": "Descripción de proyecto",
+      "applies": "si hay fase de operación",
+      "requirement": "Partes, obras y acciones de la fase, con pruebas y puesta en marcha; inicio y término; cronograma; mano de obra; mantención; suministros básicos; productos generados y su transporte; emisiones y su control; residuos y sustancias.",
+      "heading": ["fase de operacion"],
+      "stop": ["fase de cierre", "fase de abandono"],
+      "elements": [
+        {"name": "inicio y término de la fase", "patterns": ["\\binicio\\b.{0,80}\\btermino\\b", "\\bfecha estimada\\b", "\\bvida util\\b"]},
+        {"name": "mano de obra", "patterns": ["\\bmano de obra\\b", "\\btrabajadores\\b"]},
+        {"name": "mantención y conservación", "patterns": ["\\bmantencion\\w*\\b", "\\bmantenimiento\\b"]},
+        {"name": "energía", "patterns": ["\\benergia\\b", "\\belectricidad\\b"]},
+        {"name": "agua", "patterns": ["\\bagua potable\\b", "\\b(abastecimiento|suministro) de agua\\b"]},
+        {"name": "emisiones", "patterns": ["\\bemisiones\\b"]},
+        {"name": "residuos", "patterns": ["\\bresiduos\\b"]}
+      ]
+    },
+    {
+      "id": "fase-de-cierre",
+      "article": "RSEIA art. 19 letra a.7",
+      "icsara_chapter": "Descripción de proyecto",
+      "applies": "si hay fase de cierre",
+      "requirement": "Partes, obras y acciones de la fase de cierre: desmantelar o asegurar la infraestructura, restaurar los componentes afectados, prevenir emisiones futuras y la mantención necesaria.",
+      "heading": ["fase de (cierre|abandono)"],
+      "stop": ["plan de prevencion", "plan de contingencia"],
+      "elements": [
+        {"name": "desmantelamiento o retiro de obras", "patterns": ["\\bdesmantel\\w*\\b", "\\bretiro de (las |los )?(obras|instalaciones|estructuras|equipos)\\b", "\\bdemolicion\\b"]},
+        {"name": "restauración", "patterns": ["\\brestaur\\w*\\b", "\\brehabilit\\w*\\b", "\\brevegeta\\w*\\b"]}
+      ]
+    },
+    {
+      "id": "plan-de-contingencias-y-emergencias",
+      "article": "RSEIA art. 19 letra a.8; arts. 102 a 104",
+      "icsara_chapter": "Plan de prevención de contingencias y de emergencias",
+      "applies": "cuando se deducen situaciones de riesgo",
+      "requirement": "Plan de prevención de contingencias (situaciones de riesgo y medidas para evitarlas) y plan de emergencias (acciones ante una emergencia y vías de comunicación a la Superintendencia de su activación), considerando el cambio climático.",
+      "heading": ["plan de prevencion de contingencias", "plan de contingencias", "prevencion de contingencias"],
+      "elements": [
+        {"name": "situaciones de riesgo", "patterns": ["\\briesgos?\\b"]},
+        {"name": "plan de emergencias", "patterns": ["\\bplan(es)? de emergencias?\\b"]},
+        {"name": "comunicación a la Superintendencia", "article": "RSEIA art. 104", "patterns": ["\\bsuperintendencia\\b", "\\bsma\\b"]}
+      ]
+    },
+    {
+      "id": "indice",
+      "article": "RSEIA art. 19 letra a.9",
+      "icsara_chapter": "Otras consideraciones relacionadas con el proceso de evaluación",
+      "applies": "siempre",
+      "requirement": "Un índice de los capítulos, tablas, figuras, planos, cartografía y anexos; los anexos referidos en los capítulos respectivos.",
+      "heading": ["indice"],
+      "elements": [
+        {"name": "índice de tablas", "patterns": ["\\bindice de (tablas|cuadros)\\b", "\\btabla\\b"]},
+        {"name": "índice de figuras", "patterns": ["\\bindice de (figuras|planos|imagenes)\\b", "\\bfigura\\b"]},
+        {"name": "índice de anexos", "patterns": ["\\bindice de anexos\\b", "\\banexo\\b"]}
+      ]
+    },
+    {
+      "id": "inexistencia-de-efectos-art-11",
+      "article": "RSEIA art. 19 letra b; Ley 19.300 arts. 11 y 12 bis letra b",
+      "icsara_chapter": "Antecedentes que justifiquen la inexistencia de efectos, características o circunstancias (art. 11)",
+      "applies": "siempre",
+      "requirement": "Antecedentes que justifiquen la inexistencia de cada efecto, característica o circunstancia del art. 11 de la Ley, en el escenario más desfavorable y considerando el cambio climático.",
+      "heading": ["(antecedentes .{0,40})?(inexistencia|ausencia|no generacion) de (los )?efectos", "efectos, caracteristicas o circunstancias", "art(iculo|\\.)? 11 de la ley"],
+      "elements": [
+        {"name": "riesgo para la salud de la población (letra a)", "article": "RSEIA art. 5", "patterns": ["\\bsalud de la poblacion\\b", "\\briesgo para la salud\\b"]},
+        {"name": "recursos naturales renovables (letra b)", "article": "RSEIA art. 6", "patterns": ["\\brecursos naturales renovables\\b"]},
+        {"name": "reasentamiento o sistemas de vida (letra c)", "article": "RSEIA art. 7", "patterns": ["\\breasentamiento\\b", "\\bsistemas de vida\\b"]},
+        {"name": "áreas y poblaciones protegidas (letra d)", "article": "RSEIA art. 8", "patterns": ["\\bareas? protegidas?\\b", "\\bpoblaciones protegidas\\b", "\\bsitios prioritarios\\b"]},
+        {"name": "paisaje o valor turístico (letra e)", "article": "RSEIA art. 9", "patterns": ["\\bpaisaj\\w*\\b", "\\bvalor turistico\\b"]},
+        {"name": "patrimonio cultural (letra f)", "article": "RSEIA art. 10", "patterns": ["\\bpatrimonio cultural\\b", "\\bmonumentos?\\b"]},
+        {"name": "escenario más desfavorable", "patterns": ["\\b(escenario|condicion) mas desfavorable\\b"]}
+      ]
+    },
+    {
+      "id": "area-de-influencia",
+      "article": "RSEIA art. 19 letra b.1",
+      "icsara_chapter": "Antecedentes que justifiquen la inexistencia de efectos, características o circunstancias (art. 11)",
+      "applies": "siempre",
+      "requirement": "Determinación y justificación del área de influencia, con su descripción general.",
+      "elements": [
+        {"name": "área de influencia", "patterns": ["\\barea de influencia\\b"]},
+        {"name": "determinación o justificación del área de influencia", "patterns": ["\\b(determinacion|definicion|justificacion) del area de influencia\\b", "\\barea de influencia\\b.{0,60}\\b(determin|defin|justific)\\w*"]}
+      ]
+    },
+    {
+      "id": "emisiones-y-gases-de-efecto-invernadero",
+      "article": "RSEIA art. 19 letra b.4",
+      "icsara_chapter": "Antecedentes que justifiquen la inexistencia de efectos, características o circunstancias (art. 11)",
+      "applies": "siempre",
+      "requirement": "Las emisiones del proyecto, incluidas las de gases de efecto invernadero y forzantes climáticos de vida corta.",
+      "elements": [
+        {"name": "emisiones", "patterns": ["\\bemisiones\\b"]},
+        {"name": "gases de efecto invernadero", "patterns": ["\\bgases de efecto invernadero\\b", "\\bgei\\b"]},
+        {"name": "forzantes climáticos de vida corta", "patterns": ["\\bforzantes climaticos\\b", "\\bcarbono negro\\b"]}
+      ]
+    },
+    {
+      "id": "residuos-y-sustancias",
+      "article": "RSEIA art. 19 letra b.5",
+      "icsara_chapter": "Descripción de proyecto",
+      "applies": "siempre",
+      "requirement": "La cantidad y el manejo de residuos, productos químicos y otras sustancias que puedan afectar el medio ambiente.",
+      "elements": [
+        {"name": "residuos", "patterns": ["\\bresiduos\\b"]},
+        {"name": "productos químicos o sustancias peligrosas", "patterns": ["\\bproductos quimicos\\b", "\\bsustancias (peligrosas|quimicas)\\b"]}
+      ]
+    },
+    {
+      "id": "pueblos-indigenas",
+      "article": "RSEIA art. 19 letra b.6",
+      "icsara_chapter": "Antecedentes que justifiquen la inexistencia de efectos, características o circunstancias (art. 11)",
+      "applies": "si se emplaza en o cerca de tierras, áreas de desarrollo o pueblos indígenas",
+      "requirement": "Antecedentes que justifiquen la inexistencia de susceptibilidad de afectación a los pueblos indígenas del área.",
+      "elements": [
+        {"name": "pueblos o tierras indígenas", "patterns": ["\\bindigena\\w*\\b"]}
+      ]
+    },
+    {
+      "id": "plan-de-seguimiento",
+      "article": "RSEIA art. 19 letra b.7; art. 105",
+      "icsara_chapter": "Antecedentes que justifiquen la inexistencia de efectos, características o circunstancias (art. 11)",
+      "applies": "siempre",
+      "requirement": "Un plan de seguimiento de las variables ambientales y, si el proyecto los incorpora, los monitoreos participativos con lugar, momento e indicadores.",
+      "elements": [
+        {"name": "plan de seguimiento", "patterns": ["\\bplan de seguimiento\\b"]}
+      ]
+    },
+    {
+      "id": "plan-de-cumplimiento-normativo",
+      "article": "RSEIA art. 19 letra c; Ley 19.300 art. 12 bis letra c",
+      "icsara_chapter": "Normativa Ambiental Aplicable",
+      "applies": "siempre",
+      "requirement": "Las normas ambientales aplicables, la forma y las fases en que se cumplirán, con indicadores de cumplimiento.",
+      "elements": [
+        {"name": "normas ambientales aplicables", "patterns": ["\\bnormativa ambiental aplicable\\b", "\\bnormas? ambientales? aplicables?\\b", "\\blegislacion ambiental aplicable\\b"]},
+        {"name": "forma de cumplimiento", "patterns": ["\\bforma de cumplimiento\\b", "\\bcumplimiento\\b"]},
+        {"name": "indicadores de cumplimiento", "patterns": ["\\bindicador(es)? de cumplimiento\\b"]}
+      ]
+    },
+    {
+      "id": "permisos-ambientales-sectoriales",
+      "article": "RSEIA art. 19 letra c; art. 107; Ley 19.300 art. 12 bis letra d",
+      "icsara_chapter": "Permisos Ambientales Sectoriales",
+      "applies": "siempre",
+      "requirement": "El listado de los permisos y pronunciamientos ambientales sectoriales aplicables y los contenidos técnicos y formales que acrediten sus requisitos de otorgamiento.",
+      "elements": [
+        {"name": "listado de permisos ambientales sectoriales", "patterns": ["\\bpermisos? ambientales? sectoriales?\\b", "\\bpas\\b"]},
+        {"name": "contenidos técnicos y formales o requisitos de otorgamiento", "patterns": ["\\bcontenidos tecnicos y formales\\b", "\\brequisitos (para su |de )?otorgamiento\\b"]}
+      ]
+    },
+    {
+      "id": "compromisos-ambientales-voluntarios",
+      "article": "RSEIA art. 19 letra d; Ley 19.300 art. 18",
+      "icsara_chapter": "Compromisos Voluntarios",
+      "applies": "si el titular los contempla",
+      "requirement": "El contenido de cada compromiso ambiental voluntario, con el lugar y el momento en que se verificará y sus indicadores de cumplimiento.",
+      "heading": ["compromisos? (ambientales? )?voluntarios?"],
+      "stop": ["ficha resumen", "ficha"],
+      "elements": [
+        {"name": "lugar", "patterns": ["\\blugar\\b", "\\bubicacion\\b"]},
+        {"name": "momento", "patterns": ["\\bmomento\\b", "\\boportunidad\\b", "\\bplazo\\b", "\\bfrecuencia\\b"]},
+        {"name": "indicadores de cumplimiento", "patterns": ["\\bindicador(es)? de cumplimiento\\b"]}
+      ]
+    },
+    {
+      "id": "ficha-resumen",
+      "article": "RSEIA art. 19 letra f",
+      "icsara_chapter": "Ficha resumen para cada fase del proyecto",
+      "applies": "siempre",
+      "requirement": "Una ficha que resuma, para cada fase, los contenidos de las letras a), b), c) y d) del art. 19; se actualiza en cada Adenda.",
+      "heading": ["ficha( resumen)?"],
+      "elements": [
+        {"name": "fase de construcción", "patterns": ["\\bconstruccion\\b"]},
+        {"name": "fase de operación", "patterns": ["\\boperacion\\b"]},
+        {"name": "fase de cierre", "patterns": ["\\bcierre\\b", "\\babandono\\b"]}
+      ]
+    },
+    {
+      "id": "personas-que-elaboraron",
+      "article": "RSEIA art. 19 letra g",
+      "icsara_chapter": "Otras consideraciones relacionadas con el proceso de evaluación",
+      "applies": "siempre",
+      "requirement": "El listado de las personas que elaboraron la DIA, con sus profesiones, funciones y tareas.",
+      "elements": [
+        {"name": "personas que participaron en la elaboración", "patterns": ["\\b(participaron|participantes) en la elaboracion\\b", "\\bequipo (consultor|profesional|de trabajo|tecnico)\\b", "\\belaboracion de la (declaracion|dia)\\b"]},
+        {"name": "profesiones y funciones", "patterns": ["\\bprofesion\\w*\\b"]}
+      ]
+    },
+    {
+      "id": "resumen-de-la-dia",
+      "article": "RSEIA art. 19 letra h",
+      "icsara_chapter": "Otras consideraciones relacionadas con el proceso de evaluación",
+      "applies": "siempre",
+      "requirement": "Un resumen autosuficiente de no más de veinte páginas con los antecedentes básicos de las letras a) a e), en lenguaje sencillo.",
+      "heading": ["resumen (ejecutivo|de la declaracion|de la dia)"],
+      "elements": []
+    }
+  ]
+}
