@@ -93,6 +93,16 @@ def get_case(case_id: int, session: ReadDep, actor: Actor | None = None) -> Case
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
 
+def _not_your_role(actor: Actor) -> str:
+    groups = auth.groups_for(actor)
+    ask = (
+        f" Pide a quien administra Territoria que te agregue al grupo «{'» o «'.join(groups)}»."
+        if groups
+        else " Ningún rol de Territoria actúa por este actor."
+    )
+    return f"Con tu rol no puedes actuar como «{actor}» en este caso.{ask}"
+
+
 @router.post(
     "/cases/{case_id}/events",
     operation_id="applyCaseEvent",
@@ -114,7 +124,7 @@ def apply_case_event(case_id: int, payload: CaseEventIn, db: DbDep, caller: Call
     if not auth.may_act_as(caller, payload.actor):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"Con tu rol no puedes actuar como «{payload.actor}» en este caso.",
+            detail=_not_your_role(payload.actor),
         )
     try:
         with db.transaction() as session:

@@ -55,6 +55,7 @@ def test_a_vecino_cannot_act_as_the_sea(client: TestClient, case: SeiaCase) -> N
     )
     assert response.status_code == 403
     assert "no puedes actuar como" in response.json()["detail"]
+    assert "te agregue al grupo «evaluador»" in response.json()["detail"]
 
 
 def test_an_evaluador_acts_as_the_sea(client: TestClient, case: SeiaCase) -> None:
