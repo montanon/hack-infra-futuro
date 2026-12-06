@@ -7,7 +7,7 @@ import os
 from functools import lru_cache
 from typing import Literal, Self
 
-from pydantic import Field, SecretStr, ValidationError, model_validator
+from pydantic import Field, SecretStr, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 AuthMode = Literal["disabled", "dev", "cognito"]
@@ -85,3 +85,41 @@ def get_velum_settings() -> VelumSettings:
         raise LLMNotConfiguredError(
             "PLATFORM_VELUM_API_KEY is not set: copy it from the participant platform (Cupones, Velum Labs) into .env"
         ) from exc
+
+
+class ElevenLabsSettings(BaseSettings):
+    """The ElevenLabs client (``platform_api.services.voice``). An empty key turns voice off:
+    the factory then returns a client whose every call raises ``VoiceNotConfiguredError``.
+    The key is stripped, so a blank or whitespace-only key also means voice is off.
+
+    Concurrency defaults stay under the Creator plan's limits (5 Multilingual v2, 10 Flash,
+    20 speech-to-text; https://elevenlabs.io/docs/overview/models, read 2026-12-06).
+    """
+
+    model_config = SettingsConfigDict(env_file=".env", env_prefix="ELEVENLABS_", extra="ignore")
+
+    api_key: SecretStr = SecretStr("")
+    base_url: str = "https://api.elevenlabs.io"
+    tts_model: str = "eleven_flash_v2_5"
+    stt_model: str = "scribe_v3"
+    language_code: str = "es"
+    output_format: str = "mp3_44100_128"
+    max_chars: int = Field(default=5_000, gt=0)
+    tts_concurrency: int = Field(default=4, gt=0)
+    stt_concurrency: int = Field(default=10, gt=0)
+    slot_timeout_s: float = Field(default=10.0, gt=0)
+    connect_timeout_s: float = Field(default=5.0, gt=0)
+    read_timeout_s: float = Field(default=240.0, gt=0)
+    max_attempts: int = Field(default=3, ge=1)
+    backoff_base_s: float = Field(default=0.5, gt=0)
+    backoff_cap_s: float = Field(default=8.0, gt=0)
+
+    @field_validator("api_key")
+    @classmethod
+    def _strip_key(cls, key: SecretStr) -> SecretStr:
+        return SecretStr(key.get_secret_value().strip())
+
+
+@lru_cache
+def get_elevenlabs_settings() -> ElevenLabsSettings:
+    return ElevenLabsSettings()

@@ -1,0 +1,6 @@
+# Allowlist: the image needs the lock, the project file and the package, nothing else.
+**
+!pyproject.toml
+!uv.lock
+!hif_docparse/**
+**/__pycache__

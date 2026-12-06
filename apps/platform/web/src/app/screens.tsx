@@ -29,6 +29,11 @@ export const SCREENS: Screen[] = [
     view: lazy(() => import("@/features/proyectos").then((m) => ({ default: m.ProyectosScreen }))),
   },
   {
+    id: "evaluador",
+    label: "Evaluación",
+    view: lazy(() => import("@/features/evaluador").then((m) => ({ default: m.EvaluadorScreen }))),
+  },
+  {
     id: "vecino",
     label: "Vecino",
     view: lazy(() => import("@/features/vecino").then((m) => ({ default: m.VecinoScreen }))),
