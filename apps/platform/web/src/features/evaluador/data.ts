@@ -133,6 +133,7 @@ export function byDeadline(cases: readonly QueueCase[]): QueueCase[] {
 /** The API calls the case page's frame makes, reading the case as `actor` (app/case loaders). */
 export function frameLoaders(actor: CaseActor) {
   return {
+    viewer: `evaluador:${actor}`,
     getCase: (caseId: number) => getCase(caseId, actor),
     getParticipation: getCaseParticipation,
     getProject,
