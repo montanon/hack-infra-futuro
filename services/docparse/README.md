@@ -38,9 +38,10 @@ A failure is never an empty 200. Every error body is `{"error": code, "detail": 
 
 | Status | `error` | Retry? |
 |---|---|---|
-| 400 | `empty`, `unparseable` (corrupt or encrypted) | no |
+| 400 | `empty`, `unparseable` (corrupt or encrypted), `client_disconnected` | no |
+| 408 | `upload_timeout`: the body arrived slower than `UPLOAD_TIMEOUT_S` | yes |
 | 413 | `too_large` | no |
-| 415 | `unsupported_format` (archives, XML acts, plain text) | no |
+| 415 | `unsupported_format` (archives, XML acts, plain text, legacy or password-protected Office) | no |
 | 500 | `internal` | once |
 | 502 | `engine_died`: the engine was restarted | once |
 | 503 | `starting`, `busy`, `engine_failed`, with `Retry-After` | yes, after the delay |
@@ -59,7 +60,9 @@ Environment variables with the `DOCPARSE_` prefix (`hif_docparse/settings.py`):
 | `MAX_BYTES` | 100 MiB |
 | `MAX_PAGES` | 500 (longer PDFs are cut and flagged `truncated`) |
 | `TIMEOUT_S` | 900 |
-| `MAX_WAITING` | 4 |
+| `MAX_WAITING` | 4 (requests admitted besides the running one, uploads included) |
+| `UPLOAD_TIMEOUT_S` | 120 |
+| `WORK_DIR` | the system temp directory (uploads and each engine process's scratch) |
 | `OCR_LANGS` | `["spa","eng"]` |
 | `OSD_MIN_CONFIDENCE` | 2.0 |
 | `TABLE_STRUCTURE` | true |

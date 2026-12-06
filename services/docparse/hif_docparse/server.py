@@ -1,8 +1,9 @@
 """The HTTP service (ADR-0026). One heavy parse at a time; the engine lives in a child process (``leg``).
 
 ``POST /parse`` takes the file as the raw request body. The response is a ``ParseResult``, or a ``Problem`` with a
-status that says whether to retry: 503 (busy or starting, with ``Retry-After``), 504 (timed out) and 502 (the
-engine died) may succeed later; 400, 413 and 415 will not. A failure is never an empty 200.
+status that says whether to retry: 503 (busy or starting, with ``Retry-After``), 504 (timed out), 502 (the
+engine died) and 408 (slow upload) may succeed later; 400, 413, 415 and 507 (out of memory) will not. A failure
+is never an empty 200.
 """
 
 import asyncio
@@ -18,6 +19,7 @@ from typing import Annotated
 from fastapi import FastAPI, Query, Request
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
+from starlette.requests import ClientDisconnect
 
 from hif_docparse.contract import PageOut, ParseResult, Problem, Source
 from hif_docparse.engine import EngineError, EngineOutput
@@ -42,14 +44,21 @@ class ParseService:
         self.settings = settings
         self.leg = leg
         self.slot = asyncio.Semaphore(1)
-        self.waiting = 0  # requests queued behind the one running
+        self.admitted = 0  # requests past admission: uploading, queued or running
 
     async def parse(self, request: Request, max_pages: int, include_document: bool) -> JSONResponse:
         refused = self._admit()
         if refused is not None:
             return refused
-        with tempfile.TemporaryDirectory(prefix="docparse-") as tmp:
-            received = await _receive(request, Path(tmp) / "upload", self.settings.max_bytes)
+        self.admitted += 1
+        try:
+            return await self._parse_admitted(request, max_pages, include_document)
+        finally:
+            self.admitted -= 1
+
+    async def _parse_admitted(self, request: Request, max_pages: int, include_document: bool) -> JSONResponse:
+        with tempfile.TemporaryDirectory(prefix="docparse-", dir=self.settings.work_dir or None) as tmp:
+            received = await _receive(request, Path(tmp) / "upload", self.settings)
             if isinstance(received, JSONResponse):
                 return received
             path, source = received
@@ -71,23 +80,15 @@ class ParseService:
             return problem(503, "engine_failed", "the engine cannot start", retry_after=retry)
         if self.leg.state is not LegState.READY:
             return problem(503, "starting", "the engine is loading its models", retry_after=retry)
-        if self.slot.locked() and self.waiting >= self.settings.max_waiting:
+        if self.admitted > self.settings.max_waiting:  # one running plus max_waiting others
             return problem(503, "busy", "too many documents waiting", retry_after=retry)
         return None
 
     async def _run_in_slot(
         self, path: Path, sha256: str, max_pages: int, include_document: bool
     ) -> JSONResponse | EngineOutput:
-        self.waiting += 1
-        queued = True
-        try:
-            async with self.slot:
-                self.waiting -= 1
-                queued = False
-                return await self._run(path, sha256, max_pages=max_pages, include_document=include_document)
-        finally:
-            if queued:  # cancelled while waiting for the slot
-                self.waiting -= 1
+        async with self.slot:
+            return await self._run(path, sha256, max_pages=max_pages, include_document=include_document)
 
     async def _run(
         self, path: Path, sha256: str, *, max_pages: int, include_document: bool
@@ -149,7 +150,7 @@ def build_app(settings: Settings, leg: Leg) -> FastAPI:
     def health() -> JSONResponse:
         """Liveness: fails only when the engine cannot start at all, so the orchestrator replaces the task."""
         status = 503 if leg.state is LegState.FAILED else 200
-        return JSONResponse({"engine": leg.state.value, "waiting": service.waiting}, status_code=status)
+        return JSONResponse({"engine": leg.state.value, "admitted": service.admitted}, status_code=status)
 
     @app.get("/ready")
     def ready() -> JSONResponse:
@@ -163,7 +164,7 @@ def build_app(settings: Settings, leg: Leg) -> FastAPI:
     @app.post(
         "/parse",
         response_model=ParseResult,
-        responses={code: {"model": Problem} for code in (400, 413, 415, 500, 502, 503, 504, 507)},
+        responses={code: {"model": Problem} for code in (400, 408, 413, 415, 500, 502, 503, 504, 507)},
     )
     async def parse(
         request: Request,
@@ -176,7 +177,20 @@ def build_app(settings: Settings, leg: Leg) -> FastAPI:
     return app
 
 
-async def _receive(request: Request, path: Path, max_bytes: int) -> tuple[Path, Source] | JSONResponse:
+async def _receive(request: Request, path: Path, settings: Settings) -> tuple[Path, Source] | JSONResponse:
+    try:
+        async with asyncio.timeout(settings.upload_timeout_s):
+            return await _write_body(request, path, settings.max_bytes)
+    except TimeoutError:
+        return problem(408, "upload_timeout", f"the body took longer than {settings.upload_timeout_s:.0f}s")
+    except ClientDisconnect:  # the client is gone; nobody reads this answer
+        return problem(400, "client_disconnected", "the client closed the connection during the upload")
+
+
+async def _write_body(request: Request, path: Path, max_bytes: int) -> tuple[Path, Source] | JSONResponse:
+    declared = request.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > max_bytes:
+        return problem(413, "too_large", f"the file is larger than {max_bytes} bytes")
     digest = hashlib.sha256()
     size = 0
     with path.open("wb") as out:

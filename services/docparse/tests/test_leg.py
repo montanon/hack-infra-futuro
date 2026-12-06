@@ -1,5 +1,7 @@
 """The child process that holds the engine: a crash or a hang costs one request, never the service."""
 
+import os
+import signal
 from collections.abc import Callable
 from pathlib import Path
 
@@ -72,3 +74,27 @@ def test_close_stops_the_child(make_leg: Callable[..., Leg]) -> None:
     wait_until(lambda: leg.state is LegState.READY)
     leg.close()
     assert leg.state is LegState.CLOSED
+
+
+def test_a_child_that_dies_while_idle_is_noticed_and_replaced(ready_leg: Leg, doc: Doc) -> None:
+    pid = int(ready_leg.fingerprint["pid"])
+    os.kill(pid, signal.SIGKILL)  # the OOM killer, between two requests
+    wait_until(lambda: ready_leg.state is LegState.READY and int(ready_leg.fingerprint["pid"]) != pid)
+    assert ready_leg.parse(doc("ok"), max_pages=500, include_document=False)["status"] == "success"
+
+
+def test_a_request_racing_an_idle_death_gets_died_not_a_wedged_leg(ready_leg: Leg, doc: Doc) -> None:
+    os.kill(int(ready_leg.fingerprint["pid"]), signal.SIGKILL)
+    with pytest.raises((LegDiedError, LegUnavailableError)):
+        ready_leg.parse(doc("ok"), max_pages=500, include_document=False)
+    wait_until(lambda: ready_leg.state is LegState.READY)
+
+
+def test_a_killed_parse_leaves_no_scratch(make_leg: Callable[..., Leg], doc: Doc, tmp_path: Path) -> None:
+    work = tmp_path / "work"
+    leg = make_leg(timeout_s=1.0, work_dir=str(work))
+    wait_until(lambda: leg.state is LegState.READY)
+    with pytest.raises(LegTimeoutError):
+        leg.parse(doc("hang"), max_pages=500, include_document=False)
+    wait_until(lambda: leg.state is LegState.READY)
+    assert not list(work.rglob("scratch-*"))

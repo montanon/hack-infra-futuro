@@ -16,13 +16,15 @@ class Settings(BaseSettings):
     max_pages: int = 500  # longer PDFs are parsed up to here and flagged ``truncated``
     timeout_s: float = 900.0  # wall clock for one parse; then the child process is killed and restarted
     ready_timeout_s: float = 900.0  # loading and warming the models
-    max_waiting: int = 4  # requests queued behind the one running; more get 503
+    max_waiting: int = 4  # requests admitted besides the one running (uploading or queued); more get 503
+    upload_timeout_s: float = 120.0  # a client that sends its body slower than this gets 408
     retry_after_s: int = 30
     max_restarts: int = 5  # consecutive failed starts before the service reports itself failed
     ocr_langs: tuple[str, ...] = ("spa", "eng")
     osd_min_confidence: float = 2.0  # below it, Tesseract's orientation guess is ignored (tesseract-osd-guard)
     table_structure: bool = True
     num_threads: int = 4
+    work_dir: str = ""  # where each child gets its own scratch directory; empty means the system temp directory
     artifacts_path: str = ""  # prefetched models; empty means docling's own cache (development only)
 
     def output_config(self) -> dict[str, object]:

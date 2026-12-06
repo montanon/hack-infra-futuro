@@ -13,7 +13,8 @@ dependencies = [
 [project.optional-dependencies]
 # The engine: torch, the layout and table models, Tesseract bindings. Only the image and local runs install it;
 # the service's CI tests run against a scripted stand-in engine and never import docling.
-engine = ["docling==2.156.0"]
+# torch and torchvision are listed so the pytorch-cpu source below applies: uv sources only reach direct deps.
+engine = ["docling==2.156.0", "torch", "torchvision"]
 
 [dependency-groups]
 dev = [

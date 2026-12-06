@@ -9,7 +9,9 @@ starts a new child in the background. The server itself never loads a model and 
 import logging
 import multiprocessing
 import os
+import shutil
 import signal
+import tempfile
 import threading
 import time
 from enum import StrEnum
@@ -45,8 +47,10 @@ class LegDiedError(Exception):
     """The child died during the parse."""
 
 
-def _child_main(conn: Connection, target: str, settings_json: str) -> None:
+def _child_main(conn: Connection, target: str, settings_json: str, scratch: str) -> None:
     os.setpgid(0, 0)  # its own process group, so one kill also reaches Tesseract and other helpers
+    os.environ["TMPDIR"] = scratch  # docling's and Tesseract's page images land here; the parent removes it
+    tempfile.tempdir = scratch
     settings = Settings.model_validate_json(settings_json)
     for name in _THREAD_ENV:  # before torch is imported: native pools read these once
         os.environ.setdefault(name, str(settings.num_threads))
@@ -86,10 +90,16 @@ class Leg:
         self._generation = 0
         self._process: BaseProcess | None = None
         self._conn: Connection | None = None
+        self._scratch = ""
         self.fingerprint: dict[str, str] = {}
 
     @property
     def state(self) -> LegState:
+        """The state, noticing a child that died while idle (the OOM killer between two requests)."""
+        process, conn = self._process, self._conn
+        if self._state is LegState.READY and process is not None and conn is not None and not process.is_alive():
+            log.error("engine died while idle pid=%s", process.pid)
+            self._restart(process, conn)
         return self._state
 
     def start(self) -> None:
@@ -105,10 +115,21 @@ class Leg:
         threading.Thread(target=self._boot, args=(generation,), name="docparse-leg-boot", daemon=True).start()
 
     def _boot(self, generation: int) -> None:
+        try:
+            self._start_child(generation)
+        except Exception:
+            log.exception("engine failed to spawn")
+            self._failed_start(generation, "spawn")
+
+    def _start_child(self, generation: int) -> None:
+        root = self._settings.work_dir or None
+        if root:
+            Path(root).mkdir(parents=True, exist_ok=True)
+        scratch = tempfile.mkdtemp(prefix="docparse-leg-", dir=root)
         parent, child = self._ctx.Pipe()
         process = self._ctx.Process(
             target=_child_main,
-            args=(child, self._settings.engine, self._settings.model_dump_json()),
+            args=(child, self._settings.engine, self._settings.model_dump_json(), scratch),
             name="docparse-leg",
             daemon=True,
         )
@@ -123,21 +144,26 @@ class Leg:
         with self._state_lock:
             current = generation == self._generation and self._state is LegState.STARTING
             if current and message["type"] == "ready":
-                self._process, self._conn = process, parent
+                self._process, self._conn, self._scratch = process, parent, scratch
                 self.fingerprint = message["fingerprint"]
                 self._failures = 0
                 self._state = LegState.READY
                 log.info("engine ready pid=%s", process.pid)
                 return
-        _kill(process)
+        _kill(process, scratch)
         parent.close()
-        if not current:
+        if current:
+            self._failed_start(generation, message.get("error", message["type"]))
+
+    def _failed_start(self, generation: int, reason: str) -> None:
+        if generation != self._generation:
             return
         self._failures += 1
-        log.error("engine failed to start: %s (attempt %d)", message.get("error", message["type"]), self._failures)
+        log.error("engine failed to start: %s (attempt %d)", reason, self._failures)
         if self._failures > self._settings.max_restarts:
             with self._state_lock:
-                self._state = LegState.FAILED
+                if self._state is LegState.STARTING:
+                    self._state = LegState.FAILED
             return
         time.sleep(min(2.0**self._failures, 30.0))
         self._spawn()
@@ -145,10 +171,10 @@ class Leg:
     def parse(self, path: Path, *, max_pages: int, include_document: bool) -> EngineOutput:
         with self._parse_lock:
             conn, process = self._conn, self._process
-            if self._state is not LegState.READY or conn is None or process is None:
+            if self.state is not LegState.READY or conn is None or process is None:
                 raise LegUnavailableError(self._state.value)
-            conn.send({"path": str(path), "max_pages": max_pages, "include_document": include_document})
             try:
+                conn.send({"path": str(path), "max_pages": max_pages, "include_document": include_document})
                 if not conn.poll(self._settings.timeout_s):
                     self._restart(process, conn)
                     raise LegTimeoutError
@@ -165,10 +191,13 @@ class Leg:
 
     def _restart(self, process: BaseProcess, conn: Connection) -> None:
         with self._state_lock:
+            if self._process is not process:  # someone else already restarted this child
+                return
+            scratch = self._scratch
             self._conn = self._process = None
             if self._state is LegState.READY:
                 self._state = LegState.STARTING
-        _kill(process)
+        _kill(process, scratch)
         conn.close()
         self._spawn()
 
@@ -176,18 +205,20 @@ class Leg:
         with self._state_lock:
             self._state = LegState.CLOSED
             self._generation += 1
-            process, conn = self._process, self._conn
+            process, conn, scratch = self._process, self._conn, self._scratch
             self._conn = self._process = None
         if process is not None:
-            _kill(process)
+            _kill(process, scratch)
         if conn is not None:
             conn.close()
 
 
-def _kill(process: BaseProcess) -> None:
+def _kill(process: BaseProcess, scratch: str) -> None:
+    """Kill the child's process group, then remove its scratch: a SIGKILL skips every cleanup handler."""
     if process.pid is not None:
         try:
             os.killpg(process.pid, signal.SIGKILL)
         except (ProcessLookupError, PermissionError):  # already gone, or not yet its own group leader
             process.kill()
     process.join(timeout=5)
+    shutil.rmtree(scratch, ignore_errors=True)

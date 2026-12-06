@@ -29,6 +29,7 @@ def ooxml(member: str) -> bytes:
         (b"RIFF\x00\x00\x00\x00WEBPVP8 ", "image/webp"),
         (b"\xef\xbb\xbf  <!DOCTYPE html><html><body>Hola</body></html>", "text/html"),
         (b"<html lang='es'><head><meta charset='iso-8859-1'>", "text/html"),
+        (b"<!DOCTYPE html><p>Descargue el archivo (%PDF-1.4)</p>", "text/html"),
         (ooxml("word/document.xml"), "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
         (ooxml("xl/workbook.xml"), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
         (ooxml("ppt/presentation.xml"), "application/vnd.openxmlformats-officedocument.presentationml.presentation"),
@@ -53,6 +54,11 @@ def test_detects_supported_types(head: bytes, media_type: str) -> None:
 def test_rejects_everything_else(head: bytes) -> None:
     with pytest.raises(UnsupportedError):
         sniff(head)
+
+
+def test_ole2_says_why() -> None:
+    with pytest.raises(UnsupportedError, match="password-protected"):
+        sniff(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\x00" * 100)
 
 
 def test_each_type_has_a_file_suffix() -> None:

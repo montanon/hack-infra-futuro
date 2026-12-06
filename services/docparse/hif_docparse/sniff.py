@@ -43,8 +43,12 @@ _MAGIC: tuple[tuple[bytes, Kind], ...] = (
 def sniff(data: bytes) -> Kind:
     """The kind of ``data``: the whole file for Office documents (a zip's directory is at its end), else its head."""
     head = data[:HEAD_BYTES]
+    if head.removeprefix(b"\xef\xbb\xbf").lstrip().lower().startswith(_HTML_STARTS):
+        return HTML  # before the PDF marker: a page that mentions "%PDF-" is still a page
     if b"%PDF-" in head[:1024]:  # some scanners write junk before the header; readers accept it
         return PDF
+    if head.startswith(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"):
+        raise UnsupportedError("legacy Office (.doc, .xls, .ppt) or a password-protected Office file")
     for magic, kind in _MAGIC:
         if head.startswith(magic):
             return kind
@@ -52,8 +56,6 @@ def sniff(data: bytes) -> Kind:
         return WEBP
     if head.startswith(b"PK\x03\x04"):
         return _ooxml(data)
-    if head.removeprefix(b"\xef\xbb\xbf").lstrip().lower().startswith(_HTML_STARTS):
-        return HTML
     raise UnsupportedError("unsupported format")
 
 

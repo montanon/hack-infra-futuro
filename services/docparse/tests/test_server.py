@@ -143,6 +143,19 @@ def _slot_taken(c: TestClient) -> bool:
     return bool(service.slot.locked())
 
 
+def test_a_declared_oversize_body_is_refused_before_reading(client: Client) -> None:
+    c = client(max_bytes=100)
+    response = c.post("/parse", content=scripted("ok"), headers={"content-length": "10000"})
+    assert (response.status_code, response.json()["error"]) == (413, "too_large")
+
+
+def test_admitted_counts_uploads_and_returns_to_zero(client: Client) -> None:
+    c = client()
+    assert post(c, scripted("ok"))[0] == 200
+    assert post(c, b"")[0] == 400
+    assert c.get("/health").json()["admitted"] == 0
+
+
 def test_starting_is_503_and_not_ready(client: Client) -> None:
     c = client(wait=False, engine="tests.scripted_engine:build_failing", max_restarts=0)
     wait_until(lambda: c.get("/health").status_code == 503)

@@ -5,6 +5,7 @@ It runs in the service's real child process, so crashes, hangs and memory errors
 
 import os
 import re
+import tempfile
 import time
 from pathlib import Path
 
@@ -29,6 +30,9 @@ class ScriptedEngine:
         arg = int(match.group(2)) if match and match.group(2) else 0
         if action == "crash":
             os._exit(3)
+        if action == "hang":  # leave scratch behind, as Tesseract does when it is killed mid-page
+            with tempfile.NamedTemporaryFile(prefix="scratch-", delete=False) as scratch:
+                scratch.write(data)
         if action in {"hang", "sleep"}:
             time.sleep(arg or 3600)
         if action == "memory":
