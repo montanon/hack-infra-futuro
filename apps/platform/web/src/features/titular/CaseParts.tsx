@@ -1,4 +1,5 @@
 import { Badge, Button, Card, EmptyState, Notice, Stack, Text } from "@hif/web/ui";
+import { useState } from "react";
 
 import { useTakeMove, type Case } from "./data";
 import { actorLabel, eventLabel, guardLabel, stateLabel } from "./labels";
@@ -13,22 +14,54 @@ const FILED_ELSEWHERE: Partial<Record<Move["event"], string>> = {
   file_adenda: "Se presenta en «Responder ICSARA», con su PDF.",
 };
 
+/** Moves that end the case for good: the titular confirms them before the kernel is asked. */
+const FINAL: Partial<Record<Move["event"], string>> = {
+  withdraw: "El proyecto saldrá de la evaluación y no podrás retomarlo.",
+};
+
 function MoveActions({ move, take }: { move: Move; take: Take | undefined }) {
+  const [confirming, setConfirming] = useState(false);
   const source = <Badge tone="brand">{move.legal_source}</Badge>;
   if (take === undefined || FILED_ELSEWHERE[move.event] !== undefined) return source;
+  const label = eventLabel(move.event);
+  const fire = () => {
+    setConfirming(false);
+    take.mutate(move.event);
+  };
+  const warning = FINAL[move.event];
+  if (warning !== undefined && confirming) {
+    return (
+      <Stack direction="row" gap={2} align="center">
+        <Text size="sm">{warning} ¿Confirmas?</Text>
+        <Button variant="danger" size="sm" onClick={fire}>
+          Sí, {label.toLowerCase()}
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            setConfirming(false);
+          }}
+        >
+          Cancelar
+        </Button>
+      </Stack>
+    );
+  }
   return (
     <Stack direction="row" gap={2} align="center">
       {source}
       <Button
-        variant="primary"
+        variant={warning === undefined ? "primary" : "danger"}
         size="sm"
         loading={take.isPending && take.variables === move.event}
         disabled={take.isPending}
         onClick={() => {
-          take.mutate(move.event);
+          if (warning === undefined) fire();
+          else setConfirming(true);
         }}
       >
-        {eventLabel(move.event)}
+        {label}
       </Button>
     </Stack>
   );

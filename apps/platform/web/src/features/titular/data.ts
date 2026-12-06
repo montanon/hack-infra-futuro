@@ -175,10 +175,9 @@ export function useTakeMove(caseId: number) {
       return applyCaseEvent(caseId, { event, actor: ACTOR, idempotency_key: key });
     },
     onSuccess: (outcome, event) => {
-      if (outcome.ok) {
-        keys.current.delete(event);
-        client.setQueryData(caseQuery(caseId).queryKey, outcome.case);
-      }
+      // A definitive answer, taken or refused, ends this attempt: only a failed request keeps its key.
+      keys.current.delete(event);
+      if (outcome.ok) client.setQueryData(caseQuery(caseId).queryKey, outcome.case);
       return client.invalidateQueries({ queryKey: caseQuery(caseId).queryKey });
     },
   });

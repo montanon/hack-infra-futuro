@@ -1,5 +1,5 @@
 import { renderWithQuery } from "@hif/web/testing";
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CaseView } from "./CaseView";
@@ -43,6 +43,9 @@ describe("taking a move (HIF-213)", () => {
     open();
 
     fireEvent.click(await screen.findByRole("button", { name: "Desistir del proyecto" }));
+    // Withdrawing ends the case for good: nothing is sent until the titular confirms.
+    expect(api.applyCaseEvent).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Sí, desistir del proyecto" }));
 
     expect(await screen.findByText("Paso registrado: Desistido")).toBeInTheDocument();
     expect(api.applyCaseEvent).toHaveBeenCalledWith(42, {
@@ -64,6 +67,7 @@ describe("taking a move (HIF-213)", () => {
     open();
 
     fireEvent.click(await screen.findByRole("button", { name: "Desistir del proyecto" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sí, desistir del proyecto" }));
 
     expect(await screen.findByText("El procedimiento no permite este paso")).toBeInTheDocument();
     expect(screen.getByText("Fuente: Ley 19.880 art. 42")).toBeInTheDocument();
@@ -92,5 +96,45 @@ describe("taking a move (HIF-213)", () => {
     ).toBeInTheDocument();
     const later = screen.getByRole("list", { name: "Más adelante" });
     expect(within(later).queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("cancels a withdrawal without asking the kernel", async () => {
+    api.getCase.mockResolvedValue({ ...AWAITING, enabled: [WITHDRAW] });
+    open();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Desistir del proyecto" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+
+    expect(screen.getByRole("button", { name: "Desistir del proyecto" })).toBeInTheDocument();
+    expect(api.applyCaseEvent).not.toHaveBeenCalled();
+  });
+
+  it("retries a failed move with the same key, and gives another move its own key", async () => {
+    const PUBLISH = {
+      ...WITHDRAW,
+      event: "publish_extract" as const,
+      to_state: "awaiting_adenda" as const,
+    };
+    const RADIO = { ...PUBLISH, event: "publish_radio_notices" as const };
+    api.getCase.mockResolvedValue({ ...AWAITING, enabled: [PUBLISH, RADIO] });
+    api.newIdempotencyKey.mockReturnValueOnce("k1").mockReturnValueOnce("k2");
+    api.applyCaseEvent
+      .mockRejectedValueOnce(new Error("network"))
+      .mockResolvedValue({ ok: true, case: { ...AWAITING, enabled: [PUBLISH, RADIO] } });
+    open();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Publicar extracto" }));
+    expect(await screen.findByText("No se pudo registrar el paso")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Publicar extracto" }));
+    await screen.findByText("Paso registrado: ICSARA emitido: debes presentar la Adenda");
+    fireEvent.click(screen.getByRole("button", { name: "Publicar avisos radiales" }));
+
+    await waitFor(() => {
+      expect(api.applyCaseEvent).toHaveBeenCalledTimes(3);
+    });
+    const keys = api.applyCaseEvent.mock.calls.map(
+      (call) => (call[1] as { idempotency_key: string }).idempotency_key
+    );
+    expect(keys).toEqual(["k1", "k1", "k2"]);
   });
 });
