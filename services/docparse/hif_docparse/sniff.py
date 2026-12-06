@@ -34,7 +34,9 @@ KMZ = Kind("application/vnd.google-earth.kmz", ".kmz")
 
 _OOXML_MARKERS = (("word/document.xml", DOCX), ("xl/workbook.xml", XLSX), ("ppt/presentation.xml", PPTX))
 _HTML_STARTS = (b"<!doctype html", b"<html")
-_SEIA_ACT = re.compile(rb"<Document\b[^>]*\bxmlns=\"http://www\.e-seia\.cl/seia/\"")
+_SEIA_NS = re.compile(rb"\bxmlns\s*=\s*([\"\'])http://www\.e-seia\.cl/seia/\1")
+_PROLOG = re.compile(rb"\s*(<\?.*?\?>|<!--.*?-->|<!DOCTYPE[^>]*>)", re.DOTALL)
+_ROOT = re.compile(rb"\s*<([A-Za-z_][\w.-]*:)?([A-Za-z_][\w.-]*)\b([^>]*)>?")
 
 
 _MAGIC: tuple[tuple[bytes, Kind], ...] = (
@@ -51,7 +53,7 @@ def sniff(data: bytes) -> Kind:
     text = head.removeprefix(b"\xef\xbb\xbf").lstrip()
     if text.lower().startswith(_HTML_STARTS):
         return HTML  # before the PDF marker: a page that mentions "%PDF-" is still a page
-    if text.startswith(b"<?xml") or text.startswith(b"<kml"):
+    if text.startswith((b"<?xml", b"<kml", b"<!--")):
         return _xml(text)
     if b"%PDF-" in head[:1024]:  # some scanners write junk before the header; readers accept it
         return PDF
@@ -68,10 +70,18 @@ def sniff(data: bytes) -> Kind:
 
 
 def _xml(head: bytes) -> Kind:
-    if _SEIA_ACT.search(head):
+    """The kind of an XML document from its root element, after the prolog and any comments."""
+    position = 0
+    while prolog := _PROLOG.match(head, position):
+        position = prolog.end()
+    root = _ROOT.match(head, position)
+    name = root.group(2) if root else b""
+    if name == b"Document" and root and _SEIA_NS.search(root.group(3)):
         return ACT
-    if re.search(rb"<kml\b", head):
+    if name == b"kml":
         return KML
+    if name.lower() == b"html":
+        return HTML
     raise UnsupportedError("XML that is neither a signed e-SEIA act nor KML")
 
 

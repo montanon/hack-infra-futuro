@@ -83,6 +83,8 @@ class DoclingEngine:
                 InputFormat.DOCX: WordFormatOption(),
                 InputFormat.XLSX: ExcelFormatOption(),
                 InputFormat.PPTX: PowerpointFormatOption(),
+                # Its defaults fetch nothing (no images, no remote or local files). Acts and KML pass markup through
+                # (formats.py), so enabling a fetch would let a document make the service read URLs or files.
                 InputFormat.HTML: HTMLFormatOption(),
             },
         )

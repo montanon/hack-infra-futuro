@@ -134,3 +134,53 @@ def test_kml_with_an_undeclared_prefix_is_read() -> None:
     """Google Earth exports use ``xsi:`` without declaring it."""
     kml = b'<kml xmlns="http://www.opengis.net/kml/2.2" xsi:schemaLocation="x y"><Document><name>Trazado</name></Document></kml>'
     assert "Trazado" in formats.kml_html(kml)
+
+
+def test_the_root_element_decides_not_a_mention_in_the_head() -> None:
+    assert (
+        sniff.sniff(b'<?xml version="1.0"?>\n<!-- exported -->\n<kml xmlns="http://www.opengis.net/kml/2.2"/>')
+        == sniff.KML
+    )
+    assert sniff.sniff(b"<?xml version='1.0'?><Document xmlns='http://www.e-seia.cl/seia/'/>") == sniff.ACT
+    with pytest.raises(sniff.UnsupportedError):
+        sniff.sniff(b'<?xml version="1.0"?><gpx><!-- <kml> --></gpx>')
+    with pytest.raises(sniff.UnsupportedError):
+        sniff.sniff(b'<?xml version="1.0"?><Document xmlns="http://example.org/other"/>')
+
+
+@pytest.mark.parametrize(
+    "case",
+    ["deep-act", "deep-kml", "encoding"],
+)
+def test_a_broken_document_is_unparseable_never_a_crash(tmp_path: Path, case: str) -> None:
+    nested = "<a>" * 3000 + "x" + "</a>" * 3000
+    data = {
+        "deep-act": act(documento=False).replace(
+            b"<Content></Content>", f"<Content><Documento>{nested}</Documento></Content>".encode()
+        ),
+        "deep-kml": f'<kml xmlns="http://www.opengis.net/kml/2.2">{"<Folder>" * 3000}{"</Folder>" * 3000}</kml>'.encode(),
+        "encoding": b'<?xml version="1.0" encoding="foo"?><kml/>',
+    }[case]
+    path = tmp_path / ("a.xml" if case == "deep-act" else "a.kml")
+    path.write_bytes(data)
+    with pytest.raises(UnparseableError):
+        formats.as_html(path)
+
+
+def test_a_kmz_with_a_corrupt_stream_is_unparseable(tmp_path: Path) -> None:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("doc.kml", KML * 50)
+    data = bytearray(buffer.getvalue())
+    data[60:80] = b"\x00" * 20  # inside the deflate stream; the directory at the end stays intact
+    path = tmp_path / "a.kmz"
+    path.write_bytes(bytes(data))
+    assert sniff.sniff_file(path) == sniff.KMZ
+    with pytest.raises(UnparseableError):
+        formats.as_html(path)
+
+
+def test_text_with_a_less_than_sign_keeps_its_words() -> None:
+    kml = b'<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>A</name><description>caudal &lt;5 l/s y &gt; 2 m</description></Document></kml>'
+    out = formats.kml_html(kml)
+    assert "caudal &lt;5 l/s y &gt; 2 m" in out  # no tag in it: escaped, every word kept
