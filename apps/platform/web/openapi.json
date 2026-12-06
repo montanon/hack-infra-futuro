@@ -2707,6 +2707,13 @@
       "SimulationIn": {
         "description": "Fork a real expediente (a replay case) after one of its steps into a new simulation.",
         "properties": {
+          "idempotency_key": {
+            "description": "One per click intent (a UUID): a retry with the same key returns the first simulation.",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Idempotency Key",
+            "type": "string"
+          },
           "replay_case_id": {
             "maximum": 9.223372036854776e+18,
             "minimum": 1.0,
@@ -2723,7 +2730,8 @@
         },
         "required": [
           "replay_case_id",
-          "upto_seq"
+          "upto_seq",
+          "idempotency_key"
         ],
         "title": "SimulationIn",
         "type": "object"
@@ -3175,6 +3183,8 @@
             "name": "case_id",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
               "title": "Case Id",
               "type": "integer"
             }
@@ -3342,10 +3352,13 @@
             "description": "No valid Cognito access token"
           },
           "403": {
-            "description": "The account has no verified e-mail"
+            "description": "The account has no verified e-mail, or is not the titular (only the titular uploads)"
           },
           "404": {
             "description": "No such case"
+          },
+          "409": {
+            "description": "The case is a read-only replay of a real expediente"
           },
           "413": {
             "description": "Larger than 200 MB"
@@ -3381,6 +3394,8 @@
             "name": "case_id",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
               "title": "Case Id",
               "type": "integer"
             }
@@ -3457,6 +3472,8 @@
             "name": "case_id",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
               "title": "Case Id",
               "type": "integer"
             }
@@ -3504,6 +3521,8 @@
             "name": "case_id",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
               "title": "Case Id",
               "type": "integer"
             }
@@ -3558,6 +3577,8 @@
             "name": "case_id",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
               "title": "Case Id",
               "type": "integer"
             }
@@ -3793,7 +3814,7 @@
             "description": "No such case, or the ICSARA or observation is not the case's"
           },
           "409": {
-            "description": "The case is a real expediente (replay), which is read-only"
+            "description": "The case is a real expediente (replay), which is read-only, or does not await the Adenda (no ICSARA yet, the Adenda filed, or past it)"
           },
           "422": {
             "content": {
@@ -4001,7 +4022,7 @@
     },
     "/api/expedientes/{seia_id}/fetch": {
       "post": {
-        "description": "Put a failed or blocked fetch of the expediente's document index back in the queue.",
+        "description": "Put a failed or blocked fetch of the expediente's document index back in the queue. Needs a signed-in\ncaller: the map is public, re-queuing fetches of the SEIA is not.",
         "operationId": "retryExpedienteFetch",
         "parameters": [
           {
@@ -4027,6 +4048,12 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "No valid Cognito access token"
+          },
+          "403": {
+            "description": "The account has no verified e-mail"
+          },
           "404": {
             "description": "No fetch was ever queued for that expediente"
           },
@@ -4039,8 +4066,16 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Authentication is not configured, or Cognito is unreachable"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Retry Expediente Fetch"
       }
     },
@@ -4874,7 +4909,7 @@
     },
     "/api/simulations": {
       "post": {
-        "description": "Open a new simulation at the real expediente's state after step ``upto_seq``, by taking its steps up\nto that one through the kernel. The real expediente does not change. All or nothing: a step the kernel\nrefuses opens nothing (409, with the step, the reason and its legal source).",
+        "description": "Open a new simulation at the real expediente's state after step ``upto_seq``, by taking its steps up\nto that one through the kernel. The real expediente does not change. A retry with the same\n``idempotency_key`` returns the simulation the first request opened. All or nothing: a step the kernel\nrefuses opens nothing (409, with the step, the reason and its legal source).",
         "operationId": "startSimulation",
         "requestBody": {
           "content": {

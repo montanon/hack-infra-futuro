@@ -115,22 +115,33 @@ class Deadline:
     business_days_left: int | None  # días hábiles after today up to ``on``; None outside the kernel's calendar
 
 
-def next_deadline(session: Session, case: SeiaCase, today: date) -> Deadline | None:
-    """The earliest last day of the case's open participation windows (a window the SEA closed is not open),
+def next_deadlines(session: Session, rows: Sequence[SeiaCase], today: date) -> list[Deadline | None]:
+    """Each case's earliest last day of its open participation windows (a window the SEA closed is not open),
     and the días hábiles left until it, from the kernel's calendar (ADR-0031). None for a replay case, a case
-    with no expediente, or no open window with a closing day."""
-    if case.mode not in DEADLINE_MODES or case.expediente_id is None:
-        return None
-    # Open by their dates first: the case's history is read only when some window could still be open.
-    dated = [
-        w.process
-        for w in ParticipationRepository(session).windows(case.expediente_id)
-        if w.process.closes_on is not None and status_on(w.process, today) == "open"
-    ]
-    if not dated:
-        return None
-    history = cases.history(session, case.id)
-    days = [p.closes_on for p in dated if p.closes_on is not None and not closed_by_sea(p, history, case.facts)]
+    with no expediente, or no open window with a closing day. One windows query and at most one history query
+    for the whole list, whatever its length."""
+    eligible = [(c, c.expediente_id) for c in rows if c.mode in DEADLINE_MODES and c.expediente_id is not None]
+    processes = ParticipationRepository(session).processes_of({expediente_id for _, expediente_id in eligible})
+    # Open by their dates first: histories are read only for cases where some window could still be open.
+    dated: dict[int, tuple[SeiaCase, list[ParticipationProcess]]] = {}
+    for case, expediente_id in eligible:
+        found = [
+            p for p in processes.get(expediente_id, []) if p.closes_on is not None and status_on(p, today) == "open"
+        ]
+        if found:
+            dated[case.id] = (case, found)
+    histories = cases.histories(session, list(dated))
+    deadlines = {
+        case_id: _deadline(found, histories.get(case_id, []), case.facts, today)
+        for case_id, (case, found) in dated.items()
+    }
+    return [deadlines.get(c.id) for c in rows]
+
+
+def _deadline(
+    dated: Sequence[ParticipationProcess], history: Sequence[CaseEvent], facts: Iterable[str], today: date
+) -> Deadline | None:
+    days = [p.closes_on for p in dated if p.closes_on is not None and not closed_by_sea(p, history, facts)]
     if not days:
         return None
     on = min(days)
@@ -184,6 +195,9 @@ def submit(
         return _same_or_conflict(earlier, process, text)
     if process.kind not in CITIZEN_KINDS:
         raise NotCitizenWindowError("Esta consulta es con pueblos indígenas: no recibe observaciones del público")
+    # Share-lock the case before reading whether the SEA closed the PAC: a close_pac (its compare-and-set
+    # updates the row) cannot commit between this check and the insert below.
+    case = cases.lock_case(session, case_id)
     closed = closed_by_sea(process, cases.history(session, case.id), case.facts)
     status = status_on(process, now.astimezone(CHILE).date(), closed_by_sea=closed)
     if status != "open":

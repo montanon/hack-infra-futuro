@@ -1,7 +1,6 @@
 # Demo runbook: the Kimal simulation, three roles
 
-For the presenter at the 10:00 rehearsal and the 13:00 submission. It was checked against `seba`
-at `40a4cc4`; section 4 was updated after #170 merged. UI text is quoted exactly as it appears on screen.
+For the presenter at the judges' table. UI text is quoted exactly as it appears on screen.
 
 ## 1. Setup (before the audience arrives)
 
@@ -59,13 +58,13 @@ The simulation starts at "Admitido a trámite". It is an EIA, so its PAC is open
 
 | # | Role, screen | Do | The screen should show |
 |---|---|---|---|
-| 1 | Vecino, top bar "Vecino" | "Ver el proyecto" on the Kimal card (badges "Simulación", "Caso destacado") | "¿En qué etapa está?". Under participation, a window "Participación ciudadana" marked "Abierta" |
-| 2 | Vecino, same page | Write in "Tu observación", then "Enviar observación" | "Recibimos tu observación", then "Quedó registrada en este proceso de participación." |
-| 3 | Evaluador, top bar "Evaluación" | "Número de caso" = `N`, then "Abrir". Then "Emitir ICSARA" | Before: "Caso N", the "simulación" badge, "Etapa actual: Admitido a trámite", and each move with "Fundamento: …". After: "Paso registrado: Esperando Adenda" |
-| 4 | Titular, top bar "Titular" ("Mis proyectos") | Open the Kimal row, which shows "Simulación". Then the tab "Responder ICSARA" | Round 1 of the real ICSARA: 346 observations, one text box each |
-| 5 | Titular, same tab | Answer two or three observations. Pick a PDF in "PDF de la Adenda", then "Presentar Adenda" | "Quedan … observaciones sin respuesta" (filing anyway is allowed), then "Adenda presentada" |
+| 1 | Vecino, top bar "Mis proyectos" | "Ver el proyecto" on the Kimal card (badges "Simulación", "Caso destacado") | The case's stage in plain words. Under participation, a window "Participación ciudadana" marked "Abierta" |
+| 2 | Vecino, same page | Write in "Tu observación", then "Enviar observación" | "Recibimos tu observación", with its "Comprobante N.º …" |
+| 3 | Evaluador, top bar "Casos" | Open case `N` from the list ("Número de caso" = `N`, then "Abrir", also works). Then "Emitir ICSARA" | Before: "Caso N", the "simulación" badge, "Etapa actual: Admitido a trámite", and each move with "Fundamento: …". After: "Paso registrado: Esperando Adenda" |
+| 4 | Titular, top bar "Titular" ("Mis proyectos") | Open the Kimal row, which shows "Simulación". Then the tab "Preguntas del SEA (ICSARA)" | Round 1 of the real ICSARA: 346 observations (a labelled sample of the 1,697), one text box each |
+| 5 | Titular, same tab | Answer two or three observations. Pick a PDF in "PDF de la Adenda", then "Presentar la Adenda" | "Quedan … observaciones sin respuesta" (filing anyway is allowed), then "Adenda presentada" |
 | 6 | Titular, tab "Documentos" (optional) | "Subir un PDF al caso", then "Subir documento" | The file listed with its "Lectura" status. "Subir un documento no cambia el estado del caso." |
-| 7 | Evaluador, reopen `N` | Look at "Emitir ICE" before closing anything | "Falta acreditar: participation_closed". The kernel will not issue the ICE while the PAC is open |
+| 7 | Evaluador, reopen `N` | Look at "Emitir ICE" before closing anything | "Falta acreditar: que se cierre la participación ciudadana". The kernel will not issue the ICE while the PAC is open |
 | 8 | Evaluador | "Cerrar participación ciudadana" | The case stays in "Revisión de Adenda". The "Cerrar participación ciudadana" button disappears: a closed PAC has nothing to close |
 | 9 | Vecino, reload the case | (look) | In the timeline: "Se cerró la participación ciudadana". The window badge reads "Cerrada", with "El SEA cerró esta etapa antes de su plazo" |
 | 10 | Evaluador | "Emitir ICE" | "Paso registrado: ICE emitido" |
@@ -81,19 +80,17 @@ The kernel rows quoted here are from the generated kernel (`apps/platform/api/pl
 - **4-5. Titular:** these are the real Kimal round-1 observations. The corpus gold set labels **346 of the 1,697** (`seia/benchmark-kimal-lo-aguirre.md`, `gold-kimal-icsara1.md`). Filing the Adenda cites **RSEIA arts. 38, 41, 50, 53**.
 - **7. A guarded step:**
   - The ICE cites **RSEIA arts. 44, 56** and needs `participation_closed`.
-  - That fact is derived from the case's history, never typed in by a user (ADR-0016; `docs/design/data-model.md`).
+  - That fact is derived from the case's history, never typed in by a user (ADR-0018; `docs/design/data-model.md`).
 - **8. Closing the PAC:** it cites **Ley 19.300 arts. 29, 30 bis** and needs the PAC to be open. That matches the TLA+ spec's `ClosePac`.
 - **10. Why verification matters:**
   - The rules are a table in Lean 4, with proofs checked by the Lean kernel: for example `table_deterministic`, `no_rca_without_ice` and `terminal_states_are_dead_ends`.
-  - The Python is generated from that table, and CI fails on any drift (ADR-0016). Only the kernel changes a case's state.
+  - The Python is generated from that table, and CI fails on any drift (ADR-0018). Only the kernel changes a case's state.
   - TLA+ (`specs/seia_procedure`) model-checks the concurrent parts, such as two agencies, PAC and PCPI, and appeals. It has a planted-bug config that TLC must catch, and TLC behaviours replay against the generated Python.
 
 ## 4. Known gaps, and how to step around them live
 
-- **The evaluador has no queue.** Type the case id in "Número de caso". `?screen=evaluador&caso=N` opens it directly.
 - **There is no ownership model.** Every evaluador sees every case, and every titular sees every simulation. Do not open a second titular tab on another case: open Kimal by name.
 - **After step 8 the PAC is closed for the vecino too** (#170, merged). The window badge reads "Cerrada", with "El SEA cerró esta etapa antes de su plazo", and the API refuses a late observation with 409. To show an observation being accepted, do steps 1-2 before step 8.
-- **Raw guard codes:** the evaluador's "Falta acreditar:" line shows codes such as `participation_closed`. The titular's "Antes falta:" shows them in Spanish. Read them aloud as "the kernel needs participation closed".
 
 ## 5. If something breaks
 

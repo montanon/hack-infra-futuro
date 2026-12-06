@@ -36,10 +36,29 @@ class CaseRepository:
         """The case as last committed: an object already in the session is reloaded, not reused."""
         return self.session.get(SeiaCase, case_id, populate_existing=True)
 
+    def get_for_share(self, case_id: int) -> SeiaCase | None:
+        """The case, share-locked (``FOR SHARE``) until the caller's transaction ends: a step's
+        compare-and-set (an UPDATE of this row) waits for it, and it waits for a step in flight."""
+        return self.session.get(SeiaCase, case_id, populate_existing=True, with_for_update={"read": True})
+
     def history(self, case_id: int) -> Sequence[CaseEvent]:
         return self.session.scalars(
             select(CaseEvent).where(col(CaseEvent.case_id) == case_id).order_by(col(CaseEvent.seq))
         ).all()
+
+    def histories(self, case_ids: Collection[int]) -> dict[int, list[CaseEvent]]:
+        """Each of these cases' history, in one query; a case with no rows is absent."""
+        found: dict[int, list[CaseEvent]] = {}
+        if not case_ids:
+            return found
+        rows = self.session.scalars(
+            select(CaseEvent)
+            .where(col(CaseEvent.case_id).in_(case_ids))
+            .order_by(col(CaseEvent.case_id), col(CaseEvent.seq))
+        )
+        for case_event in rows:
+            found.setdefault(case_event.case_id, []).append(case_event)
+        return found
 
     def listing(
         self,
@@ -88,6 +107,20 @@ class CaseRepository:
             select(CaseEvent).where(
                 col(CaseEvent.case_id) == case_id, col(CaseEvent.idempotency_key) == idempotency_key
             )
+        ).first()
+
+    def serialize_on(self, key: str) -> None:
+        """Hold a transaction-level advisory lock on ``key`` until the caller's transaction ends: a second
+        request with the same key waits here, then reads what the first committed."""
+        self.session.execute(select(func.pg_advisory_xact_lock(func.hashtext(key))))
+
+    def opened_with(self, assumption_key: str) -> SeiaCase | None:
+        """The case whose assumption row (seq 1) carries this idempotency key, if one was opened with it."""
+        return self.session.scalars(
+            select(SeiaCase)
+            .join(CaseEvent, col(CaseEvent.case_id) == col(SeiaCase.id))
+            .where(col(CaseEvent.kind) == "assumption", col(CaseEvent.idempotency_key) == assumption_key)
+            .order_by(col(SeiaCase.id))
         ).first()
 
     def add_case(self, case: SeiaCase) -> SeiaCase:

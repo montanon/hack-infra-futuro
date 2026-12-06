@@ -19,6 +19,7 @@ from platform_api.api.routers.documents import get_object_store
 from platform_api.services import case_documents, cases
 from platform_api.services import seia_fsm_gen as fsm
 from platform_api.services.auth import AuthDisabled
+from tests.platform.roles import RoleAuthenticator
 
 PDF = b"%PDF-1.7\n1 0 obj <<>> endobj\ntrailer <<>>\n%%EOF\n"
 HEADERS = {"Content-Type": "application/pdf"}
@@ -201,3 +202,22 @@ def test_a_concurrent_duplicate_returns_the_first_upload_not_a_500(
 
     assert again.status_code == 201
     assert again.json()["id"] == first["id"]
+
+
+@pytest.mark.parametrize("group", ["vecino", "evaluador", "no-role"])
+def test_only_the_titular_uploads_to_a_case(uploads: TestClient, case: SeiaCase, group: str) -> None:
+    cast("FastAPI", uploads.app).dependency_overrides[get_authenticator] = lambda: RoleAuthenticator(group)
+    assert _post(uploads, case.id, PDF).status_code == 403
+    assert uploads.get(f"/api/cases/{case.id}/documents").json() == []
+
+
+def test_the_titular_uploads_to_a_live_case(uploads: TestClient, case: SeiaCase) -> None:
+    cast("FastAPI", uploads.app).dependency_overrides[get_authenticator] = lambda: RoleAuthenticator("titular")
+    assert _post(uploads, case.id, PDF).status_code == 201
+
+
+def test_a_real_expediente_replay_takes_no_uploads(uploads: TestClient, session: Session, case: SeiaCase) -> None:
+    case.mode = "replay"
+    session.flush()
+    assert _post(uploads, case.id, PDF).status_code == 409
+    assert uploads.get(f"/api/cases/{case.id}/documents").json() == []
