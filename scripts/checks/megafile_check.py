@@ -18,7 +18,8 @@ ALLOWLIST = ROOT / "scripts" / "checks" / "megafiles_allow.txt"
 LIMIT = 400
 SCANNED = ("app/", "web/src/", "scripts/", "tests/", ".agents/hooks/")
 SUFFIXES = {".py", ".ts", ".tsx", ".js", ".jsx", ".sh"}
-GENERATED = {"web/src/api/schema.gen.ts"}
+# Generated, never hand-edited, and drift-checked in CI (ADR-0004, ADR-0016): their size follows the source.
+GENERATED = {"web/src/api/schema.gen.ts", "app/services/seia_fsm_gen.py"}
 
 
 def read_allowlist(path: Path) -> tuple[set[str], list[str]]:
