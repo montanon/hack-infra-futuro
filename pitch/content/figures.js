@@ -4,6 +4,8 @@ Pitch.data.figures = {
   "N1": {"value": 41530, "unit": "US$ M", "count": 356, "label_es": "aprobados en 2025", "conf": "official", "calc": null},
   "N3": {"value": 99793, "unit": "US$ M", "count": 373, "label_es": "esperando veredicto hoy", "conf": "second-hand", "calc": null},
   "N4": {"value": 27.92, "unit": "% del PIB 2025", "label_es": "equivale a", "conf": "second-hand", "calc": {"num": "N3", "den": 357371, "scale": 100}},
+  "N9": {"value": 25, "unit": "% del PIB", "label_es": "J.P. Morgan, feb 2026: lo que espera aprobación ambiental", "conf": "second-hand", "calc": null},
+  "N10": {"value": 93000, "unit": "US$ M", "label_es": "J.P. Morgan, feb 2026: casi, esperando aprobación ambiental", "conf": "second-hand", "calc": null},
   "N6": {"value": 11.62, "unit": "% del PIB 2025", "label_es": "equivale a", "conf": "second-hand", "calc": {"num": "N1", "den": 357371, "scale": 100}},
   "T1": {"value": 120, "unit": "días hábiles", "label_es": "plazo legal de un EIA", "conf": "official", "calc": null},
   "T2": {"value": 790, "unit": "días corridos", "label_es": "tiempo medio de un EIA en 2025", "conf": "second-hand", "calc": null},

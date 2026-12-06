@@ -27,7 +27,7 @@
 .money-side { width: 390px; }
 .money-side .eq { font-size: var(--text-md); margin: 0 0 2px; color: var(--c-muted); }
 /* Scene 4 */
-.panel { top: 690px; width: 540px; height: 320px; padding: 18px 24px; }
+.panel { top: 690px; width: 540px; height: 340px; padding: 18px 24px; }
 .panel .panel-kicker { font-size: var(--text-xs); color: var(--c-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
 .panel .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .panel .row b { font-size: var(--text-md); }
@@ -36,6 +36,8 @@
 .bar { position: relative; height: 22px; border-radius: 11px; background: var(--c-line); overflow: hidden; margin: 14px 0 12px; }
 .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--c-blue); border-radius: 11px; }
 .bar i.seg-yellow { background: var(--c-yellow); }
-.panel .range { font-size: 44px; margin-top: 18px; white-space: nowrap; }
+.panel .range { font-size: 40px; line-height: 1.15; margin-top: 12px; white-space: normal; }
+.panel .lbl b { color: var(--c-text); }
+.panel .lbl span:last-child { text-align: right; }
 .panel .lbl { font-size: var(--text-xs); color: var(--c-muted); }
 .chip-text { font: 28px/1.2 var(--font-body); color: var(--c-fg); padding: 14px 16px; width: 262px; height: 128px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center; }

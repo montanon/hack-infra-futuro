@@ -25,6 +25,7 @@
     var pct = U.el("div", { class: "big " + cfg.cls }, side);
     U.el("div", { class: "note", text: C.gdp_es.replace("{gdp}", U.int(r.calc.den)) }, side);
     U.el("div", { class: "tag blue", style: "margin-top:14px", text: C.own_es }, side);
+    if (cfg.ext) U.el("div", { class: "note", style: "margin-top:18px", text: C.ext_es.replace("{usd}", U.int(Pitch.fig("N10").value)).replace("{pct}", U.int(Pitch.fig("N9").value)) }, side);
     U.el("div", { class: "src", style: "left:0;top:676px", text: cfg.src }, box);
     var target = Math.round(r.value);
     return {
@@ -53,7 +54,7 @@
     mount: function (root) {
       var title = U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.subtitle_es + "</small>" }, root);
       var a = column(root, 110, { fig: "N1", ratio: "N6", cls: "blue", color: "blue", kicker: C.approved_es, sub: C.approved_sub_es, src: C.approved_src_es });
-      var b = column(root, 990, { fig: "N3", ratio: "N4", cls: "yellow", color: "yellow", kicker: C.waiting_es, sub: C.waiting_sub_es, src: C.waiting_src_es });
+      var b = column(root, 990, { fig: "N3", ratio: "N4", cls: "yellow", color: "yellow", kicker: C.waiting_es, ext: true, sub: C.waiting_sub_es, src: C.waiting_src_es });
       var foot = U.el("div", { class: "note", style: "left:110px;right:230px;bottom:34px;opacity:0", text: C.foot_es }, root);
       var tl = Pitch.timeline({ lengthMs: LEN });
       tl.at(0, 600, function (e) { title.style.opacity = e; });

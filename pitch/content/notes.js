@@ -1,10 +1,9 @@
 /* Presenter notes and on-slide Spanish copy, per scene. `notes_es` has one paragraph per beat
    (a beat is a pause point; the first paragraph is spoken before the first pause). `slotMs` is the
    narration budget, `copy_es` the text the scene prints. Numbers are never typed here: scenes read
-   them from figures.js (IDs of sources.md). `ask_es` is a PLACEHOLDER the team must confirm.
+   them from figures.js (IDs of sources.md).
    Strict JSON after the `=` (tests parse it). */
 Pitch.data.notes = {
-  "ask_es": "Piloto con titulares y acceso a datos del SEA",
   "scenes": {
     "zoom": {
       "title_es": "Del mundo a Dominga", "slotMs": 15000,
@@ -27,7 +26,7 @@ Pitch.data.notes = {
       "notes_es": ["El SEIA mueve mucho dinero. En 2025 aprobó proyectos por más de cuarenta y un mil millones de dólares, un récord. Hoy esperan veredicto casi cien mil millones: cerca del 28 por ciento del PIB de un año, según nuestro cálculo, no una cifra oficial."],
       "copy_es": {
         "subtitle_es": "Inversión declarada de los proyectos que pasan por el SEIA",
-        "equals_es": "equivale a", "gdp_es": "del PIB de un año (PIB 2025: US$ {gdp} M)", "own_es": "cálculo propio",
+        "equals_es": "equivale a", "gdp_es": "del PIB de un año (PIB 2025: US$ {gdp} M)", "own_es": "cálculo propio", "ext_es": "Otra fuente: J.P. Morgan (feb 2026) estima casi US$ {usd} M en espera de aprobación ambiental, cerca de {pct} % del PIB.",
         "approved_es": "Aprobado en 2025", "approved_sub_es": "{n} proyectos · récord desde 1993", "approved_src_es": "SEA, 5 ene 2026",
         "waiting_es": "En evaluación, julio 2026", "waiting_sub_es": "{n} proyectos esperando veredicto", "waiting_src_es": "SEA, Cuenta Pública (vía BioBioChile), 30 jul 2026",
         "foot_es": "Inversión (capex) declarada por los titulares, comparada con el PIB de un solo año. No es una participación oficial de la economía."
@@ -35,14 +34,12 @@ Pitch.data.notes = {
     },
     "seia-delay": {
       "title_es": "Dónde se atasca", "slotMs": 22000,
-      "notes_es": ["Pero el camino se atasca: los expedientes se acumulan en las rondas de observaciones.", "La ley da 120 días hábiles; en la práctica, 790 corridos. En dos casos reales, dos tercios del tiempo se fue esperando al titular. Retrasar cuesta entre 1.300 y 2.960 millones de dólares al año."],
+      "notes_es": ["Pero el camino se atasca: los expedientes se acumulan en las rondas de observaciones.", "En dos casos reales, dos tercios del tiempo se fue esperando al titular. Y esperar cuesta entre 1.300 y 2.960 millones de dólares al año."],
       "copy_es": {
         "subtitle_es": "Cada observación abre otra ronda", "loop_es": "otra ronda",
         "chips_es": ["Revisión previa del expediente", "Anticipar observaciones", "Respuestas guiadas", "Alertas de plazo", "Riesgo de reclamación", "Seguimiento del caso"],
-        "legal_kicker_es": "Estudio de impacto (EIA)", "legal_es": "Plazo legal", "real_es": "días corridos, tiempo real 2025",
-        "clock_es": "El reloj legal se detiene mientras el titular responde. Fuente: USS, 2026.",
         "wait_kicker_es": "Tiempo suspendido", "wait_es": "del tiempo, el proyecto esperaba al titular (2 expedientes de referencia)",
-        "cost_kicker_es": "Costo de los retrasos, por año", "cost_lo_es": "U. de Chile (OTEI), 2025, parcial", "cost_hi_es": "USS, 2025", "cost_note_es": "Dos estudios, dos metodologías: se muestra el rango, no un solo número."
+        "cost_kicker_es": "Costo de los retrasos, por año", "cost_head_es": "Esperar cuesta entre US$ <b>{lo}</b> y <b>{hi}</b> M al año", "cost_lo_es": "U. de Chile (OTEI), año parcial", "cost_hi_es": "U. San Sebastián (USS)", "cost_note_es": "Dos estudios, dos metodologías: se muestra el rango."
       }
     },
     "solution": {
@@ -69,12 +66,10 @@ Pitch.data.notes = {
     },
     "close": {
       "title_es": "Cierre", "slotMs": 12000,
-      "notes_es": ["Esperar cuesta. Una recomendación a tiempo puede evitar parte de ese costo. Buscamos un piloto con titulares y acceso a datos del SEA."],
+      "notes_es": ["Esperar cuesta. Una recomendación a tiempo puede evitar parte de ese costo."],
       "copy_es": {
         "kicker_es": "Esperar cuesta entre US$ <b>{lo}</b> y <b>{hi}</b> M al año",
-        "main_es": "Una recomendación a tiempo puede evitar parte de ese costo.",
-        "sub_es": "Estimación propia: US$ <b>0</b>, <b>≈ {base}</b> o <b>≈ {high}</b> M al año, según el escenario.",
-        "ask_tag_es": "Lo que pedimos"
+        "main_es": "Una recomendación a tiempo puede evitar parte de ese costo."
       }
     }
   }

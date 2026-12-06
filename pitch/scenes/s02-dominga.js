@@ -4,7 +4,7 @@
   "use strict";
   var U = Pitch.util;
   var D = Pitch.data.dominga, N = Pitch.data.notes.scenes.dominga, C = N.copy_es;
-  var DOT = 42, AX = 640, X0 = 150, X1 = 1770, LEN = 24000, SWEEP = [1200, 19800];
+  var DOT = 42, AX = 640, X0 = 150, X1 = 1770, LEN = 24000 / 1.4, SWEEP = [1200, 19800];
   var t0 = Date.parse(D.filed), span = Date.parse(D.asOf) - t0;
   var DAYS = span / 86400000;
   function frac(d) { return (Date.parse(d) - t0) / span; }
@@ -60,11 +60,13 @@
       head.setAttribute("style", "filter:drop-shadow(0 0 12px var(--c-yellow))");
 
       var tl = Pitch.timeline({ lengthMs: LEN });
-      tl.at(0, 800, function (e) { title.style.opacity = e; counters.forEach(function (c, i) { c.card.style.opacity = U.sub(e, i * 0.12, 0.6 + i * 0.12); }); });
-      tl.at(200, 900, function (e) { axis.setAttribute("stroke-dasharray", e < 1 ? (X1 - X0) * e + " 3000" : "none"); });
-      tl.at(0, 400, function (e) { pages.forEach(function (p) { p.style.opacity = e; p.style.transform = "scale(" + U.lerp(0.8, 1, e) + ")"; }); });
-      tl.at(1000, 700, function (e) { byKey.usd.num.textContent = U.int(Pitch.fig("D10").value * e); }, { ease: "cubicOut" });
-      tl.at(SWEEP[0], SWEEP[1], function (e, u) {
+      var SP = 1.4;   // 40 % faster than the first cut: every start and duration is divided by SP
+      function at(s, d, fn, o) { return tl.at(s / SP, d / SP, fn, o); }
+      at(0, 800, function (e) { title.style.opacity = e; counters.forEach(function (c, i) { c.card.style.opacity = U.sub(e, i * 0.12, 0.6 + i * 0.12); }); });
+      at(200, 900, function (e) { axis.setAttribute("stroke-dasharray", e < 1 ? (X1 - X0) * e + " 3000" : "none"); });
+      at(0, 400, function (e) { pages.forEach(function (p) { p.style.opacity = e; p.style.transform = "scale(" + U.lerp(0.8, 1, e) + ")"; }); });
+      at(1000, 700, function (e) { byKey.usd.num.textContent = U.int(Pitch.fig("D10").value * e); }, { ease: "cubicOut" });
+      at(SWEEP[0], SWEEP[1], function (e, u) {
         var x = xOf(u);
         head.setAttribute("cx", x); head.setAttribute("opacity", u > 0 && u < 1 ? 1 : 0);
         prog.setAttribute("x2", x);
@@ -82,7 +84,7 @@
         var obs = evs[1];
         byKey.obs.num.textContent = U.int(Pitch.fig("D2").value * d3.easeCubicOut(U.sub(u, 0, obs.f + 0.03)));
       });
-      tl.at(21500, 1400, function (e) { banner.style.opacity = e; banner.style.transform = "translateY(" + (1 - e) * 20 + "px)"; }, { ease: "cubicOut" });
+      at(21500, 1400, function (e) { banner.style.opacity = e; banner.style.transform = "translateY(" + (1 - e) * 20 + "px)"; }, { ease: "cubicOut" });
       return { timeline: tl, destroy: function () {} };
     },
   });

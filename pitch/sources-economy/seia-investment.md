@@ -55,3 +55,8 @@ It is a different universe (not all of it needs the SEIA), so do not add it to t
 **Not found:** an official figure for "the share of national investment that is subject to the
 SEIA". The comparison above is our own and must be labelled so. Not searched in depth:
 Horizontal, Espacio Público, Libertad y Desarrollo, OECD country notes.
+
+## Third-party ratio to GDP (checked 2026-12-06)
+- **J.P. Morgan** (Diego Pereira, chief economist Southern Cone), reported by Ex-Ante on 2026-02-09: almost US$93.000 M awaiting environmental approval, "cerca de 25% del PIB". Source: https://www.ex-ante.cl/economia/jp-morgan-us-93-000-millones-en-proyectos-estan-detenidos-en-el-sistema-de-permisos-ambientales/ . Confidence: second-hand (we read the Ex-Ante summary, not the PDF). It is the only published ratio of the in-evaluation stock to GDP we found; our own 28% (US$99.793 M / US$357.371 M) is consistent with it, the gap comes from the date (Feb vs Jul 2026) and the GDP basis.
+- **UAI FastCheck CL** (2026-06-05, https://observatoriodedatos.uai.cl/2026/06/05/las-cifras-de-kast-sobre-inversion-en-proyectos-ambientales/): on 2026-06-01 there were 389 projects in qualification with US$91.830 M declared, not the "89 mil millones" said in the Cuenta Pública. A lawyer quoted there stresses that the amounts are the companies' own estimates, not executed investment. Confidence: second-hand.
+- Not found: any SEA, Banco Central, CBC or OECD publication that states the in-evaluation stock as a share of GDP.
