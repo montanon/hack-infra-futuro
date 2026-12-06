@@ -12,43 +12,42 @@ Built for the Hack Infra Futuro 2026 hackathon (Santiago, 5-6 December).
 ## Quick start
 ```bash
 make setup   # deps, pre-push hook, .claude/ links, local .env (from .env.sample)
-make up      # the whole stack in Docker: database, both APIs, both web apps
+make up      # the whole stack in Docker: database, platform API, platform web
 make check   # every gate CI runs (needs the database: make db or make up)
 make down    # stop the stack; the data stays
 ```
-Two apps share one PostgreSQL 18 + PostGIS database
-([ADR-0016](docs/adr/0016-two-apps-share-one-postgis-database.md)): `apps/platform` (operators)
-and `apps/citizen` (citizens), each with its own API and web frontend.
+One app, `apps/platform` (operators), with its own API and web frontend, runs on a PostgreSQL 18 +
+PostGIS database ([ADR-0022](docs/adr/0022-run-only-the-platform-app-park-citizen.md)). The citizen
+app is parked in `archive/citizen/`.
 Requires git, uv, Node 22, Docker with Compose, the GitHub CLI 2.90+, jq and the `gh-stack`
 extension (`gh extension install github/gh-stack`); Docker or Java 11+ for `make tla`.
 ## Run with Docker
 Needs Docker and Docker Compose (`docker compose version`).
 1. Create `.env` once: `make setup`, or just `cp .env.sample .env`. Compose reads the database
    settings (`DB_NAME`, `DB_USER`, `DB_PASSWORD`) and the host ports from it.
-2. Start everything: `make up` (same as `docker compose up -d --build --wait`). It builds four
-   images, starts five containers and returns once all of them are healthy. Each API applies
+2. Start everything: `make up` (same as `docker compose up -d --build --wait`). It builds three
+   images, starts three containers and returns once all of them are healthy. The API applies
    the Alembic migrations when it starts.
-3. Open the apps:
+3. Open the app:
 | Service | URL | Host port variable | Port in the container |
 |---|---|---|---|
 | platform-web | http://localhost:5173 | `PLATFORM_WEB_PORT` (5173) | 8080 |
 | platform-api | http://localhost:8000/docs | `PLATFORM_API_PORT` (8000) | 8000 |
-| citizen-web | http://localhost:5174 | `CITIZEN_WEB_PORT` (5174) | 8080 |
-| citizen-api | http://localhost:8001/docs | `CITIZEN_API_PORT` (8001) | 8000 |
 | db | localhost:5432 | `DB_PORT` (5432) | 5432 |
 A port is taken on your machine? Set its variable in `.env` or the shell, for example
-`DB_PORT=55432 make up`. Each web app serves its frontend and forwards `/api` to its own API;
-only the APIs talk to the database. `GET /api/health` on each API (or through its web app)
+`DB_PORT=55432 make up`. The web app serves the frontend and forwards `/api` to the API;
+only the API talks to the database. `GET /api/health` on the API (or through the web app)
 reports whether the database is reachable.
 - **Data persists**: the database lives in the named volume `db-data`, so it survives
   `make down` / `docker compose down` and the next `make up`. `docker compose down -v` deletes
   the volume and every row in it.
 - **Logs and status**: `docker compose ps`, `docker compose logs -f platform-api`.
-- **Apple Silicon**: the `postgis/postgis:18-3.7` image is published for amd64 only, so Docker
-  emulates it (`platform: linux/amd64` in `compose.yaml`). The first start of a fresh volume
-  takes about a minute.
+- **Database image**: `packages/db/postgis/Dockerfile` (PostgreSQL 18 + PostGIS 3.7 from the PGDG
+  packages). It builds natively on Apple Silicon and on amd64. The official `postgis/postgis:18-*`
+  images are amd64 only. If you ran an earlier version of this stack, a volume made by that image
+  still works; if it does not start, `docker compose down -v` recreates it (test data only).
 ## Run without Docker
-The apps run on your machine; they still need a PostgreSQL 18 + PostGIS server.
+The app runs on your machine; they still need a PostgreSQL 18 + PostGIS server.
 1. `make setup` (Python and web dependencies, hooks, `.env`).
 2. A database: `make db` starts only the Compose database, or use a native PostgreSQL 18 with
    PostGIS installed. Point `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` in
@@ -58,8 +57,6 @@ The apps run on your machine; they still need a PostgreSQL 18 + PostGIS server.
 ```bash
 make dev-platform-api   # http://localhost:8000/docs
 make dev-platform-web   # http://localhost:5173 (proxies /api to :8000)
-make dev-citizen-api    # http://localhost:8001/docs
-make dev-citizen-web    # http://localhost:5174 (proxies /api to :8001)
 ```
 5. Tests and `make check` use a second database, `hif_test`. The Compose database creates it
    on its first start (`packages/db/initdb/20-create-test-db.sql`). On a native server create
@@ -105,7 +102,7 @@ Node 22 (also in non-interactive shells, which agents use), and Linear signed in
 |---|---|
 | Red-first | On `fix/*` branches, CI runs the new tests on the old code: they must fail there |
 | API drift | CI regenerates the frontend's API types and fails on any difference |
-| Migrations | One Alembic history for both apps (`packages/db/migrations/`), one head; upgrade, downgrade, upgrade on `hif_test`; models match migrations |
+| Migrations | One Alembic history (`packages/db/migrations/`), one head; upgrade, downgrade, upgrade on `hif_test`; models match migrations |
 | TLA+ | Each spec passes, and a planted-bug variant must fail (`specs/`) |
 | Hooks | Block rewrites of `main`, merges into it and `gh stack merge`; format Python; send back unproven "ready" claims |
 
@@ -113,8 +110,9 @@ Node 22 (also in non-interactive shells, which agents use), and Linear signed in
 
 ```
 apps/platform/api/   operator API (api → services → db)  apps/platform/web/  its React + Vite frontend
-apps/citizen/api/    citizen API                          apps/citizen/web/   its React + Vite frontend
-packages/db/         shared models + migrations           compose.yaml        db, APIs and webs
+packages/db/         shared models + migrations           compose.yaml        db, API and web
+packages/web/        shared frontend: design system, data layer, lint (ADR-0021)
+archive/citizen/     parked citizen app (ADR-0022)
 tests/               backend and tooling tests            scripts/            checks and generators
 specs/               TLA+ models                          docs/adr/           decisions
 .agents/             skills, rules, hooks, corpus (every agent)

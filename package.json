@@ -1,0 +1,13 @@
+{
+  "name": "hif",
+  "private": true,
+  "license": "MIT",
+  "description": "npm workspaces: the web app and the frontend foundation it builds on (ADR-0021).",
+  "workspaces": [
+    "packages/web",
+    "apps/platform/web"
+  ],
+  "engines": {
+    "node": ">=22"
+  }
+}

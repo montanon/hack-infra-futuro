@@ -9,8 +9,8 @@ the account is read, imported or changed.
 
 - A VPC with two public subnets (ALB, one NAT gateway) and two private subnets (every ECS task).
 - An ECS cluster `hif` on Fargate with one `db` service (`postgis/postgis:18-3.7`, data on EFS, reachable at
-  `db.hif.local`) and, per app (`platform`, `citizen`), an `<app>-api` and an `<app>-web` service.
-- An ALB: HTTPS with an ACM certificate for the domain and `*.<domain>`, HTTP redirects to HTTPS. On `<app>.<domain>`,
+  `db.hif.local`) and, per app (only `platform` now), an `<app>-api` and an `<app>-web` service.
+- An ALB: HTTPS with an ACM certificate for the domain and `*.<domain>`, HTTP redirects to HTTPS. On the bare domain (or `<subdomain>.<domain>` for any further app),
   `/api/*` goes to the backend and everything else to the frontend.
 - A Route 53 public hosted zone for the domain, ECR repositories (`hif-<app>-api`, `hif-<app>-web`), a Secrets Manager
   secret with a generated database password, IAM roles, CloudWatch log groups (14 days).
@@ -63,12 +63,12 @@ ACM validates the certificate with DNS records in the new zone, which only works
    terraform output name_servers
    ```
 
-2. At the DNS provider of `hedgie.cl`, create NS records for `infrafuturo.hedgie.cl` (the value of `domain_name`) with
+2. At the DNS provider of `hedgie.cl`, create NS records for `territoria.hedgie.cl` (the value of `domain_name`) with
    the four name servers printed above.
 3. Wait until the delegation answers:
 
    ```sh
-   dig NS infrafuturo.hedgie.cl +short
+   dig NS territoria.hedgie.cl +short
    ```
 
    It must list the four `awsdns` servers.
@@ -91,7 +91,26 @@ Changing it replaces the zone, so its name servers change.
 
 Add an entry to `apps` in `variables.tf` with a free listener `priority` (multiples of 10; the api rule uses it, the
 web rule uses `priority + 1`) and push `<app>-api` and `<app>-web` images. Keys: at most 12 lowercase letters or digits.
+The `citizen` entry is parked as a comment there (ADR-0022): uncomment it after moving `archive/citizen` back to
+`apps/citizen` (see `archive/citizen/README.md`).
 
+## Parking the citizen app (HIF-80): what the next apply destroys
+The `citizen` entry left the `apps` map ([ADR-0022](../docs/adr/0022-run-only-the-platform-app-park-citizen.md)). The
+next `terraform apply` destroys these 15 resources (derived from the code: every one is an instance of an `apps`
+loop). Check `terraform plan` before applying:
+| Resource address | What it is |
+|---|---|
+| `aws_ecs_service.app["citizen-api"]`, `["citizen-web"]` | ECS services `citizen-api`, `citizen-web` |
+| `aws_ecs_task_definition.app["citizen-api"]`, `["citizen-web"]` | task definitions `hif-citizen-api`, `hif-citizen-web` (Terraform's revision) |
+| `aws_lb_target_group.api["citizen"]`, `aws_lb_target_group.web["citizen"]` | target groups `hif-citizen-api`, `hif-citizen-web` |
+| `aws_lb_listener_rule.api["citizen"]`, `aws_lb_listener_rule.web["citizen"]` | HTTPS listener rules, priorities 20 and 21, host `ciudadania.<domain>` |
+| `aws_route53_record.app["citizen"]` | DNS record `ciudadania.<domain>` |
+| `aws_ecr_repository.image["citizen-api"]`, `["citizen-web"]` | ECR repositories with every image (`ecr_force_delete = true`) |
+| `aws_ecr_lifecycle_policy.image["citizen-api"]`, `["citizen-web"]` | their lifecycle policies |
+| `aws_cloudwatch_log_group.service["citizen-api"]`, `["citizen-web"]` | `/ecs/hif/citizen-api`, `/ecs/hif/citizen-web` and their logs |
+The `platform` app, the `db` service, EFS, the ALB, the certificate, the zone and the bare-domain record are not
+touched. The outputs `app_urls`, `service_names`, `task_definition_families` and `ecr_repository_urls` lose their
+`citizen` keys. Bringing the app back recreates these resources empty: push its images again.
 ## What CI needs
 
 GitHub secrets: only `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. Everything else is a default in the repo.
@@ -100,19 +119,24 @@ Read these values from the outputs (`terraform output`):
 | Need | Output |
 |---|---|
 | Cluster | `cluster_name` |
-| Services (`platform-api`, `platform-web`, `citizen-api`, `citizen-web`, `db`) | `service_names` |
+| Services (`platform-api`, `platform-web`, `db`) | `service_names` |
 | Task definition families (`hif-<service>`, `hif-migrate`) | `task_definition_families` |
 | Container names (`api`, `web`, `migrate`, `db`) | `container_names` |
 | ECR image repositories and registry host | `ecr_repository_urls`, `ecr_registry` |
 | Subnets and security group for `run-task` | `private_subnet_ids`, `api_security_group_id` |
 
-Deploy shape: `docker push` the image as the commit SHA and `latest`, run
-`aws ecs describe-task-definition --task-definition <family>` (it returns the latest revision), replace the image of
-the container (`api` or `web`), `aws ecs register-task-definition`, then `aws ecs update-service --cluster hif
---service <service> --task-definition <new revision>`. Terraform ignores each service's task definition, so it never
-reverts that.
-
-Migration, before the deploy (the exact command is also the output `migrate_run_task_command`):
+Deploy: `scripts/deploy.sh` does everything, on a laptop and in GitHub Actions:
+`terraform apply`, `docker compose build` for `linux/arm64`, push every image to ECR as the commit SHA and `latest`,
+`aws ecs update-service --force-new-deployment` for the two app services (they pull `latest`; the API runs
+`alembic upgrade head` at start, under a lock), wait until stable, then `curl /api/health` on the platform host. Terraform
+ignores each service's task definition, so it never reverts what the deploy rolled. The database service is left alone
+(restarting it means downtime); `--db` rebuilds its image and restarts it.
+- Laptop: `scripts/deploy.sh` (reads `.awscredentials` when the AWS variables are not set). Options:
+  `--skip-terraform`, `--skip-images`, `--db`.
+- GitHub: `.github/workflows/deploy.yml` runs it on every push to `main`, on an ARM runner. Set the two repository
+  secrets once (Settings, Secrets and variables, Actions): `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
+Reference for a custom pipeline (the exact command is the output `migrate_run_task_command`).
+Standalone migration task (not needed by `deploy.sh`; the API migrates on start):
 
 ```sh
 aws ecs run-task --cluster hif --launch-type FARGATE --task-definition hif-migrate --count 1 \
@@ -121,7 +145,7 @@ aws ecs wait tasks-stopped --cluster hif --tasks <task arn>
 aws ecs describe-tasks --cluster hif --tasks <task arn> --query 'tasks[0].containers[0].exitCode'   # must be 0
 ```
 
-The migration task uses the `hif-platform-api` image (the api image carries Alembic). The backends also run
+The migration task uses the `hif-platform-api` image (the api image carries Alembic). The API also runs
 `alembic upgrade head` at start.
 
 ### Optional: least-privilege policy for the deploy IAM user
@@ -145,7 +169,7 @@ Rough us-east-1 list prices; check current pricing. With the defaults the stack 
 
 - NAT gateway: about US$0.045 an hour plus data processed.
 - ALB: about US$0.0225 an hour plus load balancer capacity units.
-- Fargate x86: about US$0.0405 per vCPU-hour and US$0.0044 per GB-hour. Defaults: db 0.5 vCPU / 1 GB, five app
+- Fargate x86: about US$0.0405 per vCPU-hour and US$0.0044 per GB-hour. Defaults: db 0.5 vCPU / 1 GB, two app
   tasks of 0.25 vCPU / 0.5 GB.
 - EFS: per GB-month stored, plus AWS Backup storage. Route 53: US$0.50 a month for the zone.
 
@@ -176,7 +200,7 @@ repositories with their images and the hosted zone. To keep the data, remove the
   `random_password.db` once the database holds data.
 - **The db task cannot pull its image (`toomanyrequests`)**: Docker Hub rate limit on anonymous pulls through the NAT
   IP. Wait, or mirror `postgis/postgis:18-3.7` into ECR and set `db_image`.
-- **Backends restart while the db restarts**: expected, the db is a single task with downtime on each restart.
+- **The API restarts while the db restarts**: expected, the db is a single task with downtime on each restart.
 - **A Terraform change to a task definition does not roll out**: Terraform ignores the services' task definition.
   The next CI deploy picks up the new revision.
 - **Postgres cannot start on EFS (permission errors on the data directory)**: the file system is mounted without an

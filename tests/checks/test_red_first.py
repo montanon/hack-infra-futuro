@@ -22,14 +22,22 @@ def test_split_sorts_tests_from_code() -> None:
             "apps/platform/api/platform_api/x.py",
             "tests/test_x.py",
             "tests/conftest.py",
-            "apps/citizen/web/src/a.test.tsx",
-            "apps/citizen/web/src/a.tsx",
+            "apps/platform/web/src/a.test.tsx",
+            "apps/platform/web/src/a.tsx",
             "README.md",
         ]
     )
     assert s.py_tests == ["tests/test_x.py"]
-    assert s.web_tests == ["apps/citizen/web/src/a.test.tsx"]
-    assert s.code == ["apps/platform/api/platform_api/x.py", "apps/citizen/web/src/a.tsx"]
+    assert s.web_tests == ["apps/platform/web/src/a.test.tsx"]
+    assert s.code == ["apps/platform/api/platform_api/x.py", "apps/platform/web/src/a.tsx"]
+
+
+def test_the_shared_web_package_counts_as_a_web_root() -> None:
+    # packages/web is a workspace like the apps (ADR-0021): its tests run with vitest there.
+    s = red_first.split(["packages/web/src/ui/ui.test.tsx", "packages/web/src/ui/Button.tsx"])
+    assert s.web_tests == ["packages/web/src/ui/ui.test.tsx"]
+    assert s.code == ["packages/web/src/ui/Button.tsx"]
+    assert red_first.web_root("packages/web/src/ui/ui.test.tsx") == "packages/web"
 
 
 @pytest.mark.parametrize(
@@ -107,3 +115,22 @@ def test_test_that_passes_on_base_is_rejected(tmp_path: Path, monkeypatch: pytes
     code, msgs = _run(_repo(tmp_path, TOO_WEAK), monkeypatch)
     assert code == 1
     assert "PASS on the base" in msgs[0]
+
+
+def test_base_tree_loads_its_own_workspace_packages(tmp_path: Path) -> None:
+    # The base run must load the OLD packages/web, not the branch's: third-party packages come from
+    # the main checkout, workspace links point into the base tree (ADR-0021).
+    repo, tree = tmp_path / "repo", tmp_path / "tree"
+    (repo / "node_modules" / "react").mkdir(parents=True)
+    (repo / "node_modules" / "@types" / "react").mkdir(parents=True)
+    (repo / "node_modules" / "@hif").mkdir(parents=True)
+    (repo / "packages" / "web").mkdir(parents=True)
+    (repo / "node_modules" / "@hif" / "web").symlink_to(Path("../../packages/web"))
+    (tree / "packages" / "web").mkdir(parents=True)
+
+    red_first.link_node_modules(repo, tree)
+
+    modules = tree / "node_modules"
+    assert (modules / "@hif" / "web").resolve() == (tree / "packages" / "web").resolve()
+    assert (modules / "react").resolve() == (repo / "node_modules" / "react").resolve()
+    assert (modules / "@types" / "react").resolve() == (repo / "node_modules" / "@types" / "react").resolve()

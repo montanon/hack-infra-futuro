@@ -1,0 +1,251 @@
+/* Fullscreen flyable Chile map (ICK-13). The canvas fills the viewport; status
+   overlays and the "Fly Chile" control float above it. */
+
+/* Fills its screen: the app shell's main area (HIF-84), below the top bar. */
+.chile-map {
+  position: absolute;
+  inset: 0;
+}
+
+.chile-map__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.chile-map__overlay {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: rgb(0 0 0 / 60%);
+  color: #fff;
+  font:
+    0.875rem/1.4 system-ui,
+    sans-serif;
+}
+
+.chile-map__overlay--error {
+  top: 0;
+  left: 0;
+  transform: none;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 0.5rem;
+  text-align: center;
+  background: #1c2530;
+}
+
+.chile-map__overlay--error p {
+  margin: 0;
+}
+
+.chile-map__fly {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #1f8bf2;
+  color: #fff;
+  font:
+    0.875rem/1.4 system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+.chile-map__fly:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.chile-map__relief {
+  position: absolute;
+  top: 4rem;
+  right: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.65rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: rgb(14 20 30 / 78%);
+  color: #f0f6ff;
+  font:
+    0.75rem/1.4 system-ui,
+    sans-serif;
+}
+
+.chile-map__relief legend {
+  padding: 0 0.25rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.chile-map__relief label {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.chile-map__relief input[type="range"] {
+  width: 6.5rem;
+}
+
+.chile-map__camera {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: rgb(14 20 30 / 78%);
+  color: #f0f6ff;
+  font:
+    0.7rem/1.4 ui-monospace,
+    monospace;
+}
+
+.chile-map__camera div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.chile-map__camera dt {
+  min-width: 6.5rem;
+  opacity: 0.65;
+}
+
+.chile-map__camera dd {
+  margin: 0;
+}
+
+.chile-map__camera .is-clamped {
+  color: #ffd166;
+  font-weight: 600;
+}
+
+.chile-map__degraded {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.5rem;
+  background: rgb(180 120 0 / 85%);
+  color: #fff;
+  font:
+    0.75rem/1.4 system-ui,
+    sans-serif;
+}
+
+.chile-map__zones {
+  position: absolute;
+  top: 13rem;
+  right: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.65rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: rgb(14 20 30 / 78%);
+  color: #f0f6ff;
+  font:
+    0.75rem/1.4 system-ui,
+    sans-serif;
+}
+
+.chile-map__zones legend {
+  padding: 0 0.25rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.chile-map__zones label {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.chile-map__zones .swatch {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 0.2rem;
+}
+
+.chile-map__zone-card {
+  position: absolute;
+  bottom: 1rem;
+  right: 1rem;
+  max-width: 20rem;
+  padding: 0.75rem 1rem 0.85rem;
+  border-radius: 0.5rem;
+  background: rgb(14 20 30 / 92%);
+  color: #f0f6ff;
+  font:
+    0.8rem/1.45 system-ui,
+    sans-serif;
+}
+
+.chile-map__zone-card h2 {
+  margin: 0.1rem 0 0.5rem;
+  font-size: 0.95rem;
+}
+
+.chile-map__zone-kind {
+  margin: 0;
+  color: #ff9f7a;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.chile-map__zone-card dl {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+}
+
+.chile-map__zone-card dt {
+  opacity: 0.6;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+
+.chile-map__zone-card dd {
+  margin: 0;
+}
+
+.chile-map__zone-close {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chile-map__zone-source {
+  margin: 0.5rem 0 0;
+  opacity: 0.6;
+  font-size: 0.65rem;
+  line-height: 1.3;
+}

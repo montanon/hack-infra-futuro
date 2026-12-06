@@ -12,7 +12,10 @@ locals {
   # One ECR repository per image: hif-<app>-api and hif-<app>-web.
   images = toset(flatten([for app in keys(var.apps) : ["${app}-api", "${app}-web"]]))
 
-  app_hosts = { for app in keys(var.apps) : app => "${app}.${var.domain_name}" }
+  # The bare domain when subdomain is empty (platform), otherwise <subdomain>.<domain>.
+  app_hosts = { for app, cfg in var.apps : app => cfg.subdomain == "" ? var.domain_name : "${cfg.subdomain}.${var.domain_name}" }
+  # ECR: one repository per app image, plus the database image.
+  ecr_repositories = setunion(local.images, ["db"])
 
   # Plain env vars of every container that talks to the database (HIF-6: hif_db.settings, prefix DB_).
   db_env = [
