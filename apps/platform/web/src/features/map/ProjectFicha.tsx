@@ -2,7 +2,8 @@ import { QueryView } from "@hif/web/query";
 import { EmptyState, Timeline } from "@hif/web/ui";
 
 import type { ExpedienteFicha } from "./data";
-import { useExpedienteFicha } from "./data";
+import { isFetching, useExpedienteFicha } from "./data";
+import { FetchProgress } from "./FetchProgress";
 import { inventoryEvents, packEvents } from "./fichaEvents";
 
 interface Props {
@@ -79,7 +80,7 @@ function RecordRow({ record }: { record: TimelineRecord }) {
   );
 }
 
-function FichaTimeline({ ficha }: { ficha: ExpedienteFicha }) {
+function FichaTimeline({ ficha, seiaId }: { ficha: ExpedienteFicha; seiaId: number }) {
   // The mined pack wins; otherwise the actuaciones the database holds (HIF-227); otherwise
   // say plainly we lack them and keep only the two dates the inventory carries (HIF-183).
   if (ficha.pack !== null) {
@@ -90,16 +91,19 @@ function FichaTimeline({ ficha }: { ficha: ExpedienteFicha }) {
       </>
     );
   }
+  const progress =
+    ficha.fetch !== null ? <FetchProgress seiaId={seiaId} fetch={ficha.fetch} /> : null;
   return (
     <>
       <h4>Línea de tiempo</h4>
+      {progress}
       {ficha.records.length > 0 ? (
         <ul className="project-ficha-observations" aria-label="Actuaciones del expediente">
           {ficha.records.map((record, index) => (
             <RecordRow key={`${record.date ?? "x"}-${String(index)}`} record={record} />
           ))}
         </ul>
-      ) : (
+      ) : isFetching(ficha) ? null : (
         <>
           <EmptyState
             title="Aún no tenemos las actuaciones de este expediente"
@@ -154,7 +158,7 @@ export function ProjectFicha({ seiaId, onClose }: Props) {
           <>
             <h3 className="project-ficha-name">{ficha.expediente.name}</h3>
             <FichaFields expediente={ficha.expediente} />
-            <FichaTimeline ficha={ficha} />
+            <FichaTimeline ficha={ficha} seiaId={seiaId} />
             <FichaObservations ficha={ficha} />
           </>
         )}

@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { renderWithQuery } from "@hif/web/testing";
@@ -6,11 +6,15 @@ import { renderWithQuery } from "@hif/web/testing";
 import type { ExpedienteFicha } from "@/api/client";
 import { fullReport } from "@/test/similaresFixtures";
 
+import { expedienteFichaQuery } from "./data";
 import { ProjectFicha } from "./ProjectFicha";
 
-const { getExpediente } = vi.hoisted(() => ({ getExpediente: vi.fn() }));
+const { getExpediente, retryExpedienteFetch } = vi.hoisted(() => ({
+  getExpediente: vi.fn(),
+  retryExpedienteFetch: vi.fn(),
+}));
 // The data edge reads the typed client; the HTTP boundary is what these tests stub.
-vi.mock("@/api/client", () => ({ getExpediente }));
+vi.mock("@/api/client", () => ({ getExpediente, retryExpedienteFetch }));
 
 type Listing = ExpedienteFicha["expediente"];
 
@@ -241,5 +245,75 @@ describe("ProjectFicha", () => {
     await screen.findByRole("heading", { name: "Parque Terra Energía Renovable" });
     screen.getByRole("button", { name: "Cerrar" }).click();
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  describe("on-demand fetch (HIF-228)", () => {
+    type Fetch = NonNullable<ExpedienteFicha["fetch"]>;
+    const withFetch = (fetch: Partial<Fetch>, records: ExpedienteFicha["records"] = []) => ({
+      ...inventoryOnly(),
+      records,
+      fetch: { status: "running", documents_total: null, documents_done: 0, error: null, ...fetch },
+    });
+
+    it("pending shows the waiting text and no empty state", async () => {
+      getExpediente.mockResolvedValue(withFetch({ status: "pending" }));
+      renderFicha();
+      expect(await screen.findByText("Trayendo el expediente desde el e-SEIA…")).toBeVisible();
+      expect(screen.queryByText(/Aún no tenemos las actuaciones/)).toBeNull();
+    });
+
+    it("running shows the count, a progressbar and the records already saved", async () => {
+      const record = { date: "2024-01-02", kind: "Adenda", title: "Adenda 1", url: null };
+      getExpediente.mockResolvedValue(
+        withFetch({ status: "running", documents_total: 48, documents_done: 12 }, [record])
+      );
+      renderFicha();
+      expect(await screen.findByText("Descargando expediente: 12 de 48 documentos")).toBeVisible();
+      const bar = screen.getByRole("progressbar");
+      expect(bar).toHaveAttribute("aria-valuenow", "12");
+      expect(bar).toHaveAttribute("aria-valuemax", "48");
+      expect(screen.getByText("Adenda 1")).toBeVisible();
+    });
+
+    it("done hides the progress", async () => {
+      getExpediente.mockResolvedValue(withFetch({ status: "done" }));
+      renderFicha();
+      await screen.findByRole("heading", { name: "Parque Terra Energía Renovable" });
+      expect(screen.queryByRole("progressbar")).toBeNull();
+      expect(screen.queryByText(/Trayendo el expediente/)).toBeNull();
+    });
+
+    it.each([
+      ["failed", "No pudimos traer el expediente desde el e-SEIA."],
+      ["blocked", "El e-SEIA pidió una verificación; lo intentaremos más tarde."],
+    ] as const)("%s shows its text and Reintentar retries then refetches", async (status, text) => {
+      getExpediente.mockClear();
+      retryExpedienteFetch.mockResolvedValue({});
+      getExpediente.mockResolvedValue(withFetch({ status, error: "boom" }));
+      renderFicha();
+      expect(await screen.findByText(text)).toBeVisible();
+      screen.getByRole("button", { name: "Reintentar" }).click();
+      await waitFor(() => {
+        expect(retryExpedienteFetch).toHaveBeenCalledWith(999);
+      });
+      await waitFor(() => {
+        expect(getExpediente.mock.calls.length).toBeGreaterThan(1);
+      });
+    });
+
+    it("polls while pending or running and stops otherwise", () => {
+      const options = expedienteFichaQuery(999);
+      const interval = (status: Fetch["status"]) => {
+        const refetchInterval = options.refetchInterval;
+        if (typeof refetchInterval !== "function") throw new Error("interval must be a function");
+        const data = withFetch({ status });
+        return (refetchInterval as (q: unknown) => unknown)({ state: { data } });
+      };
+      expect(interval("pending")).toBe(2000);
+      expect(interval("running")).toBe(2000);
+      expect(interval("done")).toBe(false);
+      expect(interval("failed")).toBe(false);
+      expect(interval("blocked")).toBe(false);
+    });
   });
 });
