@@ -3,7 +3,9 @@
 The precedent is Data Center SCL02-SCL03 (expediente 2155167505), the only data-center project in
 the RM filed before ST5 with a mined first ICSARA. Its round-1 rows for the field's theme go to the
 configured model (``PLATFORM_LLM_PROVIDER``) with the titular's text; the model says, per relevant
-row, whether the text covers it, where, and what to check. A theme with no rows calls no model.
+row, whether the text covers it, where, and what to check. A theme with no rows calls no model and
+says so (``reason="sin_precedentes"``); a theme with rows where the model returns nothing usable raises
+``NoUsableFindingsError`` rather than an empty review, which would read as "nothing to check".
 Rows that fill the SEA's Ficha resumen form, or may name a person, are dropped, as in
 ``scripts/precedentes/funnel.py`` (the offline run used the same rules).
 """
@@ -26,7 +28,10 @@ from platform_api.settings import get_model_endpoint_settings
 
 PRECEDENT_EXPEDIENTE = "2155167505"
 PRECEDENT_PROJECT = "Data Center SCL02-SCL03"
+# Where the precedent sits (apps/platform/web/src/features/precedents/fixture.json).
+PRECEDENT_COMUNAS = ("Colina",)
 MAX_FINDINGS = 6
+MAX_ADVICE_CHARS = 280
 TIMEOUT_SECONDS = 25.0
 
 CoverageStatus = Literal["cubierto", "parcial", "no_encontrado"]
@@ -36,6 +41,26 @@ STATUS_ORDER: dict[CoverageStatus, int] = {"no_encontrado": 0, "parcial": 1, "cu
 FORM_PLACEHOLDER = re.compile(r"\[[^\]]{3,}\]")
 REQUEST_VERB = re.compile(r"solicita|deber[áa]|aclar|present|rectific|ampli|incorpor", re.IGNORECASE)
 PERSON_MARKER = re.compile(r"\b(?:Sr|Sra|Srta|Don|Doña)\.?\s+[A-ZÁÉÍÓÚ]", re.UNICODE)
+# Advice that names the precedent leaks its file into a generic observation: its name (or its
+# buildings), comuna, expediente, an oficio ("Ord.", "N°") or a resolution number ("207/2022").
+PRECEDENT_IDENTIFIER = re.compile(
+    "|".join(
+        [
+            *(rf"\b{re.escape(name)}\b" for name in (PRECEDENT_PROJECT, "SCL02", "SCL03", *PRECEDENT_COMUNAS)),
+            re.escape(PRECEDENT_EXPEDIENTE),
+            r"\bOrd\.",
+            r"\bN\s*[°º]",
+            r"\b\d{2,4}/\d{4}\b",
+        ]
+    ),
+    re.IGNORECASE,
+)
+
+NoFindingsReason = Literal["sin_precedentes"]
+
+
+class NoUsableFindingsError(Exception):
+    """The theme has precedent rows, but the model's answer left no finding that follows the rules."""
 
 
 @dataclass(frozen=True)
@@ -64,6 +89,8 @@ class FieldReview:
     findings: list[FieldFinding]
     # None when no model was called (the theme has no precedent rows).
     model: str | None
+    # "sin_precedentes" when the theme has no precedent rows; None when the model reviewed the text.
+    reason: NoFindingsReason | None
 
 
 def _usable(theme: str, summary: str) -> bool:
@@ -131,6 +158,13 @@ def _normalise(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip().casefold()
 
 
+def _advice_ok(advice: str) -> bool:
+    """An observation, short, that does not name the precedent (the rules INSTRUCTIONS gives)."""
+    if "?" in advice or "¿" in advice or len(advice) > MAX_ADVICE_CHARS:
+        return False
+    return not PRECEDENT_IDENTIFIER.search(advice)
+
+
 def _findings(theme: Theme, rows: list[PrecedentRow], text: str, review: _ModelReview) -> list[FieldFinding]:
     by_id = {row.id: row for row in rows}
     weight = len(rows)
@@ -139,8 +173,9 @@ def _findings(theme: Theme, rows: list[PrecedentRow], text: str, review: _ModelR
     findings: list[FieldFinding] = []
     for found in review.findings:
         row = by_id.get(found.problem_id)
-        if row is None or row.id in seen:
-            continue  # an id the model invented, or repeated
+        advice = found.advice.strip()
+        if row is None or row.id in seen or not _advice_ok(advice):
+            continue  # an id the model invented or repeated, or advice that breaks the rules
         seen.add(row.id)
         # Keep a location only if it quotes the titular's text; a made-up quote is worse than none.
         where = found.where if found.where and _normalise(found.where) in said else None
@@ -149,7 +184,7 @@ def _findings(theme: Theme, rows: list[PrecedentRow], text: str, review: _ModelR
                 id=f"live-{row.id}",
                 theme=theme,
                 status=found.status,
-                advice=found.advice.strip(),
+                advice=advice,
                 where=where,
                 expediente=PRECEDENT_EXPEDIENTE,
                 project=PRECEDENT_PROJECT,
@@ -165,11 +200,12 @@ async def review_field(theme: Theme, text: str, http_client: httpx2.AsyncClient)
     """Review ``text`` against the precedent's rows for ``theme``.
 
     Raises ``LLMNotConfiguredError`` without a key, the model layer's errors when the model fails, and
-    ``ModelRequestTimeout`` after ``TIMEOUT_SECONDS``; the API maps them to 502/503.
+    ``ModelRequestTimeout`` after ``TIMEOUT_SECONDS``; the API maps them to 502/503. Raises
+    ``NoUsableFindingsError`` when the theme has rows but no finding survives the checks (502).
     """
     rows = rows_for(theme)
     if not rows:
-        return FieldReview(findings=[], model=None)
+        return FieldReview(findings=[], model=None, reason="sin_precedentes")
     settings = get_model_endpoint_settings()
     agent = model_agent(settings, http_client, _ModelReview, INSTRUCTIONS)
     try:
@@ -177,4 +213,7 @@ async def review_field(theme: Theme, text: str, http_client: httpx2.AsyncClient)
             result = await agent.run(_prompt(rows, text))
     except TimeoutError as exc:
         raise ModelRequestTimeout(settings.model, TIMEOUT_SECONDS) from exc
-    return FieldReview(findings=_findings(theme, rows, text, result.output), model=settings.model)
+    findings = _findings(theme, rows, text, result.output)
+    if not findings:
+        raise NoUsableFindingsError(f"{settings.model} returned no usable finding for {theme.value}")
+    return FieldReview(findings=findings, model=settings.model, reason=None)

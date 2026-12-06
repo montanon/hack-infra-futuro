@@ -1553,11 +1553,25 @@
             ],
             "description": "The model that reviewed the text; null when none was called.",
             "title": "Model"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "const": "sin_precedentes",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\"sin_precedentes\" when the precedent has no rows for the theme (no model call); null otherwise.",
+            "title": "Reason"
           }
         },
         "required": [
           "findings",
-          "model"
+          "model",
+          "reason"
         ],
         "title": "FieldReviewOut",
         "type": "object"
@@ -4725,7 +4739,7 @@
     },
     "/api/precedentes/revision-campo": {
       "post": {
-        "description": "What the SEA asked a comparable project in this chapter, and whether the text answers it.\n\nEmpty findings when the precedent has no rows for the theme (no model is called then).",
+        "description": "What the SEA asked a comparable project in this chapter, and whether the text answers it.\n\nEmpty findings with ``reason=\"sin_precedentes\"`` when the precedent has no rows for the theme (no\nmodel is called then); a model answer with no usable observation is a 502, never an empty review.",
         "operationId": "reviewPrecedentField",
         "requestBody": {
           "content": {
@@ -4765,7 +4779,7 @@
             "description": "Validation Error"
           },
           "502": {
-            "description": "The language model failed"
+            "description": "The language model failed, or returned no usable observation"
           },
           "503": {
             "description": "The language model is not configured, unavailable or too slow"

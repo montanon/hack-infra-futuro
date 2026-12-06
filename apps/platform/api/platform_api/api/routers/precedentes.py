@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
 
 from hif_similares.themes import Theme
@@ -10,7 +10,7 @@ from platform_api.api.auth import CallerDep
 from platform_api.api.deps import UNAUTHENTICATED
 from platform_api.api.llm import VelumClientDep
 from platform_api.services import precedent_field_review
-from platform_api.services.precedent_field_review import CoverageStatus
+from platform_api.services.precedent_field_review import CoverageStatus, NoFindingsReason, NoUsableFindingsError
 
 router = APIRouter(tags=["precedentes"])
 
@@ -55,6 +55,9 @@ class FieldFindingOut(BaseModel):
 class FieldReviewOut(BaseModel):
     findings: list[FieldFindingOut]
     model: str | None = Field(description="The model that reviewed the text; null when none was called.")
+    reason: NoFindingsReason | None = Field(
+        description='"sin_precedentes" when the precedent has no rows for the theme (no model call); null otherwise.'
+    )
 
 
 @router.post(
@@ -62,17 +65,22 @@ class FieldReviewOut(BaseModel):
     operation_id="reviewPrecedentField",
     responses={
         **UNAUTHENTICATED,
-        502: {"description": "The language model failed"},
+        502: {"description": "The language model failed, or returned no usable observation"},
         503: {"description": "The language model is not configured, unavailable or too slow"},
     },
 )
 async def review_field(body: FieldReviewIn, _caller: CallerDep, client: VelumClientDep) -> FieldReviewOut:
     """What the SEA asked a comparable project in this chapter, and whether the text answers it.
 
-    Empty findings when the precedent has no rows for the theme (no model is called then)."""
-    review = await precedent_field_review.review_field(Theme(body.theme), body.text, client)
+    Empty findings with ``reason="sin_precedentes"`` when the precedent has no rows for the theme (no
+    model is called then); a model answer with no usable observation is a 502, never an empty review."""
+    try:
+        review = await precedent_field_review.review_field(Theme(body.theme), body.text, client)
+    except NoUsableFindingsError as exc:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "El agente no devolvió observaciones utilizables") from exc
     return FieldReviewOut(
         model=review.model,
+        reason=review.reason,
         findings=[
             FieldFindingOut(
                 id=f.id,

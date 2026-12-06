@@ -26,11 +26,12 @@ beforeEach(() => {
 
 describe("reviewField", () => {
   it("posts the theme and text and returns the findings", async () => {
-    answer(200, { findings: [], model: "inkling-2-mini" });
+    answer(200, { findings: [], model: null, reason: "sin_precedentes" });
 
     await expect(reviewField("normativa", "Mi texto")).resolves.toEqual({
       findings: [],
-      model: "inkling-2-mini",
+      model: null,
+      reason: "sin_precedentes",
     });
     const call = fetch.mock.lastCall;
     if (call === undefined) throw new Error("the client sent no request");
@@ -38,6 +39,12 @@ describe("reviewField", () => {
     expect(request.method).toBe("POST");
     expect(new URL(request.url).pathname).toBe("/api/precedentes/revision-campo");
     expect(await request.json()).toEqual({ theme: "normativa", text: "Mi texto" });
+  });
+
+  it("throws instead of returning an empty review when the agent returns nothing usable", async () => {
+    answer(502, { detail: "El agente no devolvió observaciones utilizables" });
+
+    await expect(reviewField("normativa", "Mi texto")).rejects.toThrow("no está disponible");
   });
 
   it("says the agent is unavailable on a 503", async () => {

@@ -470,7 +470,8 @@ export interface paths {
      * Review Field
      * @description What the SEA asked a comparable project in this chapter, and whether the text answers it.
      *
-     *     Empty findings when the precedent has no rows for the theme (no model is called then).
+     *     Empty findings with ``reason="sin_precedentes"`` when the precedent has no rows for the theme (no
+     *     model is called then); a model answer with no usable observation is a 502, never an empty review.
      */
     post: operations["reviewPrecedentField"];
     delete?: never;
@@ -1225,6 +1226,11 @@ export interface components {
        * @description The model that reviewed the text; null when none was called.
        */
       model: string | null;
+      /**
+       * Reason
+       * @description "sin_precedentes" when the precedent has no rows for the theme (no model call); null otherwise.
+       */
+      reason: "sin_precedentes" | null;
     };
     /** FollowOut */
     FollowOut: {
@@ -3145,7 +3151,7 @@ export interface operations {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
-      /** @description The language model failed */
+      /** @description The language model failed, or returned no usable observation */
       502: {
         headers: {
           [name: string]: unknown;
