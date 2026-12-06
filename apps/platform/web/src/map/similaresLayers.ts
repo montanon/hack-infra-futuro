@@ -51,12 +51,19 @@ interface LocatedSimilar {
   coverage: string;
 }
 
-/** Only a surveyed point counts as a location: a similar without one cannot be drawn. */
+/**
+ * Only a surveyed point counts as a location: a similar without one cannot be drawn. The API
+ * omits the coordinate keys entirely for unsurveyed rows, so at runtime they are `undefined`,
+ * not `null` — and anything non-finite would become a NaN corner that MapLibre's `fitBounds`
+ * rejects with a throw (HIF-159). Only finite numbers pass.
+ */
 function located(similars: readonly Similar[]): LocatedSimilar[] {
   const out: LocatedSimilar[] = [];
   for (const s of similars) {
-    if (s.lon === null || s.lat === null) continue;
-    out.push({ id: s.id_expediente, lon: s.lon, lat: s.lat, coverage: s.expediente_coverage });
+    const { lon, lat } = s;
+    if (typeof lon !== "number" || typeof lat !== "number") continue;
+    if (!Number.isFinite(lon) || !Number.isFinite(lat)) continue;
+    out.push({ id: s.id_expediente, lon, lat, coverage: s.expediente_coverage });
   }
   return out;
 }

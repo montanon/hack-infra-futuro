@@ -26,6 +26,17 @@ function similar(overrides: Partial<Similar>): Similar {
   };
 }
 
+/**
+ * A similar exactly as the wire delivers it when the row has no surveyed location: the API
+ * omits the `lon`/`lat` keys altogether, so at runtime they are `undefined`, not `null`
+ * (verified against the live API in HIF-159).
+ */
+function similarWithoutCoordinateKeys(): Similar {
+  return JSON.parse(
+    '{"id_expediente":"5555555555","score":10,"reasons":[],"expediente_coverage":"sin_expediente","estado":null,"expediente":null}'
+  ) as Similar;
+}
+
 const CONSULTED = { lng: -70.9, lat: -33.1 };
 
 const FULL = similar({
@@ -98,6 +109,12 @@ describe("similaresFeatureCollection", () => {
     expect(features("line", [sinUbicacion])).toEqual([]);
   });
 
+  it("skips a similar whose coordinate keys are absent from the payload, as the API sends them", () => {
+    const sinClaves = similarWithoutCoordinateKeys();
+    expect(features("marker", [sinClaves])).toEqual([]);
+    expect(features("line", [sinClaves])).toEqual([]);
+  });
+
   it("is empty when the result is empty", () => {
     const fc = similaresFeatureCollection(CONSULTED, []);
     expect(fc.features).toEqual([]);
@@ -115,6 +132,10 @@ describe("similaresBounds", () => {
   it("is null when no similar has coordinates: a lone point forces no frame", () => {
     expect(similaresBounds(CONSULTED, [])).toBeNull();
     expect(similaresBounds(CONSULTED, [similar({ lon: null, lat: null })])).toBeNull();
+  });
+
+  it("is null when the only similar's coordinate keys are absent: never a NaN frame", () => {
+    expect(similaresBounds(CONSULTED, [similarWithoutCoordinateKeys()])).toBeNull();
   });
 });
 
@@ -157,6 +178,17 @@ describe("drawSimilaresResult", () => {
     const map = new FakeMap({});
     drawSimilaresResult(map as never, CONSULTED, []);
 
+    expect(map.getSource(SIMILARES_SOURCE_ID)).toBeUndefined();
+    expect(map.fitBoundsCalls).toHaveLength(0);
+  });
+
+  it("draws nothing, never throws and never frames when the similars lack their coordinate keys (HIF-159)", () => {
+    const map = new FakeMap({});
+    // Before the fix this threw `Invalid LngLat object: (NaN, NaN)` — exactly what hung the
+    // consulta in a real browser; the validating fake reproduces it in jsdom.
+    expect(() => {
+      drawSimilaresResult(map as never, CONSULTED, [similarWithoutCoordinateKeys()]);
+    }).not.toThrow();
     expect(map.getSource(SIMILARES_SOURCE_ID)).toBeUndefined();
     expect(map.fitBoundsCalls).toHaveLength(0);
   });

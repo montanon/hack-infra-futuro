@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SimilaresQuery, SimilaresResult } from "@/api/client";
+import { SIMILARES_SOURCE_ID } from "@/map/similaresLayers";
 import { FakeMap, FakeMarker, instances } from "@/test/fakeMaplibre";
 import { emptyReport, fullReport } from "@/test/similaresFixtures";
 
@@ -50,6 +51,25 @@ function combobox() {
 function chooseTipologia(match = /x\.1 — Centro de almacenamiento de datos/) {
   fireEvent.click(combobox());
   fireEvent.click(screen.getByRole("option", { name: match }));
+}
+
+/**
+ * The report as the wire delivers it (HIF-159): rows without a surveyed location carry no
+ * `lon`/`lat` keys at all — the API omits them — so at runtime they are `undefined`.
+ */
+function reportAsTheWireSendsIt(): SimilaresResult {
+  return JSON.parse(
+    JSON.stringify(fullReport(), (key, value: unknown) =>
+      key === "lon" || key === "lat" ? undefined : value
+    )
+  ) as SimilaresResult;
+}
+
+/** A report whose coordinates are finite but impossible: MapLibre rejects the frame. */
+function reportWithInvalidLatitude(): SimilaresResult {
+  const report = fullReport();
+  report.similars = report.similars.map((s) => ({ ...s, lat: 95 }));
+  return report;
 }
 
 describe("SimilaresConsulta", () => {
@@ -298,6 +318,36 @@ describe("SimilaresConsulta", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "No se pudo cargar el informe de proyectos similares"
     );
+    expect(screen.queryByText("Informe de proyectos similares")).not.toBeInTheDocument();
+  });
+
+  it("renders the report when the similars carry no surveyed location, instead of hanging on the spinner (HIF-159)", async () => {
+    // Production payload: the API omits the coordinate keys for unsurveyed rows. Before the
+    // fix the drawing step turned them into NaN, MapLibre threw `Invalid LngLat object`, and
+    // the consulta spun forever with no feedback even though the API had answered 200.
+    const load = () => Promise.resolve(reportAsTheWireSendsIt());
+    const map = makeMap();
+    renderConsulta(map, load);
+    chooseTipologia();
+    dblclick(map, -70.9, -33.1);
+
+    expect(await screen.findByText("Informe de proyectos similares")).toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    // Nothing could be drawn: no source added, no frame forced.
+    expect(map.getSource(SIMILARES_SOURCE_ID)).toBeUndefined();
+    expect(map.fitBoundsCalls).toHaveLength(0);
+  });
+
+  it("ends the loading state with a visible error when drawing the result fails — never a spinner forever (HIF-159)", async () => {
+    const load = () => Promise.resolve(reportWithInvalidLatitude());
+    const map = makeMap();
+    renderConsulta(map, load);
+    chooseTipologia();
+    dblclick(map, -70.9, -33.1);
+
+    // MapLibre rejects the impossible frame; the consulta must surface that, not spin.
+    expect(await screen.findByRole("alert")).toHaveTextContent("Invalid LngLat latitude");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.queryByText("Informe de proyectos similares")).not.toBeInTheDocument();
   });
 
