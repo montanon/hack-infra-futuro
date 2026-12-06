@@ -27,9 +27,22 @@
 (*     block the planted bug below.                                        *)
 (*   - the reset of the reports when the Adenda is filed (agencies report  *)
 (*     on the Adenda, RSEIA arts. 40, 52; procedure.md), the reports and   *)
-(*     participation guards on issue_icsara, and the Tribunal waiting for  *)
-(*     a pending interlocutory appeal: orderings the kernel does not       *)
-(*     encode (the last two are inferred; the corpus is silent).           *)
+(*     participation guards on issue_icsara, the reports guard on          *)
+(*     issue_ice and adenda_lapsed, and the Tribunal waiting for a pending *)
+(*     interlocutory appeal: orderings the kernel does not encode. All are *)
+(*     inferred. The corpus gives the on-time rule (art. 81 a) but no      *)
+(*     deeming act and no rule that the ICE waits for the reports; that    *)
+(*     wait is this spec's reading of art. 81 a (the HIF-19 design).       *)
+(*                                                                         *)
+(* Replay notes (HIF-21). Traces start in `filed` (last.event = file_dia / *)
+(* file_eia); the kernel reaches it from to_be_filed, so start the replay  *)
+(* there. request_pac folds in the SEA's order: the kernel passes          *)
+(* pac_due as a fact. Kernel steps not modelled: request_urgency,          *)
+(* declare_special_regime, publish_*, notify_sma_of_pas,                   *)
+(* hold_indigenous_meetings, terminate_early and reposición,               *)
+(* qualify_with_conditions (same target as qualify_favourably), the PAS    *)
+(* events, file_anew and phase 5. The spec allows one injunction per case; *)
+(* the kernel allows more.                                                 *)
 (*                                                                         *)
 (* Abstractions. One case (cases are independent). Two agencies; PAC and   *)
 (* PCPI as optional flags; one ICSARA/Adenda round and at most one new     *)
@@ -122,14 +135,15 @@ TypeOK ==
     /\ rcas \in Nat /\ finals \in Nat
     /\ last \in [event : STRING, actor : STRING, kernel : BOOLEAN]
 
-\* A filed DIA or EIA (file_dia / file_eia). PAC: EIA always; DIA only if requested and ordered
-\* (Ley 19.300 arts. 29, 30 bis). PCPI: EIA directly affecting indigenous groups (RSEIA art. 85).
+\* A filed DIA or EIA (file_dia / file_eia). PAC: EIA always; DIA only once requested and
+\* ordered (request_pac below; Ley 19.300 arts. 29, 30 bis). PCPI: EIA directly affecting
+\* indigenous groups (RSEIA art. 85).
 Init ==
     /\ st = "filed"
     /\ clock = "off"
     /\ reports = [a \in Agencies |-> "pending"]
     /\ isEia \in BOOLEAN
-    /\ pac \in IF isEia THEN {"due"} ELSE {"na", "due"}
+    /\ pac = IF isEia THEN "due" ELSE "na"
     /\ pcpi \in IF isEia THEN {"na", "due"} ELSE {"na"}
     /\ ice = FALSE
     /\ adendaUsed = FALSE /\ newRoundUsed = FALSE /\ permitAsked = FALSE
@@ -193,6 +207,15 @@ DeemReport(a) ==
 
 \* PAC (Ley 19.300 arts. 29, 30 bis; RSEIA arts. 90, 94) and PCPI (RSEIA art. 85) open on the
 \* admitted case and close at any point of the evaluation.
+\* DIA: >= 2 organisations or >= 10 affected persons request PAC and the SEA orders it
+\* (Ley 19.300 art. 30 bis; RSEIA art. 94). The order is folded into this step.
+RequestPac ==
+    /\ st = "admitted" /\ ~isEia /\ pac = "na"
+    /\ pac' = "due"
+    /\ Step("request_pac", "citizen")
+    /\ UNCHANGED <<st, clock, reports, pcpi, isEia, ice, adendaUsed, newRoundUsed, permitAsked,
+                   claimed, injunction, interloc, remands, rcas, finals>>
+
 OpenPac ==
     /\ st = "admitted" /\ pac = "due"
     /\ pac' = "open"
@@ -270,7 +293,8 @@ CloseNewParticipationRound ==
     /\ UNCHANGED <<reports, pac, pcpi, isEia, ice, adendaUsed, newRoundUsed, permitAsked,
                    claimed, injunction, interloc, remands, rcas, finals>>
 
-\* The ICE (RSEIA arts. 44, 56): participation closed and, with the rule, every report settled.
+\* The ICE (RSEIA arts. 44, 56): participation closed. Spec-level guard (inferred, the spec's
+\* reading of Ley 19.300 art. 81 a): with the rule, every report came in or was deemed.
 IssueIce ==
     /\ st \in {"admitted", "adenda_review"}
     /\ ParticipationClosed /\ ReportsSettled
@@ -478,7 +502,7 @@ ReopenAfterAnnulment ==
 Progress ==
     \/ Admit \/ DeclareInadmissible
     \/ \E a \in Agencies : AgencyReport(a) \/ ReportDeadlineLapses(a) \/ DeemReport(a)
-    \/ OpenPac \/ ClosePac \/ OpenPcpi \/ ClosePcpi
+    \/ RequestPac \/ OpenPac \/ ClosePac \/ OpenPcpi \/ ClosePcpi
     \/ IssueIcsara \/ FileAdenda \/ AdendaLapsed
     \/ OpenNewParticipationRound \/ CloseNewParticipationRound \/ IssueIce
     \/ Qualify("qualify_favourably", "favourable") \/ Qualify("qualify_unfavourably", "unfavourable")
@@ -505,10 +529,13 @@ Spec == Init /\ [][Next]_vars /\ WF_vars(Progress)
 NoRcaWithoutIce == (st \in AppealStates \cup FirmStates \cup {"deemed_approved"} \/ rcas > 0) => ice
 
 \* The clock is never running during an Adenda or a new participation round (kernel
-\* State.clockStopped; Ley arts. 15, 18; RSEIA arts. 92, 96).
+\* State.clockStopped; Ley arts. 15, 18; RSEIA arts. 92, 96). The clock is set in the same
+\* steps as the state, so this guards edits to those steps.
 ClockStoppedDuringAdenda == st \in ClockStoppedStates => clock = "stopped"
 
-\* At most one RCA from the vote, and at most one final outcome, per case.
+\* At most one RCA from the vote, and at most one final outcome, per case. In this model it
+\* holds by construction (qualifying states are never re-entered, finals lead to terminal
+\* states): it guards edits to the model, such as a re-qualification after a remand.
 AtMostOneFinalRca == rcas <= 1 /\ finals <= 1
 
 \* The ICE rests only on reports that came in or were deemed (Ley 19.300 art. 81 a).
