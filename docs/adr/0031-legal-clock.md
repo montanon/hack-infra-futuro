@@ -3,6 +3,7 @@
 - Date: 2026-12-05
 - Linear: HIF-18 (project "SEIA Orchestrator", milestone "Verified workflow kernel")
 
+- Accepted 2026-12-06 (HIF-186): implemented in `formal/lean/Seia/Calendar.lean` and `formal/lean/Seia/ClockProofs.lean`.
 ## Context
 Every plazo of Ley 19.300 and of the RSEIA is in días hábiles: Monday to Friday, holidays
 excluded, counted from the day after notification (Ley 19.300 art. 88; RSEIA art. 23;

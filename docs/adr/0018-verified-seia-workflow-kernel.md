@@ -4,6 +4,8 @@
 - Linear: HIF-13 (project "SEIA Orchestrator", milestone "Verified workflow kernel")
 - Renumbered from 0016 on 2026-12-05, when `dev` published its own 0016 and 0017; paths updated
   for the two-app layout (ADR-0016), reasoning unchanged.
+- Status update 2026-12-06 (HIF-186): built as decided, without the fallback. The paragraph "None of
+  this exists yet" below describes 2026-12-05; what exists now is in [Status update](#status-update-2026-12-06).
 
 ## Context
 The SEIA Orchestrator (P-HIF-8) replays a real case through roles that each move it forward:
@@ -71,3 +73,18 @@ the drift check.
 - AGENTS.md hard rule 5 lists `seia_fsm_gen.py` only once the drift check exists.
 - Enforced by: the Lean build and proofs in CI (`lean` job), the drift check on
   `seia_fsm_gen.py` (`make check-fsm-drift`), the TLA+ job and the replay tests.
+
+## Status update (2026-12-06)
+Added by HIF-186; the decision above is unchanged. Everything it planned exists on `dev`:
+- **Lean table and proofs:** `formal/lean/Seia/` (`Table.lean`, the phase files, `Kernel.lean`,
+  `Proofs.lean`, `ClockProofs.lean`, `Calendar.lean`), 74 theorems and no `sorry`. `make lean`
+  builds it and checks the proofs.
+- **Generated Python:** `scripts/gen_fsm.py` writes
+  `apps/platform/api/platform_api/services/seia_fsm_gen.py` (`make gen-fsm`). The fallback's
+  hand-written `seia_fsm.py` was never needed.
+- **Drift check:** `make check-fsm-drift`, and the CI job `lean` in `.github/workflows/ci.yml`.
+  AGENTS.md hard rule 5 lists `seia_fsm_gen.py`.
+- **TLA+ and replay:** `specs/seia_procedure/` with a planted-bug config; `make tla-behaviours`
+  writes the TLC behaviours that `tests/kernel/test_tla_behaviours.py` replays against the
+  generated Python.
+- **Enforced by:** the CI jobs `lean`, `tla` and `python` (the replay and kernel tests).
