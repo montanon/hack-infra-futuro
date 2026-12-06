@@ -71,7 +71,7 @@ def list_cases(
     history and enabled events."""
     today = now.astimezone(participation.CHILE).date()
     rows = cases.list_cases(session, actor=actor, limit=limit, seia_id=seia_id, project_id=project_id, mode=mode)
-    deadlines = [participation.next_deadline(session, row.case, today) for row in rows]
+    deadlines = participation.next_deadlines(session, [row.case for row in rows], today)
     forks = cases.forked(session, (row.case.id for row in rows))
     return [
         CaseSummaryOut(
