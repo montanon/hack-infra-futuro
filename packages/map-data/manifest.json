@@ -1,6 +1,6 @@
 {
   "capture_date": "2026-12-05",
-  "scope": "Projects with a validated location only (the SEA's generarKMZ.php?validado=1 export, labelled 'Proyectos con información de localización validada' on the SEA's map search page), not every SEIA project.",
+  "scope": "Projects with a validated location only (the SEA's generarKMZ.php?validado=1 export, labelled 'Proyectos con información de localización validada' on the SEA's map search page), not every SEIA project. Every coordinate is re-checked against Chile's comuna polygons plus a 100 km marine buffer; rows that fail stay in the dataset flagged location_suspect (HIF-70).",
   "sources": [
     {
       "file": "geodata/layers/sea/seia_proyectos.geojson",
@@ -19,6 +19,12 @@
       "publisher": "Superintendencia del Medio Ambiente",
       "licence": "No licence text; datos.gob.cl: cc-nc",
       "attribution": "Superintendencia del Medio Ambiente"
+    },
+    {
+      "file": "geodata/layers/ine/ine-comunas-2024.geojson",
+      "publisher": "Instituto Nacional de Estadísticas",
+      "licence": "CC BY-SA 4.0, commercial use allowed; derived data stays CC BY-SA.",
+      "attribution": "Fuente: INE, Censo de Población y Vivienda 2024"
     }
   ],
   "counts": {
@@ -26,6 +32,7 @@
     "with_comuna": 18062,
     "with_sector": 17646,
     "with_year": 17930,
-    "unknown_status": 23
+    "unknown_status": 23,
+    "location_suspect": 19
   }
 }

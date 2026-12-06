@@ -1,4 +1,4 @@
-"""The e-SEIA project export: a KMZ turned into points that carry no personal data."""
+"""The e-SEIA project export: a KMZ turned into points (id, name, style)."""
 
 import io
 import json

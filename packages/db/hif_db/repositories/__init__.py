@@ -14,15 +14,17 @@ from hif_db.repositories.project import (
     ProjectRepository,
     TypologyRepository,
 )
+from hif_db.repositories.project_groups import Located, NearbyProject, ProjectGroup, ProjectGroupQueries
 from hif_db.repositories.provenance import (
     DataSourceRepository,
     ImportRunRepository,
     SourceRecordEntityRepository,
     SourceRecordRepository,
 )
-from hif_db.repositories.territory import ComunaRepository, HolidayRepository, RegionRepository
+from hif_db.repositories.territory import ComunaAliasRepository, ComunaRepository, HolidayRepository, RegionRepository
 
 __all__ = [
+    "ComunaAliasRepository",
     "ComunaRepository",
     "DataSourceRepository",
     "ExpedienteComunaRepository",
@@ -31,8 +33,12 @@ __all__ = [
     "ExpedienteRepository",
     "HolidayRepository",
     "ImportRunRepository",
+    "Located",
+    "NearbyProject",
     "OrganizationAliasRepository",
     "OrganizationRepository",
+    "ProjectGroup",
+    "ProjectGroupQueries",
     "ProjectRepository",
     "RegionRepository",
     "SourceRecordEntityRepository",

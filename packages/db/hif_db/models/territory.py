@@ -75,3 +75,23 @@ class Holiday(Timestamped, table=True):
     scope: str = Field(max_length=10)
     region_code: int | None = fk_field("region.code", nullable=True, sa_type=SmallInteger)
     legal_source: str | None = None
+
+
+class ComunaAlias(Timestamped, table=True):
+    """Another name a source gives a comuna (``paiguano`` for Paihuano), as a ``name_key``-normalised key.
+
+    Adapters look a name up in ``comuna.name_key`` first, then here. Keys are normalised by the same
+    function as ``comuna.name_key`` (lower case, no accents, one space between words).
+    """
+
+    __tablename__ = "comuna_alias"
+    __table_args__ = (
+        CheckConstraint("alias_key ~ '^[a-z0-9]+( [a-z0-9]+)*$'", name="alias_key_normalised"),
+        Index(None, "comuna_cut"),
+    )
+
+    alias_key: str = Field(primary_key=True)
+    comuna_cut: str = fk_field("comuna.cut", sa_type=CHAR(5))
+    note: str | None = None  # where the variant was seen
+    content_sha256: str | None = content_hash_field()
+    import_run_id: int | None = import_run_field()
