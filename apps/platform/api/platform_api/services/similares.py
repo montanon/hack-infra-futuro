@@ -4,6 +4,7 @@ Services own the call into ``hif_similares``: the API layer never imports it (AD
 """
 
 from collections.abc import Mapping, Sequence
+from datetime import date
 from decimal import Decimal
 from typing import Any
 
@@ -11,16 +12,16 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from sqlmodel import col
 
-from hif_db.models import Document, DocumentType, ExpedienteFetch, Region
+from hif_db.models import Document, DocumentType, ExpedienteFetch
 from hif_db.models import Expediente as InventoryRow
-from hif_db.repositories import ComunaRepository, DocumentRepository, ExpedienteFetchRepository
+from hif_db.repositories import DocumentRepository, ExpedienteFetchRepository
 from hif_db.service import DatabaseService
 from hif_similares.expediente import Expediente
-from hif_similares.matching import subject_from_query
 from hif_similares.predict import CitedNumber, outcome_label_es
-from hif_similares.service import IndexInfo, SimilaresResult, apply_index, similar_projects
+from hif_similares.service import IndexInfo, SimilaresResult, apply_index
 from hif_similares.unify import CatalogEntry, Citation, SourceCitation, UnifiedHito
 from platform_api.services.expedientes import document_record, request_if_room, sort_records
+from platform_api.services.similares_adapter import find_similares, inventory_rows_by_id
 
 _ICSARA_MARKERS = ("icsara", "solicitud de aclaraciones")
 
@@ -93,21 +94,6 @@ def enqueue_missing_fetches(db: DatabaseService, result: SimilaresResult) -> lis
         return [s for s in wanted if s in known and request_if_room(repo, s) is not None]
 
 
-def _resolve_geography(session: Session, lon: float, lat: float) -> tuple[str | None, str | None]:
-    """The comuna and region the point falls in, from the INE comuna polygon layer (HIF-170).
-
-    The region label is ``Region.roman`` — the same labels the SEIA snapshot's REGION column
-    uses, so it joins exactly with the inventory rows. A point outside every comuna outline
-    (the sea, a border gap) or a territory layer not loaded resolves to ``(None, None)``:
-    honest, and the matcher falls back to distance bands.
-    """
-    comuna = ComunaRepository(session).containing(lon, lat)
-    if comuna is None:
-        return None, None
-    region = session.get(Region, comuna.region_code)
-    return comuna.name, (region.roman if region is not None else None)
-
-
 def similares_report(
     session: Session,
     *,
@@ -118,19 +104,16 @@ def similares_report(
     region: str | None = None,
     via: str | None = None,
     inversion_us: Decimal | None = None,
+    excluded_expedientes: frozenset[str] = frozenset(),
+    filed_before: date | None = None,
 ) -> SimilaresResult:
     """The similar-projects report for a query subject: a point plus a tipología.
 
-    The map's double-click query sends no geography: whatever of comuna/region the caller
-    leaves out is resolved from the point against the comuna polygon layer, so the comuna
-    and region stages can fire (HIF-170). A subject with no comparable projects is not an
-    error: the result is empty and its coverage says why.
+    Delegates matching, geography resolution and cutoff/denylist filtering to the shared
+    ``similares_adapter`` (HIF-263), then enriches each similar with its downloaded e-SEIA index.
     """
-    if comuna is None or region is None:
-        resolved_comuna, resolved_region = _resolve_geography(session, lon, lat)
-        comuna = comuna if comuna is not None else resolved_comuna
-        region = region if region is not None else resolved_region
-    subject = subject_from_query(
+    result = find_similares(
+        session,
         lon=lon,
         lat=lat,
         letra_tipologia=letra_tipologia,
@@ -138,8 +121,9 @@ def similares_report(
         region=region,
         via=via,
         inversion_us=inversion_us,
+        excluded_expedientes=excluded_expedientes,
+        filed_before=filed_before,
     )
-    result = similar_projects(session, subject)
     ids = [int(s.scored.id_expediente) for s in result.similars if s.scored.id_expediente.isdigit()]
     return apply_index(result, index_info(session, ids))
 
@@ -235,11 +219,7 @@ def _cited_number_payload(number: CitedNumber | None) -> dict[str, Any] | None:
 
 def _inventory_by_id(session: Session, result: SimilaresResult) -> dict[str, InventoryRow]:
     """The inventory rows of every similar, by e-SEIA id, in one query (no N+1)."""
-    ids = [int(s.scored.id_expediente) for s in result.similars if s.scored.id_expediente.isdigit()]
-    if not ids:
-        return {}
-    rows = session.scalars(select(InventoryRow).where(col(InventoryRow.seia_id).in_(ids))).all()
-    return {str(row.seia_id): row for row in rows}
+    return inventory_rows_by_id(session, [s.scored.id_expediente for s in result.similars])
 
 
 def _documents_by_id(session: Session, inventory: Mapping[str, InventoryRow]) -> dict[str, list[dict[str, Any]]]:

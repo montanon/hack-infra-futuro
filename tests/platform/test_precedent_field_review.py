@@ -13,7 +13,9 @@ import httpx2
 import pytest
 from fastapi.testclient import TestClient
 from pydantic_ai.models import create_async_httpx2_client
+from sqlalchemy.orm import Session
 
+from hif_db.service import read_session
 from hif_similares.themes import Theme
 from platform_api.api.auth import get_authenticator
 from platform_api.api.llm import get_velum_client
@@ -23,6 +25,7 @@ from platform_api.services.auth import Caller, DevAuthenticator, DisabledPublicC
 from platform_api.services.precedent_field_review import MAX_FINDINGS, precedent_rows, rows_for
 from platform_api.settings import get_velum_settings
 from tests.platform.llm_wire import function_call
+from tests.platform.roles import RoleAuthenticator
 from tests.platform.test_llm import KEY, Handler
 
 PATH = "/api/precedentes/revision-campo"
@@ -56,12 +59,15 @@ def post(
     handler: Handler | Callable[[httpx2.Request], Coroutine[None, None, httpx2.Response]],
     body: dict[str, object],
     authenticator: object | None = None,
+    *,
+    session: Session | None = None,
 ) -> httpx2.Response:
     app = create_app(worker=False)
     app.dependency_overrides[get_velum_client] = lambda: create_async_httpx2_client(
         transport=httpx2.MockTransport(handler)
     )
     app.dependency_overrides[get_authenticator] = lambda: authenticator or DevAuthenticator(email="dev@localhost")
+    app.dependency_overrides[read_session] = lambda: session
     with TestClient(app) as http:
         return http.post(PATH, json=body)
 
@@ -157,6 +163,7 @@ def test_a_theme_with_no_precedent_rows_is_empty_without_a_model_call(monkeypatc
     [
         {"theme": "capitulo_inventado", "text": TEXT},
         {"theme": "normativa", "text": ""},
+        {"theme": "normativa", "text": "   "},
         {"theme": "normativa", "text": "x" * 8001},
     ],
 )
@@ -292,3 +299,29 @@ def test_no_token_is_401_and_never_reaches_the_model() -> None:
     response = post(never_called, {"theme": "normativa", "text": TEXT}, authenticator=_RequiresToken())
 
     assert response.status_code == 401
+
+
+@pytest.mark.parametrize("group", ["vecino", "evaluador", "sin-rol"])
+def test_non_titular_role_is_403_and_never_reaches_the_model(group: str) -> None:
+    response = post(never_called, {"theme": "normativa", "text": TEXT}, authenticator=RoleAuthenticator(group))
+
+    assert response.status_code == 403
+
+
+def test_signed_in_titular_can_review_a_field() -> None:
+    first = rows_for(Theme.NORMATIVA)[0].id
+    finding = {"problem_id": first, "status": "parcial", "where": None, "advice": ADVICE}
+
+    response = post(
+        answering([finding]), {"theme": "normativa", "text": TEXT}, authenticator=RoleAuthenticator("titular")
+    )
+
+    assert response.status_code == 200
+
+
+def test_oversized_text_as_titular_is_422_and_never_reaches_the_model() -> None:
+    response = post(
+        never_called, {"theme": "normativa", "text": "x" * 8001}, authenticator=RoleAuthenticator("titular")
+    )
+
+    assert response.status_code == 422

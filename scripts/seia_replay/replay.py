@@ -16,6 +16,7 @@ from datetime import date, datetime, time, timedelta
 from enum import StrEnum
 from pathlib import Path
 
+from platform_api.services.case_facts import recursos_pending
 from platform_api.services.seia_fsm_gen import Actor, Event, Rejection, State, Transition, regime_fact, step
 from scripts.seia_replay.clock import OUTSIDE_CALENDAR, Deadline, Participation, deadline_after, due
 from scripts.seia_replay.doc_types import (
@@ -104,13 +105,6 @@ class CaseReport:
     path: list[str] = field(default_factory=list)  # states entered, in order
     steps: list[AcceptedStep] = field(default_factory=list)  # in the order taken
     clock: Counter[str] = field(default_factory=Counter)  # clock events fired, by event
-
-
-_DECIDES: dict[Event, str] = {
-    Event.OPEN_INVALIDACION: "invalidacion_pending",
-    Event.REJECT_INVALIDACION: "invalidacion_pending",
-    Event.REJECT_REPOSICION: "reposicion_pending",
-}
 
 
 def _events(mapping: Step, rca: Outcome, expediente: str) -> tuple[Event, ...]:
@@ -238,8 +232,9 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
         # open_pac needs a PAC not opened nor closed before: the record's first PAC opening.
         pac_unopened = {"pac_unopened"} if mapping.opens == "pac" and not pac_started else set()
         regime = {regime_fact(doc.date.date())}  # ADR-0033
-        # A document deciding a recurso shows one was pending, as the record has it.
-        recurso = {fact for event, fact in _DECIDES.items() if event in mapping.events}
+        # A recurso is pending only if this replay took its filing: the rule the case service judges by, so a
+        # decision whose filing the record cannot support is refused here as the seed would be (HIF-254).
+        recurso = recursos_pending(s.event for s in report.steps)
         facts = frozenset(base | asserts | closed | pac_open | pcpi_open | pac_unopened | regime | recurso)
         if "pac" in (mapping.opens, mapping.closes):
             pac_started = True

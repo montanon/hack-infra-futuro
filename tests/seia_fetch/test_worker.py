@@ -164,3 +164,27 @@ def test_rerunning_fills_a_date_the_first_run_missed(session: Session) -> None:
     docs = DocumentRepository(session).proceeding_records(expediente.id).documents
     first = next(d.document for d in docs if d.document.source_ref == "evaluacion/1")
     assert first.generated_at is not None
+
+
+def test_a_file_another_expediente_already_links_does_not_fail_the_job(session: Session) -> None:
+    """The e-SEIA links one resolution PDF from several expedientes; document_file is unique per (storage, path)."""
+    _expediente(session)
+    other = Expediente(project_id=_expediente_project(session), seia_id=SEIA_ID + 1, name="Other")
+    session.add(other)
+    session.flush()
+    repo = ExpedienteFetchRepository(session)
+    repo.request(SEIA_ID + 1)
+    process_next(session, FakePageSource(_html("index_current.html")))
+    job = repo.request(SEIA_ID)
+
+    process_next(session, FakePageSource(_html("index_current.html")))
+
+    session.refresh(job)
+    assert (job.status, job.documents_done, job.error) == ("done", 3, None)
+
+
+def _expediente_project(session: Session) -> int:
+    project = Project(key=f"seia:{SEIA_ID + 1}", name="Other")
+    session.add(project)
+    session.flush()
+    return project.id

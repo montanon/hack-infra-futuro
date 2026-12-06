@@ -14,7 +14,18 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from sqlmodel import col
 
-from hif_db.models import Document, Expediente, Icsara, IcsaraAnswer, Observation, Project, SeiaCase
+from hif_db.models import (
+    AppUser,
+    Document,
+    Expediente,
+    Icsara,
+    IcsaraAnswer,
+    Observation,
+    Organization,
+    OrganizationMember,
+    Project,
+    SeiaCase,
+)
 from platform_api.api.auth import get_authenticator
 from platform_api.services import cases, icsara_answers
 from platform_api.services import seia_fsm_gen as fsm
@@ -40,9 +51,15 @@ class Round:
     observations: list[Observation]
 
 
-def _expediente(session: Session, project: Project, *, origin: str = "seia") -> Expediente:
+def _expediente(
+    session: Session, project: Project, *, origin: str = "seia", titular_id: int | None = None
+) -> Expediente:
     found = Expediente(
-        project_id=project.id, origin=origin, name="Línea Sintética", seia_id=None if origin != "seia" else 213
+        project_id=project.id,
+        origin=origin,
+        name="Línea Sintética",
+        seia_id=None if origin != "seia" else 213,
+        titular_id=titular_id,
     )
     session.add(found)
     session.flush()
@@ -74,7 +91,13 @@ def project(session: Session) -> Project:
 
 @pytest.fixture
 def live(session: Session, project: Project) -> Round:
-    expediente = _expediente(session, project)
+    org = Organization(slug="titular-213", name="Titular 213 SpA", kind="company")
+    user = AppUser(cognito_sub="user-titular", email="titular@example.org")
+    session.add_all([org, user])
+    session.flush()
+    session.add(OrganizationMember(user_id=user.id, organization_id=org.id))
+    session.flush()
+    expediente = _expediente(session, project, titular_id=org.id)
     icsara, observations = _icsara(session, expediente, ["R1-C1-001", "R1-C1-002"])
     case = cases.open_case(session, expediente_id=expediente.id, mode="live", state=fsm.State.AWAITING_ADENDA)
     return Round(case, icsara, observations)

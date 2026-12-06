@@ -6,7 +6,10 @@ import {
   CHILE_FLY_WAYPOINTS,
   constrainCentreToChile,
   INITIAL_PITCH,
-  MAPTERHORN_TILEJSON_URL,
+  MAPTERHORN_ATTRIBUTION,
+  MAPTERHORN_TILES_URL,
+  OPENFREEMAP_PLANET_URL,
+  basemapPreloads,
   MIN_ZOOM,
   TERRAIN_SOURCE_ID,
 } from "@/map/mapStyle";
@@ -25,8 +28,12 @@ describe("buildChileMapStyle", () => {
   it("points the terrain source at the Mapterhorn raster-dem TileJSON", () => {
     const spec = buildChileMapStyle();
     expect(spec.terrainSource.type).toBe("raster-dem");
-    expect(spec.terrainSource.url).toBe(MAPTERHORN_TILEJSON_URL);
-    expect(spec.terrainSource.url).toContain("mapterhorn.com");
+    // The tiles themselves, not a TileJSON to fetch first: no round trip before the first tile.
+    expect(spec.terrainSource.url).toBeUndefined();
+    expect(spec.terrainSource.tiles).toEqual([MAPTERHORN_TILES_URL]);
+    expect(spec.terrainSource.encoding).toBe("terrarium");
+    expect(spec.terrainSource.tileSize).toBe(512);
+    expect(spec.terrainSource.attribution).toBe(MAPTERHORN_ATTRIBUTION);
   });
 
   it("wires setTerrain to the same source id with a default exaggeration", () => {
@@ -103,5 +110,14 @@ describe("constrainCentreToChile", () => {
   it("keeps the corners of the bounds reachable", () => {
     expect(constrainCentreToChile(west, south)).toEqual({ lng: west, lat: south });
     expect(constrainCentreToChile(east, north)).toEqual({ lng: east, lat: north });
+  });
+});
+
+describe("basemapPreloads", () => {
+  it("names the style the map opens with, then the vector TileJSON that style reads", () => {
+    expect(basemapPreloads()).toEqual([buildChileMapStyle().basemapUrl, OPENFREEMAP_PLANET_URL]);
+    expect(basemapPreloads({ basemap: "dark" })[0]).toBe(
+      buildChileMapStyle({ basemap: "dark" }).basemapUrl
+    );
   });
 });

@@ -1,8 +1,8 @@
 """Participation routes (HIF-140): a case's participation windows, and filing a citizen observation.
 
 Thin: parse, call ``services.participation``, map errors. Reads are public (project data is public,
-ADR-0024); filing an observation needs a signed-in caller (ADR-0029), though the observation stores no
-trace of who filed it.
+ADR-0024); filing an observation needs a signed-in caller (ADR-0029). The observation keeps only a keyed
+hash of who filed it, never the subject, for the filer's standing (HIF-214).
 """
 
 from datetime import UTC, date, datetime
@@ -106,13 +106,19 @@ def get_case_participation(case_id: CaseId, session: ReadDep, now: NowDep) -> Ca
     },
 )
 def submit_observation(
-    case_id: CaseId, process_id: ProcessId, payload: ObservationIn, db: DbDep, now: NowDep, _caller: CallerDep
+    case_id: CaseId, process_id: ProcessId, payload: ObservationIn, db: DbDep, now: NowDep, *, caller: CallerDep
 ) -> ParticipationObservationOut:
     """File an observation in an open window. A retry with the same key returns the first one."""
     try:
         with db.transaction() as session:
             filed = participation.submit(
-                session, case_id, process_id, text=payload.text, idempotency_key=payload.idempotency_key, now=now
+                session,
+                case_id,
+                process_id,
+                text=payload.text,
+                idempotency_key=payload.idempotency_key,
+                now=now,
+                filer_sub=caller.sub,
             )
             observation = filed.observation
             return ParticipationObservationOut(

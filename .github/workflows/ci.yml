@@ -201,21 +201,27 @@ jobs:
       - run: ./gitleaks git --redact --no-banner --verbose .
 
   images:
-    # J-01: build the images `make up` and the deploy use, so a package left out of a Dockerfile or
-    # .dockerignore fails here instead of at deploy. Build only, no push; layers cached per image.
+    # J-01, HIF-258: build the images `make up` and the deploy use, so a package left out of a Dockerfile
+    # or .dockerignore fails here instead of at deploy. Build only, no push; layers cached per image.
     name: image (${{ matrix.image }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        image: [platform-api, platform-web]
+        include:
+          - image: platform-api
+            dockerfile: apps/platform/api/Dockerfile
+          - image: platform-web
+            dockerfile: apps/platform/web/Dockerfile
+          - image: seia-fetcher
+            dockerfile: packages/seia_fetch/Dockerfile
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
       - uses: docker/build-push-action@v6
         with:
           context: .
-          file: apps/platform/${{ matrix.image == 'platform-api' && 'api' || 'web' }}/Dockerfile
+          file: ${{ matrix.dockerfile }}
           push: false
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}

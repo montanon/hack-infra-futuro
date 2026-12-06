@@ -159,7 +159,7 @@ HERITAGE = "Se solicita presentar una inspección arqueológica del predio."
 NOISE = "Se solicita rehacer la modelación de ruido de la fase de construcción."
 
 
-def test_consensus_keeps_what_two_runs_agree_on_and_any_high_confidence_observation() -> None:
+def test_consensus_keeps_only_what_two_runs_agree_on() -> None:
     runs = [
         evaluation(obs(GENERATORS), obs(RAINWATER)),
         evaluation(obs(GENERATORS_AGAIN), obs(HERITAGE, chapter="Antecedentes que justifiquen la inexistencia")),
@@ -168,11 +168,11 @@ def test_consensus_keeps_what_two_runs_agree_on_and_any_high_confidence_observat
 
     merged, stats = merge_by_consensus(runs, runs_requested=3)
 
-    assert [o.summary for o in merged.observations] == [GENERATORS, NOISE, HERITAGE]
-    assert [o.number for o in merged.observations] == [1, 2, 3]
+    assert [o.summary for o in merged.observations] == [GENERATORS, HERITAGE]
+    assert [o.number for o in merged.observations] == [1, 2]
     assert merged.summary == "Síntesis de 2"
-    assert (stats.observations_per_run, stats.clusters, stats.kept) == ([2, 2, 2], 4, 3)
-    assert (stats.kept_by_agreement, stats.kept_by_confidence_only) == (2, 1)
+    assert (stats.observations_per_run, stats.clusters, stats.kept) == ([2, 2, 2], 4, 2)
+    assert (stats.kept_by_agreement, stats.kept_by_confidence_only) == (2, 0)
     assert stats.cluster_sizes == {1: 2, 2: 2}
 
 
@@ -186,11 +186,9 @@ def test_consensus_never_merges_across_chapters_categories_or_within_one_run() -
     assert stats.clusters == 3
 
 
-def test_consensus_with_one_surviving_run_keeps_all_of_it() -> None:
-    merged, stats = merge_by_consensus([evaluation(obs(GENERATORS), obs(RAINWATER))], runs_requested=3)
-
-    assert len(merged.observations) == 2
-    assert (stats.runs_ok, stats.runs_failed, stats.min_agreeing_runs) == (1, 2, 1)
+def test_consensus_requires_at_least_two_surviving_runs() -> None:
+    with pytest.raises(ValueError, match="2"):
+        merge_by_consensus([evaluation(obs(GENERATORS), obs(RAINWATER))], runs_requested=3)
 
 
 # ── The verification's reference check ─────────────────────────────────────────

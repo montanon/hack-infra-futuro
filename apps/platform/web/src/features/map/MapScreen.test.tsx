@@ -3,11 +3,12 @@ import { fireEvent, screen } from "@testing-library/react";
 import { useEffect } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { ExpedienteFicha, MapProject, Project as ProjectDetail } from "@/api/client";
+import type { ExpedienteFicha, Project as ProjectDetail } from "@/api/client";
 import type { ProjectsState } from "@/components/ProjectOverlay";
 import type { ProjectSelection } from "@/map/projectLayers";
+import { type MapRow, mapColumns, NO_MAP_PROJECTS } from "@/test/mapColumns";
 
-import { CHILE, toMapProject } from "./data";
+import { CHILE } from "./data";
 import { MapScreen } from "./MapScreen";
 
 const api = vi.hoisted(() => ({
@@ -60,7 +61,7 @@ vi.mock("@/components/SimilaresConsulta", () => ({
   ),
 }));
 
-const ROW: MapProject = {
+const ROW: MapRow = {
   id: 7,
   seia_id: 2160211381,
   name: "Parque Solar Norte",
@@ -70,7 +71,7 @@ const ROW: MapProject = {
   listing_status: "Aprobado",
   typology_name: "Centrales generadoras",
   comunas_text: "Santiago",
-  filed_on: "2020-01-02",
+  filed_year: 2020,
 };
 
 const DETAIL: ProjectDetail = {
@@ -112,7 +113,7 @@ describe("MapScreen", () => {
   });
 
   it("asks the API for all of Chile, and the overlay gets the projects", async () => {
-    api.listMapProjects.mockResolvedValue({ projects: [ROW], truncated: false, offshore: 0 });
+    api.listMapProjects.mockResolvedValue(mapColumns([ROW]));
     renderWithQuery(<MapScreen />);
 
     expect(await screen.findByText("estado: loaded")).toBeInTheDocument();
@@ -129,14 +130,14 @@ describe("MapScreen", () => {
   });
 
   it("mounts the similares consulta on the screen's one map (HIF-46)", async () => {
-    api.listMapProjects.mockResolvedValue({ projects: [], truncated: false, offshore: 0 });
+    api.listMapProjects.mockResolvedValue(NO_MAP_PROJECTS);
     renderWithQuery(<MapScreen />);
 
     expect(await screen.findByText("consulta en el mapa")).toBeInTheDocument();
   });
 
   it("opens the ficha of the expediente the symbol is drawn at when it is clicked (HIF-51)", async () => {
-    api.listMapProjects.mockResolvedValue({ projects: [ROW], truncated: false, offshore: 0 });
+    api.listMapProjects.mockResolvedValue(mapColumns([ROW]));
     api.getExpediente.mockResolvedValue(FICHA);
     renderWithQuery(<MapScreen />);
 
@@ -151,7 +152,7 @@ describe("MapScreen", () => {
 
   it("opens the project's detail panel instead when its expediente has no e-SEIA id", async () => {
     const other = { ...ROW, seia_id: null };
-    api.listMapProjects.mockResolvedValue({ projects: [other], truncated: false, offshore: 0 });
+    api.listMapProjects.mockResolvedValue(mapColumns([other]));
     api.getProject.mockResolvedValue(DETAIL);
     renderWithQuery(<MapScreen />);
 
@@ -160,36 +161,5 @@ describe("MapScreen", () => {
     expect(await screen.findByText(/Metropolitana · Santiago/)).toBeInTheDocument();
     expect(api.getProject).toHaveBeenCalledWith(7);
     expect(api.getExpediente).not.toHaveBeenCalled();
-  });
-});
-
-describe("toMapProject", () => {
-  it("places the project and reads its year from the filing date", () => {
-    expect(toMapProject(ROW)).toEqual({
-      id: 7,
-      name: "Parque Solar Norte",
-      position: [-70.6, -33.4],
-      instrument: "DIA",
-      status: "aprobado",
-      comuna: "Santiago",
-      sector: "Centrales generadoras",
-      year: 2020,
-      seiaId: 2160211381,
-    });
-  });
-
-  it("puts only the statuses the legend names in the no-aprobado bucket", () => {
-    const status = (listing_status: string | null) =>
-      toMapProject({ ...ROW, listing_status }).status;
-    expect(status("Desistido")).toBe("no_aprobado");
-    expect(status("No Admitido a Tramitación")).toBe("no_aprobado");
-    expect(status("En Calificación")).toBe("en_calificacion");
-    expect(status("Caducado")).toBe("unknown");
-    expect(status(null)).toBe("unknown");
-  });
-
-  it("keeps what e-SEIA leaves empty as unknown, never a guess", () => {
-    const p = toMapProject({ ...ROW, instrument: null, filed_on: null, comunas_text: null });
-    expect([p.instrument, p.year, p.comuna]).toEqual([null, null, null]);
   });
 });

@@ -43,6 +43,7 @@
   left: 0;
   transform: none;
   inset: 0;
+  z-index: 12;
   display: grid;
   place-content: center;
   gap: var(--space-2);

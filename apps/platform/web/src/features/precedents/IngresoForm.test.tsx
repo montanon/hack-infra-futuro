@@ -1,8 +1,9 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import fixtureJson from "./fixture.json";
 import { IngresoForm } from "./IngresoForm";
+import { OTHER_COMUNA, comparablesCaption } from "./ingresoDraft";
 import { SUBMISSION_SLOT } from "./submission";
 import type { Finding, PrecedentsFixture, ThemeId } from "./types";
 
@@ -100,10 +101,47 @@ describe("IngresoForm", () => {
       fireEvent.blur(box);
       await Promise.resolve();
     });
-    expect(liveReview).toHaveBeenCalledWith(redTheme, "Otro texto.");
+    expect(liveReview).toHaveBeenCalledWith(redTheme, "Otro texto.", {
+      tipologia: fixture.subject.tipologia,
+      comuna: fixture.subject.comuna,
+      instrumento: fixture.subject.instrument,
+    });
     expect(
       await within(field(redTheme)).findByText(/Revisión en vivo · modelo-x/)
     ).toBeInTheDocument();
+  });
+
+  it("passes updated project metadata to liveReview and omits empty fields", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce") }));
+    const liveReview = vi.fn(() =>
+      Promise.resolve({ findings: [], model: "modelo-x", reason: "sin_precedentes" as const })
+    );
+    render(<IngresoForm fixture={fixture} liveReview={liveReview} />);
+    if (redTheme === undefined) throw new Error("the fixture has no not-found topic");
+    fireEvent.change(screen.getByLabelText("Tipología"), { target: { value: "c" } });
+    fireEvent.change(screen.getByLabelText("Comuna"), { target: { value: "Antofagasta" } });
+    fireEvent.change(screen.getByLabelText("Instrumento"), { target: { value: "EIA" } });
+    const box = textareaOf(redTheme);
+    fireEvent.change(box, { target: { value: "Texto solar." } });
+    await act(async () => {
+      fireEvent.blur(box);
+      await Promise.resolve();
+    });
+    expect(liveReview).toHaveBeenLastCalledWith(redTheme, "Texto solar.", {
+      tipologia: "c",
+      comuna: "Antofagasta",
+      instrumento: "EIA",
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Empezar un borrador en blanco" }));
+    fireEvent.change(box, { target: { value: "Borrador sin datos." } });
+    await act(async () => {
+      fireEvent.blur(box);
+      await Promise.resolve();
+    });
+    expect(liveReview).toHaveBeenLastCalledWith(redTheme, "Borrador sin datos.", {
+      instrumento: "DIA",
+    });
   });
 
   it("shows a failed live review's message with a retry", async () => {
@@ -173,7 +211,10 @@ describe("IngresoForm", () => {
     fireEvent.click(screen.getByRole("button", { name: "Revisar con el agente" }));
     const inField = within(field(theme));
     fireEvent.click(await inField.findByRole("button", { name: "Lo corregí" }));
-    expect(screen.getByRole("button", { name: "Presentar al SEA" })).toBeEnabled();
+    // The gate opens once every chapter's live review is back, not when this one answers.
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Presentar al SEA" })).toBeEnabled();
+    });
     fireEvent.click(inField.getByRole("button", { name: "Deshacer" }));
     expect(screen.getByRole("button", { name: "Presentar al SEA" })).toBeDisabled();
   });
@@ -216,5 +257,23 @@ describe("IngresoForm", () => {
     expect(screen.getByLabelText("Nombre del proyecto")).toHaveValue("");
     expect(within(field(redTheme)).getByText("Sin texto")).toBeInTheDocument();
     expect(screen.queryByText(/La DIA de ejemplo no trae texto/)).not.toBeInTheDocument();
+  });
+  it("shows where the project is and finds comparables on review", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce") }));
+    render(<IngresoForm fixture={fixture} map={false} />);
+    fireEvent.click(screen.getByRole("button", { name: "Revisar con el agente" }));
+    expect(await screen.findByText(comparablesCaption(fixture))).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /prueba ciega/i })).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("Comuna"), { target: { value: "Antofagasta" } });
+    expect(screen.getByText(OTHER_COMUNA)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Empezar un borrador en blanco" }));
+    expect(screen.queryByText(OTHER_COMUNA)).toBeNull();
+    expect(screen.queryByText(comparablesCaption(fixture))).toBeNull();
+    // A blank draft forgets the earlier review: typing the comuna again shows the site only.
+    fireEvent.change(screen.getByLabelText("Comuna"), {
+      target: { value: fixture.subject.comuna },
+    });
+    expect(screen.queryByText(comparablesCaption(fixture))).toBeNull();
   });
 });

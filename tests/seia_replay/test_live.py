@@ -19,22 +19,25 @@ from sqlmodel import col
 from hif_db.models import (
     Blob,
     CaseEvent,
+    CitizenObservation,
     Document,
     DocumentFile,
     Expediente,
     Icsara,
     ParseRun,
+    ParticipationProcess,
+    Party,
     Project,
     SeiaCase,
 )
 from hif_db.service import DatabaseService
 from hif_documents.storage import MemoryObjectStore
-from platform_api.services import case_documents, cases
+from platform_api.services import case_documents, cases, participation
 from platform_api.services.seia_fsm_gen import Event, State
 from scripts.seia_replay import live
 from scripts.seia_replay.manifest import read_case
 from scripts.seia_replay.replay import CASES, Case, CaseReport, Outcome, replay
-from scripts.seia_replay.seed import SeedError
+from scripts.seia_replay.seed import SeedError, Window
 from tests.seia_replay.manifests import DIA_HAPPY, write_manifest
 
 SEIA_ID = "100"
@@ -107,11 +110,17 @@ def db(engine: Engine) -> Iterator[DatabaseService]:
                 s.scalars(select(col(DocumentFile.blob_id)).where(col(DocumentFile.document_id).in_(documents)))
             )
             s.execute(delete(Icsara).where(col(Icsara.expediente_id).in_(expedientes)))
+            windows = select(col(ParticipationProcess.id)).where(
+                col(ParticipationProcess.expediente_id).in_(expedientes)
+            )
+            s.execute(delete(CitizenObservation).where(col(CitizenObservation.participation_process_id).in_(windows)))
+            s.execute(delete(ParticipationProcess).where(col(ParticipationProcess.expediente_id).in_(expedientes)))
             s.execute(delete(ParseRun).where(col(ParseRun.blob_id).in_(blob_ids)))
             s.execute(delete(DocumentFile).where(col(DocumentFile.document_id).in_(documents)))
             s.execute(delete(Blob).where(col(Blob.id).in_(blob_ids)))
             s.execute(delete(Document).where(col(Document.expediente_id).in_(expedientes)))
             s.execute(delete(SeiaCase).where(col(SeiaCase.expediente_id).in_(expedientes)))
+            s.execute(delete(Party).where(col(Party.expediente_id).in_(expedientes)))
             s.execute(delete(Expediente).where(col(Expediente.project_id) == project_id))
             s.execute(delete(Project).where(col(Project.id) == project_id))
 
@@ -229,3 +238,29 @@ def test_the_command_line_plays_steps_only_up_to_the_day_given(
     assert status == 0
     assert "in awaiting_adenda" in out
     assert "0 files uploaded" in out
+
+
+PAC = {SEIA_ID: (Window("pac", None, date(2024, 2, 5), date(2024, 3, 1)),)}
+
+
+def test_a_vecino_sends_one_observation_while_the_records_pac_is_open(db: DatabaseService, data: Path) -> None:
+    case_id = live.open_live(db, SEIA_ID, windows=PAC)
+    said: list[str] = []
+
+    report = live.play(db, MemoryObjectStore(), data, SEIA_ID, case_id, pace=0, files=False, say=said.append)
+    again = live.play(db, MemoryObjectStore(), data, SEIA_ID, case_id, pace=0, files=False)
+
+    assert (report.observations, again.observations) == (1, 0)
+    assert any("2024-02-05: a vecino sent an observation" in line for line in said)  # the admission's day
+    with db.read() as s:
+        [window] = participation.for_case(s, case_id, date(2024, 2, 20)).windows
+        sent = s.scalars(
+            select(CitizenObservation).where(col(CitizenObservation.participation_process_id) == window.process.id)
+        ).all()
+    assert (window.process.kind, window.observations, len(sent)) == ("pac", 1, 1)
+
+
+def test_no_observation_when_the_record_has_no_citizen_window(db: DatabaseService, data: Path) -> None:
+    report = live.play(db, MemoryObjectStore(), data, SEIA_ID, live.open_live(db, SEIA_ID, windows={}), pace=0)
+
+    assert report.observations == 0

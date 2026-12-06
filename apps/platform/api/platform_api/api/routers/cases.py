@@ -19,7 +19,7 @@ from platform_api.api.schemas import (
     EnabledEventOut,
     StepRejectedOut,
 )
-from platform_api.services import auth, cases, participation
+from platform_api.services import auth, case_ownership, cases, participation
 from platform_api.services.seia_fsm_gen import Actor, State
 
 router = APIRouter()
@@ -34,7 +34,7 @@ def _case_out(session: Session, case_id: int, actor: Actor | None) -> CaseOut:
     known = cases.guard_facts(history, case.facts, on=cases.legal_day(None))
     # A real expediente (replay) is read-only: it offers no step (a step on it is refused, 409).
     read_only = case.mode == cases.READ_ONLY_MODE
-    enabled = cases.offered_events(state, actor, known) if actor is not None and not read_only else []
+    enabled = cases.offered_events(state, actor, known, history) if actor is not None and not read_only else []
     return CaseOut(
         id=case.id,
         state=state,
@@ -134,6 +134,8 @@ def apply_case_event(case_id: CaseId, payload: CaseEventIn, db: DbDep, caller: C
         )
     try:
         with db.transaction() as session:
+            if payload.actor is Actor.TITULAR:
+                case_ownership.require_titular_owner(session, case_id, caller)
             if cases.get_case(session, case_id).mode == cases.READ_ONLY_MODE:
                 return _conflict(cases.READ_ONLY)
             cases.apply_event(
@@ -142,11 +144,16 @@ def apply_case_event(case_id: CaseId, payload: CaseEventIn, db: DbDep, caller: C
                 payload.event,
                 payload.actor,
                 idempotency_key=payload.idempotency_key,
+                declares=payload.declarations,
                 triggered_by=caller.sub,
             )
             return _case_out(session, case_id, payload.actor)
+    except case_ownership.NotCaseOwnerError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     except cases.CaseNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except cases.DeclarationNotAllowedError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     except cases.StepRejectedError as exc:
         return _conflict(exc.rejection.reason, exc.rejection.legal_source)
     except (cases.StaleCaseError, cases.IdempotencyKeyReusedError) as exc:

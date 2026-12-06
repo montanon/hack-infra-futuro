@@ -19,6 +19,8 @@ REGION="${AWS_REGION:-us-east-1}"
 PROJECT="${PROJECT:-hif}"
 CLUSTER="${CLUSTER:-$PROJECT}"
 APP_SERVICES=(platform-api platform-web)
+# The e-SEIA fetcher worker is never built, pushed or rolled here (HIF-275): a redeploy takes about an hour. Terraform
+# still declares it (infra/seia_fetcher.tf, ADR-0036), so no deploy deletes it; infra/guards denies deleting it (ADR-0038).
 RUN_TERRAFORM=1
 RUN_IMAGES=1
 RUN_DB=0

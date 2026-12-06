@@ -175,7 +175,7 @@ def test_the_service_builds_the_query_subject_and_passes_the_result_through(
         captured["subject"] = subject
         return expected
 
-    monkeypatch.setattr(similares_service, "similar_projects", fake_similar_projects)
+    monkeypatch.setattr("platform_api.services.similares_adapter.similar_projects", fake_similar_projects)
     result = similares_service.similares_report(
         session,
         lon=-70.66,
@@ -205,7 +205,7 @@ def test_the_service_omits_unset_optional_fields(session: Session, monkeypatch: 
         captured["subject"] = subject
         return _contract_result()
 
-    monkeypatch.setattr(similares_service, "similar_projects", fake_similar_projects)
+    monkeypatch.setattr("platform_api.services.similares_adapter.similar_projects", fake_similar_projects)
     similares_service.similares_report(session, lon=-70.66, lat=-33.44, letra_tipologia="x.1")
     subject = captured["subject"]
     # No comuna covers the point in an empty territory layer: geography stays unset.
@@ -283,7 +283,7 @@ def test_the_endpoint_serializes_a_full_result(client: TestClient, monkeypatch: 
         del s, subject, limit
         return _contract_result()
 
-    monkeypatch.setattr(similares_service, "similar_projects", fake_similar_projects)
+    monkeypatch.setattr("platform_api.services.similares_adapter.similar_projects", fake_similar_projects)
     response = client.get("/api/similares", params=QUERY)
     assert response.status_code == 200
     body = response.json()

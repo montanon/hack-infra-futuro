@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Marker, type Map as MaplibreMap } from "maplibre-gl";
 
 import type { SimilaresQuery, SimilaresResult } from "@/api/client";
@@ -6,8 +6,10 @@ import { POLL_MS, shouldPoll } from "@/lib/similaresObservaciones";
 import { clearSimilaresResult, drawSimilaresResult } from "@/map/similaresLayers";
 import type { Tipologia } from "@/map/tipologias";
 
+import { SimilaresPrompt } from "./SimilaresPrompt";
 import { SimilaresReport } from "./SimilaresReport";
 import { TipologiaCombobox } from "./TipologiaCombobox";
+import { useMapReady } from "./useMapReady";
 
 interface Point {
   lng: number;
@@ -23,6 +25,8 @@ type Consulta =
 interface Props {
   /** The map view's own map: the consulta listens on it, it never builds one. */
   map: MaplibreMap;
+  /** Optional readiness override when the parent already tracks `ChileMap`'s `onMapReady`. */
+  mapReady?: boolean;
   load: (query: SimilaresQuery) => Promise<SimilaresResult>;
   /** Called when a consulta starts, so the screen can clear what would cover the report. */
   onConsulta?: () => void;
@@ -47,14 +51,18 @@ function formatPoint(point: Point): string {
  */
 export function SimilaresConsulta({
   map,
+  mapReady: mapReadyProp,
   load,
   onConsulta,
   onOpenFicha,
   onReportOpenChange,
 }: Props) {
-  // The open selector: the point the user double-clicked, or null when no consulta is being
-  // prepared. Transient by design — outside the double-click the combobox takes no space.
-  const [picker, setPicker] = useState<Point | null>(null);
+  const mapReady = useMapReady(map, mapReadyProp);
+  // The point the user asked to consult (via double-click or the button). While the basemap is
+  // still loading, the point stays queued and opens the selector as soon as the map is ready.
+  const [requestedPoint, setRequestedPoint] = useState<Point | null>(null);
+  const waitingForMap = requestedPoint !== null && !mapReady;
+  const picker = mapReady ? requestedPoint : null;
   const [consulta, setConsulta] = useState<Consulta>({ kind: "idle" });
   // Bumped on every map move while the selector is open, so it re-projects and stays glued
   // to its point — the picker's position is computed at render, never cached stale.
@@ -99,16 +107,27 @@ export function SimilaresConsulta({
     };
   }, [reportOpen]);
 
-  const stopPolling = () => {
+  const stopPolling = useCallback(() => {
     if (pollRef.current !== null) clearTimeout(pollRef.current);
     pollRef.current = null;
-  };
-  useEffect(() => stopPolling, []);
+  }, []);
+  useEffect(() => stopPolling, [stopPolling]);
+
+  const requestPoint = useCallback(
+    (point: Point) => {
+      // A new point abandons whatever was in flight; the last finished report stays until
+      // the user chooses again or cancels.
+      stopPolling();
+      requestRef.current += 1;
+      setRequestedPoint(point);
+    },
+    [stopPolling]
+  );
 
   const clearConsulta = () => {
     stopPolling();
     requestRef.current += 1;
-    setPicker(null);
+    setRequestedPoint(null);
     setConsulta({ kind: "idle" });
     lastRef.current = null;
     markerRef.current?.remove();
@@ -120,11 +139,7 @@ export function SimilaresConsulta({
     // Here the double-click means consulta, not zoom.
     map.doubleClickZoom.disable();
     const onDblclick = (event: { lngLat: Point }) => {
-      // A new point abandons whatever was in flight; the last finished report stays until
-      // the user chooses again or cancels.
-      stopPolling();
-      requestRef.current += 1;
-      setPicker({ lng: event.lngLat.lng, lat: event.lngLat.lat });
+      requestPoint({ lng: event.lngLat.lng, lat: event.lngLat.lat });
     };
     map.on("dblclick", onDblclick);
     return () => {
@@ -134,12 +149,17 @@ export function SimilaresConsulta({
       markerRef.current = null;
       clearSimilaresResult(map);
     };
-  }, [map]);
+  }, [map, requestPoint]);
+
+  const consultarCenter = () => {
+    const center = map.getCenter();
+    requestPoint({ lng: center.lng, lat: center.lat });
+  };
 
   const choose = (tipologia: Tipologia) => {
     if (picker === null) return;
     const point = picker;
-    setPicker(null);
+    setRequestedPoint(null);
     // The report takes the right edge: whatever else sits there gives way (release review).
     onConsultaRef.current?.();
     // Only a validated consulta marks the map: the marked point is always the queried one.
@@ -220,13 +240,14 @@ export function SimilaresConsulta({
 
   return (
     <>
+      <SimilaresPrompt waitingForMap={waitingForMap} onConsultar={consultarCenter} />
       {picker !== null ? (
         <div
           className="similares-consulta__picker"
           role="dialog"
           aria-label="Selector de tipología"
           style={{
-            // Anchored at the double-clicked point: the selector IS the consulta's context.
+            // Anchored at the consulted point: the selector IS the consulta's context.
             left: map.project({ lng: picker.lng, lat: picker.lat }).x,
             top: map.project({ lng: picker.lng, lat: picker.lat }).y,
           }}
@@ -247,55 +268,71 @@ export function SimilaresConsulta({
           </button>
         </div>
       ) : null}
-      {reportOpen ? (
-        <div className="similares-consulta__report">
-          {consulta.kind !== "ready" && (
-            <header className="similares-consulta__report-head">
-              <p className="similares-consulta__point" data-testid="punto-consulta">
-                Punto consultado: {formatPoint(consulta.point)}
-              </p>
-              <button type="button" className="similares-consulta__clear" onClick={clearConsulta}>
-                Limpiar consulta
-              </button>
-            </header>
-          )}
-          {consulta.kind === "loading" && <p role="status">Cargando informe…</p>}
-          {consulta.kind === "error" && (
-            <>
-              <p role="alert">{consulta.message}</p>
-              <button
-                type="button"
-                className="similares-consulta__clear"
-                onClick={() => {
-                  const last = lastRef.current;
-                  if (last !== null) run(last.point, last.tipologia);
-                }}
-              >
-                Reintentar
-              </button>
-              <p className="similares-consulta__hint">
-                Doble clic en el mapa para reintentar en otro punto.
-              </p>
-            </>
-          )}
-          {consulta.kind === "ready" && (
-            <SimilaresReport
-              report={consulta.report}
-              point={consulta.point}
-              onClear={clearConsulta}
-              onOpenFicha={onOpenFicha}
-              onSelectSimilar={(id) => {
-                const similar = consulta.report.similars.find((s) => s.id_expediente === id);
-                const lon = similar?.lon ?? null;
-                const lat = similar?.lat ?? null;
-                if (lon !== null && lat !== null) {
-                  map.easeTo({ center: [lon, lat] });
-                }
-              }}
-            />
-          )}
-        </div>
+      {consulta.kind !== "idle" && picker === null ? (
+        <ConsultaReportPanel
+          consulta={consulta}
+          map={map}
+          onClear={clearConsulta}
+          onRetry={() => {
+            const last = lastRef.current;
+            if (last !== null) run(last.point, last.tipologia);
+          }}
+          onOpenFicha={onOpenFicha}
+        />
       ) : null}
     </>
+  );
+}
+
+interface ReportPanelProps {
+  consulta: Exclude<Consulta, { kind: "idle" }>;
+  map: MaplibreMap;
+  onClear: () => void;
+  onRetry: () => void;
+  onOpenFicha: ((seiaId: number) => void) | undefined;
+}
+
+function ConsultaReportPanel({ consulta, map, onClear, onRetry, onOpenFicha }: ReportPanelProps) {
+  return (
+    <div className="similares-consulta__report">
+      {consulta.kind !== "ready" && (
+        <header className="similares-consulta__report-head">
+          <p className="similares-consulta__point" data-testid="punto-consulta">
+            Punto consultado: {formatPoint(consulta.point)}
+          </p>
+          <button type="button" className="similares-consulta__clear" onClick={onClear}>
+            Limpiar consulta
+          </button>
+        </header>
+      )}
+      {consulta.kind === "loading" && <p role="status">Cargando informe…</p>}
+      {consulta.kind === "error" && (
+        <>
+          <p role="alert">{consulta.message}</p>
+          <button type="button" className="similares-consulta__clear" onClick={onRetry}>
+            Reintentar
+          </button>
+          <p className="similares-consulta__hint">
+            Doble clic en el mapa para reintentar en otro punto.
+          </p>
+        </>
+      )}
+      {consulta.kind === "ready" && (
+        <SimilaresReport
+          report={consulta.report}
+          point={consulta.point}
+          onClear={onClear}
+          onOpenFicha={onOpenFicha}
+          onSelectSimilar={(id) => {
+            const similar = consulta.report.similars.find((s) => s.id_expediente === id);
+            const lon = similar?.lon ?? null;
+            const lat = similar?.lat ?? null;
+            if (lon !== null && lat !== null) {
+              map.easeTo({ center: [lon, lat] });
+            }
+          }}
+        />
+      )}
+    </div>
   );
 }

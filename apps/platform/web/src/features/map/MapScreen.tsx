@@ -6,14 +6,21 @@ import { ChileMap } from "@/components/ChileMap";
 import { ProjectCard } from "@/components/ProjectCard";
 import { ProjectOverlay, type ProjectsState } from "@/components/ProjectOverlay";
 import { SimilaresConsulta } from "@/components/SimilaresConsulta";
+import { POINT_ZOOM } from "@/map/clusters";
+import type { Project } from "@/map/project";
 import type { ProjectSelection } from "@/map/projectLayers";
 
 import { loadSimilares, useMapProjects } from "./data";
 import { ProjectFicha } from "./ProjectFicha";
 import { type OpenProject, ProjectPanel } from "./ProjectPanel";
+import { ProjectSearch } from "./ProjectSearch";
 
 import "@/map/projects.css";
 import "./similares-consulta.css";
+
+const EMPTY_PROJECTS: Project[] = [];
+/** Zoom past `POINT_ZOOM` so the chosen project renders as its own point, not inside a cluster. */
+const SEARCH_FLY_ZOOM = POINT_ZOOM + 1;
 
 // The 3D Chile map (HIF-8/HIF-54), with the deck.gl project layer attached through ChileMap's
 // onMapReady and fed from the projects API (HIF-131). The same map is the similares consulta's
@@ -26,43 +33,59 @@ interface Props {
   signedIn?: boolean;
 }
 
+function toProjectsState(query: ReturnType<typeof useMapProjects>): ProjectsState {
+  if (query.status === "pending") return { kind: "loading" };
+  if (query.status === "error") return { kind: "error", message: query.error.message };
+  return { kind: "loaded", ...query.data };
+}
+
 export function MapScreen({ onOpenProject, signedIn = false }: Props = {}) {
   // "Ver el proyecto" on the panel and the ficha, when app/ supplies where to open it.
   const open = onOpenProject === undefined ? {} : { onOpenProject };
-  const [map, setMap] = useState<MaplibreMap | null>(null);
+  const [initMap, setInitMap] = useState<MaplibreMap | null>(null);
+  const [readyMap, setReadyMap] = useState<MaplibreMap | null>(null);
+  const consultaMap = readyMap ?? initMap;
   const [selection, setSelection] = useState<ProjectSelection>({ kind: "none" });
   // The ficha opened from a similar's "Ver ficha"; a map pick replaces it.
   const [similarFicha, setSimilarFicha] = useState<number | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
-  const query = useMapProjects();
-  const projects: ProjectsState =
-    query.status === "pending"
-      ? { kind: "loading" }
-      : query.status === "error"
-        ? { kind: "error", message: query.error.message }
-        : { kind: "loaded", ...query.data };
+  const projects = toProjectsState(useMapProjects());
+  const loadedProjects = projects.kind === "loaded" ? projects.projects : EMPTY_PROJECTS;
   const close = () => {
     setSimilarFicha(null);
     setSelection({ kind: "none" });
+  };
+  const selectOnMap = (next: ProjectSelection) => {
+    setSimilarFicha(null);
+    setSelection(next);
+  };
+  const selectFromSearch = (project: Project) => {
+    selectOnMap({ kind: "project", project });
+    if (consultaMap !== null) {
+      consultaMap.flyTo({
+        center: project.position,
+        zoom: Math.max(consultaMap.getZoom(), SEARCH_FLY_ZOOM),
+        essential: true,
+      });
+    }
   };
 
   return (
     // display: contents keeps the children laid out against the map's own container.
     <div className={reportOpen ? "map-screen map-screen--report-open" : "map-screen"}>
-      <ChileMap onMapReady={setMap} />
-      {map !== null ? (
-        <ProjectOverlay
-          map={map}
-          projects={projects}
-          onSelect={(next) => {
-            setSimilarFicha(null);
-            setSelection(next);
-          }}
-        />
+      <ChileMap onMapInit={setInitMap} onMapReady={setReadyMap} />
+      <ProjectSearch
+        projects={loadedProjects}
+        loading={projects.kind === "loading"}
+        onSelect={selectFromSearch}
+      />
+      {readyMap !== null ? (
+        <ProjectOverlay map={readyMap} projects={projects} onSelect={selectOnMap} />
       ) : null}
-      {map !== null ? (
+      {consultaMap !== null ? (
         <SimilaresConsulta
-          map={map}
+          map={consultaMap}
+          mapReady={readyMap !== null}
           load={loadSimilares}
           onConsulta={close}
           onOpenFicha={(seiaId) => {

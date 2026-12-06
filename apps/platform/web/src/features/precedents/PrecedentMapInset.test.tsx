@@ -7,7 +7,6 @@ import { FakeMap, FakeMapLibreOverlay } from "@/test/fakeMaplibre";
 import fixtureJson from "./fixture.json";
 import { INSET_TIMEOUT_MS, PrecedentMapInset } from "./PrecedentMapInset";
 import type { PrecedentsFixture } from "./types";
-import { playbackAt, type Playback } from "./usePlayback";
 
 const fixture = fixtureJson as PrecedentsFixture;
 const map = { ready: true };
@@ -26,10 +25,6 @@ vi.mock("@/components/ChileMap", () => ({
   },
 }));
 
-function playback(elapsedMs: number): Playback {
-  return { ...playbackAt(fixture, elapsedMs), elapsedMs, skip: vi.fn(), restart: vi.fn() };
-}
-
 describe("PrecedentMapInset", () => {
   beforeEach(() => {
     FakeMapLibreOverlay.instances.length = 0;
@@ -42,7 +37,7 @@ describe("PrecedentMapInset", () => {
   });
 
   it("frames the subject and its precedents once the map is ready", () => {
-    render(<PrecedentMapInset fixture={fixture} playback={playback(20_000)} />);
+    render(<PrecedentMapInset fixture={fixture} showPrecedents />);
     expect(screen.getByRole("figure")).toHaveAttribute("data-ready", "true");
     expect(screen.getByText(fixture.subject.name)).toBeInTheDocument();
     expect(FakeMapLibreOverlay.instances).toHaveLength(1);
@@ -51,7 +46,7 @@ describe("PrecedentMapInset", () => {
   it("leaves the screen when the map never loads", () => {
     vi.useFakeTimers();
     map.ready = false;
-    const { container } = render(<PrecedentMapInset fixture={fixture} playback={playback(0)} />);
+    const { container } = render(<PrecedentMapInset fixture={fixture} showPrecedents={false} />);
     act(() => {
       vi.advanceTimersByTime(INSET_TIMEOUT_MS);
     });

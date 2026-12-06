@@ -24,8 +24,14 @@ describe("the screen list", () => {
     expect(all).toContain("ingresar");
   });
 
-  it("keeps the evaluador screen for the evaluador role only", () => {
-    expect(SCREENS.find((s) => s.id === "evaluador")?.roles).toEqual(["evaluador"]);
+  it("has no prueba-ciega screen: the ST5 backtest lives in scripts/precedentes (HIF-251)", () => {
+    expect(SCREENS.some((s) => s.id === "prueba-ciega")).toBe(false);
+  });
+
+  it("keeps the evaluador screens for the evaluador role only", () => {
+    for (const id of ["evaluador", "guia-revision"]) {
+      expect(SCREENS.find((s) => s.id === id)?.roles).toEqual(["evaluador"]);
+    }
   });
 });
 
@@ -72,8 +78,8 @@ describe("the application bar", () => {
     [
       "titular",
       "titular",
-      ["Mis proyectos", "Nuevo ingreso", "Prueba ciega", "Mapa"],
-      ["titular", "nuevo-ingreso", "prueba-ciega", "mapa"],
+      ["Mis proyectos", "Nuevo ingreso", "Mapa"],
+      ["titular", "nuevo-ingreso", "mapa"],
     ],
     [
       "evaluador",

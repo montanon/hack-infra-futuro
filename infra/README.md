@@ -20,8 +20,10 @@ the account is read, imported or changed.
   0.25 vCPU / 1 GiB, `python -m hif_documents parse`) that queues and parses the stored documents. See
   [Documents: import and parse](#documents-import-and-parse-hif-244).
 
-Two roots: `infra/bootstrap/` creates only the S3 bucket for the state (local state); `infra/` is the stack (state in
-that bucket).
+Three roots: `infra/bootstrap/` creates only the S3 bucket for the state (local state); `infra/` is the stack (state in
+that bucket); `infra/guards/` denies deleting the seia-fetcher worker, with its own state key so no apply of the stack
+can remove it (ADR-0038). Apply it with `terraform -chdir=infra/guards init -backend-config="bucket=hif-tfstate-<account id>"`,
+then `plan` and `apply`, with the deploying IAM users in a git-ignored `infra/guards/users.auto.tfvars`.
 
 ## Prerequisites
 
@@ -190,6 +192,18 @@ laptop, uploads to the bucket with your credentials and records the blobs in the
    request can wait behind another task's 15-minute parse. When the queue is empty: stop the workers, scale back to 1,
    start one steady worker on the DNS name, stop the tunnel task. Fargate vCPU quota: 2.5 vCPU per docparse and worker
    pair, next to the base stack's 2.
+
+## The e-SEIA fetcher worker (HIF-252, ADR-0036)
+
+`seia_fetcher.tf` runs `seia-fetcher` as an ECS service (1 task, 1 vCPU / 2 GiB ARM64, image `hif-seia-fetcher`, built by
+`scripts/deploy.sh` from `packages/seia_fetch/Dockerfile`). It consumes the `expediente_fetch` queue: a headless Firefox
+fetches one expediente at a time, at most one page every 4 s, and writes the result to the database. It has no port and no
+load balancer; it reaches the database through the api's security group and e-SEIA through the NAT gateway. Keep it at one
+task: two would double the request rate.
+
+- Logs: `aws logs tail /ecs/hif/seia-fetcher --follow`.
+- Risk: e-SEIA may block the NAT gateway's public IP. The worker then marks the job `blocked` and stops; it never evades the
+  anti-bot. Read the log and the job rows before anything else.
 
 ## Change the domain
 

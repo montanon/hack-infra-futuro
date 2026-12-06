@@ -1,5 +1,7 @@
 """The on-demand expediente fetch queue (HIF-228, ADR-0036): the API enqueues, one worker claims."""
 
+from datetime import timedelta
+
 from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
@@ -35,7 +37,13 @@ class ExpedienteFetchRepository:
             update(ExpedienteFetch)
             .where(col(ExpedienteFetch.seia_id) == seia_id, col(ExpedienteFetch.status).in_(("failed", "blocked")))
             .values(
-                status="pending", error=None, documents_done=0, documents_total=None, started_at=None, finished_at=None
+                status="pending",
+                error=None,
+                documents_done=0,
+                documents_total=None,
+                requested_at=func.now(),
+                started_at=None,
+                finished_at=None,
             )
             .execution_options(synchronize_session=False)
         )
@@ -68,6 +76,20 @@ class ExpedienteFetchRepository:
         if status not in TERMINAL:
             raise ValueError(f"a fetch finishes as one of {TERMINAL}, not {status!r}")
         self._update(fetch_id, status=status, error=error, finished_at=func.now())
+
+    def worker_active_within(self, window: timedelta) -> bool:
+        """A fetch is running, or one started or finished within ``window``: a worker is taking the queue."""
+        since = func.now() - window
+        found = self.session.scalar(
+            select(col(ExpedienteFetch.id))
+            .where(
+                (col(ExpedienteFetch.status) == "running")
+                | (col(ExpedienteFetch.started_at) >= since)
+                | (col(ExpedienteFetch.finished_at) >= since)
+            )
+            .limit(1)
+        )
+        return found is not None
 
     def pending_count(self) -> int:
         count = self.session.scalar(
