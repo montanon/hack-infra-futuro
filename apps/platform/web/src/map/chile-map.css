@@ -1,8 +1,9 @@
 /* Fullscreen flyable Chile map (ICK-13). The canvas fills the viewport; the panels around it
    float above it. The basemap stays dark; the panels use the shared light surface and read only
    tokens from @hif/web/styles.css (docs/design/style.md, HIF-97). */
+/* Fills its screen: the app shell's main area (HIF-84), below the top bar. */
 .chile-map {
-  position: fixed;
+  position: absolute;
   inset: 0;
 }
 
@@ -18,9 +19,7 @@
 .chile-map__camera,
 .chile-map__zones,
 .chile-map__zone-card,
-.chile-map__degraded,
-.app-panel-toggle,
-.app-panel {
+.chile-map__degraded {
   border: var(--border-width) solid var(--color-border);
   background: var(--color-surface-overlay);
   color: var(--color-text);
@@ -60,8 +59,7 @@
   margin: 0;
 }
 
-.chile-map__fly,
-.app-panel-toggle {
+.chile-map__fly {
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-full);
   background: var(--color-brand);
@@ -77,8 +75,7 @@
   right: var(--space-4);
 }
 
-.chile-map__fly:hover:not(:disabled),
-.app-panel-toggle:hover {
+.chile-map__fly:hover:not(:disabled) {
   background: var(--color-brand-hover);
 }
 
@@ -182,35 +179,11 @@
   font-size: var(--text-xs);
 }
 
-/* Body chrome for the app shell while the map owns the viewport. */
-body {
-  margin: 0;
-}
-
-.app-panel-toggle {
-  position: fixed;
-  bottom: var(--space-4);
-  right: var(--space-4);
-  z-index: 10;
-}
-
-.app-panel {
-  position: fixed;
-  right: var(--space-4);
-  bottom: 4rem;
-  z-index: 10;
-  width: var(--size-panel);
-  max-height: 60vh;
-  overflow: auto;
-  padding: var(--space-4);
-  border-radius: var(--radius-lg);
-}
-
 .chile-map__zone-card {
   position: absolute;
   bottom: var(--space-4);
   right: var(--space-4);
-  max-width: var(--size-panel);
+  max-width: 20rem;
   padding: var(--space-3) var(--space-4) var(--space-4);
   border-radius: var(--radius-md);
 }

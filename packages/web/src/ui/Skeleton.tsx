@@ -8,7 +8,7 @@ interface SkeletonProps {
 }
 
 /** Where content will appear: keeps the layout still while data loads. */
-export function Skeleton({ lines = 3, label = "Loading" }: SkeletonProps) {
+export function Skeleton({ lines = 3, label = "Cargando" }: SkeletonProps) {
   return (
     <Stack gap={2} role="status" aria-label={label} aria-busy="true">
       {Array.from({ length: lines }, (_, i) => (

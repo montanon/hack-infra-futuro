@@ -21,6 +21,9 @@
     },
     "./tsconfig.base.json": "./tsconfig.base.json"
   },
+  "bin": {
+    "hif-new-feature": "scaffold/feature.js"
+  },
   "scripts": {
     "lint": "eslint . --max-warnings 0",
     "format:check": "prettier --check .",
