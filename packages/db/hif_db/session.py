@@ -1,6 +1,7 @@
 """The session the starter ``items`` routes use, now taken from the process-wide ``DatabaseService``.
 
-New code depends on ``hif_db.service.read_session`` or ``write_session`` instead.
+New code depends on ``hif_db.service.read_session`` for reads, and on ``get_db`` plus an explicit
+``with db.transaction():`` for writes.
 """
 
 from collections.abc import Iterator

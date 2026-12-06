@@ -2,8 +2,13 @@
 
 - ``read()``: a session for queries, in a READ ONLY transaction: the ORM refuses to flush and Postgres
   refuses any other write, so nothing it does can be committed.
-- ``write()``: a session in one transaction: it commits when the block ends normally and rolls back,
-  re-raising, when it raises. Repositories never commit; this block does.
+- ``transaction()``: a session in one transaction: it commits when the block ends normally and rolls
+  back, re-raising, when it raises. Repositories never commit; this block does.
+
+Writes are explicit: a handler or service opens ``with db.transaction():`` itself, so the commit
+happens before it returns and a failed commit becomes an error response. A FastAPI yield dependency
+is never used to commit: when its teardown runs relative to the response has changed between
+FastAPI versions. The dependency ``get_db`` only hands out the service.
 
 Objects loaded in either block stay usable after it ends (``expire_on_commit=False``), so the API
 can serialise them after the session is closed.
@@ -24,7 +29,7 @@ READ_ONLY = "hif_read_only"
 
 
 class ReadOnlySessionError(RuntimeError):
-    """Something tried to write through a read session; use ``DatabaseService.write()``."""
+    """Something tried to write through a read session; use ``DatabaseService.transaction()``."""
 
 
 def make_engine(url: URL | str | None = None) -> Engine:
@@ -53,7 +58,7 @@ class DatabaseService:
             yield session
 
     @contextmanager
-    def write(self) -> Iterator[Session]:
+    def transaction(self) -> Iterator[Session]:
         """One transaction. Do not call ``commit()`` or ``rollback()`` inside: the block ends it."""
         with self._sessions() as session, session.begin():
             yield session
@@ -65,7 +70,7 @@ class DatabaseService:
 @event.listens_for(Session, "before_flush")
 def _refuse_flush_in_read_session(session: Session, _flush_context: UOWTransaction, _instances: Any) -> None:
     if session.info.get(READ_ONLY):
-        raise ReadOnlySessionError("this session is read-only: write inside DatabaseService.write()")
+        raise ReadOnlySessionError("this session is read-only: write inside DatabaseService.transaction()")
 
 
 @lru_cache(maxsize=1)
@@ -75,12 +80,11 @@ def get_database_service() -> DatabaseService:
 
 
 def read_session() -> Iterator[Session]:
-    """FastAPI dependency: a read session for the request."""
+    """FastAPI dependency: a read session for the request (it never commits, so teardown timing is moot)."""
     with get_database_service().read() as session:
         yield session
 
 
-def write_session() -> Iterator[Session]:
-    """FastAPI dependency: one transaction for the request, committed when the handler returns."""
-    with get_database_service().write() as session:
-        yield session
+def get_db() -> DatabaseService:
+    """FastAPI dependency: the service, for handlers that open ``transaction()`` themselves."""
+    return get_database_service()

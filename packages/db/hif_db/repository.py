@@ -1,6 +1,6 @@
 """The base every repository builds on: typed reads, adds and idempotent upserts for one SQLModel table.
 
-A repository takes a session and never commits: the caller's ``DatabaseService.write()`` block does,
+A repository takes a session and never commits: the caller's ``DatabaseService.transaction()`` block does,
 so several repositories can change data in one transaction.
 
 Upserts key on the model's natural key (a full, non-partial unique constraint over ``natural_key``)

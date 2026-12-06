@@ -1,13 +1,16 @@
 """DatabaseService on real PostGIS: a write commits or rolls back as a unit; a read never writes."""
 
 from collections.abc import Iterator
+from typing import Annotated
 
 import pytest
+from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
 from sqlalchemy import func, insert, select
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 
-from hif_db.service import DatabaseService, ReadOnlySessionError, get_database_service
+from hif_db.service import DatabaseService, ReadOnlySessionError, get_database_service, get_db
 from tests.db.probe import Probe, ProbeBase
 
 
@@ -36,7 +39,7 @@ def _count(db: DatabaseService) -> int:
 
 
 def _write_then_fail(db: DatabaseService) -> None:
-    with db.write() as s:
+    with db.transaction() as s:
         s.add(_probe())
         s.flush()  # the row reaches the database inside the transaction...
         raise BoomError
@@ -49,7 +52,7 @@ def _flush_in_read(db: DatabaseService) -> None:
 
 
 def test_write_commits_on_success(db: DatabaseService) -> None:
-    with db.write() as s:
+    with db.transaction() as s:
         s.add(_probe())
 
     assert _count(db) == 1
@@ -86,14 +89,14 @@ def test_read_refuses_core_writes_and_commits(db: DatabaseService) -> None:
 def test_a_read_leaves_its_pooled_connection_writable(db: DatabaseService) -> None:
     for _ in range(3):  # cycle through the pool: read-only must not stick to a returned connection
         _count(db)
-        with db.write() as s:
+        with db.transaction() as s:
             s.add(_probe(str(_count(db))))
 
     assert _count(db) == 3
 
 
 def test_objects_stay_usable_after_the_block(db: DatabaseService) -> None:
-    with db.write() as s:
+    with db.transaction() as s:
         written = _probe()
         s.add(written)
     with db.read() as s:
@@ -104,14 +107,39 @@ def test_objects_stay_usable_after_the_block(db: DatabaseService) -> None:
     assert read.name == "a"
 
 
+def _app(db: DatabaseService) -> FastAPI:
+    """An endpoint written the way the apps write: an explicit transaction inside the handler."""
+    app = FastAPI()
+
+    @app.post("/probes/{ref}", status_code=201)
+    def create(ref: str, service: Annotated[DatabaseService, Depends(get_db)]) -> dict[str, str]:
+        with service.transaction() as s:
+            s.add(_probe(ref))  # not flushed: the INSERT, and its unique check, run at commit
+        return {"ref": ref}
+
+    app.dependency_overrides[get_db] = lambda: db
+    return app
+
+
+def test_a_failed_commit_reaches_the_client_as_an_error(db: DatabaseService) -> None:
+    client = TestClient(_app(db), raise_server_exceptions=False)
+    assert client.post("/probes/1").status_code == 201
+
+    duplicate = client.post("/probes/1")  # same natural key: the commit violates the unique constraint
+
+    assert duplicate.status_code == 500
+    assert _count(db) == 1
+
+
 def test_sessions_use_the_service_engine(db: DatabaseService) -> None:
-    with db.read() as r, db.write() as w:
+    with db.read() as r, db.transaction() as w:
         assert r.get_bind() is db.engine
         assert w.get_bind() is db.engine
 
 
 def test_one_service_per_process() -> None:
     assert get_database_service() is get_database_service()
+    assert get_db() is get_database_service()
 
 
 def test_postgis_is_reachable_through_the_service(db: DatabaseService) -> None:
