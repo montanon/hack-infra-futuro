@@ -169,7 +169,9 @@ Still open (from the case-taxonomy investigation):
 
 ## Proposals from the case-taxonomy investigation [proposal]
 
-These come from the HIF-147 case-taxonomy investigation (2026-12-06), kept outside the repo.
+These come from the HIF-147 case-taxonomy investigation (2026-12-06):
+[`docs/research/hif-147-seia-evaluator-case-taxonomy.md`](../../../../../../docs/research/hif-147-seia-evaluator-case-taxonomy.md).
+It names the held-out test case, so it stays outside this folder (the agent never reads it).
 All are proposals and open decisions, except the temporary split above.
 
 **Extraction per phase** [proposal]:
