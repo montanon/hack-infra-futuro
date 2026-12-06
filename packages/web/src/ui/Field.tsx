@@ -1,6 +1,12 @@
 import { cx } from "./cx";
 
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
+import {
+  useId,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+} from "react";
 
 interface FieldProps {
   label: ReactNode;
@@ -94,6 +100,25 @@ export function Select({ label, hint, error, options, className, ...rest }: Sele
           </option>
         ))}
       </select>
+    </Frame>
+  );
+}
+
+type TextAreaProps = FieldProps & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "id">;
+
+/** Several lines of text: an answer, a comment. Grows by `rows`; the reader can resize it. */
+export function TextArea({ label, hint, error, className, rows = 4, ...rest }: TextAreaProps) {
+  const ids = useField({ label, hint, error });
+  return (
+    <Frame {...ids} label={label} hint={hint} error={error}>
+      <textarea
+        {...rest}
+        rows={rows}
+        id={ids.id}
+        className={cx("hif-input hif-textarea", className)}
+        aria-invalid={error !== undefined || undefined}
+        aria-describedby={ids.describedBy}
+      />
     </Frame>
   );
 }
