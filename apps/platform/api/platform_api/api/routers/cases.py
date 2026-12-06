@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from platform_api.api.auth import CallerDep
-from platform_api.api.deps import UNAUTHENTICATED, DbDep, ReadDep
+from platform_api.api.deps import UNAUTHENTICATED, CaseId, DbDep, ReadDep
 from platform_api.api.routers.participation import utc_now
 from platform_api.api.schemas import (
     CaseEventIn,
@@ -23,8 +23,6 @@ from platform_api.services import auth, cases, participation
 from platform_api.services.seia_fsm_gen import Actor, State
 
 router = APIRouter()
-READ_ONLY_MODE = "replay"
-READ_ONLY = "El expediente real es de solo lectura"
 """A replay case is the SEIA's record, the one simulations fork from: no step is taken on it by request."""
 
 
@@ -35,7 +33,7 @@ def _case_out(session: Session, case_id: int, actor: Actor | None) -> CaseOut:
     # Stored facts plus those derived for a step taken now (HIF-168, HIF-162).
     known = cases.guard_facts(history, case.facts, on=cases.legal_day(None))
     # A real expediente (replay) is read-only: it offers no step (a step on it is refused, 409).
-    read_only = case.mode == READ_ONLY_MODE
+    read_only = case.mode == cases.READ_ONLY_MODE
     enabled = cases.offered_events(state, actor, known) if actor is not None and not read_only else []
     return CaseOut(
         id=case.id,
@@ -92,7 +90,7 @@ def list_cases(
 
 
 @router.get("/cases/{case_id}", operation_id="getCase", responses={404: {"description": "No such case"}})
-def get_case(case_id: int, session: ReadDep, actor: Actor | None = None) -> CaseOut:
+def get_case(case_id: CaseId, session: ReadDep, actor: Actor | None = None) -> CaseOut:
     """The case's state, its history, and the events ``actor`` may fire now (for the role switcher)."""
     try:
         return _case_out(session, case_id, actor)
@@ -125,7 +123,7 @@ def _not_your_role(actor: Actor) -> str:
         },
     },
 )
-def apply_case_event(case_id: int, payload: CaseEventIn, db: DbDep, caller: CallerDep) -> CaseOut | JSONResponse:
+def apply_case_event(case_id: CaseId, payload: CaseEventIn, db: DbDep, caller: CallerDep) -> CaseOut | JSONResponse:
     """Take one kernel step on the case; a retry with the same idempotency key returns the first
     outcome. A system-only actor (the clock) fails validation (422). The actor must be one the caller's
     role group allows (403 otherwise; judge review J-08)."""
@@ -136,8 +134,8 @@ def apply_case_event(case_id: int, payload: CaseEventIn, db: DbDep, caller: Call
         )
     try:
         with db.transaction() as session:
-            if cases.get_case(session, case_id).mode == READ_ONLY_MODE:
-                return _conflict(READ_ONLY)
+            if cases.get_case(session, case_id).mode == cases.READ_ONLY_MODE:
+                return _conflict(cases.READ_ONLY)
             cases.apply_event(
                 session,
                 case_id,

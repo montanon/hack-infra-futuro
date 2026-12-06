@@ -1932,7 +1932,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description The account has no verified e-mail */
+      /** @description The account has no verified e-mail, or is not the titular (only the titular uploads) */
       403: {
         headers: {
           [name: string]: unknown;
@@ -1941,6 +1941,13 @@ export interface operations {
       };
       /** @description No such case */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The case is a read-only replay of a real expediente */
+      409: {
         headers: {
           [name: string]: unknown;
         };

@@ -75,6 +75,11 @@ UNIQUE_VIOLATION = "23505"
 KERNEL_ROLES = frozenset(a.value for a in fsm.Actor if a not in SYSTEM_ACTORS)
 
 
+# A replay of a real expediente is read-only: no step, answer or upload is ever recorded on it.
+READ_ONLY_MODE = "replay"
+READ_ONLY = "El expediente real es de solo lectura"
+
+
 class CaseNotFoundError(LookupError):
     """No case has this id; the API maps it to 404."""
 

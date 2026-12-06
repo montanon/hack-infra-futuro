@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict
 
 from hif_db.service import DatabaseService
 from platform_api.api.auth import CallerDep
-from platform_api.api.deps import DbDep
+from platform_api.api.deps import CaseId, DbDep
 from platform_api.services.auth import Caller
 from platform_api.services.notifications import inbox
 
@@ -120,7 +120,7 @@ def read_one(notice_id: int, db: DbDep, caller: CallerDep) -> Response:
 
 
 @router.get("/cases/{case_id}/follow", operation_id="getCaseFollow", responses=_NOT_FOUND)
-def get_follow(case_id: int, db: DbDep, caller: CallerDep) -> FollowOut:
+def get_follow(case_id: CaseId, db: DbDep, caller: CallerDep) -> FollowOut:
     try:
         with db.transaction() as session:
             return FollowOut(following=inbox.is_following(session, caller, case_id))
@@ -131,14 +131,14 @@ def get_follow(case_id: int, db: DbDep, caller: CallerDep) -> FollowOut:
 @router.put(
     "/cases/{case_id}/follow", operation_id="followCase", status_code=status.HTTP_204_NO_CONTENT, responses=_NOT_FOUND
 )
-def follow_case(case_id: int, db: DbDep, caller: CallerDep) -> Response:
+def follow_case(case_id: CaseId, db: DbDep, caller: CallerDep) -> Response:
     return _follow(db, caller, case_id, on=True)
 
 
 @router.delete(
     "/cases/{case_id}/follow", operation_id="unfollowCase", status_code=status.HTTP_204_NO_CONTENT, responses=_NOT_FOUND
 )
-def unfollow_case(case_id: int, db: DbDep, caller: CallerDep) -> Response:
+def unfollow_case(case_id: CaseId, db: DbDep, caller: CallerDep) -> Response:
     return _follow(db, caller, case_id, on=False)
 
 
