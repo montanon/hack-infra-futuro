@@ -2,31 +2,30 @@
 
 - Status: applied (HIF-97). The tokens live in `packages/web/src/styles/tokens.css`, the only
   place a colour, size or duration is written as a literal (ADR-0021). This file explains them.
-- References studied 2026-12-05: Oneleet ([corpus](../../.agents/skills/corpus/references/oneleet.md)),
-  [Go Vocal](https://www.govocal.com/en-us) (Belgium), [Omgevingsloket](https://www.omgevingsloket.nl/)
-  (Netherlands), [Global Nature Watch](https://www.globalforestwatch.org/map/) (US).
-- Hex values are our own, eyeballed from screenshots of those sites. They are not the
-  brands' official colours, and we use none of their logos or fonts.
+- Model: [Go Vocal](https://www.govocal.com/en-us) (Belgium), a civic participation platform.
+  Its colours and font were read from its public stylesheet on 2026-12-06. We use none of its
+  logos, images or copy. Its font, Chivo, is open source (OFL-1.1).
+- Other references studied on 2026-12-05 and not used for the look: Oneleet
+  ([corpus](../../.agents/skills/corpus/references/oneleet.md)),
+  [Omgevingsloket](https://www.omgevingsloket.nl/) (Netherlands), and
+  [Global Nature Watch](https://www.globalforestwatch.org/map/) (US), whose map panel layout we follow.
 
 ## One app, one style
 
-There is one app (`apps/platform`); the citizen app was deleted (ADR-0022, HIF-80), so there is
-one look and no surface switch. The style takes its structure from Oneleet and its tone from Go Vocal:
-
-| From     | We take                                                                                                                            |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Oneleet  | White canvas, 1 px hairline grid, dense rows, mono uppercase section labels, tight headlines, icon-tile list rows, one accent      |
-| Go Vocal | Deep indigo instead of black, pill buttons, a pale lavender wash for hero, empty and selected states, friendly plain-language copy |
+There is one app (`apps/platform`). The citizen app was deleted (ADR-0022, HIF-80), so there is
+one look for every screen, and it is Go Vocal's: a pale lilac page, navy headlines in a light
+weight, purple body text, soft navy-tinted shadows, and one cherry accent.
 
 ## Principles
 
-1. **Hairlines, not shadows.** Structure comes from 1 px borders (`--color-border`) forming a
-   grid. Shadow is only for things floating over the map (`--shadow-float`).
-2. **Neutral first, one accent.** Screens are white, gray and deep indigo. The coral accent
-   appears once per screen at most: a line, a dot, a mark. It is never small text and never a
-   button fill, because it reaches only 3.7:1 on white.
-3. **Status is never colour alone.** Every status has a dot or icon and a word.
-   Danger is `--color-danger`, never `--color-accent`.
+1. **Calm and light.** Lilac surfaces, light headline weights, generous space. Structure comes
+   from soft cards (white, lilac hairline, `--shadow-sm`), not from heavy borders.
+2. **Navy acts, cherry marks.** Navy (`--color-brand`) fills primary buttons and selected states.
+   Cherry (`--color-accent`) marks things at most once per area: the line under the product name,
+   the selected tab's underline. It reaches 3.5:1 on white, so it is never small text and never
+   a button fill.
+3. **Status is never colour alone.** Every status has a dot or icon and a word. Danger is
+   `--color-danger`, never `--color-accent`.
 4. **Plain language.** Short sentences, the legal term next to its explanation, dates written
    out ("quedan 12 días").
 5. **Loading, error and empty are three screens** (frontend rule 2). An API failure never looks
@@ -34,23 +33,28 @@ one look and no surface switch. The style takes its structure from Oneleet and i
 
 ## Colour
 
-Semantic tokens only. The code writes each in OKLCH with a dark value beside the light one (`light-dark()`); the hex here is the light value. Contrast is checked against WCAG 2.2 AA.
+Semantic tokens only. The code writes each in OKLCH, with a dark value beside the light one
+(`light-dark()`). The hex below is the light value, taken from Go Vocal's stylesheet. Contrast is
+checked against WCAG 2.2 AA in both themes.
 
-| Token                  | Value     | Use                                             | Contrast             |
-| ---------------------- | --------- | ----------------------------------------------- | -------------------- |
-| `--color-text-strong`  | `#17143f` | Headings                                        | 17.4 on white        |
-| `--color-text`         | `#2e2d45` | Body                                            | 13.3                 |
-| `--color-text-muted`   | `#5e5d72` | Secondary text, descriptions                    | 6.4                  |
-| `--color-text-faint`   | `#757489` | Placeholders, on white only                     | 4.55                 |
-| `--color-brand-text`   | `#4b40c0` | Links (`--color-focus` is the same indigo)      | 7.5                  |
-| `--color-brand`        | `#1f1a5e` | Primary buttons, selected nav                   | 15.4 with white text |
-| `--color-brand-soft`   | `#eeebfa` | Hero, empty state, selected row                 | text 14.8            |
-| `--color-accent`       | `#ef4a2b` | Brand mark, one highlight line, dithered corner | 3.7, graphics only   |
-| `--color-border`       | `#e7e7ec` | Hairlines                                       | decorative           |
-| `--color-border-input` | `#8e8da3` | Inputs, checkboxes                              | 3.2                  |
+| Token                                  | Hex (Go Vocal name)   | Use                                                         | Contrast           |
+| -------------------------------------- | --------------------- | ----------------------------------------------------------- | ------------------ |
+| `--color-text-strong`, `--color-brand` | `#1e155d` (blue)      | Headings, primary buttons, selected nav                     | 15.9 on white      |
+| `--color-text`, `--color-brand-text`   | `#43369b` (purple-2)  | Body text, links, primary button hover                      | 9.4                |
+| `--color-text-muted`                   | `#675bb4` (purple-1)  | Secondary text, labels, italic emphasis                     | 5.6; 4.7 on lilac  |
+| `--color-bg`                           | `#faf9fd` (lilac-50)  | Page                                                        |                    |
+| `--color-surface-sunken`               | `#f4f3fc` (lilac-100) | Table header, hover, skeleton                               |                    |
+| `--color-brand-soft`, `--color-border` | `#eae8f8` (lilac-200) | Secondary button, selected row, empty state, hairlines      |                    |
+| `--color-border-strong`                | `#d5d1f1` (lilac-400) | Button and badge outlines                                   | decorative         |
+| `--color-border-input`                 | `#8b80d6`             | Inputs, checkboxes (our value, darker than the lilac scale) | 3.4                |
+| `--color-accent`                       | `#ff3e52` (cherry)    | The one mark per area                                       | 3.5, graphics only |
+| `--color-highlight`                    | `#ffbe00` (yellow)    | Graphics on navy                                            | 9.6 on navy        |
 
-Status pairs (text on tint, all above 5.7:1): success `#126b43`, warning `#8a4b00`,
-danger `#b42318`, info `#1b4fbf`.
+Status pairs (text on tint, all above 5.5:1) are ours, since Go Vocal has none: success `#126b43`,
+warning `#8a4b00`, danger `#b42318`, info `#1b4fbf`.
+
+Go Vocal has no dark theme. Ours keeps the same hues on a deep navy page; the theme toggle (HIF-84)
+switches it.
 
 SEIA stage and outcome colours are **not defined here**. They must come from the verified state
 machine of ADR-0018: each state maps to one of the four statuses or a neutral for "not started",
@@ -58,72 +62,63 @@ so a stage added later does not need a new colour.
 
 ## Type
 
-- **Inter** (variable) for everything, **JetBrains Mono** for labels. Both are open source;
-  install with `@fontsource-variable/inter` and `@fontsource-variable/jetbrains-mono` so nothing
-  loads from a third-party CDN.
-- **Display:** 36-56 px, weight 500, tracking `-0.03em`, line height 1.1. A headline may break
-  into two lines, the second in `--color-text-muted` (Oneleet's home).
-- **Section label:** mono, 12 px, uppercase, tracking `0.06em`, in a bordered tab (the
-  COMPLIANCE and SECURITY tabs on Oneleet's home). Use for table titles, panel headers, map legends.
-- **Body:** 14 px, line height 1.5, never below 12 px. Copy in empty states and onboarding may use 16 px.
+- **Chivo** (variable, roman and italic) for everything, from `@fontsource-variable/chivo`, so
+  nothing loads from a third-party CDN. Numbers and code use the system monospace.
+- **Display:** 36-56 px, weight 200, navy. An `<em>` inside a heading is set in purple italic,
+  as Go Vocal writes "Where governments _build trust_ through participation".
+- **Headings:** weight 300, navy.
+- **Body:** 16 px, weight 350, line height 1.5, purple-2. Go Vocal uses 300; we go slightly
+  heavier because the map panels set text at 12-14 px. Never below 12 px.
+- **Label:** uppercase, 12 px, weight 500, tracking `0.04em`. As an eyebrow it sits in a white pill
+  with a lilac outline (Go Vocal's "COMMUNITY ENGAGEMENT PLATFORM" badge). Table headers and map
+  legends use the same type without the pill.
 - Interface language is Spanish (`<html lang="es">`). Numbers and dates use `es-CL`.
 
-## Layout
+## Shape, space, elevation
 
-- Screens are full width with a top bar, a main area and a side-panel slot (HIF-84). Marketing
-  or onboarding pages sit in a centred column of at most 1232 px with hairlines at its edges.
-- Space comes from the 4 px scale in `packages/web/src/styles/tokens.css`. Sections are separated by hairlines or 48-64 px,
-  not by coloured blocks.
-- Breakpoints: 640 and 1024 px.
+- Corners: 10 px for buttons and inputs (`--radius-md`), 15 px for cards (`--radius-lg`), 20 px for
+  large containers (`--radius-xl`), pills for badges and nav links.
+- Space comes from the 4 px scale in `tokens.css`.
+- Shadows are navy-tinted and soft: `--shadow-sm` (0 4 16, 10 %) for cards and map panels,
+  `--shadow-lg` (0 24 48, 12 %) for hover and side panels. The primary button has a faint
+  cherry glow (`--shadow-brand`), as Go Vocal's "Schedule a demo" button does.
 
 ## Components
 
-Each one reads tokens only. Most already exist or are planned in `@hif/web/ui` (HIF-72, HIF-84);
-this table says how they should look.
+All in `@hif/web/ui`; each reads tokens only.
 
-| Component                   | Spec                                                                                                                                                                                                      |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Button**                  | Pill. Primary: `--color-brand` fill, white text, hover `--color-brand-hover`. Secondary: white, 1 px `--color-border-strong`. Ghost: text only. Optional trailing arrow icon. Height `--size-control-md`. |
-| **List row**                | Icon tile (32 px, `--color-surface-sunken`, 1 px border, `--radius-sm`), title in `--color-text-strong`, description in muted, trailing arrow. Rows separated by hairlines.                               |
-| **Section label**           | The mono tab described under Type.                                                                                                                                                                        |
-| **Status badge**            | Pill, status text on its tint, with a 6 px dot. Label always present.                                                                                                                                     |
-| **Table**                   | Hairline rows, no zebra, sticky header in `--color-surface-sunken`, 13 px, number columns right-aligned. A row opens the side panel, not a new page.                                                      |
-| **Stage tracker**           | The expediente's stages as a horizontal stepper: done = filled indigo dot, current = indigo ring with label, upcoming = gray ring. Dates under each stage. Replaces Oneleet's "Journey".                  |
-| **Deadline banner**         | For legal windows (PAC). A pill with days left and the end date, `--color-warning` under 7 days. Always shows the date as text, not only a countdown.                                                     |
-| **Card**                    | White, 1 px border, `--radius-md`, no shadow.                                                                                                                                                             |
-| **Input**                   | `--size-control-md`, 1 px `--color-border-input`, visible label above, error text below with an icon.                                                                                                     |
-| **Loading / error / empty** | Loading: skeleton rows in `--color-surface-sunken`. Error: danger-tinted panel with the reason and a retry button. Empty: one sentence and the next action, on `--color-brand-soft`.                      |
-| **Map panel**               | Light card (`--color-bg`, hairline, `--shadow-float`) floating over the map: layer list on the left, details on the right, time slider along the bottom. Structure from Global Nature Watch.              |
+| Component   | Look                                                                                                                    |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Button      | Primary: navy fill, white text, purple-2 on hover. Secondary: lilac fill and outline, navy text. Ghost: text only.      |
+| Eyebrow     | White pill, lilac outline, uppercase label type.                                                                        |
+| Heading     | Light navy; `<em>` in purple italic.                                                                                    |
+| Card, Stat  | White, lilac hairline, `--radius-lg`, `--shadow-sm`; an interactive card lifts to `--shadow-lg`.                        |
+| Badge       | Pill, status text on its tint, with a dot. Label always present.                                                        |
+| App shell   | Translucent white top bar; the product name underlined in cherry; nav links in purple, the current one in a lilac pill. |
+| Tabs        | Purple labels; the selected one navy with a cherry underline.                                                           |
+| Table       | Lilac header row in label type, hairline rows, lilac hover on actionable rows.                                          |
+| Input       | 10 px corners, `--color-border-input` outline, navy text, purple focus ring.                                            |
+| Empty state | Lilac fill, one sentence and the next action.                                                                           |
+| Map panels  | White translucent cards with a lilac hairline and `--shadow-float`, floating over the dark map.                         |
+
+Still to build: a stage tracker for the expediente and a deadline banner for participation windows.
 
 ## Map
 
-The Chile map keeps its dark basemap (it makes status colours readable and suits the globe
-view). Only the chrome around it is light. Project markers use the four status colours with
-a white 1.5 px outline so they hold up on dark terrain. Clusters use `--color-brand`.
-
-## Decoration
-
-- A dithered pixel gradient in `--color-accent` at 10-20 % opacity, in one corner of a hero or
-  empty state (Oneleet's home). Never behind text smaller than 24 px.
-- Hero and empty states: lavender wash plus one flowing line in the accent colour (Go Vocal),
-  as a background SVG.
-- No stock photos of people. Photographs of the place (a comuna, a coast) are fine.
+The Chile map keeps its dark basemap, which makes status colours readable and suits the globe view.
+Only the panels around it are light. Clusters use `--color-brand`.
 
 ## Accessibility
 
-- AA contrast for all text and 3:1 for icons, borders of controls and focus rings.
-- One focus style, `:focus-visible` with a 2 px indigo outline (in `packages/web/src/styles/tokens.css`).
+- AA contrast for all text and 3:1 for icons, control borders and focus rings, in both themes.
+- One focus style: `:focus-visible` with a 3 px purple outline.
 - `prefers-reduced-motion` zeroes the duration tokens; map fly-to animations must read them.
 - Text zooms to 200 % without loss; no information in colour alone.
 
 ## Using it
 
-1. Load `@hif/web/styles.css` once in `main.tsx` (the platform app does).
+1. `@hif/web/styles.css` is loaded once, in `main.tsx`.
 2. Read tokens through `var(--…)`. A colour, length or duration literal in `packages/web`'s
    stylesheets fails `ui.test.tsx`; the app's own CSS is held by review.
-3. Change a token value in `tokens.css`, never inline in a component. Changing the accent or the
-   primary colour goes through a PR.
-4. The system theme picks light or dark; set `data-theme` on `<html>` to force one.
-
-Open decisions for the team: the final accent and primary colours, and whether to adopt a
-component library (such as shadcn/ui or Radix) for the pieces still missing.
+3. Change a value in `tokens.css`, never inline in a component.
+4. The system theme picks light or dark; `data-theme` on `<html>` forces one.

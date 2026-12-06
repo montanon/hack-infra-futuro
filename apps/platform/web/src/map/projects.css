@@ -79,10 +79,10 @@
   border-radius: var(--radius-sm);
 }
 
-/* Section label: the mono uppercase tab from the style guide. */
+/* Section label: the uppercase badge type from the style guide. */
 .project-filters legend {
   padding: 0 var(--space-1);
-  font-family: var(--font-mono);
+  font-weight: var(--weight-medium);
   font-size: var(--text-xs);
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
@@ -157,7 +157,7 @@
 }
 
 .project-overlay-controls .data-scope {
-  font-family: var(--font-mono);
+  font-weight: var(--weight-medium);
   font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-wide);

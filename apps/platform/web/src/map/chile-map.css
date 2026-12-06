@@ -84,11 +84,11 @@
   cursor: default;
 }
 
-/* Section label: the mono uppercase tab from the style guide. */
+/* Section label: the uppercase badge type from the style guide. */
 .chile-map__relief legend,
 .chile-map__zones legend {
   padding: 0 var(--space-1);
-  font-family: var(--font-mono);
+  font-weight: var(--weight-medium);
   font-size: var(--text-xs);
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
@@ -195,11 +195,11 @@
 
 .chile-map__zone-kind {
   margin: 0;
-  font-family: var(--font-mono);
+  font-weight: var(--weight-medium);
   font-size: var(--text-xs);
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
-  color: var(--color-accent-text);
+  color: var(--color-text-muted);
 }
 
 .chile-map__zone-card dl {
