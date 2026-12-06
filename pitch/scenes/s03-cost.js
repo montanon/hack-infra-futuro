@@ -15,7 +15,9 @@
     U.el("div", { class: "cost-k", text: cfg.kicker }, r);
     var val = U.el("div", { class: "cost-v " + cfg.cls }, r);
     U.el("div", { class: "cost-s", text: cfg.sub }, r);
-    var grid = U.el("div", { class: "cal-grid" }, r);
+    /* The tiles are centred on the big number (.cost-v, whose middle is ~80 px into the row). */
+    var rows = Math.ceil(cfg.n / 13), gridH = rows * 74 - 12;
+    var grid = U.el("div", { class: "cal-grid", style: "top:" + (80 - gridH / 2) + "px" }, r);
     var tiles = U.range(cfg.n).map(function (i) {
       var t = U.el("i", { class: "cal " + cfg.cls, style: "left:" + (i % 13) * 88 + "px;top:" + Math.floor(i / 13) * 74 + "px;opacity:0" }, grid);
       return t;
@@ -45,7 +47,7 @@
 
       var card = U.el("div", { class: "card cost-card", style: "opacity:0" }, root);
       U.el("div", { class: "panel-kicker", text: C.cost_kicker_es }, card);
-      var money = U.el("div", { class: "big yellow cost-money" }, card);
+      var money = U.el("div", { class: "big red cost-money" }, card);
       U.el("div", { class: "cost-wait", text: C.cost_sub_es.replace("{wait}", U.int(wait.value)) }, card);
       var foot = U.el("div", { class: "note", style: "left:110px;right:110px;bottom:34px;opacity:0", text: C.foot_es }, root);
 
