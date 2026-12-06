@@ -15,6 +15,7 @@ Safety:
 
 import hashlib
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -31,6 +32,8 @@ from hif_docparse.engine import EncryptedError, EngineError, UnparseableError
 
 CHUNK = 1024 * 1024
 _ENCRYPTED_HINTS = ("encrypt", "passphrase", "password")
+_DRIVE = re.compile(r"[A-Za-z]:(/|$)")
+_STDERR_TAIL = 64 * 1024
 
 
 class TooLargeError(EngineError):
@@ -137,7 +140,13 @@ class _Unpacker:
             else:
                 member.skipped_reason = "archive: its entries follow"
                 inner = staging / f"n{len(self.result.members)}"
-                self.expand(file, nested, prefix=path + "/", depth=depth + 1, staging=inner)
+                try:
+                    self.expand(file, nested, prefix=path + "/", depth=depth + 1, staging=inner)
+                except EncryptedError:
+                    member.skipped_reason = "nested archive encrypted"
+                except UnparseableError:  # one damaged inner archive (or a broken docx sniffed as one) is not fatal
+                    member.skipped_reason = "nested archive damaged"
+                    self.result.complete = False
             file.unlink(missing_ok=True)
             return
         try:
@@ -174,7 +183,7 @@ def _zip_entries(archive: Path, staging: Path, budget: _Budget, result: Result) 
             name = normalize(info.filename)
             mode = info.external_attr >> 16
             if name is None:
-                yield info.filename, None, "unsafe path"
+                yield _printable(info.filename), None, "unsafe path"
             elif stat.S_IFMT(mode) not in {0, stat.S_IFREG}:  # zipfile writes bare permissions, with no type
                 yield name, None, "not a regular file"
             elif info.file_size > budget.limits.max_member_bytes:
@@ -193,16 +202,19 @@ def _copy_member(archive: zipfile.ZipFile, info: zipfile.ZipInfo, target: Path, 
     try:
         with archive.open(info) as source, target.open("wb") as out:
             while chunk := source.read(CHUNK):
-                written += len(chunk)
-                if written > budget.limits.max_member_bytes:
+                if written + len(chunk) > budget.limits.max_member_bytes:
+                    written = -1
                     break
+                written += len(chunk)
                 budget.add(len(chunk))
                 out.write(chunk)
                 budget.check_time()
     except (zipfile.BadZipFile, zlib.error, EOFError, OSError, NotImplementedError):
+        budget.total -= max(written, 0)
         target.unlink(missing_ok=True)
         return "damaged"
-    if written > budget.limits.max_member_bytes:
+    if written < 0:  # skipped: give back the bytes it had counted, so it does not use up the total
+        budget.total -= target.stat().st_size
         target.unlink(missing_ok=True)
         return "member too large"
     return None
@@ -215,65 +227,95 @@ def _bsdtar_entries(archive: Path, staging: Path, budget: _Budget, result: Resul
     out = staging / "x"
     out.mkdir()
     env = {"PATH": os.environ.get("PATH", ""), "LC_ALL": "C.UTF-8", "LANG": "C.UTF-8"}
-    with subprocess.Popen(  # noqa: S603  a fixed argv on the resolved binary; the archive is a path we named
-        [binary, "-x", "--no-same-owner", "--no-same-permissions", "-f", str(archive), "-C", str(out)],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.PIPE,
-        env=env,
-    ) as process:
+    log = staging / "bsdtar.log"  # a file, not a pipe: thousands of warnings would fill a pipe and hang bsdtar
+    with (
+        log.open("wb") as stderr,
+        subprocess.Popen(  # noqa: S603  a fixed argv on the resolved binary
+            [binary, "-x", "--no-same-owner", "--no-same-permissions", "-f", str(archive), "-C", str(out)],
+            stdout=subprocess.DEVNULL,
+            stderr=stderr,
+            env=env,
+        ) as process,
+    ):
         try:
             _watch(process, out, budget)
-        except EngineError:
+        except BaseException:
             process.kill()
             raise
-        stderr = process.stderr.read().decode("utf-8", "replace").lower() if process.stderr else ""
+    with log.open("rb") as handle:
+        handle.seek(max(log.stat().st_size - _STDERR_TAIL, 0))
+        tail = handle.read().decode("utf-8", "replace").lower()
+    _own(out)
     files = sorted(p for p in out.rglob("*") if not p.is_dir() or p.is_symlink())
     if process.returncode != 0:
-        if any(hint in stderr for hint in _ENCRYPTED_HINTS):
+        if any(hint in tail for hint in _ENCRYPTED_HINTS):
             raise EncryptedError("the archive is encrypted")
         if not files:
             raise UnparseableError("the archive is damaged")
-        result.complete = False
+        result.complete = False  # bsdtar refused some entries (a "..", a write through a link): not listed
+    sizes = {file: file.lstat().st_size for file in files}
+    budget.add(sum(sizes.values()))  # all of it is on disk now, before any nested archive expands
     for file in files:
         budget.entry()
-        name = normalize(os.fsdecode(file.relative_to(out)))
+        raw = os.fsdecode(file.relative_to(out))
+        name = normalize(raw)
         if name is None:
-            yield os.fsdecode(file.relative_to(out)), None, "unsafe path"
+            yield _printable(raw), None, "unsafe path"
         elif file.is_symlink() or not file.is_file():
             yield name, None, "not a regular file"
-        elif file.stat().st_size > budget.limits.max_member_bytes:
+        elif sizes[file] > budget.limits.max_member_bytes:
             yield name, None, "member too large"
         else:
-            budget.add(file.stat().st_size)
             yield name, file, None
+
+
+def _own(out: Path) -> None:
+    """Make every extracted file readable and every directory removable: archives can carry mode 000."""
+    for root, dirs, names in os.walk(out):
+        for name in dirs:
+            path = Path(root) / name
+            if not path.is_symlink():
+                path.chmod(0o700)
+        for name in names:
+            path = Path(root) / name
+            if not path.is_symlink():
+                path.chmod(0o600)
 
 
 def _watch(process: subprocess.Popen[bytes], out: Path, budget: _Budget) -> None:
     """Wait for bsdtar, killing it when the expanded size or entry count passes its limit, or time runs out."""
     while process.poll() is None:
         total, count = 0, 0
-        for root, _, names in os.walk(out):
+        for root, dirs, names in os.walk(out):
+            count += len(dirs) + len(names)  # directories count too: a million empty ones is a bomb
             for name in names:
-                count += 1
-                total += os.lstat(os.path.join(root, name)).st_size  # noqa: PTH118  os.walk gives strings
+                try:
+                    total += os.lstat(os.path.join(root, name)).st_size  # noqa: PTH118  os.walk gives strings
+                except FileNotFoundError:  # bsdtar replaced it as we looked
+                    continue
         if budget.total + total > budget.limits.max_total_bytes:
             raise TooLargeError(f"the archive expands past {budget.limits.max_total_bytes} bytes")
         if budget.entries + count > budget.limits.max_entries:
             raise TooLargeError(f"the archive has more than {budget.limits.max_entries} entries")
         budget.check_time()
-        time.sleep(0.1)
+        time.sleep(0.05)
 
 
 def normalize(name: str) -> str | None:
     """An entry's path as the manifest gives it: NFC, ``/`` separators, no leading ``./``. None when it could
     escape (absolute, ``..``, a drive letter) or is empty. Part of ``docparse_output``: changing it re-keys members."""
     text = unicodedata.normalize("NFC", name.replace("\\", "/"))
-    if text.startswith("/") or (len(text) > 1 and text[1] == ":"):
+    if text.startswith("/") or _DRIVE.match(text) or _printable(text) != text:  # undecodable bytes: unsafe
         return None
     parts = [part for part in PurePosixPath(text).parts if part not in {"", "."}]
     if not parts or ".." in parts:
         return None
     return "/".join(parts)
+
+
+def _printable(name: str) -> str:
+    """A name that JSON can carry: bytes that were not valid UTF-8 become U+FFFD."""
+    return name.encode("utf-8", "replace").decode("utf-8")
 
 
 def _sha256(path: Path) -> str:

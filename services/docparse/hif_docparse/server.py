@@ -155,6 +155,7 @@ def build_app(settings: Settings, leg: Leg) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        _sweep(settings)
         leg.start()
         yield
         leg.close()
@@ -268,6 +269,12 @@ async def _unpack_in(request: Request, settings: Settings, tmp: Path, started: f
     return FileResponse(bundle, media_type="application/zip", background=BackgroundTask(shutil.rmtree, tmp, True))
 
 
+def _sweep(settings: Settings) -> None:
+    """Remove unpack scratch left by a previous run (a client that left mid-download skips the cleanup)."""
+    for stale in Path(settings.work_dir or tempfile.gettempdir()).glob("docparse-unpack-*"):
+        shutil.rmtree(stale, ignore_errors=True)
+
+
 def _bundle(tmp: Path, manifest: dict[str, object]) -> Path:
     """The response: a stored (not recompressed) ZIP, ``manifest.json`` first, then ``members/<sha256>``."""
     bundle = tmp / "unpacked.zip"
@@ -275,6 +282,7 @@ def _bundle(tmp: Path, manifest: dict[str, object]) -> Path:
         out.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False, sort_keys=True))
         for member in sorted((tmp / "out" / "members").iterdir()):
             out.write(member, f"members/{member.name}")
+            member.unlink()  # the bundle holds it now: do not keep two copies on the scratch disk
     return bundle
 
 

@@ -6,6 +6,7 @@ import json
 import shutil
 import stat
 import subprocess
+import tarfile
 import zipfile
 from collections.abc import Iterator
 from pathlib import Path
@@ -84,7 +85,9 @@ def test_cp437_names_are_decoded() -> None:
     assert unpack.normalize("Anexo 3.3/Puntos de intersecci\u00f3n.kmz") == "Anexo 3.3/Puntos de intersección.kmz"
 
 
-@pytest.mark.parametrize("name", ["../evil.pdf", "/etc/evil.pdf", "a/../../evil.pdf", "C:/evil.pdf", "./"])
+@pytest.mark.parametrize(
+    "name", ["../evil.pdf", "/etc/evil.pdf", "a/../../evil.pdf", "C:/evil.pdf", "./", "bad\udcffname.pdf"]
+)
 def test_no_entry_escapes(name: str) -> None:
     assert unpack.normalize(name) is None
 
@@ -129,6 +132,22 @@ def test_nested_archives_unpack_to_the_depth_limit(tmp_path: Path) -> None:
     assert "b.zip/c.zip/hondo.pdf" not in members
 
 
+def test_a_bad_nested_archive_is_one_skipped_member(tmp_path: Path) -> None:
+    outer = zip_bytes(
+        {
+            "roto.zip": b"PK\x03\x04 truncated",
+            "cifrado.zip": zip_bytes({"x.pdf": PDF}, encrypt="x.pdf"),
+            "ok.pdf": PDF,
+        }
+    )
+    result = run(tmp_path, outer)
+    members = by_path(result)
+    assert members["roto.zip"].skipped_reason == "nested archive damaged"
+    assert members["cifrado.zip"].skipped_reason == "nested archive encrypted"
+    assert members["ok.pdf"].included
+    assert not result.complete
+
+
 def test_office_documents_and_kmz_are_documents_not_archives(tmp_path: Path) -> None:
     path = tmp_path / "x"
     path.write_bytes(zip_bytes({"word/document.xml": b"<w/>"}))
@@ -161,6 +180,34 @@ def test_a_7z_goes_through_libarchive(tmp_path: Path) -> None:
     assert members["Anexo/notas.txt"].skipped_reason == "unsupported format"
 
 
+def seven_z_from_tar(tmp_path: Path, members: list[tuple[str, bytes, int]]) -> bytes:
+    """A 7z made from a tar, so entries can carry names and modes a real file system would not allow."""
+    tar = tmp_path / "in.tar"
+    with tarfile.open(tar, "w") as archive:
+        for name, data, mode in members:
+            info = tarfile.TarInfo(name)
+            info.size, info.mode = len(data), mode
+            archive.addfile(info, io.BytesIO(data))
+    seven = tmp_path / "out.7z"
+    subprocess.run(["bsdtar", "--format", "7zip", "-cf", str(seven), f"@{tar}"], check=True)
+    return seven.read_bytes()
+
+
+@bsdtar
+def test_a_mode_000_member_is_read(tmp_path: Path) -> None:
+    result = run(tmp_path / "w", seven_z_from_tar(tmp_path, [("cerrado.pdf", PDF, 0)]))
+    assert by_path(result)["cerrado.pdf"].included
+
+
+@bsdtar
+def test_thousands_of_refused_entries_do_not_hang_bsdtar(tmp_path: Path) -> None:
+    entries = [(f"../fuera{i:04}.txt", b"x", 0o644) for i in range(3000)] + [("ok.pdf", PDF, 0o644)]
+    limits = unpack.Limits(timeout_s=60)
+    result = run(tmp_path / "w", seven_z_from_tar(tmp_path, entries), limits)
+    assert by_path(result)["ok.pdf"].included
+    assert not result.complete  # bsdtar refused the ".." entries; they are not listed
+
+
 @pytest.fixture
 def client() -> Iterator[TestClient]:
     config = settings()
@@ -187,6 +234,15 @@ def test_unpack_answers_a_zip_with_the_manifest_first(client: TestClient) -> Non
     assert manifest["source"]["media_type"] == "application/zip"
     assert manifest["docparse_output"] == "4"
     assert [(m["path"], m["included"]) for m in manifest["members"]] == [("Anexo/plano.pdf", True), ("capa.shp", False)]
+
+
+def test_unpack_leaves_no_scratch(tmp_path: Path) -> None:
+    config = settings(work_dir=str(tmp_path))
+    (tmp_path / "docparse-unpack-stale").mkdir()
+    with TestClient(build_app(config, Leg(config))) as test_client:
+        assert test_client.post("/unpack", content=zip_bytes({"a.pdf": PDF})).status_code == 200
+        assert test_client.post("/unpack", content=b"PK\x03\x04 broken").status_code == 400
+    assert not list(tmp_path.glob("docparse-unpack-*"))
 
 
 @pytest.mark.parametrize(
