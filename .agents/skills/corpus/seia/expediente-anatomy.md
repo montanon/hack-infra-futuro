@@ -153,3 +153,31 @@ of each round-1 observation: [gold-st5-icsara1.md](gold-st5-icsara1.md).
 - `scripts/fetch.py` — downloads the files hosts serve to scripts (today: `firma.sea.gob.cl`),
   one request per second.
 - `scripts/manual.py` — the human queue (`walk`, `ingest`, `checklist`) for everything else.
+
+## Extracting text from the chapter PDFs (measured 2026-12-06, HIF-36)
+
+Verified by running `scripts/dia_text_extract.py` on ST5's filed DIA (the ten PDFs of
+document row 002 in the private corpus):
+
+- **The DIA is filed as one PDF per chapter**, not one file: 8 chapter PDFs plus the
+  "inicio de ejecución" letter and the annex index — 488 pages, about 36 MB in all.
+- **Size once extracted:** ~1.45 M characters, ~148 k words, i.e. roughly 200k-360k
+  tokens depending on the estimator — more than a 128k-token context window, so
+  extraction must be per chapter/section, never the whole DIA at once.
+- **`pdftotext -layout` extracts all 488 pages in ~1.7 s** on a laptop; every page of
+  the DIA body carries an embedded text layer (zero scan-only pages).
+- **Headings are numbered** `x.y` / `x.y.z` inside each chapter, so regex splitting
+  works — but each heading also appears in the chapter's table of contents (dot
+  leaders, sometimes wrapped across two lines) and chapter 10 numbers with a trailing
+  dot (`10.1.`). Chapter 3 uses unnumbered uppercase headings, so numbering-based
+  splitting degrades there to one block. Known limitation of the keep-last-occurrence
+  rule: a numbered non-heading line later in the body (a table row or list item like
+  `1.2 Capacidad de diseño`) overwrites the real heading and splits the section at
+  the wrong place — check output against section counts when a chapter matters.
+  Annexes ship as ZIPs (ST5: one annex ZIP is
+  162 MB) and were not downloaded; they are the most likely source of scanned pages.
+- **Scans happen in filings, not in the DIA body:** the invalidation filing of case
+  2143763121 (57 pp) has one fully image-only page; `pdftotext` returns it empty and
+  `tesseract -l spa` (tessdata_fast, 2.3 MB download) OCRs it cleanly in seconds at
+  200 dpi. `tesseract` ships without Spanish data on a stock install: `spa` must be
+  added first.
