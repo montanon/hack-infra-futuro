@@ -23,8 +23,7 @@ def pyTuple (xs : List String) : String :=
 
 def row (t : Transition) : String :=
   s!"    Transition(State.{t.source.py.toUpper}, Event.{t.event.py.toUpper}, Actor.{t.actor.py.toUpper}, " ++
-  s!"State.{t.target.py.toUpper}, {pyStr t.legalSource}, {pyTuple t.guards}, {if t.inferred then "True" else "False"}, " ++
-  s!"{pyTuple t.sets}, {pyTuple t.clears}),"
+  s!"State.{t.target.py.toUpper}, {pyStr t.legalSource}, {pyTuple t.guards}, {if t.inferred then "True" else "False"}),"
 
 def body : String :=
   "\"\"\"The SEIA workflow kernel, generated from the Lean transition table (ADR-0018).\"\"\"\n\n" ++
@@ -34,7 +33,7 @@ def body : String :=
   enumClass "Event" "What happens to a case." (Event.all.map Event.py) ++ "\n\n" ++
   "@dataclass(frozen=True)\nclass Transition:\n    \"\"\"One row: from source, actor fires event and the case moves to target.\"\"\"\n\n" ++
   "    source: State\n    event: Event\n    actor: Actor\n    target: State\n    legal_source: str\n" ++
-  "    guards: tuple[str, ...]\n    inferred: bool\n    sets: tuple[str, ...]\n    clears: tuple[str, ...]\n\n\n" ++
+  "    guards: tuple[str, ...]\n    inferred: bool\n\n\n" ++
   "@dataclass(frozen=True)\nclass Rejection:\n    \"\"\"Why a step is not allowed, and the rule that says so (None: no rule has this event here).\"\"\"\n\n" ++
   "    reason: str\n    legal_source: str | None\n\n\n" ++
   "TERMINAL: frozenset[State] = frozenset({" ++ ", ".intercalate ((State.all.filter (·.terminal)).map fun st => s!"State.{st.py.toUpper}") ++ "})\n" ++
@@ -58,9 +57,6 @@ def body : String :=
   "        allowed = \", \".join(sorted({t.actor.value for t in rows}))\n" ++
   "        return Rejection(f\"{actor.value} may not {event.value} a case in state {state.value}; only {allowed}\", rows[0].legal_source)\n" ++
   "    return Rejection(f\"{event.value} is not allowed in state {state.value}\", None)\n\n\n" ++
-  "def facts_after(row: Transition, facts: frozenset[str]) -> frozenset[str]:\n" ++
-  "    \"\"\"The case's facts after `row`'s step, as `Seia.Transition.factsAfter`: its clears removed, its sets added.\"\"\"\n" ++
-  "    return (facts - frozenset(row.clears)) | frozenset(row.sets)\n\n\n" ++
   "def transition(\n    state: State, event: Event, actor: Actor, facts: frozenset[str] = frozenset()\n) -> State | Rejection:\n" ++
   "    \"\"\"The state `step` leads to, or its rejection.\"\"\"\n" ++
   "    result = step(state, event, actor, facts)\n" ++

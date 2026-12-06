@@ -16,6 +16,7 @@ transaction (``DatabaseService.transaction()``). A rejected step changes nothing
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from enum import StrEnum
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -29,6 +30,66 @@ SYSTEM_ACTORS = frozenset({fsm.Actor.CLOCK})
 MAX_PAGE = 100
 UNIQUE_VIOLATION = "23505"
 KERNEL_ROLES = frozenset(a.value for a in fsm.Actor if a not in SYSTEM_ACTORS)
+
+
+class Window(StrEnum):
+    """A participation window of a case: the PAC, the indigenous consultation, a new round."""
+
+    PAC = "pac"
+    PCPI = "pcpi"
+    NEW_ROUND = "new_participation_round"
+
+
+_OPENS: dict[Window, frozenset[str]] = {
+    Window.PAC: frozenset({fsm.Event.OPEN_PAC}),
+    Window.PCPI: frozenset({fsm.Event.OPEN_PCPI}),
+    Window.NEW_ROUND: frozenset({fsm.Event.OPEN_NEW_PARTICIPATION_ROUND}),
+}
+_CLOSES: dict[Window, frozenset[str]] = {
+    Window.PAC: frozenset({fsm.Event.CLOSE_PAC, fsm.Event.PAC_PERIOD_ENDS}),
+    Window.PCPI: frozenset({fsm.Event.CLOSE_PCPI}),
+    Window.NEW_ROUND: frozenset({fsm.Event.CLOSE_NEW_PARTICIPATION_ROUND}),
+}
+DERIVED_FACTS = frozenset({"participation_closed"})
+"""Guard facts computed from the history at each step, never stored nor taken from a caller."""
+
+
+def participation_closed(
+    history: Sequence[CaseEvent],
+    facts: Iterable[str],
+    kind: Window | None = None,
+    opened_on: datetime | None = None,
+) -> bool:
+    """No participation window of ``kind`` (any kind when None) is open, from the case's steps.
+
+    An EIA's PAC is open from admission until it closes (Ley 19.300 art. 29); a DIA's only once the
+    SEA orders it (art. 30 bis). A PCPI and a new round are open from their opening step to their
+    closing one (RSEIA arts. 85, 92, 96). With ``opened_on``, the window opened on that date: only
+    steps from then on count, so a close before it does not close it. One derivation for the case
+    service and the participation windows (HIF-168; docs/design/data-model.md, derived facts).
+    """
+    kinds = list(Window) if kind is None else [kind]
+    return not any(_window_open(history, frozenset(facts), k, opened_on) for k in kinds)
+
+
+def _window_open(history: Sequence[CaseEvent], facts: frozenset[str], kind: Window, opened_on: datetime | None) -> bool:
+    is_open = opened_on is not None or (kind is Window.PAC and "is_eia" in facts)
+    for event in history:
+        if event.kind != "step" or event.event is None:
+            continue
+        if opened_on is not None and (event.occurred_at or event.recorded_at) < opened_on:
+            continue
+        if event.event in _OPENS[kind]:
+            is_open = True
+        elif event.event in _CLOSES[kind]:
+            is_open = False
+    return is_open
+
+
+def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str]) -> frozenset[str]:
+    """The facts a step is judged on: ``facts`` without the derived ones, plus those derived now."""
+    given = frozenset(facts) - DERIVED_FACTS
+    return given | ({"participation_closed"} if participation_closed(history, given) else frozenset())
 
 
 class CaseNotFoundError(LookupError):
@@ -178,7 +239,8 @@ def apply_event(
     if (earlier := repo.by_key(case_id, idempotency_key)) is not None:
         return _first_outcome(case, earlier, event, actor)
     state = fsm.State(case.state)
-    result = fsm.step(state, event, actor, frozenset(case.facts) | frozenset(facts))
+    known = guard_facts(repo.history(case_id), frozenset(case.facts) | frozenset(facts))
+    result = fsm.step(state, event, actor, known)
     if isinstance(result, fsm.Rejection):
         raise StepRejectedError(result)
     version = case.version
@@ -201,11 +263,7 @@ def apply_event(
             )
             repo.append_event(step)
             if not repo.compare_and_set(
-                case_id,
-                expected_version=version,
-                state=result.target.value,
-                kernel_sha256=fsm.KERNEL_SHA256,
-                facts=fsm.facts_after(result, frozenset(case.facts)),
+                case_id, expected_version=version, state=result.target.value, kernel_sha256=fsm.KERNEL_SHA256
             ):
                 raise StaleCaseError(f"case {case_id} changed since version {version}; reload and retry")
             fanout.on_step(session, case, step, result, actions=_moves_from(result.target), triggered_by=triggered_by)

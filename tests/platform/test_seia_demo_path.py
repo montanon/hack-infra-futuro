@@ -30,6 +30,7 @@ def test_after_the_evaluador_closes_the_pac_the_sea_may_issue_the_ice(session: S
     for n, (event, actor) in enumerate([(E.ISSUE_ICSARA, A.SEA), (E.FILE_ADENDA, A.TITULAR), (E.CLOSE_PAC, A.SEA)]):
         case = cases.apply_event(session, case.id, event, actor, idempotency_key=f"demo-{n}")
 
-    ice = [e for e in cases.enabled_events(S(case.state), A.SEA, case.facts) if e.event is E.ISSUE_ICE]
+    known = cases.guard_facts(cases.history(session, case.id), case.facts)  # as the cases router does
+    ice = [e for e in cases.enabled_events(S(case.state), A.SEA, known) if e.event is E.ISSUE_ICE]
     assert [e.missing_guards for e in ice] == [()]
     assert cases.apply_event(session, case.id, E.ISSUE_ICE, A.SEA, idempotency_key="demo-ice").state == S.ICE_ISSUED

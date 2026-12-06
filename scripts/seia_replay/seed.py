@@ -34,7 +34,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from sqlmodel import col
 
-from hif_db.models import Document, Expediente, Icsara, Observation, ParticipationProcess
+from hif_db.models import CaseEvent, Document, Expediente, Icsara, Observation, ParticipationProcess, SeiaCase
 from hif_db.service import DatabaseService
 from platform_api.services import cases
 from platform_api.services import seia_fsm_gen as fsm
@@ -43,10 +43,20 @@ from scripts.seia_replay.replay import CASES, replay
 
 ROOT = Path(__file__).resolve().parents[2]
 KIMAL = "2160211381"
+CERRILLOS = "2143763121"
+ST5 = "2161802015"
+EDCSCL11 = "2152236746"
 GOLD_DIR = ROOT / ".agents" / "skills" / "corpus" / "seia" / "gold"
 # The corpus gold for each round we have one for: (expediente, ICSARA sequence) -> CSV.
-GOLD: Mapping[tuple[str, int], Path] = {(KIMAL, 1): GOLD_DIR / "kimal-icsara1.csv"}
-ICSARA_MARK = "(ICSARA)"
+# Cerrillos and EDCSCL11 have no gold set.
+GOLD: Mapping[tuple[str, int], Path] = {
+    (KIMAL, 1): GOLD_DIR / "kimal-icsara1.csv",
+    (ST5, 1): GOLD_DIR / "st5-icsara1.csv",
+    (ST5, 2): GOLD_DIR / "st5-icsara2.csv",  # the ICSARA complementario
+}
+# An ICSARA by what it is, not by an "(ICSARA)" tag: ST5's complementario is filed without the tag.
+ICSARA_PREFIX = "informe consolidado"
+ICSARA_WORDS = "solicitud de aclaraciones"
 MODE = "replay"
 SIMULATION_REASON = "simulación de demostración a partir del caso real"
 SIMULATION_DAYS = 30
@@ -62,11 +72,17 @@ class Window:
     closes_on: date | None
 
 
+# Real windows only, from the corpus (.agents/skills/corpus/seia/); a window that never opened is not listed.
+# Cerrillos: PAC requested 2019-08-19 and refused (Res. 0532, 2019-09-09; reposición rejected): none.
+# ST5: "Fin Participación Ciudadana" 2024-08-22 (official Plazos view); the opening date is not in the corpus
+#   (the 2024-07-05 resolution decided the requests; that the PAC opened is inferred), so it stays None.
+# EDCSCL11: PAC requested 2021-08-16, no resolution in the file, then withdrawn: none.
 WINDOWS: Mapping[str, Sequence[Window]] = {
     KIMAL: (
         Window("pac", None, date(2023, 11, 13), None),
         Window("pac_new_round", 1, date(2024, 11, 27), date(2025, 1, 17)),
-    )
+    ),
+    ST5: (Window("pac", None, None, date(2024, 8, 22)),),
 }
 
 
@@ -83,6 +99,11 @@ class Simulation:
 SIMULATIONS: Mapping[str, Simulation] = {
     # An en dash, as the project names it. admitted: an EIA with its PAC open, before any ICSARA.
     KIMAL: Simulation("Kimal \u2013 Lo Aguirre (simulación)", fsm.State.ADMITTED, frozenset({"is_eia"})),
+    # The DIAs at admitted with their PAC open: a DIA's PAC opens only when requested and granted, so the
+    # simulation assumes it was; the assumption row says it is a simulation.
+    CERRILLOS: Simulation("Cerrillos Data Center (simulación)", fsm.State.ADMITTED, frozenset({"is_dia"})),
+    ST5: Simulation("Datacenter ST5 (simulación)", fsm.State.ADMITTED, frozenset({"is_dia"})),
+    EDCSCL11: Simulation("Data Center EDCSCL11 (simulación)", fsm.State.ADMITTED, frozenset({"is_dia"})),
 }
 
 
@@ -157,11 +178,25 @@ def _icsara(session: Session, expediente_id: int, sequence: int, doc: Doc) -> Ic
     return icsara
 
 
+def is_icsara(doc_type: str) -> bool:
+    name = doc_type.lower()
+    return name.startswith(ICSARA_PREFIX) and ICSARA_WORDS in name
+
+
+def gold_key(obs_id: str) -> tuple[str, str]:
+    """(chapter, number) from a gold key, one rule for every gold set:
+    ``K1-I-0005`` -> (I, 5), ``R1-C1-001`` -> (1, 1), ``R2-C10-10.3`` -> (10, 10.3)."""
+    parts = obs_id.split("-")
+    chapter = parts[1].removeprefix("C") if parts[1][1:].isdigit() else parts[1]
+    number = parts[-1]
+    return chapter, str(int(number)) if number.isdigit() else number
+
+
 def _gold_rows(path: Path) -> list[tuple[str, str, str]]:
-    """(obs_key, chapter, number) per gold row; the number is the key's last part, as printed."""
+    """(obs_key, chapter, number) per gold row."""
     with path.open(encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(handle))
-    return [(r["obs_id"], r["chapter"], str(int(r["obs_id"].rsplit("-", 1)[1]))) for r in rows]
+    return [(r["obs_id"], *gold_key(r["obs_id"])) for r in rows]
 
 
 def _observations(session: Session, icsara: Icsara, gold: Path) -> int:
@@ -203,15 +238,26 @@ def _window(session: Session, expediente_id: int, window: Window) -> Participati
     return process
 
 
-def _simulation(session: Session, real: Expediente, demo: Simulation, today: date) -> int:
-    """The demo expediente, its case at an open PAC and the open window; the existing ones on a re-run."""
-    sim = session.scalars(
-        select(Expediente).where(
-            col(Expediente.project_id) == real.project_id,
-            col(Expediente.origin) == "platform",
-            col(Expediente.name) == demo.name,
+def simulation_expedientes(session: Session, real: Expediente, name: str) -> list[Expediente]:
+    """A demo's simulation expedientes, newest first: a reset adds one and keeps the old."""
+    return list(
+        session.scalars(
+            select(Expediente)
+            .where(
+                col(Expediente.project_id) == real.project_id,
+                col(Expediente.origin) == "platform",
+                col(Expediente.name) == name,
+            )
+            .order_by(col(Expediente.id).desc())
         )
-    ).first()
+    )
+
+
+def _simulation(session: Session, real: Expediente, demo: Simulation, today: date, *, fresh: bool = False) -> int:
+    """The demo expediente, its case at an open PAC and the open window: the newest existing ones on a
+    re-run; with ``fresh`` (a reset), a new expediente and case, the old ones left exactly as they are."""
+    existing = [] if fresh else simulation_expedientes(session, real, demo.name)
+    sim = existing[0] if existing else None
     if sim is None:
         sim = Expediente(project_id=real.project_id, origin="platform", name=demo.name, instrument=real.instrument)
         session.add(sim)
@@ -228,9 +274,26 @@ def _simulation(session: Session, real: Expediente, demo: Simulation, today: dat
         state=demo.state,
         expediente_id=sim.id,
         facts=demo.facts,
-        assumption=cases.Assumption(SIMULATION_REASON, f"seed:simulation:{real.seia_id}"),
+        assumption=cases.Assumption(SIMULATION_REASON, f"seed:simulation:{real.seia_id}:{sim.id}"),
     )
     return case.id
+
+
+def _replay_case(session: Session, stored: Expediente) -> SeiaCase:
+    """The expediente's replay case, opened before its first document. A case imported from the SEIA
+    snapshot (opened at its listed state, no step) cannot take the record's steps: refuse it."""
+    case = cases.find_case(session, expediente_id=stored.id, mode=MODE)
+    if case is None:
+        return cases.open_case(session, mode=MODE, state=fsm.State.TO_BE_FILED, expediente_id=stored.id)
+    imported = case.state != fsm.State.TO_BE_FILED.value and not session.scalar(
+        select(col(CaseEvent.id)).where(col(CaseEvent.case_id) == case.id, col(CaseEvent.kind) == "step").limit(1)
+    )
+    if imported:
+        raise SeedError(
+            f"expediente {stored.seia_id} already has an imported case ({case.id}, {case.state}): "
+            "the seed owns the benchmark expedientes, so the project import must skip them"
+        )
+    return case
 
 
 def seed_case(
@@ -242,6 +305,7 @@ def seed_case(
     windows: Mapping[str, Sequence[Window]] = WINDOWS,
     simulations: Mapping[str, Simulation] = SIMULATIONS,
     today: date | None = None,
+    fresh_simulation: bool = False,
 ) -> SeedReport:
     """Replay ``expediente`` onto its stored replay case, inside the caller's transaction."""
     if expediente not in CASES:
@@ -253,9 +317,7 @@ def seed_case(
         raise SeedError(f"{error}: check out the private data/seia submodule") from error
     report = replay(expediente, docs, meta.kind, meta.rca)
     stored = _expediente(session, expediente)
-    case = cases.find_case(session, expediente_id=stored.id, mode=MODE) or cases.open_case(
-        session, mode=MODE, state=fsm.State.TO_BE_FILED, expediente_id=stored.id
-    )
+    case = _replay_case(session, stored)
     before = case.version
     for step in report.steps:
         case = cases.apply_event(
@@ -268,7 +330,7 @@ def seed_case(
             system=step.actor in cases.SYSTEM_ACTORS,
             occurred_at=step.doc.date,
         )
-    rounds = [d for d in docs if d.part == "evaluacion" and ICSARA_MARK in d.doc_type]
+    rounds = [d for d in docs if d.part == "evaluacion" and is_icsara(d.doc_type)]
     observations = 0
     for sequence, doc in enumerate(rounds, start=1):
         icsara = _icsara(session, stored.id, sequence, doc)
@@ -277,7 +339,11 @@ def seed_case(
     for window in windows.get(expediente, ()):
         _window(session, stored.id, window)
     demo = simulations.get(expediente)
-    simulation = None if demo is None else _simulation(session, stored, demo, today or datetime.now(SANTIAGO).date())
+    simulation = (
+        None
+        if demo is None
+        else _simulation(session, stored, demo, today or datetime.now(SANTIAGO).date(), fresh=fresh_simulation)
+    )
     return SeedReport(
         expediente=expediente,
         case_id=case.id,

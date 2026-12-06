@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     num_threads: int = 4
     work_dir: str = ""  # where each child gets its own scratch directory; empty means the system temp directory
     artifacts_path: str = ""  # prefetched models; empty means docling's own cache (development only)
+    unpack_max_total_bytes: int = 2 * 1024**3  # an archive expanding past this is 413 (a zip bomb)
+    unpack_max_entries: int = 5000
+    unpack_max_depth: int = 3  # archives inside archives are unpacked down to this depth
+    unpack_timeout_s: float = 600.0
 
     def output_config(self) -> dict[str, object]:
         """The settings that change what a parse returns, as opposed to how it runs."""
@@ -33,6 +37,7 @@ class Settings(BaseSettings):
             "ocr_langs": list(self.ocr_langs),
             "osd_min_confidence": self.osd_min_confidence,
             "table_structure": self.table_structure,
+            "unpack_max_depth": self.unpack_max_depth,
         }
 
     def config_sha256(self) -> str:
