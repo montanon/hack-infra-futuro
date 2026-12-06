@@ -84,6 +84,11 @@ worse than today.
   both.
 - `actor_has_standing` becomes per recurso. The kernel keeps one fact name, so the server computes it
   for the step being taken.
+- **Needed first for the facts derived per caller:** a stored step (`case_event`) records the kernel
+  role (`actor`) and an optional `party_id`, not who took it. To derive "this caller filed the
+  reclamación" or "this caller sent observations", each step and each observation must record its
+  caller. That means a migration, and a choice between the token's subject and a `party`, which is part
+  of this decision. The declared and found facts don't need it.
 - We must watch that nobody adds a row without its legal source. A test checks that every row cites a
   source and names an actor, and that a step request carrying facts is still refused
   (`tests/platform/test_case_actor_identity.py`, J-25).
