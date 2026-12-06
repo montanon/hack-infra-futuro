@@ -62,7 +62,7 @@ Comment for the SEIA benchmark issue or project:
 
 New issue, "Benchmark runner: score the checker against ST5's ICSARA":
 
-> Run our checker on ST5's original DIA (`data/seia/docs/2161802015/evaluacion/002_*`) and
+> Run our checker on ST5's original DIA (`data/seia/docs/2161802015/evaluacion/002_Declaración_de_impacto_ambiental_DIA/`) and
 > score its findings against the 26 round-1 ICSARA observations labelled catchable before
 > filing (`.agents/skills/corpus/seia/gold-st5-icsara1.md`). Output: caught X of 26, with
 > the matching per observation, so the demo shows a measured number.
