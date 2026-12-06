@@ -9,6 +9,7 @@ from hif_db.models import _base  # noqa: F401  # sets the naming convention befo
 from hif_db.models.blob import BLOB_CONTENT_TYPES, Blob
 from hif_db.models.case import CaseEvent, SeiaCase
 from hif_db.models.document import Document, DocumentFile, DocumentRecipient, DocumentType, Party
+from hif_db.models.document_text import ParsedPage, ParseRun, TextChunk
 from hif_db.models.evaluation import (
     Adenda,
     ExpedientePermit,
@@ -78,6 +79,8 @@ __all__ = [
     "Organization",
     "OrganizationAlias",
     "OrganizationMember",
+    "ParseRun",
+    "ParsedPage",
     "ParticipationProcess",
     "Party",
     "Pas",
@@ -95,5 +98,6 @@ __all__ = [
     "SeiaCase",
     "SourceRecord",
     "SourceRecordEntity",
+    "TextChunk",
     "Typology",
 ]
