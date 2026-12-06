@@ -61,6 +61,10 @@ const CLIPS = [
     viewport: { width: 1024, height: 576 }, run: recordGuia,
   },
   {
+    id: "intro", title_es: "Mapa", caption_es: "Todos los proyectos del SEIA; vuelas a Kimal.",
+    viewport: { width: 1024, height: 576 }, run: recordIntro,
+  },
+  {
     id: "journey", title_es: "Titular, evaluador y vecino",
     caption_es: "Una toma: la empresa presenta con el agente, el SEA revisa con el agente, el vecino observa.",
     viewport: { width: 1024, height: 576 }, run: recordJourney,
@@ -435,6 +439,50 @@ async function recordMapa(page, mark) {
   await spot(page, ficha);
   await glide(page, ficha);
   await page.waitForTimeout(2000);
+}
+
+// ---- intro: the map, then a slow flight into Kimal (the opener of the 90 s demo) -------------
+
+async function recordIntro(page, mark) {
+  await page.goto(`${web}/?screen=mapa`);
+  await page.getByText(/\d+ proyectos/).first().waitFor({ timeout: 30000 });
+  const url = await page.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name).find((n) => /deps\/maplibre-gl\.js/.test(n)));
+  if (!url) throw new Error("no encontré maplibre-gl entre los recursos (¿servidor de desarrollo de Vite?)");
+  await page.evaluate(async (u) => {
+    const m = await import(u);
+    const M = (m.default || m).Map;
+    for (const k of ["_render", "triggerRepaint", "fire"]) {
+      const o = M.prototype[k];
+      M.prototype[k] = function (...a) { window.__recMap = this; return o.apply(this, a); };
+    }
+  }, url);
+  await humanMove(page, 700, 330);
+  await page.waitForFunction(() => window.__recMap && window.__recMap.loaded());
+  await page.evaluate(() => { window.__recMap.jumpTo({ center: [-74.2, -31.5], zoom: 4.5, pitch: 0, bearing: 0 }); });
+  await page.waitForTimeout(3500);
+  mark.start();
+  // A slow drift first, so the opening frame is already moving.
+  await page.evaluate(() => { window.__recMap.easeTo({ center: [-73.4, -28.5], zoom: 4.85, duration: 1500, easing: (t) => t * (2 - t) }); });
+  await page.waitForTimeout(1300);
+  await page.evaluate((c) => { window.__recMap.flyTo({ center: c, zoom: 11.2, pitch: 0, bearing: 0, speed: 1.5, curve: 1.45, essential: true }); }, KIMAL.lnglat);
+  await humanMove(page, 560, 300);
+  // Mark the cut point: the camera has landed; the reach for the marker starts at once.
+  await page.waitForFunction(() => !window.__recMap.isMoving(), null, { timeout: 20000 });
+  const pt = await page.evaluate((c) => {
+    const m = window.__recMap; const at = m.project(c);
+    const fs = m.queryRenderedFeatures([[at.x - 160, at.y - 160], [at.x + 160, at.y + 160]]).filter((f) => f.geometry && f.geometry.type === "Point");
+    let best = at, d = Infinity;
+    for (const f of fs) { const p = m.project(f.geometry.coordinates); const dd = Math.hypot(p.x - at.x, p.y - at.y); if (dd < d) { d = dd; best = p; } }
+    return { x: best.x, y: best.y };
+  }, KIMAL.lnglat);
+  const canvas = await page.getByTestId("chile-map-canvas").boundingBox();
+  await humanMove(page, canvas.x + pt.x, canvas.y + pt.y);
+  await page.mouse.down(); await page.waitForTimeout(90); await page.mouse.up();
+  await page.getByText(KIMAL.name).first().waitFor();
+  await page.waitForTimeout(300);
+  const ficha = page.getByRole("region", { name: "Ficha del proyecto" });
+  await spot(page, ficha);
+  await page.waitForTimeout(1500);
 }
 
 // ---- clip 2: the titular's pre-filing review ("Nuevo ingreso") -----------------------------

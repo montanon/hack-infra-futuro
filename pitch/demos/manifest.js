@@ -32,6 +32,13 @@ Pitch.demos = {
       "seconds": 26
     },
     {
+      "id": "intro",
+      "clip": "clips/intro",
+      "title_es": "Mapa",
+      "caption_es": "Todos los proyectos del SEIA; vuelas a Kimal.",
+      "seconds": 6.7
+    },
+    {
       "id": "journey",
       "clip": "clips/journey",
       "title_es": "Titular, evaluador y vecino",
