@@ -8,7 +8,7 @@ from datetime import datetime
 from functools import lru_cache
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, ValidationError
 
@@ -16,13 +16,11 @@ from hif_db.repositories.case_uploads import Upload
 from hif_documents.settings import object_store_from_settings
 from hif_documents.storage import ObjectStore
 from platform_api.api.auth import CallerDep
-from platform_api.api.deps import UNAUTHENTICATED, DbDep, ReadDep
-from platform_api.api.routers.cases import READ_ONLY, READ_ONLY_MODE
+from platform_api.api.deps import UNAUTHENTICATED, CaseId, DbDep, ReadDep
 from platform_api.services import auth, case_documents, cases
 from platform_api.services.case_documents import NOT_QUEUED, DocumentKind, ParseState
 
 router = APIRouter(tags=["documents"])
-CaseId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 
 
 @lru_cache(maxsize=1)
@@ -98,7 +96,7 @@ def list_case_documents(case_id: CaseId, session: ReadDep) -> list[CaseDocumentO
     },
     responses={
         **UNAUTHENTICATED,
-        403: {"description": "Only the titular uploads to a case"},
+        403: {"description": "The account has no verified e-mail, or is not the titular (only the titular uploads)"},
         404: {"description": "No such case"},
         409: {"description": "The case is a read-only replay of a real expediente"},
         413: {"description": "Larger than 200 MB"},
@@ -126,8 +124,8 @@ async def upload_case_document(
             mode = cases.get_case(session, case_id).mode
         except cases.CaseNotFoundError as exc:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    if mode == READ_ONLY_MODE:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=READ_ONLY)
+    if mode == cases.READ_ONLY_MODE:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=cases.READ_ONLY)
     try:
         received = await case_documents.receive(request.stream())
     except case_documents.TooLargeError as exc:

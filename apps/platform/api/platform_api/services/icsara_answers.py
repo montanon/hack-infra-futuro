@@ -14,7 +14,6 @@ from hif_db.repositories.icsara_reads import IcsaraWithObservations
 from platform_api.services import cases, icsara
 
 MAX_ANSWER = 20_000  # characters; an Adenda answer is a few paragraphs, its annexes go in the PDF
-READ_ONLY_MODE = "replay"
 
 
 class IcsaraNotOnCaseError(LookupError):
@@ -50,7 +49,7 @@ def save(
     session: Session, case_id: int, icsara_id: int, observation_id: int, *, text: str, answered_by: str
 ) -> Answer | None:
     """Save the answer (``None`` when blank text cleared it)."""
-    if cases.get_case(session, case_id).mode == READ_ONLY_MODE:
+    if cases.get_case(session, case_id).mode == cases.READ_ONLY_MODE:
         raise CaseReadOnlyError("El expediente real es de solo lectura")
     found = _round(session, case_id, icsara_id)
     if observation_id not in {o.id for o in found.observations}:

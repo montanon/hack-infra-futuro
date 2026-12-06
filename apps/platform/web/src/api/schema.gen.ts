@@ -1928,7 +1928,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Only the titular uploads to a case */
+      /** @description The account has no verified e-mail, or is not the titular (only the titular uploads) */
       403: {
         headers: {
           [name: string]: unknown;

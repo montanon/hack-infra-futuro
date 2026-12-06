@@ -3344,7 +3344,7 @@
             "description": "No valid Cognito access token"
           },
           "403": {
-            "description": "Only the titular uploads to a case"
+            "description": "The account has no verified e-mail, or is not the titular (only the titular uploads)"
           },
           "404": {
             "description": "No such case"

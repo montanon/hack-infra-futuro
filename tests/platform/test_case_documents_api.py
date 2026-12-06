@@ -19,7 +19,7 @@ from platform_api.api.routers.documents import get_object_store
 from platform_api.services import case_documents, cases
 from platform_api.services import seia_fsm_gen as fsm
 from platform_api.services.auth import AuthDisabled
-from tests.platform.test_icsara_answers import RoleAuthenticator
+from tests.platform.roles import RoleAuthenticator
 
 PDF = b"%PDF-1.7\n1 0 obj <<>> endobj\ntrailer <<>>\n%%EOF\n"
 HEADERS = {"Content-Type": "application/pdf"}

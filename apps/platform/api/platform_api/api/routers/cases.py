@@ -23,8 +23,6 @@ from platform_api.services import auth, cases, participation
 from platform_api.services.seia_fsm_gen import Actor, State
 
 router = APIRouter()
-READ_ONLY_MODE = "replay"
-READ_ONLY = "El expediente real es de solo lectura"
 """A replay case is the SEIA's record, the one simulations fork from: no step is taken on it by request."""
 
 
@@ -35,7 +33,7 @@ def _case_out(session: Session, case_id: int, actor: Actor | None) -> CaseOut:
     # Stored facts plus those derived for a step taken now (HIF-168, HIF-162).
     known = cases.guard_facts(history, case.facts, on=cases.legal_day(None))
     # A real expediente (replay) is read-only: it offers no step (a step on it is refused, 409).
-    read_only = case.mode == READ_ONLY_MODE
+    read_only = case.mode == cases.READ_ONLY_MODE
     enabled = cases.offered_events(state, actor, known) if actor is not None and not read_only else []
     return CaseOut(
         id=case.id,
@@ -136,8 +134,8 @@ def apply_case_event(case_id: CaseId, payload: CaseEventIn, db: DbDep, caller: C
         )
     try:
         with db.transaction() as session:
-            if cases.get_case(session, case_id).mode == READ_ONLY_MODE:
-                return _conflict(READ_ONLY)
+            if cases.get_case(session, case_id).mode == cases.READ_ONLY_MODE:
+                return _conflict(cases.READ_ONLY)
             cases.apply_event(
                 session,
                 case_id,
