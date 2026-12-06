@@ -14,8 +14,8 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 
-from platform_api.services.seia_fsm_gen import Event, Rejection, State, Transition, step
-from scripts.seia_replay.doc_types import ADMITS, NotModelled, Skip, Step, classify
+from platform_api.services.seia_fsm_gen import Event, Rejection, State, Transition, regime_fact, step
+from scripts.seia_replay.doc_types import ADMITS, OPENS_INVALIDACION, NotModelled, Skip, Step, classify
 from scripts.seia_replay.manifest import Doc, read_case
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -103,6 +103,7 @@ def _record(report: CaseReport, accepted: Transition, asserts: frozenset[str]) -
 def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.UNRECORDED) -> CaseReport:
     """Fire each document's event in date order, from a case about to be filed.
 
+    Each step is judged under the law in force on its document's date (ADR-0033).
     A document's asserted facts hold for its own step only. Participation (PAC, PCPI) is open from
     the document that opens it to the one that closes it, as the record shows, even when the kernel
     rejected either: the guard `participation_closed` then reflects the record, not a gap.
@@ -111,7 +112,11 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
     state = State.TO_BE_FILED
     base = frozenset({"is_dia" if kind == "dia" else "is_eia"})
     open_participation: Counter[str] = Counter()
-    admitted = {(d.part, d.group) for d in docs if d.part == "recursos" and ADMITS.match(d.doc_type)}
+    admitted = {
+        (d.part, d.group)
+        for d in docs
+        if d.part == "recursos" and (ADMITS.match(d.doc_type) or OPENS_INVALIDACION.match(d.doc_type))
+    }
     for n, doc in enumerate(docs, start=1):
         mapping = classify(doc, kind)
         if isinstance(mapping, Skip):
@@ -129,7 +134,7 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
             open_participation[mapping.closes] -= 1  # a closing document closes before its guard is checked
         closed = {"participation_closed"} if not +open_participation else set()
         asserts = mapping.asserts | (mapping.if_admitted if (doc.part, doc.group) in admitted else frozenset())
-        facts = frozenset(base | asserts | closed)
+        facts = frozenset(base | asserts | closed | {regime_fact(doc.date.date())})  # ADR-0033
         if mapping.opens:
             open_participation[mapping.opens] += 1
         results = [step(state, event, mapping.actor, facts) for event in _events(mapping, rca, expediente)]
