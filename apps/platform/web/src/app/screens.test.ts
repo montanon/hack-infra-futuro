@@ -12,4 +12,8 @@ describe("the screen list", () => {
   it("offers the component gallery in development builds only", () => {
     expect(SCREENS.some((s) => s.id === "galeria")).toBe(import.meta.env.DEV);
   });
+
+  it("has no similares screen of its own: the report lives inside the map view (HIF-46)", () => {
+    expect(SCREENS.some((s) => s.id === "similares")).toBe(false);
+  });
 });

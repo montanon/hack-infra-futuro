@@ -3,8 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SimilaresQuery, SimilaresResult } from "@/api/client";
-import type { FakeMap } from "@/test/fakeMaplibre";
-import { FakeMarker, instances } from "@/test/fakeMaplibre";
+import { FakeMap, FakeMarker, instances } from "@/test/fakeMaplibre";
 import { emptyReport, fullReport } from "@/test/similaresFixtures";
 
 import { SimilaresConsulta } from "./SimilaresConsulta";
@@ -24,20 +23,17 @@ vi.mock("maplibre-gl", async () => {
 
 type Load = (q: SimilaresQuery) => Promise<SimilaresResult>;
 
-function lastMap(): FakeMap {
-  const map = instances[instances.length - 1];
-  if (!map) throw new Error("expected the component to construct a map");
-  return map;
+/** The map view's already-built map: the consulta attaches to it, it never builds its own. */
+function makeMap(): FakeMap {
+  return new FakeMap({});
 }
 
-/** Renders the consulta and carries its map through `load`, the moment it is usable. */
-function renderReady(load: Load): FakeMap {
-  render(<SimilaresConsulta load={load} />);
-  const map = lastMap();
-  act(() => {
-    map.emit("load");
-  });
-  return map;
+/**
+ * Renders the consulta on a fake map. `as never` is how the repo hands a structural fake to
+ * the maplibre-typed prop (same convention as ProjectOverlay.test) — never a real map in tests.
+ */
+function renderConsulta(map: FakeMap, load: Load) {
+  return render(<SimilaresConsulta map={map as never} load={load} />);
 }
 
 function dblclick(map: FakeMap, lng: number, lat: number) {
@@ -56,15 +52,26 @@ describe("SimilaresConsulta", () => {
     FakeMarker.instances.length = 0;
   });
 
+  it("attaches to the map it is given instead of building one of its own", () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    const map = makeMap();
+    renderConsulta(map, load);
+
+    // One construction: the test's own. The consulta adds no second map instance.
+    expect(instances).toHaveLength(1);
+  });
+
   it("takes the map's double-click away from zooming, so the gesture means consulta", () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
-    const map = renderReady(load);
+    const map = makeMap();
+    renderConsulta(map, load);
     expect(map.doubleClickZoom.disabled).toBe(true);
   });
 
   it("fires the consulta for the double-clicked point and the chosen tipología", async () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
-    const map = renderReady(load);
+    const map = makeMap();
+    renderConsulta(map, load);
     chooseTipologia();
     dblclick(map, -70.9, -33.1);
 
@@ -74,7 +81,8 @@ describe("SimilaresConsulta", () => {
 
   it("marks the chosen point visibly, on the map and in words", () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
-    const map = renderReady(load);
+    const map = makeMap();
+    renderConsulta(map, load);
     chooseTipologia();
     dblclick(map, -70.9, -33.1);
 
@@ -86,7 +94,8 @@ describe("SimilaresConsulta", () => {
 
   it("redoes the consulta on another double-click, moving the one marker instead of adding", async () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
-    const map = renderReady(load);
+    const map = makeMap();
+    renderConsulta(map, load);
     chooseTipologia();
     dblclick(map, -70.9, -33.1);
     await screen.findByText("Informe de proyectos similares");
@@ -100,7 +109,8 @@ describe("SimilaresConsulta", () => {
 
   it("refuses the consulta while no tipología is chosen", () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
-    const map = renderReady(load);
+    const map = makeMap();
+    renderConsulta(map, load);
     dblclick(map, -70.9, -33.1);
 
     expect(load).not.toHaveBeenCalled();
@@ -115,7 +125,8 @@ describe("SimilaresConsulta", () => {
           resolve = res;
         })
     );
-    const map = renderReady(load);
+    const map = makeMap();
+    renderConsulta(map, load);
     chooseTipologia();
     dblclick(map, -70.9, -33.1);
 
@@ -129,7 +140,8 @@ describe("SimilaresConsulta", () => {
 
   it("shows an API failure as an error, never as an empty report", async () => {
     const load = () => Promise.reject(new Error("No se pudo cargar el informe de proyectos similares"));
-    const map = renderReady(load);
+    const map = makeMap();
+    renderConsulta(map, load);
     chooseTipologia();
     dblclick(map, -70.9, -33.1);
 
@@ -141,7 +153,8 @@ describe("SimilaresConsulta", () => {
 
   it("renders an empty result as a report with coverage, not as an error", async () => {
     const load = () => Promise.resolve(emptyReport());
-    const map = renderReady(load);
+    const map = makeMap();
+    renderConsulta(map, load);
     chooseTipologia();
     dblclick(map, -70.9, -33.1);
 
@@ -153,7 +166,8 @@ describe("SimilaresConsulta", () => {
 
   it("offers no coordinate inputs: the map is the input", () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
-    renderReady(load);
+    const map = makeMap();
+    renderConsulta(map, load);
 
     expect(screen.queryByLabelText("Latitud")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Longitud")).not.toBeInTheDocument();
@@ -162,11 +176,8 @@ describe("SimilaresConsulta", () => {
 
   it("removes the marker and restores the zoom gesture when it unmounts", () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
-    const { unmount } = render(<SimilaresConsulta load={load} />);
-    const map = lastMap();
-    act(() => {
-      map.emit("load");
-    });
+    const map = makeMap();
+    const { unmount } = renderConsulta(map, load);
     chooseTipologia();
     dblclick(map, -70.9, -33.1);
 

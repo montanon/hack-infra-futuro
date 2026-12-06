@@ -80,6 +80,11 @@ export class FakeMap {
     return this;
   }
 
+  removeControl(control: unknown): this {
+    this.controls = this.controls.filter((c) => c !== control);
+    return this;
+  }
+
   addSource(id: string, source: unknown): this {
     this.sources.set(id, source);
     this.callOrder.push("addSource");
