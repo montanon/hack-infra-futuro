@@ -4,24 +4,36 @@ A repository takes a session and never commits: the caller's ``DatabaseService.t
 so several repositories can change data in one transaction.
 
 Upserts key on the model's natural key (a full, non-partial unique constraint over ``natural_key``)
-and never overwrite ``insert_only`` columns. When the table has ``content_sha256``, a row whose hash
-did not change is left alone, so re-running an unchanged import writes nothing.
+and never overwrite ``insert_only`` columns. A row that did not change is left alone, so re-running an
+unchanged import writes nothing and counts every row as unchanged:
+
+- when the table has the ``hash_column`` (``content_sha256`` by default) and the row carries a hash,
+  the hashes are compared;
+- otherwise the columns the update would set are compared (``updated_at`` aside);
+- a table whose every column is part of the key, or insert-only, has nothing to update: a conflict
+  is a no-op.
+
+``updated_at`` is set to ``now()`` only when a row really changes. A column the row leaves as ``None``
+but the table fills with a server default (``created_at``, ``updated_at``, ``{}`` JSONB) is sent as
+``DEFAULT``, so the default applies instead of a NULL.
 """
 
 from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
-from sqlalchemy import ColumnElement, Select, Table, func, literal_column, select
+from sqlalchemy import ColumnElement, Select, Table, and_, func, literal_column, or_, select, tuple_
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.dml import ReturningInsert
+from sqlalchemy.sql.elements import ColumnClause
 from sqlmodel import SQLModel
 
 from hif_db import spatial
 
-CONTENT_HASH = "content_sha256"
 UPDATED_AT = "updated_at"
+# The SQL keyword DEFAULT, usable per row inside a multi-row VALUES list.
+DEFAULT: ColumnClause[Any] = literal_column("DEFAULT")
 # Postgres takes at most 65535 bind parameters per statement; batches are split to stay under it.
 MAX_BIND_PARAMS = 65_535
 
@@ -37,6 +49,8 @@ class BaseRepository[ModelT: SQLModel]:
     model: type[ModelT]
     natural_key: ClassVar[tuple[str, ...]] = ()
     insert_only: ClassVar[frozenset[str]] = frozenset({"id", "created_at"})
+    # The column holding the hash of a row's content; a table without it is compared column by column.
+    hash_column: ClassVar[str | None] = "content_sha256"
     # The geography column the spatial helpers query (a GiST-indexed geography(...,4326)), if any.
     geo_column: ClassVar[str | None] = None
 
@@ -70,7 +84,7 @@ class BaseRepository[ModelT: SQLModel]:
             raise ValueError(f"limit must be at least 1, got {limit}")
         if offset < 0:
             raise ValueError(f"offset must not be negative, got {offset}")
-        stmt = select(self.model).order_by(self._pk()).limit(limit).offset(offset)
+        stmt = select(self.model).order_by(*self._order()).limit(limit).offset(offset)
         return list(self.session.scalars(stmt))
 
     # ── spatial ──────────────────────────────────────────────────────────────────
@@ -166,6 +180,16 @@ class BaseRepository[ModelT: SQLModel]:
 
         A batch must not repeat a natural key: Postgres cannot update one row twice in a statement.
         """
+        return self._write(objs, update=True)
+
+    def insert_missing(self, objs: Iterable[ModelT]) -> UpsertResult:
+        """Insert the rows whose natural key is not stored yet; never touch a stored row. For a source
+        that only fills gaps another, authoritative source left (the KMZ after the snapshot)."""
+        return self._write(objs, update=False)
+
+    # ── internals ────────────────────────────────────────────────────────────────
+
+    def _write(self, objs: Iterable[ModelT], *, update: bool) -> UpsertResult:
         rows = [self._values(obj) for obj in objs]
         if not rows:
             return UpsertResult(inserted=0, updated=0, unchanged=0)
@@ -173,39 +197,48 @@ class BaseRepository[ModelT: SQLModel]:
         inserted = updated = 0
         per_batch = max(1, MAX_BIND_PARAMS // len(rows[0]))
         for start in range(0, len(rows), per_batch):
-            flags = [row[0] for row in self.session.execute(self._upsert_stmt(rows[start : start + per_batch]))]
+            stmt = self._upsert_stmt(rows[start : start + per_batch], update=update)
+            flags = [row[0] for row in self.session.execute(stmt)]
             inserted += sum(flags)
             updated += len(flags) - sum(flags)
         # The rows in the session's identity map are now stale; reload them on next access.
         self.session.expire_all()
         return UpsertResult(inserted=inserted, updated=updated, unchanged=len(rows) - inserted - updated)
 
-    # ── internals ────────────────────────────────────────────────────────────────
-
-    def _upsert_stmt(self, rows: list[dict[str, Any]]) -> ReturningInsert[bool]:
+    def _upsert_stmt(self, rows: list[dict[str, Any]], *, update: bool = True) -> ReturningInsert[bool]:
         table = self._table()
         stmt = insert(table).values(rows)
-        skip = self.insert_only | set(self._natural_key()) | {c.key for c in table.primary_key}
-        assignments: dict[str, Any] = {c.key: stmt.excluded[c.key] for c in table.columns if c.key not in skip}
-        if UPDATED_AT in assignments:
-            assignments[UPDATED_AT] = func.now()
-        where = None
-        if CONTENT_HASH in table.c:
-            where = table.c[CONTENT_HASH].is_distinct_from(stmt.excluded[CONTENT_HASH])
         # xmax is 0 on a freshly inserted row version and non-zero on an updated one.
         inserted = (literal_column("xmax") == literal_column("0")).label("inserted")
-        if not assignments:
+        skip = self.insert_only | set(self._natural_key()) | {c.key for c in table.primary_key} | {UPDATED_AT}
+        content = [c.key for c in table.columns if c.key not in skip]
+        if not update or not content:
             return stmt.on_conflict_do_nothing(index_elements=list(self.natural_key)).returning(inserted)
+        assignments: dict[str, Any] = {key: stmt.excluded[key] for key in content}
+        if UPDATED_AT in table.c and UPDATED_AT not in self.insert_only:
+            assignments[UPDATED_AT] = func.now()
+        changed = tuple_(*(table.c[k] for k in content)).is_distinct_from(tuple_(*(stmt.excluded[k] for k in content)))
+        if self.hash_column is not None and self.hash_column in table.c:
+            stored, given = table.c[self.hash_column], stmt.excluded[self.hash_column]
+            # Compare hashes when the row brings one; a row without a hash is compared by its columns.
+            changed = or_(and_(given.is_not(None), stored.is_distinct_from(given)), and_(given.is_(None), changed))
         return stmt.on_conflict_do_update(
-            index_elements=list(self.natural_key), set_=assignments, where=where
+            index_elements=list(self.natural_key), set_=assignments, where=changed
         ).returning(inserted)
 
     def _values(self, obj: ModelT) -> dict[str, Any]:
         """The row's column values. A surrogate primary key always comes from the database; a natural one
-        (part of ``natural_key``, such as a comuna's code) is sent like any other key column."""
+        (part of ``natural_key``, such as a comuna's code) is sent like any other key column. ``None`` in a
+        column with a server default is sent as ``DEFAULT``."""
         table = self._table()
         surrogate = {c.key for c in table.primary_key} - set(self.natural_key)
-        return {c.key: getattr(obj, c.key) for c in table.columns if c.key not in surrogate}
+        values: dict[str, Any] = {}
+        for c in table.columns:
+            if c.key in surrogate:
+                continue
+            value = getattr(obj, c.key)
+            values[c.key] = DEFAULT if value is None and c.server_default is not None else value
+        return values
 
     def _refuse_repeated_keys(self, rows: list[dict[str, Any]]) -> None:
         names = self._natural_key()
@@ -233,5 +266,10 @@ class BaseRepository[ModelT: SQLModel]:
         return self._table().c[self.geo_column]
 
     def _pk(self) -> Any:
-        (pk,) = self._table().primary_key.columns
-        return pk
+        pks = list(self._table().primary_key.columns)
+        if len(pks) != 1:
+            raise TypeError(f"{self.model.__name__} has a composite primary key: look rows up with get_by_key")
+        return pks[0]
+
+    def _order(self) -> list[Any]:
+        return list(self._table().primary_key.columns)
