@@ -23,12 +23,13 @@ vi.mock("maplibre-gl", async () => {
   };
 });
 
-const { listSimilares, overlays } = vi.hoisted(() => ({
+const { listSimilares, getExpediente, overlays } = vi.hoisted(() => ({
   listSimilares: vi.fn(),
+  getExpediente: vi.fn(),
   overlays: [] as object[],
 }));
 // The data edge reads the typed client; the HTTP boundary is what these tests stub.
-vi.mock("@/api/client", () => ({ listSimilares }));
+vi.mock("@/api/client", () => ({ listSimilares, getExpediente }));
 // deck.gl needs WebGL; what matters here is that the overlay control reaches the map.
 vi.mock("@deck.gl/maplibre", () => ({
   MapLibreOverlay: class {
