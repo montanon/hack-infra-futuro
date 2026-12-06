@@ -91,9 +91,20 @@ describe("the command", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hif-bin-"));
     const link = path.join(dir, "hif-new-feature");
     fs.symlinkSync(path.join(import.meta.dirname, "feature.js"), link);
+    fs.mkdirSync(path.join(dir, "src", "app"), { recursive: true });
+    fs.writeFileSync(path.join(dir, "src", "app", "screens.tsx"), "");
     const out = execFileSync(process.execPath, [link, "proyectos"], { cwd: dir, encoding: "utf8" });
     expect(out).toContain('id: "proyectos"');
     expect(fs.existsSync(path.join(dir, "src", "features", "proyectos", "index.ts"))).toBe(true);
+  });
+
+  it("refuses to run outside an app's folder", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hif-bin-"));
+    const script = path.join(import.meta.dirname, "feature.js");
+    const run = spawnSync(process.execPath, [script, "proyectos"], { cwd: dir, encoding: "utf8" });
+    expect(run.status).toBe(1);
+    expect(run.stderr).toMatch(/app's folder/);
+    expect(fs.existsSync(path.join(dir, "src"))).toBe(false);
   });
 
   it("fails with a message on a bad name", () => {

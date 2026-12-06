@@ -27,11 +27,14 @@ export function useScreen(screens: Screen[]) {
   const go = useCallback(
     (id: string) => {
       const next = screens.find((s) => s.id === id);
-      if (!next) return;
-      window.history.pushState(null, "", `?screen=${encodeURIComponent(id)}`);
+      if (!next || next === current) return;
+      // Only `screen` changes: a feature's own parameters and the hash stay in the address.
+      const address = new URL(window.location.href);
+      address.searchParams.set("screen", id);
+      window.history.pushState(null, "", address);
       setCurrent(next);
     },
-    [screens]
+    [screens, current]
   );
 
   return { current, go };

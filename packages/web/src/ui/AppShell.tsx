@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { isShown } from "./cx";
+
 interface AppShellProps {
   /** The product's name or mark, at the start of the top bar. */
   brand: ReactNode;
@@ -17,7 +19,7 @@ interface AppShellProps {
 /** The frame every screen sits in: top bar, main area, optional side panel. */
 export function AppShell({ brand, nav, actions, panel, bleed = false, children }: AppShellProps) {
   return (
-    <div className="hif-shell" data-panel={panel !== undefined}>
+    <div className="hif-shell" data-panel={isShown(panel)}>
       <header className="hif-shell__bar">
         <div className="hif-shell__brand">{brand}</div>
         {nav}

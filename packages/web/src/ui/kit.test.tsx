@@ -12,6 +12,7 @@ import {
   Table,
   Tabs,
   TextInput,
+  restoreTheme,
   ThemeToggle,
 } from ".";
 
@@ -242,5 +243,88 @@ describe("ThemeToggle", () => {
     fireEvent.click(button);
     expect(document.documentElement.dataset.theme).toBeUndefined();
     expect(screen.getByRole("button", { name: /Tema: sistema/ })).toBeInTheDocument();
+  });
+});
+
+describe("review fixes", () => {
+  it("AppShell leaves no panel column for a null or false panel", () => {
+    const { container, rerender } = render(
+      <AppShell brand="P" panel={null}>
+        x
+      </AppShell>
+    );
+    expect(container.querySelector(".hif-shell")).toHaveAttribute("data-panel", "false");
+    rerender(
+      <AppShell brand="P" panel={false}>
+        x
+      </AppShell>
+    );
+    expect(container.querySelector(".hif-shell")).toHaveAttribute("data-panel", "false");
+  });
+
+  it("Table does not open the row when a control inside it is used", () => {
+    const onRowClick = vi.fn();
+    const onButton = vi.fn();
+    render(
+      <Table
+        caption="T"
+        columns={[
+          {
+            key: "a",
+            header: "A",
+            render: (r: Row) => (
+              <button type="button" onClick={onButton}>
+                {r.name}
+              </button>
+            ),
+          },
+        ]}
+        rows={rows}
+        rowKey={(r) => r.id}
+        onRowClick={onRowClick}
+      />
+    );
+    const button = screen.getByRole("button", { name: "Línea Kimal" });
+    fireEvent.click(button);
+    fireEvent.keyDown(button, { key: "Enter" });
+    expect(onButton).toHaveBeenCalledTimes(1);
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+
+  it("Table opens a focused row with Space too", () => {
+    const onRowClick = vi.fn();
+    render(
+      <Table
+        caption="T"
+        columns={[{ key: "a", header: "A", render: (r: Row) => r.name }]}
+        rows={rows}
+        rowKey={(r) => r.id}
+        onRowClick={onRowClick}
+      />
+    );
+    fireEvent.keyDown(screen.getByRole("row", { name: /Línea Kimal/ }), { key: " " });
+    expect(onRowClick).toHaveBeenCalledWith(rows[1]);
+  });
+
+  it("ThemeToggle still renders when storage throws", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new DOMException("blocked", "SecurityError");
+    });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    render(<ThemeToggle />);
+    const button = screen.getByRole("button", { name: /Tema: sistema/ });
+    fireEvent.click(button);
+    expect(document.documentElement.dataset.theme).toBe("light");
+  });
+
+  it("restoreTheme applies the stored theme before the first render", () => {
+    localStorage.setItem("hif-theme", "dark");
+    delete document.documentElement.dataset.theme;
+    restoreTheme();
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    localStorage.clear();
+    delete document.documentElement.dataset.theme;
   });
 });

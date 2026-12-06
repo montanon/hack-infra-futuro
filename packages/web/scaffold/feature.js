@@ -155,6 +155,12 @@ const invoked = process.argv[1];
 if (invoked && fs.realpathSync(invoked) === fs.realpathSync(import.meta.filename)) {
   const name = process.argv[2] ?? "";
   try {
+    check(name);
+    if (!fs.existsSync(path.join(process.cwd(), "src", "app", "screens.tsx"))) {
+      throw new Error(
+        "Run this in the app's folder (the one with src/app/screens.tsx), e.g. apps/platform/web."
+      );
+    }
     const dir = writeFeature(path.join(process.cwd(), "src"), name);
     console.log(`Created ${path.relative(process.cwd(), dir)}/. Add this entry to SCREENS in src/app/screens.tsx:
 

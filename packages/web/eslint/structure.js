@@ -136,6 +136,12 @@ export const structureRule = {
     const { src, legacy = [] } = /** @type {{ src: string, legacy?: string[] }} */ (
       context.options[0]
     );
+    // A legacy entry may only name an old folder: declaring a level legacy would switch it off.
+    for (const folder of legacy) {
+      if (LEVELS.has(folder) || folder === "main" || folder === "root") {
+        throw new Error(`hif/structure: "${folder}" is a level and cannot be legacy ${ADR}.`);
+      }
+    }
     const from = place(src, context.filename);
     if (from === null || legacy.includes(from.level)) return {};
     const name = from.rest[0] ?? "";

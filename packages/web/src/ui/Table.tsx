@@ -1,4 +1,4 @@
-import type { KeyboardEvent, ReactNode } from "react";
+import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 
 import { EmptyState } from "./EmptyState";
 
@@ -16,16 +16,33 @@ interface TableProps<T> {
   columns: Column<T>[];
   rows: T[];
   rowKey: (row: T) => string;
-  /** Makes each row open something: by click, or Enter when focused. */
+  /** Makes each row open something: by click, or Enter or Space when the row has focus. */
   onRowClick?: (row: T) => void;
   empty?: ReactNode;
+}
+
+const CONTROLS = "a, button, input, select, textarea, label, [role=button]";
+
+/** Whether a click landed on an interactive element inside the row. */
+function inControl(target: EventTarget, row: EventTarget) {
+  if (!(target instanceof Element) || !(row instanceof Element)) return false;
+  const control = target.closest(CONTROLS);
+  return control !== null && row.contains(control);
 }
 
 /** Rows of records. With no rows it shows its empty state, never a bare header. */
 export function Table<T>({ caption, columns, rows, rowKey, onRowClick, empty }: TableProps<T>) {
   if (rows.length === 0) return <>{empty ?? <EmptyState title="Sin resultados" />}</>;
-  const open = (event: KeyboardEvent, row: T) => {
-    if (event.key === "Enter") onRowClick?.(row);
+  // Only the row's own click or key opens it: a link or button inside a cell keeps its action.
+  const onClick = (event: MouseEvent, row: T) => {
+    if (onRowClick && !inControl(event.target, event.currentTarget)) onRowClick(row);
+  };
+  const onKeyDown = (event: KeyboardEvent, row: T) => {
+    if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) {
+      return;
+    }
+    event.preventDefault();
+    onRowClick?.(row);
   };
   return (
     <div className="hif-table-wrap">
@@ -44,19 +61,19 @@ export function Table<T>({ caption, columns, rows, rowKey, onRowClick, empty }: 
           {rows.map((row) => (
             <tr
               key={rowKey(row)}
-              data-actionable={onRowClick !== undefined}
+              data-actionable={onRowClick ? true : undefined}
               tabIndex={onRowClick ? 0 : undefined}
               onClick={
                 onRowClick
-                  ? () => {
-                      onRowClick(row);
+                  ? (event) => {
+                      onClick(event, row);
                     }
                   : undefined
               }
               onKeyDown={
                 onRowClick
                   ? (event) => {
-                      open(event, row);
+                      onKeyDown(event, row);
                     }
                   : undefined
               }

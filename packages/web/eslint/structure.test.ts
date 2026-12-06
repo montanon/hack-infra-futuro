@@ -76,6 +76,26 @@ describe("hif/structure", () => {
   });
 });
 
+describe("the legacy option", () => {
+  it.each([["features"], ["app"], ["api"], ["lib"], ["main"]])(
+    "refuses to declare the level %s legacy",
+    async (level) => {
+      const lint = new ESLint({
+        cwd: APP,
+        overrideConfigFile: true,
+        overrideConfig: structureConfig({
+          src: path.join(APP, "src"),
+          project: path.join(APP, "tsconfig.json"),
+          legacy: [level],
+        }),
+      });
+      await expect(lint.lintFiles([path.join(APP, "src/app/App.tsx")])).rejects.toThrow(
+        /cannot be legacy/
+      );
+    }
+  );
+});
+
 describe("ui/ stays domain-free", () => {
   it("accepts react and its own files", async () => {
     expect(await problems(uiLint, path.join(FIXTURES, "ui/Fine.tsx"))).toEqual([]);

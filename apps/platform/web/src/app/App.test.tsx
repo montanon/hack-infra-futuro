@@ -43,6 +43,25 @@ describe("App", () => {
     expect(await screen.findByText("pantalla uno")).toBeInTheDocument();
   });
 
+  it("keeps the address's other parameters and hash when it switches screens", async () => {
+    at("?screen=uno&proyecto=42#etapas");
+    render(<App screens={SCREENS} />);
+    fireEvent.click(screen.getByRole("link", { name: "Dos" }));
+    expect(await screen.findByText("pantalla dos")).toBeInTheDocument();
+    const address = new URL(window.location.href);
+    expect(address.searchParams.get("screen")).toBe("dos");
+    expect(address.searchParams.get("proyecto")).toBe("42");
+    expect(address.hash).toBe("#etapas");
+  });
+
+  it("adds no history entry when the current screen is chosen again", () => {
+    at("?screen=uno");
+    render(<App screens={SCREENS} />);
+    const before = window.history.length;
+    fireEvent.click(screen.getByRole("link", { name: "Uno" }));
+    expect(window.history.length).toBe(before);
+  });
+
   it("switches screens from the nav without a reload, and Back returns", async () => {
     render(<App screens={SCREENS} />);
     fireEvent.click(screen.getByRole("link", { name: "Dos" }));
