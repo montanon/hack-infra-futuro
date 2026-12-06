@@ -1,7 +1,7 @@
 /* Scene 7: the platform today. Plays the recorded clips listed in demos/manifest.js (written by
    tools/record-demos.mjs), one beat per clip, caption from the manifest. Only clips that exist
-   are shown, and nothing here is mocked: with no clip the scene shows a placeholder that says where the
-   clips go (C.slots_es), so the slot is never skipped by accident. */
+   are shown, and nothing here is mocked: with no clip the scene announces the live demo and lists the
+   views it will show (C.slots_es), so the slot is never skipped by accident. */
 (function () {
   "use strict";
   var U = Pitch.util;
@@ -10,24 +10,24 @@
   var starts = [], total = 0;
   clips.forEach(function (c) { starts.push(total); total += Math.round((c.seconds || 8) * 1000); });
 
+  /* No clips yet: the demo is given live from the app, so the slide only announces it. */
   function placeholder(root) {
-    var title = U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.ph_sub_es + "</small>" }, root);
-    U.el("span", { class: "tag yellow demo-tag", text: C.ph_tag_es }, root);
-    var frames = C.slots_es.map(function (s, i) {
-      var f = U.el("div", { class: "ph-frame", style: "left:" + (110 + (i % 2) * 880) + "px;top:" + (210 + Math.floor(i / 2) * 330) + "px;opacity:0" }, root);
-      U.el("div", { class: "ph-play" }, f);
+    var head = U.el("div", { class: "live-head", style: "opacity:0" }, root);
+    U.el("span", { class: "live-dot" }, head);
+    U.el("span", { text: C.ph_title_es }, head);
+    var sub = U.el("div", { class: "live-sub", text: C.ph_sub_es, style: "opacity:0" }, root);
+    var items = C.slots_es.map(function (s, i) {
+      var f = U.el("div", { class: "card live-item", style: "left:" + (110 + i * 435) + "px;opacity:0" }, root);
       U.el("b", { text: (i + 1) + ". " + s.name }, f);
       U.el("span", { class: "note", text: s.what }, f);
-      U.el("code", { text: "pitch/demos/clips/" + s.file + ".mp4" }, f);
       return f;
     });
-    var where = U.el("div", { class: "ph-where", style: "opacity:0", html: C.ph_where_es }, root);
-    var tl = Pitch.timeline({ lengthMs: 6000 });
-    tl.at(0, 500, function (e) { title.style.opacity = e; });
-    frames.forEach(function (f, i) {
-      tl.at(300 + i * 450, 600, function (e) { f.style.opacity = e; f.style.transform = "scale(" + U.lerp(0.96, 1, e) + ")"; }, { ease: "cubicOut" });
+    var tl = Pitch.timeline({ lengthMs: 4000 });
+    tl.at(0, 700, function (e) { head.style.opacity = e; head.style.transform = "scale(" + U.lerp(0.96, 1, e) + ")"; }, { ease: "cubicOut" });
+    tl.at(500, 700, function (e) { sub.style.opacity = e; });
+    items.forEach(function (f, i) {
+      tl.at(1100 + i * 350, 600, function (e) { f.style.opacity = e; f.style.transform = "translateY(" + (1 - e) * 20 + "px)"; }, { ease: "cubicOut" });
     });
-    tl.at(2600, 700, function (e) { where.style.opacity = e; });
     return { timeline: tl, destroy: function () {} };
   }
   Pitch.scene({

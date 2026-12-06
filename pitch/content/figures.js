@@ -15,7 +15,10 @@ Pitch.data.figures = {
   "G5": {"value": null, "lat": -29.5116, "lon": -71.2015, "label_es": "La Higuera", "conf": "second-hand", "calc": null},
   "G2": {"value": null, "lat": -29.4942, "lon": -71.3268, "label_es": "Puerto (Totoralillo Norte)", "conf": "second-hand", "calc": null},
   "D1": {"value": null, "date": "2013-09-13", "label_es": "ingreso del EIA", "conf": "official", "calc": null},
-  "D2": {"value": 1231, "unit": "observaciones", "label_es": "observaciones ciudadanas", "conf": "official", "calc": null},
+  "D2": {"value": 1231, "unit": "observaciones", "agencies": 27, "label_es": "observaciones ciudadanas", "conf": "official", "calc": null},
   "D10": {"value": 2500, "unit": "US$ M", "label_es": "inversión al ingreso", "conf": "second-hand", "calc": null},
-  "D11": {"value": 13.2, "unit": "años", "rejections": 3, "asOf": "2026-12-06", "label_es": "desde el ingreso", "conf": "second-hand", "calc": {"from": "D1", "to": "2026-12-06"}}
+  "D11": {"value": 13.2, "unit": "años", "rejections": 3, "asOf": "2026-12-06", "label_es": "desde el ingreso", "conf": "second-hand", "calc": {"from": "D1", "to": "2026-12-06"}},
+  "T6": {"value": 77, "unit": "% de los proyectos", "label_es": "fuera del plazo legal, 2025", "conf": "second-hand", "calc": null},
+  "T10": {"value": 660, "unit": "observaciones", "reports": 120, "label_es": "observaciones descartadas por improcedentes en un año", "conf": "second-hand", "calc": null},
+  "C5": {"value": 40000, "unit": "empleos", "operation": 23000, "label_es": "empleos esperando: construcción y operación", "conf": "second-hand", "calc": null}
 };

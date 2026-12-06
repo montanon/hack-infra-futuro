@@ -32,10 +32,10 @@
 
       var over = U.svg("svg", { width: 1920, height: 1080, viewBox: "0 0 1920 1080", style: "left:0;top:0" }, root); // dots and leaders above the page tiles
       var counters = [
-        { key: "years", label: C.years_es, cls: "blue" }, { key: "rej", label: C.rejections_es, cls: "red" },
-        { key: "obs", label: C.obs_es, cls: "yellow" }, { key: "usd", label: C.usd_es, cls: "green" },
+        { key: "years", label: C.years_es, cls: "blue", w: 700, x: 110 },
+        { key: "obs", label: C.obs_es, cls: "yellow", w: 480, x: 850 }, { key: "agencies", label: C.agencies_es, cls: "green", w: 440, x: 1370 },
       ].map(function (c, i) {
-        var card = U.el("div", { class: "card counter", style: "left:" + (110 + i * 424) + "px;top:190px;opacity:0" }, root);
+        var card = U.el("div", { class: "card counter" + (c.key === "years" ? " hero" : ""), style: "left:" + c.x + "px;width:" + c.w + "px;top:190px;opacity:0" }, root);
         c.num = U.el("div", { class: "big " + c.cls, text: "0" }, card);
         U.el("div", { class: "note", text: c.label }, card);
         c.card = card;
@@ -65,22 +65,19 @@
       at(0, 800, function (e) { title.style.opacity = e; counters.forEach(function (c, i) { c.card.style.opacity = U.sub(e, i * 0.12, 0.6 + i * 0.12); }); });
       at(200, 900, function (e) { axis.setAttribute("stroke-dasharray", e < 1 ? (X1 - X0) * e + " 3000" : "none"); });
       at(0, 400, function (e) { pages.forEach(function (p) { p.style.opacity = e; p.style.transform = "scale(" + U.lerp(0.8, 1, e) + ")"; }); });
-      at(1000, 700, function (e) { byKey.usd.num.textContent = U.int(Pitch.fig("D10").value * e); }, { ease: "cubicOut" });
+      at(1000, 700, function (e) { byKey.agencies.num.textContent = U.int(Pitch.fig("D2").agencies * e); }, { ease: "cubicOut" });
       at(SWEEP[0], SWEEP[1], function (e, u) {
         var x = xOf(u);
         head.setAttribute("cx", x); head.setAttribute("opacity", u > 0 && u < 1 ? 1 : 0);
         prog.setAttribute("x2", x);
-        var rej = 0;
         evs.forEach(function (v) {
           var a = Math.min(v.f, 0.965), r = d3.easeCubicOut(U.sub(u, a, a + 0.035));
           v.dot.setAttribute("opacity", r > 0 ? 1 : 0); v.stem.setAttribute("opacity", r > 0 ? 1 : 0); v.dot.setAttribute("r", 12 * (r > 0 ? 0.6 + 0.4 * d3.easeBackOut(r) : 0));
           v.lead.setAttribute("stroke-dashoffset", 600 * (1 - r));
           v.card.style.opacity = r;
           v.card.style.transform = "translateY(" + (v.up ? 1 : -1) * (1 - r) * 24 + "px) scale(" + U.lerp(0.92, 1, r) + ")";
-          if (v.e.committee && r > 0) rej++;
         });
-        byKey.rej.num.textContent = String(rej);
-        byKey.years.num.textContent = U.dec((u * DAYS) / 365.25, 1);
+        byKey.years.num.textContent = U.dec((u * DAYS) / 365.25, 1) + " " + C.years_unit_es;
         var obs = evs[1];
         byKey.obs.num.textContent = U.int(Pitch.fig("D2").value * d3.easeCubicOut(U.sub(u, 0, obs.f + 0.03)));
       });

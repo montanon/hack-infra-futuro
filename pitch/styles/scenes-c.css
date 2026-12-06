@@ -1,0 +1,66 @@
+/* Scenes of the 3-minute cut: money at stake, cost, people, savings headline, live demo, close */
+.bg-blue { background: var(--c-blue); } .bg-yellow { background: var(--c-yellow); } .bg-red { background: var(--c-red); } .bg-green { background: var(--c-green); }
+/* Dominga: the years counter leads */
+.counter.hero .big { font-size: 96px; }
+/* What is at stake */
+.mbase { left: 110px; right: 110px; height: 3px; background: var(--c-line); }
+.mcol { width: 520px; }
+.mcol-k { font-size: var(--text-md); font-weight: var(--weight-bold); }
+.mcol-v { font-size: 70px; margin-top: 6px; white-space: nowrap; }
+.mcol-s { font-size: var(--text-sm); color: var(--c-muted); margin-top: 6px; }
+.mcol-bar { width: 380px; border-radius: 12px 12px 0 0; opacity: 0.9; }
+.mside { left: 1270px; top: 330px; width: 550px; padding: 24px 30px; }
+.mside .big { font-size: 110px; margin: 6px 0 4px; }
+.mside-t { font-size: var(--text-md); margin-top: 22px; line-height: 1.25; }
+/* We are losing money */
+.cost-row { left: 110px; right: 110px; height: 140px; }
+.cost-row > * { position: absolute; }
+.cost-k { left: 0; top: 0; font-size: var(--text-sm); color: var(--c-muted); }
+.cost-v { left: 0; top: 40px; font-family: var(--font-display); font-weight: var(--weight-bold); font-size: 64px; white-space: nowrap; }
+.cost-s { left: 0; top: 116px; font-size: var(--text-xs); color: var(--c-muted); }
+.cost-track { left: 550px; top: 48px; width: 1150px; height: 60px; border-radius: 12px; background: var(--c-line); overflow: hidden; }
+.cost-track i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 12px; }
+.late { left: 110px; top: 600px; width: 760px; }
+.late .big { font-size: 140px; }
+.late-files { display: flex; gap: 22px; margin-bottom: 18px; }
+.late-files i { width: 64px; height: 84px; border-radius: 8px; background: var(--c-line); transition: background var(--dur-mid); }
+.late-files i.on { background: var(--c-red); }
+.late-t { font-size: var(--text-md); margin-top: 6px; }
+.late-t b { color: var(--c-red); }
+.cost-card { left: 900px; top: 600px; width: 910px; padding: 26px 34px; }
+.cost-money { font-size: 82px; margin: 10px 0 14px; white-space: nowrap; }
+.cost-wait { font-size: var(--text-sm); color: var(--c-muted); }
+/* People */
+.ppl { left: 110px; width: 960px; }
+.ppl-head { display: flex; align-items: baseline; gap: 22px; }
+.ppl-head .big { font-size: 96px; }
+.ppl-label { font-size: var(--text-md); }
+.ppl-grid { position: relative; height: 140px; margin-top: 18px; }
+.ppl-fig { position: absolute; width: 36px; height: 52px; opacity: 0; }
+.ppl-fig svg { width: 100%; height: 100%; fill: currentColor; }
+.voices { left: 1180px; top: 240px; width: 630px; padding: 30px 36px; }
+.bubbles { position: relative; height: 190px; }
+.bubbles i { position: absolute; width: 74px; height: 46px; border-radius: 14px; background: var(--c-blue); opacity: 0; }
+.bubbles i::after { content: ""; position: absolute; left: 14px; bottom: -12px; border-top: 14px solid var(--c-blue); border-right: 14px solid transparent; }
+.voices .big { font-size: 110px; margin-top: 12px; }
+.voices-t { font-size: var(--text-md); margin-top: 6px; }
+/* Many actors */
+.obs-t { font-size: var(--text-md); margin-top: 8px; }
+/* Savings headline */
+.save-head { left: 110px; top: 200px; }
+.save-pre { font-size: var(--text-lg); font-weight: var(--weight-bold); }
+.save-head .big { font-size: 150px; }
+.save-sub { font-size: var(--text-md); color: var(--c-muted); margin-top: 6px; }
+.scen-q { font-size: var(--text-md); }
+.save-how { left: 110px; right: 110px; top: 860px; font-size: var(--text-sm); color: var(--c-muted); }
+/* Live demo */
+.live-head { left: 0; right: 0; top: 300px; text-align: center; font-family: var(--font-display); font-weight: var(--weight-bold); font-size: 130px; }
+.live-dot { display: inline-block; width: 46px; height: 46px; border-radius: 50%; background: var(--c-red); margin-right: 34px; vertical-align: 22px; box-shadow: 0 0 30px var(--c-red); }
+.live-sub { left: 0; right: 0; top: 480px; text-align: center; font-size: var(--text-md); color: var(--c-muted); }
+.live-item { top: 640px; width: 400px; height: 250px; padding: 22px 24px; }
+.live-item b { display: block; font-size: var(--text-md); margin-bottom: 10px; }
+.live-item .note { font-size: var(--text-sm); }
+/* Close */
+.close-line { left: 160px; right: 160px; text-align: center; font-size: 56px; font-family: var(--font-display); }
+.close-line b { font-weight: var(--weight-bold); }
+.close-main { top: 680px; color: var(--c-fg); }

@@ -1,45 +1,26 @@
-/* Scene 3: the SEIA in numbers. Two counters roll up; two 10x10 waffles (one cell = 1% of
-   2025 GDP) fill to 12 and 28 cells. The ratios are our calculation, never "share of the economy". */
+/* Scene: what is at stake. Two columns grow from one baseline, height proportional to the
+   money: approved in 2025 (N1) against waiting for a verdict now (N3), then the second one as a
+   share of one year of GDP (N4, our calculation, never "share of the economy"). */
 (function () {
   "use strict";
   var U = Pitch.util;
   var N = Pitch.data.notes.scenes["seia-money"], C = N.copy_es;
-  var LEN = 20000;
+  var LEN = 11000, BASE = 930, HMAX = 470;
 
-  function column(root, x, cfg) {
-    var f = Pitch.fig(cfg.fig), r = Pitch.fig(cfg.ratio);
-    var box = U.el("div", { class: "money-col", style: "left:" + x + "px;opacity:0" }, root);
-    U.el("div", { class: "kicker " + cfg.cls, text: cfg.kicker }, box);
-    var big = U.el("div", { class: "big " + cfg.cls }, box);
-    U.el("span", { class: "unit", text: "US$ " }, big);
-    var num = U.el("span", {}, big);
-    U.el("span", { class: "unit", text: " M" }, big);
-    var sub = U.el("div", { class: "money-sub" }, box);
-    var svg = U.svg("svg", { width: 394, height: 394, viewBox: "0 0 394 394", style: "left:0;top:246px" }, box);
-    var cells = U.range(100).map(function (i) {
-      var row = 9 - Math.floor(i / 10), col = i % 10;
-      return U.svg("rect", { x: col * 40, y: row * 40, width: 34, height: 34, rx: 5, fill: "var(--c-line)", opacity: 0.55 }, svg);
-    });
-    var side = U.el("div", { class: "money-side", style: "left:430px;top:254px;opacity:0" }, box);
-    U.el("div", { class: "eq", text: C.equals_es }, side);
-    var pct = U.el("div", { class: "big " + cfg.cls }, side);
-    U.el("div", { class: "note", text: C.gdp_es.replace("{gdp}", U.int(r.calc.den)) }, side);
-    U.el("div", { class: "tag blue", style: "margin-top:14px", text: cfg.tag }, side);
-    U.el("div", { class: "src", style: "left:0;top:676px", text: cfg.src }, box);
-    var target = Math.round(r.value);
+  function column(root, left, cfg, max) {
+    var h = (cfg.f.value / max) * HMAX;
+    var col = U.el("div", { class: "mcol", style: "left:" + left + "px;top:" + (BASE - h - 210) + "px;opacity:0" }, root);
+    U.el("div", { class: "mcol-k " + cfg.cls, text: cfg.kicker }, col);
+    var big = U.el("div", { class: "big mcol-v " + cfg.cls }, col);
+    var sub = U.el("div", { class: "mcol-s", text: cfg.sub.replace("{n}", U.int(cfg.f.count)) }, col);
+    var bar = U.el("div", { class: "mcol-bar bg-" + cfg.cls, style: "left:" + left + "px;top:" + BASE + "px;height:0" }, root);
     return {
-      box: box,
-      show: function (e) { box.style.opacity = e; box.style.transform = "translateY(" + (1 - e) * 24 + "px)"; },
-      count: function (e) { num.textContent = U.int(f.value * e); sub.textContent = e > 0.98 ? cfg.sub.replace("{n}", U.int(f.count)) : "\u00a0"; },
-      fill: function (e) {
-        var n = target * e;
-        cells.forEach(function (c, i) {
-          var on = U.clamp(n - i, 0, 1);
-          c.setAttribute("fill", on > 0 ? "var(--c-" + cfg.color + ")" : "var(--c-line)");
-          c.setAttribute("opacity", on > 0 ? 0.35 + 0.65 * on : 0.55);
-        });
-        side.style.opacity = U.sub(e, 0, 0.15);
-        pct.textContent = "≈ " + U.int(n) + "%";
+      show: function (e) { col.style.opacity = e; },
+      grow: function (e) {
+        bar.style.height = h * e + "px"; bar.style.top = BASE - h * e + "px";
+        col.style.transform = "translateY(" + (1 - e) * h + "px)";
+        big.textContent = "US$ " + U.int(cfg.f.value * e) + " M";
+        sub.style.opacity = e > 0.95 ? 1 : 0;
       },
     };
   }
@@ -51,19 +32,28 @@
     beats: [],
     transition: { in: "push" },
     mount: function (root) {
+      var ap = Pitch.fig("N1"), wt = Pitch.fig("N3"), gdp = Pitch.fig("N4");
       var title = U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.subtitle_es + "</small>" }, root);
-      var a = column(root, 110, { fig: "N1", ratio: "N6", cls: "blue", color: "blue", kicker: C.approved_es, tag: C.own_es, sub: C.approved_sub_es, src: C.approved_src_es });
-      var b = column(root, 990, { fig: "N3", ratio: "N4", cls: "yellow", color: "yellow", kicker: C.waiting_es, tag: C.approx_es.replace("{pct}", U.int(Pitch.fig("N9").value)), sub: C.waiting_sub_es, src: C.waiting_src_es });
-      var foot = U.el("div", { class: "note", style: "left:110px;right:230px;bottom:34px;opacity:0", text: C.foot_es }, root);
+      U.el("div", { class: "mbase", style: "top:" + BASE + "px" }, root);
+      var a = column(root, 110, { f: ap, cls: "blue", kicker: C.approved_es, sub: C.approved_sub_es }, wt.value);
+      var b = column(root, 660, { f: wt, cls: "yellow", kicker: C.waiting_es, sub: C.waiting_sub_es }, wt.value);
+      var side = U.el("div", { class: "card mside", style: "opacity:0" }, root);
+      U.el("div", { class: "panel-kicker", text: C.equals_es }, side);
+      var pct = U.el("div", { class: "big yellow", text: "≈ 0 %" }, side);
+      U.el("div", { class: "note", style: "position:static", text: C.gdp_es.replace("{gdp}", U.int(gdp.calc.den)) }, side);
+      U.el("div", { class: "tag blue", style: "position:static;margin-top:14px", text: C.own_es }, side);
+      U.el("div", { class: "mside-t", text: C.later_es }, side);
+      var foot = U.el("div", { class: "note", style: "left:110px;right:110px;bottom:34px;opacity:0", text: C.foot_es }, root);
+
       var tl = Pitch.timeline({ lengthMs: LEN });
       tl.at(0, 600, function (e) { title.style.opacity = e; });
-      tl.at(500, 700, a.show, { ease: "cubicOut" });
-      tl.at(900, 2200, a.count, { ease: "cubicOut" });
-      tl.at(3300, 2400, a.fill, { ease: "cubicInOut" });
-      tl.at(7000, 700, b.show, { ease: "cubicOut" });
-      tl.at(7400, 2600, b.count, { ease: "cubicOut" });
-      tl.at(10400, 3400, b.fill, { ease: "cubicInOut" });
-      tl.at(14500, 900, function (e) { foot.style.opacity = e; });
+      tl.at(300, 500, a.show);
+      tl.at(400, 1800, a.grow, { ease: "cubicOut" });
+      tl.at(2600, 500, b.show);
+      tl.at(2700, 3000, b.grow, { ease: "cubicInOut" });
+      tl.at(6100, 700, function (e) { side.style.opacity = e; side.style.transform = "translateY(" + (1 - e) * 24 + "px)"; }, { ease: "cubicOut" });
+      tl.at(6300, 1600, function (e) { pct.textContent = "≈ " + U.int(gdp.value * e) + " %"; }, { ease: "cubicOut" });
+      tl.at(8600, 900, function (e) { foot.style.opacity = e; });
       return { timeline: tl, destroy: function () {} };
     },
   });

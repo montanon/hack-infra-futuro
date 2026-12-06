@@ -125,25 +125,25 @@ Generated reading of `evidence/numbers.md` (last frame of each scene) mapped by 
 | 1 `zoom` | -29,36 / -71,14 (centre readout at arrival); marker | G4 | decimal degrees, 2 decimals |
 | 1 `zoom` | La Higuera, Puerto (Totoralillo Norte): labels only, no number | G5, G2 | place names |
 | 1 `zoom` | scale bar (2.000 km ... 10 km) and the coordinate readout while flying | none | geometry of the projection, not data |
-| 2 `dominga` | 13,2 años; 13 pages numbered 1-13; axis 2013 and 2026 | D11, D1 | "años desde el ingreso (dic 2026)": 4.832 days / 365,25 |
-| 2 `dominga` | 3 rechazos del Comité (2017, 2023, 2025) | D11, D3, D6, D8 | counted as the playhead passes each vote |
+| 2 `dominga` | 13,2 años; 13 pages numbered 1-13; axis 2013 and 2026 | D11, D1 | "años en el SEIA, y sigue sin resolverse": 4.832 days / 365,25 |
 | 2 `dominga` | 1.231 observaciones ciudadanas | D2 | SEA 2017 note |
-| 2 `dominga` | 2.500 millones de US$ | D10 | "inversión al ingreso"; the "cerca de US$3.000 M" claim is not shown |
+| 2 `dominga` | 27 organismos del Estado | D2 | SEA 2017 note ("27 agencies") |
 | 2 `dominga` | event dates (13 sep 2013 ... 8 ene 2025), votes 3-2 and 11-1 | D1-D8 | one card per event; `content/dominga-timeline.js` |
-| 2 `dominga` | "En disputa", RCA 2021 claim | D9, D12 | company claim, shown as a dispute |
-| 3 `seia-money` | US$ 41.530 M, 356 proyectos, "récord desde 1993", 2025 | N1 | official, SEA 2026-01-05 |
+| 2 `dominga` | "En disputa", invalidation requests pending | D9, D12 | shown as a dispute |
+| 3 `seia-money` | US$ 41.530 M, 356 proyectos, "récord desde 1993", 2025 | N1 | official, SEA 2026-01-05; column height proportional |
 | 3 `seia-money` | US$ 99.793 M, 373 proyectos, julio 2026 | N3 | second-hand (BioBioChile on the SEA) |
-| 3 `seia-money` | ≈ 12 %, 12 cells | N6 | "equivale a", "cálculo propio" |
-| 3 `seia-money` | ≈ 28 %, 28 cells; PIB 2025 US$ 357.371 M | N4 | "equivale a", "cálculo propio"; GDP from the World Bank API |
-| 4 `seia-delay` | 120 días hábiles | T1 | next to "días corridos" |
-| 4 `seia-delay` | 790 días corridos, 2025 | T2 | USS, "tiempo medio" |
-| 4 `seia-delay` | 67-69 % del tiempo, "2 expedientes" | T8 | N = 2, shown as a range |
-| 4 `seia-delay` | US$ 1.300 - 2.960 M al año | C2, C1 | range, never one number |
-| 5 `solution` | none (chips and brackets are the proposal, tagged "propuesta") | none | |
-| 6 `savings` | US$ 2.960 M | M1 (C1) | input C |
-| 6 `savings` | 0,68 ("2 expedientes") | M2 (T8) | input σ |
-| 6 `savings` | q = 0 / 13 / 34 % | M5, M3, M4 | scenarios, "supuesto propio · sin piloto" |
-| 6 `savings` | ≈ US$ 2.010 M (C × σ = 2.012,8, rounded down) | M6 | derived |
-| 6 `savings` | US$ 0 / ≈ 260 / ≈ 680 M | M6 | "estimación"; rounded down to tens |
-| 8 `close` | US$ 1.300 y 2.960 M; US$ 0, ≈ 260, ≈ 680 M | C2, C1, M6 | same labels as scenes 4 and 6 |
-| rows not used on any slide | N2, N3b, N5, N7, N8, T3-T7, T9, T10, C3-C6, D9 (as a number), M7, M8 | | research only ("no usado en diapositivas") |
+| 3 `seia-money` | ≈ 28 %; PIB 2025 US$ 357.371 M | N4 | "equivale a", "cálculo propio"; GDP from the World Bank API |
+| 4 `cost` | 120 días hábiles, "≈ 6 meses" | T1 | bar length uses 120 días hábiles ≈ 168 días corridos (our conversion, not shown as a number) |
+| 4 `cost` | 790 días, 2025, "más de 2 años" | T2 | USS, tiempo medio de un EIA |
+| 4 `cost` | 77 %, "fuera de plazo"; 3 of 4 files red | T6 | USS 2025 |
+| 4 `cost` | US$ 1.300 – 2.960 M al año; "cerca del 0,9 % del PIB" | C2, C1 | range, never one number |
+| 5 `people` | 40.000 empleos de construcción, 23.000 permanentes; 1 figure = 1.000 | C5 | USS projection if the delayed projects were approved |
+| 5 `people` | 1.231 observaciones ciudadanas | D2 | as scene 2 |
+| 6 `seia-delay` | "2 de cada 3" días esperando al titular; bar at 68 % | T8 | N = 2, said on the slide |
+| 6 `seia-delay` | 660 observaciones descartadas, 120 informes, may 2025 - may 2026 | T10 | Sofofa Prisma |
+| 7 `solution` | none (chips and brackets are the proposal, tagged "propuesta") | none | |
+| 8 `savings` | Hasta US$ 680 M; bars US$ 0 / ≈ 260 / ≈ 680 M | M6 (M3-M5) | "estimación"; rounded down to tens |
+| 8 `savings` | US$ 2.960 M, 68 % (in the one-line model) | M1 (C1), M2 (T8) | model in words, no symbols |
+| 9 `demo` | none (announces the live demo) | none | |
+| 10 `close` | US$ 2.960 M; 40.000 empleos; US$ 680 M | C1, C5, M6 | same labels as scenes 4, 5 and 8 |
+| rows not used on any slide | N2, N3b, N5, N6, N7, N8, N9, B1, T3-T5, T7, T9, C3, C4, C6, D3-D8 as counters, D10, M7, M8 | | research only ("no usado en diapositivas"); the benchmark scene (B1) is out of the 3-minute cut |
