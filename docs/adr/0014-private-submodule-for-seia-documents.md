@@ -1,5 +1,5 @@
 # 0014. Keep raw SEIA documents in a private submodule
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 - Linear: none yet (benchmark-cases work, session "sea-benchmark")
 

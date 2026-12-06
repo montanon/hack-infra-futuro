@@ -1,5 +1,5 @@
 # 0019. Commit the public SEIA snapshot as seed data in this repository
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 - Linear: HIF-26
 ## Context

@@ -1,5 +1,5 @@
 # 0034. Unpack archives in docparse into content-addressed members, each parsed on its own
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 - Linear: HIF-153
 

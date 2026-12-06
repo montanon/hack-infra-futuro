@@ -1,5 +1,5 @@
 # 0023. Score similarity deterministically over the shared kernel's expediente columns
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 - Linear: HIF-37
 
