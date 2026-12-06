@@ -5,6 +5,8 @@
 !alembic.ini
 !README.md
 !packages/db/**
+!packages/documents/**
+!packages/similares/**
 !apps/platform/api/**
 # platform-web builds with the repo root as context and needs its own tree
 !apps/platform/web/**
