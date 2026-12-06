@@ -279,10 +279,10 @@ part of each filing (corpus `seia/procedure.md`).
 
 | Table | Columns | Keys and indexes |
 |---|---|---|
-| `project` | `key` (the record that founded it: `seia:<seia_id>`, or `<kind>:<source_ref>` for a proceeding with no expediente, such as `pertinencia:<ref>`), `name` | NK `key`; CHECK `key ~ '^[a-z_]+:.+$'` |
-| `expediente` | `project_id`, `seia_id BIGINT` (null for an expediente the platform drafts before filing), `origin` (`seia`, `platform`), `name`, `instrument` (`DIA`, `EIA`), `listing_status` (e-SEIA status text, exact, only from a source that states it), `titular_name` (as published), `titular_id` (organisation, when identified), `location geography(Point,4326)`, `location_quality` (`surveyed`, `placeholder`, `missing`), `typology_letter`, `typology_name` (as published), `region_label`, `comunas_text` (as published), `evaluating_office_id` (organisation: regional SEA office or Dirección Ejecutiva), `filed_on`, `qualified_on`, `modified_on`, `investment_usd NUMERIC(18,2)`, `url`, `attributes`, `content_sha256`, `import_run_id` | UNIQUE `seia_id`; CHECK `origin = 'seia'` ⇒ `seia_id IS NOT NULL`; CHECK location null iff quality `missing`; GiST `location`; btree `listing_status`, `instrument`, `filed_on` |
+| `project` | `key` (the record that founded it: `seia:<seia_id>`; `<kind>:<source_ref>` for a proceeding with no expediente, such as `pertinencia:<ref>`; `draft:<uuid>` for a platform draft), `name`, `merged_into_id` (the survivor, when folded), `merge_basis` (`modification_of`, `refiling_of`, `filed_as`, `curated`) | NK `key`; CHECK `key ~ '^[a-z_]+:.+$'`; CHECK `merge_basis` set iff `merged_into_id` set; CHECK not into itself |
+| `expediente` | `project_id`, `seia_id BIGINT` (null for an expediente the platform drafts before filing), `origin` (`seia`, `platform`), `name`, `instrument` (`DIA`, `EIA`), `listing_status` (e-SEIA status text, exact, only from a source that states it), `titular_name` (as published), `titular_id` (organisation, when identified), `location geography(Point,4326)`, `location_quality` (`surveyed`, `placeholder`, `missing`), `typology_letter`, `typology_name` (as published), `region_label`, `comunas_text` (as published), `evaluating_office_id` (organisation: regional SEA office or Dirección Ejecutiva), `filed_on`, `qualified_on`, `modified_on`, `investment_usd NUMERIC(18,2)`, `url`, `attributes`, `content_sha256`, `import_run_id` | UNIQUE `seia_id`; CHECK `(origin = 'seia') = (seia_id IS NOT NULL)`; CHECK `seia_id > 0`; CHECK location null iff quality `missing`; GiST `location`; btree `listing_status`, `instrument`, `filed_on` |
 | `expediente_comuna` | `expediente_id`, `comuna_cut`, `basis` (`listed`, `point`) | PK `(expediente_id, comuna_cut, basis)`; index `comuna_cut` |
-| `expediente_link` | `from_expediente_id`, `to_expediente_id`, `kind` (`modification_of`, `refiling_of`) | NK `(from, to, kind)`; CHECK from ≠ to |
+| `expediente_link` | `from_expediente_id`, `to_expediente_id`, `kind` (`modification_of`, `refiling_of`, `filed_as`: from the platform draft to the e-SEIA expediente it became) | NK `(from, to, kind)`; CHECK from ≠ to |
 | `typology` | `code` (`ñ.3`, `b.1`), `regulation` (`DS40-2012`, `DS17-2025`), `title`, `threshold_text`, `valid_from`, `valid_to` | NK `(code, regulation)` |
 
 Rules the snapshot forces (30,002 rows, PR #45):
@@ -295,7 +295,16 @@ Rules the snapshot forces (30,002 rows, PR #45):
   `merge_basis` (`modification_of`, `refiling_of`, `filed_as`, `curated`); an
   `expediente_link` records the evidence. The survivor is the project of the earliest-filed
   expediente, so a rebuild in any order picks the same one. It is one hop: folding into an
-  absorbed project moves its own absorbed projects too. Readers resolve
+  absorbed project moves its own absorbed projects too.
+  - **One writer, one hop.** Only `ProjectWriter.fold(absorbed, survivor)` sets
+    `merged_into_id`. It locks both rows in id order, resolves `survivor` to its own survivor
+    first (folding into an absorbed project means folding into what absorbed it), sets the
+    absorbed row, and re-points any project that had been folded into `absorbed`, all in one
+    transaction. A test asserts no `merged_into_id` points at a row whose own `merged_into_id`
+    is set.
+  - **Survivor rule.** The project of the earliest `filed_on` (NULLS LAST), then the lowest
+    `key`, so a rebuild in any order picks the same survivor, including for KMZ-only ids and
+    drafts with no filing date. Readers resolve
   `coalesce(merged_into_id, id)`; adapters keep finding projects by `key`. Project-level rows
   (a pertinencia's `proceeding`, its documents) stay where they are and are read through the hop.
 - **Owners, not copies.** A row that belongs to an expediente points at it alone; it carries a
@@ -338,7 +347,7 @@ Rules the snapshot forces (30,002 rows, PR #45):
 | Table | Columns | Keys and indexes |
 |---|---|---|
 | `seia_case` | `expediente_id` (null only for a simulation with no expediente), `project_id` (set only when `expediente_id` is null), `mode` (`replay`, `live`, `simulation`), `current BOOL` (the case Q3 shows for its expediente), `state` (kernel `State` value), `facts TEXT[]` (the case's standing guard facts, such as `is_eia`), `version INT`, `kernel_sha256` (generated `KERNEL_SHA256` of the last step), `opened_at`, `state_since` | CHECK exactly one of `expediente_id`, `project_id`; UNIQUE `(expediente_id)` WHERE `current`; index `(state)`, `(project_id)`, `(expediente_id)` |
-| `case_event` | `case_id`, `seq INT`, `kind` (`step`, `rejection`, `assumption`), `event`, `actor` (kernel values; NULL for an assumption), `from_state`, `to_state` (NULL for a rejection), `guards TEXT[]` and `inferred BOOL` (from the kernel's `Transition` row), `legal_source`, `rejection_reason`, `kernel_sha256`, `party_id`, `document_id` (the fact that evidences it, if any), `occurred_at` (the act's legal time; NULL for a pre-filing step with no document), `recorded_at`, `idempotency_key` | NK `(case_id, seq)`; UNIQUE `(case_id, idempotency_key)`; CHECK `(to_state IS NULL) = (kind = 'rejection')`; CHECK `(event IS NULL) = (kind = 'assumption')`; index `(case_id, occurred_at, seq)` |
+| `case_event` | `case_id`, `seq INT`, `kind` (`step`, `rejection`, `assumption`), `event`, `actor` (kernel values; NULL for an assumption), `from_state`, `to_state` (NULL for a rejection), `guards TEXT[]` and `inferred BOOL` (from the kernel's `Transition` row), `legal_source`, `rejection_reason`, `kernel_sha256`, `party_id`, `document_id` (the fact that evidences it, if any), `occurred_at` (the act's legal time; NULL for a pre-filing step with no document), `recorded_at`, `idempotency_key` | NK `(case_id, seq)`; UNIQUE `(case_id, idempotency_key)`; CHECK `(to_state IS NULL) = (kind = 'rejection')`; CHECK `(event IS NULL) = (kind = 'assumption')`; CHECK `(actor IS NULL) = (kind = 'assumption')`; index `(case_id, seq)` |
 
 The write path for a case:
 
@@ -351,7 +360,7 @@ The write path for a case:
   `assumption` row (no event or actor, `to_state` the entry state, the reason in
   `legal_source`) and the platform shows it. The start-up check reads only `kind = 'step'`
   rows, so an assumption is never mistaken for a kernel event.
-- **One step.** `apply_transition(case_id, expected_version, step, idempotency_key, ...)` runs in
+- **One step.** `apply_transition(case_id, expected_version, source, event, actor, result, idempotency_key, occurred_at, document_id, party_id)`, where `result` is the kernel's `Transition` or `Rejection` (the row's `from_state`, `event` and `actor` come from the arguments, which a `Rejection` does not carry), runs in
   one `transaction()`:
   1. `SELECT ... FOR UPDATE` the case.
   2. If `(case_id, idempotency_key)` already exists, return that event: a retried request gets
@@ -379,6 +388,12 @@ The write path for a case:
   - **Current case.** `CaseWriter` sets `current` when a replay completes or a live case opens,
     unsetting the previous one in the same transaction; a live case wins over a replay of the
     same expediente.
+  - **A filed draft.** The live case stays on the draft expediente; `filed_as` does not move
+    it. `CaseReader` answers Q3 for an imported expediente with its own current case, else the
+    current case of the draft linked to it by `filed_as`. A replay of the imported expediente
+    is not marked current while such a live case exists. Post-filing `case_event.document_id`
+    may point at the imported expediente's documents; the reader shows both expedientes' indexes
+    under the one project.
 - **Enforcement.**
   - The case repository is split into `CaseReader` (Q3, both apps) and `CaseWriter`. An
     import-linter contract forbids `citizen_api` from importing `hif_db.repositories.case_writer`.
@@ -390,7 +405,8 @@ The write path for a case:
     into `hif_db`. Then the types would be checked statically too.
 - **Replay.**
   - A replay is a new case, with its events in historical order and their real `occurred_at`.
-    `seq` is record order; history is shown by `occurred_at, seq`.
+    `seq` is replay order, which is historical order; history is shown by `seq`. Pre-filing
+    steps have no `occurred_at`, so ordering by it would put them after the RCA.
   - A document found later does not insert into the middle of a replay: the replay is run
     again as a new case.
   - The kernel applies today's law (`kernel_sha256` names the version). A route that was legal
@@ -518,7 +534,7 @@ Each fact table has a full natural key, so its importer upserts and never checks
 | Q2 by comuna or region | `expediente_comuna.comuna_cut = :cut` (or `IN` the region's comunas) joined to `expediente` filters | btree `comuna_cut`, `listing_status`, `instrument`, `filed_on` |
 | Q3 by `id_expediente` | `expediente.seia_id = :id`, then its cases | UNIQUE `seia_id`; index `seia_case.expediente_id` |
 | Q4 features near | `geo_feature_part WHERE geo_layer_id = ANY(:layers) AND ST_DWithin(geog, :pt, :r)`, grouped by feature | GiST `(geo_layer_id, geog)` |
-| Q5 case history | `case_event WHERE case_id = :id ORDER BY occurred_at, seq` | `(case_id, occurred_at, seq)` |
+| Q5 case history | `case_event WHERE case_id = :id ORDER BY seq` | NK `(case_id, seq)` |
 | Q6 documents | `document WHERE expediente_id = :id ORDER BY part, index_seia_id, row_no` | composite index |
 | Q7 observations | `observation` by `icsara_id`; threads through `gold_link` | NK |
 | Q8 run vs gold | `finding_match` by `run_score_id` | NK |
@@ -546,7 +562,7 @@ use their GiST index.
      into `expediente.seia_id`;
    - ArcGIS catalog (2,076 rows): `geo_layer` rows with `loaded = false`;
    - footprints: `project_part`;
-   - expediente timeline and documents: the S4 document adapter. Its `folio` column is our
+   - expediente timeline and documents: the S3 document adapter. Its `folio` column is our
      `official_number`, and its `identificador_expediente` is our `folio`. Its timeline
      `evento` labels are hints for a replay, not kernel events.
 8. **Planned entities.** Each enters through rule 5:
@@ -583,10 +599,11 @@ use their GiST index.
 
 Each slice's foreign keys point only at earlier slices: documents and parties come before cases,
 because `case_event.document_id` and `case_event.party_id` point at them. Importers are separate
-issues after the slice whose tables they fill. The first, the snapshot
-import into S1, is part of HIF-55's acceptance.
+issues after the slice whose tables they fill. The first, the snapshot import into S1 (with
+`comuna_alias` and the real `ProvenanceRecorder`), is its own PR stacked on S1 and part of
+HIF-55's acceptance.
 
 ## 10. Review record
 
-An adversarial review on Fable checked rounds 1 and 2 against the corpus, the kernel, the scorer
-and the data. Its findings and the answers are in the PR body.
+An adversarial review on Fable checked four rounds against the corpus, the kernel, the scorer,
+the data and the built tables; round 4 found no blocking finding. Its findings and the answers are in the PR body.
