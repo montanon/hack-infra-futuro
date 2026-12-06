@@ -35,3 +35,41 @@ def test_uploads_up_to_the_api_limit_pass_nginx() -> None:
     match = re.search(r"^\s*client_max_body_size\s+(\d+)m;", CONF.read_text(), re.MULTILINE)
     assert match, "nginx needs client_max_body_size, or uploads over 1 MB get a 413"
     assert int(match.group(1)) * 1024 * 1024 == MAX_BYTES
+
+
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": '"nosniff"',
+    "Referrer-Policy": '"strict-origin-when-cross-origin"',
+    "X-Frame-Options": '"DENY"',
+    "Strict-Transport-Security": '"max-age=31536000"',
+}
+
+
+LOCATION = r"^\s*location\b[^{]*\{([^}]*)\}"  # a directive at the start of a line, never a comment
+
+
+def _locations(conf: str) -> list[str]:
+    # The template's location blocks hold no nested braces, so the body runs to the first "}".
+    return re.findall(LOCATION, conf, re.MULTILINE)
+
+
+def _header_lines(block: str) -> dict[str, str]:
+    return {m.group(1): m.group(2) for m in re.finditer(r"^\s*add_header\s+(\S+)\s+(.+?);", block, re.MULTILINE)}
+
+
+def test_every_response_carries_the_security_headers() -> None:
+    conf = CONF.read_text()
+    server_level = re.sub(LOCATION, "", conf, flags=re.MULTILINE)
+    headers = _header_lines(server_level)
+    for name, value in SECURITY_HEADERS.items():
+        # `always`: error pages (404, 413, 502) get them too, not only 2xx and 3xx.
+        assert headers.get(name) == f"{value} always", f"nginx must send {name}: {value} on every response"
+
+
+def test_no_location_silently_drops_the_security_headers() -> None:
+    # nginx inherits add_header from the server only when a location defines none of its own: one
+    # add_header in a location drops every server-level header for it, unless it repeats them.
+    for block in _locations(CONF.read_text()):
+        local = _header_lines(block)
+        if local:
+            assert set(SECURITY_HEADERS) <= set(local), "a location with add_header must repeat the security headers"

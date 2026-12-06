@@ -121,7 +121,9 @@ def test_a_fork_at_every_step_reaches_the_replays_state_and_leaves_it_unchanged(
     rows = cases.history(session, replay.id)
 
     for row in rows:
-        response = pinned.post("/api/simulations", json={"replay_case_id": replay.id, "upto_seq": row.seq})
+        response = pinned.post(
+            "/api/simulations", json={"replay_case_id": replay.id, "upto_seq": row.seq, "idempotency_key": "k"}
+        )
 
         assert response.status_code == 201, response.text
         body = response.json()
@@ -162,9 +164,15 @@ def _windows(session: Session, case_id: int) -> list[tuple[str, int | None, date
 def test_a_fork_with_its_pac_open_gets_a_window_open_from_today(pinned: TestClient, session: Session) -> None:
     replay = _replay(session, EIA, instrument="EIA")
 
-    admitted = pinned.post("/api/simulations", json={"replay_case_id": replay.id, "upto_seq": 2}).json()
-    closed = pinned.post("/api/simulations", json={"replay_case_id": replay.id, "upto_seq": 8}).json()
-    new_round = pinned.post("/api/simulations", json={"replay_case_id": replay.id, "upto_seq": 6}).json()
+    admitted = pinned.post(
+        "/api/simulations", json={"replay_case_id": replay.id, "upto_seq": 2, "idempotency_key": "k"}
+    ).json()
+    closed = pinned.post(
+        "/api/simulations", json={"replay_case_id": replay.id, "upto_seq": 8, "idempotency_key": "k"}
+    ).json()
+    new_round = pinned.post(
+        "/api/simulations", json={"replay_case_id": replay.id, "upto_seq": 6, "idempotency_key": "k"}
+    ).json()
 
     assert _windows(session, admitted["id"]) == [("pac", None, TODAY, date(2027, 1, 5))]
     # Past its PAC the fork opens nothing: the windows its retaken steps recorded (HIF-217) all closed
@@ -186,7 +194,9 @@ def test_a_step_the_kernel_refuses_returns_409_and_keeps_nothing(pinned: TestCli
     replay = _replay(session, plan, instrument="DIA")
     counts = _counts(session)
 
-    response = pinned.post("/api/simulations", json={"replay_case_id": replay.id, "upto_seq": 3})
+    response = pinned.post(
+        "/api/simulations", json={"replay_case_id": replay.id, "upto_seq": 3, "idempotency_key": "k"}
+    )
 
     assert response.status_code == 409, response.text
     body = response.json()
@@ -202,17 +212,25 @@ def test_a_step_outside_the_replays_history_is_unprocessable(
 ) -> None:
     replay = _replay(session, DIA, instrument="DIA")
 
-    response = pinned.post("/api/simulations", json={"replay_case_id": replay.id, "upto_seq": upto_seq})
+    response = pinned.post(
+        "/api/simulations", json={"replay_case_id": replay.id, "upto_seq": upto_seq, "idempotency_key": "k"}
+    )
 
     assert response.status_code == 422, response.text
 
 
 def test_an_unknown_or_non_replay_case_is_not_found(pinned: TestClient, session: Session) -> None:
     replay = _replay(session, DIA, instrument="DIA")
-    fork = pinned.post("/api/simulations", json={"replay_case_id": replay.id, "upto_seq": 2}).json()
+    fork = pinned.post(
+        "/api/simulations", json={"replay_case_id": replay.id, "upto_seq": 2, "idempotency_key": "k"}
+    ).json()
 
-    unknown = pinned.post("/api/simulations", json={"replay_case_id": 999_999_999, "upto_seq": 1})
-    simulation = pinned.post("/api/simulations", json={"replay_case_id": fork["id"], "upto_seq": 1})
+    unknown = pinned.post(
+        "/api/simulations", json={"replay_case_id": 999_999_999, "upto_seq": 1, "idempotency_key": "k"}
+    )
+    simulation = pinned.post(
+        "/api/simulations", json={"replay_case_id": fork["id"], "upto_seq": 1, "idempotency_key": "k"}
+    )
 
     assert (unknown.status_code, simulation.status_code) == (404, 404)
 
@@ -246,7 +264,9 @@ def test_only_an_evaluador_may_start_a_simulation(
     cast("FastAPI", pinned.app).dependency_overrides[get_authenticator] = lambda: _Signed(*groups)
 
     response = pinned.post(
-        "/api/simulations", json={"replay_case_id": replay.id, "upto_seq": 2}, headers={"Authorization": "Bearer t"}
+        "/api/simulations",
+        json={"replay_case_id": replay.id, "upto_seq": 2, "idempotency_key": "k"},
+        headers={"Authorization": "Bearer t"},
     )
 
     assert response.status_code == 403, response.text
@@ -259,7 +279,9 @@ def test_an_evaluador_may_start_a_simulation(pinned: TestClient, session: Sessio
     cast("FastAPI", pinned.app).dependency_overrides[get_authenticator] = lambda: _Signed("Evaluador")
 
     response = pinned.post(
-        "/api/simulations", json={"replay_case_id": replay.id, "upto_seq": 2}, headers={"Authorization": "Bearer t"}
+        "/api/simulations",
+        json={"replay_case_id": replay.id, "upto_seq": 2, "idempotency_key": "k"},
+        headers={"Authorization": "Bearer t"},
     )
 
     assert response.status_code == 201, response.text
@@ -272,7 +294,9 @@ def test_a_fork_is_listed_as_forked_so_it_never_becomes_the_current_simulation(
     expediente = session.get(Expediente, replay.expediente_id)
     assert expediente is not None
     seeded = cases.open_case(session, project_id=expediente.project_id, mode="simulation", state=fsm.State.ADMITTED)
-    fork = pinned.post("/api/simulations", json={"replay_case_id": replay.id, "upto_seq": 2}).json()
+    fork = pinned.post(
+        "/api/simulations", json={"replay_case_id": replay.id, "upto_seq": 2, "idempotency_key": "k"}
+    ).json()
 
     listed = pinned.get("/api/cases", params={"project_id": expediente.project_id, "mode": "simulation"}).json()
 
@@ -285,3 +309,27 @@ def test_a_real_expedientes_case_offers_no_step(pinned: TestClient, session: Ses
     for actor in ("sea", "titular", "citizen"):
         body = pinned.get(f"/api/cases/{replay.id}", params={"actor": actor}).json()
         assert body["enabled"] == [], actor
+
+
+def test_a_retried_fork_with_the_same_key_returns_the_first_simulation(pinned: TestClient, session: Session) -> None:
+    """A double click on "reproducir desde aquí" sends the same key twice: one simulation, not two."""
+    replay = _replay(session, DIA, instrument="DIA")
+    request = {"replay_case_id": replay.id, "upto_seq": 2, "idempotency_key": "click-1"}
+
+    first = pinned.post("/api/simulations", json=request)
+    counts = _counts(session)
+    again = pinned.post("/api/simulations", json=request)
+    other = pinned.post("/api/simulations", json={**request, "idempotency_key": "click-2"})
+
+    assert (first.status_code, again.status_code, other.status_code) == (201, 201, 201)
+    assert again.json() == first.json()
+    assert other.json()["id"] != first.json()["id"]
+    assert _counts(session)[0] == counts[0] + 1  # only the second key opened a case
+
+
+def test_a_fork_needs_an_idempotency_key(pinned: TestClient, session: Session) -> None:
+    replay = _replay(session, DIA, instrument="DIA")
+
+    response = pinned.post("/api/simulations", json={"replay_case_id": replay.id, "upto_seq": 2})
+
+    assert response.status_code == 422

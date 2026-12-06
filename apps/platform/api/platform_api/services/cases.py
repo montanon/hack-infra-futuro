@@ -13,7 +13,7 @@ transaction (``DatabaseService.transaction()``). A rejected step changes nothing
 ``clock`` actor is system-only: no request may fire it.
 """
 
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -26,7 +26,14 @@ from hif_db.models import CaseEvent, SeiaCase
 from hif_db.repositories.cases import CaseListing, CaseRepository
 from platform_api.services import inbox, step_records
 from platform_api.services import seia_fsm_gen as fsm
-from platform_api.services.case_facts import KIND_FACTS, Window, guard_facts, legal_day, participation_closed
+from platform_api.services.case_facts import (
+    KIND_FACTS,
+    Window,
+    attainable,
+    guard_facts,
+    legal_day,
+    participation_closed,
+)
 from platform_api.services.notifications import fanout
 
 # The public surface, with the guard-fact names re-exported from case_facts (callers read cases.<name>).
@@ -177,6 +184,14 @@ FORK_KEY_PREFIX = "simulation:fork:"
 """A fork's assumption row (``services/simulations``) carries an idempotency key with this prefix."""
 
 
+def opened_once(session: Session, assumption_key: str) -> SeiaCase | None:
+    """Serialise the callers opening a case with this assumption key (until their transaction ends),
+    then the case one of them already opened with it, if any: a retried request returns that one."""
+    repo = CaseRepository(session)
+    repo.serialize_on(assumption_key)
+    return repo.opened_with(assumption_key)
+
+
 def forked(session: Session, case_ids: Iterable[int]) -> set[int]:
     """Which of these cases are forks of a real expediente ("reproducir desde aquí"), not a seeded demo."""
     ids = list(case_ids)
@@ -209,8 +224,22 @@ def get_case(session: Session, case_id: int) -> SeiaCase:
     return case
 
 
+def lock_case(session: Session, case_id: int) -> SeiaCase:
+    """The case, share-locked until the caller's transaction ends: no kernel step on it commits in
+    between, so a check on its state or history still holds when the caller writes."""
+    case = CaseRepository(session).get_for_share(case_id)
+    if case is None:
+        raise CaseNotFoundError(f"no case {case_id}")
+    return case
+
+
 def history(session: Session, case_id: int) -> Sequence[CaseEvent]:
     return CaseRepository(session).history(case_id)
+
+
+def histories(session: Session, case_ids: Collection[int]) -> dict[int, list[CaseEvent]]:
+    """Several cases' histories in one query; a case with no history is absent."""
+    return CaseRepository(session).histories(case_ids)
 
 
 def apply_event(
@@ -309,18 +338,27 @@ ALREADY_HOLDS: dict[fsm.Event, str] = {fsm.Event.OPEN_PAC: "pac_open"}
 
 
 def offered_events(state: fsm.State, actor: fsm.Actor, facts: Iterable[str]) -> list[EnabledEvent]:
-    """The moves a case view offers: the enabled events, less those with nothing to act on.
+    """The moves a case view offers: the enabled events, less those with nothing to act on and those
+    that can only be refused.
 
-    A move refused for another reason (the ICE before participation closes) is still offered, with
-    what is missing, so the kernel's refusal and its source are shown (HIF-168, rehearsal).
+    A move refused for a fact the case can still come to hold (the ICE before participation closes)
+    is still offered, with what is missing, so the kernel's refusal and its source are shown (HIF-168,
+    rehearsal). One missing a fact no one can make true (the other instrument's kind, a fact the server
+    neither derives nor stores) is not.
     """
     known = frozenset(facts)
     return [e for e in enabled_events(state, actor, known) if is_offered(e.event, e.missing_guards, known)]
 
 
 def is_offered(event: fsm.Event, missing_guards: Iterable[str], facts: frozenset[str]) -> bool:
-    """A case view offers a move unless it has nothing to act on, or its outcome already holds."""
-    return not NOTHING_TO_ACT_ON & set(missing_guards) and ALREADY_HOLDS.get(event) not in facts
+    """A case view offers a move unless it has nothing to act on, it misses a fact that can never come
+    to hold on the case, or its outcome already holds."""
+    missing = set(missing_guards)
+    return (
+        not NOTHING_TO_ACT_ON & missing
+        and all(attainable(g, facts) for g in missing)
+        and ALREADY_HOLDS.get(event) not in facts
+    )
 
 
 def enabled_events(state: fsm.State, actor: fsm.Actor, facts: Iterable[str] = ()) -> list[EnabledEvent]:

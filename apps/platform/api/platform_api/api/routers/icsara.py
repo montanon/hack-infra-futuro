@@ -115,7 +115,13 @@ def list_icsara_answers(case_id: CaseId, icsara_id: CaseId, session: ReadDep, ca
 @router.put(
     "/cases/{case_id}/icsara/{icsara_id}/answers/{observation_id}",
     operation_id="saveIcsaraAnswer",
-    responses={**_ANSWERS_ERRORS, 409: {"description": "The case is a real expediente (replay), which is read-only"}},
+    responses={
+        **_ANSWERS_ERRORS,
+        409: {
+            "description": "The case is a real expediente (replay), which is read-only, or does not await the "
+            "Adenda (no ICSARA yet, the Adenda filed, or past it)"
+        },
+    },
 )
 def save_icsara_answer(
     case_id: CaseId, icsara_id: CaseId, observation_id: CaseId, *, payload: AnswerIn, db: DbDep, caller: CallerDep
@@ -131,4 +137,6 @@ def save_icsara_answer(
     except (cases.CaseNotFoundError, icsara_answers.IcsaraNotOnCaseError) as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except icsara_answers.CaseReadOnlyError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except icsara_answers.AnswersClosedError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc

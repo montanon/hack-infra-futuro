@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from sqlmodel import col
 
 from hif_db.models import Document, Expediente, Icsara, ParticipationProcess, Project, SeiaCase
-from platform_api.services import cases
+from platform_api.services import cases, participation
 from platform_api.services import seia_fsm_gen as fsm
 from platform_api.services.notifications import fanout
 
@@ -203,3 +203,51 @@ def test_a_term_past_the_holiday_calendar_opens_the_window_without_a_closing_day
 
     [window] = _windows(session, case)
     assert (window.opens_on, window.closes_on) == (STEP_DAY, None)
+
+
+def test_admitting_an_eia_opens_its_pac_window(session: Session) -> None:
+    # An EIA's PAC runs from admission (Ley 19.300 art. 29): without its window a vecino could never observe.
+    case = _case(session, facts={"is_eia"}, state=S.FILED, mode="live")
+
+    _step(session, case, E.ADMIT)
+
+    [window] = _windows(session, case)
+    assert (window.kind, window.round, window.opens_on) == ("pac", None, STEP_DAY)
+    assert window.closes_on == fsm.add_dias_habiles(STEP_DAY, 60)
+
+
+def test_a_registered_eia_filed_and_admitted_takes_observations(session: Session) -> None:
+    case = _case(session, facts=set(), state=S.IDEA, mode="live")
+    _step(session, case, E.ASSESS_LISTED, actor=A.TITULAR)
+    _step(session, case, E.FILE_EIA, actor=A.TITULAR)
+
+    _step(session, case, E.ADMIT)
+
+    [window] = _windows(session, case)
+    filed = participation.submit(
+        session, case.id, window.id, text="Observación de prueba", idempotency_key="obs-1", now=AT
+    )
+    assert filed.observation.participation_process_id == window.id
+
+
+def test_admitting_a_dia_opens_no_window(session: Session) -> None:
+    # A DIA's PAC opens only once ordered (Ley 19.300 art. 30 bis): open_pac opens it.
+    case = _case(session, facts={"is_dia"}, state=S.FILED, mode="live")
+
+    _step(session, case, E.ADMIT)
+
+    assert _windows(session, case) == []
+
+
+def test_admitting_an_eia_whose_pac_is_on_record_keeps_that_window(session: Session) -> None:
+    case = _case(session, facts={"is_eia"}, state=S.FILED)
+    assert case.expediente_id is not None
+    seeded = ParticipationProcess(
+        expediente_id=case.expediente_id, kind="pac", opens_on=date(2026, 12, 1), closes_on=date(2026, 12, 30)
+    )
+    session.add(seeded)
+    session.flush()
+
+    _step(session, case, E.ADMIT)
+
+    assert [(w.id, w.opens_on) for w in _windows(session, case)] == [(seeded.id, date(2026, 12, 1))]

@@ -108,7 +108,7 @@ describe("the application", () => {
     expect(await screen.findByText("pantalla vecino")).toBeInTheDocument();
     expect(navLabels()).toEqual(["Mis proyectos", "Mapa"]);
     expect(bell()).toBeInTheDocument();
-    expect(within(bar()).getByRole("link", { name: "Hack Infra Futuro" })).toHaveAttribute(
+    expect(within(bar()).getByRole("link", { name: "Territoria" })).toHaveAttribute(
       "href",
       "?screen=vecino"
     );

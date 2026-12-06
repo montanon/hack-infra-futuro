@@ -67,6 +67,24 @@ describe("a case's ICSARAs and documents (HIF-142)", () => {
     );
   });
 
+  it("trims a name over 255 characters to 255, keeping its extension, instead of a 422", async () => {
+    answer(201, DOC);
+    const long = `${"á".repeat(300)}.pdf`;
+
+    await uploadCaseDocument(42, new Blob(["%PDF-1.7"]), long, "adenda");
+
+    const sentName = new URL(lastRequest().url).searchParams.get("name") ?? "";
+    expect(Array.from(sentName)).toHaveLength(255);
+    expect(sentName).toBe(`${"á".repeat(251)}.pdf`);
+  });
+
+  it("sends a name of 255 characters or fewer as it is", async () => {
+    answer(201, DOC);
+    const exact = `${"a".repeat(251)}.pdf`;
+    await uploadCaseDocument(42, new Blob(["%PDF-1.7"]), exact, "adenda");
+    expect(new URL(lastRequest().url).searchParams.get("name")).toBe(exact);
+  });
+
   it("turns a failed list into an error, never an empty list", async () => {
     answer(404, { detail: "no case" });
     await expect(listCaseIcsaras(9)).rejects.toThrow(
