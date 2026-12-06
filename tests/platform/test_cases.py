@@ -6,7 +6,7 @@ stale write changes nothing; a retried idempotency key returns the first outcome
 """
 
 import ast
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 
 import pytest
@@ -223,13 +223,25 @@ def test_get_returns_the_state_the_log_and_the_events_enabled_for_an_actor(clien
     assert "file_dia" not in enabled
 
 
+def _assigned(targets: Sequence[ast.expr]) -> list[ast.expr]:
+    """The names an assignment binds: its targets, and the elements of tuple or list targets,
+    but not the objects a target hangs off (in ``app.state.x = 1`` only ``.x`` is written)."""
+    out: list[ast.expr] = []
+    for target in targets:
+        inner = target.value if isinstance(target, ast.Starred) else target
+        if isinstance(inner, ast.Tuple | ast.List):
+            out.extend(_assigned(inner.elts))
+        else:
+            out.append(inner)
+    return out
+
+
 def _writes_state(node: ast.AST) -> bool:
     """Assigning ``.state`` (also inside a tuple target), ``setattr(x, "state", ...)``, a
     ``state=`` keyword to ``.values(...)`` or ``SeiaCase(...)``, or calling a case writer."""
     if isinstance(node, ast.Assign | ast.AugAssign | ast.AnnAssign):
         targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-        flat = [t for target in targets for t in ast.walk(target)]
-        return any(isinstance(t, ast.Attribute) and t.attr == "state" for t in flat)
+        return any(isinstance(t, ast.Attribute) and t.attr == "state" for t in _assigned(targets))
     if not isinstance(node, ast.Call):
         return False
     name = node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
@@ -267,7 +279,13 @@ def test_the_structural_check_sees_each_way_of_writing_state() -> None:
         "repo.compare_and_set(1, expected_version=0, state='x', kernel_sha256='h')",
     ]
     assert all(any(_writes_state(n) for n in ast.walk(ast.parse(w))) for w in writes)
-    assert not any(_writes_state(n) for n in ast.walk(ast.parse("state = case.state")))
+    reads = [
+        "state = case.state",
+        # FastAPI's app.state (HIF-109): writing an attribute *of* a `.state` is not writing it.
+        "app.state.velum_client = client",
+        "request.app.state.x, y = 1, 2",
+    ]
+    assert not any(_writes_state(n) for r in reads for n in ast.walk(ast.parse(r)))
 
 
 def test_every_stored_kernel_value_is_a_member_of_the_enums(session: Session, case: SeiaCase) -> None:
