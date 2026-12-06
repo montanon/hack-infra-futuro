@@ -6,22 +6,23 @@ Real Postgres, in-memory object store, synthetic text: no personal data, no docp
 import hashlib
 import io
 from collections.abc import Iterator, Sequence
+from contextlib import AbstractContextManager
 from datetime import timedelta
 from decimal import Decimal
 from typing import Any, BinaryIO
 
 import pytest
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.engine import Engine as SAEngine
 from sqlmodel import col
 
 from hif_db.models import Blob, ParsedPage, ParseRun, TextChunk
 from hif_db.repositories import BlobRepository, TextSearch
 from hif_db.service import DatabaseService
-from hif_documents.docparse import DocparseError, Engine, ParseResult, parse_result
+from hif_documents.docparse import DocparseError, Engine, ParseResult
 from hif_documents.pages import TextPage
 from hif_documents.parse_worker import ParseWorker
-from hif_documents.storage import MemoryObjectStore, blob_key
+from hif_documents.storage import MemoryObjectStore, ObjectNotFoundError, blob_key
 
 ENGINE = Engine(engine={"docling": "2.0", "tesseract": "5.5.2"}, config_sha256="c" * 64)
 
@@ -180,9 +181,13 @@ def test_a_final_refusal_ends_the_run_with_its_status(
 
 
 def _expire(db: DatabaseService) -> None:
-    """The retry path leaves a lease that ends now; push it a moment into the past so the claim sees it."""
+    """Retries wait out a backoff lease; end every lease now, as if the backoff had passed."""
     with db.transaction() as s:
-        s.execute(update(ParseRun).values(lease_expires_at=col(ParseRun.lease_expires_at) - timedelta(seconds=1)))
+        s.execute(
+            update(ParseRun)
+            .where(col(ParseRun.status) == "running")
+            .values(lease_expires_at=func.now() - timedelta(seconds=1))
+        )
 
 
 def test_a_retryable_error_spends_an_attempt_and_the_third_is_final(db: DatabaseService) -> None:
@@ -244,31 +249,105 @@ def test_a_partial_parse_is_current_while_no_ok_run_exists(db: DatabaseService) 
     assert (r.status, r.is_current, list(r.errors)) == ("partial", True, ["ocr"])
 
 
-def test_the_response_body_is_read_into_pages() -> None:
-    body = {
-        "schema_version": 1,
-        "engine": {"docling": "2.0"},
-        "config_sha256": "c" * 64,
-        "status": "success",
-        "paginated": True,
-        "page_count": 9,
-        "truncated": True,
-        "pages": [{"page_no": 1, "text": "a", "markdown": "# a", "ocr": True, "ocr_confidence": 0.5}],
-        "errors": [],
-        "duration_ms": 7,
-        "source": {"sha256": "0" * 64, "bytes": 1, "media_type": "application/pdf"},
-        "document": None,
-    }
-    parsed = parse_result(body)
-    assert (parsed.status, parsed.page_count, parsed.truncated) == ("ok", 9, True)
-    assert parsed.pages == [TextPage(1, "a", "# a", ocr=True, ocr_confidence=0.5)]
-    assert parsed.engine.engine_sha256 == Engine({"docling": "2.0"}, "c" * 64).engine_sha256
-    with pytest.raises(ValueError, match="schema_version"):
-        parse_result({**body, "schema_version": 2})
+def test_a_retry_waits_out_a_backoff_before_it_is_claimed_again(db: DatabaseService) -> None:
+    store = MemoryObjectStore()
+    store_blob(db, store, b"%PDF backoff", "application/pdf")
+    w = worker(db, store, FakeDocparse([DocparseError(502, "engine_died")]))
+    w.queue_current_engine()
+    assert [o.status for o in w.run_until_empty()] == ["retry"]  # and the loop does not spin on it
+    assert w.run_next() is None  # still inside its backoff lease
 
 
 @pytest.mark.parametrize(
-    ("http_status", "outcome"), [(400, "final"), (408, "retry"), (503, "wait"), (504, "retry"), (599, "retry")]
+    "windows",
+    [
+        [result([], page_count=4, truncated=True)],  # "more follows" with no pages would never end
+        [result([TextPage(1, "a"), TextPage(2, "b")], page_count=4, truncated=True), result([TextPage(2, "b")])],
+        [result([TextPage(1, "a")], page_count=4, truncated=True), result([TextPage(2, "b")], page_count=9)],
+        [result([TextPage(2, "b")], page_count=4)],  # does not start at the window's first page
+    ],
+    ids=["empty-truncated", "overlap", "page-count-changes", "gap"],
 )
-def test_each_docparse_status_says_what_to_do(http_status: int, outcome: str) -> None:
-    assert DocparseError(http_status, "x").outcome.value == outcome
+def test_inconsistent_windows_fail_the_run(db: DatabaseService, windows: list[ParseResult]) -> None:
+    store = MemoryObjectStore()
+    blob = store_blob(db, store, b"%PDF windows", "application/pdf")
+    w = worker(db, store, FakeDocparse(windows), window=2)
+    w.queue_current_engine()
+    w.run_until_empty()
+    r = run_of(db, blob)
+    assert (r.status, r.error) == ("failed", "inconsistent_windows")
+
+
+def test_more_windows_than_the_file_can_have_fail_the_run(db: DatabaseService) -> None:
+    store = MemoryObjectStore()
+    blob = store_blob(db, store, b"%PDF endless", "application/pdf")
+    endless = [result([TextPage(n, "x")], page_count=2, truncated=True) for n in (1, 2, 3)]
+    w = worker(db, store, FakeDocparse(endless), window=1)
+    w.queue_current_engine()
+    w.run_until_empty()
+    assert run_of(db, blob).error == "inconsistent_windows"
+
+
+def test_pages_docparse_left_out_make_the_run_partial(db: DatabaseService) -> None:
+    store = MemoryObjectStore()
+    blob = store_blob(db, store, b"%PDF short", "application/pdf")
+    w = worker(db, store, FakeDocparse([result([TextPage(1, "a")], page_count=3)]))
+    w.queue_current_engine()
+    w.run_until_empty()
+    r = run_of(db, blob)
+    assert (r.status, list(r.errors), r.is_current) == ("partial", ["missing_pages"], True)
+
+
+@pytest.mark.parametrize(("http_status", "error"), [(0, "unreachable:URLError"), (404, "not_found"), (429, "slow")])
+def test_no_answer_or_a_status_outside_the_contract_releases_the_run(
+    db: DatabaseService, http_status: int, error: str
+) -> None:
+    store = MemoryObjectStore()
+    blob = store_blob(db, store, b"%PDF down", "application/pdf")
+    w = worker(db, store, FakeDocparse([DocparseError(http_status, error)]))
+    w.queue_current_engine()
+    assert [o.status for o in w.run_until_empty()] == ["released"]
+    assert (run_of(db, blob).status, run_of(db, blob).attempts) == ("queued", 0)
+
+
+def test_one_poison_file_does_not_stop_the_queue(db: DatabaseService) -> None:
+    lost = blob_key(hashlib.sha256(b"%PDF poison").hexdigest())
+
+    class LosingStore(MemoryObjectStore):
+        def open(self, key: str) -> AbstractContextManager[BinaryIO]:
+            if key == lost:  # the bytes vanished from the bucket
+                raise ObjectNotFoundError(key)
+            return super().open(key)
+
+    store = LosingStore()
+    poison = store_blob(db, store, b"%PDF poison", "application/pdf")
+    good = store_blob(db, store, b"%PDF good", "application/pdf")
+    w = worker(db, store, FakeDocparse([result([TextPage(1, "bien")])]))
+    w.queue_current_engine()
+    outcomes = w.run_until_empty()
+    assert [o.status for o in outcomes] == ["retry", "ok"]
+    assert (run_of(db, poison).status, run_of(db, poison).error) == ("running", None)  # waiting out its backoff
+    assert run_of(db, good).status == "ok"
+
+
+def test_a_worker_fenced_out_between_windows_writes_nothing_and_goes_on(db: DatabaseService) -> None:
+    store = MemoryObjectStore()
+    blob = store_blob(db, store, b"%PDF fenced", "application/pdf")
+
+    class Takeover(FakeDocparse):
+        def parse(self, data: BinaryIO, **kw: Any) -> ParseResult:
+            with db.transaction() as s:  # another worker re-claims the run mid-parse
+                s.execute(update(ParseRun).values(attempts=ParseRun.attempts + 1))
+            return super().parse(data, **kw)
+
+    w = worker(db, store, Takeover([result([TextPage(1, "a")], page_count=2, truncated=True)]), window=1)
+    w.queue_current_engine()
+    assert [o.status for o in w.run_until_empty()] == ["fenced"]
+    with db.read() as s:
+        assert s.scalars(select(ParsedPage)).all() == []
+    assert run_of(db, blob).status == "running"
+
+
+def test_a_window_larger_than_docparse_serves_is_refused(db: DatabaseService) -> None:
+    with pytest.raises(ValueError, match="window"):
+        worker(db, MemoryObjectStore(), FakeDocparse([]), window=501)

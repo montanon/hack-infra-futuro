@@ -5,12 +5,19 @@ the blob to docparse window by window (500 pages at a time, so the largest files
 writes pages and chunks in one fenced transaction. docparse's answer decides the rest:
 
 * final errors (unsupported, too large, encrypted, unparseable) end the run with that status;
-* retryable errors spend an attempt (the run is claimable again at once; the third failure is final);
-* busy or starting releases the run without spending an attempt.
+* retryable errors spend an attempt; the run waits out a backoff lease (``Retry-After`` or 30 s per attempt)
+  and the third failure is final;
+* busy, starting or unreachable releases the run without spending an attempt, and the CLI stops;
+* anything else that goes wrong with one file (a bad response, a database refusal) is retried like a 5xx, so
+  one poison file never stops the queue.
+
+Windows are checked: pages contiguous from 1, the same ``page_count`` and engine in every window, at most
+``ceil(page_count / window)`` calls. A window that breaks this fails the run (``inconsistent_windows``).
 """
 
+import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import timedelta
 from decimal import Decimal
 
@@ -18,17 +25,18 @@ from sqlalchemy import select
 from sqlmodel import col
 
 from hif_db.models import Blob, ParseRun
+from hif_db.models.document_text import MAX_ATTEMPTS
 from hif_db.repositories import ChunkRow, PageRow, ParseRunRepository
 from hif_db.service import DatabaseService
 from hif_documents import sniff
 from hif_documents.chunking import chunk
-from hif_documents.docparse import DEFAULT_MAX_PAGES, Docparse, DocparseError, Engine, Outcome, ParseResult
+from hif_documents.docparse import DEFAULT_MAX_PAGES, Docparse, DocparseError, Outcome, ParseResult
 from hif_documents.pages import TextPage
 from hif_documents.storage import ObjectStore
 
 # What docparse reads; it answers 415 for the rest (XML acts, archives, plain text).
 PARSEABLE = (sniff.PDF, sniff.HTML, sniff.OOXML, sniff.ODF, sniff.PNG, sniff.JPEG, sniff.TIFF)
-MAX_ATTEMPTS = 3
+BACKOFF_PER_ATTEMPT = timedelta(seconds=30)
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,7 +53,7 @@ class Claimed:
 @dataclass(frozen=True, slots=True)
 class RunOutcome:
     run_id: int
-    status: str  # ok, partial, a final error status, "released" or "retry"
+    status: str  # ok, partial, a final error status, "retry", "released" or "fenced"
     pages: int = 0
     chunks: int = 0
 
@@ -60,6 +68,8 @@ class ParseWorker:
         lease: timedelta = timedelta(minutes=20),
         window: int = DEFAULT_MAX_PAGES,
     ) -> None:
+        if not 1 <= window <= DEFAULT_MAX_PAGES:
+            raise ValueError(f"window must be 1..{DEFAULT_MAX_PAGES}: docparse serves at most that many pages")
         self._db = db
         self._store = store
         self._docparse = docparse
@@ -80,10 +90,11 @@ class ParseWorker:
             )
 
     def run_until_empty(self) -> list[RunOutcome]:
+        """Claim and parse until no run is claimable, or until docparse is busy or unreachable."""
         outcomes: list[RunOutcome] = []
         while (outcome := self.run_next()) is not None:
             outcomes.append(outcome)
-            if outcome.status == "released":  # docparse is busy: stop and let the caller come back later
+            if outcome.status == "released":
                 break
         return outcomes
 
@@ -92,18 +103,13 @@ class ParseWorker:
         if claimed is None:
             return None
         try:
-            result = self._parse(claimed)
-        except DocparseError as error:
-            return self._after_error(claimed, error)
-        except ValueError:  # a response this client cannot read (another schema version): final, not retried
-            return self._end(claimed, "failed", "unreadable_response")
-        if (result.engine.engine_sha256, result.engine.config_sha256) != (
-            claimed.engine_sha256,
-            claimed.config_sha256,
-        ):
-            # docparse was upgraded after this run was queued: its text belongs to another run.
-            return self._end(claimed, "failed", "engine_changed")
-        return self._store_result(claimed, result)
+            return self._store_result(claimed, self._parse(claimed))
+        except _FencedOutError:
+            return RunOutcome(claimed.run_id, "fenced")
+        except _InconsistentError as error:
+            return self._end(claimed, "failed", error.code)
+        except Exception as error:  # noqa: BLE001  # one poison file (store, database) must not stop the queue
+            return self._after_error(claimed, _as_docparse_error(error))
 
     # ── steps ────────────────────────────────────────────────────────────────────
 
@@ -121,21 +127,25 @@ class ParseWorker:
             return Claimed(run_id, attempts, blob.key, blob.bytes, blob.sha256, run.engine_sha256, run.config_sha256)
 
     def _parse(self, claimed: Claimed) -> ParseResult:
-        """Every window of the file, as one result: pages in order, partial if any window was."""
-        first_page, results = 1, []
+        """Every window of the file, checked and merged into one result."""
+        results: list[ParseResult] = []
+        next_page = 1
         while True:
             with self._store.open(claimed.blob_key) as body:
                 result = self._docparse.parse(
                     body,
                     size=claimed.blob_bytes,
                     sha256=claimed.blob_sha256,
-                    first_page=first_page,
+                    first_page=next_page,
                     max_pages=self._window,
                 )
+            _check_window(claimed, result, results[0] if results else None, next_page)
             results.append(result)
             if not result.truncated:
                 break
-            first_page += self._window
+            if len(results) >= math.ceil(result.page_count / self._window):
+                raise _InconsistentError("inconsistent_windows")  # more windows than the file can have
+            next_page += len(result.pages)
             self._renew(claimed)
         return _merged(results)
 
@@ -163,49 +173,71 @@ class ParseWorker:
                 duration_ms=result.duration_ms,
                 errors=list(result.errors),
             )
-        status = result.status if written else "fenced"
-        return RunOutcome(claimed.run_id, status, len(pages), len(chunks))
+        return RunOutcome(claimed.run_id, result.status if written else "fenced", len(pages), len(chunks))
 
     def _after_error(self, claimed: Claimed, error: DocparseError) -> RunOutcome:
         if error.outcome is Outcome.WAIT:
             with self._db.transaction() as session:
-                ParseRunRepository(session).release(claimed.run_id, claimed.attempts)
-            return RunOutcome(claimed.run_id, "released")
+                released = ParseRunRepository(session).release(claimed.run_id, claimed.attempts)
+            return RunOutcome(claimed.run_id, "released" if released else "fenced")
         if error.outcome is Outcome.RETRY and claimed.attempts < MAX_ATTEMPTS:
-            with self._db.transaction() as session:  # expire the lease now: the next claim spends an attempt
-                ParseRunRepository(session).renew(claimed.run_id, claimed.attempts, timedelta(0))
-            return RunOutcome(claimed.run_id, "retry")
+            backoff = max(timedelta(seconds=error.retry_after_s), BACKOFF_PER_ATTEMPT * claimed.attempts)
+            with self._db.transaction() as session:  # the run is claimable again when this lease ends
+                renewed = ParseRunRepository(session).renew(claimed.run_id, claimed.attempts, backoff)
+            return RunOutcome(claimed.run_id, "retry" if renewed else "fenced")
         return self._end(claimed, error.final_status, error.error)
 
     def _end(self, claimed: Claimed, status: str, error: str) -> RunOutcome:
         with self._db.transaction() as session:
-            ParseRunRepository(session).fail(
+            ended = ParseRunRepository(session).fail(
                 claimed.run_id, claimed.attempts, status=status, error=error, duration_ms=0
             )
-        return RunOutcome(claimed.run_id, status)
+        return RunOutcome(claimed.run_id, status if ended else "fenced")
 
 
-class _FencedOutError(DocparseError):
-    """Another worker took the run while this one parsed: a retry that spends nothing more of this worker."""
+class _FencedOutError(Exception):
+    """Another worker re-claimed the run while this one parsed: discard the work, write nothing."""
 
-    def __init__(self) -> None:
-        super().__init__(503, "fenced_out")
+
+class _InconsistentError(Exception):
+    def __init__(self, code: str) -> None:
+        super().__init__(code)
+        self.code = code
+
+
+def _as_docparse_error(error: Exception) -> DocparseError:
+    if isinstance(error, DocparseError):
+        return error
+    if isinstance(error, ValueError):  # a response this client cannot read: retried, then failed
+        return DocparseError(502, "unreadable_response")
+    return DocparseError(500, f"worker:{type(error).__name__}")  # the class only: messages can hold text
+
+
+def _check_window(claimed: Claimed, result: ParseResult, first: ParseResult | None, first_page: int) -> None:
+    """Fail fast: a window of another engine, another file length, or pages that do not follow on."""
+    if (result.engine.engine_sha256, result.engine.config_sha256) != (claimed.engine_sha256, claimed.config_sha256):
+        raise _InconsistentError("engine_changed")  # docparse was upgraded after this run was queued
+    if first is not None and result.page_count != first.page_count:
+        raise _InconsistentError("inconsistent_windows")
+    numbers = [p.page_no for p in result.pages]
+    if numbers != list(range(first_page, first_page + len(numbers))):
+        raise _InconsistentError("inconsistent_windows")
+    if result.truncated and not numbers:
+        raise _InconsistentError("inconsistent_windows")  # "more follows" with nothing here would never end
 
 
 def _merged(results: Sequence[ParseResult]) -> ParseResult:
-    first = results[0]
-    engines = {(r.engine.engine_sha256, r.engine.config_sha256) for r in results}
-    if len(engines) != 1:
-        raise DocparseError(502, "engine_changed_between_windows")
-    return ParseResult(
-        schema_version=first.schema_version,
-        engine=Engine(engine=first.engine.engine, config_sha256=first.engine.config_sha256),
-        status="partial" if any(r.status == "partial" for r in results) else "ok",
-        paginated=first.paginated,
-        page_count=first.page_count,
+    pages = [p for r in results for p in r.pages]
+    errors = [e for r in results for e in r.errors]
+    partial = any(r.status == "partial" for r in results)
+    if results[0].paginated and len(pages) < results[0].page_count:  # docparse left pages out: say so
+        partial, errors = True, [*errors, "missing_pages"]
+    return replace(
+        results[0],
+        status="partial" if partial else "ok",
         truncated=False,
-        pages=[p for r in results for p in r.pages],
-        errors=[e for r in results for e in r.errors],
+        pages=pages,
+        errors=errors,
         duration_ms=sum(r.duration_ms for r in results),
     )
 

@@ -14,6 +14,7 @@ The base URL comes from ``DOCPARSE_URL``, with no default: a deploy that forgets
 """
 
 import hashlib
+import http.client
 import json
 import urllib.error
 import urllib.request
@@ -28,7 +29,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from hif_documents.pages import TextPage
 
 SCHEMA_VERSION = 1
-DEFAULT_MAX_PAGES = 500
+DEFAULT_MAX_PAGES = 500  # docparse's largest window
+UNREACHABLE = 0  # pseudo-status: no HTTP answer at all (refused, reset, DNS). Released, never spends an attempt.
 
 
 class Outcome(Enum):
@@ -43,6 +45,7 @@ _ERRORS: Mapping[int, tuple[Outcome, str]] = {
     408: (Outcome.RETRY, "failed"),
     413: (Outcome.FINAL, "too_large"),
     415: (Outcome.FINAL, "unsupported"),
+    UNREACHABLE: (Outcome.WAIT, "failed"),  # docparse down or restarting: nothing is known about the file
     500: (Outcome.RETRY, "failed"),
     502: (Outcome.RETRY, "failed"),
     503: (Outcome.WAIT, "failed"),
@@ -56,7 +59,7 @@ class DocparseError(Exception):
     FINAL (or when the retries run out); ``error`` is docparse's code, never document text."""
 
     def __init__(self, http_status: int, error: str, *, retry_after_s: int = 0) -> None:
-        outcome, final_status = _ERRORS.get(http_status, (Outcome.RETRY, "failed"))
+        outcome, final_status = _ERRORS.get(http_status, _unlisted(http_status))
         if error == "encrypted":  # a password-protected PDF: final, and worth telling apart from damage
             final_status = "encrypted"
         super().__init__(f"docparse {http_status} {error}")
@@ -65,6 +68,13 @@ class DocparseError(Exception):
         self.outcome = outcome
         self.final_status = final_status
         self.retry_after_s = retry_after_s
+
+
+def _unlisted(http_status: int) -> tuple[Outcome, str]:
+    """A status outside the contract. A 4xx (401, 404, 429: a wrong URL, a proxy, a rate limit) says nothing
+    about the file, so the run is released and the CLI stops; a 5xx is retried like 500."""
+    client_error = HTTPStatus.BAD_REQUEST <= http_status < HTTPStatus.INTERNAL_SERVER_ERROR
+    return (Outcome.WAIT, "failed") if client_error else (Outcome.RETRY, "failed")
 
 
 @dataclass(frozen=True, slots=True)
@@ -105,13 +115,34 @@ def parse_result(body: Mapping[str, Any]) -> ParseResult:
     """Read a docparse 200 body; a schema this client does not know is an error, not a guess."""
     if body.get("schema_version") != SCHEMA_VERSION:
         raise ValueError(f"docparse schema_version {body.get('schema_version')!r}, expected {SCHEMA_VERSION}")
+    try:
+        return _read(body)
+    except (KeyError, TypeError) as error:  # a field missing or of the wrong shape: unreadable, not a crash
+        raise ValueError(f"docparse response is missing or mistypes {error}") from None
+
+
+def _clean(text: object) -> str:
+    return str(text or "").replace("\x00", "")  # Postgres text cannot hold NUL; a PDF can
+
+
+def _confidence(page: Mapping[str, Any]) -> float | None:
+    value = page.get("ocr_confidence")
+    if value is None:
+        return None
+    confidence = float(value)
+    if not 0 <= confidence <= 1:
+        raise ValueError(f"ocr_confidence {confidence} outside 0..1")
+    return confidence
+
+
+def _read(body: Mapping[str, Any]) -> ParseResult:
     pages = [
         TextPage(
             page_no=int(p["page_no"]),
-            text=str(p.get("text") or ""),
-            markdown=str(p.get("markdown") or ""),
+            text=_clean(p.get("text")),
+            markdown=_clean(p.get("markdown")),
             ocr=bool(p.get("ocr", False)),
-            ocr_confidence=None if p.get("ocr_confidence") is None else float(p["ocr_confidence"]),
+            ocr_confidence=_confidence(p),
         )
         for p in body["pages"]
     ]
@@ -185,6 +216,8 @@ class HttpDocparse:
             raise _error(error) from None
         except TimeoutError:
             raise DocparseError(504, "client_timeout") from None
+        except (urllib.error.URLError, http.client.HTTPException, OSError) as error:  # no HTTP answer at all
+            raise DocparseError(UNREACHABLE, f"unreachable:{type(error).__name__}") from None
 
 
 def _error(error: urllib.error.HTTPError) -> DocparseError:

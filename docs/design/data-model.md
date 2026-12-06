@@ -667,7 +667,7 @@ Images:
 | D1 | `hif_documents.storage`: protocol, Memory, S3, `blob_key`; one contract suite over both (S3 via moto); the RustFS dev container; settings union; workspace wiring, import-linter contracts, API Dockerfile `COPY` | D0 | hackathon |
 | D2 | Schema: `blob`; `document_file` gets `blob_id`, `original_name`, `archive` storage and member columns; storage CHECK rewritten in a new migration (`object-store` kept); blob CHECK `NOT VALID`; `BlobRepository`; CHECK and NK tests | D0 | hackathon |
 | D3 | `import-seia`: `index.csv` → `document`/`document_file` → object store → `blob`; idempotency test (second run: 0 puts, 0 inserts); `--expediente` | D1, D2 | hackathon |
-| D4 | `parse_run`, `parsed_page`, `text_chunk` migration; docparse client, chunker, fenced worker; generated-column, GIN, fencing (two workers, one expired lease) and immutability tests; Q9 in `SearchService` with its three tests | D3 | hackathon |
+| D4 | `parse_run`, `parsed_page`, `text_chunk` migration; docparse client, chunker, fenced worker; generated-column, GIN, fencing (two workers, one expired lease) and immutability tests; Q9 in `TextSearch` with its three tests | D3 | hackathon |
 | D5 | Search endpoint on Q9, `make gen-api`, a minimal UI list | D4 | hackathon, if time |
 | D6 | Infra: `infra/storage.tf` (bucket, versioning, SSE, public block, TLS policy, lifecycle incl. noncurrent `staging/`), `task_app` S3 policy scoped to `blobs/*` and `staging/*`, ECS variables, `doc-worker` task; `terraform plan` in the PR, applied by a person | D1 | after |
 | D7 | e-SEIA XML acts and plain text (docparse answers 415 for both); OCR is docparse's (Docling with Tesseract) | D4 | after |

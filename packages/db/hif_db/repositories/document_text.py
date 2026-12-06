@@ -211,7 +211,7 @@ class ParseRunRepository(BaseRepository[ParseRun]):
         return True
 
     def fail(self, run_id: int, attempts: int, *, status: str, error: str, duration_ms: int) -> bool:
-        """End a run without text (``failed``, ``unsupported`` or ``too_large``). Fenced; False if fenced out."""
+        """End a run without text (``failed``, ``unsupported``, ``too_large`` or ``encrypted``). Fenced; False if fenced out."""
         if status not in REJECTED:
             raise ValueError(f"fail takes {REJECTED}, got {status!r}")
         t = self.table()
@@ -224,6 +224,8 @@ class ParseRunRepository(BaseRepository[ParseRun]):
         return result.first() is not None
 
     def _mine(self, run_id: int, attempts: int) -> Any:
+        """The fence. The token is ``attempts``: another worker that re-claimed the run raised it, so this one is
+        out. A lease that expired but was not re-claimed still matches, by design: nobody else holds the run."""
         t = self.table()
         return and_(t.c.id == run_id, t.c.attempts == attempts, t.c.status == "running")
 
@@ -232,6 +234,9 @@ class ParseRunRepository(BaseRepository[ParseRun]):
         ``partial`` one only while the blob has no ``ok`` run. The partial unique index is not deferrable, so
         the old row is cleared first."""
         t = self.table()
+        # Serialise the blob's runs: two engines finishing together would both clear nothing and both set.
+        blobs = SQLModel.metadata.tables["blob"]
+        self.session.execute(select(blobs.c.id).where(blobs.c.id == blob_id).with_for_update())
         if status == "partial" and self.session.scalar(
             select(exists().where(t.c.blob_id == blob_id, t.c.status == "ok"))
         ):
