@@ -15,6 +15,10 @@
     agent: S('<rect x="14" y="20" width="36" height="28" rx="8"/><circle cx="26" cy="34" r="3"/><circle cx="38" cy="34" r="3"/><path d="M32 20v-8M28 12h8"/><path d="M8 32v6M56 32v6"/>'),
     check: S('<path d="M12 34l12 12 28-28"/>'),
     territoria: '<svg viewBox="0 0 84 72" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5"><circle cx="12" cy="12" r="8"/><circle cx="42" cy="12" r="8"/><circle cx="72" cy="12" r="8"/><path d="M20 12h14M50 12h14M42 20v28"/></g><circle cx="42" cy="58" r="9" fill="var(--c-red)"/></svg>',
+    mine: S('<path d="M6 54l16-26 10 12 8-10 18 24z"/><path d="M40 14l12 12M46 8l-8 22"/>'),
+    ship: S('<path d="M8 40h48l-6 12H14z"/><path d="M16 40V28h22v12M24 28V18h8v10"/><path d="M42 40V32h8"/>'),
+    house: S('<path d="M10 30L32 12l22 18"/><path d="M16 26v28h32V26"/><path d="M27 54V40h10v14"/>'),
+    drop: S('<path d="M32 8C24 22 14 32 14 42a18 18 0 0 0 36 0C50 32 40 22 32 8z"/><path d="M24 44a8 8 0 0 0 8 8"/>'),
     clock: S('<circle cx="32" cy="34" r="22"/><path d="M32 20v14l10 6"/><path d="M26 6h12"/>'),
   };
   /* The Territoria brand: mark + name. */

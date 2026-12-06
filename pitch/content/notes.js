@@ -248,15 +248,17 @@ Pitch.data.notes = {
       "title_es": "Cierre",
       "slotMs": 10000,
       "notes_es": [
-        "Dominga lleva trece años esperando. Con Territoria, el próximo proyecto no tiene por qué. Hagámoslo juntos."
+        "Dominga lleva trece años esperando, y no es la única. Con Territoria, el próximo proyecto no tiene por qué. Hagámoslo juntos."
       ],
       "copy_es": {
-        "lines_es": [
-          "Perdemos hasta <b class='red'>US$ {hi} M</b> al año",
-          "<b class='yellow'>{jobs}</b> empleos de construcción esperando",
-          "Podemos evitar hasta <b class='green'>US$ {save} M</b> al año"
-        ],
-        "main_es": "Dominga lleva 13 años. El próximo proyecto no tiene por qué."
+        "main_es": "Dominga lleva 13 años.<br>El próximo proyecto no tiene por qué.",
+        "legal_es": "Lo que dice la ley",
+        "legal_kind_es": "Plazo de un EIA",
+        "legal_val_es": "≈ 6 meses",
+        "dominga_kind_es": "Minería · La Higuera",
+        "years_es": "años",
+        "open_es": "y sigue",
+        "source_es": "Cada hoja es un año en el SEIA, del ingreso a la decisión. Fuente: SEA (servicio de mapas del SEIA, dic 2026); Dominga: sources.md D11."
       }
     },
     "sources": {

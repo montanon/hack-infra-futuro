@@ -129,9 +129,9 @@ Y no es una maqueta: es Territoria, con los treinta mil proyectos reales del SEI
 ### 10. Cierre · Cierre: volvemos a Dominga · 10 s (de 2:50 a 3:00)
 *Rúbrica: Todo*
 
-Dominga lleva trece años esperando. Con Territoria, el próximo proyecto no tiene por qué. Hagámoslo juntos.
+Dominga lleva trece años esperando, y no es la única. Con Territoria, el próximo proyecto no tiene por qué. Hagámoslo juntos.
 
-> Vuelve a Dominga: es lo que el jurado recordará. Termina y quédate en silencio un segundo.
+> Las pilas de hojas crecen: cada hoja es un año en el SEIA. Mientras suben, di "y no es la única". Termina y quédate en silencio un segundo.
 
 ## La demo en vivo (después del muro de capturas, ~35 s)
 
@@ -153,7 +153,6 @@ Si algo falla, no te detengas: el muro ya mostró la app real. Di "esto es lo qu
 | ¿Qué tiene de nuevo? Ya existe el e-SEIA | El e-SEIA guarda documentos. Territoria pone a todos sobre un mismo expediente y revisa *antes* de enviar, para evitar rondas. |
 | ¿El agente reemplaza al evaluador? | No. Ayuda a preparar mejor el expediente; la decisión sigue siendo del SEA. |
 | ¿Qué es lo técnicamente difícil? | Las reglas del SEIA están programadas como una máquina de estados verificada formalmente, así la app no permite pasos que la ley no permite. Y trabajamos con los 30 mil proyectos reales del SEIA. |
-| ¿Quién paga? | *Propuesta, a confirmar con el equipo:* paga el titular, que es quien ahorra (suscripción por proyecto); la ciudadanía y el Estado la usan gratis. |
 
 ## Recordatorios
 
