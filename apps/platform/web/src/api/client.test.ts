@@ -9,6 +9,7 @@ import {
   listSimilares,
   retryExpedienteFetch,
   saveIcsaraAnswer,
+  startSimulation,
 } from "./client";
 import { NO_MAP_PROJECTS } from "@/test/mapColumns";
 
@@ -196,5 +197,25 @@ describe("retryExpedienteFetch", () => {
     answer(404, { detail: "none" });
 
     await expect(retryExpedienteFetch(1)).rejects.toThrow("No se pudo reintentar");
+  });
+});
+
+describe("startSimulation", () => {
+  beforeEach(() => {
+    fetch.mockReset();
+  });
+
+  it("sends the click's idempotency key, so a retried click returns the first simulation", async () => {
+    const simulation = { id: 90, replay_case_id: 12, state: "admitted", upto_seq: 4 };
+    answer(201, simulation);
+
+    await expect(startSimulation(12, 4, "click-1")).resolves.toEqual({ ok: true, simulation });
+    const request = fetch.mock.lastCall?.[0];
+    expect(sent().pathname).toBe("/api/simulations");
+    expect(await request?.json()).toEqual({
+      replay_case_id: 12,
+      upto_seq: 4,
+      idempotency_key: "click-1",
+    });
   });
 });

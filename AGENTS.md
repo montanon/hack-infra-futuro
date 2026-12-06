@@ -236,8 +236,8 @@ Codex code review reads this section when it reviews a PR; the full checklist is
 
 - An acceptance criterion of the linked Linear issue unmet, including error and empty cases.
 - A behaviour with no test that fails without it; a `fix/*` branch with no red-first evidence.
-- A model change with no migration; an API change with no regenerated `web/openapi.json` and
-  `web/src/api/schema.gen.ts`.
+- A model change with no migration; an API change with no regenerated `apps/platform/web/openapi.json` and
+  `apps/platform/web/src/api/schema.gen.ts`.
 - A layer break (hard rule 7).
 - A secret, token or internal URL; a new `noqa`, `type: ignore` or
   `eslint-disable` with no reason; a rule or gate loosened with no ADR; a corpus fact with no

@@ -88,10 +88,11 @@ const summary = (screens: typeof SCREENS) =>
   screens.map((s) => ({ id: s.id, label: s.label, roles: s.roles }));
 
 describe("each role's wiring", () => {
-  it("gives the evaluador Casos and Vista por actor", () => {
+  it("gives the evaluador Casos, Vista por actor and Guía de revisión", () => {
     expect(summary(EVALUADOR_SCREENS)).toEqual([
       { id: "evaluador", label: "Casos", roles: ["evaluador"] },
       { id: "vista-actores", label: "Vista por actor", roles: ["evaluador"] },
+      { id: "guia-revision", label: "Guía de revisión", roles: ["evaluador"] },
     ]);
   });
 
@@ -107,23 +108,28 @@ describe("each role's wiring", () => {
     expect(api.listCases).toHaveBeenCalled();
   });
 
-  it("gives the vecino and the titular their Mis proyectos", () => {
+  it("gives the vecino their Mis proyectos, and the titular Mis proyectos, Nuevo ingreso and Prueba ciega", () => {
     expect(summary(VECINO_SCREENS)).toEqual([
       { id: "vecino", label: "Mis proyectos", roles: ["vecino"] },
     ]);
     expect(summary(TITULAR_SCREENS)).toEqual([
       { id: "titular", label: "Mis proyectos", roles: ["titular"] },
+      { id: "nuevo-ingreso", label: "Nuevo ingreso", roles: ["titular"] },
+      { id: "prueba-ciega", label: "Prueba ciega", roles: ["titular"] },
     ]);
   });
 
   it("keeps the screen list's order: public screens, then evaluador, vecino, titular, then ingresar", () => {
-    expect(SCREENS.map((s) => s.id).slice(0, 7)).toEqual([
+    expect(SCREENS.map((s) => s.id).slice(0, 10)).toEqual([
       "inicio",
       "mapa",
       "evaluador",
       "vista-actores",
+      "guia-revision",
       "vecino",
       "titular",
+      "nuevo-ingreso",
+      "prueba-ciega",
       "ingresar",
     ]);
     for (const s of [...EVALUADOR_SCREENS, ...VECINO_SCREENS, ...TITULAR_SCREENS])

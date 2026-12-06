@@ -18,20 +18,7 @@ from hif_db.models import Document, Expediente, Icsara, IcsaraAnswer, Observatio
 from platform_api.api.auth import get_authenticator
 from platform_api.services import cases, icsara_answers
 from platform_api.services import seia_fsm_gen as fsm
-from platform_api.services.auth import Caller
-
-
-@dataclass(frozen=True)
-class RoleAuthenticator:
-    """A signed-in (Cognito) user in one role group, without a token."""
-
-    group: str
-
-    def authenticate(self, token: str | None) -> Caller:
-        del token
-        return Caller(
-            sub=f"user-{self.group}", username=self.group, email="", groups=(self.group,), scopes=(), mode="cognito"
-        )
+from tests.platform.roles import RoleAuthenticator
 
 
 @pytest.fixture

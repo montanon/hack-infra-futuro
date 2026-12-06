@@ -50,6 +50,19 @@ KIND_FACTS: Mapping[str, str] = {"file_dia": "is_dia", "file_eia": "is_eia"}
 """The case's kind, from its filing step (`Seia/Phase1_2.lean`); stored only for a case opened past
 filing (an import, a demo). Never taken from a caller (HIF-162)."""
 
+SERVER_FACTS = DERIVED_FACTS | case_periods.PERIOD_FACTS
+"""Facts the server can make true on a case later, from its history and the steps' dates."""
+
+
+def attainable(fact: str, facts: frozenset[str]) -> bool:
+    """Whether a later step on a case holding ``facts`` can find ``fact`` true. A request never brings
+    facts: only one the server derives can come to hold, or the case's kind while it is unknown (the
+    other instrument's never does). A fact neither derived nor stored on the case never holds."""
+    if fact in KIND_FACTS.values():
+        return not facts & frozenset(KIND_FACTS.values())
+    return fact in SERVER_FACTS or fact in facts
+
+
 CHILE = ZoneInfo("America/Santiago")
 
 ICSARA_ROUNDS = 2

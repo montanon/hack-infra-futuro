@@ -63,6 +63,10 @@ seed-demo: ## Seed one demo: make seed-demo CASE=kimal|cerrillos|st5|edcscl11
 demo-reset: ## Open a fresh simulation for every demo, or for CASE=<slug>; old cases keep their history (public demos on a public clone)
 	uv run python -m scripts.seia_replay.demos --data $(SEIA_DATA) --reset $(PUBLIC_FLAG) $(CASE)
 
+demo-live: ## Play a real expediente live onto a new simulation, with its PDFs: make demo-live CASE=kimal [PACE=2] [UNTIL=YYYY-MM-DD] [LIVE_CASE=N to continue] (local, needs data/seia)
+	@test -n "$(CASE)" || { echo "usage: make demo-live CASE=kimal|cerrillos|st5|edcscl11 [PACE=2] [UNTIL=YYYY-MM-DD] [LIVE_CASE=N]"; exit 2; }
+	uv run python -m scripts.seia_replay.live --data $(SEIA_DATA) --pace $(or $(PACE),2) $(if $(UNTIL),--until $(UNTIL)) $(if $(LIVE_CASE),--case $(LIVE_CASE)) $(CASE)
+
 demo-up: ## Build the demo database from scratch, in order, then check its counts (idempotent). Without the private data/seia submodule (a public clone), builds the public demo instead
 ifeq ($(HAS_SEIA),)
 	@echo "demo-up: $(SEIA_DATA) is missing (a private submodule); building the PUBLIC demo from data/seed and the corpus"
@@ -227,4 +231,4 @@ check-fast: ## Quick pre-push loop
 	done; \
 	exit $$status
 
-.PHONY: who sync-status help setup link-agents sync-agents db up down migrate import-seed seed-kimal import-cases dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data map-data-enrich check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla tla-behaviours secrets check check-fast expediente-pack check-expediente-data demo-up demo-up-private demo-up-public import-seed-public demo-check seed-demos seed-demo demo-reset object-store-check
+.PHONY: demo-live who sync-status help setup link-agents sync-agents db up down migrate import-seed seed-kimal import-cases dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data map-data-enrich check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla tla-behaviours secrets check check-fast expediente-pack check-expediente-data demo-up demo-up-private demo-up-public import-seed-public demo-check seed-demos seed-demo demo-reset object-store-check

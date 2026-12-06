@@ -9,5 +9,10 @@ import { projectOpener } from "./projectOpener";
 export function MapaScreen() {
   const groups = useGroups();
   const role = useRole(groups.status === "known" ? groups.groups : undefined);
-  return <MapScreen onOpenProject={projectOpener(role, findProjectCase)} />;
+  return (
+    <MapScreen
+      onOpenProject={projectOpener(role, findProjectCase)}
+      signedIn={groups.status !== "signedOut"}
+    />
+  );
 }

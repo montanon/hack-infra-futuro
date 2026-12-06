@@ -71,12 +71,17 @@ describe("the public bar", () => {
 describe("the application bar", () => {
   it.each([
     ["vecino", "vecino", ["Mis proyectos", "Mapa"], ["vecino", "mapa"]],
-    ["titular", "titular", ["Mis proyectos", "Mapa"], ["titular", "mapa"]],
+    [
+      "titular",
+      "titular",
+      ["Mis proyectos", "Nuevo ingreso", "Prueba ciega", "Mapa"],
+      ["titular", "nuevo-ingreso", "prueba-ciega", "mapa"],
+    ],
     [
       "evaluador",
       "evaluador",
-      ["Casos", "Vista por actor", "Mapa"],
-      ["evaluador", "vista-actores", "mapa"],
+      ["Casos", "Vista por actor", "Guía de revisión", "Mapa"],
+      ["evaluador", "vista-actores", "guia-revision", "mapa"],
     ],
   ] as const)("shows a %s only their screens, then the map", (role, home, names, screenIds) => {
     for (const current of [home, "mapa"]) {
@@ -85,7 +90,7 @@ describe("the application bar", () => {
       expect(labels(b)).toEqual(names);
       expect(ids(b)).toEqual(screenIds);
       expect(b.home).toBe(home);
-      expect(b.link).toEqual({ id: "inicio", label: "Sitio público", leavesRole: true });
+      expect(b.link).toBeNull();
     }
   });
 

@@ -107,8 +107,8 @@ describe("the application", () => {
     render(<App screens={STUBBED} me={known(["vecino"])} />);
     expect(await screen.findByText("pantalla vecino")).toBeInTheDocument();
     expect(navLabels()).toEqual(["Mis proyectos", "Mapa"]);
-    expect(bell()).toBeInTheDocument();
-    expect(within(bar()).getByRole("link", { name: "Hack Infra Futuro" })).toHaveAttribute(
+    expect(bell()).not.toBeInTheDocument();
+    expect(within(bar()).getByRole("link", { name: "Territoria" })).toHaveAttribute(
       "href",
       "?screen=vecino"
     );
@@ -118,17 +118,14 @@ describe("the application", () => {
     at("?screen=mapa");
     render(<App screens={STUBBED} me={known(["evaluador"])} />);
     expect(await screen.findByText("pantalla mapa")).toBeInTheDocument();
-    expect(navLabels()).toEqual(["Casos", "Vista por actor", "Mapa"]);
+    expect(navLabels()).toEqual(["Casos", "Vista por actor", "Guía de revisión", "Mapa"]);
   });
 
-  it("goes back to the public site from the bar", async () => {
+  it("has no 'Sitio público' link and no bell in the bar", async () => {
     render(<App screens={STUBBED} me={known(["titular"])} />);
     expect(await screen.findByText("pantalla titular")).toBeInTheDocument();
-    const sitio = within(bar()).getByRole("link", { name: "Sitio público" });
-    expect(sitio).toHaveAttribute("href", "?screen=inicio");
-    fireEvent.click(sitio);
-    expect(await screen.findByText("pantalla inicio")).toBeInTheDocument();
-    expect(within(bar()).getByRole("link", { name: "Ir a mi espacio" })).toBeInTheDocument();
+    expect(within(bar()).queryByRole("link", { name: "Sitio público" })).not.toBeInTheDocument();
+    expect(bell()).not.toBeInTheDocument();
   });
 });
 
@@ -156,7 +153,7 @@ describe("demo mode (the API's auth in dev mode)", () => {
     render(<App screens={STUBBED} />);
     expect(await screen.findByText("pantalla mapa")).toBeInTheDocument();
     expect(await screen.findByRole("link", { name: "Casos" })).toBeInTheDocument();
-    expect(navLabels()).toEqual(["Casos", "Vista por actor", "Mapa"]);
+    expect(navLabels()).toEqual(["Casos", "Vista por actor", "Guía de revisión", "Mapa"]);
   });
 
   it("still takes ?rol= from the address, and keeps it", async () => {
@@ -174,19 +171,6 @@ describe("demo mode (the API's auth in dev mode)", () => {
     expect(await screen.findByText("pantalla inicio")).toBeInTheDocument();
     fireEvent.click(within(bar()).getByRole("link", { name: "Ir a mi espacio" }));
     expect(await screen.findByText("pantalla vecino")).toBeInTheDocument();
-  });
-
-  it("leaves the demo role from 'Sitio público', in place, dropping ?rol=", async () => {
-    api.mode = "dev";
-    at("?rol=vecino");
-    render(<App screens={STUBBED} />);
-    expect(await screen.findByText("pantalla vecino")).toBeInTheDocument();
-    fireEvent.click(within(bar()).getByRole("link", { name: "Sitio público" }));
-
-    expect(await screen.findByText("pantalla inicio")).toBeInTheDocument();
-    expect(sessionStorage.getItem(DEMO_ROLE_KEY)).toBeNull();
-    expect(new URLSearchParams(window.location.search).has("rol")).toBe(false);
-    expect(within(bar()).getByRole("link", { name: "Ingresar" })).toBeInTheDocument();
   });
 
   it("switches role from the bar, keeping the case: the same expediente, another view", async () => {
