@@ -73,3 +73,37 @@ def test_the_case_view_does_not_offer_closing_a_closed_pac() -> None:
 def test_the_case_view_still_offers_a_move_the_kernel_would_refuse_for_another_reason() -> None:
     # The ICE waits for participation to close: shown with what is missing, so the refusal is explained.
     assert E.ISSUE_ICE in offered(log("issue_icsara", "file_adenda"), EIA)
+
+
+# Rehearsal 3: two more moves offered with nothing to act on.
+EIA_PCPI = EIA | {"indigenous_directly_affected"}
+
+
+def test_open_pac_is_not_offered_once_the_pac_is_closed() -> None:
+    assert E.OPEN_PAC not in offered(log("issue_icsara", "file_adenda", "close_pac"), DIA | {"pac_due"})
+
+
+def test_open_pac_is_not_offered_while_the_pac_is_open() -> None:
+    assert E.OPEN_PAC not in offered(log("issue_icsara", "file_adenda"), EIA)
+
+
+def test_open_pac_is_offered_to_a_dia_whose_pac_has_not_started() -> None:
+    assert E.OPEN_PAC in offered(log("issue_icsara", "file_adenda"), DIA)
+
+
+def test_close_pcpi_is_offered_only_while_a_pcpi_is_open_or_due() -> None:
+    assert E.CLOSE_PCPI in offered(log("issue_icsara", "file_adenda"), EIA_PCPI)
+    assert E.CLOSE_PCPI not in offered(log("issue_icsara", "file_adenda", "close_pcpi"), EIA_PCPI)
+    assert E.CLOSE_PCPI not in offered(log("issue_icsara", "file_adenda"), EIA)
+
+
+def test_the_kernel_refuses_both_with_nothing_to_act_on() -> None:
+    assert isinstance(fsm.step(S.ADENDA_REVIEW, E.CLOSE_PCPI, A.SEA, frozenset()), fsm.Rejection)
+    dia = frozenset({"is_dia", "pac_due"})
+    assert isinstance(fsm.step(S.ADENDA_REVIEW, E.OPEN_PAC, A.SEA, dia), fsm.Rejection)
+    assert isinstance(fsm.step(S.ADENDA_REVIEW, E.OPEN_PAC, A.SEA, dia | {"pac_unopened"}), fsm.Transition)
+
+
+def test_a_caller_cannot_assert_the_new_derived_facts() -> None:
+    known = cases.guard_facts(log("close_pac", "close_pcpi"), EIA | {"pac_unopened", "pcpi_open"})
+    assert not known & {"pac_unopened", "pcpi_open"}
