@@ -232,5 +232,10 @@ describe("IngresoForm", () => {
     fireEvent.click(screen.getByRole("button", { name: "Empezar un borrador en blanco" }));
     expect(screen.queryByText(OTHER_COMUNA)).toBeNull();
     expect(screen.queryByText(comparablesCaption(fixture))).toBeNull();
+    // A blank draft forgets the earlier review: typing the comuna again shows the site only.
+    fireEvent.change(screen.getByLabelText("Comuna"), {
+      target: { value: fixture.subject.comuna },
+    });
+    expect(screen.queryByText(comparablesCaption(fixture))).toBeNull();
   });
 });
