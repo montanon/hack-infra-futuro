@@ -116,6 +116,10 @@ const EVENTS: Record<Event, string> = {
   grant_pas_mixed: "Otorgar un permiso ambiental sectorial mixto",
   deny_related_permits: "Negar permisos relacionados",
   file_reclamacion: "Presentar reclamación",
+  request_invalidacion: "Solicitar la invalidación",
+  open_invalidacion: "Abrir proceso de invalidación",
+  reject_invalidacion: "Rechazar la invalidación",
+  sue_on_invalidacion: "Reclamar ante el Tribunal Ambiental por la invalidación",
   becomes_firm: "La decisión queda firme",
   reject_reclamacion: "Rechazar la reclamación",
   uphold_reclamacion_modifying: "Acoger la reclamación y modificar la decisión",
@@ -161,6 +165,7 @@ const EVENTS: Record<Event, string> = {
 const GUARDS = {
   actor_directly_affected: "ser directamente afectado",
   actor_filed_reclamacion: "haber presentado la reclamación",
+  actor_requested_invalidacion: "haber solicitado la invalidación",
   actor_has_standing: "tener legitimación para reclamar",
   adenda_deadline_lapsed: "que venza el plazo de la Adenda",
   adenda_substantive: "que la Adenda modifique sustantivamente el proyecto",
@@ -180,6 +185,8 @@ const GUARDS = {
   injunction_within_6_months: "que la medida cautelar esté dentro de 6 meses",
   is_dia: "que sea una DIA",
   is_eia: "que sea un EIA",
+  law_before_21850: "que el acto sea anterior a la Ley 21.850",
+  law_from_21850: "que el acto rija bajo la Ley 21.850",
   new_round_due: "que corresponda una nueva ronda de participación",
   no_art_11_effect: "que no haya efectos del art. 11",
   pac_due: "que corresponda participación ciudadana",
@@ -210,6 +217,8 @@ const GUARDS = {
   within_early_termination_window: "estar dentro del plazo de término anticipado",
   within_interlocutory_period: "estar dentro del plazo de apelación",
   within_reclamacion_period: "estar dentro del plazo de reclamación",
+  within_invalidacion_period: "estar dentro del plazo de invalidación",
+  within_reposicion_period: "estar dentro del plazo de reposición",
 } as const satisfies Record<string, string>;
 
 const ACTORS: Record<string, string> = {

@@ -66,13 +66,13 @@ def test_an_act_the_kernel_does_not_model_is_reported_as_a_rejection(tmp_path: P
         tmp_path,
         "100-recursos.txt",
         [
-            "## 900 Solicitud de invalidación (RCA); appeals tab: filed 01/09/2024, Resuelto (Rechazado)",
-            row(1, "Recurso de Invalidación", "01/09/2024 10:00:00"),
+            "## 900 Recurso Administrativo; appeals tab: filed 01/09/2024, Resuelto (Rechazado)",
+            row(1, "Solicita lo que indica", "01/09/2024 10:00:00"),
         ],
     )
     report = replay("100", read_case(data, "100"), kind="dia", rca=Outcome.FAVOURABLE)
     [rejection] = report.rejections
-    assert rejection.doc_type == "Recurso de Invalidación"
+    assert rejection.doc_type == "Solicita lo que indica"
     assert rejection.reason.startswith("no kernel event")
     assert report.final_state is State.RCA_FAVOURABLE
 
@@ -108,10 +108,10 @@ def real_data() -> Path:
 # HIF-116 (an EIA's ICE visación, RSEIA art. 44): Kimal +71; Cerrillos is a DIA, which has none.
 # HIF-118 (a DIA's PAC and an EIA's PCPI after the first ICSARA): ST5 +16, Kimal +1; ST5's PAC ends by the clock (HIF-128).
 REAL = {
-    "2143763121": (State.RCA_FAVOURABLE, 63, 20, 39),
-    "2161802015": (State.ADENDA_REVIEW, 67, 2, 47),
+    "2143763121": (State.RCA_FAVOURABLE, 71, 3, 48),
+    "2161802015": (State.RCA_FAVOURABLE, 70, 0, 47),  # its PAC closes by the clock (HIF-128)
     "2152236746": (State.WITHDRAWN, 28, 0, 12),
-    "2160211381": (State.DECIDED_ON_FAVOURABLE, 315, 17, 1343),
+    "2160211381": (State.DECIDED_ON_FAVOURABLE, 315, 15, 1345),
 }
 
 
@@ -327,7 +327,7 @@ def test_a_reclamacion_sea_did_not_admit_is_rejected_by_the_kernels_guard(tmp_pa
     write_manifest(tmp_path, "100.txt", EIA_TO_RCA)
     data = write_manifest(tmp_path, "100-recursos.txt", reclamacion("Rechazado", admitted=False))
     report = replay("100", read_case(data, "100"), kind="eia", rca=Outcome.FAVOURABLE)
-    assert report.final_state is State.RCA_FAVOURABLE
+    assert report.final_state is State.RCA_FIRM_FAVOURABLE  # its 30 días lapsed before the filing (HIF-128)
     filed = next(r for r in report.rejections if r.doc_type == "Recurso de reclamación")
     assert "requires" in filed.reason
     assert "actor_has_standing" in filed.reason

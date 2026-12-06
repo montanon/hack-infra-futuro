@@ -349,6 +349,18 @@
       "CaseSummaryOut": {
         "description": "One row of a role's case list. ``last_step_at`` is when the case entered its state.",
         "properties": {
+          "business_days_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "D\u00edas h\u00e1biles after today up to next_deadline (0 on that day), per the legal clock.",
+            "title": "Business Days Left"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -365,6 +377,19 @@
           "mode": {
             "title": "Mode",
             "type": "string"
+          },
+          "next_deadline": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last day of the earliest open participation window, in Chile; live and simulation cases only.",
+            "title": "Next Deadline"
           },
           "project": {
             "$ref": "#/components/schemas/CaseProjectOut"
@@ -608,6 +633,10 @@
           "file_anew",
           "court_of_appeals_rules",
           "reopen_after_annulment",
+          "request_invalidacion",
+          "open_invalidacion",
+          "reject_invalidacion",
+          "sue_on_invalidacion",
           "report_execution_start",
           "require_lapse_declaration",
           "declare_lapse",

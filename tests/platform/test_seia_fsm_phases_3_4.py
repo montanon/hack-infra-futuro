@@ -84,7 +84,7 @@ def test_a_third_party_takes_a_favourable_dia_to_the_tribunal_and_the_corte_supr
 
 
 def test_an_unanswered_reclamacion_is_deemed_rejected_once_a_decision_was_asked_for() -> None:
-    lapsed = frozenset({"decision_period_lapsed"})
+    lapsed = frozenset({"decision_period_lapsed", fsm.LAW_FROM_21850})  # art. 20 g exists from Ley 21.850 (ADR-0033)
     assert isinstance(fsm.transition(S.RECLAMACION_ON_FAVOURABLE, E.DEEMED_REJECTION, A.CLOCK, lapsed), fsm.Rejection)
     asked = lapsed | {"decision_requested"}
     assert fsm.transition(S.RECLAMACION_ON_FAVOURABLE, E.DEEMED_REJECTION, A.CLOCK, asked) is S.DECIDED_ON_FAVOURABLE
@@ -217,7 +217,9 @@ def test_rows_resting_on_inferred_facts_in_phases_3_4_are_the_court_states_exits
     inferred = {
         (row.source, row.event)
         for row in fsm.TABLE
-        if row.inferred and row.source.value.startswith(("sentenced", "annulled", "cassation"))
+        if row.inferred
+        and row.event is not E.SUE_ON_INVALIDACION  # a recurso in any state (Recursos)
+        and row.source.value.startswith(("sentenced", "annulled", "cassation"))
     }
     assert len(inferred) == 12
 
