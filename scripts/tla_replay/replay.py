@@ -60,6 +60,7 @@ STATE_FACTS = frozenset(
         "is_dia",
         "pac_due",
         "participation_closed",
+        "pac_open",
         "indigenous_directly_affected",
         "icsara_rounds_left",
         "new_round_due",
@@ -85,6 +86,8 @@ def _state_facts(before: Step, actor: str) -> set[str]:
         "pac_due": spec.pac == "due",
         # Kernel guard participation_closed = the spec's ParticipationClosed.
         "participation_closed": spec.pac not in open_or_due and spec.pcpi not in open_or_due,
+        # Kernel guard pac_open: the spec's ClosePac needs pac = "open".
+        "pac_open": spec.pac in open_or_due,
         # The spec makes a PCPI due only for an EIA that directly affects indigenous groups (Init).
         "indigenous_directly_affected": spec.pcpi != "na",
         "icsara_rounds_left": not spec.adenda_used,

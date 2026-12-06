@@ -144,7 +144,9 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
             open_participation[mapping.closes] -= 1  # a closing document closes before its guard is checked
         closed = {"participation_closed"} if not +open_participation else set()
         asserts = mapping.asserts | (mapping.if_admitted if (doc.part, doc.group) in admitted else frozenset())
-        facts = frozenset(base | asserts | closed)
+        # close_pac needs an open PAC; the check above refused a close of a PAC that is not open.
+        pac_open = {"pac_open"} if mapping.closes == "pac" else set()
+        facts = frozenset(base | asserts | closed | pac_open)
         if mapping.opens:
             open_participation[mapping.opens] += 1
         results = [step(state, event, mapping.actor, facts) for event in _events(mapping, rca, expediente)]
