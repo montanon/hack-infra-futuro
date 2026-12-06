@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { useToast } from "@hif/web/ui";
+
 import { App } from "./App";
 import type { Screen } from "./screens";
 
@@ -170,6 +172,25 @@ describe("App", () => {
       render(<App screens={GATED} me={known(["vecino"])} />);
       expect(navLabels()).toEqual(["Vecino"]);
     });
+  });
+
+  it("gives every screen toasts", async () => {
+    function Toasty() {
+      const toast = useToast();
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            toast({ tone: "success", title: "Listo" });
+          }}
+        >
+          avisar
+        </button>
+      );
+    }
+    render(<App screens={[{ id: "uno", label: "Uno", view: Toasty }]} />);
+    fireEvent.click(await screen.findByRole("button", { name: "avisar" }));
+    expect(await screen.findByText("Listo")).toBeInTheDocument();
   });
 
   it("switches screens from the nav without a reload, and Back returns", async () => {

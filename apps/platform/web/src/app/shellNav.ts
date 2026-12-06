@@ -60,3 +60,22 @@ export function shellBar(
         : { id: ROLE_HOME[role], label: "Ir a mi espacio", leavesRole: false },
   };
 }
+
+/** Each role's name in the demo role switch. */
+export const ROLE_LABEL: Record<Role, string> = {
+  vecino: "Vecino",
+  titular: "Titular",
+  evaluador: "Evaluador",
+};
+
+/**
+ * Where the demo role switch goes: `role`'s home, keeping the case (`?caso=`) and the rest of the
+ * address, so the same expediente opens in the other role's view. `?rol=` is dropped: it would win
+ * over the role just picked.
+ */
+export function roleSwitchAddress(href: string, role: Role): string {
+  const address = new URL(href);
+  address.searchParams.set("screen", ROLE_HOME[role]);
+  address.searchParams.delete("rol");
+  return address.toString();
+}

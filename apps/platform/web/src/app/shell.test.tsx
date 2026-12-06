@@ -189,6 +189,45 @@ describe("demo mode (the API's auth in dev mode)", () => {
     expect(within(bar()).getByRole("link", { name: "Ingresar" })).toBeInTheDocument();
   });
 
+  it("switches role from the bar, keeping the case: the same expediente, another view", async () => {
+    api.mode = "dev";
+    sessionStorage.setItem(DEMO_ROLE_KEY, "titular");
+    at("?screen=titular&caso=41");
+    render(<App screens={STUBBED} />);
+    expect(await screen.findByText("pantalla titular")).toBeInTheDocument();
+    fireEvent.click(within(bar()).getByText("DEMO: Titular"));
+    const roles = within(bar()).getByRole("group", { name: "Cambiar de rol" });
+    expect(within(roles).getByRole("button", { name: "Titular" })).toBeDisabled();
+    fireEvent.click(within(roles).getByRole("button", { name: "Evaluador" }));
+
+    expect(await screen.findByText("pantalla evaluador")).toBeInTheDocument();
+    expect(sessionStorage.getItem(DEMO_ROLE_KEY)).toBe("evaluador");
+    const address = new URLSearchParams(window.location.search);
+    expect(address.get("screen")).toBe("evaluador");
+    expect(address.get("caso")).toBe("41");
+    expect(within(bar()).getByText("DEMO: Evaluador")).toBeInTheDocument();
+  });
+
+  it("switches role over a ?rol= link, which no longer wins", async () => {
+    api.mode = "dev";
+    at("?screen=vecino&rol=vecino&caso=7");
+    render(<App screens={STUBBED} />);
+    expect(await screen.findByText("pantalla vecino")).toBeInTheDocument();
+    fireEvent.click(within(bar()).getByRole("button", { name: "Titular" }));
+
+    expect(await screen.findByText("pantalla titular")).toBeInTheDocument();
+    expect(sessionStorage.getItem(DEMO_ROLE_KEY)).toBe("titular");
+    expect(new URLSearchParams(window.location.search).has("rol")).toBe(false);
+    expect(new URLSearchParams(window.location.search).get("caso")).toBe("7");
+  });
+
+  it("shows no role switch outside demo mode", async () => {
+    at("?screen=vecino&caso=7");
+    render(<App screens={STUBBED} me={known(["vecino"])} />);
+    expect(await screen.findByText("pantalla vecino")).toBeInTheDocument();
+    expect(within(bar()).queryByText(/DEMO:/)).not.toBeInTheDocument();
+  });
+
   it("leaves the demo role from 'Salir', back to ingresar to pick another", async () => {
     api.mode = "dev";
     sessionStorage.setItem(DEMO_ROLE_KEY, "titular");

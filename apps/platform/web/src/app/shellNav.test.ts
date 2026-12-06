@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Role } from "./roles";
 import { SCREENS, visibleScreens } from "./screens";
-import { type Bar, shellBar } from "./shellNav";
+import { type Bar, ROLE_LABEL, roleSwitchAddress, shellBar } from "./shellNav";
 
 /** The bar a viewer of `role` sees on `currentId`, from the real screen list. */
 function bar(role: Role | null, currentId: string): Bar {
@@ -96,5 +96,24 @@ describe("the application bar", () => {
   it("falls back to the public bar when there is no screen on show", () => {
     expect(shellBar([], null, undefined).kind).toBe("public");
     expect(shellBar([], "vecino", undefined).kind).toBe("public");
+  });
+});
+
+describe("the demo role switch", () => {
+  it("opens the new role's home, keeping the case and dropping ?rol=", () => {
+    const next = new URL(
+      roleSwitchAddress(
+        "http://x.test/?screen=titular&caso=41&rol=titular&tab=icsara#top",
+        "evaluador"
+      )
+    );
+    expect(next.searchParams.get("screen")).toBe("evaluador");
+    expect(next.searchParams.get("caso")).toBe("41");
+    expect(next.searchParams.has("rol")).toBe(false);
+    expect(next.hash).toBe("#top");
+  });
+
+  it("names each role in Spanish", () => {
+    expect(ROLE_LABEL).toEqual({ vecino: "Vecino", titular: "Titular", evaluador: "Evaluador" });
   });
 });

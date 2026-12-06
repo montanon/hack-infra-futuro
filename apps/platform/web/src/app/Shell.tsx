@@ -1,5 +1,5 @@
 import { AppShell, Button, Nav, ThemeToggle } from "@hif/web/ui";
-import type { MouseEvent, ReactNode } from "react";
+import { type MouseEvent, type ReactNode, useRef } from "react";
 
 import { AuthControl, SignedIn } from "@/features/auth";
 import { NotificationBell } from "@/features/notifications";
@@ -7,8 +7,8 @@ import { NotificationBell } from "@/features/notifications";
 import "./shell.css";
 import { noticeHome, type Role, SIGN_IN_SCREEN } from "./roles";
 import type { Screen } from "./screens";
-import { type BarLink, shellBar } from "./shellNav";
-import { leaveDemo, useDemoRole } from "./useRole";
+import { type BarLink, ROLE_LABEL, roleSwitchAddress, shellBar } from "./shellNav";
+import { leaveDemo, setDemoRole, useDemoRole } from "./useRole";
 
 interface Props {
   /** The screens this viewer sees. */
@@ -69,6 +69,7 @@ export function Shell({ visible, role, current, go, children }: Props) {
           >
             {bar.link.label}
           </a>
+          {demoRole !== null && <DemoRoleSwitch role={demoRole} />}
           {demoRole !== null && (
             <Button size="sm" variant="ghost" onClick={exitDemo}>
               Salir
@@ -83,5 +84,46 @@ export function Shell({ visible, role, current, go, children }: Props) {
     >
       {children}
     </AppShell>
+  );
+}
+
+const SWITCH_ORDER: readonly Role[] = ["vecino", "titular", "evaluador"];
+
+/**
+ * Demo mode only: "DEMO: Titular ▾" switches role in place and keeps `?caso=`, so the same
+ * expediente opens in another role's view (critique 8). The role is kept for the tab as Ingresar
+ * keeps it; the address changes as a new history entry, and popstate tells the screens.
+ */
+function DemoRoleSwitch({ role }: { role: Role }) {
+  const menu = useRef<HTMLDetailsElement>(null);
+  const switchTo = (next: Role) => {
+    window.history.pushState(null, "", roleSwitchAddress(window.location.href, next));
+    setDemoRole(next);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    if (menu.current) menu.current.open = false;
+  };
+  return (
+    <details ref={menu} className="hif-demo-switch">
+      <summary className="hif-button" data-variant="secondary" data-size="sm">
+        DEMO: {ROLE_LABEL[role]}
+        <span aria-hidden="true"> ▾</span>
+      </summary>
+      <div className="hif-demo-switch__menu" role="group" aria-label="Cambiar de rol">
+        {SWITCH_ORDER.map((r) => (
+          <Button
+            key={r}
+            size="sm"
+            variant="ghost"
+            disabled={r === role}
+            aria-current={r === role ? "true" : undefined}
+            onClick={() => {
+              switchTo(r);
+            }}
+          >
+            {ROLE_LABEL[r]}
+          </Button>
+        ))}
+      </div>
+    </details>
   );
 }
