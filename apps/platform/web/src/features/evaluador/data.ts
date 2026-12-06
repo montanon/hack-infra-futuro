@@ -56,7 +56,7 @@ export function useTakeMove(caseId: number, actor: CaseActor) {
   const query = caseQuery(caseId, actor);
   return useMutation({
     mutationFn: (move: Move["event"]) =>
-      applyCaseEvent(caseId, { event: move, actor, idempotency_key: keyFor(move), facts: [] }),
+      applyCaseEvent(caseId, { event: move, actor, idempotency_key: keyFor(move) }),
     onSuccess: (outcome, move) => {
       keys.current.delete(move);
       if (outcome.ok) client.setQueryData(query.queryKey, outcome.case);
