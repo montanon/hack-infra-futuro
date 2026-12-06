@@ -1,0 +1,103 @@
+"""HIF-215: the live clock. On a case the platform runs, a period that runs out fires its clock step, and
+the period's facts come from the dates of the steps that started it (ADR-0031; corpus
+`seia/appeals-and-rca.md`, `seia/participation.md`):
+
+- the RCA starts the reclamación period, 30 días hábiles (Ley 19.300 art. 20); once it has passed,
+  the RCA becomes firm;
+- a DIA's PAC runs 20 días hábiles from its opening (Ley 19.300 art. 30 bis), then ends.
+"""
+
+from datetime import UTC, date, datetime, time
+
+import pytest
+from sqlalchemy.orm import Session
+
+from hif_db.models import Expediente, Project, SeiaCase
+from platform_api.services import case_clock, cases
+from platform_api.services import seia_fsm_gen as fsm
+
+E, A, S = fsm.Event, fsm.Actor, fsm.State
+ISSUED = date(2026, 12, 7)  # a Monday
+AT = datetime.combine(ISSUED, time(15), tzinfo=UTC)  # 12:00 in Chile, the same day
+LAST_DAY = fsm.add_dias_habiles(ISSUED, 30)
+
+
+def _case(session: Session, *, state: fsm.State, facts: set[str], mode: str = "simulation") -> SeiaCase:
+    project = Project(key=f"seia:clock-{state.value}-{mode}-{len(facts)}", name="Synthetic")
+    session.add(project)
+    session.flush()
+    expediente = Expediente(project_id=project.id, origin="platform", name="Synthetic (simulación)")
+    session.add(expediente)
+    session.flush()
+    return cases.open_case(session, expediente_id=expediente.id, mode=mode, state=state, facts=facts)
+
+
+def _rca(session: Session, *, mode: str = "simulation") -> SeiaCase:
+    case = _case(session, state=S.ICE_ISSUED, facts={"is_eia"}, mode=mode)
+    cases.apply_event(session, case.id, E.QUALIFY_FAVOURABLY, A.SEA, idempotency_key="rca", occurred_at=AT)
+    return case
+
+
+def _state(session: Session, case: SeiaCase) -> fsm.State:
+    return fsm.State(cases.get_case(session, case.id).state)
+
+
+def test_an_rca_becomes_firm_the_day_after_its_reclamacion_period(session: Session) -> None:
+    case = _rca(session)
+
+    case_clock.sweep(session, today=LAST_DAY)
+    assert _state(session, case) is S.RCA_FAVOURABLE
+
+    fired = case_clock.sweep(session, today=fsm.add_dias_habiles(LAST_DAY, 1))
+    assert _state(session, case) is S.RCA_FIRM_FAVOURABLE
+    assert fired == 1
+
+
+def test_a_second_sweep_fires_nothing_again(session: Session) -> None:
+    case = _rca(session)
+    after = fsm.add_dias_habiles(LAST_DAY, 1)
+
+    case_clock.sweep(session, today=after)
+    version = cases.get_case(session, case.id).version
+
+    assert case_clock.sweep(session, today=after) == 0
+    assert cases.get_case(session, case.id).version == version
+
+
+def test_the_clock_leaves_a_replay_to_its_record(session: Session) -> None:
+    case = _rca(session, mode="replay")
+
+    case_clock.sweep(session, today=fsm.add_dias_habiles(LAST_DAY, 1))
+
+    assert _state(session, case) is S.RCA_FAVOURABLE
+
+
+def test_the_reclamacion_period_facts_come_from_the_rcas_date(session: Session) -> None:
+    case = _rca(session)
+    history = cases.history(session, case.id)
+
+    during = cases.guard_facts(history, case.facts, on=LAST_DAY)
+    after = cases.guard_facts(history, case.facts, on=fsm.add_dias_habiles(LAST_DAY, 1))
+
+    assert "within_reclamacion_period" in during
+    assert "reclamacion_period_lapsed" not in during
+    assert "reclamacion_period_lapsed" in after
+    assert "within_reclamacion_period" not in after
+
+
+def test_a_dias_pac_ends_on_its_own_after_20_dias_habiles(session: Session) -> None:
+    case = _case(session, state=S.ADMITTED, facts={"is_dia", "pac_due"})
+    cases.apply_event(session, case.id, E.OPEN_PAC, A.SEA, idempotency_key="pac", occurred_at=AT)
+
+    case_clock.sweep(session, today=fsm.add_dias_habiles(fsm.add_dias_habiles(ISSUED, 20), 1))
+
+    assert cases.history(session, case.id)[-1].event == E.PAC_PERIOD_ENDS
+
+
+@pytest.mark.parametrize("state", [S.RCA_FAVOURABLE, S.ADMITTED])
+def test_a_case_opened_past_the_step_that_starts_a_period_has_no_clock(session: Session, state: fsm.State) -> None:
+    # A seeded simulation has no dated RCA or PAC opening step: its period is not guessed.
+    case = _case(session, state=state, facts={"is_dia", "pac_due"})
+
+    assert case_clock.sweep(session, today=date(2027, 6, 1)) == 0
+    assert _state(session, case) is state
