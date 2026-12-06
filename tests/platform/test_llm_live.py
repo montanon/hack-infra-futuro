@@ -30,7 +30,7 @@ class Footprint(BaseModel):
 
 async def test_inkling_answers_text() -> None:
     settings = get_velum_settings()
-    async with velum_http_client(settings) as client:
+    async with velum_http_client() as client:
         agent = velum_agent(settings, client, str, "Follow the user's instruction exactly.")
         result = await agent.run("Reply with exactly: OK")
     assert "OK" in result.output
@@ -38,7 +38,7 @@ async def test_inkling_answers_text() -> None:
 
 async def test_inkling_returns_structured_output() -> None:
     settings = get_velum_settings()
-    async with velum_http_client(settings) as client:
+    async with velum_http_client() as client:
         agent = velum_agent(settings, client, Footprint, "Extract the project's comuna and area in hectares.")
         result = await agent.run("El proyecto ocupa 12,5 hectáreas en la comuna de Quilicura.")
     assert result.output.comuna == "Quilicura"

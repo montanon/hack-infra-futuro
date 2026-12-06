@@ -11,11 +11,12 @@ Every agent gets its model here, so retries, timeouts and fallbacks are decided 
 
 The caller owns the HTTP client and closes it, so no connection outlives its use::
 
-    async with velum_http_client(settings) as client:
+    async with velum_http_client() as client:
         agent = velum_agent(settings, client, Footprint, "Extract the project's footprint.")
         footprint = (await agent.run(text)).output
 
-In the API, open one client in the app's lifespan and close it on shutdown. Tests replace the model
+In the API, the app opens one client for its lifetime (``platform_api.main``) and routes take it,
+with the settings, from ``platform_api.api.llm`` (``VelumClientDep``, ``VelumSettingsDep``). Tests replace the model
 with ``agent.override(model=FunctionModel(...))`` or a mocked transport and never touch the network.
 """
 
@@ -65,9 +66,13 @@ def velum_model(settings: VelumSettings, http_client: httpx2.AsyncClient, fallba
     return FallbackModel(model, *fallbacks, fallback_on=TRANSIENT_FAILURES) if fallbacks else model
 
 
-def velum_http_client(settings: VelumSettings) -> httpx2.AsyncClient:
-    """A client for Velum with Pydantic AI's connection limits and our timeout; close it when done."""
-    return create_async_httpx2_client(timeout=settings.timeout_seconds)
+def velum_http_client() -> httpx2.AsyncClient:
+    """A client for Velum with Pydantic AI's connection limits; close it when done.
+
+    It needs no key, so the app can open it at startup without one. Each request's timeout comes
+    from ``VelumSettings.timeout_seconds``, through the model's settings.
+    """
+    return create_async_httpx2_client()
 
 
 def velum_agent[OutputT](

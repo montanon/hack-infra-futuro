@@ -46,5 +46,9 @@ model from `platform_api.services.llm`:
   factory beside `velum_model`; agents do not change.
 - Pydantic AI moves fast (2.79 with `httpx2` at adoption); upgrades go one at a time, with
   `tests/platform/test_llm.py` as the gate.
-- Enforced by `tests/platform/test_llm.py` (retry, fallback and output behaviour) and review: a model
-  client built outside `platform_api.services.llm` is a finding.
+- The API opens one client for its lifetime (`platform_api.main` lifespan); routes take
+  `VelumSettingsDep` and `VelumClientDep` (`platform_api.api.llm`), and model failures map to 503
+  (transient, or no key) or 502.
+- Enforced by `tests/platform/test_llm.py` and `test_llm_api.py` (retry, fallback, output and HTTP
+  mapping), and by rule 10 of `.agents/rules/python.md` and rule 7 of `.agents/rules/api.md` in
+  review: a model client built outside `platform_api.services.llm` is a finding.
