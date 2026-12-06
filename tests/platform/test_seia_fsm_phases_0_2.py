@@ -201,7 +201,8 @@ def test_an_agency_report_is_recorded_in_any_evaluation_state_and_never_moves_th
     assert isinstance(result, fsm.Transition), result
     assert result.target is state
     assert "RSEIA" in result.legal_source
-    assert "9 ter" not in result.legal_source and "107" not in result.legal_source
+    assert "9 ter" not in result.legal_source
+    assert "107" not in result.legal_source
     # A report while the Adenda is pending or in a new round rests on the norms' silence.
     assert result.inferred is (state in {S.AWAITING_ADENDA, S.NEW_PARTICIPATION_ROUND})
 
