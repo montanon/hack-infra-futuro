@@ -31,7 +31,7 @@ def sea_may_close_pac(history: list[CaseEvent], facts: frozenset[str]) -> bool:
 
 def test_the_sea_may_close_an_open_pac() -> None:
     assert sea_may_close_pac(log("issue_icsara", "file_adenda"), EIA)
-    assert sea_may_close_pac(log("issue_icsara", "file_adenda"), DIA | {"pac_due"})
+    assert sea_may_close_pac(log("open_pac", "issue_icsara", "file_adenda"), DIA)
 
 
 def test_close_pac_is_not_offered_once_the_pac_is_closed() -> None:
