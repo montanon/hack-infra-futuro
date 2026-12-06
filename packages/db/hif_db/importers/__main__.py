@@ -4,10 +4,13 @@ Sources, in the order a fresh database needs them:
 
 - ``territory``: the INE comuna layer, from the private data submodule
   (``data/seia/geodata/layers/ine/ine-comunas-2024.geojson``);
+- ``comuna-alias``: the curated comuna name variants (``data/seed/territory/comuna_aliases.csv``);
 - ``seia-snapshot``: the SEIA inventory (``data/seed/seia/proyectos_seia.csv``); it matches comunas by
-  name, so load the territory first.
+  name and alias, so load the territory and the aliases first.
 
-The database comes from the usual ``DB_*`` settings. Re-running an unchanged source writes nothing.
+The database comes from the usual ``DB_*`` settings. Each run is recorded with its source (licence,
+publisher), its records and the rows they produced (``hif_db.provenance``). Re-running an unchanged
+source writes nothing.
 """
 
 import argparse
@@ -17,10 +20,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from hif_db.importers import seia_snapshot, territory
+from hif_db.importers import comuna_alias, seia_snapshot, territory
 from hif_db.importing import Adapter, ImportRunError, run_import
 from hif_db.models import DataSource
-from hif_db.repositories import DataSourceRepository
+from hif_db.provenance import DbProvenance
 from hif_db.repository import BaseRepository
 from hif_db.service import DatabaseService, get_database_service
 
@@ -34,6 +37,7 @@ class Source:
 
 SOURCES = {
     "territory": Source(territory.TerritoryAdapter, territory.TABLES, territory.SOURCE),
+    "comuna-alias": Source(comuna_alias.ComunaAliasAdapter, comuna_alias.TABLES, comuna_alias.SOURCE),
     "seia-snapshot": Source(seia_snapshot.SnapshotAdapter, seia_snapshot.TABLES, seia_snapshot.SOURCE),
 }
 
@@ -51,13 +55,18 @@ def parse(argv: Sequence[str]) -> argparse.Namespace:
 
 
 def run(args: argparse.Namespace, db: DatabaseService) -> int:
-    """Register the source (its licence and publisher), then import it. 0 on success, 1 if it stopped."""
+    """Import the source, recording the run's provenance. 0 on success, 1 if it stopped."""
     source = SOURCES[args.source]
-    if not args.dry_run:
-        with db.transaction() as session:
-            DataSourceRepository(session).upsert_many([source.data_source])
+    provenance = DbProvenance(source.data_source, source.tables)
     try:
-        run_import(db, source.adapter(args.path), source.tables, batch_size=args.batch_size, dry_run=args.dry_run)
+        run_import(
+            db,
+            source.adapter(args.path),
+            source.tables,
+            batch_size=args.batch_size,
+            dry_run=args.dry_run,
+            provenance=provenance,
+        )
     except ImportRunError as exc:
         sys.stderr.write(f"error: {exc}\n")
         return 1

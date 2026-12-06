@@ -38,6 +38,7 @@ const COLUMNS = [
   "comuna",
   "sector",
   "year",
+  "location_suspect",
 ] as const;
 
 interface RawPayload {
@@ -53,10 +54,15 @@ interface ManifestSource {
   attribution: string;
 }
 
+interface ManifestCounts {
+  location_suspect: number;
+}
+
 export interface DatasetManifest {
   capture_date: string;
   scope: string;
   sources: ManifestSource[];
+  counts: ManifestCounts;
 }
 
 export interface ProjectDataset {
@@ -67,6 +73,11 @@ export interface ProjectDataset {
   attribution: string;
   /** When the source was captured — surfaced because the manifest carries it. */
   captured: string;
+  /**
+   * Rows the pipeline flagged `location_suspect` (HIF-70): excluded from `projects` so the map
+   * never draws them, counted here so the UI can disclose what is hidden.
+   */
+  locationSuspectCount: number;
 }
 
 function isPayload(value: unknown): value is RawPayload {
@@ -86,6 +97,7 @@ function isPayload(value: unknown): value is RawPayload {
 function isManifest(value: unknown): value is DatasetManifest {
   if (typeof value !== "object" || value === null) return false;
   const m = value as Record<string, unknown>;
+  const counts: unknown = m.counts;
   return (
     typeof m.capture_date === "string" &&
     typeof m.scope === "string" &&
@@ -95,7 +107,10 @@ function isManifest(value: unknown): value is DatasetManifest {
         typeof source === "object" &&
         source !== null &&
         typeof (source as Record<string, unknown>).attribution === "string"
-    )
+    ) &&
+    typeof counts === "object" &&
+    counts !== null &&
+    typeof (counts as Record<string, unknown>).location_suspect === "number"
   );
 }
 
@@ -108,6 +123,7 @@ const STATUS = 5;
 const COMUNA = 6;
 const SECTOR = 7;
 const YEAR = 8;
+const LOCATION_SUSPECT = 9;
 
 const KNOWN_OUTCOMES = new Set<string>(["aprobado", "en_calificacion", "no_aprobado"]);
 
@@ -121,6 +137,9 @@ function lookup(table: string[], at: unknown): string | null {
 
 /** Pure: one positional row becomes one map project, or null when it cannot be placed. */
 export function toProject(row: unknown[], payload: RawPayload): Project | null {
+  // The pipeline keeps territorially suspect rows in the dataset (flagged, never corrected);
+  // the map does not draw them — the manifest's count is what the UI discloses instead.
+  if (row[LOCATION_SUSPECT] === true) return null;
   const id = row[ID];
   const lon = row[LON];
   const lat = row[LAT];
@@ -184,6 +203,7 @@ export async function loadProjectDataset(
     scope: rawManifest.scope,
     attribution: rawManifest.sources.map((source) => source.attribution).join(" · "),
     captured: rawManifest.capture_date,
+    locationSuspectCount: rawManifest.counts.location_suspect,
   };
 }
 

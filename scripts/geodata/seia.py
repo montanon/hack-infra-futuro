@@ -2,8 +2,8 @@
 
 The export returns whatever the PHP session last searched, so an empty search runs first in
 the same cookie session. Only the expediente id, the project name, the style (instrument and
-status) and the point are kept: the popup page behind each point names the titular, who can be
-a natural person, and nothing from it or any other KML field reaches the layer.
+status) and the point are kept: the popup page behind each point names the titular, which
+the layer does not need, and no other KML field reaches the layer.
 """
 
 import html
