@@ -227,30 +227,29 @@ make check   # every gate CI runs (needs the database: make db)
 
 ### The demo
 
-The demo data is built from the team's archive of real SEIA expedientes, the private submodule
-`data/seia` (access by invitation; ADR-0014). Without it the map works from the committed
-dataset, but the demo cases are not seeded.
-
 ```bash
-make setup                        # deps, hooks, local .env (from .env.sample)
-git submodule update --init data/seia
-make db                           # PostgreSQL 18 + PostGIS
-# in .env: OBJECT_STORE_KIND=s3-compatible (demo-up stops if the object store is missing)
-docker compose up -d s3 s3-init   # the object store the titular's uploads go to
-make demo-up                      # migrations, public snapshot, cases, the four demo cases; ends with make demo-check (3-5 min, safe to re-run)
-make demo-reset CASE=kimal        # a fresh Kimal simulation; prints its case number N
-make dev-platform-api             # http://localhost:8000/docs
-make dev-platform-web             # http://localhost:5173; the map is at /?screen=mapa
+make setup                                   # deps, hooks, local .env (from .env.sample)
+docker compose up -d --wait db s3 s3-init    # PostgreSQL 18 + PostGIS, and the object store
+make demo-up                                 # migrations, data, the demo cases, then make demo-check (3-5 min, safe to re-run)
+make demo-reset CASE=kimal                   # a fresh Kimal simulation; prints its case number N
+make dev-platform-api                        # http://localhost:8000/docs
+make dev-platform-web                        # in another terminal: http://localhost:5173; the map is at /?screen=mapa
 ```
+
+From a public clone, `make demo-up` builds the **public demo** (Kimal - Lo Aguirre and ST5, from
+the committed seed data and the corpus) and says so. With the private submodule `data/seia` (the
+team's archive of real SEIA expedientes, access by invitation; ADR-0014;
+`git submodule update --init data/seia`) it builds all four demos with the full replay. The
+[runbook](docs/demo/runbook.md) lists what each path contains.
 
 ### Local development
 
 1. `make setup` (Python and web dependencies, hooks, `.env`).
 2. A database: `make db` starts only the Compose database, or use a native PostgreSQL 18 with
    PostGIS. Point `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` in `.env` at it.
-3. `make migrate` applies the migrations; `make demo-up` also loads the demo data (needs
-   `data/seia` and the object store: `OBJECT_STORE_KIND=s3-compatible` and
-   `docker compose up -d s3 s3-init`). `make seed-demos` reloads the four benchmark cases;
+3. `make migrate` applies the migrations; `make demo-up` also loads the demo data (needs the
+   object store: `docker compose up -d --wait s3 s3-init`; see [The demo](#the-demo)).
+   `make seed-demos` reloads the four benchmark cases (needs `data/seia`);
    `make demo-reset [CASE=kimal]` starts a fresh simulation, history kept.
 4. In two terminals: `make dev-platform-api` (http://localhost:8000/docs) and
    `make dev-platform-web` (http://localhost:5173, proxies `/api` to :8000).
