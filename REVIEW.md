@@ -18,7 +18,10 @@ In order:
    never import each other; frontend HTTP only in `apps/<app>/web/src/api/`.
 6. **Parallel work**: the same concept implemented twice in different ways, or calls to
    functions and endpoints that do not exist yet (agents in parallel assume APIs).
-7. **Security**: no secrets, tokens, internal URLs or personal data; the repository is public.
+7. **SEIA kernel** (ADR-0018; planned, not built yet): a case's state changes only through the
+   kernel machine; while its Python is generated from Lean, it is never edited by hand (the
+   change belongs in the Lean table); a new or changed transition cites its legal article.
+8. **Security**: no secrets, tokens, internal URLs or personal data; the repository is public.
 
 Each finding: what is wrong, a concrete failure scenario, a suggested fix. Skip style and
 formatting; ruff, ESLint and Prettier enforce them. A finding without a failure scenario is

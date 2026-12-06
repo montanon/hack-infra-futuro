@@ -108,6 +108,15 @@ red-first: ## Prove this branch's new tests fail on the code before the fix
 	@person=$$(git config hif.person) || { echo "set your branch first: git config hif.person <ricky|seba|alonso|trini>"; exit 2; }; \
 	uv run python -m scripts.checks.red_first --base origin/$$person
 
+lean: ## Build the Lean SEIA kernel and check its proofs (ADR-0018; needs elan)
+	cd formal/lean && lake build
+
+gen-fsm: lean ## Regenerate apps/platform/api/platform_api/services/seia_fsm_gen.py from the Lean table
+	uv run python -m scripts.gen_fsm
+
+check-fsm-drift: gen-fsm ## Fail if the committed kernel does not match the Lean table
+	git diff --exit-code -- apps/platform/api/platform_api/services/seia_fsm_gen.py
+
 tla: ## Model-check every TLA+ spec (TLC in Docker; TLA_DOCKER=0 uses local Java)
 	TLA_DOCKER=$${TLA_DOCKER:-1} scripts/checks/tla_check.sh
 
@@ -124,4 +133,4 @@ check-fast: ## Quick pre-push loop
 	$(PLATFORM_WEB) npm run -s lint && npm run -s typecheck
 	$(CITIZEN_WEB) npm run -s lint && npm run -s typecheck
 
-.PHONY: who sync-status help setup link-agents sync-agents db up down migrate dev-platform-api dev-citizen-api dev-platform-web dev-citizen-web fmt lint test gen-api check-api-drift check-migrations migration adr-index contracts red-first tla secrets check check-fast
+.PHONY: who sync-status help setup link-agents sync-agents db up down migrate dev-platform-api dev-citizen-api dev-platform-web dev-citizen-web fmt lint test gen-api check-api-drift check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla secrets check check-fast

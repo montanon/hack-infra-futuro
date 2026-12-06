@@ -31,8 +31,12 @@ registries that day. The command lines were written from knowledge: check each f
 
 ## Recommended for a 24-hour build
 
-1. **An offline script in `scripts/`.** Read each source with pyogrio/geopandas, reproject to
-   4326, simplify, then write:
+1. **An offline script in `scripts/`.** The download step exists:
+   `uv run python -m scripts.geodata_download` (HIF-10) fetches every source in
+   `scripts/geodata/manifest.json` into `data/seia/geodata/`, already in EPSG:4326 for the
+   layers. To add a source, add a manifest entry. It identifies itself honestly, skips files
+   that exist, and exits non-zero when a source fails. Next, read what the demo needs with
+   pyogrio/geopandas, simplify, then write:
    - GeoParquet or FlatGeobuf, for the backend.
    - `tippecanoe → .pmtiles`, for the frontend.
 

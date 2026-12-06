@@ -79,7 +79,7 @@ Tests need the database: `make db`.
 | 2 | **"Ready" means `pr.sh ready N` printed `READY #N` in this turn.** Otherwise say what is still open | `.agents/hooks/ready_claim_gate.py` |
 | 3 | **Red first for every bug fix**: the reproducing test fails before the fix (ADR 0005). Branch `fix/<issue-id>-slug` or label the PR `bug` | CI job `red-first` |
 | 4 | **No secrets, customer data or internal URLs in the repository.** Config comes from `.env` (git-ignored; template `.env.sample`). Never read or print `.env` | CI job `gitleaks`; `.claude/settings.json` denies reading `.env` |
-| 5 | **Generated files are generated**: `apps/<app>/web/openapi.json` and `apps/<app>/web/src/api/schema.gen.ts` change only through `make gen-api` | CI `contracts` (API drift) |
+| 5 | **Generated files are generated**: `apps/<app>/web/openapi.json` and `apps/<app>/web/src/api/schema.gen.ts` change only through `make gen-api`; `seia_fsm_gen.py` only via `make gen-fsm` (ADR-0018) | CI `contracts`, `lean` |
 | 6 | **Every model change ships with a migration**; one Alembic head | CI `contracts` (`check-migrations`) |
 | 7 | **Layers**: `apps/<app>/api`: api → services → `packages/db`; the apps never import each other; HTTP from the frontend only in `apps/<app>/web/src/api/` | `lint-imports`; ESLint |
 | 8 | **Do not weaken a gate to pass it.** No new `noqa`, `type: ignore`, `eslint-disable` or rule ignore without a one-line reason; changing a rule needs an ADR | Review (`review-pr`) |
@@ -128,6 +128,8 @@ Then stop: a human reviews and merges.
   the corpus, logs or test fixtures.
 
 ## 8. Code conventions
+
+**SEIA kernel (ADR-0018):** case state changes only through it; edit the Lean, not the Python.
 
 Path-scoped rules load automatically in Claude Code, and in Devin CLI through the generated
 `.devin/rules/` globs (`make sync-agents`); other agents should read them directly:
@@ -238,7 +240,7 @@ Codex code review reads this section when it reviews a PR; the full checklist is
 - A behaviour with no test that fails without it; a `fix/*` branch with no red-first evidence.
 - A model change with no migration; an API change with no regenerated `web/openapi.json` and
   `web/src/api/schema.gen.ts`.
-- A layer break (`app/api` → `app/services` → `app/db`; frontend HTTP outside `web/src/api/`).
+- A layer break (hard rule 7).
 - A secret, token, internal URL or personal data; a new `noqa`, `type: ignore` or
   `eslint-disable` with no reason; a rule or gate loosened with no ADR; a corpus fact with no
   source, date or confidence.
