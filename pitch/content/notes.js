@@ -43,12 +43,13 @@ Pitch.data.notes = {
       "section_es": "El problema"
     },
     "cost": {
-      "title_es": "Estamos perdiendo plata",
-      "slotMs": 16000,
+      "title_es": "Estamos perdiendo plata, y tiempo de las personas",
+      "slotMs": 26000,
       "notes_es": [
         "Y no es la excepción: la ley da seis meses, y en 2025 se tomaron más de dos años.",
         "Tres de cada cuatro, fuera de plazo.",
-        "Eso le cuesta a Chile hasta ocho millones de dólares cada día."
+        "Eso le cuesta a Chile hasta ocho millones de dólares cada día.",
+        "Y detrás hay personas. Como la señora Juanita: vive al lado del futuro parque solar y lleva años sin saber qué va a pasar."
       ],
       "copy_es": {
         "subtitle_es": "Estudio de impacto ambiental (EIA): plazo legal contra tiempo real",
@@ -62,24 +63,11 @@ Pitch.data.notes = {
         "cost_kicker_es": "Costo de esperar, cada año",
         "cost_es": "US$ {lo} – {hi} M",
         "cost_sub_es": "≈ US$ {day} M cada día (cálculo propio con la cifra de la USS)",
-        "foot_es": "Tiempo medio de un EIA en días corridos (USS, 2026); el plazo legal se suspende mientras se espera al titular. Costo: U. de Chile (OTEI) y U. San Sebastián (USS), dos metodologías."
-      },
-      "section_es": "El problema"
-    },
-    "people": {
-      "title_es": "Detrás de cada expediente, personas",
-      "slotMs": 10000,
-      "notes_es": [
-        "Y detrás hay personas. Como la señora Juanita: vive al lado del futuro parque solar y lleva años sin saber qué va a pasar."
-      ],
-      "copy_es": {
+        "foot_es": "Días: tiempo medio de un EIA en días corridos (USS, 2026); el plazo legal se suspende mientras se espera al titular. Costo: U. de Chile (OTEI) y USS, dos metodologías. Empleos: proyección USS (mayo 2026) si se aprobaran los proyectos atrasados.",
+        "late_k_es": "Proyectos fuera de plazo",
         "build_es": "empleos de construcción",
         "oper_es": "empleos permanentes",
-        "waiting_es": "esperando que sus proyectos se aprueben",
-        "legend_es": "Cada figura = 1.000 empleos",
-        "voices_es": "observaciones ciudadanas, solo en Dominga",
-        "voices_sub_es": "Comunidades que quieren ser escuchadas a tiempo",
-        "foot_es": "Proyección de la U. San Sebastián (USS, mayo 2026) si se aprobaran los proyectos atrasados. Observaciones: SEA, 2017."
+        "legend_es": "Empleos esperando que sus proyectos se aprueben. Cada figura = 1.000 empleos"
       },
       "section_es": "El problema"
     },
