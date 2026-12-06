@@ -1,6 +1,6 @@
 # Appeals, courts and the RCA
-- Sources: Ley 19.300 arts. 20-25 septies via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (BCN version 2026-10-17, in force 2026-11-01; arts. 88 for días hábiles), Ley 21.850 arts. 11, 14 and noveno transitorio (Diario Oficial 2026-10-17), DS 40/2012 arts. 59-66 and 77-81 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21), https://tribunalambiental.cl/funciones-y-competencia/, https://tribunalambiental.cl/quienes-pueden-iniciar-una-causa/, https://tribunalambiental.cl/preguntas-frecuentes/
-- Last verified: 2026-12-05
+- Sources: Ley 19.300 arts. 20-25 septies via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (BCN version 2026-10-17, in force 2026-11-01; arts. 88 for días hábiles), Ley 21.850 arts. 11, 14 and noveno transitorio (Diario Oficial 2026-10-17), DS 40/2012 arts. 59-66 and 77-81 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21), https://tribunalambiental.cl/funciones-y-competencia/, https://tribunalambiental.cl/quienes-pueden-iniciar-una-causa/, https://tribunalambiental.cl/preguntas-frecuentes/, Ley 19.880 arts. 15, 21, 25, 53, 54, 57, 59, 62 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=210676 (BCN version 2026-10-17; art. 53 version 2026-10-17), Ley 20.600 arts. 17 N° 5, 6, 8 and 18 N° 5, 7 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1041361 (BCN version 2026-10-17), Ley 19.300 arts. 15 bis, 18 bis, 20 e, 24 bis rechecked 2026-12-06; SEA Instructivo Procedimientos Administrativos (May 2025) at https://www.sea.gob.cl/sites/default/files/imce/archivos/2025/05/14/Instructivo%20Procedimientos%20Administrativos%202025.pdf
+- Last verified: 2026-12-06
 - Confidence: official
 
 ## Administrative appeal: recurso de reclamación (Ley art. 20)
@@ -26,6 +26,51 @@ siempre" sectoral reports on EIA reclamaciones (for DIAs the Director already "p
 new law says reports are exceptional and optional (art. 20 c). RSEIA art. 81 also counts the
 decision period from the filing, the law from the day after the last recurso (art. 20 d).
 The law prevails in both.
+
+## Invalidación and reposición (Ley 19.880) against SEIA acts
+
+Traps first: the invalidación period is **one year**, not two (Ley 21.850 art. 4, in force
+2026-11-01; SEA's own instructivo of May 2025 still says two years, written before the
+change). And an invalidación decision on an **RCA** no longer goes to the Tribunal Ambiental
+under Ley 20.600 art. 17 N° 8.
+
+| | Invalidación (Ley 19.880 art. 53) | Reposición (Ley 19.880 art. 59) |
+|---|---|---|
+| Who | The authority that issued the act, **ex officio or at a party's request** | An interesado (art. 21), before the organ that issued the act; jerárquico may be added in subsidy |
+| When | Within **1 año** from the act's notification or publication (the authority must invalidate within it) | File within **5 días**; decided within **30 días** |
+| Hearing | Always "previa audiencia del interesado" | For a jerárquico, the organ appealed against is heard first |
+| Scope | Acts "contrarios a derecho"; total or partial (the independent parts survive) | The decision may modify, replace or annul the act |
+| Effect on the act | **Not in docs:** a suspension rule of its own | Does not suspend, unless the authority orders it on a reasoned request (art. 57) |
+| Then | "Siempre impugnable" before the courts, procedimiento breve y sumario; for an environmental act, the Tribunal Ambiental within **30 días** (Ley 20.600 art. 17 N° 8; standing: whoever requested the invalidación or is directly affected, art. 18 N° 7), **except the RCA** | Ordinary courts; filing an administrative claim interrupts the judicial term until it is decided (art. 54) |
+
+All periods are días hábiles (Ley 19.880 art. 25). Ley 20.600 art. 17 N° 8 defines an
+environmental act as a formal decision of an agency with environmental competence that is, or
+is directly tied to, an environmental management instrument.
+
+**How they apply to an RCA (Ley 19.300, as amended by Ley 21.850):**
+
+| Act | Invalidación | Reposición | Source |
+|---|---|---|---|
+| The RCA, on matters heard in a reclamación | **No** (no Chapter IV mechanism of Ley 19.880 for those matters; Chapter IV is arts. 53-62) | **No** | Ley art. 24 bis |
+| The RCA, on matters **not** heard in a reclamación | Not barred by art. 24 bis; but the Tribunal Ambiental route against the result is closed for RCAs | Not barred by art. 24 bis | Ley art. 24 bis; Ley 20.600 art. 17 N° 8 |
+| The Director's or Comité's decision on the reclamación | **No** | **No** (no art. 59 recurso) | Ley art. 20 e |
+| Any of the above | Aclaración or rectificación of clerical errors (Ley 19.880 art. 62) is always available | | Ley art. 24 bis |
+| Early termination of a DIA or EIA | — | Only reposición, **5 días**, decided in **20** (special rule) | Ley arts. 15 bis, 18 bis |
+
+So the only route to the Tribunal Ambiental against an RCA is the art. 20 reclamación, then
+Ley 20.600 art. 17 N° 5 (or N° 6 for PAC observers), and only for those who filed the
+reclamación (art. 18 N° 5).
+
+- **Not in docs:** the term "invalidación impropia". It appears in none of Ley 19.300 (art.
+  30 bis included, which deals only with DIA participation), Ley 19.880 or Ley 20.600; it is
+  a label from case law, not a statutory route.
+- **Not in docs:** which court hears a challenge of an invalidación decision about an RCA now
+  that art. 17 N° 8 excludes it (Ley 19.880 art. 53 inc. 3 says only "los Tribunales de
+  Justicia"). Ask a lawyer.
+- SEA practice: invalidación and revisión requests have their own sub-file on the
+  expediente's "Recursos Administrativos" tab, with states "Admisión a trámite", "No admitido",
+  "Resuelto (acogido / rechazado / acogido parcialmente)" and "Invalidado" (SEA instructivo
+  2025, part on invalidación and revisión).
 
 ## Judicial review: Tribunales Ambientales (Ley 20.600)
 
