@@ -89,6 +89,10 @@ READ_ONLY_MODE = "replay"
 READ_ONLY = "El expediente real es de solo lectura"
 
 
+RECORD_IN_TIME = frozenset({"within_reclamacion_period"})
+"""In-time facts a replayed citizen's recurso keeps from its record: their period counts from a date it lacks."""
+
+
 class CaseNotFoundError(LookupError):
     """No case has this id; the API maps it to 404."""
 
@@ -277,6 +281,12 @@ def apply_event(
     # The caller's facts never set the case's kind: the filing step or the stored facts do (HIF-162).
     requested = (frozenset(facts) - frozenset(KIND_FACTS.values())) | frozenset(declares)
     known = guard_facts(history, frozenset(case.facts) | requested, on=legal_day(occurred_at))
+    if occurred_at is not None and actor is fsm.Actor.CITIZEN:
+        # A citizen's recurso replayed from its record: the SEA admitted it, so it was in time. A PAC
+        # observer's 30 días run from their own notification of the RCA (Ley 19.300 arts. 20, 29), a date
+        # the record lacks; the titular's run from the RCA, so the dates still decide theirs. A live step
+        # has no occurred_at and its facts are never read (J-25).
+        known |= requested & RECORD_IN_TIME
     result = fsm.step(state, event, actor, known)
     if isinstance(result, fsm.Rejection):
         raise StepRejectedError(result)
