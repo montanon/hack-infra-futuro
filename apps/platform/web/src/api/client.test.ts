@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getProject, listProjectsNear } from "./client";
+import { getProject, listMapProjects } from "./client";
 
 // openapi-fetch keeps the fetch it finds when the client is created, so the stub goes in first.
 const fetch = vi.hoisted(() => {
@@ -32,34 +32,36 @@ describe("the projects calls", () => {
     fetch.mockReset();
   });
 
-  it("asks for projects near a point with its radius and limit", async () => {
-    answer(200, []);
+  it("asks for the map's projects inside the box", async () => {
+    answer(200, { projects: [], truncated: false });
 
-    await expect(listProjectsNear({ lon: -70.65, lat: -33.45 }, 50_000, 100)).resolves.toEqual([]);
+    await expect(
+      listMapProjects({ west: -110, south: -56.5, east: -66, north: -17 })
+    ).resolves.toEqual({ projects: [], truncated: false });
 
     const url = sent();
-    expect(url.pathname).toBe("/api/projects");
+    expect(url.pathname).toBe("/api/map/projects");
     expect(Object.fromEntries(url.searchParams)).toEqual({
-      lon: "-70.65",
-      lat: "-33.45",
-      radius_m: "50000",
-      limit: "100",
+      west: "-110",
+      south: "-56.5",
+      east: "-66",
+      north: "-17",
     });
   });
 
   it("turns a refused list into an error, not an empty list", async () => {
     answer(422, { detail: [] });
 
-    await expect(listProjectsNear({ lon: 0, lat: 0 }, 1, 1)).rejects.toThrow(
-      "No se pudieron cargar los proyectos cercanos."
+    await expect(listMapProjects({ west: 0, south: 0, east: 1, north: 1 })).rejects.toThrow(
+      "No se pudieron cargar los proyectos del mapa."
     );
   });
 
   it("treats a failure with an empty body as an error too", async () => {
     fetch.mockImplementationOnce(() => Promise.resolve(new Response("", { status: 502 })));
 
-    await expect(listProjectsNear({ lon: 0, lat: 0 }, 1, 1)).rejects.toThrow(
-      "No se pudieron cargar los proyectos cercanos."
+    await expect(listMapProjects({ west: 0, south: 0, east: 1, north: 1 })).rejects.toThrow(
+      "No se pudieron cargar los proyectos del mapa."
     );
   });
 

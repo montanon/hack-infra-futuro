@@ -98,27 +98,24 @@ export async function applyCaseEvent(
   return { ok: true, case: data };
 }
 
-export type NearbyProject = components["schemas"]["NearbyProjectOut"];
 export type Project = components["schemas"]["ProjectOut"];
+export type MapProjects = components["schemas"]["MapProjectsOut"];
+export type MapProject = components["schemas"]["MapProjectOut"];
 
-/** A point on the map, in degrees (WGS84). */
-export interface Point {
-  lon: number;
-  lat: number;
+/** A box on the map, in degrees (WGS84): west < east, south < north. */
+export interface Box {
+  west: number;
+  south: number;
+  east: number;
+  north: number;
 }
 
-/** Projects within `radiusM` metres of the point, nearest first (HIF-81). */
-export async function listProjectsNear(
-  here: Point,
-  radiusM: number,
-  limit: number
-): Promise<NearbyProject[]> {
-  const { data } = await api.GET("/api/projects", {
-    params: { query: { lon: here.lon, lat: here.lat, radius_m: radiusM, limit } },
-  });
+/** The projects inside the box, one point each, and whether the API's limit cut the list (HIF-131). */
+export async function listMapProjects(box: Box): Promise<MapProjects> {
+  const { data } = await api.GET("/api/map/projects", { params: { query: { ...box } } });
   // Test data, not error: a failure with an empty body (a proxy with no API behind it) has an
   // empty, falsy error.
-  if (data === undefined) throw new Error("No se pudieron cargar los proyectos cercanos.");
+  if (data === undefined) throw new Error("No se pudieron cargar los proyectos del mapa.");
   return data;
 }
 

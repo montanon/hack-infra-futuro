@@ -51,6 +51,25 @@ class NearbyProjectOut(BaseModel):
     expediente: ExpedienteSummary = Field(description="The nearest expediente, the one the distance is to.")
 
 
+class MapProjectOut(BaseModel):
+    """One project group on the map, at its newest surveyed expediente inside the box."""
+
+    id: int = Field(description="The group's id, as GET /api/projects/{project_id} takes it.")
+    name: str
+    lon: float
+    lat: float
+    instrument: str | None
+    listing_status: str | None = Field(description="As e-SEIA states it; never inferred.")
+    typology_name: str | None
+    comunas_text: str | None = Field(description="The comunas as e-SEIA lists them.")
+    filed_on: date | None
+
+
+class MapProjectsOut(BaseModel):
+    projects: list[MapProjectOut]
+    truncated: bool = Field(description="True when more projects are in the box than the limit returned.")
+
+
 class ExpedienteOut(ExpedienteSummary):
     titular_name: str | None
     qualified_on: date | None
