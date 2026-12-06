@@ -15,7 +15,6 @@
 /* One look for every floating panel: surface, hairline, float shadow. */
 .chile-map__overlay,
 .chile-map__fly,
-.chile-map__relief,
 .chile-map__camera,
 .chile-map__zones,
 .chile-map__zone-card,
@@ -85,7 +84,6 @@
 }
 
 /* Section label: the uppercase badge type from the style guide. */
-.chile-map__relief legend,
 .chile-map__zones legend {
   padding: 0 var(--space-1);
   font-weight: var(--weight-medium);
@@ -95,7 +93,6 @@
   color: var(--color-text-muted);
 }
 
-.chile-map__relief,
 .chile-map__zones {
   position: absolute;
   right: var(--space-4);
@@ -107,25 +104,15 @@
   border-radius: var(--radius-md);
 }
 
-.chile-map__relief {
-  top: 4rem;
-}
-
 .chile-map__zones {
   top: 13rem;
 }
 
-.chile-map__relief label,
 .chile-map__zones label {
   display: flex;
   gap: var(--space-2);
   align-items: center;
   white-space: nowrap;
-}
-
-.chile-map__relief input[type="range"] {
-  width: 6.5rem;
-  accent-color: var(--color-brand);
 }
 
 .chile-map__zones .swatch {
