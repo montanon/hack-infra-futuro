@@ -1,8 +1,9 @@
 # 0023. Score similarity deterministically over the shared kernel's expediente columns
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 - Linear: HIF-37
 
+- Accepted 2026-12-06 (HIF-186): implemented in `packages/similares/hif_similares/matching.py` and `weights.py`.
 ## Context
 
 HIF-37 must decide which SEIA projects are "similar" to a query, and must declare the reason

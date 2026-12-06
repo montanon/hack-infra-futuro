@@ -4,6 +4,16 @@ import type { Citation, SimilaresResult } from "@/api/client";
 
 export const SIN_EVIDENCIA = "sin evidencia en el corpus";
 
+/** The API's expediente coverage codes, as the report says them in Spanish. */
+const COVERAGE_LABELS: Record<string, string> = {
+  full: "completa",
+  sin_expediente: "sin expediente",
+};
+
+export function coverageLabel(code: string): string {
+  return COVERAGE_LABELS[code] ?? code;
+}
+
 function formatCitation(citation: Citation): string {
   const problem = citation.problem_id !== null ? `, problema ${citation.problem_id}` : "";
   return `expediente ${citation.expediente}, actuación ${String(citation.actuacion_row)}${problem}`;
@@ -15,10 +25,10 @@ function formatCitations(citations: Citation[]): string {
 
 function similaresSection(report: SimilaresResult): string[] {
   if (report.similars.length === 0) return [`_ ${SIN_EVIDENCIA}._`];
-  const lines = ["| Expediente | Score | Razones | Cobertura |", "| --- | --- | --- | --- |"];
+  const lines = ["| Expediente | Puntaje | Razones | Cobertura |", "| --- | --- | --- | --- |"];
   for (const similar of report.similars) {
     lines.push(
-      `| ${similar.id_expediente} | ${String(similar.score)} | ${similar.reasons.join(", ")} | ${similar.expediente_coverage} |`
+      `| ${similar.id_expediente} | ${String(similar.score)} | ${similar.reasons.join(", ")} | ${coverageLabel(similar.expediente_coverage)} |`
     );
   }
   return lines;
@@ -125,7 +135,7 @@ function predictionSection(report: SimilaresResult): string[] {
 function coverageSection(report: SimilaresResult): string[] {
   const coverage = report.coverage;
   const lines = [
-    `- Etapa de matching: ${String(coverage.stage)}`,
+    `- Etapa de búsqueda: ${String(coverage.stage)}`,
     `- Criterios ampliados: ${coverage.widened.length > 0 ? coverage.widened.join(", ") : "ninguno"}`,
     `- Proyectos considerados: ${String(coverage.considered)}`,
     `- Similares sin expediente disponible: ${coverage.sin_expediente.length > 0 ? coverage.sin_expediente.join(", ") : "ninguno"}`,

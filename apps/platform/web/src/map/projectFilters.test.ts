@@ -17,6 +17,7 @@ function project(
     sector: "Energía",
     instrument: "DIA",
     year: 2024,
+    seiaId: id,
     ...partial,
   };
 }

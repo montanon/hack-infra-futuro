@@ -1,4 +1,5 @@
 from scripts.map_dataset.geojson import ProjectPoint
+from scripts.map_dataset.kernel import KernelProject
 from scripts.map_dataset.pack import COLUMNS, build_dataset
 from scripts.map_dataset.snifa import Enrichment
 
@@ -28,8 +29,9 @@ def test_build_dataset_joins_points_names_and_enrichment() -> None:
     assert dataset.sectors == ["Energía"]
 
     row_by_id = {row[COLUMNS.index("id")]: row for row in dataset.rows}
-    assert row_by_id[1] == [1, "Proyecto Uno", -70.0, -33.0, "DIA", "aprobado", 0, 0, 2010, False]
-    assert row_by_id[2] == [2, "Proyecto Dos", -71.0, -34.0, None, None, None, None, None, False]
+    assert row_by_id[1] == [1, "Proyecto Uno", -70.0, -33.0, "DIA", "aprobado", 0, 0, 2010, False, False]
+    assert row_by_id[2] == [2, "Proyecto Dos", -71.0, -34.0, None, None, None, None, None, False, False]
+    assert dataset.location_unvalidated == 0
 
 
 def test_build_dataset_never_uses_zero_to_mean_unknown() -> None:
@@ -69,3 +71,65 @@ def test_build_dataset_flags_rows_outside_the_territory_but_keeps_them() -> None
     assert row_by_id[2][COLUMNS.index("lon")] == -76.547776
     assert dataset.location_suspect == 1
     assert dataset.total == 2
+
+
+def _kernel_project(
+    expediente_id: int,
+    *,
+    name: str | None = None,
+    lon: float = -70.0,
+    lat: float = -33.0,
+    instrument: str | None = "DIA",
+    status: str | None = "aprobado",
+    year: int | None = 2014,
+) -> KernelProject:
+    return KernelProject(
+        expediente_id=expediente_id,
+        name=name or f"Kernel {expediente_id}",
+        lon=lon,
+        lat=lat,
+        instrument=instrument,
+        status=status,
+        year=year,
+    )
+
+
+def test_build_dataset_appends_kernel_only_projects_flagged_unvalidated() -> None:
+    """HIF-167: a kernel project the validated export lacks joins the map dataset flagged
+    `location_unvalidated` — drawn muted, never with a validated project's visual weight."""
+    points = [ProjectPoint(expediente_id=1, lon=-70.0, lat=-33.0, estilo="diaApDot")]
+    kernel = [_kernel_project(2, name="Solo Kernel", lon=-71.5, lat=-30.2, year=2016)]
+
+    dataset = build_dataset(points, {1: "Proyecto Uno"}, {}, _everywhere_valid, kernel)
+
+    assert dataset.total == 2
+    assert dataset.location_unvalidated == 1
+    row_by_id = {row[COLUMNS.index("id")]: row for row in dataset.rows}
+    assert row_by_id[2] == [2, "Solo Kernel", -71.5, -30.2, "DIA", "aprobado", None, None, 2016, False, True]
+    # Kernel rows carry no SNIFA comuna/sector and were not territorially re-checked.
+    assert row_by_id[2][COLUMNS.index("comuna")] is None
+    assert row_by_id[2][COLUMNS.index("location_suspect")] is False
+    # A validated export row is never re-flagged.
+    assert row_by_id[1][COLUMNS.index("location_unvalidated")] is False
+
+
+def test_build_dataset_never_duplicates_a_kernel_project_the_export_already_has() -> None:
+    points = [ProjectPoint(expediente_id=1, lon=-70.0, lat=-33.0, estilo="diaApDot")]
+    kernel = [_kernel_project(1), _kernel_project(2)]
+
+    dataset = build_dataset(points, {}, {}, _everywhere_valid, kernel)
+
+    assert dataset.total == 2
+    assert dataset.location_unvalidated == 1
+    ids = [row[COLUMNS.index("id")] for row in dataset.rows]
+    assert ids.count(1) == 1
+
+
+def test_build_dataset_counts_kernel_rows_in_year_and_unknown_status() -> None:
+    kernel = [_kernel_project(1, status=None, year=None), _kernel_project(2, year=2001)]
+
+    dataset = build_dataset([], {}, {}, _everywhere_valid, kernel)
+
+    assert dataset.with_year == 1
+    assert dataset.unknown_status == 1
+    assert dataset.location_unvalidated == 2

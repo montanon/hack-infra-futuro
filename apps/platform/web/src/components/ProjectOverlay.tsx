@@ -7,7 +7,7 @@ import { ProjectFilters } from "@/components/ProjectFilters";
 import { quantiseZoom } from "@/map/clusters";
 import { yearRange } from "@/map/project";
 import type { Project } from "@/map/project";
-import { createProjectLayers } from "@/map/projectLayers";
+import { PICKING_RADIUS_PIXELS, createProjectLayers, hoverKeyOf } from "@/map/projectLayers";
 import type { LayerMode, ProjectSelection } from "@/map/projectLayers";
 import { ALL_OUTCOMES_FILTER, filterProjects, sectorsByFrequency } from "@/map/projectFilters";
 import type { Outcome } from "@/map/outcomes";
@@ -133,12 +133,27 @@ export function ProjectOverlay({ map, projects: state, onSelect }: Props) {
     });
   };
 
+  // The symbol under the cursor, drawn a little bigger (HIF-183).
+  const [hovered, setHovered] = useState<string | null>(null);
+
   useEffect(() => {
-    const control = new MapLibreOverlay({ layers: [] });
+    const canvas = map.getCanvas();
+    const control = new MapLibreOverlay({
+      layers: [],
+      // A near miss still lands: picks reach past the edge of the drawn dot (HIF-183).
+      pickingRadius: PICKING_RADIUS_PIXELS,
+      onHover: (info) => {
+        setHovered(hoverKeyOf(info.object));
+        // In overlaid mode deck.gl's canvas ignores the pointer, so its own getCursor never
+        // shows; the cursor goes on the map's canvas, and "" hands it back to MapLibre.
+        canvas.style.cursor = info.picked && info.object !== undefined ? "pointer" : "";
+      },
+    });
     map.addControl(control);
     overlayRef.current = control;
     return () => {
       overlayRef.current = null;
+      canvas.style.cursor = "";
       map.removeControl(control);
     };
   }, [map]);
@@ -147,35 +162,15 @@ export function ProjectOverlay({ map, projects: state, onSelect }: Props) {
   // a `map` change the control exists by the time this runs.
   useEffect(() => {
     overlayRef.current?.setProps({
-      layers: createProjectLayers(visible, mode, zoom, { onSelect }),
+      layers: createProjectLayers(visible, mode, zoom, { onSelect, hovered }),
     });
-  }, [map, visible, mode, zoom, onSelect]);
+  }, [map, visible, mode, zoom, onSelect, hovered]);
 
   return (
     <div className="project-overlay-controls">
       <ProjectsStatus state={state} />
       {projects.length > 0 && (
         <>
-          <div className="toggle-group" role="group" aria-label="Vista del mapa">
-            <button
-              type="button"
-              aria-pressed={mode === "points"}
-              onClick={() => {
-                setMode("points");
-              }}
-            >
-              Puntos
-            </button>
-            <button
-              type="button"
-              aria-pressed={mode === "density"}
-              onClick={() => {
-                setMode("density");
-              }}
-            >
-              Densidad
-            </button>
-          </div>
           <ProjectFilters
             outcomes={outcomes}
             onToggleOutcome={toggleOutcome}
@@ -188,28 +183,51 @@ export function ProjectOverlay({ map, projects: state, onSelect }: Props) {
             includeUnknownYear={includeUnknownYear}
             onIncludeUnknownYear={setIncludeUnknownYear}
             unknownYearCount={unknownYearCount}
-          />
-          <span className="project-count">
-            {`${String(visible.length)} ${visible.length === 1 ? "proyecto" : "proyectos"}`}
-          </span>
-          {/* An empty map with no explanation looks like a broken map (frontend rule 2). */}
-          {visible.length === 0 && (
-            <p className="project-empty" role="status">
-              Ningún proyecto cumple estos filtros.
-            </p>
-          )}
-          <DataNotes truncated={truncated} offshore={offshore} />
-          {/* Provenance stays one disclosure away: the scope is a long export paragraph, and
+            header={
+              <div className="toggle-group" role="group" aria-label="Vista del mapa">
+                <button
+                  type="button"
+                  aria-pressed={mode === "points"}
+                  onClick={() => {
+                    setMode("points");
+                  }}
+                >
+                  Puntos
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={mode === "density"}
+                  onClick={() => {
+                    setMode("density");
+                  }}
+                >
+                  Densidad
+                </button>
+              </div>
+            }
+          >
+            <span className="project-count">
+              {`${String(visible.length)} ${visible.length === 1 ? "proyecto" : "proyectos"}`}
+            </span>
+            {/* An empty map with no explanation looks like a broken map (frontend rule 2). */}
+            {visible.length === 0 && (
+              <p className="project-empty" role="status">
+                Ningún proyecto cumple estos filtros.
+              </p>
+            )}
+            <DataNotes truncated={truncated} offshore={offshore} />
+            {/* Provenance stays one disclosure away: the scope is a long export paragraph, and
               reading it raw made the panel a wall of text. Collapsed it stays honest and out
               of the demo's way. */}
-          <details className="data-provenance">
-            <summary>Fuente y alcance de los datos</summary>
-            {/* Placeholder and missing locations never reach the map (docs/data/seia-seed.md). */}
-            <span>Proyectos del SEIA con ubicación levantada</span>
-            <span className="data-source" data-testid="data-source">
-              Servicio de Evaluación Ambiental (SEA), e-SEIA
-            </span>
-          </details>
+            <details className="data-provenance">
+              <summary>Fuente y alcance de los datos</summary>
+              {/* Placeholder and missing locations never reach the map (docs/data/seia-seed.md). */}
+              <span>Proyectos del SEIA con ubicación levantada</span>
+              <span className="data-source" data-testid="data-source">
+                Servicio de Evaluación Ambiental (SEA), e-SEIA
+              </span>
+            </details>
+          </ProjectFilters>
         </>
       )}
     </div>

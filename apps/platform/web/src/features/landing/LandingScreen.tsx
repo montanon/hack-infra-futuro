@@ -10,8 +10,29 @@ import "./landing.css";
 
 const PROMISES = [
   { title: "Datos públicos del SEIA", text: "Los expedientes reales, consultados solo para leer." },
-  { title: "Un agente que cita", text: "Cada afirmación lleva la fuente que la respalda." },
+  {
+    title: "Cada paso cita su ley",
+    text: "Cada movimiento del caso lleva el artículo que lo permite.",
+  },
   { title: "Días por etapa", text: "Cuánto tomó cada paso, incluidas las rondas repetidas." },
+];
+
+// What a citizen observation is, folded in from the old Ciudadanos screen. Facts from the corpus,
+// .agents/skills/corpus/seia/participation.md (Ley 19.300 arts. 20, 29, 30 bis; confidence
+// official, verified 2026-12-05). Keep the wording: it is checked against the law.
+const PARTICIPATION = [
+  {
+    title: "Qué es",
+    text: "Un comentario de cualquier persona u organización sobre un proyecto en evaluación, dentro del periodo de Participación Ciudadana (PAC) que abre el SEA.",
+  },
+  {
+    title: "Cuándo se puede",
+    text: "En un EIA, siempre: 60 días hábiles. En una DIA, solo si el proyecto genera cargas ambientales y lo piden 2 organizaciones o 10 personas afectadas: 20 días hábiles.",
+  },
+  {
+    title: "Qué pasa después",
+    text: "La autoridad responde cada observación en la resolución final (RCA). Si no fue considerada, quien la hizo puede reclamar.",
+  },
 ];
 
 function Hero() {
@@ -32,12 +53,15 @@ function Hero() {
         </Heading>
         <Text size="lg" prose>
           Las empresas que presentan proyectos, los equipos del Estado que los evalúan y la
-          ciudadanía que vive cerca trabajan sobre el mismo expediente, con un agente que conoce el
-          SEIA.
+          ciudadanía que vive cerca trabajan sobre el mismo expediente, con las reglas del SEIA
+          verificadas y la fuente legal de cada paso.
         </Text>
         <Stack direction="row" gap={3} justify="center">
           <a className="hif-button" data-variant="primary" data-size="lg" href="?screen=mapa">
             <span>Explorar el mapa</span>
+          </a>
+          <a className="hif-button" data-variant="secondary" data-size="lg" href="?screen=ingresar">
+            <span>Ingresar</span>
           </a>
           <a className="hif-button" data-variant="secondary" data-size="lg" href="#triada">
             <span>Para quién es</span>
@@ -71,11 +95,42 @@ function Audiences() {
   );
 }
 
+function Participation() {
+  return (
+    <section id="participacion" className="landing-section" aria-labelledby="participacion-title">
+      <Stack gap={2} align="center">
+        <Eyebrow>Participación ciudadana</Eyebrow>
+        <Heading level={2} size="lg" id="participacion-title" className="landing-center">
+          Qué es una observación ciudadana
+        </Heading>
+        <Text tone="muted" prose className="landing-center">
+          Opina sobre los proyectos que se evalúan en tu territorio, con base técnica y dentro del
+          plazo.
+        </Text>
+      </Stack>
+      <Grid min="var(--size-grid-min)" gap={4}>
+        {PARTICIPATION.map((f) => (
+          <div key={f.title} className="landing-promise">
+            <Heading level={3} size="md">
+              {f.title}
+            </Heading>
+            <Text tone="muted">{f.text}</Text>
+          </div>
+        ))}
+      </Grid>
+      <Text size="sm" tone="muted" className="landing-center">
+        Fuente: Ley 19.300, arts. 20, 29 y 30 bis.
+      </Text>
+    </section>
+  );
+}
+
 export function LandingScreen() {
   return (
     <div className="landing">
       <Hero />
       <Audiences />
+      <Participation />
       <section className="landing-section" aria-labelledby="promesas-title">
         <Heading level={2} size="lg" id="promesas-title" className="landing-center">
           Lo que comparten las tres

@@ -9,6 +9,7 @@ import { SimilaresConsulta } from "@/components/SimilaresConsulta";
 import type { ProjectSelection } from "@/map/projectLayers";
 
 import { loadSimilares, useMapProjects } from "./data";
+import { ProjectFicha } from "./ProjectFicha";
 import { ProjectPanel } from "./ProjectPanel";
 
 import "@/map/projects.css";
@@ -18,6 +19,7 @@ import "./similares-consulta.css";
 // onMapReady and fed from the projects API (HIF-131). The same map is the similares consulta's
 // input (HIF-46): a double-click on any point fires the report, which renders beside the point
 // over this map. Its parts still live in components/ and map/ until HIF-78 moves them here.
+// Picking a project opens its ficha (HIF-51); picking a hexagon bin shows its outcome breakdown.
 export function MapScreen() {
   const [map, setMap] = useState<MaplibreMap | null>(null);
   const [selection, setSelection] = useState<ProjectSelection>({ kind: "none" });
@@ -38,9 +40,14 @@ export function MapScreen() {
       {map !== null ? (
         <ProjectOverlay map={map} projects={projects} onSelect={setSelection} />
       ) : null}
-      {map !== null ? <SimilaresConsulta map={map} load={loadSimilares} /> : null}
-      {/* One project opens its detail from the API; a hexagon of many keeps the card. */}
-      {selection.kind === "project" ? (
+      {map !== null ? (
+        <SimilaresConsulta map={map} load={loadSimilares} onConsulta={close} />
+      ) : null}
+      {/* One project opens its e-SEIA ficha; a project from another origin has none and opens its
+          detail; a hexagon of many keeps the card. */}
+      {selection.kind === "project" && selection.project.seiaId !== null ? (
+        <ProjectFicha seiaId={selection.project.seiaId} onClose={close} />
+      ) : selection.kind === "project" ? (
         <div className="project-card">
           <ProjectPanel id={selection.project.id} onClose={close} />
         </div>

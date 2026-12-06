@@ -100,7 +100,9 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
     // the map sit on a permanent spinner.
     const loadingTimeout = window.setTimeout(() => {
       setStatus((prev) =>
-        prev.kind === "loading" ? { kind: "error", message: "Timed out loading the basemap" } : prev
+        prev.kind === "loading"
+          ? { kind: "error", message: "El mapa base tardó demasiado en cargar" }
+          : prev
       );
     }, LOADING_TIMEOUT_MS);
 
@@ -213,23 +215,25 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
       <div ref={containerRef} className="chile-map__canvas" data-testid="chile-map-canvas" />
       {status.kind === "loading" && (
         <p className="chile-map__overlay" role="status">
-          Loading map…
+          Cargando mapa…
         </p>
       )}
       {status.kind === "error" && (
         <div className="chile-map__overlay chile-map__overlay--error" role="alert">
-          <p>The map could not load: {status.message}</p>
-          <p>OpenFreeMap or Mapterhorn may be unreachable — check the connection and reload.</p>
+          <p>No se pudo cargar el mapa: {status.message}</p>
+          <p>
+            Puede que OpenFreeMap o Mapterhorn no respondan: revisa la conexión y recarga la página.
+          </p>
         </div>
       )}
       {status.kind === "ready" && (
         <>
           <button type="button" className="chile-map__fly" onClick={fly} disabled={flying}>
-            {flying ? "Flying…" : "Fly Chile"}
+            {flying ? "Volando…" : "Volar por Chile"}
           </button>
           {status.degraded !== undefined && (
             <p className="chile-map__degraded" role="status">
-              Some map data failed to load: {status.degraded}
+              No se cargaron algunos datos del mapa: {status.degraded}
             </p>
           )}
         </>

@@ -1,8 +1,9 @@
 # 0020. Model the platform's data as SQLModel tables per scope, behind repositories and one sync DatabaseService
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 - Linear: HIF-55
 
+- Accepted 2026-12-06 (HIF-186): implemented in `packages/db/hif_db/models/`, `packages/db/hif_db/repositories/` and `packages/db/hif_db/service.py`.
 ## Context
 Both apps share one PostGIS database and one Alembic history (ADR-0016). Until now it holds only
 the starter `items` table. The demo needs the 29,368 e-SEIA projects on a map, searchable by

@@ -1,8 +1,9 @@
 # 0033. Apply the law in force on each act's date: a regime guard on the kernel rows a reform changed
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 - Linear: HIF-120 (project "SEIA Orchestrator", milestone "Verified workflow kernel")
 
+- Accepted 2026-12-06 (HIF-186): implemented in `formal/lean/Seia/Kernel.lean` (`step_needs_one_regime`), `formal/lean/Seia/Proofs.lean` (`regime_rows`), tested by `tests/platform/test_seia_fsm_regime.py`.
 ## Context
 The kernel (ADR-0018) models one legal regime: Ley 19.300, Ley 19.880 and Ley 20.600 as amended
 by Ley 21.850, in force 2026-11-01 (`.agents/skills/corpus/seia/reforms.md`). Phase 4 says so:
@@ -65,7 +66,12 @@ an RCA before the reform.
 - invalidación and reposición against any act from admission on, shared by both regimes; neither
   moves the case;
 - the claim to the Tribunal against an invalidación decision, guarded `law_before_21850` and marked
-  `inferred`.
+  `inferred`, only in the states that carry an RCA (HIF-174).
+
+Since a recurso stays open in almost every state, the case inbox does not count one as work waiting
+on a party; the case's actions still offer it (`RECURSO_EVENTS`, HIF-174). The benchmark replay does
+not judge a reposición filing: its period runs from the notification of the act it challenges, and the
+record gives neither that date nor the filer's standing.
 
 It also guards art. 20 g's deemed rejection `law_from_21850`. Other changes in `reforms.md` stay
 unguarded until a case meets them; each one needs its own issue.

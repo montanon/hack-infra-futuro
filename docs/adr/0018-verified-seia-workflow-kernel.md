@@ -4,6 +4,8 @@
 - Linear: HIF-13 (project "SEIA Orchestrator", milestone "Verified workflow kernel")
 - Renumbered from 0016 on 2026-12-05, when `dev` published its own 0016 and 0017; paths updated
   for the two-app layout (ADR-0016), reasoning unchanged.
+- Status update 2026-12-06 (HIF-186): built as decided, without the fallback. The paragraph "None of
+  this exists yet" below describes 2026-12-05; what exists now is in [Status update](#status-update-2026-12-06).
 
 ## Context
 The SEIA Orchestrator (P-HIF-8) replays a real case through roles that each move it forward:
@@ -40,9 +42,12 @@ TLA+ (`specs/seia_procedure/`, ADR-0007) models the parallel protocol, with a pl
 Behaviours from TLC's simulation mode (`-simulate`) are replayed against the generated Python,
 which must accept each step and reach the same state.
 
-**None of this exists yet** (2026-12-05): the directories, the Lean CI job, the drift check and
-the replay tests are the milestone's issues in P-HIF-8. Until each lands, review enforces it
-(`REVIEW.md`).
+**Status update (2026-12-06): all of this exists.** The Lean table and proofs are in
+`formal/lean/Seia/` (`Proofs.lean`, with the clock in `Calendar.lean` and `ClockProofs.lean`), the
+generator is `scripts/gen_fsm.py` (`make gen-fsm`), the drift check is `make check-fsm-drift`, run by
+the CI `lean` job, and the TLA+ spec is `specs/seia_procedure/` with replay tests against the
+generated Python. The spike's fallback below was not needed. (On 2026-12-05 none of it existed:
+it was the milestone's issues in P-HIF-8.)
 
 **Fallback.** The first issue is a spike: one state and one event, Lean to Python, green when
 the Lean build and the generator run in CI and a pytest on the generated file passes. Its
@@ -66,5 +71,20 @@ the drift check.
 - Harder: a rule change needs the Lean edit, the proofs, regeneration (a `make` target the spike
   adds) and the TLA+ check; the team must read some Lean. Lean runs in Docker, like `make tla`.
 - AGENTS.md hard rule 5 lists `seia_fsm_gen.py` only once the drift check exists.
-- Enforced by (planned): the Lean build and proofs in CI, the drift check on
-  `seia_fsm_gen.py`, the TLA+ job and the replay tests. Today: review (`REVIEW.md` item 7).
+- Enforced by: the Lean build and proofs in CI (`lean` job), the drift check on
+  `seia_fsm_gen.py` (`make check-fsm-drift`), the TLA+ job and the replay tests.
+
+## Status update (2026-12-06)
+Added by HIF-186; the decision above is unchanged. Everything it planned exists on `dev`:
+- **Lean table and proofs:** `formal/lean/Seia/` (`Table.lean`, the phase files, `Kernel.lean`,
+  `Proofs.lean`, `ClockProofs.lean`, `Calendar.lean`), 74 theorems and no `sorry`. `make lean`
+  builds it and checks the proofs.
+- **Generated Python:** `scripts/gen_fsm.py` writes
+  `apps/platform/api/platform_api/services/seia_fsm_gen.py` (`make gen-fsm`). The fallback's
+  hand-written `seia_fsm.py` was never needed.
+- **Drift check:** `make check-fsm-drift`, and the CI job `lean` in `.github/workflows/ci.yml`.
+  AGENTS.md hard rule 5 lists `seia_fsm_gen.py`.
+- **TLA+ and replay:** `specs/seia_procedure/` with a planted-bug config; `make tla-behaviours`
+  writes the TLC behaviours that `tests/kernel/test_tla_behaviours.py` replays against the
+  generated Python.
+- **Enforced by:** the CI jobs `lean`, `tla` and `python` (the replay and kernel tests).
