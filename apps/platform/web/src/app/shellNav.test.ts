@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Role } from "./roles";
 import { SCREENS, visibleScreens } from "./screens";
-import { type Bar, followsLink, shellBar } from "./shellNav";
+import { type Bar, ROLE_LABEL, roleSwitchAddress, shellBar } from "./shellNav";
 
 /** The bar a viewer of `role` sees on `currentId`, from the real screen list. */
 function bar(role: Role | null, currentId: string): Bar {
@@ -99,17 +99,21 @@ describe("the application bar", () => {
   });
 });
 
-describe("followsLink", () => {
-  const sitio = { id: "inicio", label: "Sitio público", leavesRole: true };
-  const ingresar = { id: "ingresar", label: "Ingresar", leavesRole: false };
-
-  it("reloads to leave a development role taken from ?rol=, so the role is really left", () => {
-    expect(followsLink(sitio, true, "?screen=vecino&rol=vecino")).toBe(true);
+describe("the demo role switch", () => {
+  it("opens the new role's home, keeping the case and dropping ?rol=", () => {
+    const next = new URL(
+      roleSwitchAddress(
+        "http://x.test/?screen=titular&caso=41&rol=titular&tab=icsara#top",
+        "evaluador"
+      )
+    );
+    expect(next.searchParams.get("screen")).toBe("evaluador");
+    expect(next.searchParams.get("caso")).toBe("41");
+    expect(next.searchParams.has("rol")).toBe(false);
+    expect(next.hash).toBe("#top");
   });
 
-  it("switches in place otherwise", () => {
-    expect(followsLink(sitio, true, "?screen=vecino")).toBe(false);
-    expect(followsLink(sitio, false, "?screen=vecino&rol=vecino")).toBe(false);
-    expect(followsLink(ingresar, true, "?screen=inicio&rol=vecino")).toBe(false);
+  it("names each role in Spanish", () => {
+    expect(ROLE_LABEL).toEqual({ vecino: "Vecino", titular: "Titular", evaluador: "Evaluador" });
   });
 });

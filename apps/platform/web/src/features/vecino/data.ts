@@ -3,8 +3,12 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@hif/web/qu
 
 import {
   getCase,
+  getProject,
+  isFollowingCase,
+  listCaseDocuments,
   listCases,
   newIdempotencyKey,
+  setFollowingCase,
   type Case,
   type CaseEventRequest,
 } from "@/api/client";
@@ -14,7 +18,7 @@ import {
   type ParticipationWindow,
 } from "@/api/participation";
 
-export type { Case } from "@/api/client";
+export type { Case, Project } from "@/api/client";
 export type { CaseParticipation, ParticipationWindow } from "@/api/participation";
 export type CaseState = Case["state"];
 export type CaseEvent = Case["history"][number];
@@ -59,10 +63,13 @@ export async function loadFeatured(): Promise<Featured | null> {
     mode: "simulation",
     limit: 100,
   });
-  const current = simulations.reduce<(typeof simulations)[number] | null>(
-    (best, c) => (best === null || c.id > best.id ? c : best),
-    null
-  );
+  // A fork someone started from a real expediente's step is never the featured case.
+  const current = simulations
+    .filter((c) => !c.forked)
+    .reduce<(typeof simulations)[number] | null>(
+      (best, c) => (best === null || c.id > best.id ? c : best),
+      null
+    );
   return current === null
     ? null
     : { caseId: current.id, projectName: current.project.name, mode: current.mode };
@@ -106,4 +113,65 @@ export function useSubmitObservation(caseId: number) {
     // Either way the windows changed: one more observation, or a window that is no longer open.
     onSettled: () => client.invalidateQueries({ queryKey: participationQuery(caseId).queryKey }),
   });
+}
+
+/** The project a case belongs to: what it is and where it passes (the Resumen tab). */
+export function useProject(id: number | null) {
+  return useQuery({
+    queryKey: ["vecino", "project", id],
+    queryFn: () =>
+      id === null ? Promise.reject(new Error("El caso no tiene proyecto.")) : getProject(id),
+    enabled: id !== null,
+  });
+}
+
+/** The calls the shared case page makes, read as the citizen (app/case CaseFrameLoaders). */
+export const caseFrameLoaders = {
+  viewer: "vecino",
+  getCase: (id: number) => getCase(id, "citizen"),
+  // Arrows, so a test's partial mock of the client fails only the call it leaves out.
+  getParticipation: (id: number) => getCaseParticipation(id),
+  getProject: (id: number) => getProject(id),
+  listDocuments: (id: number) => listCaseDocuments(id),
+};
+
+const UNTIL = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", timeZone: "UTC" });
+
+/** "Participa hasta el 17 de enero", or "Participa ahora" with no closing day. */
+export const participaLabel = (closesOn: string | null) =>
+  closesOn === null
+    ? "Participa ahora"
+    : `Participa hasta el ${UNTIL.format(new Date(`${closesOn}T00:00:00Z`))}`;
+
+/**
+ * The shared workspace's calls and "Te toca" rule for a neighbour: a case waits on them while a
+ * citizen participation window is open. The windows come with each case's detail, so the rule
+ * reads what the same fetch saw.
+ */
+export function vecinoWorkspace() {
+  // Per case asked: the closing day of its open citizen participation (null: no day given).
+  const open = new Map<number, string | null>();
+  const source = {
+    listCases: (filters: Parameters<typeof listCases>[0]) => listCases(filters),
+    getCase: async (id: number, actor?: CaseEventRequest["actor"]) => {
+      const [kase, windows] = await Promise.all([
+        getCase(id, actor),
+        getCaseParticipation(id).then(
+          (p) => p.windows,
+          () => null
+        ),
+      ]);
+      const pac = windows?.find((w) => w.status === "open" && takesObservations(w.kind));
+      if (pac === undefined) open.delete(id);
+      else open.set(id, pac.closes_on);
+      return kase;
+    },
+    isFollowing: (id: number) => isFollowingCase(id),
+    setFollowing: (id: number, following: boolean) => setFollowingCase(id, following),
+  };
+  const nextMove = (detail: Case) => {
+    const closesOn = open.get(detail.id);
+    return closesOn === undefined ? null : { label: participaLabel(closesOn) };
+  };
+  return { source, nextMove };
 }

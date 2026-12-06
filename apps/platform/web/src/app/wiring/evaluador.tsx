@@ -1,0 +1,58 @@
+// The evaluador's screens: the feature composed with the shared case list and case page, and what
+// other features own (the follow button).
+import { lazy } from "react";
+
+import type { Screen } from "../screens";
+
+export const EVALUADOR_SCREENS: Screen[] = [
+  {
+    id: "evaluador",
+    label: "Casos",
+    roles: ["evaluador"],
+    view: lazy(async () => {
+      const [evaluador, { FollowButton }, { CaseTimeline, LoadedCaseFrame }, { CaseWorkspace }] =
+        await Promise.all([
+          import("@/features/evaluador"),
+          import("@/features/notifications"),
+          import("../case"),
+          import("../workspace"),
+        ]);
+      const { EvaluadorScreen, caseSource, evaluadorNextMove, frameLoaders } = evaluador;
+      const loaders = frameLoaders("sea");
+      return {
+        default: () => (
+          <EvaluadorScreen
+            workspace={({ onOpen, actions }) => (
+              <CaseWorkspace
+                role="evaluador"
+                source={caseSource}
+                nextMove={evaluadorNextMove}
+                onOpen={onOpen}
+                actions={actions}
+              />
+            )}
+            caseFrame={({ caseId, onBack, children }) => (
+              <LoadedCaseFrame
+                caseId={caseId}
+                loaders={loaders}
+                breadcrumb={[{ label: "Casos", onClick: onBack }]}
+                follow={<FollowButton caseId={caseId} />}
+              >
+                {children}
+              </LoadedCaseFrame>
+            )}
+            timeline={(parts) => <CaseTimeline {...parts} />}
+          />
+        ),
+      };
+    }),
+  },
+  {
+    id: "vista-actores",
+    label: "Vista por actor",
+    roles: ["evaluador"],
+    view: lazy(() =>
+      import("@/features/evaluador").then((m) => ({ default: m.VistaActoresScreen }))
+    ),
+  },
+];
