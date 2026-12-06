@@ -18,7 +18,15 @@ from pathlib import Path
 
 from platform_api.services.seia_fsm_gen import Actor, Event, Rejection, State, Transition, regime_fact, step
 from scripts.seia_replay.clock import OUTSIDE_CALENDAR, Deadline, Participation, deadline_after, due
-from scripts.seia_replay.doc_types import ADMITS, OPENS_INVALIDACION, NotModelled, Skip, Step, classify
+from scripts.seia_replay.doc_types import (
+    ADMITS,
+    INVALIDACION_KIND,
+    OPENS_INVALIDACION,
+    NotModelled,
+    Skip,
+    Step,
+    classify,
+)
 from scripts.seia_replay.manifest import SANTIAGO, Doc, read_case
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -125,7 +133,7 @@ def _admitted(docs: list[Doc]) -> set[tuple[str, str]]:
         if d.part == "recursos"
         and (
             ADMITS.match(d.doc_type)
-            or (OPENS_INVALIDACION.match(d.doc_type) and re.search("invalidaci", d.group_kind, re.IGNORECASE))
+            or (OPENS_INVALIDACION.match(d.doc_type) and re.search(INVALIDACION_KIND, d.group_kind, re.IGNORECASE))
         )
     }
 

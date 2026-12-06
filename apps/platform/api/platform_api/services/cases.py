@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 
 from hif_db.models import CaseEvent, SeiaCase
 from hif_db.repositories.cases import CaseListing, CaseRepository
+from platform_api.services import inbox
 from platform_api.services import seia_fsm_gen as fsm
 from platform_api.services.notifications import fanout
 
@@ -218,17 +219,6 @@ def open_case(
     return case
 
 
-def waiting_states(actor: fsm.Actor) -> frozenset[fsm.State]:
-    """The states in which the kernel gives ``actor`` a rule, leaving out the recursos of Ley 19.880 that
-    keep the case where it is (HIF-174): one stays open to a party in almost every state, so a case
-    where it is merely possible is not waiting on that party. The case's actions still offer them."""
-    return frozenset(
-        row.source
-        for row in fsm.TABLE
-        if row.actor is actor and not (row.event in fsm.RECURSO_EVENTS and row.source is row.target)
-    )
-
-
 def list_cases(
     session: Session,
     *,
@@ -238,10 +228,8 @@ def list_cases(
     project_id: int | None = None,
     mode: str | None = None,
 ) -> list[CaseListing]:
-    """Cases newest step first. With ``actor``, only those waiting on that role now (``waiting_states``).
-    ``seia_id``, ``project_id`` and ``mode`` narrow to one expediente's cases, one project's and one
-    kind of run."""
-    states = None if actor is None else {state.value for state in waiting_states(actor)}
+    """Cases newest step first; with ``actor``, those waiting on it (``inbox``); the rest narrow."""
+    states = None if actor is None else {state.value for state in inbox.waiting_states(actor)}
     return CaseRepository(session).listing(
         states=states, limit=limit, seia_id=seia_id, project_id=project_id, mode=mode
     )

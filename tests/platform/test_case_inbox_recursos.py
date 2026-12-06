@@ -5,7 +5,7 @@ citizens in almost every state from admission on. The inbox lists the cases wait
 leaves them out; the case's actions still offer them.
 """
 
-from platform_api.services import cases
+from platform_api.services import cases, inbox
 from platform_api.services import seia_fsm_gen as fsm
 
 A, E, S = fsm.Actor, fsm.Event, fsm.State
@@ -16,20 +16,18 @@ def test_the_recursos_are_generated_from_lean() -> None:
 
 
 def test_a_citizen_is_not_waited_on_where_only_a_recurso_is_open() -> None:
-    waiting = cases.waiting_states(A.CITIZEN)
-    assert S.ICE_ISSUED not in waiting
-    recurso_only = {
-        r.source for r in fsm.TABLE if r.actor is A.CITIZEN and r.event in fsm.RECURSO_EVENTS and r.source is r.target
-    }
-    assert len(waiting) < len(recurso_only)
+    waiting = inbox.waiting_states(A.CITIZEN)
+    # States where a recurso is open to citizens and nothing else waits on them, named by hand.
+    for state in (S.ICE_ISSUED, S.AWAITING_PERMIT, S.DELAY_DENOUNCED, S.RCA_FIRM_FAVOURABLE):
+        assert state not in waiting, state
 
 
 def test_the_titular_is_still_waited_on_where_it_must_answer() -> None:
-    assert S.AWAITING_ADENDA in cases.waiting_states(A.TITULAR)  # the Adenda is the titular's
+    assert S.AWAITING_ADENDA in inbox.waiting_states(A.TITULAR)  # the Adenda is the titular's
 
 
 def test_the_early_terminations_reposicion_still_waits_on_the_titular() -> None:
-    assert S.EARLY_TERMINATED in cases.waiting_states(A.TITULAR)
+    assert S.EARLY_TERMINATED in inbox.waiting_states(A.TITULAR)
 
 
 def test_the_actions_still_offer_a_recurso() -> None:
@@ -42,3 +40,9 @@ def test_the_pre_reform_tribunal_claim_needs_an_rca() -> None:
     assert S.RCA_FAVOURABLE in claim
     assert S.EXECUTING in claim
     assert not claim & {S.ADMITTED, S.ADENDA_REVIEW, S.ICE_ISSUED}
+
+
+def test_a_citizen_is_waited_on_where_a_claim_of_their_own_is_open() -> None:
+    waiting = inbox.waiting_states(A.CITIZEN)
+    assert S.RCA_FAVOURABLE in waiting  # the reclamación
+    assert S.EXECUTING in waiting  # the revisión
