@@ -142,11 +142,12 @@ def real_data() -> Path:
 
 # Pinned from PR #95's table: a rule change that moves a result fails here, locally.
 # HIF-114 (agency reports while the Adenda is pending or in a new round): +4, +3, +1, +50 accepted.
+# HIF-116 (an EIA's ICE visación, RSEIA art. 44): Kimal +71; Cerrillos is a DIA, which has none.
 REAL = {
     "2143763121": (State.RCA_FAVOURABLE, 63, 20, 39),
     "2161802015": (State.ADENDA_REVIEW, 51, 18, 47),
     "2152236746": (State.WITHDRAWN, 28, 0, 12),
-    "2160211381": (State.DECIDED_ON_FAVOURABLE, 243, 89, 1343),
+    "2160211381": (State.DECIDED_ON_FAVOURABLE, 314, 18, 1343),
 }
 
 
