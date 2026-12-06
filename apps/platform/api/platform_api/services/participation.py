@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 
 from hif_db.models import CaseEvent, ParticipationProcess, SeiaCase
 from hif_db.repositories.participation import FiledObservation, ParticipationRepository
-from platform_api.services import cases
+from platform_api.services import cases, standing
 from platform_api.services import seia_fsm_gen as fsm
 
 CHILE = ZoneInfo("America/Santiago")
@@ -184,7 +184,10 @@ def submit(
     text: str,
     idempotency_key: str,
     now: datetime,
+    filer_sub: str,
 ) -> FiledObservation:
+    """File ``text`` in the window. The observation keeps a keyed hash of ``filer_sub``, never the subject,
+    so the filer's standing can be read later (HIF-214)."""
     case = cases.get_case(session, case_id)
     repo = ParticipationRepository(session)
     process = repo.process(process_id)
@@ -206,7 +209,13 @@ def submit(
         # A savepoint: a concurrent retry with the same key that commits first makes this insert hit
         # the document's unique key; only the savepoint rolls back and the first observation answers.
         with session.begin_nested():
-            return repo.add_observation(process, text=text, idempotency_key=idempotency_key, submitted_at=now)
+            return repo.add_observation(
+                process,
+                text=text,
+                idempotency_key=idempotency_key,
+                submitted_at=now,
+                filer_key=standing.filer_key(filer_sub),
+            )
     except IntegrityError as exc:
         if getattr(exc.orig, "sqlstate", None) != UNIQUE_VIOLATION:
             raise

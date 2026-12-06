@@ -59,6 +59,8 @@ REASON = "reproducción en vivo del expediente real, documento por documento"
 BUF = 1024 * 1024
 # One citizen observation per play, so the vecino's side of the record is not empty. Plainly a demo's:
 # no real person's words, and it says who sent it.
+DEMO_OBSERVER = "demo-observer"
+"""The scripted citizen the live replay files as: no real account (HIF-214)."""
 OBSERVATION = (
     "Observación de demostración, enviada por la reproducción en vivo: ¿qué medidas tomará el proyecto para el "
     "ruido, el polvo y el tránsito de camiones durante la construcción, y cómo se informará a los vecinos?"
@@ -251,6 +253,7 @@ def _observe(db: DatabaseService, case_id: int, expediente: str, beat: Beat) -> 
                     text=OBSERVATION,
                     idempotency_key=_observation_key(expediente, case_id),
                     now=beat.doc.date,
+                    filer_sub=DEMO_OBSERVER,
                 )
             except participation.WindowNotOpenError:
                 continue  # the SEA closed it by then (the case's history says so)

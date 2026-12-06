@@ -24,7 +24,7 @@ from sqlmodel import col
 
 from hif_db.models import CaseEvent, SeiaCase
 from hif_db.repositories.cases import CaseListing, CaseRepository
-from platform_api.services import inbox, step_records
+from platform_api.services import inbox, standing, step_records
 from platform_api.services import seia_fsm_gen as fsm
 from platform_api.services.case_facts import (
     DECLARATIONS,
@@ -280,13 +280,9 @@ def apply_event(
     state = fsm.State(case.state)
     # The caller's facts never set the case's kind: the filing step or the stored facts do (HIF-162).
     requested = (frozenset(facts) - frozenset(KIND_FACTS.values())) | frozenset(declares)
-    known = guard_facts(history, frozenset(case.facts) | requested, on=legal_day(occurred_at))
-    if occurred_at is not None and actor is fsm.Actor.CITIZEN:
-        # A citizen's recurso replayed from its record: the SEA admitted it, so it was in time. A PAC
-        # observer's 30 días run from their own notification of the RCA (Ley 19.300 arts. 20, 29), a date
-        # the record lacks; the titular's run from the RCA, so the dates still decide theirs. A live step
-        # has no occurred_at and its facts are never read (J-25).
-        known |= requested & RECORD_IN_TIME
+    known = _step_facts(
+        session, case, history, event, actor, requested=requested, occurred_at=occurred_at, caller=triggered_by
+    )
     result = fsm.step(state, event, actor, known)
     if isinstance(result, fsm.Rejection):
         raise StepRejectedError(result)
@@ -307,6 +303,7 @@ def apply_event(
                 kernel_sha256=fsm.KERNEL_SHA256,
                 idempotency_key=idempotency_key,
                 occurred_at=occurred_at,
+                taken_by=None if triggered_by is None else standing.filer_key(triggered_by),
             )
             repo.append_event(step)
             if not repo.compare_and_set(
@@ -325,6 +322,32 @@ def apply_event(
             return _first_outcome(get_case(session, case_id), earlier, event, actor)
         raise StaleCaseError(f"case {case_id} changed since version {version}; reload and retry") from exc
     return get_case(session, case_id)
+
+
+def _step_facts(
+    session: Session,
+    case: SeiaCase,
+    history: Sequence[CaseEvent],
+    event: fsm.Event,
+    actor: fsm.Actor,
+    *,
+    requested: frozenset[str],
+    occurred_at: datetime | None,
+    caller: str | None,
+) -> frozenset[str]:
+    """The facts a step is judged on: stored and requested ones, those derived now, the caller's own
+    standing (HIF-214), and what a replayed citizen's record proves (ADR-0037, J-25)."""
+    known = guard_facts(history, frozenset(case.facts) | requested, on=legal_day(occurred_at))
+    if caller is not None:
+        # Standing from the caller's own steps and observations, never from the request (HIF-214).
+        known |= standing.caller_facts(session, case, history, event, actor=actor, sub=caller)
+    if occurred_at is not None and actor is fsm.Actor.CITIZEN:
+        # A citizen's recurso replayed from its record: the SEA admitted it, so it was in time. A PAC
+        # observer's 30 días run from their own notification of the RCA (Ley 19.300 arts. 20, 29), a date
+        # the record lacks; the titular's run from the RCA, so the dates still decide theirs. A live step
+        # has no occurred_at and its facts are never read (J-25).
+        known |= requested & RECORD_IN_TIME
+    return known
 
 
 def _refusal(event: fsm.Event, actor: fsm.Actor, refused: frozenset[str]) -> str:

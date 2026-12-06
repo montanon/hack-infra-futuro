@@ -6,6 +6,7 @@ from dataclasses import dataclass, replace
 
 from hif_db.models import CaseEvent
 from platform_api.services import seia_fsm_gen as fsm
+from platform_api.services import standing
 from platform_api.services.case_facts import attainable, declarable
 
 
@@ -45,7 +46,8 @@ def offered_events(
     offered = []
     for e in enabled_events(state, actor, known):
         statable = declarable(e.event, actor, history)
-        if is_offered(e.event, e.missing_guards, known, statable):
+        # A fact the caller's own record can give (HIF-214) may still come to hold: the move stays offered.
+        if is_offered(e.event, e.missing_guards, known, statable | standing.attainable_for(e.event)):
             offered.append(replace(e, declarable=tuple(g for g in e.missing_guards if g in statable)))
     return offered
 
