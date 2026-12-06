@@ -5,8 +5,15 @@ type Fetch = NonNullable<ExpedienteFicha["fetch"]>;
 
 const WAITING = "Trayendo el expediente desde el e-SEIA…";
 
+interface Props {
+  seiaId: number;
+  fetch: Fetch;
+  /** Only a signed-in caller may queue the fetch again (the API answers 401 otherwise). */
+  canRetry: boolean;
+}
+
 /** The on-demand e-SEIA fetch of an expediente (HIF-228): progress, or a failure with retry. */
-export function FetchProgress({ seiaId, fetch }: { seiaId: number; fetch: Fetch }) {
+export function FetchProgress({ seiaId, fetch, canRetry }: Props) {
   const retry = useRetryExpedienteFetch(seiaId);
 
   if (fetch.status === "pending") return <p role="status">{WAITING}</p>;
@@ -53,15 +60,19 @@ export function FetchProgress({ seiaId, fetch }: { seiaId: number; fetch: Fetch 
         ) : (
           <p>El e-SEIA pidió una verificación; lo intentaremos más tarde.</p>
         )}
-        <button
-          type="button"
-          disabled={retry.isPending}
-          onClick={() => {
-            retry.mutate();
-          }}
-        >
-          Reintentar
-        </button>
+        {canRetry ? (
+          <button
+            type="button"
+            disabled={retry.isPending}
+            onClick={() => {
+              retry.mutate();
+            }}
+          >
+            Reintentar
+          </button>
+        ) : (
+          <p className="project-ficha-scope">Inicia sesión para pedirlo de nuevo.</p>
+        )}
       </div>
     );
   }

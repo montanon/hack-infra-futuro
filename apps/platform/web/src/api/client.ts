@@ -4,6 +4,7 @@
 import createClient from "openapi-fetch";
 
 import type { components, operations, paths } from "./schema.gen";
+import { fitName } from "./uploadName";
 
 export type Item = components["schemas"]["ItemOut"];
 export type Me = components["schemas"]["MeOut"];
@@ -241,7 +242,7 @@ export async function uploadCaseDocument(
   kind: CaseDocumentKind
 ): Promise<CaseDocument> {
   const { data, response } = await api.POST("/api/cases/{case_id}/documents", {
-    params: { path: { case_id: caseId }, query: { name, kind } },
+    params: { path: { case_id: caseId }, query: { name: fitName(name), kind } },
     // The schema types a binary body as a string; the file itself is what is sent.
     body: "",
     bodySerializer: () => file,

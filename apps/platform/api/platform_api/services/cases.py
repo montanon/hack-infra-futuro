@@ -13,7 +13,7 @@ transaction (``DatabaseService.transaction()``). A rejected step changes nothing
 ``clock`` actor is system-only: no request may fire it.
 """
 
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -235,6 +235,11 @@ def lock_case(session: Session, case_id: int) -> SeiaCase:
 
 def history(session: Session, case_id: int) -> Sequence[CaseEvent]:
     return CaseRepository(session).history(case_id)
+
+
+def histories(session: Session, case_ids: Collection[int]) -> dict[int, list[CaseEvent]]:
+    """Several cases' histories in one query; a case with no history is absent."""
+    return CaseRepository(session).histories(case_ids)
 
 
 def apply_event(

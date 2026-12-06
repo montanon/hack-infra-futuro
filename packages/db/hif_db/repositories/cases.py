@@ -46,6 +46,20 @@ class CaseRepository:
             select(CaseEvent).where(col(CaseEvent.case_id) == case_id).order_by(col(CaseEvent.seq))
         ).all()
 
+    def histories(self, case_ids: Collection[int]) -> dict[int, list[CaseEvent]]:
+        """Each of these cases' history, in one query; a case with no rows is absent."""
+        found: dict[int, list[CaseEvent]] = {}
+        if not case_ids:
+            return found
+        rows = self.session.scalars(
+            select(CaseEvent)
+            .where(col(CaseEvent.case_id).in_(case_ids))
+            .order_by(col(CaseEvent.case_id), col(CaseEvent.seq))
+        )
+        for case_event in rows:
+            found.setdefault(case_event.case_id, []).append(case_event)
+        return found
+
     def listing(
         self,
         *,
