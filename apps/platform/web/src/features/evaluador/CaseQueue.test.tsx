@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CaseQueue } from "./CaseQueue";
 import { QUEUE } from "./fixtures";
 
-const firstCells = () =>
+const cells = () =>
   within(screen.getByRole("table", { name: "Casos que esperan tu decisión" }))
     .getAllByRole("row")
     .slice(1)
@@ -15,15 +15,19 @@ const firstCells = () =>
     );
 
 describe("CaseQueue", () => {
-  it("lists the cases nearest deadline first, overdue on top, no deadline last", () => {
+  it("lists the cases nearest deadline first, then those with none by their last step", () => {
     render(<CaseQueue cases={QUEUE} onOpen={vi.fn()} />);
 
-    expect(firstCells()).toEqual([
-      ["Proyecto vencido", "Admitido a trámite", "Vencido hace 1 d.h."],
-      ["Proyecto urgente", "Admitido a trámite", "2 d.h."],
-      ["Proyecto lejano", "Revisión de Adenda", "30 d.h."],
-      ["Proyecto sin plazo", "Ingresado", "Sin plazo"],
+    expect(cells().map((row) => [row[0], row[3]])).toEqual([
+      ["Proyecto vencido", "Vencido hace 1 d.h."],
+      ["Proyecto urgente", "2 d.h."],
+      ["Proyecto lejano", "30 d.h."],
+      ["Sin plazo, reciente", ""],
+      ["Sin plazo, antiguoimportado", ""],
     ]);
+    expect(cells()[0]?.[1]).toBe("Admitido a trámite");
+    // Only the case loaded from e-SEIA carries the badge (its cell reads name + badge).
+    expect(screen.getAllByText("importado")).toHaveLength(1);
   });
 
   it("opens a case from its row", () => {

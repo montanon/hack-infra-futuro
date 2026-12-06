@@ -64,9 +64,47 @@ export const ADMITTED: Case = {
   enabled: [],
 };
 
+const at = (day: number) => `2026-12-0${String(day)}T12:00:00Z`;
+
 export const QUEUE: QueueCase[] = [
-  { id: 1, project: "Proyecto sin plazo", state: "filed", businessDaysLeft: null },
-  { id: 2, project: "Proyecto lejano", state: "adenda_review", businessDaysLeft: 30 },
-  { id: 3, project: "Proyecto urgente", state: "admitted", businessDaysLeft: 2 },
-  { id: 5, project: "Proyecto vencido", state: "admitted", businessDaysLeft: -1 },
+  {
+    id: 1,
+    project: "Sin plazo, antiguo",
+    state: "filed",
+    lastStepAt: at(1),
+    imported: true,
+    businessDaysLeft: null,
+  },
+  {
+    id: 6,
+    project: "Sin plazo, reciente",
+    state: "filed",
+    lastStepAt: at(4),
+    imported: false,
+    businessDaysLeft: null,
+  },
+  {
+    id: 2,
+    project: "Proyecto lejano",
+    state: "adenda_review",
+    lastStepAt: at(2),
+    imported: false,
+    businessDaysLeft: 30,
+  },
+  {
+    id: 3,
+    project: "Proyecto urgente",
+    state: "admitted",
+    lastStepAt: at(3),
+    imported: false,
+    businessDaysLeft: 2,
+  },
+  {
+    id: 5,
+    project: "Proyecto vencido",
+    state: "admitted",
+    lastStepAt: at(3),
+    imported: false,
+    businessDaysLeft: -1,
+  },
 ];

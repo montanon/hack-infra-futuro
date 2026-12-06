@@ -52,19 +52,29 @@ export function useTakeMove(caseId: number, actor: EvaluatorActor) {
   });
 }
 
-/** One case waiting on the evaluator, as the queue shows it. */
+/**
+ * One case waiting on the evaluator, as the queue shows it: a view of HIF-139's CaseSummaryOut
+ * (`GET /api/cases?actor=`), mapped here once that endpoint is in the schema.
+ */
 export interface QueueCase {
   id: number;
   project: string;
   state: string;
-  /** Días hábiles until the case's legal deadline; null when the API gives no deadline. */
+  /** When the case last moved (ISO date-time). */
+  lastStepAt: string;
+  /** Loaded from e-SEIA history rather than lived on the platform. */
+  imported: boolean;
+  /** Días hábiles until the legal deadline; null until the legal clock gives one. */
   businessDaysLeft: number | null;
 }
 
-/** Nearest deadline first; cases with no deadline last, by id. */
+/** Nearest deadline first; cases with none after, most recently moved first, then newest id. */
 export function byDeadline(cases: readonly QueueCase[]): QueueCase[] {
-  const key = (c: QueueCase) => c.businessDaysLeft ?? Number.POSITIVE_INFINITY;
-  return [...cases].sort((a, b) => key(a) - key(b) || a.id - b.id);
+  const days = (c: QueueCase) => c.businessDaysLeft ?? Number.POSITIVE_INFINITY;
+  return [...cases].sort(
+    (a, b) =>
+      days(a) - days(b) || Date.parse(b.lastStepAt) - Date.parse(a.lastStepAt) || b.id - a.id
+  );
 }
 
 /**
