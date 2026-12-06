@@ -236,10 +236,67 @@ def test_the_service_omits_unset_optional_fields(session: Session, monkeypatch: 
     monkeypatch.setattr(similares_service, "similar_projects", fake_similar_projects)
     similares_service.similares_report(session, lon=-70.66, lat=-33.44, letra_tipologia="x.1")
     subject = captured["subject"]
+    # No comuna covers the point in an empty territory layer: geography stays unset.
     assert subject.comuna is None
     assert subject.region is None
     assert subject.via is None
     assert subject.inversion_us is None
+
+
+def _square_around(lon: float, lat: float, half: float = 0.5) -> str:
+    """A square MULTIPOLYGON centred on (lon, lat), as EWKT (GeoAlchemy2 accepts it for a geometry column)."""
+    w, e, s, n = lon - half, lon + half, lat - half, lat + half
+    return f"SRID=4326;MULTIPOLYGON((({w} {s},{e} {s},{e} {n},{w} {n},{w} {s})))"
+
+
+def _capture_subject(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    captured: dict[str, Any] = {}
+
+    def fake_similar_projects(s: Session, subject: Subject, *, limit: int = 5) -> SimilaresResult:
+        captured["subject"] = subject
+        return _contract_result()
+
+    monkeypatch.setattr(similares_service, "similar_projects", fake_similar_projects)
+    return captured
+
+
+def test_the_service_resolves_the_points_comuna_and_region_when_the_caller_omits_them(
+    session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """HIF-170: a double-click query sends no comuna/region; the point is resolved against the
+    comuna polygon layer so stages 1-2 can fire and the coverage is honest."""
+    from hif_db.models import Comuna, Region
+
+    session.add(Region(code=13, name="Metropolitana de Santiago", roman="RM"))
+    session.flush()  # no ORM relationship orders the inserts: the region must exist first
+    session.add(
+        Comuna(cut="13101", region_code=13, name="Santiago", name_key="santiago", geom=_square_around(-70.66, -33.44))
+    )
+    session.flush()
+    captured = _capture_subject(monkeypatch)
+    similares_service.similares_report(session, lon=-70.66, lat=-33.44, letra_tipologia="x.1")
+    subject = captured["subject"]
+    assert subject.comuna == "Santiago"
+    assert subject.region == "RM"
+
+
+def test_the_service_leaves_geography_unset_when_no_comuna_covers_the_point(
+    session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A point outside every comuna outline (the sea, a border gap) is honestly unresolved."""
+    from hif_db.models import Comuna, Region
+
+    session.add(Region(code=13, name="Metropolitana de Santiago", roman="RM"))
+    session.flush()  # no ORM relationship orders the inserts: the region must exist first
+    session.add(
+        Comuna(cut="13101", region_code=13, name="Santiago", name_key="santiago", geom=_square_around(-70.66, -33.44))
+    )
+    session.flush()
+    captured = _capture_subject(monkeypatch)
+    similares_service.similares_report(session, lon=-69.5, lat=-20.2, letra_tipologia="x.1")
+    subject = captured["subject"]
+    assert subject.comuna is None
+    assert subject.region is None
 
 
 # ── Schema conversion against the frozen contract (green today) ───────────────
