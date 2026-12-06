@@ -109,6 +109,13 @@ export class FakeMap {
     return this;
   }
 
+  /** The canvas the cursor goes on; a real element so its style can be read back. */
+  readonly canvas = document.createElement("canvas");
+
+  getCanvas(): HTMLCanvasElement {
+    return this.canvas;
+  }
+
   removedLayers: string[] = [];
   removedSources: string[] = [];
 

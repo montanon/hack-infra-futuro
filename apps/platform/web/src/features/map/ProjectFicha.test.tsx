@@ -116,10 +116,42 @@ describe("ProjectFicha", () => {
     // Presentación known, calificación open: en curso, never a guessed date.
     expect(ficha).toHaveTextContent("2020-08-12");
     expect(ficha).toHaveTextContent("en curso");
-    expect(
-      await screen.findByText(/historial completo existe solo para algunos expedientes/)
-    ).toBeInTheDocument();
     expect(ficha).not.toHaveTextContent("ICSARA");
+  });
+
+  it("an expediente without a pack says plainly we lack its actuaciones, never the red error (HIF-183)", async () => {
+    getExpediente.mockImplementation(() => Promise.resolve(inventoryOnly()));
+    renderFicha();
+
+    expect(
+      await screen.findByText("Aún no tenemos las actuaciones de este expediente")
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByText(/No se pudo cargar/)).toBeNull();
+    // Its inventory data is still there.
+    expect(screen.getByRole("region", { name: "Ficha del proyecto" })).toHaveTextContent(
+      "INNA Soluciones Renovables SpA."
+    );
+  });
+
+  it("a mined expediente shows no empty state over its timeline (HIF-183)", async () => {
+    getExpediente.mockImplementation(() => Promise.resolve(mined()));
+    renderFicha();
+
+    await screen.findByRole("list", { name: "Línea de tiempo del proyecto" });
+    expect(screen.queryByText(/Aún no tenemos las actuaciones/)).toBeNull();
+  });
+
+  it("a network failure reads differently from a missing expediente (HIF-183)", async () => {
+    getExpediente.mockImplementation(() =>
+      Promise.reject(new Error("No pudimos conectar con la plataforma. Revisa tu conexión."))
+    );
+    renderFicha();
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("No pudimos conectar con la plataforma");
+    expect(alert).not.toHaveTextContent("no está cargado");
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
   });
 
   it("a mined expediente shows its real timeline: repeated etapas apart, with rounds and days", async () => {

@@ -40,6 +40,21 @@ export const POINT_RADIUS_PIXELS = 4;
 export const UNVALIDATED_RADIUS_PIXELS = 3;
 export const UNVALIDATED_FILL_ALPHA = 90;
 export const MAX_CLUSTER_RADIUS_PIXELS = 17;
+/**
+ * From `POINT_ZOOM` in, a project grows a pixel per zoom step from this size up to the cap:
+ * at city zoom a 4 px dot was too small to hit on a trackpad or a phone (HIF-183), while the
+ * aggregated symbols further out keep `POINT_RADIUS_PIXELS` so the country view stays legible.
+ */
+export const CITY_POINT_RADIUS_PIXELS = 5;
+export const MAX_POINT_RADIUS_PIXELS = 9;
+/** How much a symbol grows under the cursor, and how long it takes to get there. */
+export const HOVER_GROW_PIXELS = 3;
+export const HOVER_TRANSITION_MS = 120;
+/**
+ * The click (and hover) tolerance around the cursor: wider than the drawn dot at every zoom
+ * points are shown, so a near miss still lands on the project (HIF-183).
+ */
+export const PICKING_RADIUS_PIXELS = 8;
 /** Below this zoom the symbols are too small for an outline to be anything but noise. */
 export const STROKE_ZOOM = 9;
 /** Reference latitude for the hexagon radius — roughly the middle of Chile's populated span. */
@@ -47,7 +62,26 @@ const HEX_REFERENCE_LATITUDE = -35;
 
 export interface ProjectLayerHandlers {
   onSelect?: (selection: ProjectSelection) => void;
+  /** The `hoverKeyOf` of the symbol under the cursor, drawn a little bigger. */
+  hovered?: string | null;
 }
+
+/** A project's radius once projects are drawn one by one, growing with the zoom up to a cap. */
+export function pointRadiusPixels(zoom: number): number {
+  const steps = Math.max(0, zoom - POINT_ZOOM);
+  return Math.min(MAX_POINT_RADIUS_PIXELS, CITY_POINT_RADIUS_PIXELS + steps);
+}
+
+/** Unvalidated projects stay smaller than validated ones at the same zoom (HIF-167). */
+function unvalidatedRadiusPixels(zoom: number): number {
+  return Math.max(UNVALIDATED_RADIUS_PIXELS, pointRadiusPixels(zoom) - 2);
+}
+
+function grown(radius: number, key: string, hovered: string | null): number {
+  return key === hovered ? radius + HOVER_GROW_PIXELS : radius;
+}
+
+const RADIUS_TRANSITION = { getRadius: HOVER_TRANSITION_MS };
 
 /** Area, not radius, carries the count: doubling the projects doubles the ink. */
 export function clusterRadiusPixels(count: number): number {
@@ -108,6 +142,62 @@ function isCluster(value: unknown): value is ProjectCluster {
   return typeof v.count === "number" && Array.isArray(v.projects);
 }
 
+function projectKey(project: Project): string {
+  return `project:${String(project.id)}`;
+}
+
+function clusterKey(cluster: ProjectCluster): string {
+  return cluster.project
+    ? projectKey(cluster.project)
+    : `cluster:${String(cluster.position[0])},${String(cluster.position[1])}`;
+}
+
+/**
+ * A stable key for the symbol under the cursor, or null when it is not one that grows: a
+ * project, or an aggregate (a cell holding one project shares that project's key).
+ */
+export function hoverKeyOf(object: unknown): string | null {
+  if (isProject(object)) return projectKey(object);
+  if (isCluster(object)) return clusterKey(object);
+  return null;
+}
+
+/**
+ * The layers are rebuilt on every hover change (HIF-183). deck.gl regenerates every attribute
+ * when a layer gets a new `data` array, so the same input must yield the same arrays: the
+ * split and the clustering are cached per input instead of recomputed per hover.
+ */
+const splits = new WeakMap<
+  readonly Project[],
+  { validated: readonly Project[]; unvalidated: Project[] }
+>();
+
+function splitByValidation(projects: readonly Project[]) {
+  let split = splits.get(projects);
+  if (split === undefined) {
+    const unvalidated = projects.filter((p) => p.locationUnvalidated);
+    // Keep the caller's array untouched when there is nothing to split out.
+    const validated =
+      unvalidated.length === 0 ? projects : projects.filter((p) => !p.locationUnvalidated);
+    split = { validated, unvalidated };
+    splits.set(projects, split);
+  }
+  return split;
+}
+
+let lastClusters: {
+  projects: readonly Project[];
+  zoom: number;
+  clusters: ProjectCluster[];
+} | null = null;
+
+function clustersFor(projects: readonly Project[], zoom: number): ProjectCluster[] {
+  if (lastClusters?.projects !== projects || lastClusters.zoom !== zoom) {
+    lastClusters = { projects, zoom, clusters: clusterProjects(projects, zoom) };
+  }
+  return lastClusters.clusters;
+}
+
 /** A cell holding one project is that project, so the reader gets the project card. */
 function selectCluster(cluster: ProjectCluster): ProjectSelection {
   if (cluster.project) return { kind: "project", project: cluster.project };
@@ -117,9 +207,10 @@ function selectCluster(cluster: ProjectCluster): ProjectSelection {
 function clusterLayer(
   projects: readonly Project[],
   zoom: number,
+  hovered: string | null,
   onSelect?: (selection: ProjectSelection) => void
 ): ScatterplotLayer<ProjectCluster> {
-  const clusters = clusterProjects(projects, zoom);
+  const clusters = clustersFor(projects, zoom);
   return new ScatterplotLayer<ProjectCluster>({
     id: "projects-clusters",
     data: clusters,
@@ -131,7 +222,9 @@ function clusterLayer(
     getLineWidth: 1,
     opacity: 0.8,
     getPosition: (cluster) => cluster.position,
-    getRadius: (cluster) => clusterRadiusPixels(cluster.count),
+    getRadius: (cluster) => grown(clusterRadiusPixels(cluster.count), clusterKey(cluster), hovered),
+    updateTriggers: { getRadius: [zoom, hovered] },
+    transitions: RADIUS_TRANSITION,
     getFillColor: (cluster) => OUTCOME_COLORS[cluster.dominant],
     getLineColor: [15, 23, 32, 180],
     onClick: (info) => {
@@ -145,15 +238,19 @@ function clusterLayer(
 function pointLayer(
   projects: readonly Project[],
   zoom: number,
+  hovered: string | null,
   onSelect?: (selection: ProjectSelection) => void
 ): ScatterplotLayer<Project> {
+  const radius = pointRadiusPixels(zoom);
   return new ScatterplotLayer<Project>({
     id: "projects-points",
     data: projects,
     pickable: true,
     autoHighlight: true,
     radiusUnits: "pixels",
-    getRadius: POINT_RADIUS_PIXELS,
+    getRadius: (p) => grown(radius, projectKey(p), hovered),
+    updateTriggers: { getRadius: [zoom, hovered] },
+    transitions: RADIUS_TRANSITION,
     stroked: zoom >= STROKE_ZOOM,
     lineWidthUnits: "pixels",
     getLineWidth: 1,
@@ -178,15 +275,20 @@ function pointLayer(
  */
 function unvalidatedLayer(
   projects: readonly Project[],
+  zoom: number,
+  hovered: string | null,
   onSelect?: (selection: ProjectSelection) => void
 ): ScatterplotLayer<Project> {
+  const radius = unvalidatedRadiusPixels(zoom);
   return new ScatterplotLayer<Project>({
     id: "projects-unvalidated",
     data: projects,
     pickable: true,
     autoHighlight: true,
     radiusUnits: "pixels",
-    getRadius: UNVALIDATED_RADIUS_PIXELS,
+    getRadius: (p) => grown(radius, projectKey(p), hovered),
+    updateTriggers: { getRadius: [zoom, hovered] },
+    transitions: RADIUS_TRANSITION,
     stroked: true,
     lineWidthUnits: "pixels",
     getLineWidth: 1,
@@ -216,14 +318,11 @@ export function createProjectLayers(
   zoom: number,
   handlers: ProjectLayerHandlers = {}
 ): (ScatterplotLayer<Project> | ScatterplotLayer<ProjectCluster> | HexagonLayer<Project>)[] {
-  const { onSelect } = handlers;
-  const unvalidated = projects.filter((p) => p.locationUnvalidated);
-  // Keep the caller's array untouched when there is nothing to split out.
-  const validated =
-    unvalidated.length === 0 ? projects : projects.filter((p) => !p.locationUnvalidated);
+  const { onSelect, hovered = null } = handlers;
+  const { validated, unvalidated } = splitByValidation(projects);
   const muted: (
     ScatterplotLayer<Project> | ScatterplotLayer<ProjectCluster> | HexagonLayer<Project>
-  )[] = unvalidated.length > 0 ? [unvalidatedLayer(unvalidated, onSelect)] : [];
+  )[] = unvalidated.length > 0 ? [unvalidatedLayer(unvalidated, zoom, hovered, onSelect)] : [];
   if (mode === "density") {
     return [
       ...muted,
@@ -248,6 +347,6 @@ export function createProjectLayers(
       }),
     ];
   }
-  if (zoom >= POINT_ZOOM) return [...muted, pointLayer(validated, zoom, onSelect)];
-  return [...muted, clusterLayer(validated, zoom, onSelect)];
+  if (zoom >= POINT_ZOOM) return [...muted, pointLayer(validated, zoom, hovered, onSelect)];
+  return [...muted, clusterLayer(validated, zoom, hovered, onSelect)];
 }

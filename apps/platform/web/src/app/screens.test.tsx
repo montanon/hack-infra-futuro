@@ -41,12 +41,17 @@ vi.mock("@deck.gl/maplibre", () => ({
     }
   },
 }));
+// The real module pulls in deck.gl's layers, too heavy for these tests; the overlay also
+// reads its picking radius and hover key, and the similares rings read the point radius.
 vi.mock("@/map/projectLayers", () => ({
   createProjectLayers: vi.fn(() => []),
+  PICKING_RADIUS_PIXELS: 8,
+  hoverKeyOf: () => null,
   POINT_RADIUS_PIXELS: 4,
+  MAX_POINT_RADIUS_PIXELS: 9,
 }));
-// The similares rings are deck.gl layers; loading the real package slows the lazy tab past the
-// wait below, and the rings are not what these tests are about.
+// The similares rings are deck.gl layers; the real package is slow to load and the rings are
+// not what these tests are about.
 vi.mock("@deck.gl/layers", () => ({
   LineLayer: vi.fn(),
   ScatterplotLayer: vi.fn(),
