@@ -13,8 +13,8 @@ transaction (``DatabaseService.transaction()``). A rejected step changes nothing
 ``clock`` actor is system-only: no request may fire it.
 """
 
-from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass, replace
+from collections.abc import Callable, Collection, Iterable, Sequence
+from dataclasses import dataclass
 from datetime import datetime
 
 from sqlalchemy import select
@@ -30,11 +30,18 @@ from platform_api.services.case_facts import (
     DECLARATIONS,
     KIND_FACTS,
     Window,
-    declarable,
     guard_facts,
     legal_day,
     participation_closed,
     undeclarable,
+)
+from platform_api.services.case_moves import (
+    ALREADY_HOLDS,
+    NOTHING_TO_ACT_ON,
+    EnabledEvent,
+    enabled_events,
+    is_offered,
+    offered_events,
 )
 from platform_api.services.notifications import fanout
 
@@ -111,19 +118,6 @@ class StepRejectedError(Exception):
 
 
 @dataclass(frozen=True)
-class EnabledEvent:
-    """An event the actor may fire from the case's state, and the facts still missing for it."""
-
-    event: fsm.Event
-    to_state: fsm.State
-    legal_source: str
-    missing_guards: tuple[str, ...]
-    inferred: bool
-    declarable: tuple[str, ...] = ()
-    """The missing guards this actor may state with this step now (ADR-0037)."""
-
-
-@dataclass(frozen=True)
 class Assumption:
     """Why a case starts at a state it was not stepped into (a snapshot, a demo), recorded as its
     first history row: kind ``assumption``, no event or actor, ``reason`` as its legal source."""
@@ -192,6 +186,14 @@ FORK_KEY_PREFIX = "simulation:fork:"
 """A fork's assumption row (``services/simulations``) carries an idempotency key with this prefix."""
 
 
+def opened_once(session: Session, assumption_key: str) -> SeiaCase | None:
+    """Serialise the callers opening a case with this assumption key (until their transaction ends),
+    then the case one of them already opened with it, if any: a retried request returns that one."""
+    repo = CaseRepository(session)
+    repo.serialize_on(assumption_key)
+    return repo.opened_with(assumption_key)
+
+
 def forked(session: Session, case_ids: Iterable[int]) -> set[int]:
     """Which of these cases are forks of a real expediente ("reproducir desde aquí"), not a seeded demo."""
     ids = list(case_ids)
@@ -224,8 +226,22 @@ def get_case(session: Session, case_id: int) -> SeiaCase:
     return case
 
 
+def lock_case(session: Session, case_id: int) -> SeiaCase:
+    """The case, share-locked until the caller's transaction ends: no kernel step on it commits in
+    between, so a check on its state or history still holds when the caller writes."""
+    case = CaseRepository(session).get_for_share(case_id)
+    if case is None:
+        raise CaseNotFoundError(f"no case {case_id}")
+    return case
+
+
 def history(session: Session, case_id: int) -> Sequence[CaseEvent]:
     return CaseRepository(session).history(case_id)
+
+
+def histories(session: Session, case_ids: Collection[int]) -> dict[int, list[CaseEvent]]:
+    """Several cases' histories in one query; a case with no history is absent."""
+    return CaseRepository(session).histories(case_ids)
 
 
 def apply_event(
@@ -327,51 +343,6 @@ def _first_outcome(case: SeiaCase, earlier: CaseEvent, event: fsm.Event, actor: 
             f"key already used for {earlier.event} by {earlier.actor} on case {case.id}; use a new key"
         )
     return case
-
-
-NOTHING_TO_ACT_ON = frozenset({"pac_open", "pac_unopened", "pcpi_open", "invalidacion_pending", "reposicion_pending"})
-"""Guards whose absence means the move has nothing to act on (no open PAC or PCPI to close, a PAC
-already opened or closed, no recurso waiting for a decision): not offered."""
-
-ALREADY_HOLDS: dict[fsm.Event, str] = {fsm.Event.OPEN_PAC: "pac_open"}
-"""Moves whose outcome already holds: an ordered DIA PAC and an EIA's count as open (HIF-168)."""
-
-
-def offered_events(
-    state: fsm.State, actor: fsm.Actor, facts: Iterable[str], history: Sequence[CaseEvent] = ()
-) -> list[EnabledEvent]:
-    """The moves a case view offers: the enabled events, less those with nothing to act on.
-
-    A move refused for another reason (the ICE before participation closes) is still offered, with
-    what is missing, so the kernel's refusal and its source are shown (HIF-168, rehearsal).
-    """
-    known = frozenset(facts)
-    return [
-        replace(e, declarable=tuple(g for g in e.missing_guards if g in declarable(e.event, actor, history)))
-        for e in enabled_events(state, actor, known)
-        if is_offered(e.event, e.missing_guards, known)
-    ]
-
-
-def is_offered(event: fsm.Event, missing_guards: Iterable[str], facts: frozenset[str]) -> bool:
-    """A case view offers a move unless it has nothing to act on, or its outcome already holds."""
-    return not NOTHING_TO_ACT_ON & set(missing_guards) and ALREADY_HOLDS.get(event) not in facts
-
-
-def enabled_events(state: fsm.State, actor: fsm.Actor, facts: Iterable[str] = ()) -> list[EnabledEvent]:
-    """The events ``actor`` has a rule for in ``state``, with the guard facts not yet among ``facts``."""
-    known = frozenset(facts)
-    return [
-        EnabledEvent(
-            event=row.event,
-            to_state=row.target,
-            legal_source=row.legal_source,
-            missing_guards=tuple(g for g in row.guards if g not in known),
-            inferred=row.inferred,
-        )
-        for row in fsm.TABLE
-        if row.source is state and row.actor is actor
-    ]
 
 
 def unknown_kernel_values(session: Session) -> list[str]:

@@ -107,6 +107,21 @@ def _has_step(history: Sequence[CaseEvent], event: fsm.Event) -> bool:
     return any(e.kind == "step" and e.event == event for e in history)
 
 
+SERVER_FACTS = DERIVED_FACTS | case_periods.PERIOD_FACTS | {"new_round_due"}
+"""Facts the server can make true on a case later, from its history and the steps' dates (and
+``new_round_due``, derived when it holds)."""
+
+
+def attainable(fact: str, facts: frozenset[str], statable: frozenset[str] = frozenset()) -> bool:
+    """Whether a later step on a case holding ``facts`` can find ``fact`` true. A request never brings
+    facts: only one the server derives can come to hold, or the case's kind while it is unknown (the
+    other instrument's never does), or one the actor may state with the step (``statable``, ADR-0037).
+    A fact neither derived, stored nor statable never holds."""
+    if fact in KIND_FACTS.values():
+        return not facts & frozenset(KIND_FACTS.values())
+    return fact in SERVER_FACTS or fact in facts or fact in statable
+
+
 CHILE = ZoneInfo("America/Santiago")
 
 ICSARA_ROUNDS = 2

@@ -11,7 +11,7 @@ type Take = ReturnType<typeof useTakeMove>;
 
 /** The Adenda is filed with its PDF in its own tab; every other move the titular takes here. */
 const FILED_ELSEWHERE: Partial<Record<Move["event"], string>> = {
-  file_adenda: "Se presenta en «Responder ICSARA», con su PDF.",
+  file_adenda: "Se presenta en «Preguntas del SEA (ICSARA)», con su PDF.",
 };
 
 /** Moves that end the case for good: the titular confirms them before the kernel is asked. */

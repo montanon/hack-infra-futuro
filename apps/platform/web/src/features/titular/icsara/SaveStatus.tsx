@@ -20,6 +20,13 @@ export function SaveStatus({ state, onRetry }: Props) {
       </Stack>
     );
   }
+  if (state === "closed") {
+    return (
+      <Text size="sm" role="alert">
+        Este ICSARA ya no recibe respuestas: el caso no está esperando la Adenda.
+      </Text>
+    );
+  }
   if (state === "tooLong") {
     return (
       <Text size="sm" role="alert">

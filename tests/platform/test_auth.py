@@ -163,6 +163,13 @@ def test_a_case_step_needs_a_caller(cognito_client: TestClient, disabled_client:
     assert disabled_client.post("/api/cases/1/events", json=step).status_code == 503
 
 
+def test_retrying_an_expediente_fetch_needs_a_caller(cognito_client: TestClient) -> None:
+    # The map is public; re-queuing a fetch of the SEIA is not (anyone could hammer the queue).
+    response = cognito_client.post("/api/expedientes/999/fetch")
+    assert response.status_code == 401
+    assert response.headers["WWW-Authenticate"] == "Bearer"
+
+
 def test_reads_need_no_token(cognito_client: TestClient) -> None:
     assert cognito_client.get("/api/items").status_code == 200
     assert cognito_client.get("/api/projects", params={"lat": -33.45, "lon": -70.66}).status_code == 200

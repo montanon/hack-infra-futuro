@@ -58,7 +58,12 @@ def _kernel_moves(state: str, actor: fsm.Actor, facts: list[str], steps: list[st
             if row.source.value == state
             and row.actor is actor
             # The view offers no move with nothing to act on, nor one whose outcome holds (HIF-168).
-            and cases.is_offered(row.event, set(row.guards) - set(facts), frozenset(facts))
+            and cases.is_offered(
+                row.event,
+                set(row.guards) - set(facts),
+                frozenset(facts),
+                frozenset(_declarable(row.event, actor, list(row.guards), steps)),
+            )
         ),
         key=lambda move: (move["event"], move["to_state"]),
     )

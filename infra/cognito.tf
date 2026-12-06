@@ -73,9 +73,14 @@ resource "aws_cognito_user_pool" "main" {
     }
   }
 
-  # Cognito's own sender: no SES setup, but a small daily quota (see infra/README.md before inviting many people).
+  # Off (cognito_ses_email = false): Cognito's own sender, no-reply@verificationemail.com (no SES sandbox, small daily
+  # quota); COGNITO_DEFAULT rejects a custom From ("Cannot configure From email address for default email
+  # configuration"). On: DEVELOPER, our SES sends from the verified domain identity (cognito_email.tf), which in the
+  # SES sandbox reaches only verified recipients, so flip it only once SES production access is granted.
   email_configuration {
-    email_sending_account = "COGNITO_DEFAULT"
+    email_sending_account = var.cognito_ses_email ? "DEVELOPER" : "COGNITO_DEFAULT"
+    source_arn            = var.cognito_ses_email ? aws_ses_domain_identity_verification.main.arn : null
+    from_email_address    = var.cognito_ses_email ? local.cognito_email_from : null
   }
 
   # Deleting the pool deletes every account.

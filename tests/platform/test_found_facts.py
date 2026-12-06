@@ -42,9 +42,13 @@ def _to_adenda_review(client: TestClient, case_id: int) -> None:
     assert _step(client, case_id, "file_adenda", "titular").status_code == 200
 
 
+def _enabled(client: TestClient, case_id: int, actor: str) -> list[dict[str, Any]]:
+    enabled: list[dict[str, Any]] = client.get(f"/api/cases/{case_id}", params={"actor": actor}).json()["enabled"]
+    return enabled
+
+
 def _offered(client: TestClient, case_id: int, actor: str, event: str) -> dict[str, Any]:
-    enabled = client.get(f"/api/cases/{case_id}", params={"actor": actor}).json()["enabled"]
-    return next(e for e in enabled if e["event"] == event)
+    return next(e for e in _enabled(client, case_id, actor) if e["event"] == event)
 
 
 def test_the_sea_orders_a_requested_dia_pac_by_finding_it_due(client: TestClient) -> None:
@@ -169,8 +173,8 @@ def test_the_titular_cannot_find_its_own_adenda_substantive(client: TestClient) 
 def test_the_case_view_says_what_the_actor_may_state_with_a_move(client: TestClient) -> None:
     case_id = _case(client, "DIA")
     assert _offered(client, case_id, "sea", "hold_indigenous_meetings")["declarable"] == ["indigenous_land_nearby"]
-    # No order before a request: the SEA may not yet state the PAC due.
-    assert _offered(client, case_id, "sea", "open_pac")["declarable"] == []
+    # No order before a request: the SEA may not yet state the PAC due, so the move is not offered.
+    assert not any(e["event"] == "open_pac" for e in _enabled(client, case_id, "sea"))
 
     assert _step(client, case_id, "request_pac", "citizen").status_code == 200
 

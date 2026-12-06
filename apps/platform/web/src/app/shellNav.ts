@@ -20,8 +20,8 @@ export interface Bar {
   home: string;
   /** The nav, in order. */
   items: { id: string; label: string }[];
-  /** The button at the end: the way in, the way to the viewer's space, or back to the site. */
-  link: BarLink;
+  /** The button at the end: the way in or the way to the viewer's space; none in the application. */
+  link: BarLink | null;
 }
 
 /** The screen belongs to the application for a viewer with a role. */
@@ -47,7 +47,7 @@ export function shellBar(
       kind: "app",
       home: ROLE_HOME[role],
       items: [...own, ...shared].map(item),
-      link: { id: PUBLIC_HOME, label: "Sitio público", leavesRole: true },
+      link: null,
     };
   }
   return {

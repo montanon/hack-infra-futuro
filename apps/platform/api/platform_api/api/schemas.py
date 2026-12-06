@@ -295,6 +295,11 @@ class SimulationIn(BaseModel):
 
     replay_case_id: int = Field(ge=1, le=2**63 - 1)
     upto_seq: int = Field(ge=1, le=2**31 - 1, description="The replay's last step the simulation takes.")
+    idempotency_key: str = Field(
+        min_length=1,
+        max_length=128,
+        description="One per click intent (a UUID): a retry with the same key returns the first simulation.",
+    )
 
 
 class SimulationOut(BaseModel):
