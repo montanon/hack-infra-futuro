@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from platform_api.api.llm import add_llm_error_handlers
 from platform_api.api.routes import router
+from platform_api.services.auth import load_authenticator
 from platform_api.services.llm import velum_http_client
 from platform_api.services.notifications.settings import get_notify_settings
 from platform_api.services.notifications.worker import delivery_pass, run_worker
@@ -43,10 +44,13 @@ def create_app(*, worker: bool) -> FastAPI:
             app.state.velum_client = client
             yield
 
+    settings = get_settings()
     app = FastAPI(title="hif-platform", version="0.1.0", lifespan=lifespan)
+    # Chosen once: a cognito mode with missing settings stops the start-up here (ADR-0029).
+    app.state.authenticator = load_authenticator(settings)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=get_settings().cors_origins,
+        allow_origins=settings.cors_origins,
         allow_methods=["*"],
         allow_headers=["*"],
     )

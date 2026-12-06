@@ -231,3 +231,21 @@ variable "container_insights" {
   type        = bool
   default     = false
 }
+
+variable "cognito_self_signup" {
+  description = "Let anyone create an account from the sign-in page (ADR-0029). Off: an operator invites each person (infra/README.md)."
+  type        = bool
+  default     = false
+}
+
+variable "cognito_local_redirect_urls" {
+  description = "Extra sign-in and sign-out redirect URLs besides each app's https://<host>/, so a developer can sign in against the real pool from the dev server."
+  type        = list(string)
+  default     = ["http://localhost:5173/"]
+}
+
+variable "cognito_deletion_protection" {
+  description = "Refuse to delete the user pool (deleting it deletes every account)."
+  type        = bool
+  default     = true
+}
