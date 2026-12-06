@@ -23,9 +23,12 @@ class IcsaraReads:
         """Every ICSARA of the expediente, newest first, each with its observations in the order loaded."""
         return self._with_observations(col(Icsara.expediente_id) == expediente_id)
 
-    def for_project(self, project_id: int) -> list[IcsaraWithObservations]:
-        """Every ICSARA of any expediente of the project, newest first."""
+    def for_project(self, project_id: int, *, real_only: bool = False) -> list[IcsaraWithObservations]:
+        """Every ICSARA of any expediente of the project, newest first; with ``real_only``, only those of its
+        SEIA expedientes, never a simulation's own platform expediente."""
         of_project = select(col(Expediente.id)).where(col(Expediente.project_id) == project_id)
+        if real_only:
+            of_project = of_project.where(col(Expediente.origin) == "seia")
         return self._with_observations(col(Icsara.expediente_id).in_(of_project))
 
     def project_of(self, expediente_id: int) -> int | None:
