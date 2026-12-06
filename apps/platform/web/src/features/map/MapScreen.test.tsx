@@ -100,6 +100,7 @@ const FICHA: ExpedienteFicha = {
     lat: -33.4,
   },
   pack: null,
+  records: [],
 };
 
 describe("MapScreen", () => {
