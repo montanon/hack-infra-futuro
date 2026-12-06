@@ -1,6 +1,6 @@
 locals {
   log_groups = toset(concat(
-    ["db", "migrate", "docparse", "documents"],
+    ["db", "migrate", "docparse", "documents", "seia-fetcher"],
     [for image in local.images : image],
   ))
 }

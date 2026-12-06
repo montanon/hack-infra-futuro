@@ -191,6 +191,18 @@ laptop, uploads to the bucket with your credentials and records the blobs in the
    start one steady worker on the DNS name, stop the tunnel task. Fargate vCPU quota: 2.5 vCPU per docparse and worker
    pair, next to the base stack's 2.
 
+## The e-SEIA fetcher worker (HIF-252, ADR-0036)
+
+`seia_fetcher.tf` runs `seia-fetcher` as an ECS service (1 task, 1 vCPU / 2 GiB ARM64, image `hif-seia-fetcher`, built by
+`scripts/deploy.sh` from `packages/seia_fetch/Dockerfile`). It consumes the `expediente_fetch` queue: a headless Firefox
+fetches one expediente at a time, at most one page every 4 s, and writes the result to the database. It has no port and no
+load balancer; it reaches the database through the api's security group and e-SEIA through the NAT gateway. Keep it at one
+task: two would double the request rate.
+
+- Logs: `aws logs tail /ecs/hif/seia-fetcher --follow`.
+- Risk: e-SEIA may block the NAT gateway's public IP. The worker then marks the job `blocked` and stops; it never evades the
+  anti-bot. Read the log and the job rows before anything else.
+
 ## Change the domain
 
 `domain_name` in `variables.tf` is the only place (or pass `-var domain_name=...`, or set it in `terraform.tfvars`). A

@@ -1,5 +1,6 @@
 """scripts/deploy.sh must push the image it just built (HIF-221)."""
 
+import re
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "deploy.sh"
@@ -34,3 +35,22 @@ def test_docparse_is_rolled_only_after_a_new_image() -> None:
     lines = [line for line in SCRIPT.read_text().splitlines() if "--service docparse" in line]
     assert lines, "deploy.sh must roll the docparse service"
     assert all("ROLL_DOCPARSE" in line for line in lines), "rolling docparse must be guarded by ROLL_DOCPARSE"
+
+
+def _compose_built_services() -> set[str]:
+    """Services in compose.yaml with a `build:` key (two-space service names, four-space keys)."""
+    text = (SCRIPT.parents[1] / "compose.yaml").read_text()
+    return set(re.findall(r"^  ([\w-]+):\n(?:    .*\n|\s*\n)*?    build:", text, re.MULTILINE))
+
+
+def test_every_service_compose_builds_is_deployed() -> None:
+    """A worker only in compose.yaml never ran in production and its queue stayed pending forever (HIF-252)."""
+    text = SCRIPT.read_text()
+    listed = set(" ".join(re.findall(r"^(?:APP|WORKER)_SERVICES=\(([^)]*)\)", text, re.MULTILINE)).split())
+    missing = _compose_built_services() - listed - {"db", "docparse"}  # each has its own build and roll step
+    assert not missing, f"deploy.sh builds and rolls no image for {sorted(missing)}"
+
+
+def test_push_is_called_as_a_command() -> None:
+    """`push"$x"` is one word, not a call to push: under `set -e` it aborts the deploy before any image is pushed."""
+    assert not re.search(r"\bpush\"", SCRIPT.read_text()), 'call push with a space: push "<image>" "<repo>"'
