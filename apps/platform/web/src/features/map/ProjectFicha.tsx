@@ -1,5 +1,5 @@
 import { QueryView } from "@hif/web/query";
-import { Timeline } from "@hif/web/ui";
+import { EmptyState, Timeline } from "@hif/web/ui";
 
 import type { ExpedienteFicha } from "./data";
 import { useExpedienteFicha } from "./data";
@@ -66,13 +66,15 @@ function FichaTimeline({ ficha }: { ficha: ExpedienteFicha }) {
   return (
     <>
       <h4>Línea de tiempo</h4>
-      <Timeline events={events} caption="Línea de tiempo del proyecto" />
       {ficha.pack === null ? (
-        <p className="project-ficha-scope">
-          El historial completo existe solo para algunos expedientes; el inventario solo trae las
-          fechas de presentación y calificación.
-        </p>
+        // Most expedientes are not mined yet (HIF-183): say so plainly where the actuaciones
+        // would be, and keep only the two dates the inventory really carries.
+        <EmptyState
+          title="Aún no tenemos las actuaciones de este expediente"
+          description="El inventario solo trae las fechas de presentación y calificación."
+        />
       ) : null}
+      <Timeline events={events} caption="Línea de tiempo del proyecto" />
     </>
   );
 }
