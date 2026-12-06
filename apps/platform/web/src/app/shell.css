@@ -1,0 +1,5 @@
+/* The brand in the top bar is a link home: it keeps the bar's brand look. */
+.hif-app-brand {
+  color: inherit;
+  text-decoration: none;
+}

@@ -50,13 +50,8 @@ function lastMap(): FakeMap {
 }
 
 describe("the screen list", () => {
-  it("lists the landing page and the three tabs in order, with unique ids", () => {
-    expect(SCREENS.map((s) => s.label).slice(0, 4)).toEqual([
-      "Inicio",
-      "Ciudadanos",
-      "Titulares de proyectos",
-      "Mapa de proyectos",
-    ]);
+  it("lists the landing page and the map first, in order, with unique ids", () => {
+    expect(SCREENS.map((s) => s.label).slice(0, 2)).toEqual(["Inicio", "Mapa"]);
     const ids = SCREENS.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
   });

@@ -1,12 +1,12 @@
 import { QueryProvider } from "@hif/web/query";
-import { AppShell, Nav, Notice, Skeleton, ThemeToggle } from "@hif/web/ui";
+import { Notice, Skeleton } from "@hif/web/ui";
 import { Suspense, useMemo } from "react";
 
-import { AuthControl, type Groups, SignedIn, useGroups } from "@/features/auth";
-import { NotificationBell } from "@/features/notifications";
+import { type Groups, useGroups } from "@/features/auth";
 
-import { noticeHome, SIGN_IN_SCREEN } from "./roles";
+import { ROLE_HOME, SIGN_IN_SCREEN } from "./roles";
 import { SCREENS, type Screen, visibleScreens } from "./screens";
+import { Shell } from "./Shell";
 import { useRole } from "./useRole";
 import { useScreen } from "./useScreen";
 import { useSignInRedirect } from "./useSignInRedirect";
@@ -38,7 +38,8 @@ function Frame({ screens, me }: FrameProps) {
   const groups = me ?? fetched;
   const role = useRole(groups.status === "known" ? groups.groups : undefined);
   const visible = useMemo(() => visibleScreens(screens, role), [screens, role]);
-  const { current, go, requested } = useScreen(visible);
+  // A bare address opens the role's home; without a role, the first screen (inicio).
+  const { current, go, requested } = useScreen(visible, role ? ROLE_HOME[role] : undefined);
   useSignInRedirect({
     screens,
     visible,
@@ -50,45 +51,22 @@ function Frame({ screens, me }: FrameProps) {
     go,
   });
   const View = current?.view;
-  const items = visible.map((s) => ({ id: s.id, label: s.label, href: `?screen=${s.id}` }));
   return (
-    <AppShell
-      brand="Hack Infra Futuro"
-      nav={<Nav label="Pantallas" items={items} current={current?.id ?? ""} onNavigate={go} />}
-      actions={
-        <>
-          <SignedIn>
-            <NotificationBell home={noticeHome(role)} />
-          </SignedIn>
-          <AuthControl />
-          <ThemeToggle />
-        </>
-      }
-      bleed={current?.bleed === true}
-    >
-      {role === null && <RoleNotice groups={groups} screenId={current?.id} />}
+    <Shell visible={visible} role={role} current={current} go={go}>
+      {groups.status === "failed" && current?.id !== SIGN_IN_SCREEN && <RoleFailed />}
       <Suspense fallback={<Skeleton lines={4} />}>{View && <View />}</Suspense>
-    </AppShell>
+    </Shell>
   );
 }
 
-/** Why a signed-in user sees no role screens: no role group yet, or `GET /api/me` failed. */
-function RoleNotice({ groups, screenId }: { groups: Groups; screenId: string | undefined }) {
-  // ingresar says it itself, next to the way in.
-  if (screenId === SIGN_IN_SCREEN) return null;
-  if (groups.status === "failed") {
-    return (
-      <Notice tone="danger" title="No pudimos cargar tu rol">
-        Recarga la página para intentarlo de nuevo. Mientras tanto, solo ves las pantallas abiertas
-        a todos.
-      </Notice>
-    );
-  }
-  if (groups.status !== "known") return null;
+/**
+ * `GET /api/me` failed, so the role is unknown. ingresar says it itself, next to the way in; a user
+ * in no role group just sees the public site, and ingresar tells them why.
+ */
+function RoleFailed() {
   return (
-    <Notice tone="warning" title="Tu cuenta aún no tiene un rol">
-      Para ver las pantallas de vecino, evaluador o titular, pide a quien administra la plataforma
-      que te agregue a uno de esos grupos. Mientras tanto, puedes usar las pantallas abiertas a
+    <Notice tone="danger" title="No pudimos cargar tu rol">
+      Recarga la página para intentarlo de nuevo. Mientras tanto, solo ves las pantallas abiertas a
       todos.
     </Notice>
   );
