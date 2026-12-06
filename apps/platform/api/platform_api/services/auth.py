@@ -331,3 +331,21 @@ def load_authenticator(settings: Settings) -> Authenticator:
             return DevAuthenticator(email=settings.dev_user_email)
         case "disabled":
             return AuthDisabled()
+
+
+# The kernel actors each Cognito role group may act as (judge review J-08). The group names are the
+# web's roles (apps/platform/web/src/app/roles.ts), matched case-insensitively.
+ROLE_ACTORS: dict[str, frozenset[str]] = {
+    "evaluador": frozenset({"sea", "oaeca"}),
+    "titular": frozenset({"titular"}),
+    "vecino": frozenset({"citizen"}),
+}
+
+
+def may_act_as(caller: Caller, actor: str) -> bool:
+    """Whether ``caller`` may fire a kernel step as ``actor``: the dev caller as anyone (local work and
+    the ?rol= demo); a signed-in user only as their role groups allow, never as the body claims."""
+    if caller.mode == "dev":
+        return True
+    groups = {g.strip().lower() for g in caller.groups}
+    return any(actor in ROLE_ACTORS.get(g, frozenset()) for g in groups)
