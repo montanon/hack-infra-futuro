@@ -8,7 +8,14 @@ raw SQL session):
   and ``case_event`` must already hold the row at ``seq = new version`` for this case, from the old
   state to the new one (a rejection keeps it), under the case's new ``kernel_sha256``. HIF-96's
   protocol inserts the event before the compare-and-set, so the row is there when this runs.
-- ``case_event``: append-only; an UPDATE is refused.
+- ``case_event``: append-only; UPDATE, DELETE and TRUNCATE are refused. Removing history is a
+  privileged act (``session_replication_role = replica``), as is disabling either trigger.
+
+What the database does not check: that a transition is legal (the kernel decides that; a session
+that fabricates an event row can still pass), a new case's initial state (``open_case`` chooses
+it), and other columns of ``seia_case`` (``facts``, ``kernel_sha256`` alone). The event row is
+looked up by ``seq``, not by transaction: UNIQUE (case_id, seq) means an older row at that seq
+already belongs to an earlier version.
 
 Revision ID: 0007
 Revises: 0006
@@ -60,13 +67,16 @@ APPEND_ONLY = """
 CREATE FUNCTION case_event_is_append_only() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
-    RAISE EXCEPTION 'case_event is append-only: case %, seq %', OLD.case_id, OLD.seq
+    RAISE EXCEPTION 'case_event is append-only: % refused', TG_OP
         USING ERRCODE = 'check_violation';
 END
 $$;
 CREATE TRIGGER case_event_is_append_only
-    BEFORE UPDATE ON case_event
+    BEFORE UPDATE OR DELETE ON case_event
     FOR EACH ROW EXECUTE FUNCTION case_event_is_append_only();
+CREATE TRIGGER case_event_is_never_truncated
+    BEFORE TRUNCATE ON case_event
+    FOR EACH STATEMENT EXECUTE FUNCTION case_event_is_append_only();
 """
 
 
@@ -76,6 +86,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    op.execute("DROP TRIGGER case_event_is_never_truncated ON case_event")
     op.execute("DROP TRIGGER case_event_is_append_only ON case_event")
     op.execute("DROP FUNCTION case_event_is_append_only()")
     op.execute("DROP TRIGGER seia_case_state_moves_only_through_the_kernel ON seia_case")

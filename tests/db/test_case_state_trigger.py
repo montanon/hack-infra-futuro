@@ -6,7 +6,7 @@ by one and match the event row this transaction inserted at that seq; ``case_eve
 """
 
 import pytest
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 from sqlmodel import col
@@ -31,7 +31,9 @@ def case_id(session: Session) -> int:
     return case.id
 
 
-def _event(case_id: int, seq: int, from_state: str, to_state: str | None, kind: str = "step") -> CaseEvent:
+def _event(
+    case_id: int, seq: int, from_state: str, to_state: str | None, *, kind: str = "step", sha: str = SHA
+) -> CaseEvent:
     return CaseEvent(
         case_id=case_id,
         seq=seq,
@@ -44,7 +46,7 @@ def _event(case_id: int, seq: int, from_state: str, to_state: str | None, kind: 
         inferred=False,
         legal_source="RSEIA art. 31",
         rejection_reason="refused" if kind == "rejection" else None,
-        kernel_sha256=SHA,
+        kernel_sha256=sha,
         idempotency_key=f"k{seq}",
     )
 
@@ -74,6 +76,25 @@ def test_an_event_row_from_another_state_is_refused(session: Session, case_id: i
     _refused(session, case_id, state="awaiting_adenda", version=1, match="no kernel event")
 
 
+def test_an_event_row_from_another_kernel_is_refused(session: Session, case_id: int) -> None:
+    session.add(_event(case_id, 1, from_state="filed", to_state="admitted", sha="b" * 64))
+    session.flush()
+
+    _refused(session, case_id, state="admitted", version=1, match="no kernel event")
+
+
+def test_a_version_must_grow_by_exactly_one(session: Session, case_id: int) -> None:
+    session.add(_event(case_id, 1, from_state="filed", to_state="admitted"))
+    session.add(_event(case_id, 2, from_state="admitted", to_state=None, kind="rejection"))
+    session.flush()
+
+    _refused(session, case_id, state="admitted", version=2, match="version must grow by 1")
+
+
+def test_a_version_bump_that_keeps_the_state_still_needs_its_row(session: Session, case_id: int) -> None:
+    _refused(session, case_id, state="filed", version=1, match="no kernel event")
+
+
 def test_the_kernel_path_passes_a_step_and_a_rejection(session: Session, case_id: int) -> None:
     session.add(_event(case_id, 1, from_state="filed", to_state="admitted"))
     session.flush()
@@ -95,5 +116,9 @@ def test_the_event_log_is_append_only(session: Session, case_id: int) -> None:
     session.add(_event(case_id, 1, from_state="filed", to_state="admitted"))
     session.flush()
 
-    with pytest.raises(DBAPIError, match="append-only"), session.begin_nested():
+    with pytest.raises(DBAPIError, match="append-only: UPDATE"), session.begin_nested():
         session.execute(update(CaseEvent).where(col(CaseEvent.case_id) == case_id).values(to_state="withdrawn"))
+    with pytest.raises(DBAPIError, match="append-only: DELETE"), session.begin_nested():
+        session.execute(delete(CaseEvent).where(col(CaseEvent.case_id) == case_id))
+    with pytest.raises(DBAPIError, match="append-only: TRUNCATE"), session.begin_nested():
+        session.connection().exec_driver_sql("TRUNCATE case_event CASCADE")

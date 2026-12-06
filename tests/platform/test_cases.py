@@ -161,6 +161,9 @@ def committed_case(db: DatabaseService) -> Iterator[int]:
         yield case_id
     finally:
         with db.transaction() as s:
+            # The log is append-only (HIF-106): removing this test's history is the privileged act
+            # of skipping triggers for one transaction.
+            s.connection().exec_driver_sql("SET LOCAL session_replication_role = replica")
             s.execute(delete(CaseEvent).where(col(CaseEvent.case_id) == case_id))
             s.execute(delete(SeiaCase).where(col(SeiaCase.id) == case_id))
             s.execute(delete(Expediente).where(col(Expediente.id) == ids[1]))
