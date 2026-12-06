@@ -27,8 +27,13 @@ from typing import Any
 
 # Scanline rows spaced 0.01° of latitude (~1.1 km): the precision the gate needs.
 ROW_DEG = 0.01
-# A point this close to a comuna polygon's edge counts as on territory.
-BUFFER_KM = 25.0
+# A point this close to a comuna polygon's edge counts as on territory. 100 km, not less: the
+# INE comuna polygons end at the coastline, so the salmon-farming heartland of the inner seas
+# sits legitimately tens of kilometres from the nearest edge (25 km false-positives hundreds of
+# real aquaculture centres), while every row of the corrupted-digit defect class lies more than
+# 120 km offshore. Accepted trade-off: a genuinely wrong point 50-90 km offshore passes
+# unflagged.
+BUFFER_KM = 100.0
 # Equirectangular scale; constant per degree of latitude, per degree of longitude scaled by
 # cos(latitude). Good to ~1 km between 17°S and 56°S.
 KM_PER_DEG_LAT = 111.32

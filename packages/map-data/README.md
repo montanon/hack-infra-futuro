@@ -9,7 +9,7 @@ ADR-0014) and committed so the app and CI work without access to that pipeline.
   order is fixed; the frontend loader in `apps/platform/web/src/map/dataset.ts` validates it,
   and `make check-map-data` fails if the artefact and the code drift apart.
 - `location_suspect` is `true` when the coordinate could not be reconciled with Chile's
-  territory plus a 25 km marine buffer (the SEA's "validated" export ships some continental
+  territory plus a 100 km marine buffer (the SEA's "validated" export ships some continental
   projects in the open Pacific — HIF-70). The row stays, coordinates unmodified; the map does
   not draw it and the UI discloses the count.
 - `manifest.json` — provenance: every source file, its publisher, its licence, the capture

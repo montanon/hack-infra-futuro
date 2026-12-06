@@ -68,7 +68,7 @@ def build_manifest(dataset: Dataset) -> dict[str, object]:
             "Projects with a validated location only (the SEA's generarKMZ.php?validado=1 export, "
             "labelled 'Proyectos con información de localización validada' on the SEA's map search "
             "page), not every SEIA project. Every coordinate is re-checked against Chile's comuna "
-            "polygons plus a 25 km marine buffer; rows that fail stay in the dataset flagged "
+            "polygons plus a 100 km marine buffer; rows that fail stay in the dataset flagged "
             "location_suspect (HIF-70)."
         ),
         "sources": [
