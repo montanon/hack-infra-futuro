@@ -10,7 +10,7 @@ export function CoverageBox({ coverage }: Props) {
   return (
     <aside className="coverage-box" aria-label="Cobertura del resultado">
       <dl>
-        <dt>Etapa de matching</dt>
+        <dt>Etapa de búsqueda</dt>
         <dd>{coverage.stage}</dd>
         <dt>Criterios ampliados</dt>
         <dd>{coverage.widened.length > 0 ? coverage.widened.join(", ") : "ninguno"}</dd>

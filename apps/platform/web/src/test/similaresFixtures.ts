@@ -165,7 +165,7 @@ export function emptyReport(): SimilaresResult {
       icsara_rounds: null,
       problemas_esperados: [],
       outcome_prevalence: [],
-      note: "no prediction: no comparable project in the inventory",
+      note: "sin predicción: ningún proyecto comparable en el inventario",
     },
     coverage: {
       stage: 4,
