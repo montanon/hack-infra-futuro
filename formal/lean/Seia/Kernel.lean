@@ -1,7 +1,7 @@
 import Seia.Vocab
 
 /-!
-# The transition table's shape and the step function (ADR-0016)
+# The transition table's shape and the step function (ADR-0018)
 
 A rule is one row: from `source`, `actor` fires `event` and the case moves to `target`.
 `guards` name case facts that must all hold (`is_eia`, `participation_closed`, ...). The app

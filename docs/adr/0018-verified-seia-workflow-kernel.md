@@ -1,0 +1,68 @@
+# 0018. Run every SEIA case through one Lean-verified state machine, with the Python generated from Lean
+- Status: Accepted
+- Date: 2026-12-05
+- Linear: HIF-5 (project P-HIF-8, milestone "Verified workflow kernel")
+
+## Context
+The SEIA Orchestrator (P-HIF-8) replays a real case through roles that each move it forward:
+titular, SEA, agencies, municipality, citizens, courts, SMA. The legal process is a state
+machine with paused clocks (Adenda), parallel steps (agency reports, PAC, PCPI), deemed outcomes
+(positive silence) and branches that overlap (appeals and court cases). It is written down in
+`.agents/skills/corpus/seia/process-map.md` and `pas-permits.md`, sourced to Ley 19.300, the
+RSEIA, Ley 20.600, Ley 19.880 and LOSMA. If each screen or endpoint encodes its own reading of it,
+the demo can reach states the law does not allow, and nobody can say which rule was broken.
+ADR-0007 adopted TLA+ for protocols and said Lean is out of scope; that was about payments and
+webhooks. This decision overrides that one sentence for the SEIA kernel only; the rest of
+ADR-0007 stands.
+
+## Decision
+We will define the **whole** SEIA process (entry, admission, evaluation, PAS, qualification,
+positive silence, appeals and courts, RCA life, caducidad, revisión, SMA enforcement) once, in
+Lean 4 under `formal/lean/`, as a finite table of transitions (state, event, actor, guard,
+target, legal source). Lean proves the kernel's properties over that table, each citing its
+article in the Lean source (from `.agents/skills/corpus/seia/process-map.md`): every
+non-terminal state has a legal next step; no RCA without an ICE; the clock is stopped during an
+Adenda; a deemed grant needs the denuncia and 5 días (Ley 19.880 art. 64); only the listed actor
+fires each event; días hábiles arithmetic is monotone and skips holidays. A transition or actor
+that rests on a fact the corpus marks *inferred* (`pas-permits.md`, `actors.md`) carries an
+`inferred` tag in the table, and no proof depends on one.
+
+A Lean program emits the Python machine, `apps/platform/api/platform_api/services/seia_fsm_gen.py`, from the same table,
+with a header naming the Lean source and its hash. It is committed and never edited by hand;
+CI regenerates it and fails on any diff, as with the API types (ADR-0004). Like
+`schema.gen.ts`, it is excluded from formatting and lint, with that reason in the config. The
+application changes a case's state **only** through this machine; a transition it rejects is
+returned with its legal reason (HTTP 409 at the API).
+
+TLA+ (`specs/seia_procedure/`, ADR-0007) models the parallel protocol, with a planted-bug config.
+Behaviours from TLC's simulation mode (`-simulate`) are replayed against the generated Python,
+which must accept each step and reach the same state.
+
+**None of this exists yet** (2026-12-05): the directories, the Lean CI job, the drift check and
+the replay tests are the milestone's issues in P-HIF-8. Until each lands, review enforces it
+(`REVIEW.md`).
+
+**Fallback.** The first issue is a spike: one state and one event, Lean to Python, green when
+the Lean build and the generator run in CI and a pytest on the generated file passes. Its
+assignee records the start in a `Started:` comment on that issue. If it is not green 2 hours
+later, the assignee says so on the issue and supersedes this ADR: Lean stays the
+specification, the Python becomes a hand-written `apps/platform/api/platform_api/services/seia_fsm.py` (no `_gen`, so the
+never-edit rule does not apply to it), and a conformance test against the Lean table replaces
+the drift check.
+
+## Alternatives considered
+- **Hand-written Python with tests only**: fastest, but the legal rules live in code nobody
+  proves, and drift between screens shows up during the demo.
+- **TLA+ only**: checks the protocol's interleavings, but does not bind the running code to the
+  model, and proofs about the clock arithmetic are awkward in TLC.
+- **Lean as specification, Python by hand plus conformance tests**: weaker binding than
+  generation; kept as the fallback above.
+
+## Consequences
+- Easier: one place to change a legal rule; every transition cites its article; the audit trail
+  and the 409 messages come from the table.
+- Harder: a rule change needs the Lean edit, the proofs, regeneration (a `make` target the spike
+  adds) and the TLA+ check; the team must read some Lean. Lean runs in Docker, like `make tla`.
+- AGENTS.md hard rule 5 lists `seia_fsm_gen.py` only once the drift check exists.
+- Enforced by (planned): the Lean build and proofs in CI, the drift check on
+  `seia_fsm_gen.py`, the TLA+ job and the replay tests. Today: review (`REVIEW.md` item 7).

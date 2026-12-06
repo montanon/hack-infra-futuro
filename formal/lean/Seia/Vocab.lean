@@ -1,5 +1,5 @@
 /-!
-# SEIA kernel vocabulary (ADR-0016)
+# SEIA kernel vocabulary (ADR-0018)
 
 The states, events and actors of the whole SEIA. Shared by every phase module: add
 constructors here, keep each list in `all` complete (the theorems below check it), and give

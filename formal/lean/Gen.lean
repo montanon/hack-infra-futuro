@@ -1,9 +1,9 @@
 import Seia
 
 /-!
-# Python generator (ADR-0016)
+# Python generator (ADR-0018)
 
-Prints the body of `app/services/seia_fsm_gen.py` from the Lean table. `scripts/gen_fsm.py`
+Prints the body of `apps/platform/api/platform_api/services/seia_fsm_gen.py` from the Lean table. `scripts/gen_fsm.py`
 adds the header with the Lean sources' hash and formats the result.
 -/
 open Seia
@@ -26,7 +26,7 @@ def row (t : Transition) : String :=
   s!"State.{t.target.py.toUpper}, {pyStr t.legalSource}, {pyTuple t.guards}, {if t.inferred then "True" else "False"}),"
 
 def body : String :=
-  "\"\"\"The SEIA workflow kernel, generated from the Lean transition table (ADR-0016).\"\"\"\n\n" ++
+  "\"\"\"The SEIA workflow kernel, generated from the Lean transition table (ADR-0018).\"\"\"\n\n" ++
   "from dataclasses import dataclass\nfrom enum import StrEnum\n\n\n" ++
   enumClass "Actor" "Who can fire an event." (Actor.all.map Actor.py) ++ "\n\n" ++
   enumClass "State" "Where a case is." (State.all.map State.py) ++ "\n\n" ++

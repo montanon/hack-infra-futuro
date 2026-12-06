@@ -1,6 +1,6 @@
 import Seia.Table
 
-/-! # Properties of the table (ADR-0016)
+/-! # Properties of the table (ADR-0018)
 
 Safety theorems (determinism, authorisation, guards, the clock) hold over the whole table,
 inferred rows included. Liveness theorems (progress, reachability) are proved over `certain`,
