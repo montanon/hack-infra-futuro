@@ -52,3 +52,15 @@ resource "aws_route53_record" "app" {
     evaluate_target_health = true
   }
 }
+
+# Records that are not ours to derive, for example the SPF, DKIM and MX records Resend shows to verify the sending
+# domain. They are public DNS data, so they are committed in infra/extra_dns_records.auto.tfvars (a git-ignored
+# terraform.tfvars would not reach CI, and the next CI apply would delete them).
+resource "aws_route53_record" "extra" {
+  for_each = { for r in var.extra_dns_records : "${r.name}|${r.type}" => r }
+  zone_id  = aws_route53_zone.main.zone_id
+  name     = each.value.name == "" ? var.domain_name : "${each.value.name}.${var.domain_name}"
+  type     = each.value.type
+  ttl      = each.value.ttl
+  records  = each.value.records
+}
