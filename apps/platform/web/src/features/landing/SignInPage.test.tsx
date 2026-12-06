@@ -75,4 +75,10 @@ describe("SignInPage", () => {
     page({ kind: "disabled" });
     expect(screen.getByText("El ingreso está desactivado en este despliegue")).toBeInTheDocument();
   });
+
+  it("invites the dev user to pick a role, without the no-role warning", () => {
+    page({ kind: "pickRole" });
+    expect(screen.getByText("Elige un rol abajo para entrar.")).toBeInTheDocument();
+    expect(screen.queryByText("Tu cuenta aún no tiene un rol")).not.toBeInTheDocument();
+  });
 });
