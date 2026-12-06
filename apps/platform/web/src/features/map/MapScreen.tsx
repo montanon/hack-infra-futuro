@@ -20,7 +20,13 @@ import "./similares-consulta.css";
 // input (HIF-46): a double-click on any point fires the report, which renders beside the point
 // over this map. Its parts still live in components/ and map/ until HIF-78 moves them here.
 // Picking a project opens its ficha (HIF-51); picking a hexagon bin shows its outcome breakdown.
-export function MapScreen({ onOpenProject }: { onOpenProject?: OpenProject } = {}) {
+interface Props {
+  onOpenProject?: OpenProject;
+  /** Whether someone is signed in: only then may a failed e-SEIA fetch be retried (app/ knows). */
+  signedIn?: boolean;
+}
+
+export function MapScreen({ onOpenProject, signedIn = false }: Props = {}) {
   // "Ver el proyecto" on the panel and the ficha, when app/ supplies where to open it.
   const open = onOpenProject === undefined ? {} : { onOpenProject };
   const [map, setMap] = useState<MaplibreMap | null>(null);
@@ -68,7 +74,13 @@ export function MapScreen({ onOpenProject }: { onOpenProject?: OpenProject } = {
       ) : null}
       {/* One project opens its e-SEIA ficha; a project from another origin has none and opens its
           detail; a hexagon of many keeps the card. */}
-      <MapDetail selection={selection} similarFicha={similarFicha} onClose={close} open={open} />
+      <MapDetail
+        selection={selection}
+        similarFicha={similarFicha}
+        onClose={close}
+        open={open}
+        canRetryFetch={signedIn}
+      />
     </div>
   );
 }
@@ -78,14 +90,29 @@ interface DetailProps {
   similarFicha: number | null;
   onClose: () => void;
   open: { onOpenProject?: OpenProject };
+  canRetryFetch: boolean;
 }
 
-function MapDetail({ selection, similarFicha, onClose, open }: DetailProps) {
+function MapDetail({ selection, similarFicha, onClose, open, canRetryFetch }: DetailProps) {
   if (similarFicha !== null)
-    return <ProjectFicha seiaId={similarFicha} onClose={onClose} {...open} />;
+    return (
+      <ProjectFicha
+        seiaId={similarFicha}
+        onClose={onClose}
+        canRetryFetch={canRetryFetch}
+        {...open}
+      />
+    );
   if (selection.kind !== "project") return <ProjectCard selection={selection} onClose={onClose} />;
   if (selection.project.seiaId !== null) {
-    return <ProjectFicha seiaId={selection.project.seiaId} onClose={onClose} {...open} />;
+    return (
+      <ProjectFicha
+        seiaId={selection.project.seiaId}
+        onClose={onClose}
+        canRetryFetch={canRetryFetch}
+        {...open}
+      />
+    );
   }
   return (
     <div className="project-card">

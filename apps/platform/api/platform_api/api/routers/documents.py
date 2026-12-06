@@ -8,7 +8,7 @@ from datetime import datetime
 from functools import lru_cache
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, ValidationError
 
@@ -16,12 +16,11 @@ from hif_db.repositories.case_uploads import Upload
 from hif_documents.settings import object_store_from_settings
 from hif_documents.storage import ObjectStore
 from platform_api.api.auth import CallerDep
-from platform_api.api.deps import UNAUTHENTICATED, DbDep, ReadDep
-from platform_api.services import case_documents, cases
+from platform_api.api.deps import UNAUTHENTICATED, CaseId, DbDep, ReadDep
+from platform_api.services import auth, case_documents, cases
 from platform_api.services.case_documents import NOT_QUEUED, DocumentKind, ParseState
 
 router = APIRouter(tags=["documents"])
-CaseId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 
 
 @lru_cache(maxsize=1)
@@ -97,7 +96,9 @@ def list_case_documents(case_id: CaseId, session: ReadDep) -> list[CaseDocumentO
     },
     responses={
         **UNAUTHENTICATED,
+        403: {"description": "The account has no verified e-mail, or is not the titular (only the titular uploads)"},
         404: {"description": "No such case"},
+        409: {"description": "The case is a read-only replay of a real expediente"},
         413: {"description": "Larger than 200 MB"},
         415: {"description": "Not a PDF"},
         422: {"description": "Empty file or bad name"},
@@ -110,12 +111,21 @@ async def upload_case_document(
     request: Request,
     db: DbDep,
     store: StoreDep,
-    _caller: CallerDep,
+    caller: CallerDep,
     name: Annotated[str, Query(min_length=1, max_length=255)],
     kind: DocumentKind = "other",
 ) -> CaseDocumentOut:
     """Upload one PDF to the case. The same file sent again to the same case returns the first upload.
     It never moves the case: filing an Adenda is its own kernel step (``POST /cases/{id}/events``)."""
+    if not auth.may_act_as(caller, "titular"):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Solo el titular sube documentos al caso")
+    with db.transaction() as session:
+        try:
+            mode = cases.get_case(session, case_id).mode
+        except cases.CaseNotFoundError as exc:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    if mode == cases.READ_ONLY_MODE:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=cases.READ_ONLY)
     try:
         received = await case_documents.receive(request.stream())
     except case_documents.TooLargeError as exc:

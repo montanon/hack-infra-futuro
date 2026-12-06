@@ -1,5 +1,4 @@
-warning: `VIRTUAL_ENV=/Users/alonsoutreras/Desktop/infrafuturo/hack-infra-futuro/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
-no manifests for expediente 2160211381 under /Users/alonsoutreras/Desktop/infrafuturo/hack-infra-futuro/data/seia/manifests
+Kimal - Lo Aguirre (expediente 2160211381) was not in this run: its manifests were missing from data/seia.
 ## 2143763121 Cerrillos Data Center
 122 documents: 63 accepted, 20 rejected, 39 skipped
 final state: rca_favourable

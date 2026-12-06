@@ -35,6 +35,10 @@ DECIDED = frozenset(
     }
 )
 _PAC_ENDS = frozenset({fsm.Event.CLOSE_PAC, fsm.Event.PAC_PERIOD_ENDS})
+PERIOD_FACTS = frozenset(
+    {"pac_period_lapsed", "reclamacion_period_lapsed", "within_reclamacion_period", "court_period_lapsed"}
+)
+"""Every fact a period of ``period_started`` sets: the server derives them from the steps' dates."""
 
 
 @dataclass(frozen=True)

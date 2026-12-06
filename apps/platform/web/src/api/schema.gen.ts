@@ -267,7 +267,8 @@ export interface paths {
     put?: never;
     /**
      * Retry Expediente Fetch
-     * @description Put a failed or blocked fetch of the expediente's document index back in the queue.
+     * @description Put a failed or blocked fetch of the expediente's document index back in the queue. Needs a signed-in
+     *     caller: the map is public, re-queuing fetches of the SEIA is not.
      */
     post: operations["retryExpedienteFetch"];
     delete?: never;
@@ -457,6 +458,29 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/precedentes/revision-campo": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Review Field
+     * @description What the SEA asked a comparable project in this chapter, and whether the text answers it.
+     *
+     *     Empty findings with ``reason="sin_precedentes"`` when the precedent has no rows for the theme (no
+     *     model is called then); a model answer with no usable observation is a 502, never an empty review.
+     */
+    post: operations["reviewPrecedentField"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/projects": {
     parameters: {
       query?: never;
@@ -530,7 +554,8 @@ export interface paths {
     /**
      * Start Simulation
      * @description Open a new simulation at the real expediente's state after step ``upto_seq``, by taking its steps up
-     *     to that one through the kernel. The real expediente does not change. All or nothing: a step the kernel
+     *     to that one through the kernel. The real expediente does not change. A retry with the same
+     *     ``idempotency_key`` returns the simulation the first request opened. All or nothing: a step the kernel
      *     refuses opens nothing (409, with the step, the reason and its legal source).
      */
     post: operations["startSimulation"];
@@ -1131,6 +1156,84 @@ export interface components {
       /** Url */
       url: string | null;
     };
+    /** FieldFindingOut */
+    FieldFindingOut: {
+      /**
+       * Advice
+       * @description A generalised observation for the titular, in Spanish (never a question).
+       */
+      advice: string;
+      /** Id */
+      id: string;
+      precedent: components["schemas"]["PrecedentRefOut"];
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "cubierto" | "parcial" | "no_encontrado";
+      /**
+       * Theme
+       * @enum {string}
+       */
+      theme:
+        | "descripcion_proyecto"
+        | "normativa"
+        | "pas"
+        | "art11"
+        | "contingencias"
+        | "ficha_resumen"
+        | "pladeco"
+        | "planes_regionales"
+        | "compatibilidad_territorial"
+        | "compromisos_voluntarios"
+        | "otras";
+      /**
+       * Weight
+       * @description The precedent's rows in this theme.
+       */
+      weight: number;
+      /**
+       * Where
+       * @description A quote of the titular's text where it is treated; null if not found.
+       */
+      where: string | null;
+    };
+    /** FieldReviewIn */
+    FieldReviewIn: {
+      /** Text */
+      text: string;
+      /**
+       * Theme
+       * @enum {string}
+       */
+      theme:
+        | "descripcion_proyecto"
+        | "normativa"
+        | "pas"
+        | "art11"
+        | "contingencias"
+        | "ficha_resumen"
+        | "pladeco"
+        | "planes_regionales"
+        | "compatibilidad_territorial"
+        | "compromisos_voluntarios"
+        | "otras";
+    };
+    /** FieldReviewOut */
+    FieldReviewOut: {
+      /** Findings */
+      findings: components["schemas"]["FieldFindingOut"][];
+      /**
+       * Model
+       * @description The model that reviewed the text; null when none was called.
+       */
+      model: string | null;
+      /**
+       * Reason
+       * @description "sin_precedentes" when the precedent has no rows for the theme (no model call); null otherwise.
+       */
+      reason: "sin_precedentes" | null;
+    };
     /** FollowOut */
     FollowOut: {
       /** Following */
@@ -1413,6 +1516,20 @@ export interface components {
        */
       status: "open" | "upcoming" | "closed" | "unscheduled";
     };
+    /** PrecedentRefOut */
+    PrecedentRefOut: {
+      /** Expediente */
+      expediente: string;
+      /** Problem Id */
+      problem_id: string;
+      /** Project */
+      project: string;
+      /**
+       * Quote
+       * @description The SEA's request as mined (may be truncated).
+       */
+      quote: string;
+    };
     /** PredictionOut */
     PredictionOut: {
       dias_hasta_rca: components["schemas"]["CitedNumberOut"] | null;
@@ -1607,6 +1724,11 @@ export interface components {
      * @description Fork a real expediente (a replay case) after one of its steps into a new simulation.
      */
     SimulationIn: {
+      /**
+       * Idempotency Key
+       * @description One per click intent (a UUID): a retry with the same key returns the first simulation.
+       */
+      idempotency_key: string;
       /** Replay Case Id */
       replay_case_id: number;
       /**
@@ -1928,7 +2050,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description The account has no verified e-mail */
+      /** @description The account has no verified e-mail, or is not the titular (only the titular uploads) */
       403: {
         headers: {
           [name: string]: unknown;
@@ -1937,6 +2059,13 @@ export interface operations {
       };
       /** @description No such case */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The case is a read-only replay of a real expediente */
+      409: {
         headers: {
           [name: string]: unknown;
         };
@@ -2341,7 +2470,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description The case is a real expediente (replay), which is read-only */
+      /** @description The case is a real expediente (replay), which is read-only, or does not await the Adenda (no ICSARA yet, the Adenda filed, or past it) */
       409: {
         headers: {
           [name: string]: unknown;
@@ -2533,6 +2662,20 @@ export interface operations {
           "application/json": components["schemas"]["ExpedienteFetchOut"];
         };
       };
+      /** @description No valid Cognito access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account has no verified e-mail */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
       /** @description No fetch was ever queued for that expediente */
       404: {
         headers: {
@@ -2548,6 +2691,13 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
+      };
+      /** @description Authentication is not configured, or Cognito is unreachable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };
@@ -2988,6 +3138,67 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
+      };
+    };
+  };
+  reviewPrecedentField: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FieldReviewIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FieldReviewOut"];
+        };
+      };
+      /** @description No valid Cognito access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account has no verified e-mail */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description The language model failed, or returned no usable observation */
+      502: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The language model is not configured, unavailable or too slow */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };

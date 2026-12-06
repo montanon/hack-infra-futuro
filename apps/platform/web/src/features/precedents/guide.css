@@ -1,0 +1,170 @@
+/* Guía de revisión (HIF-246): the evaluador's dossier. Tokens only (docs/design/style.md); motion
+   uses the kit's keyframes, which reduced motion stills by zeroing the duration tokens. */
+
+/* ---------- The preparation beat ---------- */
+.hif-guide__preparing {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: var(--border-width) dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  animation: hif-rise var(--duration-base) var(--ease-out) both;
+}
+
+/* ---------- The dossier: sections rise in one after another ---------- */
+.hif-guide__sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.hif-guide__sections > * {
+  animation: hif-rise var(--duration-slow) var(--ease-spring) both;
+}
+
+.hif-guide__sections > :nth-child(2) {
+  animation-delay: var(--duration-fast);
+}
+
+.hif-guide__sections > :nth-child(3) {
+  animation-delay: var(--duration-base);
+}
+
+/* ---------- Received filing ---------- */
+.hif-guide__received {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.hif-guide__status {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: baseline;
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.hif-guide__status[data-status="no_encontrado"] {
+  color: var(--color-warning);
+}
+
+.hif-guide__status[data-status="parcial"] {
+  color: var(--color-info);
+}
+
+.hif-guide__status[data-status="cubierto"] {
+  color: var(--color-success);
+}
+
+.hif-guide__muted {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.hif-guide__declared summary {
+  cursor: pointer;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.hif-guide__declared summary:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-sm);
+}
+
+.hif-guide__declared-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  max-width: var(--size-prose);
+}
+
+.hif-guide__declared-list li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-inline-start: var(--space-3);
+  border-inline-start: var(--border-width) solid var(--color-border-strong);
+}
+
+.hif-guide__declared-word {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-strong);
+}
+
+/* ---------- Agent brief ---------- */
+.hif-guide__brief {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.hif-guide__brief-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--size-grid-min), 1fr));
+  gap: var(--space-4);
+}
+
+.hif-guide__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+ol.hif-guide__list {
+  padding-inline-start: var(--space-5);
+  list-style: decimal;
+}
+
+.hif-guide__list li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+ol.hif-guide__list li {
+  display: list-item;
+}
+
+ol.hif-guide__list li > span {
+  display: block;
+}
+
+.hif-guide__item-title {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-strong);
+}
+
+.hif-guide__use {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.hif-guide__use[data-used="true"] {
+  color: var(--color-brand-text);
+  font-weight: var(--weight-medium);
+}
+
+.hif-guide__provenance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
+}

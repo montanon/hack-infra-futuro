@@ -6,7 +6,7 @@ that carries the text, and the ``citizen_observation`` row that links them to th
 belong to the window's expediente. Repositories only flush: the caller's transaction commits.
 """
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -63,6 +63,20 @@ class ParticipationRepository:
             .order_by(col(ParticipationProcess.opens_on).asc().nulls_last(), col(ParticipationProcess.id))
         ).all()
         return [Window(process=p, observations=n) for p, n in rows]
+
+    def processes_of(self, expediente_ids: Collection[int]) -> dict[int, list[ParticipationProcess]]:
+        """The participation rounds of each of these expedientes, in one query (no observation counts)."""
+        found: dict[int, list[ParticipationProcess]] = {}
+        if not expediente_ids:
+            return found
+        rows = self.session.scalars(
+            select(ParticipationProcess)
+            .where(col(ParticipationProcess.expediente_id).in_(expediente_ids))
+            .order_by(col(ParticipationProcess.id))
+        )
+        for process in rows:
+            found.setdefault(process.expediente_id, []).append(process)
+        return found
 
     def process(self, process_id: int) -> ParticipationProcess | None:
         return self.session.get(ParticipationProcess, process_id)

@@ -50,4 +50,24 @@ export const TITULAR_SCREENS: Screen[] = [
       };
     }),
   },
+  {
+    // The assisted DIA filing: the agent reviews each field as the titular writes (HIF-246).
+    id: "nuevo-ingreso",
+    label: "Nuevo ingreso",
+    roles: ["titular"],
+    // An edited chapter is reviewed live through the feature's data.ts; the recorded run keeps
+    // working without it (the field shows the client's message when the agent is unavailable).
+    view: lazy(() =>
+      import("@/features/precedents").then(({ IngresoForm, liveReview }) => ({
+        default: () => <IngresoForm liveReview={liveReview} />,
+      }))
+    ),
+  },
+  {
+    // The blind test of the titular's DIA against comparable precedents (HIF-246).
+    id: "prueba-ciega",
+    label: "Prueba ciega",
+    roles: ["titular"],
+    view: lazy(() => import("@/features/precedents").then((m) => ({ default: m.ReviewScreen }))),
+  },
 ];
