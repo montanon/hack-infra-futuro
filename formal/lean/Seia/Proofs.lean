@@ -16,25 +16,25 @@ def certain : List Transition := table.filter (!·.inferred)
 
 /-- Each (state, event, actor) has at most one row, so a step is deterministic. -/
 theorem table_deterministic :
-    (table.map fun t => (t.source, t.event, t.actor)).Nodup := by decide
+    (table.map fun t => (t.source, t.event, t.actor)).Nodup := by decide +kernel
 
 /-- Only the SEA can admit a filed project (RSEIA art. 31). -/
 theorem only_sea_admits (a : Actor) (facts : List String) (s' : State)
     (h : step table .filed .admit a facts = some s') : a = .sea := by
   obtain ⟨t, hmem, hs, he, ha, -, -⟩ := step_follows_a_row table .filed .admit a facts s' h
-  have : ∀ t ∈ table, t.source = .filed → t.event = .admit → t.actor = .sea := by decide
+  have : ∀ t ∈ table, t.source = .filed → t.event = .admit → t.actor = .sea := by decide +kernel
   exact ha ▸ this t hmem hs he
 
 /-- The SEA can admit a filed project: the rule is not vacuous. -/
-theorem sea_admits : step table .filed .admit .sea = some .admitted := by decide
+theorem sea_admits : step table .filed .admit .sea = some .admitted := by decide +kernel
 
 /-- Guards are enforced: a DIA cannot be filed unless the project has no art. 11 effect. -/
 theorem dia_needs_no_art_11_effect :
     step table .toBeFiled .fileDia .titular [] = none ∧
-    step table .toBeFiled .fileDia .titular ["no_art_11_effect"] = some .filed := by decide
+    step table .toBeFiled .fileDia .titular ["no_art_11_effect"] = some .filed := by decide +kernel
 
 /-- Every row cites a legal source. -/
-theorem every_row_cites_a_source : table.all (fun t => t.legalSource != "") = true := by decide
+theorem every_row_cites_a_source : table.all (fun t => t.legalSource != "") = true := by decide +kernel
 
 /-- The states with no certain row out: their only exits rest on what the corpus does not say
 (the Corte Suprema's rulings on casación). -/
@@ -51,21 +51,31 @@ theorem progress_phases_0_4 :
         (fun t => t.source == s && t.target != s && t.event != .withdraw)) = true ∧
     noCertainExit.all (fun s =>
       !certain.any (fun t => t.source == s && t.target != s && t.event != .withdraw)) = true := by
-  decide
+  decide +kernel
 
-set_option maxHeartbeats 4000000 in
 /-- From every non-terminal state of phases 0-2, the ICE is reachable through certain rows
 without withdrawing (guards aside): no state is a trap. -/
 theorem ice_reachable_from_every_open_state :
     (State.all.filter (fun s => s.phase ≤ 2 && !s.terminal)).all
       (fun s => (reach (certain.filter (·.event != .withdraw)) 16 [s]).contains .iceIssued) = true := by
-  decide
+  decide +kernel
 
-/-- A firm RCA or a deemed approval is reachable from `s` through `rows`, without withdrawing
-(guards aside: a path exists, not that its facts will hold). -/
-def decisionReachable (rows : List Transition) (s : State) : Bool :=
-  (reach (rows.filter (·.event != .withdraw)) 40 [s]).any
-    (fun r => r == .rcaFirmFavourable || r == .rcaFirmUnfavourable || r == .deemedApproved)
+/-- The states from which `rows` can reach one of `seen` (a backward search: one pass for all
+states, instead of a forward search from each). -/
+def coReach (rows : List Transition) : Nat → List State → List State
+  | 0, seen => seen
+  | n + 1, seen =>
+    let prev := rows.filter (fun t => seen.contains t.target && !seen.contains t.source) |>.map (·.source)
+    coReach rows n (seen ++ prev.eraseDups)
+
+/-- The states from which a firm RCA or a deemed approval is reachable through `rows`, without
+withdrawing (guards aside: a path exists, not that its facts will hold). The fuel is the number
+of states, so the search reaches its fixpoint. -/
+def decidable (rows : List Transition) : List State :=
+  coReach (rows.filter (·.event != .withdraw)) State.all.length
+    [.rcaFirmFavourable, .rcaFirmUnfavourable, .deemedApproved]
+
+def decisionReachable (rows : List Transition) (s : State) : Bool := (decidable rows).contains s
 
 /-- The court states, from which a final decision is reachable only through inferred rows (the
 casación term, when a sentence is firm, what follows an annulment). -/
@@ -75,17 +85,16 @@ def needsInferredRows : List State :=
    .cassationOnFavourable, .cassationOnUnfavourable, .cassationOnAnnulmentFavourable,
    .cassationOnAnnulmentUnfavourable]
 
-set_option maxHeartbeats 4000000 in
 /-- No case is stuck: from every open state of phases 0-4 a final decision is reachable through
 certain rows, except exactly the court states, which reach one once the inferred rows count. -/
 theorem a_final_decision_is_reachable_from_every_open_state :
     (State.all.filter (fun s => s.phase ≤ 4 && !s.terminal && !decisionReachable certain s)) =
       needsInferredRows ∧
     (State.all.filter (fun s => s.phase ≤ 4 && !s.terminal)).all (decisionReachable table) = true := by
-  decide
+  decide +kernel
 
 /-- Terminal states have no row out. -/
-theorem terminal_states_are_dead_ends : table.all (fun t => !t.source.terminal) = true := by decide
+theorem terminal_states_are_dead_ends : table.all (fun t => !t.source.terminal) = true := by decide +kernel
 
 /-- Actor authorisation: each event is fired by exactly one actor across the table (with
 `step_follows_a_row`, a step is only ever taken by its row's actor), except the challenges,
@@ -93,12 +102,12 @@ which the proponent or a third party may bring, and the reclamación's decision,
 instrument assigns (below). -/
 def multiActorEvents : List Event :=
   [.fileReclamacion, .rejectReclamacion, .upholdReclamacionModifying, .upholdReclamacionReversing,
-   .sueInTribunal, .appealInterlocutory, .fileCasacion]
+   .sueInTribunal, .appealInterlocutory, .fileCasacion, .requestRevision]
 
 theorem one_actor_per_event :
     (Event.all.filter fun e =>
       (((table.filter (·.event == e)).map (·.actor)).eraseDups.length > 1)) = multiActorEvents := by
-  decide
+  decide +kernel
 
 /-- Actor authorisation, phases 3-4: the SEA qualifies; only courts rule in court; the
 reclamación is decided by the Director Ejecutivo on a DIA and the Comité de Ministros on an
@@ -114,7 +123,7 @@ theorem actors_phases_3_4 :
         || (t.actor == .ministers && t.guards.contains "is_eia")) &&
       (!([.fileReclamacion, .sueInTribunal, .fileCasacion, .appealInterlocutory].contains t.event)
         || t.actor == .titular || (t.actor == .citizen && t.guards.contains "actor_has_standing"))) = true := by
-  decide
+  decide +kernel
 
 /-- The clock is system-only: across the whole table it fires only lapse events, and every
 clock row names the period whose lapse it records. -/
@@ -123,14 +132,13 @@ theorem clock_fires_only_on_a_lapse :
       ([Event.becomesFirm, .deemedRejection, .permitDeemedGranted].contains t.event &&
         t.guards.any (fun g => ["permit_period_lapsed", "decision_period_lapsed",
           "reclamacion_period_lapsed", "court_period_lapsed", "casacion_period_lapsed"].contains g))) = true := by
-  decide
+  decide +kernel
 
 /-- Only those who filed the reclamación may sue (Ley 20.600 art. 18 N° 5). -/
 theorem only_reclamantes_sue :
     table.all (fun t => t.event != .sueInTribunal || t.guards.contains "actor_filed_reclamacion") = true := by
-  decide
+  decide +kernel
 
-set_option maxHeartbeats 4000000 in
 /-- No RCA without an ICE: with every row out of the ICE removed, no RCA state (favourable,
 unfavourable, deemed, at any stage of review) can be reached from a project idea. -/
 theorem no_rca_without_ice :
@@ -138,7 +146,7 @@ theorem no_rca_without_ice :
       (fun s => !(favourable ++ unfavourable).contains s) = true ∧
     -- not vacuous: with the ICE's rows, both directions of the RCA are reached
     ((reach table 40 [.idea]).contains .rcaFavourable &&
-      (reach table 40 [.idea]).contains .rcaUnfavourable) = true := by decide
+      (reach table 40 [.idea]).contains .rcaUnfavourable) = true := by decide +kernel
 
 /-- The deemed grant: the only way to a deemed approval is the SEA's certificate after a
 denuncia and 5 días, and the only way to a denounced delay is the proponent's denuncia after
@@ -153,7 +161,7 @@ theorem deemed_grant_needs_denuncia_and_5_dias :
     -- and once denounced, the SEA may still decide only within the 5 días
     table.all (fun t => t.source != .delayDenounced ||
       ![Event.qualifyFavourably, .qualifyWithConditions, .qualifyUnfavourably].contains t.event ||
-      t.guards.contains "within_5_dias_of_denuncia") = true := by decide
+      t.guards.contains "within_5_dias_of_denuncia") = true := by decide +kernel
 
 /-- Every appeal outcome is defined: each reclamación state has the four outcomes (rejected,
 upheld by modification, upheld by reversal, deemed rejected), each Tribunal state both
@@ -168,7 +176,7 @@ theorem every_appeal_outcome_leads_somewhere :
     ([State.cassationOnFavourable, .cassationOnUnfavourable, .cassationOnAnnulmentFavourable,
       .cassationOnAnnulmentUnfavourable].all fun s =>
         [Event.supremeCourtRejectsCasacion, .supremeCourtUpholdsCasacion].all (has s)) = true := by
-  decide
+  decide +kernel
 
 /-- No permit is granted under an annulled RCA, nor on a reversal not yet in effect
 (Ley 19.300 art. 20 e). -/
@@ -187,38 +195,96 @@ theorem permits_only_under_an_rca_in_force :
     ([State.annulledOnFavourable, .annulledOnUnfavourable, .cassationOnAnnulmentFavourable,
       .cassationOnAnnulmentUnfavourable, .reversedToFavourable, .reversedToUnfavourable].all
         fun s => !(inForceFavourable ++ inForceUnfavourable).contains s) = true := by
-  decide
+  decide +kernel
 
 /-- A reversal flips the direction of the RCA; every other outcome keeps it. -/
 theorem only_a_reversal_flips_the_rca :
     table.all (fun t =>
       !(favourable.contains t.source && unfavourable.contains t.target ||
         unfavourable.contains t.source && favourable.contains t.target) ||
-      t.event == .upholdReclamacionReversing) = true := by decide
+      t.event == .upholdReclamacionReversing) = true := by decide +kernel
 
 /-- The clock is stopped while the Adenda is awaited and during a new participation round. -/
 theorem clock_stopped_states :
     State.awaitingAdenda.clockStopped = true ∧ State.newParticipationRound.clockStopped = true ∧
-    State.adendaReview.clockStopped = false := by decide
+    State.adendaReview.clockStopped = false := by decide +kernel
 
 /-- The clock stops only by the SEA's act: an ICSARA, or a new participation round after a
 substantive Adenda (RSEIA arts. 38, 50, 92, 96). -/
 theorem clock_stops_only_by_the_sea :
     table.all (fun t => !t.target.clockStopped || t.source.clockStopped ||
       ((t.event == .issueIcsara || t.event == .openNewParticipationRound) && t.actor == .sea)) = true := by
-  decide
+  decide +kernel
 
 /-- The rows resting on inferred facts: the compliance-programme and court routes in, who
-records that an early termination is firm, who publishes the monthly DIA list, and what
-follows an annulment or a quashed sentence. -/
+records that an early termination is firm, who publishes the monthly DIA list, what follows
+an annulment or a quashed sentence, and in phase 5 the end of a provisional suspension and
+what follows a rejected compliance programme or a consulta the Tribunal does not approve. -/
 theorem inferred_rows :
     ((table.filter (·.inferred)).map (·.event)).eraseDups =
       [.complianceProgrammeSendsIn, .courtOrdersEntry, .terminationFirm, .publishDiaList,
        .becomesFirm, .supremeCourtRejectsCasacion, .reopenAfterAnnulment,
-       .supremeCourtUpholdsCasacion] ∧
-    (table.filter (·.inferred)).length = 25 ∧
+       .supremeCourtUpholdsCasacion, .liftProvisionalSuspension, .rejectComplianceProgramme,
+       .consultaRejects] ∧
+    (table.filter (·.inferred)).length = 29 ∧
     -- in phases 3-4, only rows out of the court states are inferred
     (phase3 ++ phase4).all (fun t => !t.inferred || needsInferredRows.contains t.source) = true := by
-  decide
+  decide +kernel
+
+/-- Revisión is enabled only while the RCA is being executed (Ley 19.300 art. 25 quinquies),
+needs its grounds, and the revisión state is entered only that way. -/
+theorem revision_only_while_executing :
+    table.all (fun t => t.event != .requestRevision ||
+      (t.source == .executing && t.guards.contains "revision_grounds")) = true ∧
+    table.all (fun t => t.target != .revisionUnderway || t.event == .requestRevision) = true ∧
+    -- not vacuous
+    (step table .executing .requestRevision .sea ["revision_grounds"]).isSome = true := by decide +kernel
+
+/-- Caducidad: the SEA declares it only after the SMA has verified the lapse or required it for
+grave, repeated infringements (Ley 19.300 art. 25 ter; RSEIA art. 73; LOSMA art. 3 l). -/
+theorem caducidad_needs_the_sma_then_the_sea :
+    table.all (fun t => t.target != .rcaLapsed ||
+      (t.source == .lapseVerified && t.event == .declareLapse && t.actor == .sea)) = true ∧
+    table.all (fun t => t.target != .lapseVerified ||
+      (t.event == .requireLapseDeclaration && t.actor == .sma &&
+        (t.guards.contains "five_anos_without_execution" ||
+         t.guards.contains "grave_repeated_infringements"))) = true ∧
+    -- and once execution has started, only infringements can end in caducidad
+    table.all (fun t => t.source != .executing || t.target != .lapseVerified ||
+      t.guards.contains "grave_repeated_infringements") = true ∧
+    -- not vacuous: a firm RCA can lapse
+    (reach table 4 [.rcaFirmFavourable]).contains .rcaLapsed = true := by decide +kernel
+
+/-- Actor authorisation, phase 5: the SMA inspects, charges, sanctions and requires caducidad;
+the SEA declares it and decides a revisión; only the Tribunal rules on consultas and claims;
+the proponent reports execution, files a programme and claims. Closure and revocation need a
+grave or gravísima infringement (LOSMA art. 39). -/
+theorem actors_phase_5 :
+    let by_ (a : Actor) (es : List Event) (t : Transition) := !es.contains t.event || t.actor == a
+    phase5.all (fun t =>
+      by_ .sma [.requireLapseDeclaration, .inspect, .orderProvisionalSuspension,
+        .liftProvisionalSuspension, .formulateCharges, .approveComplianceProgramme,
+        .rejectComplianceProgramme, .declareProgrammeMet, .declareProgrammeBreached,
+        .imposeWarningOrFine, .orderClosure, .revokeRca] t &&
+      by_ .sea [.declareLapse, .decideRevision] t &&
+      by_ .court [.consultaApproves, .consultaRejects, .tribunalUpholdsSanction,
+        .tribunalAnnulsSanction] t &&
+      by_ .titular [.reportExecutionStart, .fileComplianceProgramme, .claimAgainstSma,
+        .payFineWithDiscount] t &&
+      (![Event.orderClosure, .revokeRca].contains t.event ||
+        t.guards.contains "class_grave_or_gravisima") &&
+      (t.event != .requestRevision || t.actor != .citizen ||
+        t.guards.contains "actor_directly_affected")) = true ∧
+    -- a revoked RCA only through the Tribunal's consulta
+    table.all (fun t => t.target != .rcaRevoked ||
+      (t.source == .revocationInConsulta && t.actor == .court)) = true := by decide +kernel
+
+/-- Progress, phase 5: every open state has a certain way out, except a provisional
+suspension, whose end the corpus does not state (its row is inferred). -/
+theorem progress_phase_5 :
+    (State.all.filter (fun s => s.phase == 5 && !s.terminal &&
+      !certain.any (fun t => t.source == s && t.target != s))) = [.provisionallySuspended] ∧
+    (State.all.filter (fun s => s.phase == 5 && !s.terminal)).all
+      (fun s => table.any (fun t => t.source == s && t.target != s)) = true := by decide +kernel
 
 end Seia

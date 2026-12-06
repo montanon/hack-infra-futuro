@@ -181,4 +181,7 @@ def test_rows_resting_on_inferred_facts_are_flagged() -> None:
         E.REOPEN_AFTER_ANNULMENT,
         E.SUPREME_COURT_REJECTS_CASACION,
         E.SUPREME_COURT_UPHOLDS_CASACION,
+        E.LIFT_PROVISIONAL_SUSPENSION,
+        E.REJECT_COMPLIANCE_PROGRAMME,
+        E.CONSULTA_REJECTS,
     }
