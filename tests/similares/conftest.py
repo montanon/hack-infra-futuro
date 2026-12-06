@@ -13,7 +13,7 @@ import itertools
 from collections.abc import Callable
 from datetime import date
 from decimal import Decimal
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 from sqlalchemy.orm import Session
@@ -41,13 +41,15 @@ def make_project(session: Session) -> Callable[..., Expediente]:
     def _make(**overrides: object) -> Expediente:
         from hif_db.models import Expediente, Project
 
-        seia_id = int(overrides.pop("id_expediente", None) or next(counter))
+        auto_id = next(counter)  # consumed on every call, so explicit ids never collide with auto ones
+        raw_id = overrides.pop("id_expediente", None)
+        seia_id = int(str(raw_id)) if raw_id is not None else auto_id
         lon = overrides.pop("lon", -70.66)
         lat = overrides.pop("lat", -33.44)
         project = Project(key=f"seia:{seia_id}", name="Proyecto Sintético")
         session.add(project)
         session.flush()
-        values: dict[str, object] = {
+        values: dict[str, Any] = {
             "seia_id": seia_id,
             "project_id": project.id,
             "name": "Proyecto Sintético",
