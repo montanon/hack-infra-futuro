@@ -25,10 +25,11 @@ const FILTERS: { id: Filter; label: (pending: number, answered: number) => strin
 /** One ICSARA's observations to answer: chapters, filter, search, 25 a page, and the filing bar. */
 export function Workspace({ current, icsara, expedienteUrl }: Props) {
   const replay = current.mode === "replay";
+  // The server takes answers only while the case awaits the Adenda; otherwise nothing is sent.
   const { answers, setAnswer, state, tooLong, retry, saved, editable } = useServerAnswers(
     current.id,
     icsara.id,
-    !replay
+    !replay && current.state === "awaiting_adenda"
   );
   const fileAdenda = useFileAdenda(current.id);
   const [view, setView] = useState<View>({ chapter: null, filter: "all", query: "" });

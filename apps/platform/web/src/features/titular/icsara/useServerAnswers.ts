@@ -10,36 +10,38 @@ export const SAVE_DELAY_MS = 600;
 
 /**
  * Where the typed answers stand: nothing typed yet, waiting or sending, all saved, a failed save
- * (retry sends it again), or an answer the server refused as too long.
+ * (retry sends it again), an answer the server refused as too long, or answers the server no longer
+ * takes (the case does not await the Adenda: retrying would not help).
  */
-export type SaveState = "idle" | "saving" | "saved" | "error" | "tooLong";
+export type SaveState = "idle" | "saving" | "saved" | "error" | "tooLong" | "closed";
 
 export const byObservation = (list: readonly IcsaraAnswer[]): Answers =>
   Object.fromEntries(list.map((a) => [String(a.observation_id), a.text]));
 
 /**
- * Send every unsent answer, one at a time, stopping at the first failure. An answer typed again
- * while its save was on its way stays unsent. Says whether one failed and which the server
- * refused as too long.
+ * Send every unsent answer, one at a time, stopping at the first failure or when the server says
+ * the answers are closed. An answer typed again while its save was on its way stays unsent. Says
+ * whether one failed, whether the answers are closed, and which the server refused as too long.
  */
 async function sendAll(
   unsent: Map<number, string>,
   save: (observationId: number, text: string) => Promise<AnswerSaved>,
   confirmed: (observationId: number) => void
-): Promise<{ failed: boolean; refused: Set<number> }> {
+): Promise<{ failed: boolean; closed: boolean; refused: Set<number> }> {
   const refused = new Set<number>();
   for (const [id, text] of [...unsent]) {
     try {
       const outcome = await save(id, text);
+      if (!outcome.ok && "closed" in outcome) return { failed: false, closed: true, refused };
       const latest = unsent.get(id) === text;
       if (latest) unsent.delete(id);
       if (!outcome.ok) refused.add(id);
       else if (latest) confirmed(id);
     } catch {
-      return { failed: true, refused };
+      return { failed: true, closed: false, refused };
     }
   }
-  return { failed: false, refused };
+  return { failed: false, closed: false, refused };
 }
 
 /**
@@ -77,12 +79,13 @@ export function useServerAnswers(caseId: number, icsaraId: number, writable: boo
     if (sending.current || unsent.current.size === 0) return;
     sending.current = true;
     setState("saving");
-    const { failed, refused } = await sendAll(unsent.current, save, (id) => {
+    const { failed, closed, refused } = await sendAll(unsent.current, save, (id) => {
       marks.clear(String(id));
     });
     sending.current = false;
     if (refused.size > 0) setTooLong((current) => new Set([...current, ...refused]));
-    if (failed) setState("error");
+    if (closed) setState("closed");
+    else if (failed) setState("error");
     else if (unsent.current.size > 0) schedule();
     else setState(refused.size > 0 ? "tooLong" : "saved");
   }, [save, schedule, marks]);
