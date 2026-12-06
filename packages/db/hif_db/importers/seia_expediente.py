@@ -71,17 +71,23 @@ def reference_path(index: Path) -> Path:
 
 
 @dataclass(frozen=True)
-class NamedParty:
-    """Who a name in the index is: an organisation in its role, a person at a place, or no one."""
+class OrgParty:
+    """A curated organisation, in its role."""
 
     role: str
-    organization: str | None  # slug
-    appearance_ref: str | None
-    label: str | None
+    organization: str  # slug
 
-    @property
-    def kind(self) -> str:
-        return "organization" if self.organization is not None else "natural_person"
+
+@dataclass(frozen=True)
+class PersonParty:
+    """A person, loaded unnamed: known only by where they appear in the index."""
+
+    appearance_ref: str
+    label: str
+
+
+# Who a name in the index is. A name that is neither (an empty cell, "N destinatarios") is no one: None.
+type NamedParty = OrgParty | PersonParty
 
 
 @dataclass
@@ -178,44 +184,37 @@ class ExpedienteAdapter:
 
     def _party(self, name: str, source_ref: str, ordinal: int, what: str) -> NamedParty | None:
         if name == REDACTED:
-            return NamedParty(PERSON_ROLE, None, f"{source_ref}#{ordinal}", f"{what} of {source_ref}")
+            return PersonParty(f"{source_ref}#{ordinal}", f"{what} of {source_ref}")
         org = self.organizations.get(name)
-        return None if org is None else NamedParty(org.role, org.slug, None, None)
+        return None if org is None else OrgParty(org.role, org.slug)
 
     def _parties(self, records: Sequence[SourceRecord], expediente: int, session: Session) -> Derived:
-        named = [(r.source_ref, p) for r in records for p in (self._sender(r), self._recipient(r)) if p is not None]
-        orgs = _organization_ids(session, {p.organization for _, p in named if p.organization is not None})
+        # A row rejected for its document type loads no document, so none of its parties either.
+        types = _type_ids(session, records)
+        loaded = [r for r in records if r.payload["documento"] in types]
+        named = [(r.source_ref, p) for r in loaded for p in (self._sender(r), self._recipient(r)) if p is not None]
+        orgs = _organization_ids(session, {p.organization for _, p in named if isinstance(p, OrgParty)})
         rows: list[SQLModel] = []
         for _, p in named:
-            party = Party(
-                expediente_id=expediente,
-                kind=p.kind,
-                organization_id=None if p.organization is None else orgs[p.organization],
-                role=p.role,
-                appearance_ref=p.appearance_ref,
-                label=p.label,
-            )
-            party.content_sha256 = content_sha256(
-                self.version,
-                {
-                    "kind": p.kind,
-                    "role": p.role,
-                    "organization": p.organization,
-                    "appearance_ref": p.appearance_ref,
-                    "label": p.label,
-                },
-            )
+            match p:
+                case OrgParty(role, slug):
+                    party = Party(expediente_id=expediente, kind="organization", organization_id=orgs[slug], role=role)
+                    identity: dict[str, str] = {"kind": "organization", "role": role, "organization": slug}
+                case PersonParty(ref, label):
+                    party = Party(
+                        expediente_id=expediente,
+                        kind="natural_person",
+                        role=PERSON_ROLE,
+                        appearance_ref=ref,
+                        label=label,
+                    )
+                    identity = {"kind": "natural_person", "role": PERSON_ROLE, "appearance_ref": ref, "label": label}
+            party.content_sha256 = content_sha256(self.version, identity)
             rows.append(party)
         return Derived(rows, origins=[ref for ref, _ in named])
 
     def _documents(self, records: Sequence[SourceRecord], expediente: int, session: Session) -> Derived:
-        types = dict(
-            session.execute(
-                select(col(DocumentType.name), col(DocumentType.id)).where(
-                    col(DocumentType.name).in_({r.payload["documento"] for r in records})
-                )
-            ).all()
-        )
+        types = _type_ids(session, records)
         parties = _party_ids(session, expediente)
         orgs = _organization_ids(session, {o.slug for o in self.organizations.values()})
         rows: list[SQLModel] = []
@@ -307,7 +306,20 @@ type PartyKey = tuple[str, int | None, str | None]  # role, organization id, app
 
 
 def _party_key(party: NamedParty, orgs: dict[str, int]) -> PartyKey:
-    return (party.role, None if party.organization is None else orgs[party.organization], party.appearance_ref)
+    match party:
+        case OrgParty(role, slug):
+            return (role, orgs[slug], None)
+        case PersonParty(ref, _):
+            return (PERSON_ROLE, None, ref)
+
+
+def _type_ids(session: Session, records: Sequence[SourceRecord]) -> dict[str, int]:
+    """The curated document types the records name, by their exact e-SEIA label."""
+    names = {r.payload["documento"] for r in records}
+    found = session.execute(
+        select(col(DocumentType.name), col(DocumentType.id)).where(col(DocumentType.name).in_(names))
+    )
+    return dict(found.all())
 
 
 def _organization_ids(session: Session, slugs: set[str]) -> dict[str, int]:

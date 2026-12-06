@@ -154,6 +154,29 @@ def test_a_person_loads_unnamed_and_their_name_is_never_stored(db: DatabaseServi
     assert "1 sender or recipient names are not curated organisations: loaded unnamed" in report.notes
 
 
+def test_a_person_sender_loads_unnamed_and_a_rejected_row_loads_no_party(db: DatabaseService, index: Path) -> None:
+    _write(
+        index,
+        INDEX_HEADER,
+        [
+            ["1", "", "2020-02-60-1", "Oficio", PERSON, "Agencia Uno", "", "", ""],
+            ["2", "", "2020-02-60-2", "Tipo sin curar", "Oficina de Evaluación", PERSON, "", "", ""],
+        ],
+    )
+
+    _import(db, index)
+
+    with db.read() as s:
+        parties = s.execute(select(col(Party.kind), col(Party.appearance_ref), col(Party.label), col(Party.id))).all()
+        document = s.scalars(select(Document)).one()
+    assert sorted((kind, ref, label) for kind, ref, label, _ in parties) == [
+        ("natural_person", "evaluacion/1#0", "sender of evaluacion/1"),
+        ("organization", None, None),  # the recipient of row 1; row 2's sender and recipient are not loaded
+    ]
+    (person_id,) = [id_ for kind, _, _, id_ in parties if kind == "natural_person"]
+    assert document.sender_party_id == person_id
+
+
 def test_a_rerun_changes_nothing_and_an_uncurated_type_is_named(db: DatabaseService, index: Path) -> None:
     first = _import(db, index)
     again = _import(db, index)
