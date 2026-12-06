@@ -4,6 +4,7 @@ ORM objects; they never commit (the caller's ``DatabaseService.transaction()`` d
 The starter ``items`` functions stay importable from here until the items example is dropped.
 """
 
+from hif_db.repositories.blob import BlobRepository
 from hif_db.repositories.geodata import GeoFeatureRepository, GeoLayerRepository, NearbyFeature, ProjectPartRepository
 from hif_db.repositories.items import add_item, list_items
 from hif_db.repositories.parties import OrganizationAliasRepository, OrganizationRepository
@@ -31,6 +32,7 @@ from hif_db.repositories.territory import (
 )
 
 __all__ = [
+    "BlobRepository",
     "ComunaAliasRepository",
     "ComunaRepository",
     "DataSourceRepository",
