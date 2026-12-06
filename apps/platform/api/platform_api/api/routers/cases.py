@@ -30,7 +30,7 @@ def _case_out(session: Session, case_id: int, actor: Actor | None) -> CaseOut:
     state = State(case.state)
     history = cases.history(session, case_id)
     known = cases.guard_facts(history, case.facts)  # stored facts plus the derived ones (HIF-168)
-    enabled = cases.enabled_events(state, actor, known) if actor is not None else []
+    enabled = cases.offered_events(state, actor, known) if actor is not None else []
     return CaseOut(
         id=case.id,
         state=state,
