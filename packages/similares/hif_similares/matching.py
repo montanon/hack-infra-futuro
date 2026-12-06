@@ -294,7 +294,7 @@ def find_similars(
             stage=best_stage,
             widened=best_widened,
             considered=len(candidates),
-            note="no comparable project in the inventory",
+            note="ningún proyecto comparable en el inventario",
         )
 
     scored = [score_candidate(subject, candidate) for candidate in best_matches]
@@ -305,7 +305,7 @@ def find_similars(
         stage=best_stage,
         widened=best_widened,
         considered=len(best_matches),
-        note=f"matched {len(best_matches)} candidate(s) at stage {best_stage}",
+        note=f"{len(best_matches)} proyecto(s) comparable(s) en la etapa {best_stage}",
     )
 
 

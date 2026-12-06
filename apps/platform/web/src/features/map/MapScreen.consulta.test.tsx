@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SimilaresQuery } from "@/api/client";
 import type { FakeMap } from "@/test/fakeMaplibre";
 import { FakeMarker, instances } from "@/test/fakeMaplibre";
+import { createProjectLayers } from "@/map/projectLayers";
 import { fullReport } from "@/test/similaresFixtures";
 
 import { MapScreen } from "./MapScreen";
@@ -98,5 +99,24 @@ describe("MapScreen as the consulta's input", () => {
     expect(marker?.addedTo).toBe(map);
     expect(marker?.lngLat).toEqual({ lng: -70.9, lat: -33.1 });
     expect(map.doubleClickZoom.disabled).toBe(true);
+  });
+
+  it("closes the project selection when a consulta starts, so the card never covers the report", async () => {
+    const map = renderReady();
+    const handlers = vi.mocked(createProjectLayers).mock.lastCall?.[3];
+    if (handlers?.onSelect === undefined) throw new Error("expected the overlay to pass onSelect");
+    const { onSelect } = handlers;
+    act(() => {
+      onSelect({ kind: "cluster", count: 2, projects: [] });
+    });
+    expect(screen.getByRole("article", { name: "Zona con varios proyectos" })).toBeInTheDocument();
+
+    chooseDatacenter();
+    act(() => {
+      map.emit("dblclick", { lngLat: { lng: -70.9, lat: -33.1 } });
+    });
+
+    expect(await screen.findByText("Informe de proyectos similares")).toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: "Zona con varios proyectos" })).toBeNull();
   });
 });

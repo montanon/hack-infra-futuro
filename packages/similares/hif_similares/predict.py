@@ -113,15 +113,15 @@ def predict(similars: tuple[Similar, ...]) -> Prediction:
     missing_notes: list[str] = []
     if dias_hasta_rca is None:
         missing_notes.append(
-            "not enough cited expedientes (need >= 2) with a known días hasta RCA to predict dias_hasta_rca"
+            "faltan expedientes citados (se necesitan al menos 2) con días hasta la RCA conocidos para predecir los días hasta la RCA"
         )
     if icsara_rounds is None:
         missing_notes.append(
-            "not enough cited expedientes (need >= 2) with a known number of rondas ICSARA to predict icsara_rounds"
+            "faltan expedientes citados (se necesitan al menos 2) con rondas ICSARA conocidas para predecir las rondas ICSARA"
         )
     if not outcome_prevalence:
         missing_notes.append(
-            "not enough cited expedientes (need >= 2) with a known outcome (aprobado/rechazado) to predict outcome_prevalence"
+            "faltan expedientes citados (se necesitan al menos 2) con resultado conocido (aprobado/rechazado) para predecir los resultados"
         )
     note = "; ".join(missing_notes)
 
