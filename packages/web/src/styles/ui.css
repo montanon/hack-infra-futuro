@@ -750,6 +750,13 @@
   cursor: pointer;
 }
 
+.hif-textarea {
+  height: auto;
+  padding-block: var(--space-2);
+  line-height: var(--leading-normal);
+  resize: vertical;
+}
+
 .hif-field__hint {
   font-size: var(--text-xs);
   color: var(--color-text-muted);

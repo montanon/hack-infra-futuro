@@ -11,6 +11,7 @@ import {
   Stat,
   Table,
   Tabs,
+  TextArea,
   TextInput,
   restoreTheme,
   ThemeToggle,
@@ -156,6 +157,15 @@ describe("TextInput and Select", () => {
     const input = screen.getByRole("textbox", { name: "Comuna" });
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(input).toHaveAccessibleDescription("Como en el SEIA Requerida");
+  });
+
+  it("labels the text area, describes its hint and takes several lines", () => {
+    render(<TextArea label="Observación" hint="Mínimo 10 caracteres" defaultValue={"uno\ndos"} />);
+    const area = screen.getByRole("textbox", { name: "Observación" });
+    expect(area.tagName).toBe("TEXTAREA");
+    expect(area).toHaveValue("uno\ndos");
+    expect(area).toHaveAccessibleDescription("Mínimo 10 caracteres");
+    expect(area).not.toHaveAttribute("aria-invalid");
   });
 
   it("labels the select and lists its options", () => {
