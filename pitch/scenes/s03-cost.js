@@ -48,7 +48,7 @@
       var card = U.el("div", { class: "card cost-card", style: "opacity:0" }, root);
       U.el("div", { class: "panel-kicker", text: C.cost_kicker_es }, card);
       var money = U.el("div", { class: "big red cost-money" }, card);
-      U.el("div", { class: "cost-wait", text: C.cost_sub_es.replace("{wait}", U.int(wait.value)) }, card);
+      U.el("div", { class: "cost-wait", text: C.cost_sub_es.replace("{wait}", U.int(wait.value)).replace("{day}", U.dec(Pitch.fig("C1").value / 365, 1)) }, card);
       var foot = U.el("div", { class: "note", style: "left:110px;right:110px;bottom:34px;opacity:0", text: C.foot_es }, root);
 
       function show(node, dy) { return function (e) { node.style.opacity = e; node.style.transform = "translateY(" + (1 - e) * (dy || 24) + "px)"; }; }

@@ -61,6 +61,7 @@ the slide must say so ("cálculo propio") or "equivale a".
 | C3 | Cost trend | 0,2% (2022) → 0,58% (2023) → 0,7% (2024, US$2.200 M) → 0,9% (2025) | Same USS index, by year | USS 2024-05-23; USS 2025-06-06 | https://www.uss.cl/noticias/permisologia-chile/ and https://politicaspublicas.uss.cl/noticia/permisologia-le-costo-a-chile-us2-200-millones-y-freno-la-creacion-de-30-mil-empleos-permanentes/ | 2024-05 / 2025-06 | second-hand | permitting-delays |
 | C4 | Investment stuck | **≈ US$61.000 M** in projects delayed on 2026-05-05 (72% of those in qualification) | Declared capex of delayed projects in evaluation | USS (as T2); CNN Chile version | https://www.cnnchile.com/negocios/permisologia-costo-chile-3-mil-millones-2025-empleos-bloqueados/ | 2026-05 | second-hand | permitting-delays |
 | C5 | Jobs waiting | **≈ 40.000** in construction, 23.000 in operation, 11.000 at closure | USS projection if the delayed projects were approved | USS (as T2) | same as C1 | 2026-05-19 | second-hand | permitting-delays |
+| A1 | SEIA projects in the platform | **30.002** projects (1.594 EIA, 28.408 DIA) | Every project point in the SEA's public map service, loaded into our app (`data/seed/seia/proyectos_seia.csv`) | SEA, ProyectosSEIA MapServer | https://arcgisv11.sea.gob.cl/server/rest/services/WEBServices/ProyectosSEIA/MapServer | 2026-12-02 (retrieved) | official | seia-data |
 | C6 | Not the SEIA | 7,3% of GDP (CEP) | All regulatory red tape reported by firms, not environmental permits. **Do not use as the SEIA's cost** | El costo económico de la permisología (CEP) | https://www.cepchile.cl/investigacion/el-costo-economico-de-la-permisologia/ | 2025-06 | second-hand | permitting-delays |
 
 ## D. Dominga (scene 2): dated facts
@@ -135,7 +136,7 @@ Generated reading of `evidence/numbers.md` (last frame of each scene) mapped by 
 | 4 `cost` | 120 días hábiles, "≈ 6 meses" (6 month tiles) | T1 | 120 días hábiles ≈ 168 días corridos ≈ 6 meses (our conversion) |
 | 4 `cost` | 790 días, 2025, "≈ 26 meses" (26 month tiles) | T2 | USS, tiempo medio de un EIA; 790 / 30,44 (our conversion) |
 | 4 `cost` | 77 %, "fuera de plazo"; 3 of 4 files red | T6 | USS 2025 |
-| 4 `cost` | US$ 1.300 – 2.960 M al año; "cerca del 0,9 % del PIB" | C2, C1 | range, never one number |
+| 4 `cost` | US$ 1.300 – 2.960 M al año; "≈ US$ 8,1 M cada día" | C2, C1 | range, never one number; 2.960 / 365 = 8,1 (our calc, "cálculo propio") |
 | 5 `people` | 40.000 empleos de construcción, 23.000 permanentes; 1 figure = 1.000 | C5 | USS projection if the delayed projects were approved |
 | 5 `people` | 1.231 observaciones ciudadanas | D2 | as scene 2 |
 | 6 `seia-delay` | six actors and documents travelling between them ("esquema simplificado"); day counter to 790 | T2 | the rounds are a scheme, not data |
@@ -144,6 +145,6 @@ Generated reading of `evidence/numbers.md` (last frame of each scene) mapped by 
 | 7 `solution` | none (before and after hub drawing around one Territoria card; the agent's four checks are the proposal, tagged "propuesta") | none | |
 | 8 `savings` | × 13 % = ≈ US$ 260 M; × 34 % = ≈ US$ 680 M al año; "si ninguna ronda desaparece, el ahorro es 0" | M6 (M3-M5) | "estimación"; q from our labels on real expedientes; rounded down to tens |
 | 8 `savings` | US$ 2.960 M × 68 % = ≈ US$ 2.010 M al año esperando al titular (the calculation, shown step by step) | M1 (C1), M2 (T8) | our product C × σ, rounded down to tens |
-| 9 `demo` | none (announces the live demo) | none | |
+| 9 `demo` | 30.002 proyectos del SEIA; wall of 12 screenshots of the real app (`media/app/`) | A1 | screenshots taken 2026-12-06 from the running app with the public data |
 | 10 `close` | US$ 2.960 M; 40.000 empleos; US$ 680 M | C1, C5, M6 | same labels as scenes 4, 5 and 8 |
 | rows not used on any slide | N2, N3b, N5, N6, N7, N8, N9, B1, T3-T5, T7, T9, C3, C4, C6, D3-D8 as counters, D10, M7, M8 | | research only ("no usado en diapositivas"); the benchmark scene (B1) is out of the 3-minute cut |

@@ -15,6 +15,7 @@ Pitch.data.figures = {
   "G5": {"value": null, "lat": -29.5116, "lon": -71.2015, "label_es": "La Higuera", "conf": "second-hand", "calc": null},
   "G2": {"value": null, "lat": -29.4942, "lon": -71.3268, "label_es": "Puerto (Totoralillo Norte)", "conf": "second-hand", "calc": null},
   "D1": {"value": null, "date": "2013-09-13", "label_es": "ingreso del EIA", "conf": "official", "calc": null},
+  "A1": {"value": 30002, "unit": "proyectos", "eia": 1594, "dia": 28408, "label_es": "proyectos del SEIA en la plataforma", "conf": "official", "calc": null},
   "D2": {"value": 1231, "unit": "observaciones", "agencies": 27, "label_es": "observaciones ciudadanas", "conf": "official", "calc": null},
   "D10": {"value": 2500, "unit": "US$ M", "label_es": "inversión al ingreso", "conf": "second-hand", "calc": null},
   "D11": {"value": 13.2, "unit": "años", "rejections": 3, "asOf": "2026-12-06", "label_es": "desde el ingreso", "conf": "second-hand", "calc": {"from": "D1", "to": "2026-12-06"}},

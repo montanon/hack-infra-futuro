@@ -8,7 +8,7 @@
   "use strict";
   var U = Pitch.util;
   var N = Pitch.data.notes.scenes["seia-delay"], C = N.copy_es;
-  var CX = 600, CY = 600, RX = 400, RY = 300, K = 1.3, LEN = 26000 * K;
+  var CX = 600, CY = 600, RX = 400, RY = 300, K = 1.15, LEN = 26000 * K;
   var ACT = [ // id, icon, angle (deg, 0 = right, clockwise), colour
     ["titular", "company", 210, "blue"], ["sea", "sea", 270, "blue"], ["services", "services", 330, "green"],
     ["people", "people", 30, "yellow"], ["ministers", "ministers", 90, "red"], ["court", "court", 150, "red"],

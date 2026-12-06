@@ -11,7 +11,7 @@ Pitch.data.notes = {
       "title_es": "Del mundo a Dominga",
       "slotMs": 5000,
       "notes_es": [
-        "Esto es Dominga, un proyecto minero y portuario en Coquimbo."
+        "¿Cuánto tarda Chile en decir sí o no a un proyecto?"
       ],
       "copy_es": {
         "kicker_es": "Proyecto",
@@ -22,12 +22,12 @@ Pitch.data.notes = {
     },
     "dominga": {
       "title_es": "Dominga: 13 años en el SEIA",
-      "slotMs": 18000,
+      "slotMs": 14000,
       "notes_es": [
-        "Ingresó a evaluación ambiental en 2013. En 2017: rechazado.",
+        "Dominga, en Coquimbo, ingresó en 2013. En 2017: rechazado.",
         "En 2021: aprobado.",
         "En 2023 y 2025: rechazado otra vez.",
-        "Hoy sigue en disputa. Trece años, veintisiete organismos del Estado, mil doscientas observaciones ciudadanas. Y tiene para rato."
+        "Hoy, trece años después, sigue en disputa. Y tiene para rato."
       ],
       "copy_es": {
         "subtitle_es": "Mina y puerto en La Higuera · cada hoja es un año en evaluación",
@@ -46,7 +46,7 @@ Pitch.data.notes = {
       "title_es": "Lo que está en juego",
       "slotMs": 14000,
       "notes_es": [
-        "Y hay mucho en juego. En 2025 se aprobaron cuarenta y un mil millones de dólares. Hoy esperan veredicto casi cien mil millones: cerca del veintiocho por ciento del PIB. Esa es la oportunidad."
+        "Y hay mucho en juego: casi cien mil millones de dólares esperan veredicto, cerca del veintiocho por ciento del PIB. Ahora imaginen que el expediente no tuviera que ir y venir."
       ],
       "copy_es": {
         "subtitle_es": "Inversión declarada de los proyectos que pasan por el SEIA",
@@ -64,11 +64,11 @@ Pitch.data.notes = {
     },
     "cost": {
       "title_es": "Estamos perdiendo plata",
-      "slotMs": 20000,
+      "slotMs": 18000,
       "notes_es": [
-        "Dominga no es la excepción. La ley da unos seis meses para evaluar un estudio ambiental. En 2025 tomó, en promedio, setecientos noventa días.",
-        "Tres de cada cuatro, fuera de plazo.",
-        "Esa espera le cuesta a Chile entre mil trescientos y casi tres mil millones de dólares al año."
+        "Dominga no es la excepción. La ley da seis meses para evaluar; en 2025 se tomó, en promedio, más de dos años.",
+        "Tres de cada cuatro proyectos, fuera de plazo.",
+        "Chile pierde hasta ocho millones de dólares cada día: casi tres mil millones al año."
       ],
       "copy_es": {
         "subtitle_es": "Estudio de impacto ambiental (EIA): plazo legal contra tiempo real",
@@ -81,16 +81,16 @@ Pitch.data.notes = {
         "late_es": "de los proyectos, <b>fuera de plazo</b>",
         "cost_kicker_es": "Costo de esperar, cada año",
         "cost_es": "US$ {lo} – {hi} M",
-        "cost_sub_es": "Cerca del 0,9 % del PIB cada año, según la USS",
+        "cost_sub_es": "≈ US$ {day} M cada día (cálculo propio con la cifra de la USS)",
         "foot_es": "Tiempo medio de un EIA en días corridos (USS, 2026); el plazo legal se suspende mientras se espera al titular. Costo: U. de Chile (OTEI) y U. San Sebastián (USS), dos metodologías."
       },
       "section_es": "El problema"
     },
     "people": {
       "title_es": "Detrás de cada expediente, personas",
-      "slotMs": 16000,
+      "slotMs": 12000,
       "notes_es": [
-        "Y no es solo plata. Hay cuarenta mil empleos de construcción y veintitrés mil permanentes esperando. Energía, agua e infraestructura que llegan tarde, y comunidades que esperan años una respuesta."
+        "Y no es solo plata: son cuarenta mil empleos esperando, energía y agua que llegan tarde, y comunidades que esperan años una respuesta."
       ],
       "copy_es": {
         "build_es": "empleos de construcción",
@@ -105,14 +105,14 @@ Pitch.data.notes = {
     },
     "seia-delay": {
       "title_es": "El expediente va y viene",
-      "slotMs": 31000,
+      "slotMs": 26000,
       "notes_es": [
-        "¿Por qué tarda tanto? El titular ingresa su estudio al SEA.",
-        "El SEA lo envía a decenas de servicios públicos y a la ciudadanía.",
-        "Vuelven las observaciones, y el titular tiene que responder.",
-        "Responde con una adenda… y empieza otra ronda.",
-        "Si hay desacuerdo, llega al Comité de Ministros y a los tribunales.",
-        "Dos de cada tres días, el expediente espera al titular. Y en un año se descartaron seiscientas sesenta observaciones improcedentes."
+        "¿Por qué pasa? El titular ingresa su estudio al SEA.",
+        "El SEA lo envía a decenas de servicios y a la ciudadanía.",
+        "Vuelven las observaciones.",
+        "El titular responde con una adenda, y empieza otra ronda.",
+        "Si hay desacuerdo: Comité de Ministros y tribunales.",
+        "Dos de cada tres días, el expediente está detenido esperando."
       ],
       "copy_es": {
         "subtitle_es": "Muchos actores trabajan sobre un mismo expediente",
@@ -145,14 +145,14 @@ Pitch.data.notes = {
     },
     "solution": {
       "title_es": "Nuestra solución",
-      "slotMs": 24000,
+      "slotMs": 20000,
       "notes_es": [
-        "Hoy cada actor trabaja con su propia versión del expediente.",
+        "Hoy cada uno trabaja con su propia versión, y el expediente va y viene.",
         "Con Territoria, titular, Estado y ciudadanía trabajan sobre un mismo expediente.",
-        "Y un agente que conoce el SEIA revisa el expediente antes de ingresarlo,",
+        "Y un agente que conoce el SEIA revisa antes de cada envío:",
         "anticipa las observaciones,",
         "guía las respuestas",
-        "y avisa los plazos. Menos rondas, menos espera."
+        "y avisa los plazos."
       ],
       "copy_es": {
         "subtitle_es": "El problema que resolvemos y cómo",
@@ -186,10 +186,10 @@ Pitch.data.notes = {
     },
     "savings": {
       "title_es": "¿Cuánto más eficiente?",
-      "slotMs": 20000,
+      "slotMs": 18000,
       "notes_es": [
-        "¿Cuánto se puede ahorrar? El retraso cuesta hasta tres mil millones al año, y dos de cada tres días se espera al titular.",
-        "Si una revisión antes de ingresar evita el trece por ciento de esa espera, son doscientos sesenta millones al año.",
+        "¿Cuánto ahorra? El retraso cuesta casi tres mil millones al año, y dos de cada tres días se espera al titular.",
+        "Una revisión antes de ingresar ahorra unos doscientos sesenta millones al año.",
         "Revisando en cada ronda, hasta seiscientos ochenta."
       ],
       "copy_es": {
@@ -207,13 +207,13 @@ Pitch.data.notes = {
     },
     "demo": {
       "title_es": "La plataforma hoy",
-      "slotMs": 24000,
+      "slotMs": 43000,
       "notes_es": [
-        "No es una maqueta. Este es el mapa con los proyectos reales del SEIA. El titular ve qué le falta antes de ingresar; la ciudadanía, qué se evalúa cerca. Detrás, las reglas de la ley, programadas y verificadas."
+        "Y no es una maqueta: es Territoria, con los treinta mil proyectos reales del SEIA. Se los muestro en vivo."
       ],
       "copy_es": {
         "subtitle_es": "Grabaciones de la aplicación real",
-        "live_es": "en vivo hoy",
+        "live_es": "Ahora, en vivo",
         "ph_title_es": "Ahora, en vivo",
         "ph_sub_es": "La plataforma funcionando, con datos reales del SEIA",
         "slots_es": [
@@ -237,15 +237,18 @@ Pitch.data.notes = {
             "what": "Los pasos que la ley permite en cada etapa",
             "file": "evaluador"
           }
-        ]
+        ],
+        "wall_name_es": "territoria",
+        "wall_stat_es": "proyectos reales del SEIA, en una sola plataforma",
+        "title_note_es": "Capturas de la aplicación real"
       },
       "section_es": "La solución"
     },
     "close": {
       "title_es": "Cierre",
-      "slotMs": 8000,
+      "slotMs": 10000,
       "notes_es": [
-        "Perdemos miles de millones y hay miles de empleos esperando. Con Territoria, el mismo proceso, más rápido."
+        "Dominga lleva trece años esperando. Con Territoria, el próximo proyecto no tiene por qué. Hagámoslo juntos."
       ],
       "copy_es": {
         "lines_es": [
@@ -253,7 +256,7 @@ Pitch.data.notes = {
           "<b class='yellow'>{jobs}</b> empleos de construcción esperando",
           "Podemos evitar hasta <b class='green'>US$ {save} M</b> al año"
         ],
-        "main_es": "Un expediente, tres miradas, menos espera."
+        "main_es": "Dominga lleva 13 años. El próximo proyecto no tiene por qué."
       }
     },
     "sources": {
