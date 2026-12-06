@@ -3,7 +3,7 @@
 // what the real case went through. Every number comes from the fixture; nothing is a prediction.
 import { Card, Heading, Text } from "@hif/web/ui";
 
-import { RunChip } from "./AgentPanel";
+import { RunChip } from "./RunChip";
 import { chapterAgentRows, openItems, plural, type ChapterAgentRow } from "./guideRows";
 import type { PrecedentsFixture } from "./types";
 

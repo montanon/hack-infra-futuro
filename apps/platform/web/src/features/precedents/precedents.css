@@ -1,4 +1,4 @@
-/* HIF-246 "Prueba ciega": the DIA outline read by the agent, its margin notes, the reveal pairs.
+/* HIF-246: the DIA outline the agent reviewed and its margin notes (the evaluador's guide).
    Tokens only; reduced motion zeroes the duration tokens, so every transition below stops too. */
 
 /* Status hues: tint + ink per coverage status (always shown with an icon and a word). */
@@ -62,35 +62,6 @@
     opacity var(--duration-slow) var(--ease-out);
 }
 
-/* Chapters still waiting for the agent sit back a little. */
-.hif-outline__chapter[data-read="false"] {
-  opacity: 0.7;
-}
-
-/* The foco: a lilac band with a navy rail that moves down the outline as the agent reads. */
-.hif-outline__chapter[data-focus="true"] {
-  opacity: 1;
-  background: var(--color-brand-soft);
-  border-color: var(--color-border-strong);
-  box-shadow: var(--shadow-md);
-}
-
-.hif-outline__chapter::before {
-  content: "";
-  position: absolute;
-  inset-block: var(--space-3);
-  inset-inline-start: 0;
-  width: var(--space-1);
-  border-radius: var(--radius-full);
-  background: var(--color-brand);
-  transform: scaleY(0);
-  transition: transform var(--duration-slow) var(--ease-spring);
-}
-
-.hif-outline__chapter[data-focus="true"]::before {
-  transform: scaleY(1);
-}
-
 .hif-outline__row {
   display: flex;
   flex-wrap: wrap;
@@ -132,11 +103,6 @@
   font-size: var(--text-sm);
   color: var(--color-text);
   animation: hif-rise var(--duration-base) var(--ease-out) both;
-}
-
-.hif-outline__legend--pending {
-  color: var(--color-text-subtle);
-  animation: none;
 }
 
 .hif-outline__count .hif-status-icon {

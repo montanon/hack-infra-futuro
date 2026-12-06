@@ -180,9 +180,26 @@ def _window_open(history: Sequence[CaseEvent], facts: frozenset[str], kind: Wind
     return is_open
 
 
-def _pending(history: Sequence[CaseEvent], brought: set[fsm.Event], decided: set[fsm.Event]) -> bool:
-    steps = [e.event for e in history if e.kind == "step"]
-    return sum(e in brought for e in steps) > sum(e in decided for e in steps)
+RECURSOS: Mapping[str, tuple[frozenset[str], frozenset[str]]] = {
+    "invalidacion_pending": (frozenset({fsm.Event.REQUEST_INVALIDACION}), frozenset({fsm.Event.REJECT_INVALIDACION})),
+    "reposicion_pending": (
+        frozenset({fsm.Event.FILE_REPOSICION}),
+        frozenset({fsm.Event.REJECT_REPOSICION, fsm.Event.UPHOLD_REPOSICION}),
+    ),
+}
+"""Each recurso fact, with the steps that bring a recurso and those that decide one."""
+
+
+def recursos_pending(steps: Iterable[str | None]) -> frozenset[str]:
+    """The recurso facts that hold after ``steps`` (kernel events, in order): a recurso is decided only while
+    one is pending, more brought than decided (Ley 19.880 arts. 53, 59). The case service judges a step on
+    these; the offline replay (``scripts.seia_replay``) uses the same rule, so the two agree (HIF-254)."""
+    taken = list(steps)
+    return frozenset(
+        fact
+        for fact, (brought, decided) in RECURSOS.items()
+        if sum(e in brought for e in taken) > sum(e in decided for e in taken)
+    )
 
 
 def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str], *, on: date) -> frozenset[str]:
@@ -197,6 +214,7 @@ def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str], *, on: date)
     ]
     if filings:
         given = given - frozenset(KIND_FACTS.values()) | {filings[-1]}
+    pending = recursos_pending(e.event for e in history if e.kind == "step")
     derived = {
         "participation_closed": participation_closed(history, given),
         # close_pac needs an open PAC (HIF-168, rehearsal): the PAC window is not closed.
@@ -207,11 +225,7 @@ def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str], *, on: date)
         ),
         # close_pcpi needs an open (or due) PCPI.
         "pcpi_open": not participation_closed(history, given, Window.PCPI),
-        # A recurso is decided only while one is pending: more brought than decided (Ley 19.880 arts. 53, 59).
-        "invalidacion_pending": _pending(history, {fsm.Event.REQUEST_INVALIDACION}, {fsm.Event.REJECT_INVALIDACION}),
-        "reposicion_pending": _pending(
-            history, {fsm.Event.FILE_REPOSICION}, {fsm.Event.REJECT_REPOSICION, fsm.Event.UPHOLD_REPOSICION}
-        ),
+        **{fact: fact in pending for fact in RECURSOS},
         # Ordinary rounds: the ICSARA and one complementario (RSEIA arts. 41, 43, 53; judge review J-25).
         "icsara_rounds_left": sum(e.kind == "step" and e.event == fsm.Event.ISSUE_ICSARA for e in history)
         < ICSARA_ROUNDS,
