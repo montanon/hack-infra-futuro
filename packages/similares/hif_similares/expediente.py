@@ -5,10 +5,12 @@ submodule and never parses a PDF (ADR-0014). Artifacts carry no free-text sender
 recipient: ``emisor_kind`` plus an allow-listed agency name only.
 """
 
+import json
 from dataclasses import dataclass
 from datetime import date
 from enum import StrEnum
 from pathlib import Path
+from typing import Any
 
 from hif_similares.actors import EmisorKind
 from hif_similares.themes import Theme
@@ -98,9 +100,75 @@ def available_expedientes() -> tuple[str, ...]:
     return tuple(sorted(p.stem for p in expedientes_dir.glob("*.json")))
 
 
+def _actuacion_from_json(raw: dict[str, Any]) -> Actuacion:
+    raw_date = raw["date"]
+    raw_hito = raw["hito"]
+    return Actuacion(
+        row=int(raw["row"]),
+        doc_type=str(raw["doc_type"]),
+        date=date.fromisoformat(str(raw_date)) if raw_date is not None else None,
+        folio=str(raw["folio"]) if raw["folio"] is not None else None,
+        numero_oficial=str(raw["numero_oficial"]) if raw["numero_oficial"] is not None else None,
+        emisor_kind=EmisorKind(raw["emisor_kind"]),
+        agency=str(raw["agency"]) if raw["agency"] is not None else None,
+        hito=Hito(raw_hito) if raw_hito is not None else None,
+    )
+
+
+def _problem_from_json(raw: dict[str, Any]) -> Problem:
+    return Problem(
+        id=str(raw["id"]),
+        round=int(raw["round"]),
+        actuacion_row=int(raw["actuacion_row"]),
+        theme=Theme(raw["theme"]),
+        kind=str(raw["kind"]) if raw["kind"] is not None else None,
+        detectable=bool(raw["detectable"]),
+        evidence_refs=tuple(raw["evidence_refs"]),
+        outcome=str(raw["outcome"]) if raw["outcome"] is not None else None,
+        summary=str(raw["summary"]),
+        agency=str(raw["agency"]) if raw["agency"] is not None else None,
+    )
+
+
 def load_expediente(expediente_id: str) -> Expediente:
-    """Stub until the expediente-pack task implements artifact loading."""
-    raise ExpedienteNotAvailableError(expediente_id)
+    """Load the committed artifact for ``expediente_id``, joining its two JSON files."""
+    expediente_file = DATA_DIR / "expedientes" / f"{expediente_id}.json"
+    problems_file = DATA_DIR / "problems" / f"{expediente_id}.json"
+    if not expediente_file.is_file() or not problems_file.is_file():
+        raise ExpedienteNotAvailableError(expediente_id)
+
+    raw_expediente = json.loads(expediente_file.read_text(encoding="utf-8"))
+    raw_problems = json.loads(problems_file.read_text(encoding="utf-8"))
+
+    actuaciones = tuple(_actuacion_from_json(a) for a in raw_expediente["actuaciones"])
+    hitos = {Hito(key): int(value) for key, value in raw_expediente["hitos"].items()}
+    problems = tuple(_problem_from_json(p) for p in raw_problems["problems"])
+    coverage_raw = raw_expediente["coverage"]
+    coverage = ExpedienteCoverage(
+        rows=int(coverage_raw["rows"]),
+        rows_with_date=int(coverage_raw["rows_with_date"]),
+        senders_unclassified=int(coverage_raw["senders_unclassified"]),
+        level=str(coverage_raw["level"]),
+        missing=tuple(coverage_raw["missing"]),
+    )
+    problems_coverage_raw = raw_problems["problems_coverage"]
+    problems_coverage = ProblemsCoverage(
+        mined_rows=tuple(problems_coverage_raw["mined_rows"]),
+        not_mined_rows=tuple(problems_coverage_raw["not_mined_rows"]),
+        level=str(problems_coverage_raw["level"]),
+        note=str(problems_coverage_raw["note"]),
+    )
+
+    return Expediente(
+        id=str(raw_expediente["id"]),
+        source=str(raw_expediente["source"]),
+        captured=str(raw_expediente["captured"]),
+        actuaciones=actuaciones,
+        hitos=hitos,
+        problems=problems,
+        coverage=coverage,
+        problems_coverage=problems_coverage,
+    )
 
 
 def hito_date(expediente: Expediente, hito: Hito) -> date | None:

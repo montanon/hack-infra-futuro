@@ -44,7 +44,32 @@ ORG_TOKENS: tuple[str, ...] = (
 )
 
 
+_COMPANY_SUFFIXES: tuple[str, ...] = ("SpA", "S.A.", "S.A", "LTDA", "Ltda", "EIRL", "E.I.R.L.", "Limitada")
+_MAX_PERSON_NAME_WORDS = 5
+
+
 def classify_emisor(name: str) -> tuple[EmisorKind, str | None]:
-    """Classify a manifest sender. Stub until the expediente-pack task implements it."""
-    del name
+    """Classify a manifest sender.
+
+    Returns ``(SEA, name)`` or ``(OAECA, name)`` only when ``name`` contains one of the
+    committed :data:`ORG_TOKENS`; the agency name is kept in that case because it is a public
+    body, not a person. A titular company name (recognised by a common legal-entity suffix) is
+    classified as ``TITULAR`` with no agency. Anything shaped like a person's name is
+    ``CITIZEN``; everything else, including empty input, is ``UNKNOWN``. In no case other than
+    the organisation-token match is the raw sender text returned, so no person's name leaves
+    this function.
+    """
+    name = name.strip()
+    if not name:
+        return EmisorKind.UNKNOWN, None
+    for token in ORG_TOKENS:
+        if token in name:
+            if "Servicio Evaluación Ambiental" in name:
+                return EmisorKind.SEA, name
+            return EmisorKind.OAECA, name
+    if any(suffix in name for suffix in _COMPANY_SUFFIXES):
+        return EmisorKind.TITULAR, None
+    words = name.split()
+    if 1 < len(words) <= _MAX_PERSON_NAME_WORDS and all(word[:1].isupper() for word in words):
+        return EmisorKind.CITIZEN, None
     return EmisorKind.UNKNOWN, None
