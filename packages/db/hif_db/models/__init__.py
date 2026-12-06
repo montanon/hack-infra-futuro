@@ -35,6 +35,7 @@ from hif_db.models.evaluation import (
     PronouncementPas,
 )
 from hif_db.models.geodata import GeoFeature, GeoFeaturePart, GeoLayer, ProjectPart
+from hif_db.models.icsara_answer import IcsaraAnswer
 from hif_db.models.items import Base, Item
 from hif_db.models.notification import (
     AppUser,
@@ -93,6 +94,7 @@ __all__ = [
     "GoldSet",
     "Holiday",
     "Icsara",
+    "IcsaraAnswer",
     "ImportRun",
     "Item",
     "Notification",

@@ -154,6 +154,48 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/cases/{case_id}/icsara/{icsara_id}/answers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Icsara Answers
+     * @description The titular's answers to one of the case's ICSARAs (HIF-213): the titular's draft, and what the
+     *     evaluador reads.
+     */
+    get: operations["listIcsaraAnswers"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/cases/{case_id}/icsara/{icsara_id}/answers/{observation_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Save Icsara Answer
+     * @description Save the titular's answer to one observation, replacing any earlier one; blank text clears it.
+     *     Returns all the case's answers to the ICSARA, as the GET would.
+     */
+    put: operations["saveIcsaraAnswer"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/cases/{case_id}/participation": {
     parameters: {
       query?: never;
@@ -519,6 +561,26 @@ export interface components {
       numero_oficial: string | null;
       /** Row */
       row: number;
+    };
+    /** AnswerIn */
+    AnswerIn: {
+      /**
+       * Text
+       * @description Blank text clears the answer.
+       */
+      text: string;
+    };
+    /** AnswerOut */
+    AnswerOut: {
+      /** Observation Id */
+      observation_id: number;
+      /** Text */
+      text: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
     };
     /** CaseDocumentOut */
     CaseDocumentOut: {
@@ -1016,6 +1078,14 @@ export interface components {
       date: string;
       /** Expediente */
       expediente: string;
+    };
+    /** IcsaraAnswersOut */
+    IcsaraAnswersOut: {
+      /**
+       * Answers
+       * @description The case's answers, in the observations' order; unanswered ones are absent.
+       */
+      answers: components["schemas"]["AnswerOut"][];
     };
     /** IcsaraOut */
     IcsaraOut: {
@@ -2009,6 +2079,138 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
+      };
+    };
+  };
+  listIcsaraAnswers: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: number;
+        icsara_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IcsaraAnswersOut"];
+        };
+      };
+      /** @description No valid Cognito access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Only the titular writes the answers; the titular and the evaluador read them */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No such case, or the ICSARA or observation is not the case's */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Authentication is not configured, or Cognito is unreachable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  saveIcsaraAnswer: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: number;
+        icsara_id: number;
+        observation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AnswerIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IcsaraAnswersOut"];
+        };
+      };
+      /** @description No valid Cognito access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Only the titular writes the answers; the titular and the evaluador read them */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No such case, or the ICSARA or observation is not the case's */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The case is a real expediente (replay), which is read-only */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Authentication is not configured, or Cognito is unreachable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };
