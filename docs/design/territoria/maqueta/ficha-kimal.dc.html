@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Territoria · Ficha del proyecto Kimal–Lo Aguirre</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#0F5BA8}a:hover{color:#0B3B6E}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Roboto, Arial, sans-serif; color: #1B2430; background: #FFFFFF; min-height: 100vh">
+
+<header style="background: #0B3B6E; color: #FFFFFF">
+<div style="max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 12H40M24 12V38" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" fill="none"></path><circle cx="8" cy="12" r="5" fill="#0B3B6E" stroke="#FFFFFF" stroke-width="3"></circle><circle cx="24" cy="12" r="5" fill="#0B3B6E" stroke="#FFFFFF" stroke-width="3"></circle><circle cx="40" cy="12" r="5" fill="#0B3B6E" stroke="#FFFFFF" stroke-width="3"></circle><circle cx="24" cy="40" r="5.5" fill="#E2363F"></circle></svg>
+<span style="font-size: 22px; font-weight: 700; letter-spacing: 0.2px">Territoria</span>
+</div>
+<nav style="display: flex; flex-wrap: wrap; gap: 20px; font-size: 15px">
+<a href="#mapa" style="color: #FFFFFF; text-decoration: none">Mapa de proyectos</a>
+<a href="#participar" style="color: #FFFFFF; text-decoration: none">Cómo participar</a>
+<a href="#ayuda" style="color: #FFFFFF; text-decoration: none">Ayuda</a>
+</nav>
+<div role="group" aria-label="Ver como" style="display: flex; background: #FFFFFF; border-radius: 999px; padding: 4px; gap: 4px">
+<sc-for list="{{roles}}" as="r" hint-placeholder-count="3">
+<button onClick="{{r.pick}}" style="{{r.style}}">{{r.label}}</button>
+</sc-for>
+</div>
+</div>
+</header>
+
+<main style="max-width: 1200px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 24px">
+
+<p style="margin: 0; font-size: 14px; color: #55606E"><a href="#mapa">Mapa</a> › Antofagasta a Región Metropolitana › Kimal–Lo Aguirre</p>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="background: #E3F1E8; color: #1E6B3E; font-size: 13px; font-weight: 500; padding: 6px 12px; border-radius: 999px">Aprobado · en construcción</span>
+<span style="background: #EEF2F7; color: #33404F; font-size: 13px; padding: 6px 12px; border-radius: 999px">Estudio de Impacto Ambiental (EIA)</span>
+<span style="background: #EEF2F7; color: #33404F; font-size: 13px; padding: 6px 12px; border-radius: 999px">Energía</span>
+<span style="background: #EEF2F7; color: #33404F; font-size: 13px; padding: 6px 12px; border-radius: 999px">5 regiones · 28 comunas</span>
+</div>
+<h1 style="margin: 0; font-size: 34px; line-height: 1.2; color: #0B3B6E">Línea de transmisión Kimal – Lo Aguirre</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.5; max-width: 820px; color: #33404F">Una línea eléctrica de 1.346 km que llevará energía solar y eólica desde Antofagasta hasta la Región Metropolitana. Inversión de US$ 1.500 millones.</p>
+</section>
+
+<section aria-labelledby="t-avance" style="border: 1px solid #DDE3EA; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 20px">
+<h2 id="t-avance" style="margin: 0; font-size: 20px; color: #0B3B6E">¿En qué va?</h2>
+<ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="7">
+<li style="display: flex; flex-direction: column; gap: 6px">
+<div style="{{s.bar}}"></div>
+<span style="font-size: 14px; font-weight: 500">{{s.name}}</span>
+<span style="font-size: 13px; color: #55606E">{{s.date}}</span>
+</li>
+</sc-for>
+</ol>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+<div style="background: #F5F7FA; border-radius: 10px; padding: 16px"><div style="font-size: 28px; font-weight: 700; color: #0B3B6E">735 días</div><div style="font-size: 14px; color: #55606E">Tiempo real en evaluación ambiental</div></div>
+<div style="background: #F5F7FA; border-radius: 10px; padding: 16px"><div style="font-size: 28px; font-weight: 700; color: #33404F">120–180</div><div style="font-size: 14px; color: #55606E">Días hábiles que fija la ley (6 a 9 meses)</div></div>
+<div style="background: #F5F7FA; border-radius: 10px; padding: 16px"><div style="font-size: 28px; font-weight: 700; color: #33404F">2 rondas</div><div style="font-size: 14px; color: #55606E">De preguntas (ICSARA) y respuestas (Adenda)</div></div>
+</div>
+<p style="margin: 0; font-size: 13px; color: #55606E">Fuente: expediente SEIA del proyecto. <a href="#fuente">Ver fuente</a></p>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px">
+<article style="border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px; color: #0B3B6E">¿Qué es?</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.5">La primera línea de corriente continua de Chile. Transportará hasta 3.000 MW de energía renovable del norte a los centros de consumo.</p>
+<a href="#fuente" style="font-size: 14px">Ver fuente</a>
+</article>
+<article style="border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px; color: #0B3B6E">¿Dónde pasa?</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.5">De la subestación Kimal (María Elena) a Lo Aguirre (Pudahuel), con 2.691 torres.</p>
+<label for="dir" style="font-size: 14px; font-weight: 500">¿Pasa cerca de mí?</label>
+<div style="display: flex; gap: 8px"><input id="dir" type="text" placeholder="Escribe tu dirección" style="flex: 1; min-width: 0; font-size: 15px; padding: 10px 12px; border: 1px solid #B9C3CF; border-radius: 8px"><button style="background: #0B3B6E; color: #FFFFFF; border: none; border-radius: 8px; padding: 0 16px; font-size: 15px; min-height: 44px">Buscar</button></div>
+</article>
+<article style="border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px; color: #0B3B6E">¿Qué podría cambiar?</h2>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 15px">
+<li style="display: flex; justify-content: space-between; gap: 8px"><span>Fauna, especialmente aves</span><span style="color: #9A5B00; font-weight: 500">Significativo</span></li>
+<li style="display: flex; justify-content: space-between; gap: 8px"><span>Comunidades indígenas (7 grupos)</span><span style="color: #9A5B00; font-weight: 500">Significativo</span></li>
+<li style="display: flex; justify-content: space-between; gap: 8px"><span>Flora y vegetación</span><span style="color: #55606E">Evaluado</span></li>
+<li style="display: flex; justify-content: space-between; gap: 8px"><span>Paisaje</span><span style="color: #55606E">Evaluado</span></li>
+</ul>
+<a href="#fuente" style="font-size: 14px">Ver fuente</a>
+</article>
+<article style="border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px; color: #0B3B6E">¿Qué compromete la empresa?</h2>
+<ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.45">
+<li>Proteger los nidos de aves en categoría de conservación</li>
+<li>Cumplir los acuerdos de la consulta indígena</li>
+<li>[Otras medidas del informe final]</li>
+</ul>
+<a href="#fuente" style="font-size: 14px">Ver fuente</a>
+</article>
+</section>
+
+<section aria-labelledby="t-rol" style="background: #F5F7FA; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 id="t-rol" style="margin: 0; font-size: 20px; color: #0B3B6E">{{panelTitle}}</h2>
+<sc-if value="{{isVecino}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; font-size: 15px; line-height: 1.5">La participación ciudadana de este proyecto ya cerró. Participaron 2.200 personas en 183 actividades en 32 comunas, con 16.700 observaciones.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px"><a href="#respuestas" style="background: #0B3B6E; color: #FFFFFF; text-decoration: none; padding: 12px 18px; border-radius: 8px; font-size: 15px">Ver respuestas a las observaciones</a><a href="#cercanos" style="border: 1px solid #0B3B6E; color: #0B3B6E; text-decoration: none; padding: 12px 18px; border-radius: 8px; font-size: 15px">Proyectos abiertos cerca de mí</a></div>
+</sc-if>
+<sc-if value="{{isEmpresa}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 15px; line-height: 1.5">Observaciones que recibieron proyectos similares, para responderlas antes de ingresar:</p>
+<ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 15px">
+<li>Detallar caminos de acceso y plazas de tendido en sectores sensibles (ej.: torres 1797 y 1798, Región de Coquimbo). <a href="#fuente">1er ICSARA</a></li>
+<li>[Observación probable 2, con su fuente]</li>
+<li>[Observación probable 3, con su fuente]</li>
+</ul>
+</sc-if>
+<sc-if value="{{isEvaluador}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 15px; line-height: 1.5">Revisión previa del estudio (pre-revisado, no es una decisión oficial):</p>
+<ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 15px">
+<li>Información faltante: [ítem, con su fuente]</li>
+<li>Inconsistencias: [ítem, con su fuente]</li>
+<li>Servicios que deben pronunciarse: SAG, DGA, Seremi de Salud, municipios del trazado</li>
+</ul>
+</sc-if>
+</section>
+
+<section id="participar" aria-labelledby="t-part" style="border: 1px solid #DDE3EA; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 id="t-part" style="margin: 0; font-size: 20px; color: #0B3B6E">Así se participa en Territoria</h2>
+<p style="margin: 0; font-size: 15px; color: #55606E">Cuando un proyecto tiene participación abierta, ves cuántos días quedan y te guiamos paso a paso.</p>
+<div style="font-size: 15px; font-weight: 500">1. ¿Qué te preocupa?</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{topics}}" as="t" hint-placeholder-count="6">
+<button onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+</sc-for>
+</div>
+<div style="font-size: 15px; font-weight: 500">2. Lo que dice el proyecto sobre {{topicName}}</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; background: #F5F7FA; border-radius: 8px; padding: 12px 14px">[Resumen en lenguaje simple del capítulo del estudio sobre este tema, con enlace a la fuente]</p>
+<label for="obs" style="font-size: 15px; font-weight: 500">3. Escribe tu observación</label>
+<textarea id="obs" rows="3" placeholder="Cuéntanos tu preocupación con tus palabras" style="font-family: inherit; font-size: 15px; padding: 12px; border: 1px solid #B9C3CF; border-radius: 8px; resize: vertical"></textarea>
+<div><button style="background: #0B3B6E; color: #FFFFFF; border: none; border-radius: 8px; padding: 12px 20px; font-size: 15px; min-height: 44px">Revisar y enviar</button></div>
+</section>
+
+<p style="margin: 0 0 24px; font-size: 13px; color: #55606E">Territoria muestra información pública del SEIA en lenguaje simple. Cada dato enlaza a su fuente. No reemplaza al Servicio de Evaluación Ambiental.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1760}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { role: 'vecino', topic: 'agua' }; }
+  renderVals() {
+    const role = this.state.role;
+    const roleDefs = [['vecino', 'Vecino'], ['empresa', 'Empresa'], ['evaluador', 'Evaluador']];
+    const roles = roleDefs.map(([id, label]) => ({
+      label,
+      pick: () => this.setState({ role: id }),
+      style: 'border: none; border-radius: 999px; padding: 8px 14px; font-size: 14px; min-height: 36px; cursor: pointer; ' + (role === id ? 'background: #0B3B6E; color: #FFFFFF; font-weight: 500' : 'background: transparent; color: #0B3B6E')
+    }));
+    const stepDefs = [['Ingreso', 'Oct 2023', 'done'], ['Preguntas 1', '2024', 'done'], ['Adenda', 'Nov 2024', 'done'], ['Preguntas 2', '2025', 'done'], ['Decisión (RCA)', 'Nov 2025', 'done'], ['Construcción', '22% avance', 'now'], ['Fiscalización', 'Desde 2029', 'next']];
+    const steps = stepDefs.map(([name, date, st]) => ({
+      name, date,
+      bar: 'height: 8px; border-radius: 4px; background: ' + (st === 'done' ? '#1E7D46' : st === 'now' ? '#0F5BA8' : '#DDE3EA')
+    }));
+    const topicDefs = [['agua', 'Agua'], ['fauna', 'Fauna'], ['ruido', 'Ruido'], ['paisaje', 'Paisaje'], ['transito', 'Tránsito'], ['patrimonio', 'Patrimonio']];
+    const topic = this.state.topic;
+    const topics = topicDefs.map(([id, label]) => ({
+      label,
+      pick: () => this.setState({ topic: id }),
+      style: 'border: 1px solid #0B3B6E; border-radius: 999px; padding: 10px 16px; font-size: 15px; min-height: 44px; cursor: pointer; ' + (topic === id ? 'background: #0B3B6E; color: #FFFFFF' : 'background: #FFFFFF; color: #0B3B6E')
+    }));
+    const topicName = (topicDefs.find(t => t[0] === topic) || topicDefs[0])[1].toLowerCase();
+    const titles = { vecino: 'Participación ciudadana', empresa: 'Vista empresa: observaciones probables', evaluador: 'Vista evaluador: revisión previa' };
+    return { roles, steps, topics, topicName, panelTitle: titles[role], isVecino: role === 'vecino', isEmpresa: role === 'empresa', isEvaluador: role === 'evaluador' };
+  }
+}
+</script>
+</body>
+</html>
