@@ -4,6 +4,7 @@ Inkling is reached through a mocked HTTP transport that speaks OpenAI's Chat Com
 so these tests exercise the real provider, SDK retries and Pydantic AI parsing.
 """
 
+import asyncio
 import json
 from collections.abc import Callable, Iterator, Mapping
 from pathlib import Path
@@ -27,6 +28,17 @@ Handler = Callable[[httpx2.Request], httpx2.Response]
 class Footprint(BaseModel):
     comuna: str
     hectares: float
+
+
+@pytest.fixture(autouse=True)
+def run_sync_event_loop() -> Iterator[None]:
+    """``run_sync`` creates an event loop, sets it as current and never closes it; a loop left for the
+    garbage collector raises a ResourceWarning in whatever test runs then. Give it one we close."""
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+    yield
+    asyncio.set_event_loop(None)
+    loop.close()
 
 
 @pytest.fixture
