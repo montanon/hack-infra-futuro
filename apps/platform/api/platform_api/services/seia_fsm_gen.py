@@ -1,4 +1,4 @@
-# GENERATED from formal/lean (sha256 563f9554cd71b79b4ca618a4205a01a033968cfb26e9ce06f02284858054ac30) by scripts/gen_fsm.py.
+# GENERATED from formal/lean (sha256 6d135a68e1d7730992d82b29a9accb22d4b5b11de6084147b44ad7e173c191df) by scripts/gen_fsm.py.
 # Do not edit: change the Lean table and run `make gen-fsm` (ADR-0018).
 """The SEIA workflow kernel, generated from the Lean transition table (ADR-0018)."""
 
@@ -202,7 +202,7 @@ TERMINAL: frozenset[State] = frozenset(
 CLOCK_STOPPED: frozenset[State] = frozenset({State.AWAITING_ADENDA, State.NEW_PARTICIPATION_ROUND})
 """States in which the legal clock does not run."""
 
-KERNEL_SHA256: str = "563f9554cd71b79b4ca618a4205a01a033968cfb26e9ce06f02284858054ac30"
+KERNEL_SHA256: str = "6d135a68e1d7730992d82b29a9accb22d4b5b11de6084147b44ad7e173c191df"
 """The sha256 of the Lean sources this file was generated from; filled in by scripts/gen_fsm.py."""
 
 TABLE: tuple[Transition, ...] = (
@@ -587,7 +587,7 @@ TABLE: tuple[Transition, ...] = (
         Event.AGENCY_REPORT,
         Actor.OAECA,
         State.ADMITTED,
-        "Ley 19.300 arts. 8, 9 ter; RSEIA art. 107",
+        "Ley 19.300 art. 9; RSEIA arts. 35, 40, 47, 52",
         (),
         False,
     ),
@@ -596,9 +596,27 @@ TABLE: tuple[Transition, ...] = (
         Event.AGENCY_REPORT,
         Actor.OAECA,
         State.ADENDA_REVIEW,
-        "Ley 19.300 arts. 8, 9 ter; RSEIA art. 107",
+        "Ley 19.300 art. 9; RSEIA arts. 35, 40, 47, 52",
         (),
         False,
+    ),
+    Transition(
+        State.AWAITING_ADENDA,
+        Event.AGENCY_REPORT,
+        Actor.OAECA,
+        State.AWAITING_ADENDA,
+        "Ley 19.300 art. 9; RSEIA arts. 35, 47 (the norms are silent on this state)",
+        (),
+        True,
+    ),
+    Transition(
+        State.NEW_PARTICIPATION_ROUND,
+        Event.AGENCY_REPORT,
+        Actor.OAECA,
+        State.NEW_PARTICIPATION_ROUND,
+        "Ley 19.300 art. 9; RSEIA arts. 35, 47 (the norms are silent on this state)",
+        (),
+        True,
     ),
     Transition(
         State.FILED,
