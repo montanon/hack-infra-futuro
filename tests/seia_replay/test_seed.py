@@ -16,7 +16,7 @@ from platform_api.services import cases
 from platform_api.services.seia_fsm_gen import Actor, Event, State
 from scripts.seia_replay.replay import CASES, Case, Outcome
 from scripts.seia_replay.seed import SIMULATION_REASON, SeedError, Simulation, Window, seed_case
-from tests.seia_replay.manifests import DIA_HAPPY, write_manifest
+from tests.seia_replay.manifests import DIA_HAPPY, row, write_manifest
 
 SEIA_ID = "100"
 
@@ -231,3 +231,25 @@ def test_a_gold_key_repeated_is_stored_once(
     report = seed_case(session, data, SEIA_ID, {(SEIA_ID, 1): gold})
     assert report.observations == 1
     assert session.scalar(select(func.count()).select_from(Observation)) == 1
+
+
+def test_the_seed_takes_every_step_the_replay_accepts_on_a_record_with_a_decided_reposicion(
+    session: Session, synthetic: tuple[Path, dict[tuple[str, int], Path]], expediente: Expediente
+) -> None:
+    """Cerrillos (HIF-254): the replay must judge a recurso's decision on the facts the case service derives,
+    or the seed is refused at that step and the whole demo rolls back."""
+    data, gold = synthetic
+    write_manifest(
+        data,
+        f"{SEIA_ID}-recursos.txt",
+        [
+            "## 901 Recurso de Reposición; appeals tab: filed 01/09/2024, Resuelto (Rechazado)",
+            row(1, "Recurso de Reposición", "01/09/2024 10:00:00"),
+            row(2, "Resolución rechaza recurso de reposición", "01/10/2024 10:00:00"),
+        ],
+    )
+
+    report = seed_case(session, data, SEIA_ID, gold)
+
+    assert report.steps_taken == report.steps_total
+    assert report.state is State.RCA_FIRM_FAVOURABLE
