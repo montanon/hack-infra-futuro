@@ -1,0 +1,54 @@
+/* Design tokens: the ONLY place with colours, fonts and motion constants.
+   Swap the visual identity by replacing this folder (see README.md, "Cambiar el tema").
+   Placeholder identity: dark background, blue and yellow accents (3Blue1Brown-like).
+   Palette: the manim community palette (MIT). */
+:root {
+  --c-bg: #0b0e14;
+  --c-bg-2: #131a26;
+  --c-surface: #1a2332;
+  --c-line: #2c3a52;
+  --c-fg: #f2f5fa;
+  --c-muted: #9aa8c0;
+  --c-blue: #58c4dd;
+  --c-yellow: #f7d96f;
+  --c-red: #fc6255;
+  --c-green: #83c167;
+  --c-accent: var(--c-blue);
+  --c-accent-2: var(--c-yellow);
+  --c-ok: var(--c-green);
+  --c-warn: var(--c-yellow);
+  --c-bad: var(--c-red);
+  --c-ocean: #0d1b2e;
+  --c-land: #1f3350;
+  --c-land-line: #5d7fae;
+  --c-glow: rgba(88, 196, 221, 0.35);
+  --c-black: #000000;
+  --c-shade: rgba(5, 8, 14, 0.72);
+
+  --font-display: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --text-xs: 24px;
+  --text-sm: 28px;
+  --text-md: 34px;
+  --text-lg: 48px;
+  --text-xl: 72px;
+  --text-xxl: 120px;
+  --weight-bold: 700;
+
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 40px;
+  --space-5: 64px;
+
+  --dur-fast: 200ms;
+  --dur-mid: 600ms;
+  --dur-slow: 1200ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --radius: 14px;
+  --glow: 0 0 40px var(--c-glow);
+}
