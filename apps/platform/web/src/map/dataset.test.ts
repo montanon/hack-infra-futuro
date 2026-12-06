@@ -3,14 +3,27 @@ import { describe, expect, it, vi } from "vitest";
 import { loadProjectDataset, toProjects, yearRange } from "@/map/dataset";
 
 const GOOD_PAYLOAD = {
-  columns: ["id", "name", "lon", "lat", "instrument", "status", "comuna", "sector", "year"],
+  columns: [
+    "id",
+    "name",
+    "lon",
+    "lat",
+    "instrument",
+    "status",
+    "comuna",
+    "sector",
+    "year",
+    "location_suspect",
+  ],
   comunas: ["Cerrillos", "Arica"],
   sectors: ["Energía"],
   rows: [
-    [1, "Parque Fotovoltaico", -70.7, -33.5, "DIA", "aprobado", 0, 0, 2020],
-    [2, "Planta Desaladora", -70.3, -18.5, "EIA", "no_aprobado", 1, null, null],
-    [3, "Sin ícono", -70.1, -20, "DIA", null, null, null, 1999],
-    [4, "Sin estilo alguno", -70.0, -21.0, null, null, null, null, null],
+    [1, "Parque Fotovoltaico", -70.7, -33.5, "DIA", "aprobado", 0, 0, 2020, false],
+    [2, "Planta Desaladora", -70.3, -18.5, "EIA", "no_aprobado", 1, null, null, false],
+    [3, "Sin ícono", -70.1, -20, "DIA", null, null, null, 1999, false],
+    [4, "Sin estilo alguno", -70.0, -21.0, null, null, null, null, null, false],
+    // The Mirador Santa Sofía defect (HIF-70): continental land use in the open Pacific.
+    [5, "Mirador Santa Sofía", -76.547776, -33.361024, "DIA", "aprobado", 0, 0, 2021, true],
   ],
 };
 
@@ -25,6 +38,7 @@ const GOOD_MANIFEST = {
     },
     { publisher: "SMA", licence: "cc-nc", attribution: "Superintendencia del Medio Ambiente" },
   ],
+  counts: { total: 5, location_suspect: 1 },
 };
 
 function fetchJsonFor(payload: unknown, manifest: unknown): (path: string) => Promise<unknown> {
@@ -72,6 +86,12 @@ describe("toProjects", () => {
     expect(noStyle.status).toBe("unknown");
   });
 
+  it("excludes rows the pipeline flagged as location_suspect from what the map draws", () => {
+    const projects = toProjects(GOOD_PAYLOAD);
+    expect(projects).toHaveLength(4);
+    expect(projects.find((p) => p.id === 5)).toBeUndefined();
+  });
+
   it("fails loudly (an empty array) when the columns have changed shape", () => {
     const changed = { ...GOOD_PAYLOAD, columns: ["id", "name", "lon", "lat"] };
     expect(toProjects(changed)).toEqual([]);
@@ -96,6 +116,17 @@ describe("loadProjectDataset", () => {
   it("rejects when the dataset's shape has changed, instead of returning an empty map", async () => {
     const changed = { ...GOOD_PAYLOAD, columns: ["id", "name"] };
     await expect(loadProjectDataset(fetchJsonFor(changed, GOOD_MANIFEST))).rejects.toThrow();
+  });
+
+  it("surfaces the manifest's count of rows hidden pending location verification", async () => {
+    const dataset = await loadProjectDataset(fetchJsonFor(GOOD_PAYLOAD, GOOD_MANIFEST));
+    expect(dataset.locationSuspectCount).toBe(1);
+  });
+
+  it("rejects a manifest that carries no suspect-location count", async () => {
+    const noCounts: Record<string, unknown> = { ...GOOD_MANIFEST };
+    delete noCounts.counts;
+    await expect(loadProjectDataset(fetchJsonFor(GOOD_PAYLOAD, noCounts))).rejects.toThrow();
   });
 
   it("rejects when the manifest is missing or malformed", async () => {

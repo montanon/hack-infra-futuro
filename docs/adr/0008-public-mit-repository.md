@@ -7,7 +7,7 @@ The repository is shared widely and may be public. Any file in it may be read by
 
 ## Decision
 We will license the code under MIT and treat every commit as public: no credentials, no
-customer data, no internal URLs. Secrets live in `.env` (git-ignored, `.env.example`
+internal URLs (ADR-0024 dropped the customer-data ban: all project data is public). Secrets live in `.env` (git-ignored, `.env.example`
 committed) or in the CI secret store.
 
 ## Alternatives considered
