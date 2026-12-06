@@ -1,10 +1,15 @@
 import { act } from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ChileMap } from "@/components/ChileMap";
 import { CHILE_FLY_WAYPOINTS, INITIAL_PITCH, MIN_ZOOM, TERRAIN_SOURCE_ID } from "@/map/mapStyle";
-import { COLOR_RELIEF_LAYER_ID, HILLSHADE_LAYER_ID, HILLSHADE_SOURCE_ID } from "@/map/relief";
+import {
+  COLOR_RELIEF_LAYER_ID,
+  HILLSHADE_LAYER_ID,
+  HILLSHADE_SOURCE_ID,
+  MAX_INTENSITY,
+} from "@/map/relief";
 
 import { FakeMap, FakeNavigationControl, instances } from "@/test/fakeMaplibre";
 
@@ -114,112 +119,51 @@ describe("ChileMap", () => {
     expect(relief.every((entry) => entry.before === "building")).toBe(true);
   });
 
-  it("hides and restores the relief layers from the toggle, without rebuilding the map", () => {
+  it("keeps the shaded relief always on at maximum intensity, with no controls", () => {
     render(<ChileMap />);
     const map = lastMap();
     act(() => {
       map.emit("load");
     });
-    const built = instances.length;
-    const toggle = screen.getByRole("checkbox", { name: /shaded relief/i });
 
-    fireEvent.click(toggle);
-    const hidden = map.layoutCalls
-      .filter((c) => c.value === "none" && !c.id.startsWith("env-"))
-      .map((c) => c.id);
-    expect(hidden).toEqual([COLOR_RELIEF_LAYER_ID, HILLSHADE_LAYER_ID]);
-
-    fireEvent.click(toggle);
-    expect(map.layoutCalls.filter((c) => !c.id.startsWith("env-")).at(-1)).toMatchObject({
-      value: "visible",
+    // Fixed configuration, not user state: there is nothing to toggle or slide.
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("slider")).not.toBeInTheDocument();
+    expect(
+      map.layoutCalls.filter((c) => [COLOR_RELIEF_LAYER_ID, HILLSHADE_LAYER_ID].includes(c.id))
+    ).toEqual([
+      { id: COLOR_RELIEF_LAYER_ID, name: "visibility", value: "visible" },
+      { id: HILLSHADE_LAYER_ID, name: "visibility", value: "visible" },
+    ]);
+    expect(map.paintCalls).toContainEqual({
+      id: HILLSHADE_LAYER_ID,
+      name: "hillshade-exaggeration",
+      value: MAX_INTENSITY,
     });
     // Re-styling the live map, not tearing it down and loading every tile again.
-    expect(instances.length).toBe(built);
+    expect(instances.length).toBe(1);
     expect(map.removed).toBe(false);
   });
 
-  it("re-shades through a paint property when the intensity changes", () => {
+  it("never shows a debug camera readout, even after the camera moves", async () => {
     render(<ChileMap />);
     const map = lastMap();
     act(() => {
       map.emit("load");
     });
-
-    fireEvent.change(screen.getByRole("slider", { name: /intensity/i }), {
-      target: { value: "0.9" },
-    });
-
-    expect(map.paintCalls.at(-1)).toEqual({
-      id: HILLSHADE_LAYER_ID,
-      name: "hillshade-exaggeration",
-      value: 0.9,
-    });
-  });
-
-  it("reads the camera back out after a move, so the invisible constrain can be seen", async () => {
-    render(<ChileMap />);
-    const map = lastMap();
     act(() => {
-      map.emit("load");
+      map.emit("move");
     });
-
+    // A frame for any coalesced listener to fire: the readout used to land on the next one.
+    await act(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => {
+            resolve();
+          })
+        )
+    );
     expect(screen.queryByTestId("camera-readout")).not.toBeInTheDocument();
-    act(() => {
-      map.emit("move");
-    });
-
-    const readout = await screen.findByTestId("camera-readout");
-    expect(readout).toHaveTextContent("6.23");
-    expect(readout).toHaveTextContent("-70.669, -33.449");
-    expect(readout).not.toHaveTextContent("clamped");
-  });
-
-  it("says so when the constrain is holding the centre against an edge", async () => {
-    render(<ChileMap />);
-    const map = lastMap();
-    act(() => {
-      map.emit("load");
-    });
-
-    // The east edge of CHILE_BOUNDS: dragging further does nothing and the map looks stuck.
-    map.camera = { ...map.camera, lng: -66, zoom: MIN_ZOOM };
-    act(() => {
-      map.emit("move");
-    });
-
-    const readout = await screen.findByTestId("camera-readout");
-    expect(readout).toHaveTextContent("clamped");
-    expect(readout).toHaveTextContent("floor");
-  });
-
-  it("coalesces a burst of move events into one read, so dragging does not thrash", async () => {
-    render(<ChileMap />);
-    const map = lastMap();
-    act(() => {
-      map.emit("load");
-    });
-
-    // A drag fires `move` continuously; reading the camera per event would re-render on top
-    // of the terrain's own render loop.
-    act(() => {
-      for (let i = 0; i < 20; i++) map.emit("move");
-    });
-    expect(map.cameraReads).toBe(0);
-
-    await screen.findByTestId("camera-readout");
-    expect(map.cameraReads).toBe(1);
-  });
-
-  it("stops listening for moves when it unmounts", () => {
-    const { unmount } = render(<ChileMap />);
-    const map = lastMap();
-    act(() => {
-      map.emit("load");
-    });
-
-    unmount();
-    // A `move` arriving during teardown must not reach a component that is gone.
-    expect(map.listenerCount("move")).toBe(0);
   });
 
   it("shows an explicit error when the basemap fails before load", () => {

@@ -39,10 +39,122 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/similares": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Similares */
+    get: operations["listSimilares"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** ActuacionOut */
+    ActuacionOut: {
+      /** Agency */
+      agency: string | null;
+      /** Date */
+      date: string | null;
+      /** Doc Type */
+      doc_type: string;
+      /** Emisor Kind */
+      emisor_kind: string;
+      /** Folio */
+      folio: string | null;
+      /** Hito */
+      hito: string | null;
+      /** Numero Oficial */
+      numero_oficial: string | null;
+      /** Row */
+      row: number;
+    };
+    /** CatalogEntryOut */
+    CatalogEntryOut: {
+      /** Citations */
+      citations: components["schemas"]["CitationOut"][];
+      /** Kind */
+      kind: string | null;
+      /** N Expedientes */
+      n_expedientes: number;
+      /** N Problems */
+      n_problems: number;
+      /** Theme */
+      theme: string;
+    };
+    /** CitationOut */
+    CitationOut: {
+      /** Actuacion Row */
+      actuacion_row: number;
+      /** Expediente */
+      expediente: string;
+      /** Problem Id */
+      problem_id: string | null;
+    };
+    /** CitedNumberOut */
+    CitedNumberOut: {
+      /** Citations */
+      citations: components["schemas"]["CitationOut"][];
+      /** Value */
+      value: number;
+    };
+    /** CoverageOut */
+    CoverageOut: {
+      /** Considered */
+      considered: number;
+      /** Nota */
+      nota: string;
+      /** Sin Expediente */
+      sin_expediente: string[];
+      /** Sin Problemas */
+      sin_problemas: string[];
+      /** Stage */
+      stage: number;
+      /** Widened */
+      widened: string[];
+    };
+    /** ExpedienteCoverageOut */
+    ExpedienteCoverageOut: {
+      /** Level */
+      level: string;
+      /** Missing */
+      missing: string[];
+      /** Rows */
+      rows: number;
+      /** Rows With Date */
+      rows_with_date: number;
+      /** Senders Unclassified */
+      senders_unclassified: number;
+    };
+    /** ExpedienteOut */
+    ExpedienteOut: {
+      /** Actuaciones */
+      actuaciones: components["schemas"]["ActuacionOut"][];
+      /** Captured */
+      captured: string;
+      coverage: components["schemas"]["ExpedienteCoverageOut"];
+      /** Hitos */
+      hitos: {
+        [key: string]: number;
+      };
+      /** Id */
+      id: string;
+      /** Problems */
+      problems: components["schemas"]["ProblemOut"][];
+      problems_coverage: components["schemas"]["ProblemsCoverageOut"];
+      /** Source */
+      source: string;
+    };
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
@@ -54,6 +166,19 @@ export interface components {
       database: string;
       /** Status */
       status: string;
+    };
+    /**
+     * HitoDateOut
+     * @description One expediente's date for a hito. An object, not a pair: JSON array tuples confuse clients.
+     */
+    HitoDateOut: {
+      /**
+       * Date
+       * Format: date
+       */
+      date: string;
+      /** Expediente */
+      expediente: string;
     };
     /** ItemCreate */
     ItemCreate: {
@@ -71,6 +196,105 @@ export interface components {
       id: number;
       /** Name */
       name: string;
+    };
+    /**
+     * OutcomePrevalenceOut
+     * @description How often the similars reached an outcome class, with the expediente ids behind the fraction.
+     */
+    OutcomePrevalenceOut: {
+      /** Citations */
+      citations: string[];
+      /** Fraction */
+      fraction: number;
+      /** Label */
+      label: string;
+    };
+    /** PredictionOut */
+    PredictionOut: {
+      dias_hasta_rca: components["schemas"]["CitedNumberOut"] | null;
+      icsara_rounds: components["schemas"]["CitedNumberOut"] | null;
+      /** Note */
+      note: string;
+      /** Outcome Prevalence */
+      outcome_prevalence: components["schemas"]["OutcomePrevalenceOut"][];
+      /** Problemas Esperados */
+      problemas_esperados: components["schemas"]["CatalogEntryOut"][];
+    };
+    /** ProblemOut */
+    ProblemOut: {
+      /** Actuacion Row */
+      actuacion_row: number;
+      /** Agency */
+      agency: string | null;
+      /** Detectable */
+      detectable: boolean;
+      /** Evidence Refs */
+      evidence_refs: string[];
+      /** Id */
+      id: string;
+      /** Kind */
+      kind: string | null;
+      /** Outcome */
+      outcome: string | null;
+      /** Round */
+      round: number;
+      /** Summary */
+      summary: string;
+      /** Theme */
+      theme: string;
+    };
+    /** ProblemsCoverageOut */
+    ProblemsCoverageOut: {
+      /** Level */
+      level: string;
+      /** Mined Rows */
+      mined_rows: number[];
+      /** Not Mined Rows */
+      not_mined_rows: number[];
+      /** Note */
+      note: string;
+    };
+    /** SimilarOut */
+    SimilarOut: {
+      /** Estado */
+      estado: string | null;
+      expediente: components["schemas"]["ExpedienteOut"] | null;
+      /** Expediente Coverage */
+      expediente_coverage: string;
+      /** Id Expediente */
+      id_expediente: string;
+      /** Lat */
+      lat: number | null;
+      /** Lon */
+      lon: number | null;
+      /** Reasons */
+      reasons: string[];
+      /** Score */
+      score: number;
+    };
+    /** SimilaresResultOut */
+    SimilaresResultOut: {
+      /** Catalog */
+      catalog: components["schemas"]["CatalogEntryOut"][];
+      coverage: components["schemas"]["CoverageOut"];
+      prediction: components["schemas"]["PredictionOut"];
+      /** Similars */
+      similars: components["schemas"]["SimilarOut"][];
+      /** Timeline */
+      timeline: components["schemas"]["UnifiedHitoOut"][];
+    };
+    /** UnifiedHitoOut */
+    UnifiedHitoOut: {
+      /** Dates */
+      dates: components["schemas"]["HitoDateOut"][];
+      /** Hito */
+      hito: string;
+      /** Mediana Dias Desde Presentacion */
+      mediana_dias_desde_presentacion: number | null;
+      /** N */
+      n: number;
+      /** Nota */
+      nota: string;
     };
     /** ValidationError */
     ValidationError: {
@@ -172,6 +396,43 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ItemOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  listSimilares: {
+    parameters: {
+      query: {
+        lon: number;
+        lat: number;
+        letra_tipologia: string;
+        comuna?: string | null;
+        region?: string | null;
+        via?: string | null;
+        inversion_us?: number | string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SimilaresResultOut"];
         };
       };
       /** @description Validation Error */

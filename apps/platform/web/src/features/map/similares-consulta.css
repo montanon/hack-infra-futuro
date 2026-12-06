@@ -1,0 +1,117 @@
+/* The similares consulta on the map view (HIF-46): the tipología selector floats as a strip
+   at the bottom centre (the corners are taken by the project filters, the relief box and the
+   camera readout) and the report slides over the right edge, beside the point it came from. */
+
+.similares-consulta__controls {
+  position: absolute;
+  bottom: var(--space-3);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  max-width: 92%;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-overlay);
+  backdrop-filter: blur(var(--blur-overlay)) saturate(1.4);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-sm);
+}
+
+.similares-consulta__controls label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-weight: var(--weight-medium);
+}
+
+.similares-consulta__controls input {
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: inherit;
+}
+
+/* The tipología combobox (HIF-133): the catalog drops upwards, because the strip it opens
+   from already sits at the bottom edge of the map. */
+
+.tipologia-combobox {
+  position: relative;
+}
+
+.tipologia-combobox input {
+  width: 34ch;
+}
+
+.tipologia-combobox__list {
+  position: absolute;
+  bottom: calc(100% + var(--space-1));
+  left: 0;
+  margin: 0;
+  padding: var(--space-1) 0;
+  list-style: none;
+  width: 100%;
+  max-height: 40vh;
+  overflow-y: auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.tipologia-combobox__option {
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+}
+
+.tipologia-combobox__option--active,
+.tipologia-combobox__option:hover {
+  background: var(--color-surface-overlay);
+}
+
+.tipologia-combobox__option[aria-selected="true"] {
+  font-weight: var(--weight-medium);
+}
+
+.similares-consulta__hint,
+.similares-consulta__point {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.similares-consulta__clear {
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: inherit;
+  cursor: pointer;
+}
+
+.similares-consulta__controls [role="alert"] {
+  margin: 0;
+  color: var(--color-danger);
+  font-weight: var(--weight-medium);
+}
+
+.similares-consulta__controls [role="status"] {
+  margin: 0;
+}
+
+.similares-consulta__report {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 10;
+  width: min(var(--size-panel), 92%);
+  overflow-y: auto;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-overlay);
+  backdrop-filter: blur(var(--blur-overlay)) saturate(1.4);
+  box-shadow: var(--shadow-md);
+}

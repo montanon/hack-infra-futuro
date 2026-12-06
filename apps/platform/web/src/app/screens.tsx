@@ -18,11 +18,31 @@ export interface Screen {
 
 export const SCREENS: Screen[] = [
   {
+    id: "inicio",
+    label: "Inicio",
+    view: lazy(() => import("@/features/landing").then((m) => ({ default: m.LandingScreen }))),
+  },
+  {
+    id: "ciudadanos",
+    label: "Ciudadanos",
+    view: lazy(() =>
+      import("@/features/observations").then((m) => ({ default: m.ObservationsScreen }))
+    ),
+  },
+  {
+    id: "titulares",
+    label: "Titulares de proyectos",
+    view: lazy(() =>
+      import("@/features/proponents").then((m) => ({ default: m.ProponentsScreen }))
+    ),
+  },
+  {
     id: "mapa",
-    label: "Mapa",
+    label: "Mapa de proyectos",
     bleed: true,
     view: lazy(() => import("@/features/map").then((m) => ({ default: m.MapScreen }))),
   },
+  // No similares screen: the report lives inside the map view (HIF-46).
   // The component kit, to build screens from (development builds only).
   ...(import.meta.env.DEV
     ? [
