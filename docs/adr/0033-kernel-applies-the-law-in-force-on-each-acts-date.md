@@ -1,8 +1,9 @@
 # 0033. Apply the law in force on each act's date: a regime guard on the kernel rows a reform changed
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 - Linear: HIF-120 (project "SEIA Orchestrator", milestone "Verified workflow kernel")
 
+- Accepted 2026-12-06 (HIF-186): implemented in `formal/lean/Seia/Kernel.lean` (`step_needs_one_regime`), `formal/lean/Seia/Proofs.lean` (`regime_rows`), tested by `tests/platform/test_seia_fsm_regime.py`.
 ## Context
 The kernel (ADR-0018) models one legal regime: Ley 19.300, Ley 19.880 and Ley 20.600 as amended
 by Ley 21.850, in force 2026-11-01 (`.agents/skills/corpus/seia/reforms.md`). Phase 4 says so:
