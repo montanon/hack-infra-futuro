@@ -36,15 +36,25 @@ export function gatedRequest(a: {
 export function landing(
   role: Role,
   back: string | null,
-  currentId: string | undefined,
+  at: { currentId: string | undefined; requested: string | null },
   visible: readonly Screen[]
 ): { screen: string; address?: string } | null {
   const home = ROLE_HOME[role];
-  if (back === null) return currentId === SIGN_IN_SCREEN ? { screen: home } : null;
+  if (back === null) return arrivedElsewhere(at, visible) ? { screen: home } : null;
   const screen = returnScreen(back);
   // A deep link this role cannot see (or none): the role's own home instead.
   if (screen === null || !visible.some((s) => s.id === screen)) return { screen: home };
   return { screen, address: back };
+}
+
+/** On the sign-in screen, or at a link to a screen this role cannot see (a notice link names the
+ * screen the server guessed): the role's home takes over, and the link's other parameters stay. */
+function arrivedElsewhere(
+  at: { currentId: string | undefined; requested: string | null },
+  visible: readonly Screen[]
+): boolean {
+  if (at.currentId === SIGN_IN_SCREEN) return true;
+  return at.requested !== null && !visible.some((s) => s.id === at.requested);
 }
 
 /**
@@ -67,7 +77,7 @@ export function useSignInRedirect(a: Args) {
       return;
     }
     if (role === null) return;
-    const target = landing(role, takeReturn(), currentId, visible);
+    const target = landing(role, takeReturn(), { currentId, requested }, visible);
     if (target === null) return;
     // The deep link's own parameters (a case, a tab) come back with its screen.
     if (target.address !== undefined) window.history.replaceState(null, "", target.address);
