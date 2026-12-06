@@ -1,5 +1,5 @@
 # 0037. Record the guard facts the server cannot derive as declarations or findings, by actor, with a source
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 - Linear: HIF-216 (part of HIF-212, the end-to-end gap map)
 
@@ -91,8 +91,9 @@ worse than today.
 - **Needed first for the facts derived per caller:** a stored step (`case_event`) records the kernel
   role (`actor`) and an optional `party_id`, not who took it. To derive "this caller filed the
   reclamación" or "this caller sent observations", each step and each observation must record its
-  caller. That means a migration, and a choice between the token's subject and a `party`, which is part
-  of this decision. The stated facts don't need it.
+  caller. That means a migration. **Decided (2026-12-06): each step records the Cognito subject (`sub`)
+  of the login that sent it.** It is the simplest, it works with today's logins, and a `party` can link to
+  it later. The stated facts don't need it.
 - We must watch that nobody adds a row without its legal source. A test checks that every row cites a
   source and names an actor, and that a step request carrying facts is still refused
   (`tests/platform/test_case_actor_identity.py`, J-25).

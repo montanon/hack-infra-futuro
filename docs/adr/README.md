@@ -39,7 +39,7 @@
 | [0034](0034-docparse-unpacks-archives-into-content-addressed-members.md) | Unpack archives in docparse into content-addressed members, each parsed on its own | Accepted |
 | [0035](0035-agents-call-models-through-the-responses-api.md) | Call models through the Responses API, with GPT-6 Luna beside Velum's Inkling | Accepted |
 | [0036](0036-on-demand-expediente-fetch-worker.md) | Fetch an expediente's document index on demand with a separate browser worker | Accepted |
-| [0037](0037-guard-facts-are-declared-or-found-on-the-record.md) | Record the guard facts the server cannot derive as declarations or findings, by actor, with a source | Proposed |
+| [0037](0037-guard-facts-are-declared-or-found-on-the-record.md) | Record the guard facts the server cannot derive as declarations or findings, by actor, with a source | Accepted |
 <!-- adr-index:end -->
 
 **0030 does not exist.** ADR numbers are claimed in Linear HIF-125; on 2026-12-06 two sessions
