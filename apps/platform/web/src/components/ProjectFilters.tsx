@@ -157,16 +157,18 @@ export function ProjectFilters({
               }}
             />
           </label>
-          <label className="unknown-year-filter">
-            <input
-              type="checkbox"
-              checked={includeUnknownYear}
-              onChange={(event) => {
-                onIncludeUnknownYear(event.target.checked);
-              }}
-            />
-            {`Incluir ${String(unknownYearCount)} proyectos sin año conocido`}
-          </label>
+          {unknownYearCount > 0 && (
+            <label className="unknown-year-filter">
+              <input
+                type="checkbox"
+                checked={includeUnknownYear}
+                onChange={(event) => {
+                  onIncludeUnknownYear(event.target.checked);
+                }}
+              />
+              {`Incluir ${String(unknownYearCount)} proyectos sin año conocido`}
+            </label>
+          )}
         </div>
         {children}
       </div>

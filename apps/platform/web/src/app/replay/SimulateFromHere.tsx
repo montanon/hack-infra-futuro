@@ -1,5 +1,5 @@
 import { Button, Card, ConfirmDialog, Stack, Text, useToast } from "@hif/web/ui";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import type { HistoryRow } from "../case/seiaStages";
 import { simulationPresets, type SimulationPreset } from "./presets";
@@ -10,8 +10,15 @@ export type StartOutcome =
   | { ok: false; kind: "rejected"; reason: string; legalSource: string | null }
   | { ok: false; kind: "forbidden" };
 
-/** Opens a simulation of `replayCaseId` after its step `uptoSeq` (a feature's data.ts). */
-export type StartSimulation = (replayCaseId: number, uptoSeq: number) => Promise<StartOutcome>;
+/**
+ * Opens a simulation of `replayCaseId` after its step `uptoSeq` (a feature's data.ts). The same
+ * `idempotencyKey` again returns the simulation it already opened.
+ */
+export type StartSimulation = (
+  replayCaseId: number,
+  uptoSeq: number,
+  idempotencyKey: string
+) => Promise<StartOutcome>;
 
 interface Props {
   caseData: { id: number; mode: string; history: readonly HistoryRow[] };
@@ -31,14 +38,21 @@ export function SimulateFromHere({ caseData, start, onOpened }: Props) {
   const toast = useToast();
   const [asking, setAsking] = useState<SimulationPreset | null>(null);
   const [pending, setPending] = useState(false);
+  // One key per intent to open a simulation from a step: kept until the server answers, so a
+  // double click or a retry after a failed call never opens a second one.
+  const keys = useRef(new Map<number, string>());
   const presets = caseData.mode === "replay" ? simulationPresets(caseData.history) : [];
   if (presets.length === 0) return null;
 
   const confirm = async () => {
     if (asking === null) return;
     setPending(true);
+    const seq = asking.seq;
+    const key = keys.current.get(seq) ?? crypto.randomUUID();
+    keys.current.set(seq, key);
     try {
-      const outcome = await start(caseData.id, asking.seq);
+      const outcome = await start(caseData.id, seq, key);
+      keys.current.delete(seq); // answered: the next click is a new intent
       if (outcome.ok) {
         toast({
           tone: "success",

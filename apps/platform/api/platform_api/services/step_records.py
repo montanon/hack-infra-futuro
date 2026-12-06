@@ -1,9 +1,10 @@
 """The records a kernel step stands for, created in the step's transaction (HIF-217).
 
 On a case the platform runs (live or simulation), opening a participation window opens its
-``participation_process`` row, and issuing an ICSARA records it. Without them a case that was never
-seeded could not be observed by a vecino nor answered by the titular. A replay is the SEIA's record:
-its windows and ICSARAs come from its documents, never from here.
+``participation_process`` row (an EIA's PAC on admission, when the kernel counts it open), and
+issuing an ICSARA records it. Without them a case that was never seeded could not be observed by a
+vecino nor answered by the titular. A replay is the SEIA's record: its windows and ICSARAs come from
+its documents, never from here.
 
 Terms, from the corpus (``seia/participation.md``), in días hábiles from the step's day:
 
@@ -45,6 +46,9 @@ def on_step(session: Session, case: SeiaCase, event: fsm.Event, facts: frozenset
         return
     if event in _WINDOWS:
         _open_window(session, case, case.expediente_id, event, is_eia="is_eia" in facts, day=day)
+    elif event is fsm.Event.ADMIT and "is_eia" in facts:
+        # An EIA's PAC runs from admission (Ley 19.300 art. 29), as the kernel derives it: no open_pac step.
+        _open_window(session, case, case.expediente_id, fsm.Event.OPEN_PAC, is_eia=True, day=day)
     elif event is fsm.Event.ISSUE_ICSARA:
         _record_icsara(session, case, case.expediente_id, day=day)
 
