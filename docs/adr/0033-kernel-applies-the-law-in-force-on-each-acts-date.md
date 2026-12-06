@@ -25,10 +25,18 @@ depends on the act's date, not on the case's filing date.
 ## Decision
 We will mark each kernel row that a reform changed with a regime guard: `law_before_21850` or
 `law_from_21850`. A row a reform did not change carries no regime guard and holds in both
-regimes. Whoever calls `step` passes exactly one regime fact, derived from the act's date with
-`regime_fact(day)`. That function is generated from Lean, with the in-force date
-`LAW_21850_IN_FORCE = 2026-11-01`. The replay passes the document's date. The app passes the date
-of the step (HIF-20).
+regimes. Every `step` gets exactly one regime fact, computed from the act's date by
+`regime_fact(day)` and never supplied by a caller. That function is generated from Lean, with the
+in-force date `LAW_21850_IN_FORCE = 2026-11-01`. The replay derives it from the document's date.
+The app's case service derives it from the date of the step, the same way it must derive
+`is_dia` / `is_eia` from the case's filing event (HIF-162): the server computes both the case-kind
+facts and the regime fact.
+
+Two rows may now share a (state, event, actor) key: a pre-reform row and its post-reform twin.
+So we replace `table_deterministic` ("each key has at most one row") with
+`table_deterministic_per_regime`: two rows that share a key carry opposite regime guards. Given
+exactly one regime fact, at most one of them can hold. This changes a proof gate, and this ADR is
+its justification (AGENTS.md rule 8).
 
 Rows are versioned only where a case needs them. HIF-120 adds the invalidación and reposición rows
 for both regimes, and marks the phase-4 rows that Ley 21.850 replaced as `law_from_21850`.
@@ -38,9 +46,18 @@ them; each one needs its own issue.
 
 Lean proves three properties:
 - no row carries both regime guards;
-- for every (state, event, actor), the guarded rows of one regime never make the step
-  ambiguous;
+- `table_deterministic_per_regime`;
 - the progress and reachability theorems hold in each regime.
+
+The pre-reform rows come from BCN's dated versions of the law:
+- Ley 19.300 as served for 2020 and 2025: art. 20, a 30-día reclamación, decided in 30 or 60
+  días, then 30 días to the Tribunal; art. 24 bis absent;
+- Ley 19.880 as served for 2020: art. 53, invalidación within two years, after a hearing;
+- Ley 20.600 as served for 2020 and 2025: art. 17 N° 8, a claim against an invalidación decision
+  within 30 días.
+
+They are recorded in the corpus with their confidence. Whether art. 17 N° 8 covered an RCA is
+case law, not statute: those rows are `inferred`.
 
 ## Alternatives considered
 - **Current law only, and label older acts** "under the law before Ley 21.850": the smallest
