@@ -31,7 +31,7 @@ def _capture_subject(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
         captured["subject"] = subject
         return _contract_result()
 
-    monkeypatch.setattr(similares_service, "similar_projects", fake_similar_projects)
+    monkeypatch.setattr("platform_api.services.similares_adapter.similar_projects", fake_similar_projects)
     return captured
 
 

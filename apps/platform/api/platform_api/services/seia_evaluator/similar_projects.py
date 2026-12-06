@@ -1,17 +1,25 @@
-"""Similar projects: the finder the agent's tool calls, and a placeholder until Ricky's system lands.
+"""Similar projects: the finder the evaluator agent's tool calls, backed by ``similares_adapter`` (HIF-263).
 
-TODO(HIF-37/HIF-46, Ricky): replace ``placeholder_similar_projects`` with an adapter over
-``hif_similares.service.similar_projects(session, subject, limit=5)``. That function has no date
-cutoff and excludes only expediente subjects, so the adapter must honour ``excluded_expedientes`` and
-``filed_before`` itself. ``packages/similares`` is not in the API image yet either (Dockerfile change).
+Delegates matching, denylist exclusion and the strict ``filed_before`` cutoff to the shared
+``platform_api.services.similares_adapter`` over ``hif_similares`` so the API and the evaluator
+share one implementation.
 """
 
+from __future__ import annotations
+
+import asyncio
 from datetime import date
 from typing import Protocol
 
 from pydantic import BaseModel, Field
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
+from hif_db import service as db_service
 from platform_api.services.seia_evaluator.evaluation_contracts import Instrument
+from platform_api.services.similares_adapter import find_similares, inventory_rows_by_id
+
+_MAX_OBSERVATION_SUMMARIES = 20
 
 
 class SimilarProjectsQuery(BaseModel):
@@ -48,12 +56,109 @@ class SimilarProjectsFinder(Protocol):
     ) -> list[SimilarProject]: ...
 
 
-async def placeholder_similar_projects(
-    query: SimilarProjectsQuery,  # noqa: ARG001  # placeholder keeps the finder signature until HIF-37/HIF-46
+def _find_in_session(
+    session: Session,
+    query: SimilarProjectsQuery,
     *,
-    excluded_expedientes: frozenset[str],  # noqa: ARG001  # placeholder keeps the finder signature until HIF-37/HIF-46
-    filed_before: date | None,  # noqa: ARG001  # placeholder keeps the finder signature until HIF-37/HIF-46
-    limit: int,  # noqa: ARG001  # placeholder keeps the finder signature until HIF-37/HIF-46
+    excluded_expedientes: frozenset[str],
+    filed_before: date | None,
+    limit: int,
 ) -> list[SimilarProject]:
-    """TODO(HIF-37/HIF-46, Ricky): always unavailable until the real similares system is wired in."""
-    raise SimilarProjectsUnavailableError("similar-projects system not integrated yet (HIF-37/HIF-46)")
+    result = find_similares(
+        session,
+        letra_tipologia=query.typology,
+        comuna=query.comuna,
+        region=query.region,
+        via=query.instrument.value if query.instrument is not None else None,
+        excluded_expedientes=excluded_expedientes,
+        filed_before=filed_before,
+        limit=limit,
+    )
+    ids = [similar.scored.id_expediente for similar in result.similars]
+    inventory = inventory_rows_by_id(session, ids)
+    projects: list[SimilarProject] = []
+    for similar in result.similars:
+        expediente_id = similar.scored.id_expediente
+        row = inventory.get(expediente_id)
+        summaries = (
+            [p.summary for p in similar.expediente.problems if p.summary][:_MAX_OBSERVATION_SUMMARIES]
+            if similar.expediente is not None
+            else []
+        )
+        projects.append(
+            SimilarProject(
+                expediente_id=expediente_id,
+                name=row.name if row is not None else f"Expediente {expediente_id}",
+                typology=row.typology_letter if row is not None else None,
+                region=row.region_label if row is not None else None,
+                filed_on=similar.filed_on,
+                outcome=similar.estado,
+                observation_summaries=summaries,
+            )
+        )
+    return projects
+
+
+def similar_projects_finder(session: Session) -> SimilarProjectsFinder:
+    """Return a ``SimilarProjectsFinder`` backed by the shared ``similares_adapter`` on ``session``."""
+
+    async def _find(
+        query: SimilarProjectsQuery,
+        *,
+        excluded_expedientes: frozenset[str],
+        filed_before: date | None,
+        limit: int,
+    ) -> list[SimilarProject]:
+        try:
+            return _find_in_session(
+                session,
+                query,
+                excluded_expedientes=excluded_expedientes,
+                filed_before=filed_before,
+                limit=limit,
+            )
+        except SQLAlchemyError as exc:
+            raise SimilarProjectsUnavailableError("similar-projects database unavailable") from exc
+
+    return _find
+
+
+def _find_with_default_db(
+    query: SimilarProjectsQuery,
+    *,
+    excluded_expedientes: frozenset[str],
+    filed_before: date | None,
+    limit: int,
+) -> list[SimilarProject]:
+    try:
+        with db_service.get_database_service().read() as session:
+            return _find_in_session(
+                session,
+                query,
+                excluded_expedientes=excluded_expedientes,
+                filed_before=filed_before,
+                limit=limit,
+            )
+    except SQLAlchemyError as exc:
+        raise SimilarProjectsUnavailableError("similar-projects database unavailable") from exc
+
+
+async def default_similar_projects(
+    query: SimilarProjectsQuery,
+    *,
+    excluded_expedientes: frozenset[str],
+    filed_before: date | None,
+    limit: int,
+) -> list[SimilarProject]:
+    """Default ``SimilarProjectsFinder``: queries ``similares_adapter`` on a read-only DB session."""
+    return await asyncio.to_thread(
+        _find_with_default_db,
+        query,
+        excluded_expedientes=excluded_expedientes,
+        filed_before=filed_before,
+        limit=limit,
+    )
+
+
+# Kept under its original name so ``seia_evaluator_agent.py`` uses the real adapter by default.
+placeholder_similar_projects: SimilarProjectsFinder = default_similar_projects

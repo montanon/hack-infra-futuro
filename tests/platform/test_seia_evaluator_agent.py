@@ -37,6 +37,7 @@ from platform_api.services.seia_evaluator.similar_projects import (
     SimilarProject,
     SimilarProjectsFinder,
     SimilarProjectsQuery,
+    SimilarProjectsUnavailableError,
     placeholder_similar_projects,
 )
 from tests.platform.seia_evaluator_support import (
@@ -228,10 +229,20 @@ def round_two_output() -> Step:
     return call(COMPLEMENTARY_ICSARA_OUTPUT_TOOL, complementary_args(follow_up_args("1.1", "reitera", 2)))
 
 
+async def _unavailable_finder(
+    query: SimilarProjectsQuery,
+    *,
+    excluded_expedientes: frozenset[str],
+    filed_before: date | None,
+    limit: int,
+) -> list[SimilarProject]:
+    raise SimilarProjectsUnavailableError("similar-projects unavailable in test")
+
+
 async def test_an_unavailable_similar_projects_system_is_reported_and_the_run_completes() -> None:
     script = Script(call(TOOL, {"typology": "b.1"}), round_two_output())
 
-    result = await run_round_two(script)
+    result = await run_round_two(script, similar_projects=_unavailable_finder)
 
     answer = tool_answer(script, 1)
     assert answer.available is False
