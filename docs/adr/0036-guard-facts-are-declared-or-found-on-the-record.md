@@ -4,42 +4,65 @@
 - Linear: HIF-216 (part of HIF-212, the end-to-end gap map)
 
 ## Context
-Some of the kernel's guards are facts no date or step can show: `no_art_11_effect` on `file_dia`,
-`indigenous_directly_affected` and `indigenous_land_nearby` for the PCPI, `adenda_substantive` and
-`new_round_due` for a new participation round, `actor_has_standing` for a citizen's recursos. Since J-25
-(#228) a step request carries no facts, and rightly: a client that asserts its own guards can take any
-step. Today these facts come only from seed data, so on a case made in the app their buttons show and
-always fail. One example: a DIA registered with `POST /api/projects` (HIF-40) can never be filed.
+Some of the kernel's guards are facts that no date and no other step settles:
+- `no_art_11_effect` on `file_dia`;
+- `pac_due` on `open_pac`;
+- `indigenous_directly_affected` and `indigenous_land_nearby` for the PCPI and its meetings;
+- `adenda_substantive` and `new_round_due` for a new participation round;
+- `actor_has_standing`, `actor_directly_affected`, `actor_filed_reclamacion` and
+  `actor_requested_invalidacion` for the recursos of a citizen or a titular.
+
+Since J-25 (#228) a step request carries no facts, and rightly: a client that asserts its own guards
+can take any step. Today these facts come only from seed data, so on a case made in the app their
+buttons show and always fail. For example, a DIA registered with `POST /api/projects` (HIF-40) can
+never be filed.
 
 The law says who establishes each fact, and it is not always the SEA:
 
-- **The titular declares** that a DIA's project has no art. 11 effect, under oath, with the antecedents
-  that justify it (Ley 19.300 arts. 2 f, 12 bis b and 18). The SEA can only overturn that afterwards: it
-  ends the procedure within 30 días (art. 18 bis) or rejects the DIA (art. 19). Source: corpus
-  `seia/entry.md`, "Who says a DIA has no art. 11 effect".
-- **The SEA finds** what it decides by resolution: that an Adenda changes the project substantially
-  (a new PAC round, Ley art. 29 and 30 bis), and that a project directly affects indigenous groups (the
-  PCPI, ILO Convention 169 and RSEIA art. 85). Source: corpus `seia/participation.md`.
-- **The record shows** some facts once the right step or row exists: `pac_due` on a DIA follows from a
-  granted `request_pac`, and a citizen's standing to claim that their observations were not considered
-  (Ley art. 20, 29 and 30 bis) follows from an observation they filed in that case's PAC.
+- **The titular declares** that a DIA's project has no art. 11 effect. It does so under oath, with the
+  antecedents that justify it (Ley 19.300 arts. 2 f, 12 bis b and 18). The SEA can only overturn that
+  afterwards: it ends the procedure within 30 días (art. 18 bis) or rejects the DIA (art. 19). Source:
+  corpus `seia/entry.md`, "Who says a DIA has no art. 11 effect".
+- **The SEA finds** what it decides by resolution. A DIA's PAC is due only when it orders one, which
+  needs both a valid request (2 organisations or 10 natural persons, within 30 días) and environmental
+  burdens (Ley art. 30 bis). A citizen's `request_pac` step is the request, not the order. The SEA also
+  finds that an Adenda changes the project substantially (a new round, Ley arts. 29 and 30 bis), and that
+  a project directly affects indigenous groups (the PCPI, ILO Convention 169, RSEIA art. 85). Source:
+  corpus `seia/participation.md`.
+- **The record shows** who brought which recurso: `actor_filed_reclamacion` and
+  `actor_requested_invalidacion` are steps of the caller in the case's history.
+- **Standing is not one fact.** `actor_has_standing` guards recursos with different tests:
+  - The reclamación for observations not considered (Ley 19.300 arts. 20, 29 and 30 bis) belongs to
+    whoever filed observations in the PAC, which the record shows.
+  - Reposición and invalidación (Ley 19.880 arts. 53 and 59) belong to an *interesado* (art. 21), which
+    only the deciding authority settles. Source: corpus `seia/appeals-and-rca.md`.
 
 ## Decision
 We will keep facts out of step requests (J-25), and add three sources the server owns:
 
-1. **Derived from the record**, in `case_facts`, like the period facts (ADR-0031): `pac_due` on a DIA
-   from a granted `request_pac`, and `actor_has_standing` from the caller's observation in the case's PAC.
-2. **Declared by an actor with a step**, when the law makes that actor's own statement the fact: the step
+1. **Derived from the record**, in `case_facts`, like the period facts (ADR-0031):
+   - `actor_filed_reclamacion` and `actor_requested_invalidacion`, from the caller's own steps;
+   - `actor_has_standing` for the reclamación of arts. 20, 29 and 30 bis, from the caller's observation in
+     the case's PAC.
+2. **Declared by an actor with a step**, when the law makes that actor's own statement the fact. The step
    carries the declaration, and the server records it only for that step and that actor. The first and,
-   for now, only declaration is `no_art_11_effect`, made by the titular with `file_dia` (the sworn DIA).
+   for now, only one is `no_art_11_effect`, made by the titular with `file_dia` (the sworn DIA).
 3. **Found by an actor**, as a recorded finding on the case: the fact, who recorded it, when, and its legal
-   source, stored and audited like a step, never edited. Only the actor the law names may record it: the SEA
-   for `adenda_substantive` and `indigenous_directly_affected`. An evaluador gets a "Registrar antecedente"
-   action for these.
+   source. It is stored and audited like a step and never edited. Only the actor the law names may record
+   it, and the SEA's findings are:
+   - `pac_due` on a DIA, only after a `request_pac` in the case;
+   - `adenda_substantive` and `new_round_due`;
+   - `indigenous_directly_affected` and `indigenous_land_nearby`.
 
-One table maps each fact to its source (derived, declared by an actor at a step, or found by an actor)
-and its legal citation. A fact with no row cannot be declared or found by anyone. Adding a fact means
-adding a row with its source in the corpus first (rule 10).
+   An evaluador gets a "Registrar antecedente" action for these.
+
+One table maps each fact, and for `actor_has_standing` each recurso, to its source and its legal
+citation. A fact with no row cannot be declared or found by anyone. Adding a fact means adding a row with
+its source in the corpus first (rule 10).
+
+Standing for reposición and invalidación (*interesado*) and `actor_directly_affected` for a revisión are
+**not decided here**. Their steps stay unavailable on cases made in the app until they are, which is no
+worse than today.
 
 ## Alternatives considered
 - **Let the evaluador record any missing fact**: simple, but it lets the SEA assert the titular's sworn
@@ -47,17 +70,22 @@ adding a row with its source in the corpus first (rule 10).
 - **Let the step request carry facts again, checked against the caller's role**: it reopens J-25. Every
   guard becomes as trustworthy as the role check, and a declaration is no longer tied to the step it was
   made with.
-- **Encode the facts in the Lean kernel as steps** (a `declare_no_art_11_effect` step, a `find_...`
-  step): faithful, but it multiplies kernel states and transitions for what is data about a step, and
-  it is a kernel change during the hackathon freeze.
+- **Derive `pac_due` from the first `request_pac`**: it would open a DIA's PAC on one person's request,
+  where the law needs 2 organisations or 10 people plus the SEA's finding of burdens.
+- **Encode the facts in the Lean kernel as steps** (a `declare_no_art_11_effect` step, an `order_pac` step):
+  faithful, but it multiplies kernel states and transitions for what is data about a step. It is also a
+  kernel change during the hackathon freeze. An `order_pac` step may still be the better model later.
 
 ## Consequences
-- A DIA made in the app can be filed. The titular's buttons stop showing moves that always fail, for the
-  facts with a row.
+- A DIA made in the app can be filed, a DIA's PAC can be ordered and opened, and a citizen who filed
+  observations can bring the reclamación. The other buttons that always fail stop showing for the facts
+  with a row.
 - A finding is never edited: a correction is a new finding that supersedes it. The case history shows
   both.
-- We must watch that nobody adds a row without its legal source. A test checks that every row in the
-  fact-source table cites a source and names an actor, and that a step request carrying facts is still
-  refused (`tests/platform/test_case_actor_identity.py`, J-25).
+- `actor_has_standing` becomes per recurso. The kernel keeps one fact name, so the server computes it
+  for the step being taken.
+- We must watch that nobody adds a row without its legal source. A test checks that every row cites a
+  source and names an actor, and that a step request carrying facts is still refused
+  (`tests/platform/test_case_actor_identity.py`, J-25).
 - Not decided here: how the SEA's art. 18 bis termination, which overturns the titular's declaration, is
   modelled. Today it is the kernel step that ends the DIA, and it needs no fact.
