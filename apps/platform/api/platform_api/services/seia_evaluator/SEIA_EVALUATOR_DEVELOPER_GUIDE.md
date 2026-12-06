@@ -31,6 +31,11 @@ but its evaluation starts only after round 1 passes its bar.
 | `seia_evaluator_agent.py` | Module docstring (glossary, example workflow, expediente URLs, knowledge paths), the two agents, validators and `evaluate_round_one` / `evaluate_round_two` |
 | `filing_dedupe.py` | Deterministic removal of repeated filing text (input variant `dedupe`) and the input size for logs |
 | `run_record.py` | `RunRecord`: usage, each request's time, finish reason and tokens, filled while a run goes |
+| `agent_definition.py` | Loads the definition, the system prompt of every agent here |
+| `round_one_pipeline.py` | `RoundOneOptions` (the round-1 switches) and their order: checks, N calls and consensus, verification |
+| `mandatory_checks.py`, `dia_mandatory_contents.json` | Deterministic checks of what a DIA must contain (switch `checks`); the checklist cites the Ley 19.300 / RSEIA article of each item |
+| `consensus.py` | Deterministic merge of N round-1 evaluations (switch `consensus`) |
+| `verification.py` | Reference check and verification call that drop unsupported observations (switch `verify`) |
 | `run_round_one.py` | Command line: runs `evaluate_round_one` live on a `RoundOneRequest` JSON file, writes the `RoundOneEvaluation` JSON and its `<output>.run-meta.json`; also the endpoint probe |
 
 Data flow:
@@ -123,7 +128,7 @@ loop:
 
 ```sh
 PLATFORM_LLM_PROVIDER=openai uv run python -m platform_api.services.seia_evaluator.run_round_one \
-    REQUEST.json OUTPUT.json [--input full|dedupe] [--probe-tokens N]
+    REQUEST.json OUTPUT.json [--input full|dedupe] [--checks] [--consensus N] [--verify] [--probe-tokens N]
 ```
 
 `REQUEST.json` is a `RoundOneRequest`; `OUTPUT.json` receives the `RoundOneEvaluation`, and
@@ -138,6 +143,23 @@ propagate unchanged. `--probe-tokens N` is the endpoint probe of ADR-0035: the f
 about N tokens and the run tried up to 3 times, again only after invalid output (a usage limit,
 timeout or HTTP error ends it at once); the run metadata says `passed`. Keep request and
 output files of real cases outside the repository (`data/seia` content is private).
+
+### Round-1 switches
+
+Each is off by default (a plain run is one call, as before); any combination works, and
+run-meta records them under `switches` with their stats. The base figures are the deduped
+filing on GPT-6 Luna, reasoning `medium`: about 226k input tokens and 1 minute per call.
+
+| Switch | What it does | Cost and time |
+|---|---|---|
+| `--checks` | Runs the `dia_mandatory_contents.json` checklist (built from Ley 19.300 art. 12 bis and RSEIA arts. 12 to 19 and 102 to 107, never from a case) over the filing: per item `present` or `possibly_missing`, with where it searched and what it found. The block goes into the prompt as evidence; the model decides (definition, section 4). DIA only. Run-meta `checks`: counts and the ids of the possibly missing items | No model call; about 1 s and a few thousand prompt tokens |
+| `--consensus N` | N round-1 calls run concurrently (`asyncio.gather`) and `consensus.py` merges them: clusters by chapter, category and summary similarity; keeps a cluster found in at least 2 runs or with any `alta` member; numbers 1..n after the merge. A run with invalid output is left out; any other error ends the run. Run-meta `consensus`: per-run counts and cluster stats | N times the tokens and cost; wall time about that of the slowest call |
+| `--verify` | Drops an observation whose `filing_reference` names only pages, tables, figures, annexes or sections that are not in the filing; sends the rest, with the filing, to one call (`entregar_verificacion`) that rejects unsupported ones. Run-meta `verification`: kept and dropped counts; `OUTPUT.verify-dropped.json`: the dropped observations and why | One more call with the filing, after the others: about one base call more |
+
+All calls of a run share one usage: the 3,000,000-token cap and the run deadline count them
+together, and the request limit is one request plus the output retries per call.
+`--input dedupe --checks --consensus 3 --verify` is four calls, roughly 1M input tokens and
+2 to 3 minutes (an estimate from the base figures, not yet measured).
 
 A test asserts that the definition contains no marker of a held-out test case (its id, name,
 owner or commune). Keep it passing: the definition is a prompt, and any test-case content in it
