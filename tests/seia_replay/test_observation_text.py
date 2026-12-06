@@ -200,3 +200,11 @@ def test_the_export_command_writes_to_the_path_it_is_given(tmp_path: Path, capsy
         {"seia_id": "2161802015", "sequence": 1, "key": "obs_key", "texts": {"S1-0001": "Uno"}}
     ]
     assert "2161802015 round 1: 1 observation texts" in capsys.readouterr().out
+
+
+def test_an_export_that_finds_no_text_removes_an_older_one(tmp_path: Path) -> None:
+    out = tmp_path / "private" / "icsara_text.json"
+    out.parent.mkdir()
+    out.write_text('{"rounds": []}\n', encoding="utf-8")
+    assert observation_text.export(tmp_path / "absent", out, TEXTS) == {(SEIA_ID, 1): 0}
+    assert not out.exists()

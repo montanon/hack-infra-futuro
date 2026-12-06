@@ -166,7 +166,7 @@ def export(
     data: Path, out: Path, sources: Mapping[tuple[str, int], str] = OBSERVATION_TEXTS
 ) -> dict[tuple[str, int], int]:
     """Write every round's texts from the submodule to ``out``, observation texts only; texts per round.
-    Writes nothing when no round has any."""
+    Writes nothing when no round has any, and removes an older ``out`` so a stale export never ships."""
     rounds = []
     counts: dict[tuple[str, int], int] = {}
     for (seia_id, sequence), relative in sorted(sources.items()):
@@ -178,6 +178,8 @@ def export(
     if rounds:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps({"rounds": rounds}, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+    else:
+        out.unlink(missing_ok=True)
     return counts
 
 
