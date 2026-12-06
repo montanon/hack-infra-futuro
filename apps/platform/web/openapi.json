@@ -1,6 +1,41 @@
 {
   "components": {
     "schemas": {
+      "CognitoAuthConfig": {
+        "description": "Sign in through this Cognito user pool's managed login, authorization code + PKCE.",
+        "properties": {
+          "client_id": {
+            "title": "Client Id",
+            "type": "string"
+          },
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "mode": {
+            "const": "cognito",
+            "title": "Mode",
+            "type": "string"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "user_pool_id": {
+            "title": "User Pool Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "region",
+          "user_pool_id",
+          "client_id",
+          "domain"
+        ],
+        "title": "CognitoAuthConfig",
+        "type": "object"
+      },
       "ComunaOut": {
         "properties": {
           "cut": {
@@ -22,6 +57,41 @@
           "region_code"
         ],
         "title": "ComunaOut",
+        "type": "object"
+      },
+      "DevAuthConfig": {
+        "description": "Dev mode: no sign-in, every request is this user.",
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "mode": {
+            "const": "dev",
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "email"
+        ],
+        "title": "DevAuthConfig",
+        "type": "object"
+      },
+      "DisabledAuthConfig": {
+        "description": "Authentication is off: reads work, writes answer 503.",
+        "properties": {
+          "mode": {
+            "const": "disabled",
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "DisabledAuthConfig",
         "type": "object"
       },
       "ExpedienteOut": {
@@ -349,6 +419,55 @@
         "title": "ItemOut",
         "type": "object"
       },
+      "MeOut": {
+        "description": "The signed-in caller. ``email`` is verified by Cognito (or the dev user's, in dev mode).",
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "dev",
+              "cognito"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Scopes",
+            "type": "array"
+          },
+          "sub": {
+            "title": "Sub",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sub",
+          "username",
+          "email",
+          "groups",
+          "scopes",
+          "mode"
+        ],
+        "title": "MeOut",
+        "type": "object"
+      },
       "NearbyProjectOut": {
         "properties": {
           "distance_m": {
@@ -496,6 +615,13 @@
         "title": "ValidationError",
         "type": "object"
       }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "description": "A Cognito access token (ADR-0026).",
+        "scheme": "bearer",
+        "type": "http"
+      }
     }
   },
   "info": {
@@ -504,6 +630,44 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/auth/config": {
+      "get": {
+        "description": "How the web app signs people in: Cognito's managed login, the dev user, or not at all.",
+        "operationId": "getAuthConfig",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "cognito": "#/components/schemas/CognitoAuthConfig",
+                      "dev": "#/components/schemas/DevAuthConfig",
+                      "disabled": "#/components/schemas/DisabledAuthConfig"
+                    },
+                    "propertyName": "mode"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CognitoAuthConfig"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DevAuthConfig"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DisabledAuthConfig"
+                    }
+                  ],
+                  "title": "Response Getauthconfig"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Auth Config"
+      }
+    },
     "/api/health": {
       "get": {
         "operationId": "getHealth",
@@ -593,6 +757,12 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "No valid Cognito access token"
+          },
+          "403": {
+            "description": "The account has no verified e-mail"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -602,9 +772,49 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Authentication is not configured, or Cognito is unreachable"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Create Item"
+      }
+    },
+    "/api/me": {
+      "get": {
+        "operationId": "getMe",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No valid Cognito access token"
+          },
+          "403": {
+            "description": "The account has no verified e-mail"
+          },
+          "503": {
+            "description": "Authentication is not configured, or Cognito is unreachable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Me"
       }
     },
     "/api/projects": {

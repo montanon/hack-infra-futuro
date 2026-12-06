@@ -1,6 +1,7 @@
 """HTTP routes. Thin: parse, call a service, map errors. No queries here."""
 
-from typing import Annotated
+from dataclasses import asdict
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy.orm import Session
@@ -8,21 +9,51 @@ from sqlalchemy.orm import Session
 from hif_db.health import database_ok
 from hif_db.repositories import Located, ProjectGroup
 from hif_db.session import get_session
+from platform_api.api.auth import AuthenticatorDep, CallerDep
 from platform_api.api.schemas import (
+    AuthConfigOut,
+    CognitoAuthConfig,
     ComunaOut,
+    DevAuthConfig,
+    DisabledAuthConfig,
     ExpedienteOut,
     ExpedienteSummary,
     Health,
     ItemCreate,
     ItemOut,
+    MeOut,
     NearbyProjectOut,
     ProjectOut,
     RegionOut,
 )
 from platform_api.services import items, projects
+from platform_api.services.auth import CognitoPublicConfig, DevPublicConfig
 
 router = APIRouter()
 SessionDep = Annotated[Session, Depends(get_session)]
+# Any: FastAPI's own type for OpenAPI response extras.
+_UNAUTHENTICATED: dict[int | str, dict[str, Any]] = {
+    401: {"description": "No valid Cognito access token"},
+    403: {"description": "The account has no verified e-mail"},
+    503: {"description": "Authentication is not configured, or Cognito is unreachable"},
+}
+
+
+@router.get("/auth/config", operation_id="getAuthConfig")
+def auth_config(authenticator: AuthenticatorDep) -> AuthConfigOut:
+    """How the web app signs people in: Cognito's managed login, the dev user, or not at all."""
+    match authenticator.public_config():
+        case CognitoPublicConfig() as c:
+            return CognitoAuthConfig.model_validate(asdict(c))
+        case DevPublicConfig() as c:
+            return DevAuthConfig.model_validate(asdict(c))
+        case _:
+            return DisabledAuthConfig(mode="disabled")
+
+
+@router.get("/me", operation_id="getMe", responses=_UNAUTHENTICATED)
+def me(caller: CallerDep) -> MeOut:
+    return MeOut.model_validate(caller)
 
 
 @router.get("/health", operation_id="getHealth", responses={503: {"description": "The database is unreachable"}})
@@ -37,8 +68,8 @@ def list_items(session: SessionDep, limit: Annotated[int, Query(ge=1, le=100)] =
     return [ItemOut.model_validate(i) for i in items.list_items(session, limit)]
 
 
-@router.post("/items", status_code=status.HTTP_201_CREATED, operation_id="createItem")
-def create_item(payload: ItemCreate, session: SessionDep) -> ItemOut:
+@router.post("/items", status_code=status.HTTP_201_CREATED, operation_id="createItem", responses=_UNAUTHENTICATED)
+def create_item(payload: ItemCreate, session: SessionDep, _caller: CallerDep) -> ItemOut:
     try:
         item = items.create_item(session, payload.name)
     except items.InvalidItemError as exc:

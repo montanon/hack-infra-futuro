@@ -2,6 +2,7 @@
 
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -82,3 +83,45 @@ class ProjectOut(BaseModel):
     expedientes: list[ExpedienteOut] = Field(description="Newest filing first.")
     comunas: list[ComunaOut] = Field(description="The comunas its expedientes list, by CUT.")
     regions: list[RegionOut] = Field(description="The regions of those comunas, by code.")
+
+
+# ── Authentication (ADR-0026) ──────────────────────────────────────────────────
+
+
+class MeOut(BaseModel):
+    """The signed-in caller. ``email`` is verified by Cognito (or the dev user's, in dev mode)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    sub: str
+    username: str
+    email: str
+    groups: list[str]
+    scopes: list[str]
+    mode: Literal["dev", "cognito"]
+
+
+class CognitoAuthConfig(BaseModel):
+    """Sign in through this Cognito user pool's managed login, authorization code + PKCE."""
+
+    mode: Literal["cognito"]
+    region: str
+    user_pool_id: str
+    client_id: str
+    domain: str
+
+
+class DevAuthConfig(BaseModel):
+    """Dev mode: no sign-in, every request is this user."""
+
+    mode: Literal["dev"]
+    email: str
+
+
+class DisabledAuthConfig(BaseModel):
+    """Authentication is off: reads work, writes answer 503."""
+
+    mode: Literal["disabled"]
+
+
+AuthConfigOut = Annotated[CognitoAuthConfig | DevAuthConfig | DisabledAuthConfig, Field(discriminator="mode")]
