@@ -17,6 +17,7 @@ const appLint = new ESLint({
   overrideConfig: structureConfig({
     src: path.join(APP, "src"),
     project: path.join(APP, "tsconfig.json"),
+    legacy: ["old"],
   }),
 });
 
@@ -47,6 +48,8 @@ describe("hif/structure", () => {
     ["src/app/ExplicitIndex.tsx"],
     ["src/features/projects/types.ts"],
     ["src/api/errors.ts"],
+    ["src/old/Thing.tsx"],
+    ["src/features/map/UsesOld.tsx"],
   ])("accepts %s", async (file) => {
     expect(await problems(appLint, path.join(APP, file))).toEqual([]);
   });
@@ -71,6 +74,26 @@ describe("hif/structure", () => {
     const found = await problems(appLint, path.join(APP, "src/features/cycle/a.ts"));
     expect(found.map((p) => p.rule)).toEqual(["import-x/no-cycle"]);
   });
+});
+
+describe("the legacy option", () => {
+  it.each([["features"], ["app"], ["api"], ["lib"], ["main"]])(
+    "refuses to declare the level %s legacy",
+    async (level) => {
+      const lint = new ESLint({
+        cwd: APP,
+        overrideConfigFile: true,
+        overrideConfig: structureConfig({
+          src: path.join(APP, "src"),
+          project: path.join(APP, "tsconfig.json"),
+          legacy: [level],
+        }),
+      });
+      await expect(lint.lintFiles([path.join(APP, "src/app/App.tsx")])).rejects.toThrow(
+        /cannot be legacy/
+      );
+    }
+  );
 });
 
 describe("ui/ stays domain-free", () => {
