@@ -32,9 +32,9 @@
       U.el("div", { class: "sv2-l", text: sc.label_es.charAt(0).toUpperCase() + sc.label_es.slice(1), style: "left:-100px;right:-100px;top:" + (2 * R + 166) + "px" }, col);
 
       var calc = U.el("div", { class: "sv2-calc", style: "opacity:0" }, root);
-      var syms = C.legend_es.map(function (l) { return "<i>" + l.sym + "</i>"; }).join(" × ");
-      ["⇒ " + syms, "= US$ " + U.int(M.C) + " M × " + U.dec(M.sigma, 2) + " × " + U.int(sc.q * 100) + " %", "≈ US$ " + U.int(n) + " M"].forEach(function (t, k) {
-        U.el("div", { class: "sv2-f" + (k === 2 ? " green" : ""), html: t }, calc);
+      var syms = C.legend_es.map(function (l) { return l.sym; }).join(" × ");
+      ["⇒     " + syms, "= US$ " + U.int(M.C) + " M × " + U.dec(M.sigma, 2) + " × " + U.int(sc.q * 100) + " %", "≈ US$ " + U.int(n) + " M"].forEach(function (t, k) {
+        U.el("div", { class: "sv2-f" + (k === 2 ? " green" : ""), text: t }, calc);
       });
       var leg = U.el("div", { class: "sv2-leg" }, calc);
       C.legend_es.forEach(function (l) { U.el("div", { html: "<b>" + l.sym + ":</b> " + l.label + (l.src ? " (" + l.src + ")" : "") }, leg); });

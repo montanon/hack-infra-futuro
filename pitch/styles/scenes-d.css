@@ -178,7 +178,7 @@
 .sv2-y { left: 0; right: 0; text-align: center; font-size: 26px; color: var(--c-muted); }
 .sv2-l { left: 40px; right: 40px; text-align: center; font-size: 28px; font-weight: var(--weight-bold); line-height: 1.25; }
 .sv2-calc { left: 110px; width: 1050px; top: 438px; color: var(--c-muted); }
-.sv2-f { font-family: "Latin Modern Roman", "STIX Two Text", "Cambria Math", "Times New Roman", serif; font-size: 54px; line-height: 1.3; color: var(--c-fg); white-space: nowrap; }
+.sv2-f { font-family: var(--font-mono); font-size: 44px; line-height: 1.35; color: var(--c-fg); white-space: pre; }
 .sv2-f.green { color: var(--c-green); font-weight: var(--weight-bold); }
 .sv2-leg { margin-top: 36px; font-size: 30px; line-height: 1.4; white-space: nowrap; }
 .sv2-leg b { color: var(--c-fg); }
