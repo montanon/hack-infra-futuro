@@ -6,12 +6,17 @@ from sqlalchemy import func, select
 from sqlmodel import col
 
 from hif_db import spatial
-from hif_db.models import Comuna, ComunaAlias, Holiday, Region
+from hif_db.models import Comuna, ComunaAlias, Holiday, Provincia, Region
 from hif_db.repository import BaseRepository
 
 
 class RegionRepository(BaseRepository[Region]):
     model = Region
+    natural_key: ClassVar[tuple[str, ...]] = ("code",)
+
+
+class ProvinciaRepository(BaseRepository[Provincia]):
+    model = Provincia
     natural_key: ClassVar[tuple[str, ...]] = ("code",)
 
 

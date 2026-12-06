@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 from datetime import date, datetime
+from decimal import Decimal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from platform_api.services.seia_fsm_gen import Actor, Event, State
 
 
 class ItemCreate(BaseModel):
@@ -73,7 +77,9 @@ class ProblemsCoverageOut(BaseModel):
     note: str
 
 
-class ExpedienteOut(BaseModel):
+# Named ExpedientePackOut, not ExpedienteOut: the projects API (HIF-81) already uses that name
+# for one expediente as e-SEIA lists it. This one is the extracted document pack.
+class ExpedientePackOut(BaseModel):
     id: str
     source: str
     captured: str
@@ -94,7 +100,7 @@ class SimilarOut(BaseModel):
     # The inventory row's surveyed point; null when the row has no surveyed location.
     lon: float | None
     lat: float | None
-    expediente: ExpedienteOut | None
+    expediente: ExpedientePackOut | None
 
 
 class CitationOut(BaseModel):
@@ -164,3 +170,165 @@ class SimilaresResultOut(BaseModel):
     catalog: list[CatalogEntryOut]
     prediction: PredictionOut
     coverage: CoverageOut
+
+
+# ── Projects (HIF-81) ──────────────────────────────────────────────────────────
+
+
+class ExpedienteSummary(BaseModel):
+    """One expediente as e-SEIA lists it; ``seia_id`` is absent only for expedientes from other origins."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    seia_id: int | None
+    name: str
+    instrument: str | None
+    listing_status: str | None
+    filed_on: date | None
+    url: str | None
+
+
+class NearbyProjectOut(BaseModel):
+    id: int
+    name: str
+    distance_m: float = Field(description="Metres from the point to the project's nearest surveyed expediente.")
+    lon: float
+    lat: float
+    expediente: ExpedienteSummary = Field(description="The nearest expediente, the one the distance is to.")
+
+
+class ExpedienteOut(ExpedienteSummary):
+    titular_name: str | None
+    qualified_on: date | None
+    investment_usd: Decimal | None
+    typology_letter: str | None
+    typology_name: str | None
+    region_label: str | None = Field(description="As e-SEIA states it, such as 'Interregional'.")
+    location_quality: str = Field(description="surveyed, placeholder (a whole-degree stand-in) or missing.")
+    lon: float | None = Field(description="Set only for a surveyed point.")
+    lat: float | None = Field(description="Set only for a surveyed point.")
+
+
+class RegionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    code: int
+    name: str
+    roman: str
+
+
+class ComunaOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    cut: str
+    name: str
+    region_code: int
+
+
+class ProjectOut(BaseModel):
+    id: int
+    name: str
+    expedientes: list[ExpedienteOut] = Field(description="Newest filing first.")
+    comunas: list[ComunaOut] = Field(description="The comunas its expedientes list, by CUT.")
+    regions: list[RegionOut] = Field(description="The regions of those comunas, by code.")
+
+
+# ── Authentication (ADR-0029) ──────────────────────────────────────────────────
+
+
+class MeOut(BaseModel):
+    """The signed-in caller. ``email`` is verified by Cognito (or the dev user's, in dev mode)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    sub: str
+    username: str
+    email: str
+    groups: list[str]
+    scopes: list[str]
+    mode: Literal["dev", "cognito"]
+
+
+class CognitoAuthConfig(BaseModel):
+    """Sign in through this Cognito user pool's managed login, authorization code + PKCE."""
+
+    mode: Literal["cognito"]
+    region: str
+    user_pool_id: str
+    client_id: str
+    domain: str
+
+
+class DevAuthConfig(BaseModel):
+    """Dev mode: no sign-in, every request is this user."""
+
+    mode: Literal["dev"]
+    email: str
+
+
+class DisabledAuthConfig(BaseModel):
+    """Authentication is off: reads work, writes answer 503."""
+
+    mode: Literal["disabled"]
+
+
+AuthConfigOut = Annotated[CognitoAuthConfig | DevAuthConfig | DisabledAuthConfig, Field(discriminator="mode")]
+
+
+class CaseEventIn(BaseModel):
+    """One step requested on a case. ``facts`` add to the case's standing guard facts for this step."""
+
+    event: Event
+    actor: Actor
+    idempotency_key: str = Field(min_length=1, max_length=200)
+    facts: list[str] = Field(default_factory=list, max_length=50)
+
+    @field_validator("actor")
+    @classmethod
+    def _not_a_system_actor(cls, actor: Actor) -> Actor:
+        if actor is Actor.CLOCK:
+            raise ValueError("clock is system-only and cannot be sent in a request")
+        return actor
+
+
+class CaseEventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    seq: int
+    kind: str
+    event: str | None
+    actor: str | None
+    from_state: str
+    to_state: str | None
+    legal_source: str | None
+    guards: list[str]
+    inferred: bool
+    kernel_sha256: str
+    recorded_at: datetime
+
+
+class EnabledEventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    event: Event
+    to_state: State
+    legal_source: str
+    missing_guards: list[str]
+    inferred: bool
+
+
+class CaseOut(BaseModel):
+    id: int
+    state: State
+    version: int
+    facts: list[str]
+    kernel_sha256: str
+    history: list[CaseEventOut]
+    enabled: list[EnabledEventOut]
+
+
+class StepRejectedOut(BaseModel):
+    """Why the kernel refuses the step, and the rule that says so (null: no rule has this event here)."""
+
+    reason: str
+    legal_source: str | None

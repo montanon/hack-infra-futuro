@@ -19,7 +19,7 @@ for second or third place; "2nd and 3rd place" below refers to sponsor perks onl
 
 | Sponsor | Perk | How to get it |
 |---|---|---|
-| Velum Labs | "Unlimited tokens" on open-source models for the 24 hours, GPU inference | Ask the organisers; **not in the deck:** the endpoint or how to sign in |
+| Velum Labs | "Unlimited tokens" on open-source models for the 24 hours, GPU inference | Personal key on the participant platform (Cupones → Velum Labs); OpenAI-compatible API for Inkling 2 Mini: see [velum.md](../sponsors/velum.md) |
 | Mistral AI | **USD 40** of API credits, one coupon per team, **first 150 teams** to claim it | Platform → Cupones. On 2026-12-05 ~18:10 it showed "Próximamente" (code not yet released): check again |
 | ElevenLabs, Firecrawl, Wispr Flow, Croma | As in the table below | Coupons or email; see the platform |
 
