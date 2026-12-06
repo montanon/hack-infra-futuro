@@ -13,14 +13,15 @@ case, so the file is **second-hand**. The case timeline and numbers: [benchmark-
 
 ## Traps first
 
-- **Personal data everywhere.** The index lists PAC requesters and observers by full name;
+- **Names everywhere.** The index lists PAC requesters and observers by full name;
   ICSARAs carry the evaluator's name, e-mail and phone, the titular's legal representative and
-  the signer. Never copy any of it into the repo, fixtures or logs (`systems-and-data.md`).
+  the signer. All public.
 - **Never disguise a script as a browser.** e-SEIA answers HTTP 500 to honest script
   user-agents (see below); getting 200 by sending a browser UA from `curl` is a disguise and
   is not done (team decision 2026-12-06). Extraction uses a real browser, as itself.
-- **In ST5's ICSARAs, observations mostly do not say which agency raised them** *(our
-  inference, ST5 only)*. *(Recommendation)* Attribute by matching against the agencies'
+- **In ST5's ICSARAs, observations mostly do not say which agency raised it** *(our inference,
+  ST5 only)*. The SEA consolidates and writes in its own voice ("Se solicita al Titular...").
+  *(Recommendation)* To attribute an observation, match it against the agencies'
   pronouncement oficios in the same index.
 - **The index loads only after "Buscar"**, and the keyword filter did not find the ICSARA by
   "ICSARA": the row's link is labelled "Documento digital". Read the table, not the search.
