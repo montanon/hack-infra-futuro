@@ -189,6 +189,42 @@ variable "migrate_command" {
   default     = ["alembic", "upgrade", "head"]
 }
 
+variable "docparse_port" {
+  description = "Port of the docparse service (ADR-0032), reachable as docparse.<private_namespace> from the backend tasks."
+  type        = number
+  default     = 8090
+}
+
+variable "docparse_cpu" {
+  description = "Fargate CPU units for each docparse task. DOCPARSE_NUM_THREADS follows it (one thread per vCPU)."
+  type        = number
+  default     = 2048
+}
+
+variable "docparse_memory" {
+  description = "Fargate memory (MiB) for each docparse task: docling's layout and table models, OCR and the PDF backend."
+  type        = number
+  default     = 16384
+}
+
+variable "docparse_desired_count" {
+  description = "Initial number of docparse tasks. Terraform ignores later changes: scale with aws ecs update-service --desired-count (the bulk parse, HIF-244)."
+  type        = number
+  default     = 1
+}
+
+variable "documents_cpu" {
+  description = "Fargate CPU units for the one-off documents task (python -m hif_documents: parse worker, SSM tunnel)."
+  type        = number
+  default     = 256
+}
+
+variable "documents_memory" {
+  description = "Fargate memory (MiB) for the one-off documents task."
+  type        = number
+  default     = 1024
+}
+
 variable "ecr_keep_images" {
   description = "Images kept per ECR repository by the lifecycle policy."
   type        = number
@@ -226,9 +262,9 @@ variable "efs_backup_enabled" {
 }
 
 variable "enable_execute_command" {
-  description = "Allow aws ecs execute-command on the tasks (adds SSM permissions to the task roles)."
+  description = "Allow aws ecs execute-command on the tasks (adds SSM permissions to the task roles). On since HIF-244: an SSM port forward through a one-off documents task is how a laptop reaches the private database."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "container_insights" {
