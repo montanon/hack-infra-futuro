@@ -3,6 +3,7 @@ INE geometry or snapshot data in the tests."""
 
 from dataclasses import dataclass
 from datetime import date
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -10,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from hif_db import spatial
 from hif_db.models import Comuna, Expediente, ExpedienteComuna, Project, Region
+from tests.platform.map_rows import map_rows
 
 # Plaza de Armas, Santiago; one degree of latitude is about 111 km.
 LON, LAT = -70.6506, -33.4378
@@ -179,17 +181,15 @@ def test_an_impossible_project_id_is_422(client: TestClient, project_id: str) ->
 BOX = {"west": LON - 0.1, "south": LAT - 0.1, "east": LON + 0.1, "north": LAT + 0.1}
 
 
-def _map(client: TestClient, **params: float) -> dict[str, object]:
+def _map(client: TestClient, **params: float) -> dict[str, Any]:
     response = client.get("/api/map/projects", params={**BOX, **params})
     assert response.status_code == 200, response.text
-    body: dict[str, object] = response.json()
+    body: dict[str, Any] = response.json()
     return body
 
 
-def _ids(body: dict[str, object]) -> set[int]:
-    found = body["projects"]
-    assert isinstance(found, list)
-    return {int(p["id"]) for p in found}
+def _ids(body: dict[str, Any]) -> set[int]:
+    return {int(p["id"]) for p in map_rows(body)}
 
 
 def test_the_map_has_one_point_per_project_in_the_box(client: TestClient, seeded: Seeded) -> None:
@@ -199,12 +199,10 @@ def test_the_map_has_one_point_per_project_in_the_box(client: TestClient, seeded
 
 
 def test_a_folded_project_is_drawn_once_at_its_newest_expediente(client: TestClient, seeded: Seeded) -> None:
-    found = _map(client)["projects"]
-    assert isinstance(found, list)
-    (group,) = [p for p in found if p["id"] == seeded.near.id]
+    (group,) = [p for p in map_rows(_map(client)) if p["id"] == seeded.near.id]
     assert group["name"] == "Expediente 5"
     assert group["seia_id"] == 5  # the ficha opens the expediente the point is drawn at
-    assert group["filed_on"] == "2023-06-01"
+    assert group["filed_year"] == 2023
     assert group["lat"] == pytest.approx(LAT + 0.002)
     assert group["listing_status"] == "Aprobado"
 
@@ -217,7 +215,8 @@ def test_the_limit_cuts_the_map_and_says_so(client: TestClient, seeded: Seeded) 
 
 def test_an_empty_box_is_an_empty_map(client: TestClient, seeded: Seeded) -> None:
     body = _map(client, west=10.0, south=10.0, east=11.0, north=11.0)
-    assert body == {"projects": [], "truncated": False, "offshore": 0}
+    assert (body["count"], map_rows(body), body["truncated"], body["offshore"]) == (0, [], False, 0)
+    assert body["listing_status"] == {"values": [], "codes": []}
 
 
 def test_an_offshore_point_is_left_off_the_map_and_counted(
@@ -264,7 +263,7 @@ def test_the_map_is_gzipped_when_the_client_accepts_it(client: TestClient, sessi
     assert "content-encoding" not in plain.headers
     assert gzipped.headers["content-encoding"] == "gzip"
     assert gzipped.json() == plain.json()  # the client decodes it to the same body
-    assert len(plain.json()["projects"]) == len(projects)
+    assert plain.json()["count"] == len(projects)
     assert gzipped.num_bytes_downloaded * 3 < plain.num_bytes_downloaded
 
 

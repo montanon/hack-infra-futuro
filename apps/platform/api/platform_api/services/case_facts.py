@@ -3,6 +3,7 @@ regime in force and the rounds taken. Never taken from a caller (ADR-0018, ADR-0
 """
 
 from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from enum import StrEnum
 from zoneinfo import ZoneInfo
@@ -50,17 +51,75 @@ KIND_FACTS: Mapping[str, str] = {"file_dia": "is_dia", "file_eia": "is_eia"}
 """The case's kind, from its filing step (`Seia/Phase1_2.lean`); stored only for a case opened past
 filing (an import, a demo). Never taken from a caller (HIF-162)."""
 
-SERVER_FACTS = DERIVED_FACTS | case_periods.PERIOD_FACTS
-"""Facts the server can make true on a case later, from its history and the steps' dates."""
+
+@dataclass(frozen=True)
+class Declarable:
+    """What an actor states with a step, when the law makes that statement, or that actor's finding, the
+    fact (ADR-0037). ``after``: a step the case must already have, as the request before an order."""
+
+    facts: frozenset[str]
+    legal_source: str
+    after: fsm.Event | None = None
 
 
-def attainable(fact: str, facts: frozenset[str]) -> bool:
+DECLARATIONS: Mapping[tuple[fsm.Event, fsm.Actor], Declarable] = {
+    # The titular files a DIA under oath, with the antecedents that justify that the project has no art. 11
+    # effect; the SEA may only overturn it afterwards (arts. 18 bis, 19).
+    (fsm.Event.FILE_DIA, fsm.Actor.TITULAR): Declarable(
+        frozenset({"no_art_11_effect"}), "Ley 19.300 arts. 2 f, 12 bis b, 18"
+    ),
+    # The SEA "podrá decretar" a DIA's PAC on a valid request with environmental burdens: its order is
+    # the finding, and a citizen's request is not (corpus seia/participation.md).
+    (fsm.Event.OPEN_PAC, fsm.Actor.SEA): Declarable(
+        frozenset({"pac_due"}), "Ley 19.300 art. 30 bis; RSEIA art. 94", after=fsm.Event.REQUEST_PAC
+    ),
+    # The SEA judges that the Adenda changes the project substantially; that a round is due is derived.
+    (fsm.Event.OPEN_NEW_PARTICIPATION_ROUND, fsm.Actor.SEA): Declarable(
+        frozenset({"adenda_substantive"}), "Ley 19.300 arts. 29, 30 bis; RSEIA arts. 92, 96"
+    ),
+    (fsm.Event.OPEN_PCPI, fsm.Actor.SEA): Declarable(
+        frozenset({"indigenous_directly_affected"}), "RSEIA art. 85; Convenio 169 OIT"
+    ),
+    (fsm.Event.HOLD_INDIGENOUS_MEETINGS, fsm.Actor.SEA): Declarable(
+        frozenset({"indigenous_land_nearby"}), "RSEIA art. 86"
+    ),
+}
+"""The only facts a request may carry, each with the one step and actor that states it (ADR-0037).
+Every other fact is derived or stored by the server (J-25)."""
+
+
+def declarable(event: fsm.Event, actor: fsm.Actor, history: Sequence[CaseEvent]) -> frozenset[str]:
+    """The facts this actor may state with this step on a case with this history."""
+    allowed = DECLARATIONS.get((event, actor))
+    if allowed is None or (allowed.after is not None and not _has_step(history, allowed.after)):
+        return frozenset()
+    return allowed.facts
+
+
+def undeclarable(
+    event: fsm.Event, actor: fsm.Actor, declared: Iterable[str], history: Sequence[CaseEvent]
+) -> frozenset[str]:
+    """The declared facts this actor may not state with this step now."""
+    return frozenset(declared) - declarable(event, actor, history)
+
+
+def _has_step(history: Sequence[CaseEvent], event: fsm.Event) -> bool:
+    return any(e.kind == "step" and e.event == event for e in history)
+
+
+SERVER_FACTS = DERIVED_FACTS | case_periods.PERIOD_FACTS | {"new_round_due"}
+"""Facts the server can make true on a case later, from its history and the steps' dates (and
+``new_round_due``, derived when it holds)."""
+
+
+def attainable(fact: str, facts: frozenset[str], statable: frozenset[str] = frozenset()) -> bool:
     """Whether a later step on a case holding ``facts`` can find ``fact`` true. A request never brings
     facts: only one the server derives can come to hold, or the case's kind while it is unknown (the
-    other instrument's never does). A fact neither derived nor stored on the case never holds."""
+    other instrument's never does), or one the actor may state with the step (``statable``, ADR-0037).
+    A fact neither derived, stored nor statable never holds."""
     if fact in KIND_FACTS.values():
         return not facts & frozenset(KIND_FACTS.values())
-    return fact in SERVER_FACTS or fact in facts
+    return fact in SERVER_FACTS or fact in facts or fact in statable
 
 
 CHILE = ZoneInfo("America/Santiago")
@@ -121,9 +180,26 @@ def _window_open(history: Sequence[CaseEvent], facts: frozenset[str], kind: Wind
     return is_open
 
 
-def _pending(history: Sequence[CaseEvent], brought: set[fsm.Event], decided: set[fsm.Event]) -> bool:
-    steps = [e.event for e in history if e.kind == "step"]
-    return sum(e in brought for e in steps) > sum(e in decided for e in steps)
+RECURSOS: Mapping[str, tuple[frozenset[str], frozenset[str]]] = {
+    "invalidacion_pending": (frozenset({fsm.Event.REQUEST_INVALIDACION}), frozenset({fsm.Event.REJECT_INVALIDACION})),
+    "reposicion_pending": (
+        frozenset({fsm.Event.FILE_REPOSICION}),
+        frozenset({fsm.Event.REJECT_REPOSICION, fsm.Event.UPHOLD_REPOSICION}),
+    ),
+}
+"""Each recurso fact, with the steps that bring a recurso and those that decide one."""
+
+
+def recursos_pending(steps: Iterable[str | None]) -> frozenset[str]:
+    """The recurso facts that hold after ``steps`` (kernel events, in order): a recurso is decided only while
+    one is pending, more brought than decided (Ley 19.880 arts. 53, 59). The case service judges a step on
+    these; the offline replay (``scripts.seia_replay``) uses the same rule, so the two agree (HIF-254)."""
+    taken = list(steps)
+    return frozenset(
+        fact
+        for fact, (brought, decided) in RECURSOS.items()
+        if sum(e in brought for e in taken) > sum(e in decided for e in taken)
+    )
 
 
 def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str], *, on: date) -> frozenset[str]:
@@ -138,6 +214,7 @@ def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str], *, on: date)
     ]
     if filings:
         given = given - frozenset(KIND_FACTS.values()) | {filings[-1]}
+    pending = recursos_pending(e.event for e in history if e.kind == "step")
     derived = {
         "participation_closed": participation_closed(history, given),
         # close_pac needs an open PAC (HIF-168, rehearsal): the PAC window is not closed.
@@ -148,14 +225,15 @@ def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str], *, on: date)
         ),
         # close_pcpi needs an open (or due) PCPI.
         "pcpi_open": not participation_closed(history, given, Window.PCPI),
-        # A recurso is decided only while one is pending: more brought than decided (Ley 19.880 arts. 53, 59).
-        "invalidacion_pending": _pending(history, {fsm.Event.REQUEST_INVALIDACION}, {fsm.Event.REJECT_INVALIDACION}),
-        "reposicion_pending": _pending(
-            history, {fsm.Event.FILE_REPOSICION}, {fsm.Event.REJECT_REPOSICION, fsm.Event.UPHOLD_REPOSICION}
-        ),
+        **{fact: fact in pending for fact in RECURSOS},
         # Ordinary rounds: the ICSARA and one complementario (RSEIA arts. 41, 43, 53; judge review J-25).
         "icsara_rounds_left": sum(e.kind == "step" and e.event == fsm.Event.ISSUE_ICSARA for e in history)
         < ICSARA_ROUNDS,
+        # A new round is due for an EIA, and for a DIA only if it had its PAC (RSEIA arts. 92, 96). Derived
+        # when it holds; a replay of a real expediente, whose PAC may predate its history, still states it
+        # (scripts/seia_replay). A request cannot: its facts are ignored and it may not declare it (J-25).
+        "new_round_due": "is_eia" in given
+        or ("is_dia" in given and ("pac_due" in given or _has_step(history, fsm.Event.OPEN_PAC))),
     }
     # The periods the steps started, by their dates (HIF-215): never from a caller nor a stored fact.
     # A period whose starting step is in the history is judged by its dates alone; one started before the

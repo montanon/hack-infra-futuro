@@ -1,5 +1,6 @@
 // The pure pieces of "Nuevo ingreso" (HIF-246) kept out of IngresoForm.tsx: the draft the screen
-// opens on (the subject's data and its DIA text), the datos labels, and the live results' shape.
+// opens on (the subject's data and its DIA text), the datos labels, the live results' shape, and
+// the map's copy (built from the fixture).
 import type { ChapterReview, Datos, DatosKey, LiveReason } from "./fieldReviewLogic";
 import type { Finding, PrecedentsFixture, ThemeId } from "./types";
 
@@ -36,3 +37,22 @@ export const draftDatos = ({ subject }: PrecedentsFixture): Datos => ({
 
 export const draftTexts = (fixture: PrecedentsFixture): Partial<Record<ThemeId, string>> =>
   Object.fromEntries(fixture.chapters.map((c) => [c.id, fixture.dia_excerpts?.[c.id] ?? ""]));
+
+/** How long the search for comparables "runs" before the dots light up. */
+export const SEARCH_MS = 1_200;
+
+export const SEARCHING = "Buscando proyectos comparables cerca…";
+export const OTHER_COMUNA = "Mapa disponible para la comuna del borrador de ejemplo";
+
+const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
+
+/** "Proyectos comparables cerca: 1 con primer ICSARA (Data Center SCL02-SCL03, Colina)". */
+export function comparablesCaption({ precedents }: PrecedentsFixture): string {
+  const used = precedents.filter((p) => p.used);
+  if (used.length === 0) return "Proyectos comparables cerca: ninguno con primer ICSARA.";
+  const names = used.map((p) => `${p.name}, ${p.comuna}`).join("; ");
+  return `Proyectos comparables cerca: ${String(used.length)} con primer ICSARA (${names})`;
+}
+
+/** The same comuna, whatever the case, accents or spaces the titular typed. */
+export const sameComuna = (a: string, b: string) => fold(a) === fold(b);

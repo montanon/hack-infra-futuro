@@ -1,6 +1,6 @@
 # Entry and instrument (with diagram)
-- Sources: https://www.sea.gob.cl/evaluacion-de-impacto-ambiental/cual-es-el-proceso-de-evaluacion-de-impacto-ambiental (diagram https://www.sea.gob.cl/sites/default/files/imce/2.2.png), https://www.sea.gob.cl/consulta-de-pertinencia, Ley 19.300 arts. 8-11 ter via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (BCN version 2026-10-17, in force 2026-11-01), Ley 21.850 art. 11, noveno and décimo tercero transitorios, DS 40/2012 arts. 2-14 and 26 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21)
-- Last verified: 2026-12-05
+- Sources: https://www.sea.gob.cl/evaluacion-de-impacto-ambiental/cual-es-el-proceso-de-evaluacion-de-impacto-ambiental (diagram https://www.sea.gob.cl/sites/default/files/imce/2.2.png), https://www.sea.gob.cl/consulta-de-pertinencia, Ley 19.300 arts. 2 f, 8-11 ter, 12 bis, 18, 18 bis and 19 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (BCN version 2026-10-17, in force 2026-11-01), Ley 21.850 art. 11, noveno and décimo tercero transitorios, DS 40/2012 arts. 2-14 and 26 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21)
+- Last verified: 2026-12-06
 - Confidence: official
 
 ## The decision (SEA diagram, redrawn)
@@ -87,6 +87,23 @@ or presents at least one of:
 Effects (a) and (b) are measured against Chilean quality and emission norms; where none exists,
 RSEIA art. 11 lists reference countries' norms (Germany, Argentina, Australia, Brazil, Canada,
 Spain, Mexico, USA, New Zealand, Netherlands, Italy, Japan, Sweden, Switzerland).
+
+## Who says a DIA has no art. 11 effect: the titular, under oath (Ley arts. 2 f, 12 bis, 18, 18 bis, 19)
+
+Trap: the absence of art. 11 effects is not something the SEA certifies before a DIA is filed. The
+**titular** states it, and the SEA can only overturn it afterwards.
+
+- A DIA must include "los antecedentes necesarios que justifiquen la inexistencia" of the art. 11
+  effects (Ley art. 12 bis b).
+- The titular files it "bajo la forma de una declaración jurada" (Ley art. 18); a DIA is
+  "otorgado bajo juramento por el respectivo titular" (Ley art. 2 f).
+- If the project does need an EIA, the authority ends the procedure by "resolución fundada" within the
+  first **30 días** (Ley art. 18 bis; recurso de reposición within 5 días, decided in 20), or later
+  rejects the DIA (Ley art. 19).
+
+For the kernel: `no_art_11_effect`, the guard of `file_dia`, is the titular's sworn declaration made with
+the filing, not a finding of the SEA (HIF-216). **Not in docs:** the law does not name the official who
+signs the art. 18 bis resolution.
 
 ## Not sure? Consulta de pertinencia
 

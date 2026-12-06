@@ -211,7 +211,7 @@ def test_a_concurrent_retry_that_loses_the_race_returns_the_first_observation(
     must answer with the first observation, not a 500."""
     process_id = window(session, expediente, date(2026, 11, 20), date(2026, 12, 20), 1)
     first = participation.submit(
-        session, case.id, process_id, text="Me preocupa el agua.", idempotency_key="k", now=NOW
+        session, case.id, process_id, text="Me preocupa el agua.", idempotency_key="k", now=NOW, filer_sub="vecina"
     )
     real_by_key = ParticipationRepository.by_key
     reads: list[str] = []
@@ -223,7 +223,7 @@ def test_a_concurrent_retry_that_loses_the_race_returns_the_first_observation(
     monkeypatch.setattr(ParticipationRepository, "by_key", stale_first_read)
 
     again = participation.submit(
-        session, case.id, process_id, text="Me preocupa el agua.", idempotency_key="k", now=NOW
+        session, case.id, process_id, text="Me preocupa el agua.", idempotency_key="k", now=NOW, filer_sub="vecina"
     )
 
     assert again.observation.id == first.observation.id

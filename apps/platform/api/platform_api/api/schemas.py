@@ -57,25 +57,33 @@ class NearbyProjectOut(BaseModel):
     expediente: ExpedienteSummary = Field(description="The nearest expediente, the one the distance is to.")
 
 
-class MapProjectOut(BaseModel):
-    """One project group on the map, at its newest surveyed expediente inside the box."""
+class CodedColumn(BaseModel):
+    """A text column with few distinct values, sent once each: project ``i`` has ``values[codes[i]]``."""
 
-    id: int = Field(description="The group's id, as GET /api/projects/{project_id} takes it.")
-    seia_id: int | None = Field(
-        description="The drawn expediente's e-SEIA id, as GET /api/expedientes/{seia_id} takes it; null for other origins."
-    )
-    name: str
-    lon: float
-    lat: float
-    instrument: str | None
-    listing_status: str | None = Field(description="As e-SEIA states it; never inferred.")
-    typology_name: str | None
-    comunas_text: str | None = Field(description="The comunas as e-SEIA lists them.")
-    filed_on: date | None
+    values: list[str] = Field(description="The distinct values, each once.")
+    codes: list[int | None] = Field(description="Per project, an index into values; null when e-SEIA leaves it empty.")
 
 
 class MapProjectsOut(BaseModel):
-    projects: list[MapProjectOut]
+    """The projects of a map box as columns (HIF-247): the ``i``-th entry of every list is the ``i``-th project.
+
+    One project group per entry, at its newest surveyed expediente inside the box. Columns rather than one
+    object per project: the keys are not repeated 30k times and the national answer is a third the size and
+    parses several times faster."""
+
+    count: int = Field(description="How many projects; every per-project list has this length.")
+    id: list[int] = Field(description="The group's id, as GET /api/projects/{project_id} takes it.")
+    seia_id: list[int | None] = Field(
+        description="The drawn expediente's e-SEIA id, as GET /api/expedientes/{seia_id} takes it; null for other origins."
+    )
+    name: list[str]
+    lon: list[float] = Field(description="5 decimals (~1 m).")
+    lat: list[float] = Field(description="5 decimals (~1 m).")
+    filed_year: list[int | None] = Field(description="The year the expediente was filed; null when unknown.")
+    instrument: CodedColumn
+    listing_status: CodedColumn = Field(description="As e-SEIA states it; never inferred.")
+    typology_name: CodedColumn
+    comunas_text: CodedColumn = Field(description="The comunas as e-SEIA lists them.")
     truncated: bool = Field(description="True when more projects are in the box than the limit returned.")
     offshore: int = Field(
         description="Projects with a point in the box that lies off Chile's territory (HIF-70's rule) and none drawn."
@@ -196,11 +204,14 @@ AuthConfigOut = Annotated[CognitoAuthConfig | DevAuthConfig | DisabledAuthConfig
 
 class CaseEventIn(BaseModel):
     """One step requested on a case. The guard facts are the server's: derived from the case and its
-    history, never sent by the client (judge review J-25)."""
+    history, never sent by the client (judge review J-25). The one exception is ``declarations``: what
+    the actor states with this step when the law makes that statement the fact, such as the titular's
+    sworn absence of art. 11 effects with ``file_dia`` (ADR-0037); anything else declared is a 422."""
 
     event: Event
     actor: Actor
     idempotency_key: str = Field(min_length=1, max_length=200)
+    declarations: list[str] = Field(default_factory=list, max_length=8)
 
     @field_validator("actor")
     @classmethod
@@ -235,6 +246,8 @@ class EnabledEventOut(BaseModel):
     legal_source: str
     missing_guards: list[str]
     inferred: bool
+    declarable: list[str] = Field(default_factory=list)
+    """The missing guards this actor states with this step, in ``declarations`` (ADR-0037)."""
 
 
 class CaseOut(BaseModel):

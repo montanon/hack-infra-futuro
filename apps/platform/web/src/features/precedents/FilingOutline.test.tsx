@@ -2,9 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { FilingOutline } from "./FilingOutline";
-import { RevealPairs } from "./RevealPairs";
 import type { Chapter, Finding, PrecedentsFixture, ThemeId } from "./types";
-import type { Playback } from "./usePlayback";
 
 const chapters: Chapter[] = [
   { id: "descripcion_proyecto", number: 1, title: "Descripción de proyecto" },
@@ -40,52 +38,30 @@ const fixture = {
   reveal: [{ finding_id: "p1", sea_obs_id: "R1-7", sea_text: "El SEA pidió el PAS 140." }],
 } as unknown as PrecedentsFixture;
 
-const playback = (over: Partial<Playback>): Playback => ({
-  phase: "reading",
-  elapsedMs: 0,
-  funnelShown: 0,
-  focusTheme: null,
-  readThemes: new Set(),
-  revealShown: 0,
-  done: false,
-  skip: vi.fn(),
-  restart: vi.fn(),
-  ...over,
-});
+/** Only the first chapter's findings: the short-outline tests count notes on one chapter. */
+const firstChapter = {
+  ...fixture,
+  findings: fixture.findings.filter((f) => f.theme === "descripcion_proyecto"),
+};
 
 const chapterTitles = () => screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
 
 describe("FilingOutline (titular)", () => {
-  it("shows labelled counts and notes only for read chapters, with the foco on the current one", () => {
-    render(
-      <FilingOutline
-        fixture={fixture}
-        playback={playback({
-          focusTheme: "normativa",
-          readThemes: new Set<ThemeId>(["descripcion_proyecto", "normativa"]),
-        })}
-        mode="titular"
-        dispositions={{}}
-      />
-    );
+  it("shows labelled counts for every chapter, and says so when one has no findings", () => {
+    render(<FilingOutline fixture={fixture} mode="titular" dispositions={{}} />);
     expect(screen.getByText(/2 cubiertas/)).toBeInTheDocument();
-    expect(screen.getByText(/1 parcial$/)).toBeInTheDocument();
-    expect(screen.getByText(/1 no encontrada$/)).toBeInTheDocument();
+    expect(screen.getAllByText(/1 no encontrada$/)).toHaveLength(2);
     expect(screen.getByText("Sin solicitudes comparables")).toBeInTheDocument();
-    expect(screen.getByText("Foco del agente")).toBeInTheDocument();
     expect(screen.getByText("Consejo d4")).toBeInTheDocument();
-    // Chapter 3 is not read yet: its findings stay hidden.
-    expect(screen.queryByText("Consejo p1")).not.toBeInTheDocument();
-    // No disposition buttons until the reading is over.
-    expect(screen.queryByRole("button", { name: "Revisado" })).not.toBeInTheDocument();
+    expect(screen.getByText("Consejo p1")).toBeInTheDocument();
+    expect(screen.queryByText("Foco del agente")).not.toBeInTheDocument();
   });
 
-  it("lets the titular mark a note once done and filters by status", () => {
+  it("lets the titular mark a note and filters by status", () => {
     const onDispose = vi.fn();
     render(
       <FilingOutline
         fixture={fixture}
-        playback={playback({ phase: "verdict", done: true })}
         mode="titular"
         dispositions={{ d4: "revisado" }}
         onDispose={onDispose}
@@ -105,14 +81,7 @@ describe("FilingOutline (titular)", () => {
 
 describe("FilingOutline (titular, short outline)", () => {
   it("folds covered notes to one line and caps each chapter at three open notes", () => {
-    render(
-      <FilingOutline
-        fixture={fixture}
-        playback={playback({ readThemes: new Set<ThemeId>(["descripcion_proyecto"]) })}
-        mode="titular"
-        dispositions={{}}
-      />
-    );
+    render(<FilingOutline fixture={firstChapter} mode="titular" dispositions={{}} />);
     // d4, d3 full; d1 as a one-line row; d2 behind the toggle.
     expect(screen.queryByText("Consejo d2")).not.toBeInTheDocument();
     const row = screen.getByRole("button", { name: /Cubierto.*Consejo d1.*Cap\. 1, 1\.5\.1/ });
@@ -134,12 +103,7 @@ describe("FilingOutline (titular, short outline)", () => {
 
   it("lets the next note in once one is answered", () => {
     render(
-      <FilingOutline
-        fixture={fixture}
-        playback={playback({ phase: "verdict", done: true })}
-        mode="titular"
-        dispositions={{ d4: "revisado" }}
-      />
+      <FilingOutline fixture={firstChapter} mode="titular" dispositions={{ d4: "revisado" }} />
     );
     expect(screen.getByText("Consejo d2")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Ver \d+ más$/ })).not.toBeInTheDocument();
@@ -162,16 +126,5 @@ describe("FilingOutline (evaluador)", () => {
     expect(screen.queryByRole("button", { name: "Revisado" })).not.toBeInTheDocument();
     expect(screen.getByText("Declarado por el titular (no verificado)")).toBeInTheDocument();
     expect(screen.getAllByText(/^Dónde mirar en la DIA/).length).toBe(6);
-  });
-});
-
-describe("RevealPairs", () => {
-  it("pairs the agent's warning with the SEA observation, and shows nothing at zero", () => {
-    const { container, rerender } = render(<RevealPairs fixture={fixture} shown={0} />);
-    expect(container).toBeEmptyDOMElement();
-    rerender(<RevealPairs fixture={fixture} shown={1} />);
-    expect(screen.getByText("Advertencia del agente (antes del ingreso)")).toBeInTheDocument();
-    expect(screen.getByText("El SEA pidió el PAS 140.")).toBeInTheDocument();
-    expect(screen.getByText(/verificados a mano/)).toBeInTheDocument();
   });
 });

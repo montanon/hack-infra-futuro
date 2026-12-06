@@ -10,6 +10,7 @@ import type { ProjectSelection } from "@/map/projectLayers";
 import { createProjectLayers } from "@/map/projectLayers";
 import type { FakeMap } from "@/test/fakeMaplibre";
 import { FakeMarker, instances } from "@/test/fakeMaplibre";
+import { NO_MAP_PROJECTS } from "@/test/mapColumns";
 import { fullReport } from "@/test/similaresFixtures";
 
 import { MapScreen } from "./MapScreen";
@@ -28,7 +29,7 @@ vi.mock("maplibre-gl", async () => {
 
 const { listSimilares, listMapProjects, getProject, getExpediente } = vi.hoisted(() => ({
   listSimilares: vi.fn(),
-  listMapProjects: vi.fn(() => Promise.resolve({ projects: [], truncated: false, offshore: 0 })),
+  listMapProjects: vi.fn(() => Promise.resolve(NO_MAP_PROJECTS)),
   getProject: vi.fn(),
   getExpediente: vi.fn(),
 }));

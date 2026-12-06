@@ -668,10 +668,14 @@ export interface components {
     /**
      * CaseEventIn
      * @description One step requested on a case. The guard facts are the server's: derived from the case and its
-     *     history, never sent by the client (judge review J-25).
+     *     history, never sent by the client (judge review J-25). The one exception is ``declarations``: what
+     *     the actor states with this step when the law makes that statement the fact, such as the titular's
+     *     sworn absence of art. 11 effects with ``file_dia`` (ADR-0037); anything else declared is a 422.
      */
     CaseEventIn: {
       actor: components["schemas"]["Actor"];
+      /** Declarations */
+      declarations?: string[];
       event: components["schemas"]["Event"];
       /** Idempotency Key */
       idempotency_key: string;
@@ -826,6 +830,22 @@ export interface components {
       value: number;
     };
     /**
+     * CodedColumn
+     * @description A text column with few distinct values, sent once each: project ``i`` has ``values[codes[i]]``.
+     */
+    CodedColumn: {
+      /**
+       * Codes
+       * @description Per project, an index into values; null when e-SEIA leaves it empty.
+       */
+      codes: (number | null)[];
+      /**
+       * Values
+       * @description The distinct values, each once.
+       */
+      values: string[];
+    };
+    /**
      * CognitoAuthConfig
      * @description Sign in through this Cognito user pool's managed login, authorization code + PKCE.
      */
@@ -896,6 +916,8 @@ export interface components {
     DocumentKind: "adenda" | "other";
     /** EnabledEventOut */
     EnabledEventOut: {
+      /** Declarable */
+      declarable?: string[];
       event: components["schemas"]["Event"];
       /** Inferred */
       inferred: boolean;
@@ -1309,57 +1331,62 @@ export interface components {
       name: string;
     };
     /**
-     * MapProjectOut
-     * @description One project group on the map, at its newest surveyed expediente inside the box.
+     * MapProjectsOut
+     * @description The projects of a map box as columns (HIF-247): the ``i``-th entry of every list is the ``i``-th project.
+     *
+     *     One project group per entry, at its newest surveyed expediente inside the box. Columns rather than one
+     *     object per project: the keys are not repeated 30k times and the national answer is a third the size and
+     *     parses several times faster.
      */
-    MapProjectOut: {
+    MapProjectsOut: {
+      /** @description The comunas as e-SEIA lists them. */
+      comunas_text: components["schemas"]["CodedColumn"];
       /**
-       * Comunas Text
-       * @description The comunas as e-SEIA lists them.
+       * Count
+       * @description How many projects; every per-project list has this length.
        */
-      comunas_text: string | null;
-      /** Filed On */
-      filed_on: string | null;
+      count: number;
+      /**
+       * Filed Year
+       * @description The year the expediente was filed; null when unknown.
+       */
+      filed_year: (number | null)[];
       /**
        * Id
        * @description The group's id, as GET /api/projects/{project_id} takes it.
        */
-      id: number;
-      /** Instrument */
-      instrument: string | null;
-      /** Lat */
-      lat: number;
+      id: number[];
+      instrument: components["schemas"]["CodedColumn"];
       /**
-       * Listing Status
-       * @description As e-SEIA states it; never inferred.
+       * Lat
+       * @description 5 decimals (~1 m).
        */
-      listing_status: string | null;
-      /** Lon */
-      lon: number;
+      lat: number[];
+      /** @description As e-SEIA states it; never inferred. */
+      listing_status: components["schemas"]["CodedColumn"];
+      /**
+       * Lon
+       * @description 5 decimals (~1 m).
+       */
+      lon: number[];
       /** Name */
-      name: string;
-      /**
-       * Seia Id
-       * @description The drawn expediente's e-SEIA id, as GET /api/expedientes/{seia_id} takes it; null for other origins.
-       */
-      seia_id: number | null;
-      /** Typology Name */
-      typology_name: string | null;
-    };
-    /** MapProjectsOut */
-    MapProjectsOut: {
+      name: string[];
       /**
        * Offshore
        * @description Projects with a point in the box that lies off Chile's territory (HIF-70's rule) and none drawn.
        */
       offshore: number;
-      /** Projects */
-      projects: components["schemas"]["MapProjectOut"][];
+      /**
+       * Seia Id
+       * @description The drawn expediente's e-SEIA id, as GET /api/expedientes/{seia_id} takes it; null for other origins.
+       */
+      seia_id: (number | null)[];
       /**
        * Truncated
        * @description True when more projects are in the box than the limit returned.
        */
       truncated: boolean;
+      typology_name: components["schemas"]["CodedColumn"];
     };
     /**
      * MeOut

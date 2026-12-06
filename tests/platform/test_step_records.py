@@ -225,7 +225,7 @@ def test_a_registered_eia_filed_and_admitted_takes_observations(session: Session
 
     [window] = _windows(session, case)
     filed = participation.submit(
-        session, case.id, window.id, text="Observación de prueba", idempotency_key="obs-1", now=AT
+        session, case.id, window.id, text="Observación de prueba", idempotency_key="obs-1", now=AT, filer_sub="vecina"
     )
     assert filed.observation.participation_process_id == window.id
 

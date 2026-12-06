@@ -1,4 +1,4 @@
-// The map inset of the blind test (HIF-246): a small Chile map framed on the subject and its
+// The map inset of Nuevo ingreso (HIF-246): a small Chile map framed on the subject and its
 // precedents. A stretch goal that fails soft: until the map is ready it is invisible, and if it is
 // not ready in time (offline, no WebGL) the inset unmounts and the screen goes on without it.
 import { MapLibreOverlay } from "@deck.gl/maplibre";
@@ -9,7 +9,6 @@ import { ChileMap } from "@/components/ChileMap";
 
 import { createPrecedentLayers, insetBounds } from "./precedentLayers";
 import type { PrecedentsFixture } from "./types";
-import type { Playback } from "./usePlayback";
 
 /** How long the basemap may take before the inset gives up and leaves the screen. */
 export const INSET_TIMEOUT_MS = 12_000;
@@ -26,14 +25,14 @@ function reducedMotion(): boolean {
 
 interface PrecedentMapInsetProps {
   fixture: PrecedentsFixture;
-  playback: Playback;
+  /** The precedents show once the comparables are found; until then, the subject alone. */
+  showPrecedents: boolean;
 }
 
-export function PrecedentMapInset({ fixture, playback }: PrecedentMapInsetProps) {
+export function PrecedentMapInset({ fixture, showPrecedents }: PrecedentMapInsetProps) {
   const [map, setMap] = useState<MaplibreMap | null>(null);
   const [gone, setGone] = useState(false);
   const overlayRef = useRef<MapLibreOverlay | null>(null);
-  const showPrecedents = playback.phase !== "intro";
   const showRef = useRef(showPrecedents);
 
   const onMapReady = useCallback((ready: MaplibreMap) => {

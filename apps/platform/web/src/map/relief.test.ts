@@ -9,7 +9,7 @@ import {
   elevationStops,
   resolveInsertBefore,
 } from "./relief";
-import { MAPTERHORN_TILEJSON_URL, TERRAIN_SOURCE_ID } from "./mapStyle";
+import { TERRAIN_SOURCE_ID, buildChileMapStyle } from "./mapStyle";
 
 describe("buildReliefSpec", () => {
   it("uses a hillshade DEM source separate from the 3D terrain source", () => {
@@ -18,7 +18,8 @@ describe("buildReliefSpec", () => {
     expect(spec.hillshadeSourceId).not.toBe(TERRAIN_SOURCE_ID);
     expect(spec.hillshadeSourceId).toBe(HILLSHADE_SOURCE_ID);
     expect(spec.hillshadeSource.type).toBe("raster-dem");
-    expect(spec.hillshadeSource.url).toBe(MAPTERHORN_TILEJSON_URL);
+    // Its own source with the terrain's tiles: no TileJSON round trip, and the same elevation.
+    expect(spec.hillshadeSource).toEqual(buildChileMapStyle().terrainSource);
   });
 
   it("shades from several directions in one layer, anchored to the map", () => {

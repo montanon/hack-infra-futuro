@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from hif_db.models import Expediente
-from platform_api.services import cases
+from platform_api.services import case_facts, cases
 from platform_api.services import seia_fsm_gen as fsm
 from scripts.seia_replay.demos import DEMOS, current_simulation
 from scripts.seia_replay.replay import CASES
@@ -35,7 +35,15 @@ def demo_cases(session: Session, tmp_path: Path) -> dict[str, int]:
     return found
 
 
-def _kernel_moves(state: str, actor: fsm.Actor, facts: list[str]) -> list[dict[str, Any]]:
+def _declarable(event: fsm.Event, actor: fsm.Actor, missing: list[str], steps: list[str]) -> list[str]:
+    """What the actor may state with the move (ADR-0037), read straight from the table."""
+    allowed = case_facts.DECLARATIONS.get((event, actor))
+    if allowed is None or (allowed.after is not None and allowed.after.value not in steps):
+        return []
+    return [g for g in missing if g in allowed.facts]
+
+
+def _kernel_moves(state: str, actor: fsm.Actor, facts: list[str], steps: list[str]) -> list[dict[str, Any]]:
     return sorted(
         (
             {
@@ -44,12 +52,18 @@ def _kernel_moves(state: str, actor: fsm.Actor, facts: list[str]) -> list[dict[s
                 "legal_source": row.legal_source,
                 "missing_guards": [g for g in row.guards if g not in facts],
                 "inferred": row.inferred,
+                "declarable": _declarable(row.event, actor, [g for g in row.guards if g not in facts], steps),
             }
             for row in fsm.TABLE
             if row.source.value == state
             and row.actor is actor
             # The view offers no move with nothing to act on, nor one whose outcome holds (HIF-168).
-            and cases.is_offered(row.event, set(row.guards) - set(facts), frozenset(facts))
+            and cases.is_offered(
+                row.event,
+                set(row.guards) - set(facts),
+                frozenset(facts),
+                frozenset(_declarable(row.event, actor, list(row.guards), steps)),
+            )
         ),
         key=lambda move: (move["event"], move["to_state"]),
     )
@@ -80,7 +94,11 @@ def test_every_demo_case_seen_by_every_actor_agrees_with_the_kernel(
             assert view["history"] == reference["history"], where
             enabled = sorted(view["enabled"], key=lambda move: (move["event"], move["to_state"]))
             # A real expediente (replay) is read-only: it offers no step to anyone.
-            expected = [] if view["mode"] == "replay" else _kernel_moves(view["state"], actor, view["facts"])
+            expected = (
+                []
+                if view["mode"] == "replay"
+                else _kernel_moves(view["state"], actor, view["facts"], [e["event"] for e in view["history"]])
+            )
             assert enabled == expected, where
             assert all(move["legal_source"] for move in enabled), where
 

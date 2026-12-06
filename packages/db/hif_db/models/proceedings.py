@@ -104,6 +104,9 @@ class CitizenObservation(Timestamped, table=True):
     party_id: int = fk_field("party.id")  # natural persons by role and appearance, never by name
     document_id: int = fk_field("document.id")
     submitted_at: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))
+    # A keyed HMAC of the filer's Cognito subject, never the subject (ADR-0037, HIF-214): it tells whether a
+    # caller filed here. None for an imported observation.
+    filer_key: str | None = Field(default=None, max_length=64, index=True)
     content_sha256: str | None = content_hash_field()
     import_run_id: int | None = import_run_field()
 

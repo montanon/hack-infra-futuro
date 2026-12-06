@@ -3,8 +3,6 @@
 // replays a committed fixture, and a disposition is the titular's own unverified declaration.
 import { useCallback, useSyncExternalStore } from "react";
 
-import type { PrecedentsFixture } from "./types";
-
 export type Disposition = "revisado" | "descartado";
 
 export const DISPOSITIONS_SLOT = "hif.precedentes.dispositions.v1";
@@ -88,11 +86,4 @@ export function useDispositions(): {
     writeDisposition(findingId, d);
   }, []);
   return { dispositions, dispose };
-}
-
-/** Every finding the agent did not find in the DIA has a disposition from the titular. */
-export function readyToFile(fixture: PrecedentsFixture, d: Record<string, Disposition>): boolean {
-  return fixture.findings
-    .filter((finding) => finding.status === "no_encontrado")
-    .every((finding) => d[finding.id] !== undefined);
 }

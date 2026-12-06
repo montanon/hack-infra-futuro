@@ -107,19 +107,18 @@ describe("each role's wiring", () => {
     expect(api.listCases).toHaveBeenCalled();
   });
 
-  it("gives the vecino their Mis proyectos, and the titular Mis proyectos, Nuevo ingreso and Prueba ciega", () => {
+  it("gives the vecino their Mis proyectos, and the titular Mis proyectos and Nuevo ingreso", () => {
     expect(summary(VECINO_SCREENS)).toEqual([
       { id: "vecino", label: "Mis proyectos", roles: ["vecino"] },
     ]);
     expect(summary(TITULAR_SCREENS)).toEqual([
       { id: "titular", label: "Mis proyectos", roles: ["titular"] },
       { id: "nuevo-ingreso", label: "Nuevo ingreso", roles: ["titular"] },
-      { id: "prueba-ciega", label: "Prueba ciega", roles: ["titular"] },
     ]);
   });
 
   it("keeps the screen list's order: public screens, then evaluador, vecino, titular, then ingresar", () => {
-    expect(SCREENS.map((s) => s.id).slice(0, 9)).toEqual([
+    expect(SCREENS.map((s) => s.id).slice(0, 8)).toEqual([
       "inicio",
       "mapa",
       "evaluador",
@@ -127,7 +126,6 @@ describe("each role's wiring", () => {
       "vecino",
       "titular",
       "nuevo-ingreso",
-      "prueba-ciega",
       "ingresar",
     ]);
     for (const s of [...EVALUADOR_SCREENS, ...VECINO_SCREENS, ...TITULAR_SCREENS])

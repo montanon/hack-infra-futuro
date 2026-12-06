@@ -4,10 +4,13 @@
 other instrument's kind fact (``publish_dia_list`` on an EIA), or a fact the server neither derives nor
 stores (``within_reposicion_period``, ``actor_has_standing``, ``indigenous_land_nearby``). A request
 never carries facts, so clicking them could only be refused. A move whose missing guard the case's own
-history can still make true stays offered with what it lacks: the ICE before participation closes.
+history can still make true stays offered with what it lacks: the ICE before participation closes. So
+does one whose missing fact the actor itself states with it (ADR-0037): the SEA's finding of indigenous
+land nearby with its meetings, the titular's sworn DIA. So does one missing only what the caller's own record
+gives (HIF-214): the citizen's reclamación, from an observation in the PAC.
 """
 
-from platform_api.services import case_facts, cases
+from platform_api.services import case_facts, cases, standing
 from platform_api.services import seia_fsm_gen as fsm
 
 E, A, S = fsm.Event, fsm.Actor, fsm.State
@@ -19,6 +22,7 @@ SERVER_DERIVED = case_facts.DERIVED_FACTS | {
     "reclamacion_period_lapsed",
     "within_reclamacion_period",
     "court_period_lapsed",
+    "new_round_due",
 }
 
 
@@ -29,7 +33,9 @@ def offered(state: fsm.State, actor: fsm.Actor, facts: frozenset[str]) -> dict[f
 
 def test_the_kimal_evaluador_is_not_offered_moves_that_can_only_be_refused() -> None:
     moves = offered(S.ADMITTED, A.SEA, EIA)
-    assert not {E.PUBLISH_DIA_LIST, E.TERMINATE_EARLY, E.HOLD_INDIGENOUS_MEETINGS} & moves.keys()
+    assert not {E.PUBLISH_DIA_LIST, E.TERMINATE_EARLY} & moves.keys()
+    # The SEA states its own finding with the meetings, so they are offered, asking for it.
+    assert moves[E.HOLD_INDIGENOUS_MEETINGS] == ("indigenous_land_nearby",)
 
 
 def test_the_ice_stays_offered_with_participation_closed_missing() -> None:
@@ -66,4 +72,5 @@ def test_every_offered_move_lacks_only_what_the_server_can_derive() -> None:
         for state in fsm.State:
             for actor in fsm.Actor:
                 for event, missing in offered(state, actor, facts).items():
-                    assert set(missing) <= SERVER_DERIVED, (state, actor, event, missing)
+                    statable = case_facts.declarable(event, actor, []) | standing.attainable_for(event)
+                    assert set(missing) <= SERVER_DERIVED | statable, (state, actor, event, missing)

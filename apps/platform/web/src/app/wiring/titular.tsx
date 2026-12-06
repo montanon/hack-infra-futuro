@@ -63,11 +63,4 @@ export const TITULAR_SCREENS: Screen[] = [
       }))
     ),
   },
-  {
-    // The blind test of the titular's DIA against comparable precedents (HIF-246).
-    id: "prueba-ciega",
-    label: "Prueba ciega",
-    roles: ["titular"],
-    view: lazy(() => import("@/features/precedents").then((m) => ({ default: m.ReviewScreen }))),
-  },
 ];
