@@ -2,7 +2,8 @@ import { QueryView } from "@hif/web/query";
 import { Button, Card, Skeleton, Stack, Text } from "@hif/web/ui";
 
 import { useIcsaras, useSavedAnswers, type Case, type Icsara } from "../data";
-import { answeredCount } from "../draft";
+import { answeredCount, localAnswerStore, type Answers } from "../draft";
+import { byObservation } from "./useServerAnswers";
 import { LoadFailed, NotLoaded } from "./NotLoaded";
 import { issuedRounds, latestRoundFiled, pickRound } from "./rounds";
 
@@ -54,9 +55,12 @@ function Loaded({ current, icsara, onAnswer }: Omit<Props, "expedienteUrl"> & { 
   const saved = useSavedAnswers(current.id, icsara.id);
   const ids = icsara.observations.map((o) => o.id);
   const filed = latestRoundFiled(current);
-  // The count waits for the server; a failed read leaves it out rather than say 0.
+  // The count comes from the server; if it cannot be read, from this browser's copy.
+  let source: Answers | undefined;
+  if (saved.data !== undefined) source = byObservation(saved.data);
+  else if (saved.isError) source = localAnswerStore(current.id, icsara.id).load();
   const answered =
-    saved.data === undefined ? "" : ` · ${String(answeredCount(saved.data, ids))} respondidas`;
+    source === undefined ? "" : ` · ${String(answeredCount(source, ids))} respondidas`;
   return (
     <Card title={`Preguntas del SEA (ICSARA N° ${String(icsara.sequence)})`}>
       <Stack gap={2}>

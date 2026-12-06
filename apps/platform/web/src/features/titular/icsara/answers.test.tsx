@@ -1,5 +1,6 @@
 // The titular's answers live on the server (HIF-213): loaded with the ICSARA, saved a pause after
-// typing, never lost when a save fails, and an old browser draft moved there once.
+// typing, kept in the browser too so a failed save loses nothing, and a browser draft the server
+// lacks sent there once.
 import { renderWithQuery } from "@hif/web/testing";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -34,11 +35,10 @@ const stored = () =>
     updated_at: "2026-12-05T15:00:00Z",
   }));
 
-// Where the browser kept case 42's answers to ICSARA 7 before HIF-213.
-const oldDraft = ["hif", "titular", "adenda", "42", "7"].join(".");
+// Where the browser keeps its copy of case 42's answers to ICSARA 7.
+const localCopy = ["hif", "titular", "adenda", "42", "7"].join(".");
 
-const show = (current: Case = AWAITING) =>
-  renderWithQuery(<IcsaraWorkspace current={current} />);
+const show = (current: Case = AWAITING) => renderWithQuery(<IcsaraWorkspace current={current} />);
 
 const box = (chapter: number) =>
   screen.getByRole("textbox", {
@@ -120,27 +120,83 @@ describe("the titular's answers on the server", () => {
     });
   });
 
-  it("moves an old browser draft to the server once, without overwriting a saved answer", async () => {
+  it("sends a browser draft the server lacks, once, without overwriting a saved answer", async () => {
     server.set(102, "Del servidor.");
     window.localStorage.setItem(
-      oldDraft,
+      localCopy,
       JSON.stringify({ "101": "Del navegador.", "102": "Borrador viejo." })
     );
-    show();
+    const first = show();
 
     expect(await screen.findByText("Respondiste 2 de 2")).toBeInTheDocument();
     expect(box(1)).toHaveValue("Del navegador.");
     expect(box(2)).toHaveValue("Del servidor.");
     await waitFor(() => {
-      expect(window.localStorage.getItem(oldDraft)).toBeNull();
+      expect(server.get(101)).toBe("Del navegador.");
     });
-    expect(api.saveIcsaraAnswer).toHaveBeenCalledTimes(1);
-    expect(server.get(101)).toBe("Del navegador.");
     expect(server.get(102)).toBe("Del servidor.");
+    first.unmount();
+
+    show();
+    expect(await screen.findByText("Respondiste 2 de 2")).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(api.saveIcsaraAnswer).toHaveBeenCalledTimes(1);
+    expect(api.saveIcsaraAnswer).toHaveBeenCalledWith(42, 7, 101, "Del navegador.");
+  });
+
+  it("keeps every edit in the browser, so a failed save is sent on the next visit", async () => {
+    api.saveIcsaraAnswer.mockRejectedValue(new Error("(HTTP 502)"));
+    const first = show();
+    await screen.findByText("Respondiste 0 de 2");
+    type(1, "Se adjunta.");
+    expect(JSON.parse(window.localStorage.getItem(localCopy) ?? "{}")).toEqual({
+      "101": "Se adjunta.",
+    });
+    expect(
+      await screen.findByText("No se pudo guardar.", {}, { timeout: 3000 })
+    ).toBeInTheDocument();
+    first.unmount();
+
+    api.saveIcsaraAnswer.mockImplementation((_c: number, _i: number, o: number, t: string) => {
+      server.set(o, t);
+      return Promise.resolve(stored());
+    });
+    show();
+    expect(await screen.findByText("Respondiste 1 de 2")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(server.get(101)).toBe("Se adjunta.");
+    });
+  });
+
+  it("caps an answer at 20.000 characters and keeps a text the server refuses as too long", async () => {
+    api.saveIcsaraAnswer.mockRejectedValue(new Error("No se pudo guardar (HTTP 422)"));
+    show();
+    await screen.findByText("Respondiste 0 de 2");
+    expect(box(1)).toHaveAttribute("maxlength", "20000");
+
+    type(1, "Demasiado largo para el servidor.");
+    expect(
+      await screen.findByText(/supera los 20.000 caracteres/, {}, { timeout: 3000 })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Una respuesta es demasiado larga y no se guardó.")
+    ).toBeInTheDocument();
+    expect(box(1)).toHaveValue("Demasiado largo para el servidor.");
+    expect(screen.queryByText(/HTTP 422/)).not.toBeInTheDocument();
+  });
+
+  it("shows the browser's copy, read only, when the saved answers cannot be loaded", async () => {
+    api.listIcsaraAnswers.mockRejectedValue(new Error("(HTTP 500)"));
+    window.localStorage.setItem(localCopy, JSON.stringify({ "101": "Del navegador." }));
+    show();
+
+    expect(await screen.findByText("No se pudieron cargar tus respuestas")).toBeInTheDocument();
+    expect(box(1)).toHaveValue("Del navegador.");
+    expect(box(1)).toHaveAttribute("readonly");
   });
 
   it("never saves on a real expediente, which is read only", async () => {
-    window.localStorage.setItem(oldDraft, JSON.stringify({ "101": "Del navegador." }));
+    window.localStorage.setItem(localCopy, JSON.stringify({ "101": "Del navegador." }));
     show(REPLAY);
 
     expect(await screen.findByText("Aclare el trazado.")).toBeInTheDocument();
@@ -161,12 +217,18 @@ describe("the titular's answers on the server", () => {
     });
   });
 
+  it("counts the browser's copy in Ahora te toca when the server cannot be read", async () => {
+    api.listIcsaraAnswers.mockRejectedValue(new Error("(HTTP 500)"));
+    window.localStorage.setItem(localCopy, JSON.stringify({ "102": "Del navegador." }));
+    renderWithQuery(<IcsaraSummary current={AWAITING} onAnswer={() => undefined} />);
+
+    expect(await screen.findByText("2 observaciones cargadas · 1 respondidas")).toBeInTheDocument();
+  });
+
   it("counts the saved answers in Ahora te toca", async () => {
     server.set(101, "Se adjunta.");
     renderWithQuery(<IcsaraSummary current={AWAITING} onAnswer={() => undefined} />);
 
-    expect(
-      await screen.findByText("2 observaciones cargadas · 1 respondidas")
-    ).toBeInTheDocument();
+    expect(await screen.findByText("2 observaciones cargadas · 1 respondidas")).toBeInTheDocument();
   });
 });

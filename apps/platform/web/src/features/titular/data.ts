@@ -1,6 +1,6 @@
 // The feature's data: the only file here that may call @/api (ADR-0021).
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@hif/web/query";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useRef } from "react";
 
 import {
   applyCaseEvent,
@@ -23,9 +23,7 @@ import {
 } from "@/api/client";
 import { getCaseParticipation } from "@/api/participation";
 
-import { forgetLocalAnswers, localAnswerStore, type Answers } from "./draft";
-
-export type { Case, CaseDocument, Icsara } from "@/api/client";
+export type { Case, CaseDocument, Icsara, IcsaraAnswer } from "@/api/client";
 
 /** This screen acts as the titular; the app shows it only to a signed-in titular (HIF-138). */
 export const ACTOR = "titular" as const;
@@ -212,109 +210,33 @@ export const answersQuery = (caseId: number, icsaraId: number) =>
     queryFn: () => listIcsaraAnswers(caseId, icsaraId),
   });
 
-const byObservation = (list: IcsaraAnswer[]): Answers =>
-  Object.fromEntries(list.map((a) => [String(a.observation_id), a.text]));
-
-/** The answers saved on the server for one ICSARA, by observation id. */
+/** The answers saved on the server for one ICSARA, as the server lists them. */
 export function useSavedAnswers(caseId: number, icsaraId: number) {
-  return useQuery({ ...answersQuery(caseId, icsaraId), select: byObservation });
+  return useQuery(answersQuery(caseId, icsaraId));
 }
 
-/** How long typing must pause before an answer is saved: one request per pause, not per key. */
-export const SAVE_DELAY_MS = 600;
-
-/** Where the typed answers stand: nothing typed yet, waiting or sending, all saved, or a failed save. */
-export type SaveState = "idle" | "saving" | "saved" | "error";
+/** What saving one answer came to: every answer now saved, or a text over the server's limit. */
+export type AnswerSaved = { ok: true; answers: IcsaraAnswer[] } | { ok: false; tooLong: true };
 
 /**
- * One ICSARA's answers, saved on the server (HIF-213). Typing shows at once; each changed
- * observation is sent a pause later. A failed save keeps the typed text, and the next change or
- * `retry` sends it again; what is still unsent when the workspace closes is sent then. With
- * `writable` false (a real expediente) nothing is sent. An answer this browser kept before
- * HIF-213 that the server lacks is sent once, then the browser copy is forgotten.
+ * Save the titular's answer to one observation; blank text clears it. The server's list replaces
+ * the cached one. A 422 (over 20.000 characters) resolves; any other failure throws.
  */
-export function useIcsaraAnswers(caseId: number, icsaraId: number, writable: boolean) {
+export function useSaveAnswer(caseId: number, icsaraId: number) {
   const client = useQueryClient();
-  const saved = useQuery(answersQuery(caseId, icsaraId));
-  const [typed, setTyped] = useState<Answers>({});
-  const [state, setState] = useState<SaveState>("idle");
-  const unsent = useRef(new Map<number, string>());
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const sending = useRef(false);
-  const oldDraft = useRef<"unread" | "sending" | "done">("unread");
-
-  const flush = useCallback(async () => {
-    clearTimeout(timer.current);
-    if (sending.current || unsent.current.size === 0) return;
-    sending.current = true;
-    setState("saving");
-    let failed = false;
-    for (const [id, text] of [...unsent.current]) {
+  return useCallback(
+    async (observationId: number, text: string): Promise<AnswerSaved> => {
       try {
-        const list = await saveIcsaraAnswer(caseId, icsaraId, id, text);
-        // Typed again while this was on its way: the newer text stays to be sent.
-        if (unsent.current.get(id) === text) unsent.current.delete(id);
-        client.setQueryData(answersQuery(caseId, icsaraId).queryKey, list);
-      } catch {
-        failed = true;
-        break;
+        const answers = await saveIcsaraAnswer(caseId, icsaraId, observationId, text);
+        client.setQueryData(answersQuery(caseId, icsaraId).queryKey, answers);
+        return { ok: true, answers };
+      } catch (error) {
+        if (error instanceof Error && error.message.includes("(HTTP 422)")) {
+          return { ok: false, tooLong: true };
+        }
+        throw error;
       }
-    }
-    sending.current = false;
-    if (failed) {
-      setState("error");
-    } else if (unsent.current.size > 0) {
-      timer.current = setTimeout(() => void flush(), SAVE_DELAY_MS);
-    } else {
-      setState("saved");
-      if (oldDraft.current === "sending") {
-        forgetLocalAnswers(caseId, icsaraId);
-        oldDraft.current = "done";
-      }
-    }
-  }, [client, caseId, icsaraId]);
-
-  const setAnswer = useCallback(
-    (observationId: number, text: string) => {
-      setTyped((current) => ({ ...current, [String(observationId)]: text }));
-      if (!writable) return;
-      unsent.current.set(observationId, text);
-      setState("saving");
-      clearTimeout(timer.current);
-      timer.current = setTimeout(() => void flush(), SAVE_DELAY_MS);
     },
-    [flush, writable]
+    [client, caseId, icsaraId]
   );
-
-  // An answer the browser kept before HIF-213 and the server lacks: send it, once.
-  useEffect(() => {
-    if (!writable || saved.data === undefined || oldDraft.current !== "unread") return;
-    const onServer = new Set(saved.data.map((a) => String(a.observation_id)));
-    const missing = Object.entries(localAnswerStore(caseId, icsaraId).load()).filter(
-      ([id, text]) => text.trim() !== "" && !onServer.has(id)
-    );
-    if (missing.length === 0) {
-      forgetLocalAnswers(caseId, icsaraId);
-      oldDraft.current = "done";
-      return;
-    }
-    oldDraft.current = "sending";
-    setTyped((current) => ({ ...Object.fromEntries(missing), ...current }));
-    for (const [id, text] of missing) unsent.current.set(Number(id), text);
-    void flush();
-  }, [writable, saved.data, caseId, icsaraId, flush]);
-
-  // Closing the workspace mid-pause still sends what was typed.
-  useEffect(() => {
-    const pending = unsent.current;
-    return () => {
-      if (pending.size > 0) void flush();
-    };
-  }, [flush]);
-
-  const answers = useMemo(
-    () => ({ ...byObservation(saved.data ?? []), ...typed }),
-    [saved.data, typed]
-  );
-  return { answers, setAnswer, state, retry: flush, saved };
 }

@@ -1,6 +1,6 @@
 import { Button, Stack, Text } from "@hif/web/ui";
 
-import type { SaveState } from "../data";
+import type { SaveState } from "./useServerAnswers";
 
 interface Props {
   state: SaveState;
@@ -13,13 +13,18 @@ export function SaveStatus({ state, onRetry }: Props) {
   if (state === "error") {
     return (
       <Stack direction="row" gap={2} align="center" role="alert">
-        <Text size="sm">
-          No se pudo guardar.
-        </Text>
+        <Text size="sm">No se pudo guardar.</Text>
         <Button size="sm" variant="ghost" onClick={onRetry}>
           Reintentar
         </Button>
       </Stack>
+    );
+  }
+  if (state === "tooLong") {
+    return (
+      <Text size="sm" role="alert">
+        Una respuesta es demasiado larga y no se guardó.
+      </Text>
     );
   }
   return (

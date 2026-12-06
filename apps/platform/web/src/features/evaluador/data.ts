@@ -11,6 +11,7 @@ import {
   listCaseDocuments,
   listCaseIcsaras,
   listCases,
+  listIcsaraAnswers,
   newIdempotencyKey,
   setFollowingCase,
   startSimulation as postSimulation,
@@ -20,7 +21,7 @@ import { getCaseParticipation } from "@/api/participation";
 
 import { moveGroups } from "./moveGroups";
 
-export type { Case, CaseDocument, Icsara, StepRejected } from "@/api/client";
+export type { Case, CaseDocument, Icsara, IcsaraAnswer, StepRejected } from "@/api/client";
 export type { ParticipationWindow } from "@/api/participation";
 export type Move = Case["enabled"][number];
 export type TimelineEntry = Case["history"][number];
@@ -161,6 +162,18 @@ export function useCaseIcsaras(caseId: number) {
   return useQuery({
     queryKey: ["evaluador", "icsara", caseId],
     queryFn: () => listCaseIcsaras(caseId),
+  });
+}
+
+/**
+ * The titular's answers to one ICSARA of the case (HIF-213), read only once `enabled` (the Adenda
+ * answering it was filed). A 403 or any failure is the query's error; the observations stand.
+ */
+export function useIcsaraAnswers(caseId: number, icsaraId: number, enabled: boolean) {
+  return useQuery({
+    queryKey: ["evaluador", "answers", caseId, icsaraId],
+    queryFn: () => listIcsaraAnswers(caseId, icsaraId),
+    enabled,
   });
 }
 
