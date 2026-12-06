@@ -1,13 +1,14 @@
-import { AppShell, Nav, ThemeToggle } from "@hif/web/ui";
+import { AppShell, Button, Nav, ThemeToggle } from "@hif/web/ui";
 import type { MouseEvent, ReactNode } from "react";
 
 import { AuthControl, SignedIn } from "@/features/auth";
 import { NotificationBell } from "@/features/notifications";
 
 import "./shell.css";
-import { noticeHome, type Role } from "./roles";
+import { noticeHome, type Role, SIGN_IN_SCREEN } from "./roles";
 import type { Screen } from "./screens";
-import { type BarLink, followsLink, shellBar } from "./shellNav";
+import { type BarLink, shellBar } from "./shellNav";
+import { leaveDemo, useDemoRole } from "./useRole";
 
 interface Props {
   /** The screens this viewer sees. */
@@ -25,13 +26,20 @@ function plainClick(event: MouseEvent) {
 /** The frame with the public site's bar or the role's application's (shellNav.ts). */
 export function Shell({ visible, role, current, go, children }: Props) {
   const bar = shellBar(visible, role, current?.id);
+  const demoRole = useDemoRole();
   const items = bar.items.map((s) => ({ ...s, href: `?screen=${s.id}` }));
-  // Switches screens in place when it can; otherwise the browser follows the link.
+  // Switches screens in place when it can; otherwise (a modified click) the browser follows it.
   const open = (link: BarLink) => (event: MouseEvent) => {
     if (!plainClick(event) || !visible.some((s) => s.id === link.id)) return;
-    if (followsLink(link, import.meta.env.DEV, window.location.search)) return;
     event.preventDefault();
+    // Leaving the application leaves a demo role too, so the public site is really public.
+    if (link.leavesRole && demoRole !== null) leaveDemo();
     go(link.id);
+  };
+  // Demo mode has no account to sign out of: "Salir" drops the role, back to pick another.
+  const exitDemo = () => {
+    leaveDemo();
+    go(SIGN_IN_SCREEN);
   };
   return (
     <AppShell
@@ -61,6 +69,11 @@ export function Shell({ visible, role, current, go, children }: Props) {
           >
             {bar.link.label}
           </a>
+          {demoRole !== null && (
+            <Button size="sm" variant="ghost" onClick={exitDemo}>
+              Salir
+            </Button>
+          )}
           {/* The bar's own link is the way in, so the control shows only who is signed in. */}
           <AuthControl offerSignIn={false} />
           <ThemeToggle />

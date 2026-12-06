@@ -4,6 +4,17 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import type { Screen } from "./screens";
 
+// By default the API cannot be reached (no session); the ?rol= tests switch it to dev auth.
+const api = vi.hoisted((): { mode: "none" | "dev" } => ({ mode: "none" }));
+vi.mock("@/api/client", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  getAuthConfig: () =>
+    api.mode === "dev"
+      ? Promise.resolve({ mode: "dev", email: "dev@example.org" })
+      : Promise.reject(new Error("no API in this test")),
+  getMe: () => Promise.resolve({ sub: "dev", email: "dev@example.org", groups: [] }),
+}));
+
 const known = (groups: string[]) => ({ status: "known" as const, groups });
 
 const SCREENS: Screen[] = [
@@ -17,6 +28,8 @@ function at(search: string) {
 
 afterEach(() => {
   at("");
+  sessionStorage.clear();
+  api.mode = "none";
 });
 
 describe("App", () => {
@@ -144,21 +157,18 @@ describe("App", () => {
       ).not.toBeInTheDocument();
     });
 
-    it("takes ?rol= as a role in development builds", () => {
+    it("takes ?rol= as a role when the API's auth is in dev mode", async () => {
+      api.mode = "dev";
       at("?rol=evaluador");
       render(<App screens={GATED} />);
+      expect(await screen.findByRole("link", { name: "Evaluador" })).toBeInTheDocument();
       expect(navLabels()).toEqual(["Evaluador"]);
     });
 
-    it("ignores ?rol= in production builds", () => {
-      vi.stubEnv("DEV", false);
-      try {
-        at("?rol=evaluador");
-        render(<App screens={GATED} me={known(["vecino"])} />);
-        expect(navLabels()).toEqual(["Vecino"]);
-      } finally {
-        vi.unstubAllEnvs();
-      }
+    it("ignores ?rol= when the API signs people in for real, even in a development build", () => {
+      at("?rol=evaluador");
+      render(<App screens={GATED} me={known(["vecino"])} />);
+      expect(navLabels()).toEqual(["Vecino"]);
     });
   });
 

@@ -1,7 +1,18 @@
-import { Button, Eyebrow, Grid, Heading, Notice, Skeleton, Stack, Text } from "@hif/web/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  Eyebrow,
+  Grid,
+  Heading,
+  Notice,
+  Skeleton,
+  Stack,
+  Text,
+  TextInput,
+} from "@hif/web/ui";
+import { type SyntheticEvent, useId, useState } from "react";
 
-import { AudienceCard } from "./AudienceCard";
-import { AUDIENCES, type AudienceId } from "./audiences";
 import "./landing.css";
 
 /** The platform's three roles, as the sign-in page names them. */
@@ -15,42 +26,24 @@ export type SignInStatus =
   | { kind: "signedOut" }
   | { kind: "failed"; message: string } // Cognito sent them back without a session
   | { kind: "noRole" } // signed in, in no role group
-  | { kind: "pickRole" } // development sign-in: no role picked yet (`?rol=`)
-  | { kind: "signedIn" }; // signed in with a role: on the way to their home
+  | { kind: "pickRole" } // demo mode (dev sign-in): no role picked yet
+  | { kind: "signedIn"; email: string }; // signed in with a role: on the way to their home
 
-const CARDS: readonly { role: SignInRole; audience: AudienceId; title: string; does: string }[] = [
-  {
-    role: "vecino",
-    audience: "ciudadania",
-    title: "Vecino",
-    does: "Sigue los proyectos de tu territorio y participa con observaciones fundadas.",
-  },
-  {
-    role: "evaluador",
-    audience: "gobierno",
-    title: "Evaluador (SEA y servicios)",
-    does: "Evalúa los casos a tu cargo con cada paso respaldado por su artículo de ley.",
-  },
-  {
-    role: "titular",
-    audience: "empresas",
-    title: "Titular",
-    does: "Prepara y sigue la evaluación de tu proyecto, etapa por etapa.",
-  },
-];
+/** The demo card's order: the citizen first, as the demo tells it. */
+const DEMO_ROLES: readonly SignInRole[] = ["vecino", "titular", "evaluador"];
 
 interface Props {
   status: SignInStatus;
-  onSignIn: () => void;
+  /** Continues to the secure sign-in page, with the email typed (may be empty). */
+  onSignIn: (email: string) => void;
   onRetry: () => void;
-  /** Development builds only: the address that enters as a role without Cognito (`?rol=`). */
-  devHref?: (role: SignInRole) => string;
+  /** Demo mode only: enters as a role without an account. */
+  onDemo?: (role: SignInRole) => void;
 }
 
-function StatusBlock({ status, onSignIn, onRetry }: Omit<Props, "devHref">) {
+/** What the account card says above its form, or in place of it. */
+function AccountNotice({ status, onRetry }: Pick<Props, "status" | "onRetry">) {
   switch (status.kind) {
-    case "loading":
-      return <Skeleton lines={2} label="Revisando tu sesión" />;
     case "unavailable":
       return (
         <Notice tone="danger" title="No pudimos revisar tu sesión">
@@ -73,64 +66,138 @@ function StatusBlock({ status, onSignIn, onRetry }: Omit<Props, "devHref">) {
           titular; luego vuelve a ingresar.
         </Notice>
       );
-    case "pickRole":
-      return <Text tone="muted">Elige un rol abajo para entrar.</Text>;
-    case "signedIn":
-      return <Skeleton lines={1} label="Abriendo tu inicio" />;
     case "failed":
-    case "signedOut":
       return (
-        <Stack gap={3} align="center">
-          {status.kind === "failed" && (
-            <Notice tone="danger" title="No se pudo iniciar sesión">
-              {status.message}
-            </Notice>
-          )}
-          <Button variant="primary" size="lg" onClick={onSignIn}>
-            Iniciar sesión
-          </Button>
-        </Stack>
+        <Notice tone="danger" title="No se pudo iniciar sesión">
+          {status.message}
+        </Notice>
       );
+    case "loading":
+    case "signedOut":
+    case "pickRole":
+    case "signedIn":
+      return null;
   }
 }
 
-/** Who the platform is for, and the way in: one sign-in, then each role goes to its own home. */
-export function SignInPage({ status, onSignIn, onRetry, devHref }: Props) {
+/** The email form: the password itself is asked on Cognito's own page. */
+function AccountForm({ onSignIn, ready }: { onSignIn: (email: string) => void; ready: boolean }) {
+  const [email, setEmail] = useState("");
+  const submit = (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (ready) onSignIn(email.trim());
+  };
+  return (
+    <form onSubmit={submit}>
+      <Stack gap={3}>
+        <TextInput
+          label="Correo"
+          type="email"
+          name="email"
+          autoComplete="email"
+          placeholder="tu@correo.cl"
+          value={email}
+          onChange={(event) => {
+            setEmail(event.target.value);
+          }}
+        />
+        <Button type="submit" variant="primary" disabled={!ready}>
+          Continuar
+        </Button>
+        {ready ? (
+          <Text tone="muted">Te pediremos tu contraseña en la página segura de ingreso.</Text>
+        ) : (
+          <Text tone="muted">
+            El ingreso con cuenta no está activo en este entorno; usa el modo demo.
+          </Text>
+        )}
+      </Stack>
+    </form>
+  );
+}
+
+function AccountCard({ status, onSignIn, onRetry }: Omit<Props, "onDemo">) {
+  const titleId = useId();
+  const withForm =
+    status.kind === "signedOut" || status.kind === "failed" || status.kind === "pickRole";
+  return (
+    <Card title={<span id={titleId}>Ingresa a tu espacio</span>} aria-labelledby={titleId}>
+      <Stack gap={4}>
+        <AccountNotice status={status} onRetry={onRetry} />
+        {withForm && (
+          <>
+            <AccountForm onSignIn={onSignIn} ready={status.kind !== "pickRole"} />
+            <Text tone="muted">¿No tienes cuenta? Pídela a quien administra la plataforma.</Text>
+          </>
+        )}
+      </Stack>
+    </Card>
+  );
+}
+
+function DemoCard({ onDemo }: { onDemo: (role: SignInRole) => void }) {
+  const titleId = useId();
+  return (
+    <Card
+      title={<span id={titleId}>Modo demo</span>}
+      aria-labelledby={titleId}
+      actions={<Badge tone="warning">DEMO</Badge>}
+    >
+      <Stack gap={4}>
+        <Text tone="muted">
+          Entra sin cuenta para recorrer la plataforma con datos reales del SEIA.
+        </Text>
+        <Stack gap={2}>
+          {DEMO_ROLES.map((role) => (
+            <Button
+              key={role}
+              onClick={() => {
+                onDemo(role);
+              }}
+            >
+              Entrar como {role}
+            </Button>
+          ))}
+        </Stack>
+        <Text tone="muted">Nada de lo que hagas aquí afecta un expediente real.</Text>
+      </Stack>
+    </Card>
+  );
+}
+
+/** The way in: an account card and, in demo mode, a separate demo card. */
+export function SignInPage({ status, onSignIn, onRetry, onDemo }: Props) {
+  if (status.kind === "signedIn") {
+    const hello = status.email === "" ? "Hola de nuevo." : `Hola de nuevo, ${status.email}.`;
+    return (
+      <section className="landing-hero" aria-labelledby="ingresar-title">
+        <Stack gap={4} align="center" className="landing-hero__content">
+          <Eyebrow>Ingresar</Eyebrow>
+          <Heading level={1} size="lg" id="ingresar-title">
+            <span role="status">{`${hello} Abriendo tu espacio…`}</span>
+          </Heading>
+        </Stack>
+      </section>
+    );
+  }
   return (
     <div className="landing">
-      <section className="landing-hero" aria-labelledby="ingresar-title">
-        <Stack gap={6} align="center" className="landing-hero__content">
+      <Stack gap={6}>
+        <Stack gap={2}>
           <Eyebrow>Ingresar</Eyebrow>
           <Heading level={1} size="xl" id="ingresar-title">
             Entra con tu cuenta y ve el expediente <em>desde tu rol</em>
           </Heading>
-          {/* Only the dev links on the cards pick a role; without them there is nothing to point at. */}
-          {(status.kind !== "pickRole" || devHref !== undefined) && (
-            <StatusBlock status={status} onSignIn={onSignIn} onRetry={onRetry} />
-          )}
         </Stack>
-      </section>
-      <Grid min="var(--size-grid-min)" gap={6}>
-        {CARDS.map((card) => {
-          const audience = AUDIENCES.find((a) => a.id === card.audience);
-          if (audience === undefined) return null;
-          return (
-            <AudienceCard key={card.role} audience={audience} title={card.title}>
-              <Text tone="muted">{card.does}</Text>
-              {devHref !== undefined && (
-                <a
-                  className="hif-button"
-                  data-variant="ghost"
-                  data-size="sm"
-                  href={devHref(card.role)}
-                >
-                  <span>Entrar como {card.role} (dev)</span>
-                </a>
-              )}
-            </AudienceCard>
-          );
-        })}
-      </Grid>
+        {status.kind === "loading" ? (
+          <Skeleton lines={2} label="Revisando tu sesión" />
+        ) : (
+          <Grid min="var(--size-grid-min)" gap={6}>
+            <AccountCard status={status} onSignIn={onSignIn} onRetry={onRetry} />
+            {onDemo !== undefined && <DemoCard onDemo={onDemo} />}
+          </Grid>
+        )}
+      </Stack>
     </div>
   );
 }
