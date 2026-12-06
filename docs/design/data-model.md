@@ -358,8 +358,10 @@ The write path for a case:
   the filing events first: the pre-filing steps (`assess_listed`, by the titular) carry no
   document and no `occurred_at`. When the filing events are missing, the writer records an
   `assumption` row (no event or actor, `to_state` the entry state, the reason in
-  `legal_source`) and the platform shows it. The start-up check reads only `kind = 'step'`
-  rows, so an assumption is never mistaken for a kernel event.
+  `legal_source`) and the platform shows it. An assumption has no event or actor, so it is
+  never mistaken for a kernel event; its states are still kernel states. The start-up check
+  reads every non-null `state`, `from_state`, `to_state`, `event` and `actor`, whatever the
+  row's kind.
 - **One step.** `apply_transition(case_id, expected_version, source, event, actor, result, idempotency_key, occurred_at, document_id, party_id)`, where `result` is the kernel's `Transition` or `Rejection` (the row's `from_state`, `event` and `actor` come from the arguments, which a `Rejection` does not carry), runs in
   one `transaction()`:
   1. `SELECT ... FOR UPDATE` the case.
@@ -367,7 +369,7 @@ The write path for a case:
      its original result, not a 409, and looking it up after the lock closes the race between
      two retries. Keys are per case, so a replay re-run as a new case writes its own events.
   3. If `version ≠ expected_version` or `state ≠ step.source`, raise `StaleCaseError` (409).
-  4. Every recorded row bumps `version` and takes `seq = version + 1`. A step sets
+  4. Every recorded row bumps `version` and takes the new version as its `seq`. A step sets
      `state = step.target` and the facts it establishes. A rejection leaves `state` alone and
      stores `rejection_reason` and the rejection's `legal_source`.
 
