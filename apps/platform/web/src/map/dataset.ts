@@ -20,7 +20,8 @@ export interface Project {
   name: string;
   /** [longitude, latitude] — deck.gl positions are lon/lat. */
   position: [number, number];
-  instrument: Instrument;
+  /** `null` when the source publishes no icon for the project — never guessed. */
+  instrument: Instrument | null;
   status: Outcome;
   comuna: string | null;
   sector: string | null;
@@ -123,10 +124,14 @@ export function toProject(row: unknown[], payload: RawPayload): Project | null {
   const id = row[ID];
   const lon = row[LON];
   const lat = row[LAT];
-  const instrument = row[INSTRUMENT];
+  const rawInstrument = row[INSTRUMENT];
+  const instrument: Instrument | null =
+    rawInstrument === "DIA" || rawInstrument === "EIA" ? rawInstrument : null;
   const name = row[NAME];
+  // Only an unplaceable row is dropped; an unknown instrument or status is data, not a defect
+  // (the capture publishes some projects with no icon — dropping them would make the map
+  // disagree with the manifest's count).
   if (typeof id !== "number" || typeof lon !== "number" || typeof lat !== "number") return null;
-  if (instrument !== "DIA" && instrument !== "EIA") return null;
   const year = row[YEAR];
   return {
     id,

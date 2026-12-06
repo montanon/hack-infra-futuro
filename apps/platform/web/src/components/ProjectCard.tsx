@@ -41,7 +41,7 @@ function ProjectDetail({ project }: { project: Project }) {
       <dt>Sector</dt>
       <dd>{project.sector ?? NO_DATA}</dd>
       <dt>Instrumento</dt>
-      <dd>{project.instrument}</dd>
+      <dd>{project.instrument ?? NO_DATA}</dd>
       <dt>Año</dt>
       <dd>{project.year ?? NO_DATA}</dd>
     </dl>

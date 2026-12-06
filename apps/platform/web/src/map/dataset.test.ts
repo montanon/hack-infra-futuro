@@ -10,6 +10,7 @@ const GOOD_PAYLOAD = {
     [1, "Parque Fotovoltaico", -70.7, -33.5, "DIA", "aprobado", 0, 0, 2020],
     [2, "Planta Desaladora", -70.3, -18.5, "EIA", "no_aprobado", 1, null, null],
     [3, "Sin ícono", -70.1, -20, "DIA", null, null, null, 1999],
+    [4, "Sin estilo alguno", -70.0, -21.0, null, null, null, null, null],
   ],
 };
 
@@ -37,7 +38,7 @@ function fetchJsonFor(payload: unknown, manifest: unknown): (path: string) => Pr
 describe("toProjects", () => {
   it("decodes a good payload into typed projects", () => {
     const projects = toProjects(GOOD_PAYLOAD);
-    expect(projects).toHaveLength(3);
+    expect(projects).toHaveLength(4);
     expect(projects[0]).toEqual({
       id: 1,
       name: "Parque Fotovoltaico",
@@ -64,6 +65,13 @@ describe("toProjects", () => {
     expect(noIcon.status).toBe("unknown");
   });
 
+  it("keeps a project with no instrument at all: unknown instrument is data, not a defect", () => {
+    const projects = toProjects(GOOD_PAYLOAD);
+    const noStyle = projects.find((p) => p.id === 4)!;
+    expect(noStyle.instrument).toBeNull();
+    expect(noStyle.status).toBe("unknown");
+  });
+
   it("fails loudly (an empty array) when the columns have changed shape", () => {
     const changed = { ...GOOD_PAYLOAD, columns: ["id", "name", "lon", "lat"] };
     expect(toProjects(changed)).toEqual([]);
@@ -78,7 +86,7 @@ describe("toProjects", () => {
 describe("loadProjectDataset", () => {
   it("loads the projects and the manifest's attribution, scope and capture date", async () => {
     const dataset = await loadProjectDataset(fetchJsonFor(GOOD_PAYLOAD, GOOD_MANIFEST));
-    expect(dataset.projects).toHaveLength(3);
+    expect(dataset.projects).toHaveLength(4);
     expect(dataset.captured).toBe("2026-12-05");
     expect(dataset.scope).toContain("not every SEIA project");
     expect(dataset.attribution).toContain("Servicio de Evaluación Ambiental");

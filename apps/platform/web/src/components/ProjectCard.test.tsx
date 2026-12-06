@@ -33,14 +33,14 @@ describe("ProjectCard", () => {
     expect(screen.getByText(p.comuna!)).toBeInTheDocument();
     expect(screen.getByText("Aprobados")).toBeInTheDocument();
     expect(screen.getByText(p.sector!)).toBeInTheDocument();
-    expect(screen.getByText(p.instrument)).toBeInTheDocument();
+    expect(screen.getByText(p.instrument!)).toBeInTheDocument();
     expect(screen.getByText(String(p.year))).toBeInTheDocument();
   });
 
-  it("says so, instead of inventing a value, for a project missing comuna, sector or year", () => {
-    const p = project({ comuna: null, sector: null, year: null });
+  it("says so, instead of inventing a value, for a project missing comuna, sector, instrument or year", () => {
+    const p = project({ comuna: null, sector: null, year: null, instrument: null });
     render(<ProjectCard selection={{ kind: "project", project: p }} onClose={noop} />);
-    expect(screen.getAllByText("Sin información").length).toBeGreaterThanOrEqual(3);
+    expect(screen.getAllByText("Sin información").length).toBeGreaterThanOrEqual(4);
   });
 
   it("calls onClose from the close button", () => {
