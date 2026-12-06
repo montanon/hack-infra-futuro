@@ -1,7 +1,7 @@
 # SEIA seed data
 
 Public data from Chile's Sistema de Evaluación de Impacto Ambiental (SEIA), stored unchanged in
-`data/seed/seia/`. It is seed material for the apps' database. It is **not loaded into
+`data/seed/seia/`. It is seed material for the app's database. It is **not loaded into
 PostgreSQL yet**: the models are HIF-27 and the loader comes after them. Decision: ADR-0019.
 
 ## Provenance
