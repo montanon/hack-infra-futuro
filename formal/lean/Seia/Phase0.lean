@@ -3,6 +3,14 @@ import Seia.Kernel
 /-! # Phase 0: before filing (process-map.md, "0 · Before filing") -/
 namespace Seia
 
+/-- States from which an authority can send a project into the SEIA. -/
+def notYetFiled : List State := [.idea, .notRequired, .outsideSeia]
+
+/-- An authority sends the project in from any state before filing. -/
+def sentIn (e : Event) (a : Actor) (src : String) (inferred := false) : List Transition :=
+  notYetFiled.map fun s =>
+    { source := s, event := e, actor := a, target := .toBeFiled, legalSource := src, inferred }
+
 def phase0 : List Transition := [
   { source := .idea, event := .requestPertinencia, actor := .titular,
     target := .pertinenciaRequested, legalSource := "RSEIA art. 26" },
@@ -16,18 +24,18 @@ def phase0 : List Transition := [
     legalSource := "Ley 19.300 art. 10; RSEIA art. 3" },
   { source := .notRequired, event := .enterVoluntarily, actor := .titular, target := .toBeFiled,
     legalSource := "Ley 19.300 art. 9" },
-  { source := .notRequired, event := .stayOutside, actor := .titular, target := .outsideSeia,
-    legalSource := "Ley 19.300 art. 9" },
-  { source := .notRequired, event := .smaRequiresEntry, actor := .sma, target := .toBeFiled,
-    legalSource := "LOSMA art. 3 i-k" },
-  { source := .outsideSeia, event := .smaRequiresEntry, actor := .sma, target := .toBeFiled,
-    legalSource := "LOSMA art. 3 i-k" },
   { source := .outsideSeia, event := .enterVoluntarily, actor := .titular, target := .toBeFiled,
     legalSource := "Ley 19.300 art. 9" },
+  { source := .notRequired, event := .stayOutside, actor := .titular, target := .outsideSeia,
+    legalSource := "Ley 19.300 art. 9" },
   { source := .toBeFiled, event := .fileDia, actor := .titular, target := .filed,
-    legalSource := "Ley 19.300 arts. 11, 18; RSEIA arts. 19, 107", guard := some "no_art_11_effect" },
+    legalSource := "Ley 19.300 arts. 11, 18; RSEIA arts. 19, 107", guards := ["no_art_11_effect"] },
   { source := .toBeFiled, event := .fileEia, actor := .titular, target := .filed,
     legalSource := "Ley 19.300 art. 11; RSEIA arts. 18, 107" }
-]
+] ++
+  sentIn .smaRequiresEntry .sma "LOSMA art. 3 i-k" ++
+  sentIn .complianceProgrammeSendsIn .sma "LOSMA art. 42" ++
+  -- The corpus names a court ruling as a route in (process-map.md) but cites no article.
+  sentIn .courtOrdersEntry .court "court ruling (process-map.md, phase 0)" (inferred := true)
 
 end Seia

@@ -16,6 +16,7 @@ inductive Actor where
   | sma       -- Superintendencia del Medio Ambiente
   | oaeca     -- agencies with environmental competence, GORE, municipalities
   | citizen   -- citizens and organisations
+  | court     -- Tribunal Ambiental and the higher courts
   deriving DecidableEq, Repr, Inhabited
 
 /-- Where a case is. Phases follow process-map.md. -/
@@ -25,7 +26,7 @@ inductive State where
   -- phase 1: filing and admission
   | filed | inadmissible
   -- phase 2: evaluation
-  | admitted | awaitingAdenda | adendaReview
+  | admitted | awaitingAdenda | adendaReview | newParticipationRound
   | earlyTerminated | reposicionPending | returned | withdrawn
   -- boundary with phase 3
   | iceIssued
@@ -36,48 +37,53 @@ inductive Event where
   -- phase 0
   | requestPertinencia | pertinenciaMustEnter | pertinenciaNeedNotEnter
   | assessListed | assessNotListed | enterVoluntarily | stayOutside | smaRequiresEntry
+  | complianceProgrammeSendsIn | courtOrdersEntry
   | fileDia | fileEia
   -- phase 1
-  | admit | declareInadmissible | publishExtract | publishDiaList
+  | requestUrgency | declareSpecialRegime
+  | admit | declareInadmissible | publishExtract | publishDiaList | publishRadioNotices
   -- phase 2
   | agencyReport | notifySmaOfPas
   | requestPac | openPac | closePac | openPcpi | closePcpi | holdIndigenousMeetings
   | issueIcsara | fileAdenda | adendaLapsed
-  | terminateEarly | fileReposicion | upholdReposicion | rejectReposicion
+  | openNewParticipationRound | closeNewParticipationRound
+  | terminateEarly | fileReposicion | upholdReposicion | rejectReposicion | terminationFirm
   | withdraw | issueIce
   deriving DecidableEq, Repr, Inhabited
 
-def Actor.all : List Actor := [.titular, .sea, .sma, .oaeca, .citizen]
+def Actor.all : List Actor := [.titular, .sea, .sma, .oaeca, .citizen, .court]
 
 def State.all : List State :=
   [.idea, .pertinenciaRequested, .notRequired, .outsideSeia, .toBeFiled,
    .filed, .inadmissible,
-   .admitted, .awaitingAdenda, .adendaReview,
+   .admitted, .awaitingAdenda, .adendaReview, .newParticipationRound,
    .earlyTerminated, .reposicionPending, .returned, .withdrawn,
    .iceIssued]
 
 def Event.all : List Event :=
   [.requestPertinencia, .pertinenciaMustEnter, .pertinenciaNeedNotEnter,
    .assessListed, .assessNotListed, .enterVoluntarily, .stayOutside, .smaRequiresEntry,
-   .fileDia, .fileEia,
-   .admit, .declareInadmissible, .publishExtract, .publishDiaList,
+   .complianceProgrammeSendsIn, .courtOrdersEntry,
+   .fileDia, .fileEia, .requestUrgency, .declareSpecialRegime,
+   .admit, .declareInadmissible, .publishExtract, .publishDiaList, .publishRadioNotices,
    .agencyReport, .notifySmaOfPas,
    .requestPac, .openPac, .closePac, .openPcpi, .closePcpi, .holdIndigenousMeetings,
    .issueIcsara, .fileAdenda, .adendaLapsed,
-   .terminateEarly, .fileReposicion, .upholdReposicion, .rejectReposicion,
+   .openNewParticipationRound, .closeNewParticipationRound,
+   .terminateEarly, .fileReposicion, .upholdReposicion, .rejectReposicion, .terminationFirm,
    .withdraw, .issueIce]
 
 /-- The Python enum value (snake case); the member name is its upper case. -/
 def Actor.py : Actor → String
   | .titular => "titular" | .sea => "sea" | .sma => "sma" | .oaeca => "oaeca"
-  | .citizen => "citizen"
+  | .citizen => "citizen" | .court => "court"
 
 def State.py : State → String
   | .idea => "idea" | .pertinenciaRequested => "pertinencia_requested"
   | .notRequired => "not_required" | .outsideSeia => "outside_seia"
   | .toBeFiled => "to_be_filed" | .filed => "filed" | .inadmissible => "inadmissible"
   | .admitted => "admitted" | .awaitingAdenda => "awaiting_adenda"
-  | .adendaReview => "adenda_review" | .earlyTerminated => "early_terminated"
+  | .adendaReview => "adenda_review" | .newParticipationRound => "new_participation_round" | .earlyTerminated => "early_terminated"
   | .reposicionPending => "reposicion_pending" | .returned => "returned"
   | .withdrawn => "withdrawn" | .iceIssued => "ice_issued"
 
@@ -88,6 +94,13 @@ def Event.py : Event → String
   | .assessListed => "assess_listed" | .assessNotListed => "assess_not_listed"
   | .enterVoluntarily => "enter_voluntarily" | .stayOutside => "stay_outside"
   | .smaRequiresEntry => "sma_requires_entry"
+  | .complianceProgrammeSendsIn => "compliance_programme_sends_in"
+  | .courtOrdersEntry => "court_orders_entry"
+  | .requestUrgency => "request_urgency" | .declareSpecialRegime => "declare_special_regime"
+  | .publishRadioNotices => "publish_radio_notices"
+  | .openNewParticipationRound => "open_new_participation_round"
+  | .closeNewParticipationRound => "close_new_participation_round"
+  | .terminationFirm => "termination_firm"
   | .fileDia => "file_dia" | .fileEia => "file_eia"
   | .admit => "admit" | .declareInadmissible => "declare_inadmissible"
   | .publishExtract => "publish_extract" | .publishDiaList => "publish_dia_list"
@@ -113,9 +126,10 @@ def State.phase : State → Nat
   | .iceIssued => 3
   | _ => 2
 
-/-- The legal clock is stopped (RSEIA arts. 92, 96; Ley arts. 15, 18). -/
+/-- The legal clock is stopped: while the Adenda is awaited (Ley arts. 15, 18) and during a new
+PAC or PCPI round after a substantive Adenda (RSEIA arts. 92, 96). -/
 def State.clockStopped : State → Bool
-  | .awaitingAdenda => true
+  | .awaitingAdenda | .newParticipationRound => true
   | _ => false
 
 theorem Actor.all_complete (a : Actor) : a ∈ Actor.all := by cases a <;> decide
