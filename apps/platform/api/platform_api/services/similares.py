@@ -3,11 +3,15 @@
 Services own the call into ``hif_similares``: the API layer never imports it (ADR 0003).
 """
 
+from collections.abc import Mapping
 from decimal import Decimal
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
+from sqlmodel import col
 
+from hif_db.models import Expediente as InventoryRow
 from hif_db.models import Region
 from hif_db.repositories import ComunaRepository
 from hif_similares.expediente import Expediente
@@ -149,7 +153,21 @@ def _cited_number_payload(number: Any) -> dict[str, Any] | None:
     return {"value": number.value, "citations": [_citation_payload(c) for c in number.citations]}
 
 
-def to_payload(result: SimilaresResult) -> dict[str, Any]:
+def _inventory_by_id(session: Session, result: SimilaresResult) -> dict[str, InventoryRow]:
+    """The inventory rows of every similar, by e-SEIA id, in one query (no N+1)."""
+    ids = [int(s.scored.id_expediente) for s in result.similars if s.scored.id_expediente.isdigit()]
+    if not ids:
+        return {}
+    rows = session.scalars(select(InventoryRow).where(col(InventoryRow.seia_id).in_(ids))).all()
+    return {str(row.seia_id): row for row in rows}
+
+
+def similares_payload(session: Session, result: SimilaresResult) -> dict[str, Any]:
+    """``to_payload`` plus each similar's inventory identity (name, titular, tipología, year)."""
+    return to_payload(result, _inventory_by_id(session, result))
+
+
+def to_payload(result: SimilaresResult, inventory: Mapping[str, InventoryRow] | None = None) -> dict[str, Any]:
     """The report as plain data shaped like ``SimilaresResultOut``.
 
     The API layer never imports ``hif_similares`` (ADR 0003), so the frozen dataclasses are
@@ -158,10 +176,17 @@ def to_payload(result: SimilaresResult) -> dict[str, Any]:
     """
     prediction = result.prediction
     coverage = result.coverage
+    inventory = inventory or {}
+    # Stable: among equal scores, similars with a mined expediente come first.
+    ordered = sorted(result.similars, key=lambda s: (-s.scored.score, s.expediente_coverage == "sin_expediente"))
     return {
         "similars": [
             {
                 "id_expediente": s.scored.id_expediente,
+                "name": row.name if (row := inventory.get(s.scored.id_expediente)) else None,
+                "titular": row.titular_name if row else None,
+                "typology_name": row.typology_name if row else None,
+                "presented_year": row.filed_on.year if row and row.filed_on else None,
                 "score": s.scored.score,
                 "reasons": list(s.scored.reasons),
                 "expediente_coverage": s.expediente_coverage,
@@ -170,7 +195,7 @@ def to_payload(result: SimilaresResult) -> dict[str, Any]:
                 "lat": s.lat,
                 "expediente": expediente_payload(s.expediente) if s.expediente is not None else None,
             }
-            for s in result.similars
+            for s in ordered
         ],
         "timeline": [_unified_hito_payload(entry) for entry in result.timeline],
         "catalog": [_catalog_entry_payload(entry) for entry in result.catalog],

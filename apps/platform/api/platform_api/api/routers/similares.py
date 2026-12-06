@@ -35,4 +35,4 @@ def list_similares(
         via=via,
         inversion_us=inversion_us,
     )
-    return SimilaresResultOut.model_validate(similares.to_payload(result))
+    return SimilaresResultOut.model_validate(similares.similares_payload(session, result))

@@ -25,6 +25,8 @@ interface Props {
   load: (query: SimilaresQuery) => Promise<SimilaresResult>;
   /** Called when a consulta starts, so the screen can clear what would cover the report. */
   onConsulta?: () => void;
+  /** Opens the e-SEIA ficha of a similar. */
+  onOpenFicha?: (seiaId: number) => void;
   /** Called with true when the right-hand report panel shows and false when it goes away. */
   onReportOpenChange?: (open: boolean) => void;
 }
@@ -42,7 +44,13 @@ function formatPoint(point: Point): string {
  * selector there; choosing again redoes the consulta. The report renders beside the point,
  * over the same map the user double-clicked.
  */
-export function SimilaresConsulta({ map, load, onConsulta, onReportOpenChange }: Props) {
+export function SimilaresConsulta({
+  map,
+  load,
+  onConsulta,
+  onOpenFicha,
+  onReportOpenChange,
+}: Props) {
   // The open selector: the point the user double-clicked, or null when no consulta is being
   // prepared. Transient by design — outside the double-click the combobox takes no space.
   const [picker, setPicker] = useState<Point | null>(null);
@@ -233,6 +241,7 @@ export function SimilaresConsulta({ map, load, onConsulta, onReportOpenChange }:
               report={consulta.report}
               point={consulta.point}
               onClear={clearConsulta}
+              onOpenFicha={onOpenFicha}
               onSelectSimilar={(id) => {
                 const similar = consulta.report.similars.find((s) => s.id_expediente === id);
                 const lon = similar?.lon ?? null;

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { emptyReport, fullReport } from "@/test/similaresFixtures";
 
-import { reportToMarkdown, SIN_EVIDENCIA } from "./similaresReportMarkdown";
+import { reportToMarkdown } from "./similaresReportMarkdown";
 
 describe("reportToMarkdown", () => {
   it("serializes the whole report as one markdown document with the six sections in order", () => {
@@ -23,7 +23,7 @@ describe("reportToMarkdown", () => {
   it("carries the similars, their ordered actuaciones, the timeline and the citations", () => {
     const markdown = reportToMarkdown(fullReport());
     expect(markdown).toContain(
-      "| 2161802015 | 42 | misma comuna, misma tipología exacta | completa |"
+      "| 2161802015 | — | — | 42 | misma comuna, misma tipología exacta | completa |"
     );
     expect(markdown).toContain("| 2 | 2024-04-12 | Presentación EIA | titular | presentacion |");
     expect(markdown).toContain("| 41 | sin fecha | Oficio sin fecha | DGA | — |");
@@ -38,13 +38,6 @@ describe("reportToMarkdown", () => {
     );
   });
 
-  it("declares the similar without expediente", () => {
-    const markdown = reportToMarkdown(fullReport());
-    expect(markdown).toContain(
-      `### Expediente 9999999999\n\n_ ${SIN_EVIDENCIA} (expediente no disponible)._`
-    );
-  });
-
   it("lists the coverage: widened criteria, sin_expediente and sin_problemas", () => {
     const markdown = reportToMarkdown(fullReport());
     expect(markdown).toContain("- Similares sin expediente disponible: 9999999999");
@@ -52,22 +45,24 @@ describe("reportToMarkdown", () => {
     expect(markdown).toContain("- Criterios ampliados: ninguno");
   });
 
-  it("declares sin evidencia in every section of an empty report", () => {
+  it("says how many similars have a mined expediente", () => {
+    const markdown = reportToMarkdown(fullReport());
+    expect(markdown).toContain("- 1 de 2 similares tienen expediente minado");
+  });
+
+  it("never says sin evidencia and leaves empty sections out", () => {
     const markdown = reportToMarkdown(emptyReport());
-    for (const heading of [
-      "## 1. Proyectos similares",
-      "## 2. Historial de cada expediente",
-      "## 3. Línea de tiempo unificada",
-      "## 4. Catálogo unificado de problemas",
-    ]) {
-      const start = markdown.indexOf(heading);
-      expect(start).toBeGreaterThanOrEqual(0);
-      const rest = markdown.slice(start);
-      expect(rest).toContain(SIN_EVIDENCIA);
-    }
-    expect(markdown).toContain(`- Días hasta la RCA: ${SIN_EVIDENCIA}.`);
-    expect(markdown).toContain(`- Rondas ICSARA esperadas: ${SIN_EVIDENCIA}.`);
-    expect(markdown).toContain("- Criterios ampliados: comuna, region, tipologia exacta");
+    expect(markdown).not.toMatch(/sin evidencia/i);
+    expect(markdown).not.toContain("Historial de cada expediente");
+    expect(markdown).not.toContain("Predicción");
+    expect(markdown).toContain("## 1. Cobertura del resultado");
+    expect(markdown).toContain("- 0 de 0 similares tienen expediente minado");
     expect(markdown).toContain("no comparable project in the inventory");
+  });
+
+  it("omits the expediente of a similar without one", () => {
+    const markdown = reportToMarkdown(fullReport());
+    expect(markdown).not.toContain("### Expediente 9999999999");
+    expect(markdown).not.toMatch(/sin evidencia/i);
   });
 });

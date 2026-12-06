@@ -1336,10 +1336,18 @@ export interface components {
       lat: number | null;
       /** Lon */
       lon: number | null;
+      /** Name */
+      name?: string | null;
+      /** Presented Year */
+      presented_year?: number | null;
       /** Reasons */
       reasons: string[];
       /** Score */
       score: number;
+      /** Titular */
+      titular?: string | null;
+      /** Typology Name */
+      typology_name?: string | null;
     };
     /** SimilaresResultOut */
     SimilaresResultOut: {
