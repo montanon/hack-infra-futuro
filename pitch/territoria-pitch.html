@@ -509,10 +509,11 @@ body.idle #chrome .chrome-brand { opacity: .5; }
 .sv2-v { left: 0; right: 0; text-align: center; font-size: 96px; white-space: nowrap; }
 .sv2-y { left: 0; right: 0; text-align: center; font-size: 26px; color: var(--c-muted); }
 .sv2-l { left: 40px; right: 40px; text-align: center; font-size: 28px; font-weight: var(--weight-bold); line-height: 1.25; }
-.sv2-calc { left: 110px; width: 1050px; top: 330px; color: var(--c-muted); }
+.sv2-calc { left: 110px; width: 1050px; top: 438px; color: var(--c-muted); }
 .sv2-f { font-family: var(--font-mono); font-size: 44px; line-height: 1.35; color: var(--c-fg); white-space: nowrap; }
 .sv2-f.green { color: var(--c-green); font-weight: var(--weight-bold); }
 .sv2-leg { margin-top: 36px; font-size: 30px; line-height: 1.4; white-space: nowrap; }
+.sv2-leg b { color: var(--c-fg); }
 /* Placeholder slide: still being designed */
 .todo-card { left: 110px; right: 110px; top: 250px; height: 560px; border: 3px dashed var(--c-line); border-radius: 24px; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 18px; text-align: center; color: var(--c-muted); }
@@ -1215,7 +1216,7 @@ Pitch.data.notes = {
           {
             "sym": "σ",
             "label": "fracción del tiempo con el proyecto suspendido",
-            "src": "e-SEIA, 2 expedientes"
+            "src": ""
           },
           {
             "sym": "q",
@@ -2557,7 +2558,7 @@ Pitch.demos = {"version": 1, "scenes": []};
         U.el("div", { class: "sv2-f" + (k === 2 ? " green" : ""), text: t }, calc);
       });
       var leg = U.el("div", { class: "sv2-leg" }, calc);
-      C.legend_es.forEach(function (l) { U.el("div", { text: l.sym + ": " + l.label + " (" + l.src + ")" }, leg); });
+      C.legend_es.forEach(function (l) { U.el("div", { html: "<b>" + l.sym + "</b>: " + l.label + (l.src ? " (" + l.src + ")" : "") }, leg); });
       var foot = U.el("div", { class: "note", style: "left:110px;right:110px;bottom:34px;opacity:0", text: C.foot_es }, root);
 
       var tl = Pitch.timeline({ lengthMs: LEN });

@@ -234,7 +234,7 @@ Pitch.data.notes = {
           {
             "sym": "σ",
             "label": "fracción del tiempo con el proyecto suspendido",
-            "src": "e-SEIA, 2 expedientes"
+            "src": ""
           },
           {
             "sym": "q",

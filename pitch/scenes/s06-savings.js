@@ -36,7 +36,7 @@
         U.el("div", { class: "sv2-f" + (k === 2 ? " green" : ""), text: t }, calc);
       });
       var leg = U.el("div", { class: "sv2-leg" }, calc);
-      C.legend_es.forEach(function (l) { U.el("div", { text: l.sym + ": " + l.label + " (" + l.src + ")" }, leg); });
+      C.legend_es.forEach(function (l) { U.el("div", { html: "<b>" + l.sym + "</b>: " + l.label + (l.src ? " (" + l.src + ")" : "") }, leg); });
       var foot = U.el("div", { class: "note", style: "left:110px;right:110px;bottom:34px;opacity:0", text: C.foot_es }, root);
 
       var tl = Pitch.timeline({ lengthMs: LEN });
