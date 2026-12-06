@@ -8,8 +8,9 @@ the demo needs a real store: ``OBJECT_STORE_KIND=s3-compatible``, the RustFS con
 (HIF-104). This check exits 1, before anything is built, when the store is missing, in memory, or can't be
 reached. It names the settings involved and never prints their values.
 
-The probe reads a key that doesn't exist. Any answer from the server passes, including a 404, which S3 also
-gives for a missing bucket; compose's ``s3-init`` creates the bucket.
+The probe GETs a key that doesn't exist and is never written. A GET, not a HEAD: a HEAD answers a bare 404 for a
+missing bucket and a missing key alike, while a GET's error says which (``NoSuchBucket``; compose's ``s3-init``
+creates the bucket).
 """
 
 import sys
@@ -46,13 +47,21 @@ def problems(
         return [f"no object store configured: {', '.join(names) or 'OBJECT_STORE_KIND'} unset or invalid"]
     if isinstance(settings, MemorySettings):
         return ["OBJECT_STORE_KIND=memory keeps uploads in the API process and loses them on restart"]
+    return _probe(settings, store_for)
+
+
+def _probe(settings: ObjectStoreSettings, store_for: Callable[[ObjectStoreSettings], ObjectStore]) -> list[str]:
     try:
-        store_for(settings).head(PROBE)
+        with store_for(settings).open(PROBE):
+            return []
     except ObjectNotFoundError:
         return []
-    except (ClientError, BotoCoreError) as error:
+    except ClientError as error:
+        if error.response.get("Error", {}).get("Code") == "NoSuchBucket":
+            return ["the bucket S3_BUCKET names does not exist: run compose's s3-init, or fix S3_BUCKET"]
+        return [f"the object store ({settings.object_store_kind}) refused the probe: {type(error).__name__}"]
+    except (BotoCoreError, ValueError) as error:  # ValueError: boto3 refuses a malformed S3_ENDPOINT_URL
         return [f"the object store ({settings.object_store_kind}) does not answer: {type(error).__name__}"]
-    return []
 
 
 def main() -> int:
