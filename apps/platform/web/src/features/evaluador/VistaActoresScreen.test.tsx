@@ -1,4 +1,5 @@
 import { renderWithQuery } from "@hif/web/testing";
+import { ToastProvider } from "@hif/web/ui";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -24,6 +25,14 @@ function asSeenBy(c: Case, actor: CaseActor): Case {
 
 const column = (name: string) => screen.getByRole("region", { name });
 
+/** The screen under the app's toast provider (task 7 mounts one around the app). */
+const renderScreen = () =>
+  renderWithQuery(
+    <ToastProvider>
+      <VistaActoresScreen />
+    </ToastProvider>
+  );
+
 function openCase(n: string) {
   fireEvent.change(screen.getByLabelText("Número de caso"), { target: { value: n } });
   fireEvent.click(screen.getByRole("button", { name: "Abrir" }));
@@ -43,7 +52,7 @@ describe("VistaActoresScreen", () => {
     api.getCase.mockImplementation((_id: number, actor: CaseActor) =>
       Promise.resolve(asSeenBy(FILED, actor))
     );
-    renderWithQuery(<VistaActoresScreen />);
+    renderScreen();
     openCase("4");
 
     const sea = column("Evaluador (SEA)");
@@ -54,9 +63,7 @@ describe("VistaActoresScreen", () => {
     const titular = column("Titular");
     expect(await within(titular).findByText("Fundamento: Fuente titular")).toBeInTheDocument();
     const vecino = column("Vecino");
-    expect(
-      await within(vecino).findByText("El kernel no te permite ningún paso en esta etapa")
-    ).toBeInTheDocument();
+    expect(await within(vecino).findByText("Ahora no te toca en esta etapa")).toBeInTheDocument();
     expect(within(vecino).getByRole("list", { name: "Historia del caso" })).toBeInTheDocument();
     expect(api.getCase.mock.calls.map((call: unknown[]) => call[1]).sort()).toEqual([
       "citizen",
@@ -75,11 +82,14 @@ describe("VistaActoresScreen", () => {
       current = ADMITTED;
       return Promise.resolve({ ok: true, case: ADMITTED });
     });
-    renderWithQuery(<VistaActoresScreen />);
+    renderScreen();
     openCase("4");
 
     fireEvent.click(
       await within(column("Evaluador (SEA)")).findByRole("button", { name: "Admitir a trámite" })
+    );
+    fireEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Admitir a trámite" })
     );
 
     for (const name of ["Vecino", "Evaluador (SEA)", "Titular"]) {
@@ -94,7 +104,7 @@ describe("VistaActoresScreen", () => {
   it("opens the case named in the address", async () => {
     window.history.replaceState(null, "", "/?screen=vista-actores&caso=4");
     api.getCase.mockResolvedValue(FILED);
-    renderWithQuery(<VistaActoresScreen />);
+    renderScreen();
 
     expect(await within(column("Titular")).findByText("Caso 4")).toBeInTheDocument();
     expect(screen.getByLabelText("Número de caso")).toHaveValue("4");
@@ -102,7 +112,7 @@ describe("VistaActoresScreen", () => {
 
   it("shows the simulación badge on a demo run", async () => {
     api.getCase.mockResolvedValue({ ...FILED, mode: "simulation" });
-    renderWithQuery(<VistaActoresScreen />);
+    renderScreen();
     openCase("4");
 
     expect(await within(column("Vecino")).findByText("simulación")).toBeInTheDocument();
@@ -110,7 +120,7 @@ describe("VistaActoresScreen", () => {
 
   it("shows no badge on a replay", async () => {
     api.getCase.mockResolvedValue({ ...FILED, mode: "replay" });
-    renderWithQuery(<VistaActoresScreen />);
+    renderScreen();
     openCase("4");
 
     await within(column("Vecino")).findByText("Caso 4");
@@ -121,7 +131,7 @@ describe("VistaActoresScreen", () => {
     api.getCase.mockImplementation((_id: number, actor: CaseActor) =>
       actor === "titular" ? Promise.reject(new Error("HTTP 500")) : Promise.resolve(FILED)
     );
-    renderWithQuery(<VistaActoresScreen />);
+    renderScreen();
     openCase("4");
 
     const titular = column("Titular");
@@ -132,7 +142,7 @@ describe("VistaActoresScreen", () => {
 
   it("shows loading in every column while the case is on its way", () => {
     api.getCase.mockReturnValue(new Promise(() => undefined));
-    renderWithQuery(<VistaActoresScreen />);
+    renderScreen();
     openCase("4");
 
     for (const name of ["Vecino", "Evaluador (SEA)", "Titular"]) {
@@ -141,9 +151,11 @@ describe("VistaActoresScreen", () => {
   });
 
   it("shows no columns until a case is chosen", () => {
-    renderWithQuery(<VistaActoresScreen />);
+    renderScreen();
 
-    expect(screen.queryByRole("region")).not.toBeInTheDocument();
+    for (const name of ["Vecino", "Evaluador (SEA)", "Titular"]) {
+      expect(screen.queryByRole("region", { name })).not.toBeInTheDocument();
+    }
     expect(api.getCase).not.toHaveBeenCalled();
   });
 });
