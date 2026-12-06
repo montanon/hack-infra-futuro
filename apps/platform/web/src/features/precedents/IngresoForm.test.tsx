@@ -101,10 +101,47 @@ describe("IngresoForm", () => {
       fireEvent.blur(box);
       await Promise.resolve();
     });
-    expect(liveReview).toHaveBeenCalledWith(redTheme, "Otro texto.");
+    expect(liveReview).toHaveBeenCalledWith(redTheme, "Otro texto.", {
+      tipologia: fixture.subject.tipologia,
+      comuna: fixture.subject.comuna,
+      instrumento: fixture.subject.instrument,
+    });
     expect(
       await within(field(redTheme)).findByText(/Revisión en vivo · modelo-x/)
     ).toBeInTheDocument();
+  });
+
+  it("passes updated project metadata to liveReview and omits empty fields", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce") }));
+    const liveReview = vi.fn(() =>
+      Promise.resolve({ findings: [], model: "modelo-x", reason: "sin_precedentes" as const })
+    );
+    render(<IngresoForm fixture={fixture} liveReview={liveReview} />);
+    if (redTheme === undefined) throw new Error("the fixture has no not-found topic");
+    fireEvent.change(screen.getByLabelText("Tipología"), { target: { value: "c" } });
+    fireEvent.change(screen.getByLabelText("Comuna"), { target: { value: "Antofagasta" } });
+    fireEvent.change(screen.getByLabelText("Instrumento"), { target: { value: "EIA" } });
+    const box = textareaOf(redTheme);
+    fireEvent.change(box, { target: { value: "Texto solar." } });
+    await act(async () => {
+      fireEvent.blur(box);
+      await Promise.resolve();
+    });
+    expect(liveReview).toHaveBeenLastCalledWith(redTheme, "Texto solar.", {
+      tipologia: "c",
+      comuna: "Antofagasta",
+      instrumento: "EIA",
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Empezar un borrador en blanco" }));
+    fireEvent.change(box, { target: { value: "Borrador sin datos." } });
+    await act(async () => {
+      fireEvent.blur(box);
+      await Promise.resolve();
+    });
+    expect(liveReview).toHaveBeenLastCalledWith(redTheme, "Borrador sin datos.", {
+      instrumento: "DIA",
+    });
   });
 
   it("shows a failed live review's message with a retry", async () => {

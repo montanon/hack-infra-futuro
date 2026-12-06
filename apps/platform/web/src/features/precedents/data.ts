@@ -4,5 +4,5 @@ import { reviewField } from "@/api/precedentes";
 
 import type { LiveReview } from "./IngresoForm";
 
-// `reason` is "sin_precedentes" when the precedent has no rows for the chapter (empty findings).
-export const liveReview: LiveReview = (theme, text) => reviewField(theme, text);
+// `reason` is "sin_precedentes" when no comparable precedent has rows for the chapter (empty findings).
+export const liveReview: LiveReview = (theme, text, project) => reviewField(theme, text, project);
