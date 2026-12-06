@@ -5,6 +5,7 @@ The database connection is configured in ``hif_db.settings`` (``DB_*``), shared 
 
 from functools import lru_cache
 
+from pydantic import SecretStr, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,3 +18,39 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+class LLMNotConfiguredError(RuntimeError):
+    """The model API key is missing: set ``PLATFORM_VELUM_API_KEY`` in ``.env``."""
+
+
+class VelumSettings(BaseSettings):
+    """Velum Labs' Inkling API, OpenAI-compatible (corpus: ``sponsors/velum.md``).
+
+    Only the key is required; the endpoint and model default to the hackathon's values. Only code
+    that calls a model needs the key, so it lives apart from ``Settings`` and the API starts without it.
+    """
+
+    model_config = SettingsConfigDict(env_file=".env", env_prefix="PLATFORM_VELUM_", extra="ignore")
+
+    api_key: SecretStr
+    base_url: str = "https://inkling.velum.sh/v1"
+    model: str = "inkling-2-mini"
+    # Each attempt's timeout, in seconds; the SDK re-arms it on every retry.
+    timeout_seconds: float = 120.0
+    # Retries the OpenAI SDK makes on 408, 409, 429, 5xx and connection errors, with exponential
+    # backoff that honours Retry-After. Any other 4xx fails at once.
+    max_retries: int = 4
+    # Times the agent asks the model again when its output fails validation.
+    output_retries: int = 2
+
+
+@lru_cache
+def get_velum_settings() -> VelumSettings:
+    """The Velum settings, or ``LLMNotConfiguredError`` naming the missing variable."""
+    try:
+        return VelumSettings()  # type: ignore[call-arg]  # api_key is read from the environment
+    except ValidationError as exc:
+        raise LLMNotConfiguredError(
+            "PLATFORM_VELUM_API_KEY is not set: copy it from the participant platform (Cupones, Velum Labs) into .env"
+        ) from exc

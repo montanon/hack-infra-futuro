@@ -1,0 +1,67 @@
+"""Model access for our agents: Velum Labs' Inkling over its OpenAI-compatible API, through Pydantic AI.
+
+Every agent gets its model here, so retries, timeouts and fallbacks are decided once:
+
+- Transient failures (408, 409, 429, 5xx, timeouts, dropped connections) are retried by the OpenAI
+  SDK with exponential backoff that honours ``Retry-After``; any other 4xx fails at once.
+- When fallback models are given, a request that still fails moves on to the next model.
+- Output is a Pydantic model; output that fails validation is sent back to the model to fix.
+
+Tests replace the model with ``agent.override(model=TestModel())`` and never touch the network.
+"""
+
+from collections.abc import Sequence
+
+import httpx2
+from pydantic_ai import Agent, AgentRetries
+from pydantic_ai.models import Model, create_async_httpx2_client
+from pydantic_ai.models.fallback import FallbackModel
+from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.providers.openai_compatible import OpenAICompatibleProvider
+from pydantic_ai.settings import ModelSettings
+
+from platform_api.settings import VelumSettings
+
+PROVIDER_NAME = "velum"
+
+
+def velum_model(settings: VelumSettings, http_client: httpx2.AsyncClient, fallbacks: Sequence[Model] = ()) -> Model:
+    """Inkling over Chat Completions, sending requests through ``http_client``.
+
+    With ``fallbacks``, a ``FallbackModel`` that moves on to them, in order, when Inkling still fails
+    after its retries. Chat Completions rather than the Responses API: Pydantic AI's Responses model
+    relies on OpenAI-only features (stored responses, encrypted reasoning) a compatible server may lack.
+    """
+    provider = OpenAICompatibleProvider(
+        PROVIDER_NAME,
+        base_url=settings.base_url,
+        api_key=settings.api_key,
+        http_client=http_client,
+    )
+    model = OpenAIChatModel(
+        settings.model,
+        provider=provider,
+        settings=ModelSettings(timeout=settings.timeout_seconds, max_retries=settings.max_retries),
+    )
+    return FallbackModel(model, *fallbacks) if fallbacks else model
+
+
+def velum_agent[OutputT](
+    settings: VelumSettings,
+    output_type: type[OutputT],
+    instructions: str,
+    *,
+    fallbacks: Sequence[Model] = (),
+) -> Agent[None, OutputT]:
+    """An agent on Inkling that returns a validated ``output_type``.
+
+    Take ``settings`` from ``platform_api.settings.get_velum_settings()`` (a FastAPI dependency in
+    routes), which raises ``LLMNotConfiguredError`` when the key is missing.
+    """
+    http_client = create_async_httpx2_client(timeout=settings.timeout_seconds)
+    return Agent(
+        velum_model(settings, http_client, fallbacks),
+        output_type=output_type,
+        instructions=instructions,
+        retries=AgentRetries(output=settings.output_retries),
+    )
