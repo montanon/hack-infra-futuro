@@ -16,7 +16,7 @@ import type { ParticipationWindow } from "@/api/participation";
 
 import { caseKind, nextDeadline, simulationLabel } from "./caseFacts";
 import { useCaseFrameData, type CaseFrameLoaders } from "./data";
-import { fichaOf, FOOTER } from "./ficha";
+import { fichaOf, FOOTER, seiaExpediente } from "./ficha";
 import { ProjectRail, SourceLink } from "./ProjectFacts";
 import { FichaChips, WhereItStands } from "./WhereItStands";
 
@@ -38,6 +38,11 @@ interface FrameParts {
   ribbonNote?: ReactNode;
   /** The day "días en evaluación" counts to while the case is open; now by default. */
   today?: Date;
+  /**
+   * The rail's "El proyecto" card (¿Qué es? ¿Dónde pasa?). A role whose main column already says
+   * so (the vecino's Resumen) sets false: the rail keeps the next deadline and "Ver fuente".
+   */
+  projectInRail?: boolean | undefined;
 }
 
 interface CaseFrameProps extends FrameParts {
@@ -72,6 +77,40 @@ function Deadlines({
         )}
       </Stack>
     </Card>
+  );
+}
+
+type RailProps = Pick<CaseFrameProps, "caseData" | "windows" | "documents" | "deadlines"> & {
+  project: Project | null;
+  expedienteName: string | null;
+  projectInRail: boolean;
+};
+
+/** The next deadline, then the project's card, or only its source when the main column has the facts. */
+function Rail({
+  caseData,
+  project,
+  expedienteName,
+  windows = [],
+  deadlines,
+  documents,
+  projectInRail,
+}: RailProps) {
+  return (
+    <Stack gap={4}>
+      <Deadlines windows={windows} more={deadlines} />
+      {project !== null &&
+        (projectInRail ? (
+          <ProjectRail
+            project={project}
+            history={caseData.history}
+            expedienteName={expedienteName}
+            documents={documents}
+          />
+        ) : (
+          <SourceLink url={seiaExpediente(project, expedienteName)?.url ?? null} />
+        ))}
+    </Stack>
   );
 }
 
@@ -132,7 +171,7 @@ function FrameHeader({
 /**
  * The page every role's case view shares: header with the EXPEDIENTE REAL / SIMULACIÓN badge, the
  * read-only banner for a real expediente, the ribbon of SEIA stages, then the role's content beside
- * the rail (next deadline, project card).
+ * the rail (next deadline, then the project card or, with `projectInRail={false}`, its source).
  */
 export function CaseFrame({
   caseData,
@@ -144,6 +183,7 @@ export function CaseFrame({
   windows = [],
   documents,
   today = new Date(),
+  projectInRail = true,
   children,
   ...header
 }: CaseFrameProps) {
@@ -167,17 +207,15 @@ export function CaseFrame({
       <TwoColumn
         main={children}
         rail={
-          <Stack gap={4}>
-            <Deadlines windows={windows} more={deadlines} />
-            {project !== null && (
-              <ProjectRail
-                project={project}
-                history={caseData.history}
-                expedienteName={expedienteName}
-                documents={documents}
-              />
-            )}
-          </Stack>
+          <Rail
+            caseData={caseData}
+            project={project}
+            expedienteName={expedienteName}
+            windows={windows}
+            deadlines={deadlines}
+            documents={documents}
+            projectInRail={projectInRail}
+          />
         }
       />
       <footer>
