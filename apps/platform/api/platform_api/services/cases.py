@@ -20,11 +20,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from hif_db.models import CaseEvent, SeiaCase
-from hif_db.repositories.cases import CaseRepository
+from hif_db.repositories.cases import CaseListing, CaseRepository
 from platform_api.services import seia_fsm_gen as fsm
 from platform_api.services.notifications import fanout
 
 SYSTEM_ACTORS = frozenset({fsm.Actor.CLOCK})
+MAX_PAGE = 100
 UNIQUE_VIOLATION = "23505"
 KERNEL_ROLES = frozenset(a.value for a in fsm.Actor if a not in SYSTEM_ACTORS)
 
@@ -82,6 +83,29 @@ def open_case(
         kernel_sha256=fsm.KERNEL_SHA256,
     )
     return CaseRepository(session).add_case(case)
+
+
+def list_cases(
+    session: Session,
+    *,
+    actor: fsm.Actor | None,
+    limit: int,
+    seia_id: int | None = None,
+    project_id: int | None = None,
+    mode: str | None = None,
+) -> list[CaseListing]:
+    """Cases newest step first. With ``actor``, only those where the kernel gives that actor a rule
+    from the case's current state: the cases waiting on that role now. ``seia_id``, ``project_id``
+    and ``mode`` narrow to one expediente's cases, one project's and one kind of run."""
+    states = None if actor is None else {row.source.value for row in fsm.TABLE if row.actor is actor}
+    return CaseRepository(session).listing(
+        states=states, limit=limit, seia_id=seia_id, project_id=project_id, mode=mode
+    )
+
+
+def is_imported(listing: CaseListing) -> bool:
+    """A replay case opened at its state (from the SEIA snapshot) with no kernel step of its own."""
+    return listing.case.mode == "replay" and not listing.has_steps
 
 
 def get_case(session: Session, case_id: int) -> SeiaCase:

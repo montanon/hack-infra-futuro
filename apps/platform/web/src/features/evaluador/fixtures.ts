@@ -20,6 +20,7 @@ export const DECLARE_INADMISSIBLE: Move = {
 export const FILED: Case = {
   id: 4,
   state: "filed",
+  mode: "live",
   version: 1,
   facts: [],
   kernel_sha256: "0".repeat(64),

@@ -174,11 +174,30 @@ class EnabledEventOut(BaseModel):
 class CaseOut(BaseModel):
     id: int
     state: State
+    mode: str  # replay, live or simulation: a simulation is a demo run, not the real expediente
     version: int
     facts: list[str]
     kernel_sha256: str
     history: list[CaseEventOut]
     enabled: list[EnabledEventOut]
+
+
+class CaseProjectOut(BaseModel):
+    id: int
+    name: str
+
+
+class CaseSummaryOut(BaseModel):
+    """One row of a role's case list. ``last_step_at`` is when the case entered its state."""
+
+    id: int
+    state: State
+    mode: str
+    version: int
+    project: CaseProjectOut
+    seia_id: int | None  # the expediente's e-SEIA id; none for a case owned by a project (a draft)
+    last_step_at: datetime
+    imported: bool  # opened at its state from the SEIA snapshot, with no replayed steps
 
 
 class StepRejectedOut(BaseModel):
