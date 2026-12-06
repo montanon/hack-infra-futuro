@@ -48,6 +48,16 @@ seed-kimal: ## Replay the Kimal - Lo Aguirre case into the dev database through 
 import-cases: ## Open an imported case for every SEIA expediente in a kernel end state (after import-seed; idempotent)
 	uv run python -m scripts.seia_replay.import_cases
 
+seed-demos: ## Seed every demo (Kimal, Cerrillos, ST5, EDCSCL11): replay, gold, PAC windows, simulation (after import-seed; needs data/seia)
+	uv run python -m scripts.seia_replay.demos
+
+seed-demo: ## Seed one demo: make seed-demo CASE=kimal|cerrillos|st5|edcscl11
+	@test -n "$(CASE)" || { echo "usage: make seed-demo CASE=kimal|cerrillos|st5|edcscl11"; exit 2; }
+	uv run python -m scripts.seia_replay.demos $(CASE)
+
+demo-reset: ## Open a fresh simulation for every demo, or for CASE=<slug>; old cases keep their history
+	uv run python -m scripts.seia_replay.demos --reset $(CASE)
+
 demo-up: ## Build the demo database from scratch, in order, then check its counts (idempotent; needs the private data/seia submodule)
 	@test -f data/seia/geodata/layers/ine/ine-comunas-2024.geojson -a -d data/seia/manifests || { echo "demo-up: data/seia is missing; it is a private submodule: git submodule update --init data/seia (needs access)"; exit 2; }
 	$(MAKE) migrate
@@ -169,4 +179,4 @@ check-fast: ## Quick pre-push loop
 	$(WEB_PKG) npm run -s lint && npm run -s typecheck
 	$(PLATFORM_WEB) npm run -s lint && npm run -s typecheck
 
-.PHONY: who sync-status help setup link-agents sync-agents db up down migrate import-seed seed-kimal import-cases dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla tla-behaviours secrets check check-fast expediente-pack check-expediente-data demo-up demo-check
+.PHONY: who sync-status help setup link-agents sync-agents db up down migrate import-seed seed-kimal import-cases dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla tla-behaviours secrets check check-fast expediente-pack check-expediente-data demo-up demo-check seed-demos seed-demo demo-reset
