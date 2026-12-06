@@ -1,7 +1,13 @@
 """The import runner: one loop for every source, so a new source is only an adapter.
 
 An adapter yields ``SourceRecord``s: the record's id in its source, its payload (already redacted)
-and the canonical rows it maps to, with ``content_sha256`` set. The runner groups each batch's rows
+and the canonical rows it maps to, with ``content_sha256`` set: the hash of the row's canonical
+values plus the adapter's version, with every reference to another row by that row's natural key
+(an expediente's ``seia_id``, a comuna's ``cut``), never by a surrogate id. The hash is then stable
+across databases, and a re-pointed reference is a change. Insert-only columns (an expediente's
+``project_id``, which merges re-point) are not content and stay out of the hash.
+
+The runner groups each batch's rows
 by table and upserts them through the tables' repositories, in the order the caller gives (parents
 first). Before each table it calls the adapter's optional ``resolve`` hook, which fills foreign keys
 by natural-key lookup now that the parents are written; rows the hook drops count as rejected.
