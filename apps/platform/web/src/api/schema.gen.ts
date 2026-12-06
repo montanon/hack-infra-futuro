@@ -702,7 +702,7 @@ export interface components {
       listing_status: string | null;
       /**
        * Location Quality
-       * @description surveyed, placeholder (a whole-degree stand-in) or missing.
+       * @description surveyed, placeholder (a whole-degree stand-in), offshore (off Chile's territory, HIF-70's rule) or missing.
        */
       location_quality: string;
       /**
@@ -836,6 +836,11 @@ export interface components {
     };
     /** MapProjectsOut */
     MapProjectsOut: {
+      /**
+       * Offshore
+       * @description Projects with a point in the box that lies off Chile's territory (HIF-70's rule) and none drawn.
+       */
+      offshore: number;
       /** Projects */
       projects: components["schemas"]["MapProjectOut"][];
       /**
