@@ -96,8 +96,30 @@ class ParticipationRepository:
         observation, document = row
         return FiledObservation(observation=observation, text=str(document.attributes.get("text", "")))
 
+    def filed_by(self, expediente_id: int, filer_key: str, kinds: Collection[str]) -> bool:
+        """Whether an observation with this filer key was filed in one of the expediente's windows of ``kinds``."""
+        found = self.session.scalar(
+            select(col(CitizenObservation.id))
+            .join(
+                ParticipationProcess, col(ParticipationProcess.id) == col(CitizenObservation.participation_process_id)
+            )
+            .where(
+                col(ParticipationProcess.expediente_id) == expediente_id,
+                col(ParticipationProcess.kind).in_(list(kinds)),
+                col(CitizenObservation.filer_key) == filer_key,
+            )
+            .limit(1)
+        )
+        return found is not None
+
     def add_observation(
-        self, process: ParticipationProcess, *, text: str, idempotency_key: str, submitted_at: datetime
+        self,
+        process: ParticipationProcess,
+        *,
+        text: str,
+        idempotency_key: str,
+        submitted_at: datetime,
+        filer_key: str | None,
     ) -> FiledObservation:
         ref = PLATFORM_REF + idempotency_key
         party = Party(
@@ -122,6 +144,7 @@ class ParticipationRepository:
         observation = CitizenObservation(
             participation_process_id=process.id,
             party_id=party.id,
+            filer_key=filer_key,
             document_id=document.id,
             submitted_at=submitted_at,
         )

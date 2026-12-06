@@ -208,3 +208,25 @@ class ElevenLabsSettings(BaseSettings):
 @lru_cache
 def get_elevenlabs_settings() -> ElevenLabsSettings:
     return ElevenLabsSettings()
+
+
+class ObserverKeyNotConfiguredError(RuntimeError):
+    """``PLATFORM_OBSERVER_KEY`` is unset: observations are filed without a filer key, and give no standing."""
+
+
+class ObserverKeySettings(BaseSettings):
+    """The key of the filer hash on citizen observations (HIF-214, ADR-0037): a server secret, so the stored
+    hash cannot be recomputed from a Cognito subject without it. Read at each use; never logged."""
+
+    model_config = SettingsConfigDict(env_file=".env", env_prefix="PLATFORM_", extra="ignore")
+
+    observer_key: SecretStr = Field(min_length=32)
+
+
+def observer_key() -> bytes:
+    """The filer-hash key, or ``ObserverKeyNotConfiguredError`` when the server has none."""
+    try:
+        settings = ObserverKeySettings()  # type: ignore[call-arg]  # observer_key is read from the environment
+        return settings.observer_key.get_secret_value().encode()
+    except ValidationError as exc:
+        raise ObserverKeyNotConfiguredError("PLATFORM_OBSERVER_KEY is not set (32 characters or more)") from exc

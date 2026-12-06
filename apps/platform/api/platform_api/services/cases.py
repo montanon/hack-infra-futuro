@@ -24,7 +24,7 @@ from sqlmodel import col
 
 from hif_db.models import CaseEvent, SeiaCase
 from hif_db.repositories.cases import CaseListing, CaseRepository
-from platform_api.services import inbox, step_records
+from platform_api.services import inbox, standing, step_records
 from platform_api.services import seia_fsm_gen as fsm
 from platform_api.services.case_facts import (
     DECLARATIONS,
@@ -277,6 +277,9 @@ def apply_event(
     # The caller's facts never set the case's kind: the filing step or the stored facts do (HIF-162).
     requested = (frozenset(facts) - frozenset(KIND_FACTS.values())) | frozenset(declares)
     known = guard_facts(history, frozenset(case.facts) | requested, on=legal_day(occurred_at))
+    if triggered_by is not None:
+        # Standing from the caller's own steps and observations, never from the request (HIF-214).
+        known |= standing.caller_facts(session, case, history, event, triggered_by)
     result = fsm.step(state, event, actor, known)
     if isinstance(result, fsm.Rejection):
         raise StepRejectedError(result)
@@ -297,6 +300,7 @@ def apply_event(
                 kernel_sha256=fsm.KERNEL_SHA256,
                 idempotency_key=idempotency_key,
                 occurred_at=occurred_at,
+                taken_by=triggered_by,
             )
             repo.append_event(step)
             if not repo.compare_and_set(

@@ -6,10 +6,11 @@ stores (``within_reposicion_period``, ``actor_has_standing``, ``indigenous_land_
 never carries facts, so clicking them could only be refused. A move whose missing guard the case's own
 history can still make true stays offered with what it lacks: the ICE before participation closes. So
 does one whose missing fact the actor itself states with it (ADR-0037): the SEA's finding of indigenous
-land nearby with its meetings, the titular's sworn DIA.
+land nearby with its meetings, the titular's sworn DIA. So does one missing only what the caller's own record
+gives (HIF-214): the citizen's reclamación, from an observation in the PAC.
 """
 
-from platform_api.services import case_facts, cases
+from platform_api.services import case_facts, cases, standing
 from platform_api.services import seia_fsm_gen as fsm
 
 E, A, S = fsm.Event, fsm.Actor, fsm.State
@@ -71,5 +72,5 @@ def test_every_offered_move_lacks_only_what_the_server_can_derive() -> None:
         for state in fsm.State:
             for actor in fsm.Actor:
                 for event, missing in offered(state, actor, facts).items():
-                    statable = case_facts.declarable(event, actor, [])
+                    statable = case_facts.declarable(event, actor, []) | standing.attainable_for(event)
                     assert set(missing) <= SERVER_DERIVED | statable, (state, actor, event, missing)

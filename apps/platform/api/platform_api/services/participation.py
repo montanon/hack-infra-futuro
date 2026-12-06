@@ -10,6 +10,7 @@ key returns the first observation; the same key with other text is a conflict. T
 flushes: the caller owns the transaction.
 """
 
+import logging
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, time
@@ -21,8 +22,11 @@ from sqlalchemy.orm import Session
 
 from hif_db.models import CaseEvent, ParticipationProcess, SeiaCase
 from hif_db.repositories.participation import FiledObservation, ParticipationRepository
-from platform_api.services import cases
+from platform_api.services import cases, standing
 from platform_api.services import seia_fsm_gen as fsm
+from platform_api.settings import ObserverKeyNotConfiguredError
+
+log = logging.getLogger(__name__)
 
 CHILE = ZoneInfo("America/Santiago")
 UNIQUE_VIOLATION = "23505"
@@ -184,7 +188,10 @@ def submit(
     text: str,
     idempotency_key: str,
     now: datetime,
+    filer_sub: str,
 ) -> FiledObservation:
+    """File ``text`` in the window. The observation keeps a keyed hash of ``filer_sub``, never the subject,
+    so the filer's standing can be read later (HIF-214); with no key configured it keeps none."""
     case = cases.get_case(session, case_id)
     repo = ParticipationRepository(session)
     process = repo.process(process_id)
@@ -206,7 +213,9 @@ def submit(
         # A savepoint: a concurrent retry with the same key that commits first makes this insert hit
         # the document's unique key; only the savepoint rolls back and the first observation answers.
         with session.begin_nested():
-            return repo.add_observation(process, text=text, idempotency_key=idempotency_key, submitted_at=now)
+            return repo.add_observation(
+                process, text=text, idempotency_key=idempotency_key, submitted_at=now, filer_key=_filer_key(filer_sub)
+            )
     except IntegrityError as exc:
         if getattr(exc.orig, "sqlstate", None) != UNIQUE_VIOLATION:
             raise
@@ -214,6 +223,14 @@ def submit(
         if first is None:
             raise
         return _same_or_conflict(first, process, text)
+
+
+def _filer_key(sub: str) -> str | None:
+    try:
+        return standing.filer_key(sub)
+    except ObserverKeyNotConfiguredError:
+        log.warning("no observer key: the observation is filed without a filer key")
+        return None
 
 
 def _same_or_conflict(earlier: FiledObservation, process: ParticipationProcess, text: str) -> FiledObservation:
