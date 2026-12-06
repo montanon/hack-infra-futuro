@@ -77,6 +77,8 @@ inductive Event where
   | tribunalAnnuls | grantInjunction | appealInterlocutory | fileCasacion
   | supremeCourtRejectsCasacion | supremeCourtUpholdsCasacion | fileAnew
   | courtOfAppealsRules | reopenAfterAnnulment
+  -- recursos under Ley 19.880 (Recursos)
+  | requestInvalidacion | openInvalidacion | rejectInvalidacion | sueOnInvalidacion
   -- phase 5
   | reportExecutionStart | requireLapseDeclaration | declareLapse | requestRevision | decideRevision | inspect | orderProvisionalSuspension | liftProvisionalSuspension
   | formulateCharges | fileComplianceProgramme | approveComplianceProgramme | rejectComplianceProgramme | declareProgrammeMet | declareProgrammeBreached | imposeWarningOrFine | orderClosure
@@ -105,7 +107,7 @@ def Event.all : List Event :=
    .openNewParticipationRound, .closeNewParticipationRound,
    .terminateEarly, .fileReposicion, .upholdReposicion, .rejectReposicion, .terminationFirm,
    .withdraw, .issueIce,
-   .requireSectoralPermit, .issueRequiredPermit, .permitDeemedGranted, .proceedWithoutPronouncement, .qualifyFavourably, .qualifyWithConditions, .qualifyUnfavourably, .denounceDelay, .certifyDeemedApproval, .grantPasEnvironmental, .grantPasMixed, .denyRelatedPermits, .fileReclamacion, .becomesFirm, .rejectReclamacion, .upholdReclamacionModifying, .upholdReclamacionReversing, .deemedRejection, .sueInTribunal, .tribunalConfirms, .tribunalAnnuls, .grantInjunction, .appealInterlocutory, .fileCasacion, .supremeCourtRejectsCasacion, .supremeCourtUpholdsCasacion, .fileAnew, .courtOfAppealsRules, .reopenAfterAnnulment,
+   .requireSectoralPermit, .issueRequiredPermit, .permitDeemedGranted, .proceedWithoutPronouncement, .qualifyFavourably, .qualifyWithConditions, .qualifyUnfavourably, .denounceDelay, .certifyDeemedApproval, .grantPasEnvironmental, .grantPasMixed, .denyRelatedPermits, .fileReclamacion, .becomesFirm, .rejectReclamacion, .upholdReclamacionModifying, .upholdReclamacionReversing, .deemedRejection, .sueInTribunal, .tribunalConfirms, .tribunalAnnuls, .grantInjunction, .appealInterlocutory, .fileCasacion, .supremeCourtRejectsCasacion, .supremeCourtUpholdsCasacion, .fileAnew, .courtOfAppealsRules, .reopenAfterAnnulment, .requestInvalidacion, .openInvalidacion, .rejectInvalidacion, .sueOnInvalidacion,
    .reportExecutionStart, .requireLapseDeclaration, .declareLapse, .requestRevision, .decideRevision, .inspect, .orderProvisionalSuspension, .liftProvisionalSuspension, .formulateCharges, .fileComplianceProgramme, .approveComplianceProgramme, .rejectComplianceProgramme, .declareProgrammeMet, .declareProgrammeBreached, .imposeWarningOrFine, .orderClosure, .revokeRca, .consultaApproves, .consultaRejects, .claimAgainstSma, .payFineWithDiscount, .tribunalUpholdsSanction, .tribunalAnnulsSanction]
 
 /-- The Python enum value (snake case); the member name is its upper case. -/
@@ -176,6 +178,8 @@ def Event.py : Event → String
   | .admit => "admit" | .declareInadmissible => "declare_inadmissible"
   | .publishExtract => "publish_extract" | .publishDiaList => "publish_dia_list"
   | .agencyReport => "agency_report" | .notifySmaOfPas => "notify_sma_of_pas"
+  | .requestInvalidacion => "request_invalidacion" | .openInvalidacion => "open_invalidacion"
+  | .rejectInvalidacion => "reject_invalidacion" | .sueOnInvalidacion => "sue_on_invalidacion"
   | .visaIce => "visa_ice" | .pacPeriodEnds => "pac_period_ends"
   | .requestPac => "request_pac" | .openPac => "open_pac" | .closePac => "close_pac"
   | .openPcpi => "open_pcpi" | .closePcpi => "close_pcpi"
