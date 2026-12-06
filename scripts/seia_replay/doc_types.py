@@ -12,6 +12,11 @@ A rule maps a document to one of:
 - `Step`: a kernel event, its actor, and the facts the document establishes;
 - `Skip`: no change to the case (a notice, a forwarding letter, a meeting), counted in the report;
 - `NotModelled`: an act the record shows but the kernel has no event for, reported as a rejection.
+
+A fact a `Step` asserts is taken from the document's existence, not checked: an ICSARA asserts a
+round was left, an admitted reclamación that it had standing and was on time. Those guards cannot
+reject, so the report counts, per case, every guard a document asserted instead of the kernel
+checking it. Facts that need the legal clock (a reclamación's period) are for the clock follow-up.
 """
 
 import re
@@ -30,6 +35,7 @@ class Step:
     asserts: frozenset[str] = frozenset()  # facts the document itself establishes
     opens: str = ""  # "pac" or "pcpi": participation is open until the matching close
     closes: str = ""
+    qualifies: bool = False  # the RCA: its event is the case's recorded outcome, never assumed
 
 
 @dataclass(frozen=True)
@@ -84,6 +90,9 @@ def step(*events: Event, actor: Actor, asserts: tuple[str, ...] = (), opens: str
     return Step(events, actor, frozenset(asserts), opens, closes)
 
 
+QUALIFY = Step((), Actor.SEA, qualifies=True)
+
+
 FORWARDS = Skip("SEA forwards, notifies or asks for something; the case does not change")
 MEETINGS = Skip("a meeting, a site visit or its minutes")
 CLOCK = Skip("a suspension or extension of the legal period: the legal clock (HIF-18), not the kernel")
@@ -92,7 +101,7 @@ NO_REPOSICION = NotModelled(
     "no kernel event: a recurso de reposición outside early termination (Ley 19.880 art. 59) is not modelled"
 )
 NO_INVALIDACION = NotModelled(
-    "no kernel event: invalidación or an extraordinary review (Ley 19.880 arts. 53, 60) is not modelled"
+    "no kernel event: invalidación (Ley 19.880 art. 53) or another administrative recourse is not modelled"
 )
 NO_OUTCOME = NotModelled("no kernel event: a Comité de Ministros decision other than rejection is not modelled here")
 DIA_LIST = step(Event.PUBLISH_DIA_LIST, actor=Actor.SEA)
@@ -142,8 +151,7 @@ RULES: tuple[Rule, ...] = (
     Rule(
         r"^Informe consolidado de la evaluaci.n de impacto ambiental \(ICE\)$", step(Event.ISSUE_ICE, actor=Actor.SEA)
     ),
-    # Every RCA among the four cases approved its project.
-    Rule(r"^Resoluci.n de Calificaci.n Ambiental \(RCA\)$", step(Event.QUALIFY_FAVOURABLY, actor=Actor.SEA)),
+    Rule(r"^Resoluci.n de Calificaci.n Ambiental \(RCA\)$", QUALIFY),
     # Citizen participation (PAC)
     Rule(
         r"^Solicitud de inicio de PAC (persona natural|grupo de personas naturales)$",

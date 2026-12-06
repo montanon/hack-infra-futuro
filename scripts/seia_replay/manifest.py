@@ -63,6 +63,8 @@ def read_case(data: Path, expediente: str) -> list[Doc]:
     """
     manifests = sorted((data / "manifests").glob(f"{expediente}*.txt"))
     main = [m for m in manifests if m.stem == expediente]
+    if not main:
+        raise FileNotFoundError(f"no manifests for expediente {expediente} under {data / 'manifests'}")
     rest = [m for m in manifests if m.stem != expediente and m.stem.split("-")[0] == expediente]
     docs = [d for m in main + rest for d in _docs(m)]
     return sorted(docs, key=lambda d: d.date)

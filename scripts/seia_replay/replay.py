@@ -2,29 +2,61 @@
 
     uv run python -m scripts.seia_replay.replay [--data PATH] [expediente ...]
 
-`--data` is the private seia-benchmark-data checkout (default `data/seia`, or `$SEIA_DATA`). A
+`--data` is the private seia-benchmark-data checkout (default: the `data/seia` submodule). A
 rejected step leaves the case where it was and the replay goes on, so one gap does not hide the
 rest. The report prints document types and expediente ids only: both are public on e-SEIA.
 """
 
 import argparse
-import os
 import sys
 from collections import Counter
 from dataclasses import dataclass, field
+from enum import StrEnum
 from pathlib import Path
 
-from platform_api.services.seia_fsm_gen import Rejection, State, Transition, step
-from scripts.seia_replay.doc_types import NotModelled, Skip, classify
+from platform_api.services.seia_fsm_gen import Event, Rejection, State, Transition, step
+from scripts.seia_replay.doc_types import NotModelled, Skip, Step, classify
 from scripts.seia_replay.manifest import Doc, read_case
 
 ROOT = Path(__file__).resolve().parents[2]
 
-CASES: dict[str, tuple[str, str]] = {
-    "2143763121": ("Cerrillos Data Center", "dia"),
-    "2161802015": ("Datacenter ST5", "dia"),
-    "2152236746": ("Data Center EDCSCL11", "dia"),
-    "2160211381": ("Línea HVDC Kimal - Lo Aguirre", "eia"),
+
+class Outcome(StrEnum):
+    """What the case's RCA decided, read from its resuelvo; `unrecorded` stops a replay at the RCA."""
+
+    FAVOURABLE = "favourable"
+    UNFAVOURABLE = "unfavourable"
+    UNRECORDED = "unrecorded"
+
+
+QUALIFY: dict[Outcome, tuple[Event, ...]] = {
+    Outcome.FAVOURABLE: (Event.QUALIFY_FAVOURABLY,),
+    Outcome.UNFAVOURABLE: (Event.QUALIFY_UNFAVOURABLY,),
+}
+
+
+@dataclass(frozen=True)
+class Case:
+    name: str
+    kind: str  # "dia" or "eia"
+    rca: Outcome
+    rca_source: str
+
+
+CASES: dict[str, Case] = {
+    "2143763121": Case(
+        "Cerrillos Data Center", "dia", Outcome.FAVOURABLE, "RCA 127/2020, resuelvo: calificar favorablemente"
+    ),
+    "2161802015": Case(
+        "Datacenter ST5", "dia", Outcome.FAVOURABLE, "RCA 202513001172, resuelvo: calificar favorablemente"
+    ),
+    "2152236746": Case("Data Center EDCSCL11", "dia", Outcome.UNRECORDED, "withdrawn before an RCA"),
+    "2160211381": Case(
+        "Línea HVDC Kimal - Lo Aguirre",
+        "eia",
+        Outcome.FAVOURABLE,
+        "RCA 20259900143, resuelvo: calificar favorablemente",
+    ),
 }
 
 
@@ -46,10 +78,29 @@ class CaseReport:
     final_state: State = State.TO_BE_FILED
     rejections: list[StepRejected] = field(default_factory=list)
     inferred: Counter[str] = field(default_factory=Counter)
+    asserted: Counter[str] = field(default_factory=Counter)  # guards a document asserted, not the kernel
+    skips: Counter[str] = field(default_factory=Counter)  # by Skip.why
     path: list[str] = field(default_factory=list)  # states entered, in order
 
 
-def replay(expediente: str, docs: list[Doc], kind: str) -> CaseReport:
+def _events(mapping: Step, rca: Outcome, expediente: str) -> tuple[Event, ...]:
+    if not mapping.qualifies:
+        return mapping.events
+    if rca not in QUALIFY:
+        raise ValueError(f"no recorded RCA outcome for {expediente}: read it from the RCA's resuelvo")
+    return QUALIFY[rca]
+
+
+def _record(report: CaseReport, accepted: Transition, mapping: Step) -> None:
+    report.accepted += 1
+    report.asserted.update(set(accepted.guards) & mapping.asserts)
+    if accepted.inferred:
+        report.inferred[f"{accepted.source.value} --{accepted.event.value}--> {accepted.target.value}"] += 1
+    if accepted.target is not accepted.source:
+        report.path.append(accepted.target.value)
+
+
+def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.UNRECORDED) -> CaseReport:
     """Fire each document's event in date order, from a case about to be filed.
 
     A document's asserted facts hold for its own step only. Participation (PAC, PCPI) is open from
@@ -64,6 +115,7 @@ def replay(expediente: str, docs: list[Doc], kind: str) -> CaseReport:
         mapping = classify(doc, kind)
         if isinstance(mapping, Skip):
             report.skipped += 1
+            report.skips[mapping.why] += 1
             continue
         if isinstance(mapping, NotModelled):
             report.rejections.append(StepRejected(n, f"{doc.date:%Y-%m-%d}", doc.doc_type, mapping.why, None))
@@ -78,7 +130,7 @@ def replay(expediente: str, docs: list[Doc], kind: str) -> CaseReport:
         facts = frozenset(base | mapping.asserts | closed)
         if mapping.opens:
             open_participation[mapping.opens] += 1
-        results = [step(state, event, mapping.actor, facts) for event in mapping.events]
+        results = [step(state, event, mapping.actor, facts) for event in _events(mapping, rca, expediente)]
         accepted = next((r for r in results if isinstance(r, Transition)), None)
         if accepted is None:
             refused = [r for r in results if isinstance(r, Rejection)]
@@ -86,11 +138,7 @@ def replay(expediente: str, docs: list[Doc], kind: str) -> CaseReport:
             source = next((r.legal_source for r in refused if r.legal_source), None)
             report.rejections.append(StepRejected(n, f"{doc.date:%Y-%m-%d}", doc.doc_type, reason, source))
             continue
-        report.accepted += 1
-        if accepted.inferred:
-            report.inferred[f"{accepted.source.value} --{accepted.event.value}--> {accepted.target.value}"] += 1
-        if accepted.target is not state:
-            report.path.append(accepted.target.value)
+        _record(report, accepted, mapping)
         state = accepted.target
     report.final_state = state
     return report
@@ -115,12 +163,17 @@ def format_report(report: CaseReport, name: str = "") -> str:
     else:
         lines.append("first rejection: none")
     lines.append("inferred rows used: " + (", ".join(f"{k} ({n})" for k, n in report.inferred.items()) or "none"))
+    lines.append(
+        "guards a document asserted: " + (", ".join(f"{k} ({n})" for k, n in report.asserted.items()) or "none")
+    )
+    lines.append("skipped, by reason:")
+    lines += [f"  {n} x {why}" for why, n in report.skips.most_common()]
     return "\n".join(lines)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Replay the real benchmark cases through the SEIA kernel.")
-    parser.add_argument("--data", type=Path, default=Path(os.environ.get("SEIA_DATA", ROOT / "data" / "seia")))
+    parser.add_argument("--data", type=Path, default=ROOT / "data" / "seia")
     parser.add_argument("expedientes", nargs="*", default=list(CASES))
     args = parser.parse_args(argv)
     unknown = [e for e in args.expedientes if e not in CASES]
@@ -130,8 +183,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"no manifests under {args.data}: check out the private data/seia submodule", file=sys.stderr)
         return 2
     for expediente in args.expedientes:
-        name, kind = CASES[expediente]
-        print(format_report(replay(expediente, read_case(args.data, expediente), kind), name) + "\n")
+        case = CASES[expediente]
+        try:
+            docs = read_case(args.data, expediente)
+        except FileNotFoundError as error:
+            print(error, file=sys.stderr)
+            return 2
+        report = replay(expediente, docs, case.kind, case.rca)
+        print(format_report(report, case.name) + f"\nRCA outcome: {case.rca.value} ({case.rca_source})\n")
     return 0
 
 
