@@ -1,7 +1,7 @@
 # Style guide
 
-- Status: proposal (HIF-97). The tokens are meant to move into `packages/web/tokens.css`
-  (HIF-72), which becomes the only source of truth. `tokens.css` here is the draft to port.
+- Status: applied (HIF-97). The tokens live in `packages/web/src/styles/tokens.css`, the only
+  place a colour, size or duration is written as a literal (ADR-0021). This file explains them.
 - References studied 2026-12-05: Oneleet ([corpus](../../.agents/skills/corpus/references/oneleet.md)),
   [Go Vocal](https://www.govocal.com/en-us) (Belgium), [Omgevingsloket](https://www.omgevingsloket.nl/)
   (Netherlands), [Global Nature Watch](https://www.globalforestwatch.org/map/) (US).
@@ -34,7 +34,7 @@ one look and no surface switch. The style takes its structure from Oneleet and i
 
 ## Colour
 
-Semantic tokens only. Contrast is checked against WCAG 2.2 AA.
+Semantic tokens only. The code writes each in OKLCH with a dark value beside the light one (`light-dark()`); the hex here is the light value. Contrast is checked against WCAG 2.2 AA.
 
 | Token                  | Value     | Use                                             | Contrast             |
 | ---------------------- | --------- | ----------------------------------------------- | -------------------- |
@@ -42,9 +42,9 @@ Semantic tokens only. Contrast is checked against WCAG 2.2 AA.
 | `--color-text`         | `#2e2d45` | Body                                            | 13.3                 |
 | `--color-text-muted`   | `#5e5d72` | Secondary text, descriptions                    | 6.4                  |
 | `--color-text-faint`   | `#757489` | Placeholders, on white only                     | 4.55                 |
-| `--color-link`         | `#4b40c0` | Links, focus ring                               | 7.5                  |
-| `--color-primary`      | `#1f1a5e` | Primary buttons, selected nav                   | 15.4 with white text |
-| `--color-wash`         | `#eeebfa` | Hero, empty state, selected row                 | text 14.8            |
+| `--color-brand-text`   | `#4b40c0` | Links (`--color-focus` is the same indigo)      | 7.5                  |
+| `--color-brand`        | `#1f1a5e` | Primary buttons, selected nav                   | 15.4 with white text |
+| `--color-brand-soft`   | `#eeebfa` | Hero, empty state, selected row                 | text 14.8            |
 | `--color-accent`       | `#ef4a2b` | Brand mark, one highlight line, dithered corner | 3.7, graphics only   |
 | `--color-border`       | `#e7e7ec` | Hairlines                                       | decorative           |
 | `--color-border-input` | `#8e8da3` | Inputs, checkboxes                              | 3.2                  |
@@ -72,7 +72,7 @@ so a stage added later does not need a new colour.
 
 - Screens are full width with a top bar, a main area and a side-panel slot (HIF-84). Marketing
   or onboarding pages sit in a centred column of at most 1232 px with hairlines at its edges.
-- Space comes from the 4 px scale in `tokens.css`. Sections are separated by hairlines or 48-64 px,
+- Space comes from the 4 px scale in `packages/web/src/styles/tokens.css`. Sections are separated by hairlines or 48-64 px,
   not by coloured blocks.
 - Breakpoints: 640 and 1024 px.
 
@@ -81,25 +81,25 @@ so a stage added later does not need a new colour.
 Each one reads tokens only. Most already exist or are planned in `@hif/web/ui` (HIF-72, HIF-84);
 this table says how they should look.
 
-| Component                   | Spec                                                                                                                                                                                                         |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Button**                  | Pill. Primary: `--color-primary` fill, white text, hover `--color-primary-hover`. Secondary: white, 1 px `--color-border-strong`. Ghost: text only. Optional trailing arrow icon. Height `--control-height`. |
-| **List row**                | Icon tile (32 px, `--color-bg-subtle`, 1 px border, `--radius-sm`), title in `--color-text-strong`, description in muted, trailing arrow. Rows separated by hairlines.                                       |
-| **Section label**           | The mono tab described under Type.                                                                                                                                                                           |
-| **Status badge**            | Pill, status text on its tint, with a 6 px dot. Label always present.                                                                                                                                        |
-| **Table**                   | Hairline rows, no zebra, sticky header in `--color-bg-subtle`, 13 px, number columns right-aligned. A row opens the side panel, not a new page.                                                              |
-| **Stage tracker**           | The expediente's stages as a horizontal stepper: done = filled indigo dot, current = indigo ring with label, upcoming = gray ring. Dates under each stage. Replaces Oneleet's "Journey".                     |
-| **Deadline banner**         | For legal windows (PAC). A pill with days left and the end date, `--color-warning` under 7 days. Always shows the date as text, not only a countdown.                                                        |
-| **Card**                    | White, 1 px border, `--radius-md`, no shadow.                                                                                                                                                                |
-| **Input**                   | `--control-height`, 1 px `--color-border-input`, visible label above, error text below with an icon.                                                                                                         |
-| **Loading / error / empty** | Loading: skeleton rows in `--color-bg-subtle`. Error: danger-tinted panel with the reason and a retry button. Empty: one sentence and the next action, on `--color-wash`.                                    |
-| **Map panel**               | Light card (`--color-bg`, hairline, `--shadow-float`) floating over the map: layer list on the left, details on the right, time slider along the bottom. Structure from Global Nature Watch.                 |
+| Component                   | Spec                                                                                                                                                                                                      |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Button**                  | Pill. Primary: `--color-brand` fill, white text, hover `--color-brand-hover`. Secondary: white, 1 px `--color-border-strong`. Ghost: text only. Optional trailing arrow icon. Height `--size-control-md`. |
+| **List row**                | Icon tile (32 px, `--color-surface-sunken`, 1 px border, `--radius-sm`), title in `--color-text-strong`, description in muted, trailing arrow. Rows separated by hairlines.                               |
+| **Section label**           | The mono tab described under Type.                                                                                                                                                                        |
+| **Status badge**            | Pill, status text on its tint, with a 6 px dot. Label always present.                                                                                                                                     |
+| **Table**                   | Hairline rows, no zebra, sticky header in `--color-surface-sunken`, 13 px, number columns right-aligned. A row opens the side panel, not a new page.                                                      |
+| **Stage tracker**           | The expediente's stages as a horizontal stepper: done = filled indigo dot, current = indigo ring with label, upcoming = gray ring. Dates under each stage. Replaces Oneleet's "Journey".                  |
+| **Deadline banner**         | For legal windows (PAC). A pill with days left and the end date, `--color-warning` under 7 days. Always shows the date as text, not only a countdown.                                                     |
+| **Card**                    | White, 1 px border, `--radius-md`, no shadow.                                                                                                                                                             |
+| **Input**                   | `--size-control-md`, 1 px `--color-border-input`, visible label above, error text below with an icon.                                                                                                     |
+| **Loading / error / empty** | Loading: skeleton rows in `--color-surface-sunken`. Error: danger-tinted panel with the reason and a retry button. Empty: one sentence and the next action, on `--color-brand-soft`.                      |
+| **Map panel**               | Light card (`--color-bg`, hairline, `--shadow-float`) floating over the map: layer list on the left, details on the right, time slider along the bottom. Structure from Global Nature Watch.              |
 
 ## Map
 
 The Chile map keeps its dark basemap (it makes status colours readable and suits the globe
 view). Only the chrome around it is light. Project markers use the four status colours with
-a white 1.5 px outline so they hold up on dark terrain. Clusters use `--color-primary`.
+a white 1.5 px outline so they hold up on dark terrain. Clusters use `--color-brand`.
 
 ## Decoration
 
@@ -112,16 +112,18 @@ a white 1.5 px outline so they hold up on dark terrain. Clusters use `--color-pr
 ## Accessibility
 
 - AA contrast for all text and 3:1 for icons, borders of controls and focus rings.
-- One focus style, `:focus-visible` with a 2 px indigo outline (in `tokens.css`).
+- One focus style, `:focus-visible` with a 2 px indigo outline (in `packages/web/src/styles/tokens.css`).
 - `prefers-reduced-motion` zeroes the duration tokens; map fly-to animations must read them.
 - Text zooms to 200 % without loss; no information in colour alone.
 
-## Adopting it
+## Using it
 
-1. Port the values of `tokens.css` into `packages/web/tokens.css`, then delete the draft here.
-2. Restyle the existing `@hif/web/ui` components and the shell from HIF-84 with these tokens.
-3. Change a token value in one place, never inline in a component. Changing the accent or the
+1. Load `@hif/web/styles.css` once in `main.tsx` (the platform app does).
+2. Read tokens through `var(--…)`. A colour, length or duration literal in `packages/web`'s
+   stylesheets fails `ui.test.tsx`; the app's own CSS is held by review.
+3. Change a token value in `tokens.css`, never inline in a component. Changing the accent or the
    primary colour goes through a PR.
+4. The system theme picks light or dark; set `data-theme` on `<html>` to force one.
 
 Open decisions for the team: the final accent and primary colours, and whether to adopt a
 component library (such as shadcn/ui or Radix) for the pieces still missing.

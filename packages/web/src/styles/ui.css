@@ -1,5 +1,4 @@
 /* Styles of the ui/ components. Every value is a token or a keyword (ADR-0021). */
-
 /* ---------- Layout ---------- */
 .hif-page {
   width: min(100% - 2 * var(--space-6), var(--size-content));
@@ -49,26 +48,23 @@
 
 /* ---------- Typography ---------- */
 .hif-eyebrow {
+  font-family: var(--font-mono);
   font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-regular);
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
-  color: var(--color-brand-text);
+  color: var(--color-text-muted);
 }
 
 .hif-heading {
-  font-weight: var(--weight-bold);
-  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-strong);
 }
 
 .hif-heading[data-size="display"] {
-  /* The gradient spans the text, not the row it sits in. */
-  width: fit-content;
   font-size: var(--text-3xl);
-  background: var(--gradient-text);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-display);
 }
 
 .hif-heading[data-size="xl"] {
@@ -108,9 +104,8 @@
 /* ---------- Button ---------- */
 .hif-button {
   --button-bg: var(--color-surface);
-  --button-fg: var(--color-text);
+  --button-fg: var(--color-text-strong);
   --button-border: var(--color-border-strong);
-  --button-shadow: var(--shadow-xs);
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -119,30 +114,27 @@
   height: var(--size-control-md);
   padding-inline: var(--space-4);
   border: var(--border-width) solid var(--button-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   background: var(--button-bg);
   color: var(--button-fg);
-  box-shadow: var(--button-shadow);
   font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
   transition:
     transform var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-base) var(--ease-out),
     background-color var(--duration-base) var(--ease-out),
     border-color var(--duration-base) var(--ease-out);
 }
 
 .hif-button:hover:not(:disabled) {
-  transform: translateY(var(--lift));
-  box-shadow: var(--shadow-md);
+  --button-bg: var(--color-surface-sunken);
+  --button-border: var(--color-text-subtle);
 }
 
 .hif-button:active:not(:disabled) {
   transform: scale(var(--press));
-  box-shadow: var(--shadow-xs);
 }
 
 .hif-button:disabled {
@@ -151,46 +143,47 @@
 }
 
 .hif-button[data-variant="primary"] {
-  --button-bg: var(--gradient-brand);
+  --button-bg: var(--color-brand);
   --button-fg: var(--color-on-brand);
   --button-border: transparent;
-  --button-shadow: var(--shadow-brand), var(--highlight-inset);
 }
 
 .hif-button[data-variant="primary"]:hover:not(:disabled) {
-  box-shadow: var(--shadow-brand), var(--shadow-md), var(--highlight-inset);
-  filter: saturate(1.1) brightness(1.04);
+  --button-bg: var(--color-brand-hover);
+  --button-border: transparent;
 }
 
 .hif-button[data-variant="ghost"] {
   --button-bg: transparent;
   --button-border: transparent;
-  --button-shadow: none;
 }
 
 .hif-button[data-variant="ghost"]:hover:not(:disabled) {
   --button-bg: var(--color-surface-sunken);
-  box-shadow: none;
-  transform: none;
+  --button-border: transparent;
 }
 
 .hif-button[data-variant="danger"] {
   --button-bg: var(--color-danger);
-  --button-fg: var(--color-on-brand);
+  --button-fg: var(--color-surface);
   --button-border: transparent;
+}
+
+.hif-button[data-variant="danger"]:hover:not(:disabled) {
+  --button-bg: var(--color-danger);
+  --button-border: transparent;
+  filter: brightness(1.1);
 }
 
 .hif-button[data-size="sm"] {
   height: var(--size-control-sm);
   padding-inline: var(--space-3);
-  border-radius: var(--radius-sm);
   font-size: var(--text-xs);
 }
 
 .hif-button[data-size="lg"] {
   height: var(--size-control-lg);
   padding-inline: var(--space-6);
-  border-radius: var(--radius-lg);
   font-size: var(--text-md);
 }
 
@@ -227,23 +220,18 @@
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
   animation: hif-rise var(--duration-slow) var(--ease-out) both;
-  transition:
-    transform var(--duration-base) var(--ease-out),
-    box-shadow var(--duration-base) var(--ease-out),
-    border-color var(--duration-base) var(--ease-out);
+  transition: border-color var(--duration-base) var(--ease-out);
 }
 
 .hif-card[data-interactive="true"]:hover {
-  transform: translateY(var(--lift));
-  box-shadow: var(--shadow-lg);
-  border-color: var(--color-border-strong);
+  border-color: var(--color-text-subtle);
 }
 
 .hif-card[data-variant="glass"] {
   background: var(--color-surface-overlay);
-  backdrop-filter: blur(var(--blur-overlay)) saturate(1.4);
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(var(--blur-overlay));
 }
 
 .hif-card__header {
@@ -257,6 +245,7 @@
   font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-snug);
+  color: var(--color-text-strong);
 }
 
 .hif-card__description {
@@ -298,7 +287,6 @@
   height: var(--size-dot);
   border-radius: var(--radius-full);
   background: currentColor;
-  box-shadow: 0 0 0 var(--focus-width) var(--badge-bg);
 }
 
 .hif-badge[data-pulse="true"] .hif-badge__dot {
@@ -418,8 +406,9 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-12) var(--space-6);
-  border: var(--border-width) dashed var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-lg);
+  background: var(--color-brand-soft);
   text-align: center;
   color: var(--color-text-muted);
 }
@@ -427,7 +416,7 @@
 .hif-empty__title {
   font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
-  color: var(--color-text);
+  color: var(--color-text-strong);
 }
 
 .hif-empty__action {
