@@ -15,16 +15,18 @@ transaction (``DatabaseService.transaction()``). A rejected step changes nothing
 
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
+from datetime import datetime
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from hif_db.models import CaseEvent, SeiaCase
-from hif_db.repositories.cases import CaseRepository
+from hif_db.repositories.cases import CaseListing, CaseRepository
 from platform_api.services import seia_fsm_gen as fsm
 from platform_api.services.notifications import fanout
 
 SYSTEM_ACTORS = frozenset({fsm.Actor.CLOCK})
+MAX_PAGE = 100
 UNIQUE_VIOLATION = "23505"
 KERNEL_ROLES = frozenset(a.value for a in fsm.Actor if a not in SYSTEM_ACTORS)
 
@@ -64,6 +66,15 @@ class EnabledEvent:
     inferred: bool
 
 
+@dataclass(frozen=True)
+class Assumption:
+    """Why a case starts at a state it was not stepped into (a snapshot, a demo), recorded as its
+    first history row: kind ``assumption``, no event or actor, ``reason`` as its legal source."""
+
+    reason: str
+    idempotency_key: str
+
+
 def open_case(
     session: Session,
     *,
@@ -72,16 +83,64 @@ def open_case(
     expediente_id: int | None = None,
     project_id: int | None = None,
     facts: Iterable[str] = (),
+    assumption: Assumption | None = None,
 ) -> SeiaCase:
-    case = SeiaCase(
-        expediente_id=expediente_id,
-        project_id=project_id,
-        mode=mode,
-        state=state.value,
-        facts=sorted(set(facts)),
-        kernel_sha256=fsm.KERNEL_SHA256,
+    """Open a case at ``state``. With ``assumption``, the case and its seq-1 assumption row are
+    written together, the case already at version 1, so the first kernel step takes seq 2."""
+    repo = CaseRepository(session)
+    case = repo.add_case(
+        SeiaCase(
+            expediente_id=expediente_id,
+            project_id=project_id,
+            mode=mode,
+            state=state.value,
+            facts=sorted(set(facts)),
+            version=0 if assumption is None else 1,
+            kernel_sha256=fsm.KERNEL_SHA256,
+        )
     )
-    return CaseRepository(session).add_case(case)
+    if assumption is not None:
+        repo.append_event(
+            CaseEvent(
+                case_id=case.id,
+                seq=1,
+                kind="assumption",
+                from_state=state.value,
+                to_state=state.value,
+                legal_source=assumption.reason,
+                kernel_sha256=fsm.KERNEL_SHA256,
+                idempotency_key=assumption.idempotency_key,
+            )
+        )
+    return case
+
+
+def list_cases(
+    session: Session,
+    *,
+    actor: fsm.Actor | None,
+    limit: int,
+    seia_id: int | None = None,
+    project_id: int | None = None,
+    mode: str | None = None,
+) -> list[CaseListing]:
+    """Cases newest step first. With ``actor``, only those where the kernel gives that actor a rule
+    from the case's current state: the cases waiting on that role now. ``seia_id``, ``project_id``
+    and ``mode`` narrow to one expediente's cases, one project's and one kind of run."""
+    states = None if actor is None else {row.source.value for row in fsm.TABLE if row.actor is actor}
+    return CaseRepository(session).listing(
+        states=states, limit=limit, seia_id=seia_id, project_id=project_id, mode=mode
+    )
+
+
+def is_imported(listing: CaseListing) -> bool:
+    """A replay case opened at its state (from the SEIA snapshot) with no kernel step of its own."""
+    return listing.case.mode == "replay" and not listing.has_steps
+
+
+def find_case(session: Session, *, expediente_id: int, mode: str) -> SeiaCase | None:
+    """The expediente's earliest case of ``mode``, if it has one: how a seed finds what it opened."""
+    return CaseRepository(session).first_for_expediente(expediente_id, mode)
 
 
 def get_case(session: Session, case_id: int) -> SeiaCase:
@@ -105,10 +164,13 @@ def apply_event(
     facts: Iterable[str] = (),
     system: bool = False,
     triggered_by: str | None = None,
+    occurred_at: datetime | None = None,
 ) -> SeiaCase:
     """Take one kernel step on the case, inside the caller's transaction. ``system`` is set only by
-    the app's own timers (the clock). ``triggered_by`` is the Cognito ``sub`` of the person who fired
-    the step: everyone else on the case is told, in this transaction (ADR-0028)."""
+    the app's own timers (the clock) and seeds. ``triggered_by`` is the Cognito ``sub`` of the person
+    who fired the step: everyone else on the case is told, in this transaction (ADR-0028).
+    ``occurred_at`` is the step's legal time, when a record gives it (a replayed document's date);
+    a live step has none."""
     if actor in SYSTEM_ACTORS and not system:
         raise SystemActorError(f"{actor.value} is system-only and cannot be sent in a request")
     repo = CaseRepository(session)
@@ -135,6 +197,7 @@ def apply_event(
                 legal_source=result.legal_source,
                 kernel_sha256=fsm.KERNEL_SHA256,
                 idempotency_key=idempotency_key,
+                occurred_at=occurred_at,
             )
             repo.append_event(step)
             if not repo.compare_and_set(

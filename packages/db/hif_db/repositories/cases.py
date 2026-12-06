@@ -5,15 +5,27 @@ Only the platform's case service calls the writers here (``add_case``, ``append_
 values are text: this package cannot import the generated kernel, so the service converts at the edge.
 """
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Collection, Iterable, Sequence
+from dataclasses import dataclass
 from typing import Any, cast
 
-from sqlalchemy import func, select, update
+from sqlalchemy import exists, func, select, update
 from sqlalchemy.engine import CursorResult
 from sqlalchemy.orm import Session
 from sqlmodel import col
 
-from hif_db.models import CaseEvent, SeiaCase
+from hif_db.models import CaseEvent, Expediente, Project, SeiaCase
+
+
+@dataclass(frozen=True)
+class CaseListing:
+    """A case with the project it belongs to: its own, or its expediente's."""
+
+    case: SeiaCase
+    project_id: int
+    project_name: str
+    seia_id: int | None  # the expediente's e-SEIA id; none for a case owned by a project
+    has_steps: bool  # at least one kernel step recorded (assumption and rejection rows are not steps)
 
 
 class CaseRepository:
@@ -28,6 +40,48 @@ class CaseRepository:
         return self.session.scalars(
             select(CaseEvent).where(col(CaseEvent.case_id) == case_id).order_by(col(CaseEvent.seq))
         ).all()
+
+    def listing(
+        self,
+        *,
+        states: Collection[str] | None,
+        limit: int,
+        seia_id: int | None = None,
+        project_id: int | None = None,
+        mode: str | None = None,
+    ) -> list[CaseListing]:
+        """Cases newest step first: whose state is in ``states`` (any when None), and of the
+        expediente ``seia_id``, the project ``project_id`` and ``mode`` when given."""
+        owner = func.coalesce(col(SeiaCase.project_id), col(Expediente.project_id))
+        has_steps = (
+            exists().where(col(CaseEvent.case_id) == col(SeiaCase.id), col(CaseEvent.kind) == "step").label("has_steps")
+        )
+        statement = (
+            select(SeiaCase, col(Project.id), col(Project.name), col(Expediente.seia_id), has_steps)
+            .outerjoin(Expediente, col(Expediente.id) == col(SeiaCase.expediente_id))
+            .join(Project, col(Project.id) == owner)
+            .order_by(col(SeiaCase.state_since).desc(), col(SeiaCase.id).desc())
+            .limit(limit)
+        )
+        if states is not None:
+            statement = statement.where(col(SeiaCase.state).in_(states))
+        if seia_id is not None:
+            statement = statement.where(col(Expediente.seia_id) == seia_id)
+        if project_id is not None:
+            statement = statement.where(col(Project.id) == project_id)
+        if mode is not None:
+            statement = statement.where(col(SeiaCase.mode) == mode)
+        return [
+            CaseListing(case=case, project_id=pid, project_name=name, seia_id=seia_id, has_steps=steps)
+            for case, pid, name, seia_id, steps in self.session.execute(statement)
+        ]
+
+    def first_for_expediente(self, expediente_id: int, mode: str) -> SeiaCase | None:
+        return self.session.scalars(
+            select(SeiaCase)
+            .where(col(SeiaCase.expediente_id) == expediente_id, col(SeiaCase.mode) == mode)
+            .order_by(col(SeiaCase.id))
+        ).first()
 
     def by_key(self, case_id: int, idempotency_key: str) -> CaseEvent | None:
         return self.session.scalars(
