@@ -25,4 +25,4 @@ def test_the_stock_types_stay_loaded() -> None:
     # A `types` block replaces the inherited map, so the stock list must be included next to it:
     # without it CSS, JS and fonts would all be served as application/octet-stream.
     conf = CONF.read_text()
-    assert re.search(r"^\s*include\s+/etc/nginx/mime\.types;", conf, re.M)
+    assert re.search(r"^\s*include\s+/etc/nginx/mime\.types;", conf, re.MULTILINE)
