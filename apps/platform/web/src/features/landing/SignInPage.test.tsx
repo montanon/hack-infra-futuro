@@ -75,4 +75,15 @@ describe("SignInPage", () => {
     page({ kind: "disabled" });
     expect(screen.getByText("El ingreso está desactivado en este despliegue")).toBeInTheDocument();
   });
+
+  it("invites the dev user to pick a role, without the no-role warning", () => {
+    page({ kind: "pickRole" }, (role) => `?rol=${role}`);
+    expect(screen.getByText("Elige un rol abajo para entrar.")).toBeInTheDocument();
+    expect(screen.queryByText("Tu cuenta aún no tiene un rol")).not.toBeInTheDocument();
+  });
+
+  it("does not invite picking a role when the cards have nothing to pick (production build)", () => {
+    page({ kind: "pickRole" });
+    expect(screen.queryByText("Elige un rol abajo para entrar.")).not.toBeInTheDocument();
+  });
 });

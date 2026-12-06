@@ -44,4 +44,11 @@ describe("signInStatus", () => {
       kind: "unavailable",
     });
   });
+
+  it("asks the dev user to pick a role instead of saying the account has none", () => {
+    const dev: Session = { kind: "dev", email: "dev@example.org" };
+    expect(signInStatus(dev, { status: "known", groups: [] }, null)).toEqual({
+      kind: "pickRole",
+    });
+  });
 });
