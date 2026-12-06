@@ -509,10 +509,10 @@ body.idle #chrome .chrome-brand { opacity: .5; }
 .sv2-v { left: 0; right: 0; text-align: center; font-size: 96px; white-space: nowrap; }
 .sv2-y { left: 0; right: 0; text-align: center; font-size: 26px; color: var(--c-muted); }
 .sv2-l { left: 40px; right: 40px; text-align: center; font-size: 28px; font-weight: var(--weight-bold); line-height: 1.25; }
-.sv2-calc { left: 110px; width: 860px; top: 290px; color: var(--c-muted); }
+.sv2-calc { left: 110px; width: 1050px; top: 330px; color: var(--c-muted); }
 .sv2-f { font-family: var(--font-mono); font-size: 44px; line-height: 1.35; color: var(--c-fg); white-space: nowrap; }
 .sv2-f.green { color: var(--c-green); font-weight: var(--weight-bold); }
-.sv2-leg { margin-top: 32px; font-size: var(--text-xs); line-height: 1.4; }
+.sv2-leg { margin-top: 36px; font-size: 30px; line-height: 1.4; white-space: nowrap; }
 /* Placeholder slide: still being designed */
 .todo-card { left: 110px; right: 110px; top: 250px; height: 560px; border: 3px dashed var(--c-line); border-radius: 24px; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 18px; text-align: center; color: var(--c-muted); }
@@ -1205,7 +1205,7 @@ Pitch.data.notes = {
       "copy_es": {
         "subtitle_es": "Ahorro anual si baja un 13% el tiempo muerto",
         "tag_es": "cálculo propio",
-        "formula_es": "Ahorro anual ≈ C × σ × q",
+        "formula_es": "C × σ × q",
         "legend_es": [
           {"sym": "C", "label": "costo anual de los retrasos", "src": "USS, 2025"},
           {"sym": "σ", "label": "fracción del tiempo con el proyecto suspendido", "src": "e-SEIA, 2 expedientes"},
@@ -2508,7 +2508,7 @@ Pitch.demos = {"version": 1, "scenes": []};
 </script>
 <script>/* scenes/s06-savings.js */
 /* Scene: how much more efficient. One scenario (q = 13 %): the big green circle with its annual figure,
-   and on the left the formula Ahorro anual ≈ C × σ × q with its inputs and a legend (sources.md
+   and on the left the formula C × σ × q with its inputs and a legend (sources.md
    M1-M6). Results are computed here from content/savings.js (rounded DOWN to tens, never up) and
    labelled "cálculo propio". */
 (function () {

@@ -1,5 +1,5 @@
 /* Scene: how much more efficient. One scenario (q = 13 %): the big green circle with its annual figure,
-   and on the left the formula Ahorro anual ≈ C × σ × q with its inputs and a legend (sources.md
+   and on the left the formula C × σ × q with its inputs and a legend (sources.md
    M1-M6). Results are computed here from content/savings.js (rounded DOWN to tens, never up) and
    labelled "cálculo propio". */
 (function () {
