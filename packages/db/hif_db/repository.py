@@ -71,7 +71,7 @@ class BaseRepository[ModelT: SQLModel]:
         """The row with this natural key, given as keyword arguments (all of its columns)."""
         if set(key) != set(self._natural_key()):
             raise ValueError(f"give exactly the natural key {self.natural_key}, got {tuple(key)}")
-        table = self._table()
+        table = self.table()
         where = [table.c[name] == value for name, value in key.items()]
         return self.session.scalars(select(self.model).where(*where)).one_or_none()
 
@@ -99,7 +99,7 @@ class BaseRepository[ModelT: SQLModel]:
         transaction() block commits."""
         self.session.add(obj)
         self.session.flush()
-        unset = [c.key for c in self._table().primary_key if getattr(obj, c.key) is None]
+        unset = [c.key for c in self.table().primary_key if getattr(obj, c.key) is None]
         if unset:
             raise RuntimeError(f"{self.model.__name__} has no {unset} after the flush")
         return obj
@@ -143,7 +143,7 @@ class BaseRepository[ModelT: SQLModel]:
         return UpsertResult(inserted=inserted, updated=updated, unchanged=len(rows) - inserted - updated)
 
     def _upsert_stmt(self, rows: list[dict[str, Any]], *, update: bool = True) -> ReturningInsert[bool]:
-        table = self._table()
+        table = self.table()
         stmt = insert(table).values(rows)
         # xmax is 0 on a freshly inserted row version and non-zero on an updated one.
         inserted = (literal_column("xmax") == literal_column("0")).label("inserted")
@@ -173,7 +173,7 @@ class BaseRepository[ModelT: SQLModel]:
         """The row's column values. A surrogate primary key always comes from the database; a natural one
         (part of ``natural_key``, such as a comuna's code) is sent like any other key column. ``None`` in a
         column with a server default is sent as ``DEFAULT``."""
-        table = self._table()
+        table = self.table()
         surrogate = {c.key for c in table.primary_key} - set(self.natural_key)
         values: dict[str, Any] = {}
         for c in table.columns:
@@ -198,17 +198,17 @@ class BaseRepository[ModelT: SQLModel]:
         return self.natural_key
 
     @classmethod
-    def _table(cls) -> Table:
+    def table(cls) -> Table:
         table = getattr(cls.model, "__table__", None)
         if not isinstance(table, Table):  # pragma: no cover - SQLModel table models always have one
             raise TypeError(f"{cls.model.__name__} is not a table model")
         return table
 
     def _pk(self) -> Any:
-        pks = list(self._table().primary_key.columns)
+        pks = list(self.table().primary_key.columns)
         if len(pks) != 1:
             raise TypeError(f"{self.model.__name__} has a composite primary key: look rows up with get_by_key")
         return pks[0]
 
     def _order(self) -> list[Any]:
-        return list(self._table().primary_key.columns)
+        return list(self.table().primary_key.columns)

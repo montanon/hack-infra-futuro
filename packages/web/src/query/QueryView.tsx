@@ -15,7 +15,7 @@ interface Props<T> {
 }
 
 function messageOf(error: unknown) {
-  return error instanceof Error ? error.message : "Something went wrong.";
+  return error instanceof Error ? error.message : "Algo salió mal.";
 }
 
 /**
@@ -26,9 +26,9 @@ export function QueryView<T>({
   query,
   children,
   isEmpty,
-  empty = <EmptyState title="Nothing here yet" />,
+  empty = <EmptyState title="Aún no hay nada aquí" />,
   loading = <Skeleton />,
-  errorTitle = "Could not load this",
+  errorTitle = "No se pudo cargar",
 }: Props<T>) {
   switch (query.status) {
     case "pending":
@@ -43,7 +43,7 @@ export function QueryView<T>({
             loading={query.isFetching}
             onClick={() => void query.refetch()}
           >
-            Try again
+            Reintentar
           </Button>
         </Notice>
       );

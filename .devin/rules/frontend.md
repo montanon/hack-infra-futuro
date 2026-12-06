@@ -12,7 +12,9 @@ npm workspace at the root (ADR-0021). Run `npm ci` once, at the root.
 
 1. **Levels in `src/`, imports go down only:** `main.tsx` → `app/` → `features/<name>/` →
    `@hif/web/ui`; `api/` and `lib/` to the side (`api/` may use `lib/`). A new screen is a folder in `features/` and one
-   line in `app/`. No other top-level folder. ESLint (`hif/structure`) refuses a break and names
+   entry in `app/screens.tsx`: `npm run new:feature <name>` writes the folder (see
+   `packages/web/README.md`). No other top-level folder, except those the app's
+   `eslint.config.js` declares `legacy` until they move. ESLint (`hif/structure`) refuses a break and names
    the rule.
 2. **A feature is reached only through its `index.ts`**, and features do not import each other:
    `app/` composes them.
@@ -22,8 +24,8 @@ npm workspace at the root (ADR-0021). Run `npm ci` once, at the root.
    Type-only imports from `api/` are fine anywhere.
 4. **Four states, four screens:** render a query with `QueryView` (loading, error with retry,
    empty, data). An API failure must never render as an empty list.
-5. **Look from the design system:** build screens from `@hif/web/ui` (`Page`, `Stack`, `Grid`,
-   `Card`, `Button`, `Badge`, `Notice`, `Skeleton`, `EmptyState`, `Heading`, `Text`). Style with
+5. **Look from the design system:** build screens from `@hif/web/ui` (layout, text, `Table`,
+   `Card`, `Stat`, `Panel`, `Tabs`, fields, states; all shown at `?screen=galeria` in dev). Style with
    tokens (`var(--…)` from `tokens.css`), never a raw colour, size or duration. A component that
    belongs to no domain goes into `packages/web/src/ui/`, with a test; `ui/` takes props only and
    imports nothing but react and its own files.
