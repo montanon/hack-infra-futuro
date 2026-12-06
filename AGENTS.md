@@ -124,6 +124,9 @@ Then stop: a human reviews and merges.
 
 ## 8. Code conventions
 
+**SEIA kernel (ADR-0016, being built in P-HIF-8):** a case's state changes only through the
+kernel machine. Rules change in its Lean table and the Python is regenerated, never hand-edited.
+
 Path-scoped rules load automatically in Claude Code, and in Devin CLI through the generated
 `.devin/rules/` globs (`make sync-agents`); other agents should read them directly:
 

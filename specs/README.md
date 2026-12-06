@@ -15,4 +15,5 @@ Run them all with `make tla` (TLC in Docker, no local Java needed) or
 
 | Spec | Guards | Invariants |
 |---|---|---|
+| `seia_procedure/` (planned, ADR-0016) | The SEIA's parallel steps and overlapping appeals reach only legal states; traces replay against the Python generated from Lean | to be defined |
 | `webhook_idempotency/` | A duplicated or concurrent payment webhook fulfils an order once | `FulfilledAtMostOnce`, `EventuallyFulfilled` |
