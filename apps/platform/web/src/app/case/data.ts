@@ -7,6 +7,11 @@ import type { CaseParticipation } from "@/api/participation";
 
 /** The API calls the frame needs; each is the typed client's function of the same purpose. */
 export interface CaseFrameLoaders {
+  /**
+   * Who reads the case ("vecino", "titular", "evaluador"): GET /cases/{id} answers each role with its
+   * own enabled moves, so each role's copy is cached apart (the demo's role switch keeps the case).
+   */
+  viewer?: string;
   /** GET /cases/{id} */
   getCase: (caseId: number) => Promise<Case>;
   /** GET /cases/{id}/participation: the project's id and name, and the participation windows. */
@@ -22,7 +27,8 @@ const key = (...parts: (string | number | null)[]) => ["case-frame", ...parts] a
 /** Everything the frame shows about case `caseId`; the project loads once the case names it. */
 export function useCaseFrameData(caseId: number, loaders: CaseFrameLoaders) {
   const caseQuery = useQuery({
-    queryKey: key("case", caseId),
+    // The case id before the viewer, so invalidating ["case-frame", "case", id] refreshes every role's copy.
+    queryKey: key("case", caseId, loaders.viewer ?? null),
     queryFn: () => loaders.getCase(caseId),
   });
   const participation = useQuery({
