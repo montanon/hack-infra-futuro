@@ -106,13 +106,18 @@ Read these values from the outputs (`terraform output`):
 | ECR image repositories and registry host | `ecr_repository_urls`, `ecr_registry` |
 | Subnets and security group for `run-task` | `private_subnet_ids`, `api_security_group_id` |
 
-Deploy shape: `docker push` the image as the commit SHA and `latest`, run
-`aws ecs describe-task-definition --task-definition <family>` (it returns the latest revision), replace the image of
-the container (`api` or `web`), `aws ecs register-task-definition`, then `aws ecs update-service --cluster hif
---service <service> --task-definition <new revision>`. Terraform ignores each service's task definition, so it never
-reverts that.
-
-Migration, before the deploy (the exact command is also the output `migrate_run_task_command`):
+Deploy: `scripts/deploy.sh` does everything, on a laptop and in GitHub Actions:
+`terraform apply`, `docker compose build` for `linux/arm64`, push every image to ECR as the commit SHA and `latest`,
+`aws ecs update-service --force-new-deployment` for the four app services (they pull `latest`; each backend runs
+`alembic upgrade head` at start, under a lock), wait until stable, then `curl /api/health` on both hosts. Terraform
+ignores each service's task definition, so it never reverts what the deploy rolled. The database service is left alone
+(restarting it means downtime); `--db` rebuilds its image and restarts it.
+- Laptop: `scripts/deploy.sh` (reads `.awscredentials` when the AWS variables are not set). Options:
+  `--skip-terraform`, `--skip-images`, `--db`.
+- GitHub: `.github/workflows/deploy.yml` runs it on every push to `main`, on an ARM runner. Set the two repository
+  secrets once (Settings, Secrets and variables, Actions): `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
+Reference for a custom pipeline (the exact command is the output `migrate_run_task_command`).
+Standalone migration task (not needed by `deploy.sh`; the backends migrate on start):
 
 ```sh
 aws ecs run-task --cluster hif --launch-type FARGATE --task-definition hif-migrate --count 1 \
