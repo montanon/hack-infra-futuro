@@ -6,18 +6,9 @@ import { actorLabel, eventLabel, guardLabel, stateLabel } from "./labels";
 type Move = Case["enabled"][number];
 type Step = Case["history"][number];
 
-/** What the titular may do now, each with the article of law that allows it. */
-export function Moves({ moves }: { moves: Move[] }) {
-  if (moves.length === 0) {
-    return (
-      <EmptyState
-        title="Ahora no te toca actuar"
-        description="El siguiente paso es del SEA o de otro actor."
-      />
-    );
-  }
+function MoveList({ moves, label }: { moves: Move[]; label: string }) {
   return (
-    <ul className="titular-list" aria-label="Lo que puedes hacer ahora">
+    <ul className="titular-list" aria-label={label}>
       {moves.map((move) => (
         <li key={move.event}>
           <Card
@@ -34,6 +25,33 @@ export function Moves({ moves }: { moves: Move[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * What the titular may do now, each with the article of law that allows it. Moves that still wait
+ * on a condition (a reposición before there is anything to appeal) fold under "Más adelante".
+ */
+export function Moves({ moves }: { moves: Move[] }) {
+  const now = moves.filter((m) => m.missing_guards.length === 0);
+  const later = moves.filter((m) => m.missing_guards.length > 0);
+  return (
+    <Stack gap={4}>
+      {now.length === 0 ? (
+        <EmptyState
+          title="Ahora no te toca actuar"
+          description="El siguiente paso es del SEA o de otro actor."
+        />
+      ) : (
+        <MoveList moves={now} label="Lo que puedes hacer ahora" />
+      )}
+      {later.length > 0 && (
+        <details className="titular-later">
+          <summary>Más adelante ({later.length})</summary>
+          <MoveList moves={later} label="Más adelante" />
+        </details>
+      )}
+    </Stack>
   );
 }
 
