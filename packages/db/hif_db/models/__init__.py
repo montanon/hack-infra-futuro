@@ -17,6 +17,7 @@ from hif_db.models.benchmark import (
     GoldItem,
     GoldLink,
     GoldSet,
+    ModelResponse,
     RunScore,
 )
 from hif_db.models.blob import BLOB_CONTENT_TYPES, Blob
@@ -97,6 +98,7 @@ __all__ = [
     "IcsaraAnswer",
     "ImportRun",
     "Item",
+    "ModelResponse",
     "Notification",
     "NotificationDelivery",
     "Observation",

@@ -8,6 +8,7 @@
 #   scripts/deploy.sh --skip-terraform   images and services only
 #   scripts/deploy.sh --skip-images      terraform only
 #   scripts/deploy.sh --db               also rebuild the database image and restart the db service (short downtime)
+#   scripts/deploy.sh --seed             also load the public demo into the database (scripts/seed_public.sh, HIF-235)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -20,13 +21,15 @@ APP_SERVICES=(platform-api platform-web)
 RUN_TERRAFORM=1
 RUN_IMAGES=1
 RUN_DB=0
+RUN_SEED=0
 
 for arg in "$@"; do
   case "$arg" in
     --skip-terraform) RUN_TERRAFORM=0 ;;
     --skip-images) RUN_IMAGES=0 ;;
     --db) RUN_DB=1 ;;
-    -h | --help) sed -n '2,11p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    --seed) RUN_SEED=1 ;;
+    -h | --help) sed -n '2,12p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "unknown option: $arg" >&2; exit 2 ;;
   esac
 done
@@ -92,6 +95,19 @@ if [[ "$RUN_IMAGES" == 1 ]]; then
   fi
   aws ecs wait services-stable --cluster "$CLUSTER" --services "${APP_SERVICES[@]}"
   [[ "$RUN_DB" == 0 ]] || aws ecs wait services-stable --cluster "$CLUSTER" --services db
+fi
+
+if [[ "$RUN_SEED" == 1 ]]; then
+  log "Seed the public demo (one-off task, the migrate task definition with seed_public.sh as its command)"
+  run_task="$(terraform -chdir=infra output -raw migrate_run_task_command)"
+  task="$(eval "$run_task --overrides '{\"containerOverrides\":[{\"name\":\"migrate\",\"command\":[\"sh\",\"scripts/seed_public.sh\"]}]}' --query 'tasks[0].taskArn' --output text")"
+  # run-task exits 0 with no task and a `failures` list when it cannot place one: say so, not a bad-ARN error.
+  [[ "$task" == arn:* ]] || { echo "run-task placed no task (${task}): see its failures" >&2; exit 1; }
+  echo "task: ${task}"
+  aws ecs wait tasks-stopped --cluster "$CLUSTER" --tasks "$task"
+  code="$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$task" --query 'tasks[0].containers[0].exitCode' --output text)"
+  echo "seed exit code: ${code}"
+  [[ "$code" == 0 ]] || { echo "the seed failed: read its log in the migrate log group" >&2; exit 1; }
 fi
 
 log "Smoke test"

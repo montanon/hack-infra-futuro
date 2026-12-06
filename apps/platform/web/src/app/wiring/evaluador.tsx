@@ -10,14 +10,21 @@ export const EVALUADOR_SCREENS: Screen[] = [
     label: "Casos",
     roles: ["evaluador"],
     view: lazy(async () => {
-      const [evaluador, { FollowButton }, { CaseTimeline, LoadedCaseFrame }, { CaseWorkspace }] =
-        await Promise.all([
-          import("@/features/evaluador"),
-          import("@/features/notifications"),
-          import("../case"),
-          import("../workspace"),
-        ]);
+      const [
+        evaluador,
+        { FollowButton },
+        { CaseTimeline, LoadedCaseFrame },
+        { CaseWorkspace },
+        { simulateFromHere },
+      ] = await Promise.all([
+        import("@/features/evaluador"),
+        import("@/features/notifications"),
+        import("../case"),
+        import("../workspace"),
+        import("./replay"),
+      ]);
       const { EvaluadorScreen, caseSource, evaluadorNextMove, frameLoaders } = evaluador;
+      const { startSimulation } = evaluador;
       const loaders = frameLoaders("sea");
       return {
         default: () => (
@@ -42,6 +49,8 @@ export const EVALUADOR_SCREENS: Screen[] = [
               </LoadedCaseFrame>
             )}
             timeline={(parts) => <CaseTimeline {...parts} />}
+            // A real expediente: "Simular desde aquí" under its read-only note (nothing otherwise).
+            nowExtra={(caseData) => simulateFromHere(caseData, startSimulation)}
           />
         ),
       };
