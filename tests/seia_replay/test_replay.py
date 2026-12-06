@@ -8,11 +8,11 @@ import os
 from pathlib import Path
 
 import pytest
+
+from platform_api.services.seia_fsm_gen import State
 from scripts.seia_replay.doc_types import UnmappedDocTypeError, classify
 from scripts.seia_replay.manifest import read_case
 from scripts.seia_replay.replay import CASES, format_report, replay
-
-from platform_api.services.seia_fsm_gen import State
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -62,6 +62,12 @@ def test_documents_replay_in_date_order_not_row_order(tmp_path: Path) -> None:
     report = replay("100", read_case(data, "100"), kind="dia")
     assert report.rejections == []
     assert report.final_state is State.RCA_FAVOURABLE
+
+
+def test_a_date_without_a_time_sorts_as_the_start_of_that_day(tmp_path: Path) -> None:
+    data = write_manifest(tmp_path, "100.txt", [*DIA_HAPPY[:2], row(3, "Notificación de documento", "05/02/2024")])
+    [first, second, third] = read_case(data, "100")
+    assert (first.no, second.no, third.no) == (1, 3, 2)
 
 
 def test_a_rejected_step_is_reported_and_the_case_stays_where_it_was(tmp_path: Path) -> None:
