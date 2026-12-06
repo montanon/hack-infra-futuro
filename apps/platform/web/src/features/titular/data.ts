@@ -69,7 +69,9 @@ export const myCasesQuery = queryOptions({
   // No ownership model yet: imported SEIA projects are strangers' and a replay is read-only
   // history, so the titular's own cases are the live and simulated ones.
   queryFn: async () =>
-    (await listCases({ actor: ACTOR })).filter((c) => !c.imported && c.mode !== "replay").map(toRow),
+    (await listCases({ actor: ACTOR }))
+      .filter((c) => !c.imported && c.mode !== "replay")
+      .map(toRow),
 });
 
 export function useMyCases() {
