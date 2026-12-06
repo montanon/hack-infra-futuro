@@ -13,8 +13,9 @@ document-heavy, and the construction chamber (CChC) sponsors the event.
 | How a sectoral permit (PAS) moves through the SEIA (flow diagram), which 51 PAS exist (111-161), under which norm, and which agency likely grants each | [pas-permits.md](pas-permits.md) |
 | Must a project enter the SEIA, and as a DIA or an EIA? (decision diagram) | [entry.md](entry.md) |
 | What are the stages and deadlines of a DIA and an EIA? (both flow diagrams) | [procedure.md](procedure.md) |
-| When is there PAC or consulta indígena, and for how long? | [participation.md](participation.md) |
-| How is a decision appealed, and what does an RCA do? | [appeals-and-rca.md](appeals-and-rca.md) |
+| What is each agency's (OAECA) deadline to report on a DIA, EIA or Adenda, what happens if it reports late or not at all, when may it report, and how does the EIA ICE visación work? | [agency-reports.md](agency-reports.md) |
+| When is there PAC or consulta indígena, for how long, and when does each run against the ICSARA and Adenda? | [participation.md](participation.md) |
+| How is a decision appealed (reclamación, invalidación, reposición, courts), and what does an RCA do? | [appeals-and-rca.md](appeals-and-rca.md) |
 | Who enforces RCAs, and where is enforcement data? | [enforcement.md](enforcement.md) |
 | How do I find projects and documents; is there an API? | [systems-and-data.md](systems-and-data.md) |
 | What changed recently (Ley 21.850), and which reforms are pending? | [reforms.md](reforms.md) |

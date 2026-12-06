@@ -78,6 +78,20 @@ describe("App", () => {
         .getAllByRole("link")
         .map((l) => l.textContent);
 
+    it("tells a signed-in user with no role group that the account has no role yet", () => {
+      render(<App screens={GATED} groups={["dev"]} />);
+      expect(screen.getByText("Tu cuenta aún no tiene un rol")).toBeInTheDocument();
+      expect(navLabels()).toEqual(["Uno", "Dos"]);
+    });
+
+    it("shows no role notice to a signed-out user or one with a role", () => {
+      const { unmount } = render(<App screens={GATED} />);
+      expect(screen.queryByText("Tu cuenta aún no tiene un rol")).not.toBeInTheDocument();
+      unmount();
+      render(<App screens={GATED} groups={["vecino"]} />);
+      expect(screen.queryByText("Tu cuenta aún no tiene un rol")).not.toBeInTheDocument();
+    });
+
     it("shows a signed-out user only the ungated screens", () => {
       render(<App screens={GATED} />);
       expect(navLabels()).toEqual(["Uno", "Dos"]);
