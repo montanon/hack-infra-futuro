@@ -3,7 +3,7 @@ document pack when the expediente was mined. Synthetic rows on real PostGIS; the
 use the real committed artifact 2161802015 (packages/similares data), never an invented one.
 """
 
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
 import pytest
@@ -11,7 +11,15 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from hif_db import spatial
-from hif_db.models import Expediente, Project
+from hif_db.models import (
+    Document,
+    DocumentFile,
+    DocumentType,
+    Expediente,
+    Proceeding,
+    ProceedingDocument,
+    Project,
+)
 
 # Plaza de Armas, Santiago.
 LON, LAT = -70.6506, -33.4378
@@ -115,3 +123,52 @@ def test_a_missing_expediente_is_404(client: TestClient, seeded: None) -> None:
 @pytest.mark.parametrize("seia_id", ["0", "99999999999999999999", "abc"])
 def test_an_impossible_expediente_id_is_422(client: TestClient, seia_id: str) -> None:
     assert client.get(f"/api/expedientes/{seia_id}").status_code == 422
+
+
+def _proceeding_with_document(session: Session, expediente: Expediente) -> None:
+    dtype = DocumentType(slug="resolucion", name="Resolución", category="decision")
+    session.add(dtype)
+    session.flush()
+    late = Proceeding(expediente_id=expediente.id, source_ref="R-2", kind="reposicion", filed_on=date(2021, 5, 1))
+    undated = Proceeding(expediente_id=expediente.id, source_ref="R-3", kind="casacion")
+    early = Proceeding(expediente_id=expediente.id, source_ref="R-1", kind="reposicion", filed_on=date(2020, 3, 1))
+    session.add_all([late, undated, early])
+    session.flush()
+    document = Document(
+        expediente_id=expediente.id,
+        source_ref="recursos/1/1",
+        document_type_id=dtype.id,
+        official_number="Res. Ex. 12",
+        generated_at=datetime(2020, 6, 1, 12, tzinfo=UTC),
+    )
+    session.add(document)
+    session.flush()
+    session.add(DocumentFile(document_id=document.id, storage="seia-url", path="https://seia.test/doc/1"))
+    session.add(ProceedingDocument(proceeding_id=early.id, document_id=document.id, role="ruling"))
+    session.flush()
+
+
+def test_records_list_proceedings_and_documents_oldest_first_with_urls(client: TestClient, session: Session) -> None:
+    _proceeding_with_document(session, _expediente(session, 997))
+
+    records = client.get("/api/expedientes/997").json()["records"]
+
+    assert [(r["date"], r["kind"], r["title"], r["url"]) for r in records] == [
+        ("2020-03-01", "reposicion", "R-1", None),
+        ("2020-06-01", "Resolución", "Res. Ex. 12", "https://seia.test/doc/1"),
+        ("2021-05-01", "reposicion", "R-2", None),
+        (None, "casacion", "R-3", None),
+    ]
+
+
+def test_an_expediente_without_proceedings_has_no_records(client: TestClient, seeded: None) -> None:
+    assert client.get("/api/expedientes/999").json()["records"] == []
+
+
+def test_a_mined_expediente_still_carries_its_records(client: TestClient, session: Session) -> None:
+    _proceeding_with_document(session, _expediente(session, MINED))
+
+    body = client.get(f"/api/expedientes/{MINED}").json()
+
+    assert body["pack"] is not None
+    assert len(body["records"]) == 4

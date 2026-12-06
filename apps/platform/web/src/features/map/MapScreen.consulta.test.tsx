@@ -191,6 +191,7 @@ function inventoryOnlyFicha() {
       lat: -33.4,
     },
     pack: null,
+    records: [],
   };
 }
 

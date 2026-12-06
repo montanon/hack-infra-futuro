@@ -4,10 +4,10 @@ platform needs: an expediente's document index in order, and one document with i
 from dataclasses import dataclass
 from typing import ClassVar
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlmodel import col
 
-from hif_db.models import Document, DocumentFile, DocumentRecipient, DocumentType, Party
+from hif_db.models import Document, DocumentFile, DocumentRecipient, DocumentType, Party, Proceeding, ProceedingDocument
 from hif_db.repository import BaseRepository
 
 
@@ -15,6 +15,20 @@ from hif_db.repository import BaseRepository
 class DocumentWithFiles:
     document: Document
     files: list[DocumentFile]  # by locator, then path; empty when the row has no file
+
+
+@dataclass(frozen=True)
+class ProceedingDocumentRow:
+    proceeding_id: int
+    document: Document
+    type_name: str | None
+    url: str | None  # the e-SEIA file URL of the document's first ``seia-url`` file, when the row has one
+
+
+@dataclass(frozen=True)
+class ProceedingRecords:
+    proceedings: list[Proceeding]  # by filing date, undated last
+    documents: list[ProceedingDocumentRow]
 
 
 class DocumentTypeRepository(BaseRepository[DocumentType]):
@@ -52,6 +66,32 @@ class DocumentRepository(BaseRepository[Document]):
                 )
             )
         )
+
+    def proceeding_records(self, expediente_id: int) -> ProceedingRecords:
+        """An expediente's proceedings and the documents they hold, in two queries."""
+        proceedings = list(
+            self.session.scalars(
+                select(Proceeding)
+                .where(col(Proceeding.expediente_id) == expediente_id)
+                .order_by(col(Proceeding.filed_on).nulls_last(), col(Proceeding.id))
+            )
+        )
+        if not proceedings:
+            return ProceedingRecords([], [])
+        first_url = (
+            select(func.min(DocumentFile.path))
+            .where(col(DocumentFile.document_id) == col(Document.id), col(DocumentFile.storage) == "seia-url")
+            .correlate(Document)
+            .scalar_subquery()
+        )
+        rows = self.session.execute(
+            select(col(ProceedingDocument.proceeding_id), Document, col(DocumentType.name), first_url)
+            .join(Document, col(Document.id) == col(ProceedingDocument.document_id))
+            .outerjoin(DocumentType, col(DocumentType.id) == col(Document.document_type_id))
+            .where(col(ProceedingDocument.proceeding_id).in_([p.id for p in proceedings]))
+            .order_by(col(Document.generated_at).nulls_last(), col(Document.id))
+        )
+        return ProceedingRecords(proceedings, [ProceedingDocumentRow(r[0], r[1], r[2], r[3]) for r in rows])
 
     def with_files(self, document_id: int) -> DocumentWithFiles:
         """The document and its files; ``LookupError`` when no document has the id."""
