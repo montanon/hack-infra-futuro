@@ -1,5 +1,5 @@
 resource "aws_ecr_repository" "image" {
-  for_each = local.images
+  for_each = local.ecr_repositories
 
   name                 = "${local.name}-${each.key}"
   image_tag_mutability = "MUTABLE" # CI pushes the commit SHA and moves `latest`

@@ -21,6 +21,7 @@
 | [0016](0016-two-apps-share-one-postgis-database.md) | Run two apps on one shared PostgreSQL 18 + PostGIS database | Proposed |
 | [0017](0017-host-on-ecs-fargate-with-postgres-on-efs.md) | Host the apps on ECS Fargate with PostgreSQL on EFS | Proposed |
 | [0018](0018-verified-seia-workflow-kernel.md) | Run every SEIA case through one Lean-verified state machine, with the Python generated from Lean | Accepted |
+| [0019](0019-commit-the-public-seia-snapshot-as-seed-data.md) | Commit the public SEIA snapshot as seed data in this repository | Proposed |
 <!-- adr-index:end -->
 
 Partial overrides: **0018** lifts 0007's "Lean proofs are out of scope" for the SEIA workflow

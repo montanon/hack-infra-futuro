@@ -14,17 +14,17 @@ variable "project" {
 }
 
 variable "domain_name" {
-  description = "Public DNS name delegated to the Route 53 zone this stack creates. Each app is served at <app>.<domain_name>. Still TBD: changing it is a one-line change here."
+  description = "Public DNS name delegated to the Route 53 zone this stack creates. Each app is served at <subdomain>.<domain_name>, or at domain_name itself when its subdomain is empty. Changing it is a one-line change here."
   type        = string
-  default     = "infrafuturo.hedgie.cl"
+  default     = "territoria.hedgie.cl"
 }
 
 variable "apps" {
-  description = "Apps to host. Each gets <app>-api and <app>-web images, ECS services, target groups and the host <app>.<domain_name>. priority is the ALB listener rule priority; use a distinct multiple of 10 (the api rule uses it, the web rule uses priority + 1). Keys: lowercase letters/digits, at most 12 characters (target group names are hif-<app>-api, 32 characters max)."
-  type        = map(object({ priority = number }))
+  description = "Apps to host. Each gets <app>-api and <app>-web images, ECS services, target groups and the host <subdomain>.<domain_name> (the bare domain_name when subdomain is empty; at most one app may do that). priority is the ALB listener rule priority; use a distinct multiple of 10 (the api rule uses it, the web rule uses priority + 1). Keys: lowercase letters/digits, at most 12 characters (target group names are hif-<app>-api, 32 characters max)."
+  type        = map(object({ priority = number, subdomain = string }))
   default = {
-    platform = { priority = 10 }
-    citizen  = { priority = 20 }
+    platform = { priority = 10, subdomain = "" }
+    citizen  = { priority = 20, subdomain = "ciudadania" }
   }
 
   validation {
@@ -37,6 +37,10 @@ variable "apps" {
       for a in values(var.apps) : length([for b in values(var.apps) : b if abs(b.priority - a.priority) <= 1]) == 1
     ])
     error_message = "App priorities must differ by at least 2 (each app uses priority and priority + 1)."
+  }
+  validation {
+    condition     = alltrue([for a in values(var.apps) : can(regex("^([a-z][a-z0-9-]{0,30})?$", a.subdomain))]) && length(distinct([for a in values(var.apps) : a.subdomain])) == length(var.apps)
+    error_message = "Each app needs a distinct subdomain: lowercase letters, digits and hyphens, or empty for the bare domain."
   }
 }
 
@@ -52,10 +56,19 @@ variable "private_namespace" {
   default     = "hif.local"
 }
 
-variable "db_image" {
-  description = "Database image, pulled from Docker Hub (anonymous pull limits apply). HIF-6: compose.yaml. It is amd64 only, so tasks run on X86_64."
+variable "db_image_tag" {
+  description = "Tag of the database image in the hif-db ECR repository, built from packages/db/postgis (PostgreSQL 18 + PostGIS on arm64). The official postgis/postgis:18-* images are amd64 only."
   type        = string
-  default     = "postgis/postgis:18-3.7"
+  default     = "latest"
+}
+variable "cpu_architecture" {
+  description = "CPU architecture of every task and of every image pushed to ECR: ARM64 (Graviton, matches the team's Macs) or X86_64."
+  type        = string
+  default     = "ARM64"
+  validation {
+    condition     = contains(["ARM64", "X86_64"], var.cpu_architecture)
+    error_message = "cpu_architecture must be ARM64 or X86_64."
+  }
 }
 
 variable "db_name" {
