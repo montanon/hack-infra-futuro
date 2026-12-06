@@ -15,7 +15,21 @@ Pitch.data.figures = {
   "G5": {"value": null, "lat": -29.5116, "lon": -71.2015, "label_es": "La Higuera", "conf": "second-hand", "calc": null},
   "G2": {"value": null, "lat": -29.4942, "lon": -71.3268, "label_es": "Puerto (Totoralillo Norte)", "conf": "second-hand", "calc": null},
   "D1": {"value": null, "date": "2013-09-13", "label_es": "ingreso del EIA", "conf": "official", "calc": null},
-  "D2": {"value": 1231, "unit": "observaciones", "label_es": "observaciones ciudadanas", "conf": "official", "calc": null},
+  "P1": {"value": 16.4, "unit": "años en el SEIA", "from": "2009-02-20", "to": "2025-08-01", "name_es": "Sales de potasio", "kind_es": "Minería · San Pedro de Atacama", "icon": "mine", "expediente": "3569205", "label_es": "EIA, del ingreso a la calificación", "conf": "official", "calc": {"from": "FECHA_PRESENTACION", "to": "FECHA_CALIFICACION"}},
+  "P2": {"value": 11.4, "unit": "años en el SEIA", "from": "2014-09-25", "to": "2026-03-03", "name_es": "Terminal Cerros de Valparaíso", "kind_es": "Puerto · Valparaíso", "icon": "ship", "expediente": "2129815535", "label_es": "EIA, del ingreso a la calificación", "conf": "official", "calc": {"from": "FECHA_PRESENTACION", "to": "FECHA_CALIFICACION"}},
+  "P3": {"value": 8.4, "unit": "años en el SEIA", "from": "2013-07-18", "to": "2021-12-28", "name_es": "Continuidad Cerro Colorado", "kind_es": "Minería · Pica", "icon": "mine", "expediente": "8342382", "label_es": "EIA, del ingreso a la calificación", "conf": "official", "calc": {"from": "FECHA_PRESENTACION", "to": "FECHA_CALIFICACION"}},
+  "P4": {"value": 7.1, "unit": "años en el SEIA", "from": "2017-09-14", "to": "2024-10-15", "name_es": "Viviendas Maratué", "kind_es": "Vivienda · Puchuncaví", "icon": "house", "expediente": "2132710903", "label_es": "EIA, del ingreso a la calificación", "conf": "official", "calc": {"from": "FECHA_PRESENTACION", "to": "FECHA_CALIFICACION"}},
+  "P5": {"value": 6.7, "unit": "años en el SEIA", "from": "2004-05-17", "to": "2011-01-11", "name_es": "Embalse Punilla", "kind_es": "Agua · Ñuble", "icon": "drop", "expediente": "6295", "label_es": "EIA, del ingreso a la calificación", "conf": "official", "calc": {"from": "FECHA_PRESENTACION", "to": "FECHA_CALIFICACION"}},
+  "AG1": {"value": 53, "unit": "días", "agent_s": 50, "label_es": "SEA: del ingreso al primer ICSARA (ST5); agente: segundos por revisión", "conf": "official (SEA dates) + our measurement", "calc": {"from": "2024-04-11", "to": "2024-06-03"}},
+  "AG2": {"value": 30, "of": 123, "best": 38, "detectable": [7, 26], "judgement": [23, 97], "label_es": "observaciones del primer ICSARA anticipadas (promedio de 4 corridas)", "conf": "our measurement, development case", "calc": null},
+  "AG3": {"value": 0.5, "formal": 0.43, "clarify": 0.57, "label_es": "de sus observaciones coinciden con una real", "conf": "our measurement, development case", "calc": null},
+  "AG4": {"value": 0.03, "unit": "US$ por revisión", "label_es": "costo aproximado de una revisión", "conf": "our estimate from official model prices", "calc": null},
+  "AG5": {"value": 125, "unit": "observaciones", "bodies": 15, "label_es": "primer ICSARA de ST5: 14 servicios públicos más el SEA", "conf": "official", "calc": null},
+  "A1": {"value": 30002, "unit": "proyectos", "eia": 1594, "dia": 28408, "label_es": "proyectos del SEIA en la plataforma", "conf": "official", "calc": null},
+  "D2": {"value": 1231, "unit": "observaciones", "agencies": 27, "label_es": "observaciones ciudadanas", "conf": "official", "calc": null},
   "D10": {"value": 2500, "unit": "US$ M", "label_es": "inversión al ingreso", "conf": "second-hand", "calc": null},
-  "D11": {"value": 13.2, "unit": "años", "rejections": 3, "asOf": "2026-12-06", "label_es": "desde el ingreso", "conf": "second-hand", "calc": {"from": "D1", "to": "2026-12-06"}}
+  "D11": {"value": 13.2, "unit": "años", "rejections": 3, "asOf": "2026-12-06", "label_es": "desde el ingreso", "conf": "second-hand", "calc": {"from": "D1", "to": "2026-12-06"}},
+  "T6": {"value": 77, "unit": "% de los proyectos", "label_es": "fuera del plazo legal, 2025", "conf": "second-hand", "calc": null},
+  "T10": {"value": 660, "unit": "observaciones", "reports": 120, "label_es": "observaciones descartadas por improcedentes en un año", "conf": "second-hand", "calc": null},
+  "C5": {"value": 40000, "unit": "empleos", "operation": 23000, "label_es": "empleos esperando: construcción y operación", "conf": "second-hand", "calc": null}
 };

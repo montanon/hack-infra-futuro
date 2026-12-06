@@ -61,6 +61,17 @@ the slide must say so ("cálculo propio") or "equivale a".
 | C3 | Cost trend | 0,2% (2022) → 0,58% (2023) → 0,7% (2024, US$2.200 M) → 0,9% (2025) | Same USS index, by year | USS 2024-05-23; USS 2025-06-06 | https://www.uss.cl/noticias/permisologia-chile/ and https://politicaspublicas.uss.cl/noticia/permisologia-le-costo-a-chile-us2-200-millones-y-freno-la-creacion-de-30-mil-empleos-permanentes/ | 2024-05 / 2025-06 | second-hand | permitting-delays |
 | C4 | Investment stuck | **≈ US$61.000 M** in projects delayed on 2026-05-05 (72% of those in qualification) | Declared capex of delayed projects in evaluation | USS (as T2); CNN Chile version | https://www.cnnchile.com/negocios/permisologia-costo-chile-3-mil-millones-2025-empleos-bloqueados/ | 2026-05 | second-hand | permitting-delays |
 | C5 | Jobs waiting | **≈ 40.000** in construction, 23.000 in operation, 11.000 at closure | USS projection if the delayed projects were approved | USS (as T2) | same as C1 | 2026-05-19 | second-hand | permitting-delays |
+| A1 | SEIA projects in the platform | **30.002** projects (1.594 EIA, 28.408 DIA) | Every project point in the SEA's public map service, loaded into our app (`data/seed/seia/proyectos_seia.csv`) | SEA, ProyectosSEIA MapServer | https://arcgisv11.sea.gob.cl/server/rest/services/WEBServices/ProyectosSEIA/MapServer | 2026-12-02 (retrieved) | official | seia-data |
+| P1 | Years in the SEIA, Planta de Producción de Sales de Potasio, SLM NX Uno de Peine | **16,4 años** (2009-02-20 → 2025-08-01) | EIA, filing date to qualification date (fields FECHA_PRESENTACION, FECHA_CALIFICACION), expediente 3569205; our subtraction | SEA, ProyectosSEIA MapServer (as A1) | https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=3569205 | 2026-12-02 (retrieved) | official (our calc) | seia-data |
+| P2 | Years in the SEIA, Terminal Cerros de Valparaíso TCVAL | **11,4 años** (2014-09-25 → 2026-03-03) | EIA, filing date to qualification date (fields FECHA_PRESENTACION, FECHA_CALIFICACION), expediente 2129815535; our subtraction | SEA, ProyectosSEIA MapServer (as A1) | https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2129815535 | 2026-12-02 (retrieved) | official (our calc) | seia-data |
+| P3 | Years in the SEIA, Proyecto Continuidad Operacional Cerro Colorado | **8,4 años** (2013-07-18 → 2021-12-28) | EIA, filing date to qualification date (fields FECHA_PRESENTACION, FECHA_CALIFICACION), expediente 8342382; our subtraction | SEA, ProyectosSEIA MapServer (as A1) | https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=8342382 | 2026-12-02 (retrieved) | official (our calc) | seia-data |
+| P4 | Years in the SEIA, Desarrollo Urbano Habitacional Maratué de Puchuncaví | **7,1 años** (2017-09-14 → 2024-10-15) | EIA, filing date to qualification date (fields FECHA_PRESENTACION, FECHA_CALIFICACION), expediente 2132710903; our subtraction | SEA, ProyectosSEIA MapServer (as A1) | https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2132710903 | 2026-12-02 (retrieved) | official (our calc) | seia-data |
+| P5 | Years in the SEIA, Embalse Punilla VIII Región del Bio Bio | **6,7 años** (2004-05-17 → 2011-01-11) | EIA, filing date to qualification date (fields FECHA_PRESENTACION, FECHA_CALIFICACION), expediente 6295; our subtraction | SEA, ProyectosSEIA MapServer (as A1) | https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=6295 | 2026-12-02 (retrieved) | official (our calc) | seia-data |
+| AG1 | Speed: SEA vs our agent | **53 días** (DIA filed 2024-04-11, first ICSARA 2024-06-03) vs **≈ 50 s** per agent run | Calendar days, our subtraction; agent: "sin duplicados" configuration, one call | e-SEIA expediente 2161802015 (corpus `seia/benchmark-cases.md` §2); `docs/research/hif-147-seia-evaluator-results.md` | https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2161802015 | 2026-12-06 | official (dates) + our measurement | agent-eval |
+| AG2 | What the agent anticipates | **≈ 30 of 123** scorable observations of the first ICSARA on average over 4 runs (7/26 detectable, 23/97 expert judgement) = **1 de cada 4**; best run 38/123 (31 %) | Recall against the real ICSARA; ST5 is the **development case** (the prompt was tuned on it), not a clean test | `docs/research/hif-147-seia-evaluator-results.md` | (repository) | 2026-12-06 | our measurement, development case | agent-eval |
+| AG3 | How much of what it says is right | precision **0,43** (formal) and **0,57** (clarifications): "cerca de la mitad" | Share of the agent's observations that match a real one | `docs/research/hif-147-seia-evaluator-results.md` | (repository) | 2026-12-06 | our measurement, development case | agent-eval |
+| AG4 | Cost of one review | **≈ US$ 0,03** | Estimate from the model's official prices, one call without duplicates | `docs/research/hif-147-seia-evaluator-results.md` | (repository) | 2026-12-06 | our estimate | agent-eval |
+| AG5 | First ICSARA of ST5 | **125** observations; **14** public services plus the SEA | Observation count and the bodies whose letters carry them | corpus `seia/benchmark-cases.md` §2, `seia/gold-st5-attribution.md` | https://seia.sea.gob.cl/archivos/2024/06/03/a3c_1717472866_DFE4ECFC-ED94-4467-BB66-5E396EEE24D2.pdf | 2026-12-06 | official (our count) | agent-eval |
 | C6 | Not the SEIA | 7,3% of GDP (CEP) | All regulatory red tape reported by firms, not environmental permits. **Do not use as the SEIA's cost** | El costo económico de la permisología (CEP) | https://www.cepchile.cl/investigacion/el-costo-economico-de-la-permisologia/ | 2025-06 | second-hand | permitting-delays |
 
 ## D. Dominga (scene 2): dated facts
@@ -125,25 +136,25 @@ Generated reading of `evidence/numbers.md` (last frame of each scene) mapped by 
 | 1 `zoom` | -29,36 / -71,14 (centre readout at arrival); marker | G4 | decimal degrees, 2 decimals |
 | 1 `zoom` | La Higuera, Puerto (Totoralillo Norte): labels only, no number | G5, G2 | place names |
 | 1 `zoom` | scale bar (2.000 km ... 10 km) and the coordinate readout while flying | none | geometry of the projection, not data |
-| 2 `dominga` | 13,2 años; 13 pages numbered 1-13; axis 2013 and 2026 | D11, D1 | "años desde el ingreso (dic 2026)": 4.832 days / 365,25 |
-| 2 `dominga` | 3 rechazos del Comité (2017, 2023, 2025) | D11, D3, D6, D8 | counted as the playhead passes each vote |
+| 2 `dominga` | 13,2 años; 13 pages numbered 1-13; axis 2013 and 2026 | D11, D1 | "años en el SEIA, y sigue sin resolverse": 4.832 days / 365,25 |
 | 2 `dominga` | 1.231 observaciones ciudadanas | D2 | SEA 2017 note |
-| 2 `dominga` | 2.500 millones de US$ | D10 | "inversión al ingreso"; the "cerca de US$3.000 M" claim is not shown |
-| 2 `dominga` | event dates (13 sep 2013 ... 8 ene 2025), votes 3-2 and 11-1 | D1-D8 | one card per event; `content/dominga-timeline.js` |
-| 2 `dominga` | "En disputa", RCA 2021 claim | D9, D12 | company claim, shown as a dispute |
-| 3 `seia-money` | US$ 41.530 M, 356 proyectos, "récord desde 1993", 2025 | N1 | official, SEA 2026-01-05 |
-| 3 `seia-money` | US$ 99.793 M, 373 proyectos, julio 2026 | N3 | second-hand (BioBioChile on the SEA) |
-| 3 `seia-money` | ≈ 12 %, 12 cells | N6 | "equivale a", "cálculo propio" |
-| 3 `seia-money` | ≈ 28 %, 28 cells; PIB 2025 US$ 357.371 M | N4 | "equivale a", "cálculo propio"; GDP from the World Bank API |
-| 4 `seia-delay` | 120 días hábiles | T1 | next to "días corridos" |
-| 4 `seia-delay` | 790 días corridos, 2025 | T2 | USS, "tiempo medio" |
-| 4 `seia-delay` | 67-69 % del tiempo, "2 expedientes" | T8 | N = 2, shown as a range |
-| 4 `seia-delay` | US$ 1.300 - 2.960 M al año | C2, C1 | range, never one number |
-| 5 `solution` | none (chips and brackets are the proposal, tagged "propuesta") | none | |
-| 6 `savings` | US$ 2.960 M | M1 (C1) | input C |
-| 6 `savings` | 0,68 ("2 expedientes") | M2 (T8) | input σ |
-| 6 `savings` | q = 0 / 13 / 34 % | M5, M3, M4 | scenarios, "supuesto propio · sin piloto" |
-| 6 `savings` | ≈ US$ 2.010 M (C × σ = 2.012,8, rounded down) | M6 | derived |
-| 6 `savings` | US$ 0 / ≈ 260 / ≈ 680 M | M6 | "estimación"; rounded down to tens |
-| 8 `close` | US$ 1.300 y 2.960 M; US$ 0, ≈ 260, ≈ 680 M | C2, C1, M6 | same labels as scenes 4 and 6 |
-| rows not used on any slide | N2, N3b, N5, N7, N8, T3-T7, T9, T10, C3-C6, D9 (as a number), M7, M8 | | research only ("no usado en diapositivas") |
+| 2 `dominga` | 27 organismos del Estado | D2 | SEA 2017 note ("27 agencies") |
+| 2 `dominga` | pile of 13 sheets (one per year) and four stamps: rechazado 2017, aprobado 2021, rechazado otra vez 2023 y 2025, en disputa hoy | D1, D2, D5, D6, D8, D12 | `content/dominga-timeline.js` |
+| 3 `seia-money` (fuera del corte desde 2026-12-06) | US$ 41.530 M, 356 proyectos, "récord desde 1993", 2025 | N1 | official, SEA 2026-01-05; two columns from one baseline, height proportional to the amount |
+| 3 `seia-money` (fuera del corte desde 2026-12-06) | US$ 99.793 M, 373 proyectos, julio 2026 | N3 | second-hand (BioBioChile on the SEA) |
+| 3 `seia-money` (fuera del corte desde 2026-12-06) | ≈ 28 %; PIB 2025 US$ 357.371 M | N4 | "equivale a", "cálculo propio"; GDP from the World Bank API |
+| 4 `cost` | 120 días hábiles, "≈ 6 meses" (number only) | T1 | 120 días hábiles ≈ 168 días corridos ≈ 6 meses (our conversion) |
+| 4 `cost` | 790 días, 2025, "≈ 26 meses" (number only) | T2 | USS, tiempo medio de un EIA; 790 / 30,44 (our conversion) |
+| 4 `cost` | 77 %, "fuera de plazo" | T6 | USS 2025 |
+| 4 `cost` | US$ 2.960 M al año (USS, "lo que nos cuesta hoy"); "≈ US$ 8,1 M cada día" | C1 | since 2026-12-06 the USS figure alone (the OTEI US$ 1.300 M low end is no longer shown); 2.960 / 365 = 8,1 (our calc, "cálculo propio") |
+| 6 `jobs` (solution side, since 2026-12-06) | 40.000 empleos de construcción, 23.000 permanentes; 1 figure = 1.000 | C5 | USS projection if the delayed projects were approved |
+| 6 `seia-delay` (fuera del corte desde 2026-12-06) | six actors and documents travelling between them ("esquema simplificado"); day counter to 790 | T2 | the rounds are a scheme, not data |
+| 6 `seia-delay` (fuera del corte desde 2026-12-06) | "2 de cada 3" días esperando al titular | T8 | N = 2, said on the slide |
+| 6 `seia-delay` (fuera del corte desde 2026-12-06) | 660 observaciones descartadas, 120 informes, may 2025 - may 2026 | T10 | Sofofa Prisma |
+| 7 `solution` | none (before and after hub drawing around one Territoria card; the agent's four checks are the proposal, tagged "propuesta") | none | |
+| 8 `savings` | ≈ US$ 260 M and ≈ US$ 680 M al año (two circles, area proportional; the method is not on screen, see M1-M6); "si ninguna ronda desaparece, el ahorro es 0" | M6 (M3-M5) | "estimación"; q from our labels on real expedientes; rounded down to tens |
+| 9 `demo` | 30.002 proyectos del SEIA; wall of 12 screenshots of the real app (`media/app/`) | A1 | screenshots taken 2026-12-06 from the running app with the public data |
+| 9a `compare` | "53 días en el caso que medimos" (hoy) vs "antes de ingresar, en menos de un minuto"; the other two rows describe the app, not figures | AG1 | same case as `platform` |
+| 9b `platform` (fuera del corte) | 53 días vs < 1 minuto; 1 de cada 4 observaciones anticipadas; cerca de la mitad coincide; US$ 0,03; 125 observaciones, 15 organismos | AG1-AG5 | "caso de desarrollo" said on the slide |
+| 10 `close` | piles of sheets, one per year in the SEIA: Dominga 13,2 (still open) and five EIAs from 6,7 to 16,4 years; legal term ≈ 6 meses | D11, P1-P5, T1 | the five are among the longest finished EIAs in the SEA's map service |
+| rows not used on any slide | N2, N3b, N5, N6, N7, N8, N9, B1, T3-T5, T7, T9, C3, C4, C6, D3-D8 as counters, D10, M7, M8 | | research only ("no usado en diapositivas"); the benchmark scene (B1) is out of the 3-minute cut |

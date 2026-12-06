@@ -1,29 +1,33 @@
 /* Design tokens: the ONLY place with colours, fonts and motion constants.
    Swap the visual identity by replacing this folder (see README.md, "Cambiar el tema").
-   Placeholder identity: dark background, blue and yellow accents (3Blue1Brown-like).
-   Palette: the manim community palette (MIT). */
+   Identity: Trini's palette on a light background (see :root). */
 :root {
-  --c-bg: #0b0e14;
-  --c-bg-2: #131a26;
-  --c-surface: #1a2332;
-  --c-line: #2c3a52;
-  --c-fg: #f2f5fa;
-  --c-muted: #9aa8c0;
-  --c-blue: #58c4dd;
-  --c-yellow: #f7d96f;
-  --c-red: #fc6255;
-  --c-green: #83c167;
+  /* Identity (2026-12-06): Oneleet's warm light look (off-white ground, white cards, red-orange
+     accent) + Territoria's navy (our project) + Trini's green. No gold: --c-yellow is a lighter
+     Territoria blue, kept under that name so the scenes need no change. */
+  --c-bg: #f6f5f2;
+  --c-bg-2: #ffffff;
+  --c-surface: #ffffff;
+  --c-line: #e4e1db;
+  --c-fg: #15181e;
+  --c-muted: #6b6f78;
+  --c-blue: #1b3a6b;
+  --c-yellow: #4c7cc2;
+  --c-red: #e4472e;
+  --c-green: #1b7a4b;
   --c-accent: var(--c-blue);
-  --c-accent-2: var(--c-yellow);
+  --c-accent-2: var(--c-red);
   --c-ok: var(--c-green);
   --c-warn: var(--c-yellow);
   --c-bad: var(--c-red);
-  --c-ocean: #0d1b2e;
-  --c-land: #1f3350;
-  --c-land-line: #5d7fae;
-  --c-glow: rgba(88, 196, 221, 0.35);
+  --c-ocean: #e6ebf2;
+  --c-land: #ffffff;
+  --c-land-line: #a9b4c4;
+  --c-glow: rgba(27, 58, 107, 0.14);
+  --c-star: rgba(0, 0, 0, 0);
   --c-black: #000000;
-  --c-shade: rgba(5, 8, 14, 0.72);
+  --c-shade: rgba(246, 245, 242, 0.85);
+  --c-dash: #cfcac2;
 
   --font-display: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-body: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
@@ -51,4 +55,5 @@
 
   --radius: 14px;
   --glow: 0 0 40px var(--c-glow);
+  --shadow: 0 1px 2px rgba(11, 31, 58, 0.06), 0 8px 24px rgba(11, 31, 58, 0.06);
 }

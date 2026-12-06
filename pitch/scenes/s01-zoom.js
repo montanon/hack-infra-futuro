@@ -4,7 +4,7 @@
   "use strict";
   var U = Pitch.util;
   var N = Pitch.data.notes.scenes.zoom, COPY = N.copy_es;
-  var FLIGHT_MS = 7200;
+  var FLIGHT_MS = 4300; // faster opening (Trini, 2026-12-06): the globe reads u, so only the duration changes
 
   Pitch.scene({
     id: "zoom",
@@ -37,7 +37,7 @@
         if (globe) globe.render(u);
         else if (video && video.duration) video.currentTime = u * video.duration;
       });
-      tl.at(6048, 672, function (e) {
+      tl.at(3500, 600, function (e) {
         lower.style.opacity = e;
         lower.style.transform = "translateY(" + (1 - e) * 30 + "px)";
       }, { ease: "cubicOut" });

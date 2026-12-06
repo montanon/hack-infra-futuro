@@ -13,8 +13,15 @@ node pitch/tools/serve.mjs        # opcional: http://127.0.0.1:8765/ (modo de do
 `→` / `Espacio` / clic: siguiente. `←`: anterior. `1`-`9`: saltar a una escena. `P`: notas y cronómetro.
 `F`: pantalla completa. `T`: reiniciar cronómetro. `?`: ayuda.
 
-## Escenas (2:45)
-`zoom` (globo a Dominga) → `dominga` → `seia-money` → `seia-delay` → `solution` → `savings` → `benchmark` → `demo` (marcador de posición hasta que haya clips) → `close` → `sources` (siempre última: `last: true`).
+## Escenas (3:00, lo presenta Trini)
+Cuatro partes, marcadas arriba a la izquierda de cada diapo (`section_es` en `content/notes.js`):
+**1 · El problema** `zoom` (globo a Dominga) → `dominga` (13 años, un clic por sello) → `cost` (días y plata, 2 clics);
+**2 · La solución** `solution` (la frase de Territoria y el agente, un clic por tarea) → `jobs` (empleos, agua, energía y comunidades) → `demo` (muro de capturas) → `video` (grabación de la app, `media/video/demo.mp4`; parte sola y se avanza cuando quieras);
+**3 · Lo que nos diferencia** `compare` (en qué nos diferenciamos, 2 clics);
+**4 · Qué sigue** `savings` (llevarlo a todo el SEIA: el ahorro estimado);
+luego `close` (la frase otra vez), `team` (fotos del equipo en `media/team/`, llamado y gracias) y `sources` (siempre última). Guion hablado: [GUION.md](GUION.md).
+`scenes/s06b-benchmark.js` y `scenes/diagram.js` siguen en el repositorio pero fuera de este corte de 3 minutos.
+Los íconos de los dibujos están en `scenes/icons.js`.
 Guion y tiempos en `content/notes.js`; cifras en `content/figures.js` (IDs de `sources.md`).
 La petición final (`ask_es`) es provisional. La escena `demo` se omite mientras `demos/manifest.js` esté vacío.
 
@@ -46,3 +53,12 @@ git fetch origin && git merge origin/dev
 ```
 
 Librerías incluidas: d3 7.9.2 (ISC) y Natural Earth (dominio público); ver `vendor/LICENSES.md` y `geo/README.md`.
+
+## Una sola página (para mostrar desde GitHub)
+
+`territoria-pitch.html` es todo el pitch en un solo archivo: estilos, código, imágenes y el video de la demo van
+dentro. Se abre con doble clic, sin servidor. Es un archivo generado: después de cambiar el deck,
+vuelve a crearlo con `node tools/build-single.mjs` y súbelo junto con el cambio.
+
+Para verlo en el navegador desde GitHub:
+https://htmlpreview.github.io/?https://github.com/montanon/hack-infra-futuro/blob/trini/pitch/territoria-pitch.html

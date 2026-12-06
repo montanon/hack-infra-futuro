@@ -81,7 +81,7 @@
       ctx.fillStyle = col("--c-bg"); ctx.fillRect(0, 0, Pitch.W, Pitch.H);
       setProj(cam);
       var far = 1 - U.sub(Math.log(k), Math.log(900), Math.log(4000));
-      stars.forEach(function (s) { ctx.globalAlpha = far * (0.25 + 0.5 * s[3]); ctx.fillStyle = col("--c-fg"); ctx.fillRect(s[0], s[1], s[2], s[2]); });
+      stars.forEach(function (s) { ctx.globalAlpha = far * (0.25 + 0.5 * s[3]); ctx.fillStyle = col("--c-star"); ctx.fillRect(s[0], s[1], s[2], s[2]); });
       ctx.globalAlpha = 1;
       var sphere = make({ type: "Sphere" });
       ctx.fillStyle = col("--c-ocean"); ctx.fill(sphere);
