@@ -3175,6 +3175,8 @@
             "name": "case_id",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
               "title": "Case Id",
               "type": "integer"
             }
@@ -3342,10 +3344,13 @@
             "description": "No valid Cognito access token"
           },
           "403": {
-            "description": "The account has no verified e-mail"
+            "description": "Only the titular uploads to a case"
           },
           "404": {
             "description": "No such case"
+          },
+          "409": {
+            "description": "The case is a read-only replay of a real expediente"
           },
           "413": {
             "description": "Larger than 200 MB"
@@ -3381,6 +3386,8 @@
             "name": "case_id",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
               "title": "Case Id",
               "type": "integer"
             }
@@ -3457,6 +3464,8 @@
             "name": "case_id",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
               "title": "Case Id",
               "type": "integer"
             }
@@ -3504,6 +3513,8 @@
             "name": "case_id",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
               "title": "Case Id",
               "type": "integer"
             }
@@ -3558,6 +3569,8 @@
             "name": "case_id",
             "required": true,
             "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
               "title": "Case Id",
               "type": "integer"
             }
