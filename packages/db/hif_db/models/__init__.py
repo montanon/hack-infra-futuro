@@ -8,6 +8,7 @@ declarative ``Base`` until it is retired.
 from hif_db.models import _base  # noqa: F401  # sets the naming convention before any table exists
 from hif_db.models.case import CaseEvent, SeiaCase
 from hif_db.models.document import Document, DocumentFile, DocumentRecipient, DocumentType, Party
+from hif_db.models.geodata import GeoFeature, GeoFeaturePart, GeoLayer, ProjectPart
 from hif_db.models.items import Base, Item
 from hif_db.models.parties import Organization, OrganizationAlias
 from hif_db.models.project import Expediente, ExpedienteComuna, ExpedienteLink, Project, Typology
@@ -27,6 +28,9 @@ __all__ = [
     "Expediente",
     "ExpedienteComuna",
     "ExpedienteLink",
+    "GeoFeature",
+    "GeoFeaturePart",
+    "GeoLayer",
     "Holiday",
     "ImportRun",
     "Item",
@@ -34,6 +38,7 @@ __all__ = [
     "OrganizationAlias",
     "Party",
     "Project",
+    "ProjectPart",
     "Region",
     "SeiaCase",
     "SourceRecord",
