@@ -18,6 +18,9 @@ export class SignInError extends Error {
   override name = "SignInError";
 }
 
+/** Fired on window when a refresh is refused and the session is over, so the UI can show it. */
+export const SESSION_ENDED_EVENT = "hif:auth:session-ended";
+
 const PENDING_KEY = "hif.auth.pending";
 const TOKENS_KEY = "hif.auth.tokens";
 const SCOPES = "openid email profile";
@@ -214,6 +217,7 @@ export async function validAccessToken(
     if (!(error instanceof SignInError)) throw error;
     // The refresh token expired or was revoked: the session is over.
     sessionStorage.removeItem(TOKENS_KEY);
+    window.dispatchEvent(new Event(SESSION_ENDED_EVENT));
     return null;
   }
 }

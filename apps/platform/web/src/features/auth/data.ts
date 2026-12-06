@@ -1,6 +1,7 @@
 // The feature's data: the only file here that may call @/api (ADR-0021). How this deploy signs
 // people in comes from the API (ADR-0026): Cognito's managed login, a dev user, or nobody.
-import { queryOptions, useQuery } from "@hif/web/query";
+import { queryOptions, useQuery, useQueryClient } from "@hif/web/query";
+import { useEffect } from "react";
 
 import { getAuthConfig, setAccessTokenSource } from "@/api/client";
 import {
@@ -9,6 +10,7 @@ import {
   completeSignIn,
   emailOf,
   hasCallback,
+  SESSION_ENDED_EVENT,
   SignInError,
   signOutUrl,
   storedTokens,
@@ -63,6 +65,15 @@ export const sessionQuery = queryOptions({
 });
 
 export function useSession() {
+  const client = useQueryClient();
+  useEffect(() => {
+    // A refused refresh ends the session (src/api/cognito.ts): read it again, so the bar shows "Iniciar sesión".
+    const ended = () => void client.invalidateQueries({ queryKey: sessionQuery.queryKey });
+    window.addEventListener(SESSION_ENDED_EVENT, ended);
+    return () => {
+      window.removeEventListener(SESSION_ENDED_EVENT, ended);
+    };
+  }, [client]);
   return useQuery(sessionQuery);
 }
 

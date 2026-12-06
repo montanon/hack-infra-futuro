@@ -99,7 +99,8 @@ secret. Reads stay public; writes need a signed-in user.
 - **Local work without Cognito**: `make dev-platform-api` and Compose default to `PLATFORM_AUTH_MODE=dev`: every
   request is `PLATFORM_DEV_USER_EMAIL` (default `dev@localhost`) and the web app shows that user instead of a sign-in
   button. With no mode set at all, the API refuses writes with 503.
-- **Deleting the pool deletes every account**: `cognito_deletion_protection` is on; turn it off first to destroy.
+- **Deleting the pool deletes every account**: `cognito_deletion_protection` is on, so `terraform destroy` and any change
+  that replaces the pool (e.g. editing its `schema`) fail by design. Turn it off first, knowing every account goes.
 
 ## Change the domain
 

@@ -31,9 +31,13 @@ class FakePool:
     kid: str = "key-1"
     key: rsa.RSAPrivateKey = field(default_factory=_new_key)
     email: str = EMAIL
+    userinfo_sub: str = SUB  # whom userInfo answers for, whatever token it is given
     email_verified: str = "true"  # Cognito's userInfo answers booleans as strings
     jwks_fetches: list[str] = field(default_factory=list)
     userinfo_fetches: list[str] = field(default_factory=list)
+    # Errors the next fetches raise, in order, instead of answering (a network blip, a refused token).
+    jwks_failures: list[Exception] = field(default_factory=list)
+    userinfo_failures: list[Exception] = field(default_factory=list)
 
     now: float = 0.0  # the verifier's clock; tests advance it
 
@@ -48,12 +52,16 @@ class FakePool:
 
     def fetch_jwks(self, url: str) -> Mapping[str, object]:
         self.jwks_fetches.append(url)
+        if self.jwks_failures:
+            raise self.jwks_failures.pop(0)
         return self.jwks()
 
     def fetch_userinfo(self, url: str, access_token: str) -> Mapping[str, object]:
+        del access_token  # the fake answers for userinfo_sub, as if the token were its
         self.userinfo_fetches.append(url)
-        sub = jwt.decode(access_token, options={"verify_signature": False})["sub"]
-        return {"sub": sub, "email": self.email, "email_verified": self.email_verified}
+        if self.userinfo_failures:
+            raise self.userinfo_failures.pop(0)
+        return {"sub": self.userinfo_sub, "email": self.email, "email_verified": self.email_verified}
 
     def rotate(self, kid: str) -> None:
         self.kid = kid

@@ -7,6 +7,7 @@ import {
   emailOf,
   hasCallback,
   pkceChallenge,
+  SESSION_ENDED_EVENT,
   SignInError,
   signOutUrl,
   storedTokens,
@@ -174,8 +175,12 @@ describe("access tokens", () => {
       JSON.stringify({ accessToken: "old", idToken: "x", refreshToken: "r", expiresAt: 0 })
     );
     const fetchFn = vi.fn(() => Promise.resolve(new Response("{}", { status: 400 })));
+    const ended = vi.fn();
+    window.addEventListener(SESSION_ENDED_EVENT, ended);
     expect(await validAccessToken(CONFIG, fetchFn, 10_000)).toBeNull();
+    window.removeEventListener(SESSION_ENDED_EVENT, ended);
     expect(storedTokens()).toBeNull();
+    expect(ended).toHaveBeenCalledOnce();
   });
 });
 

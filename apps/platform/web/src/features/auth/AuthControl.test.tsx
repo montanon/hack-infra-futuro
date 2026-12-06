@@ -85,6 +85,26 @@ describe("AuthControl", () => {
     expect(sessionStorage.getItem("hif.auth.tokens")).toContain('"accessToken":"a"');
   });
 
+  it("shows the sign-in again when the session ends", async () => {
+    config.current = COGNITO;
+    sessionStorage.setItem(
+      "hif.auth.tokens",
+      JSON.stringify({
+        accessToken: "a",
+        idToken: idToken("x@y.cl"),
+        refreshToken: "r",
+        expiresAt: 9e15,
+      })
+    );
+    renderWithQuery(<AuthControl />);
+    expect(await screen.findByText("x@y.cl")).toBeInTheDocument();
+
+    sessionStorage.removeItem("hif.auth.tokens");
+    window.dispatchEvent(new Event("hif:auth:session-ended"));
+
+    expect(await screen.findByRole("button", { name: "Iniciar sesión" })).toBeInTheDocument();
+  });
+
   it("refuses a redirect it did not start, and cleans the address", async () => {
     config.current = COGNITO;
     const fetchSpy = vi.fn();

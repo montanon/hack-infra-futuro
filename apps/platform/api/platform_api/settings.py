@@ -3,10 +3,11 @@
 The database connection is configured in ``hif_db.settings`` (``DB_*``), shared by every app.
 """
 
+import os
 from functools import lru_cache
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 AuthMode = Literal["disabled", "dev", "cognito"]
@@ -22,6 +23,13 @@ class Settings(BaseSettings):
     # ``disabled``, the default, refuses every write, so a deploy that forgot its config fails closed.
     auth_mode: AuthMode = "disabled"
     dev_user_email: str = Field(default="dev@localhost", min_length=3)
+
+    @model_validator(mode="after")
+    def _no_dev_auth_on_ecs(self) -> Self:
+        # ECS sets ECS_CONTAINER_METADATA_URI* in every task. Dev mode there would let anyone write.
+        if self.auth_mode == "dev" and any(name.startswith("ECS_CONTAINER_METADATA_URI") for name in os.environ):
+            raise ValueError("PLATFORM_AUTH_MODE=dev is refused on ECS: it lets anyone write (ADR-0026)")
+        return self
 
 
 class CognitoSettings(BaseSettings):

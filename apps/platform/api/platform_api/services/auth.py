@@ -13,6 +13,7 @@ import json
 import logging
 import threading
 import time
+import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -26,6 +27,7 @@ from platform_api.settings import CognitoSettings, Settings
 logger = logging.getLogger(__name__)
 
 JWKS_MIN_REFETCH_S = 30.0  # an unknown kid refetches the JWKS at most this often (key rotation, not a DoS lever)
+EMAIL_CACHE_MAX = 10_000
 EMAIL_TTL_S = 300.0  # how long a user's verified e-mail is trusted before asking userInfo again
 CLOCK_SKEW_S = 30  # leeway on exp/iat between Cognito's clock and ours
 HTTP_TIMEOUT_S = 5.0
@@ -144,11 +146,22 @@ class DevAuthenticator:
         return DevPublicConfig(email=self.email)
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Cognito never redirects these calls; following one could carry the bearer token elsewhere."""
+
+    def redirect_request(self, *args: object, **kwargs: object) -> None:
+        del args, kwargs
+        # None makes urllib raise the 3xx as an HTTPError instead of following it.
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
 def _https_get_json(url: str, headers: Mapping[str, str]) -> Mapping[str, object]:
     if not url.startswith("https://"):
         raise ValueError(f"refusing a non-HTTPS URL: {url}")
     request = urllib.request.Request(url, headers=dict(headers))  # noqa: S310 - scheme checked to be https above
-    with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT_S) as response:  # noqa: S310 - scheme checked above
+    with _OPENER.open(request, timeout=HTTP_TIMEOUT_S) as response:
         body = json.load(response)
     if not isinstance(body, dict):
         raise ValueError(f"{url} did not answer a JSON object")
@@ -229,10 +242,27 @@ class TokenVerifier:
 
     def _key(self, kid: str) -> jwt.PyJWK:
         with self._lock:
-            if kid not in self._keys and self._clock() - self._last_jwks_fetch >= JWKS_MIN_REFETCH_S:
-                self._last_jwks_fetch = self._clock()
-                self._keys = self._load_keys()
             key = self._keys.get(kid)
+            due = key is None and self._clock() - self._last_jwks_fetch >= JWKS_MIN_REFETCH_S
+            if due:
+                self._last_jwks_fetch = self._clock()
+            loaded = bool(self._keys)
+        if key is not None:
+            return key
+        if not due:
+            if not loaded:  # the first fetch is still in flight: not the caller's fault
+                raise AuthUnavailableError("the identity provider could not be reached")
+            raise InvalidTokenError("the token is not signed with a key of this pool")
+        # Fetched outside the lock, so verifications with known keys never wait on the network.
+        try:
+            keys = self._load_keys()
+        except AuthUnavailableError:
+            with self._lock:
+                self._last_jwks_fetch = float("-inf")  # a failed fetch must not throttle the retry
+            raise
+        with self._lock:
+            self._keys = keys
+        key = keys.get(kid)
         if key is None:
             raise InvalidTokenError("the token is not signed with a key of this pool")
         return key
@@ -254,6 +284,11 @@ class TokenVerifier:
             return cached[0]
         try:
             info = self._fetch_userinfo(self._config.userinfo_url, token)
+        except urllib.error.HTTPError as exc:
+            if exc.code in {400, 401, 403}:  # revoked at sign-out, or a token without the openid scope
+                raise InvalidTokenError(f"Cognito refused the token ({exc.code})") from exc
+            logger.warning("Cognito userInfo answered %s", exc.code)
+            raise AuthUnavailableError("the identity provider could not be reached") from exc
         except (OSError, ValueError) as exc:
             logger.warning("could not reach Cognito userInfo: %s", exc)
             raise AuthUnavailableError("the identity provider could not be reached") from exc
@@ -264,6 +299,8 @@ class TokenVerifier:
         if not isinstance(email, str) or str(info.get("email_verified")).lower() != "true":
             raise UnverifiedEmailError("the account has no verified e-mail")
         with self._lock:
+            if len(self._emails) >= EMAIL_CACHE_MAX:
+                self._emails.clear()  # crude, but bounded; the next calls refill it
             self._emails[sub] = (email, now + EMAIL_TTL_S)
         return email
 

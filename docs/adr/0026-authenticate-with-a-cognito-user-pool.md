@@ -37,9 +37,17 @@ We will authenticate people with one Cognito user pool, created in `infra/cognit
   `PLATFORM_COGNITO_USER_POOL_ID`, `PLATFORM_COGNITO_CLIENT_ID` and `PLATFORM_COGNITO_DOMAIN` from
   Terraform. The web app reads them from `GET /api/auth/config`, so its image is built once with no
   build-time variables. None of these values is secret.
-- **Fail closed.** Without that configuration (local dev, tests) the API still starts and serves
-  reads, but a write answers 503 "authentication is not configured". It never accepts a write
-  without a verified caller.
+- **The verified e-mail.** Access tokens carry no e-mail, so the API asks the pool's `userInfo`
+  endpoint with the caller's token, checks it answers for the same `sub` with `email_verified`,
+  and caches the e-mail per user for five minutes. An unverified e-mail is 403. `GET /api/me`
+  returns `sub`, `username`, `email`, `groups` and `scopes`.
+- **Three modes, chosen once at start-up by `PLATFORM_AUTH_MODE`.** `cognito` is set by Terraform
+  in production; `cognito` with any `PLATFORM_COGNITO_*` missing stops the start-up. `dev` lets
+  every request through as `PLATFORM_DEV_USER_EMAIL` (default `dev@localhost`), with no token, for
+  local work: Compose and `make dev-platform-api` default to it, and the web app shows the dev user
+  instead of a sign-in button. `disabled`, the default when nothing is set, still serves reads but
+  answers every write 503 "authentication is not configured": a deploy that lost its configuration
+  fails closed, never open.
 
 ## Alternatives considered
 - **Auth0, Clerk or another hosted identity vendor**: polished sign-in UI and SDKs, but a new
@@ -61,8 +69,19 @@ We will authenticate people with one Cognito user pool, created in `infra/cognit
 - A script injected into the page could read the tokens from `sessionStorage`. The app renders no
   user HTML and the data is public, so we accept it for now; the cookie alternative above is the way
   out.
-- `/api/me` cannot return the e-mail from the access token; the web app shows the e-mail from the ID
-  token, for display only. Authorization never reads the ID token.
+- Each new user costs one `userInfo` call to Cognito, then none for five minutes. If Cognito is
+  unreachable, writes answer 503. The web app shows the e-mail of the ID token, for display only;
+  authorization never reads the ID token.
+- `PLATFORM_AUTH_MODE=dev` anywhere but a laptop would let anyone write as the dev user. Terraform
+  sets `cognito` in production, the API refuses to start in dev mode on ECS (it sees
+  `ECS_CONTAINER_METADATA_URI*`), and it logs a warning whenever dev mode is on.
+- Revocation is not instant: a token revoked at sign-out still verifies offline until it expires
+  (at most 60 minutes), and a cached e-mail is trusted for up to five minutes. A refused `userInfo`
+  call (401/403) is a 401 for the caller; a Cognito outage is a 503.
+- `http://localhost:5173/` is an allowed redirect of the production client, so developers can sign
+  in against the real pool. A local process listening there could receive an authorization code;
+  PKCE makes it useless without the verifier, which never leaves the browser tab that started the
+  sign-in. Set `cognito_local_redirect_urls = []` to close it.
 - Accounts are made by an operator (`aws cognito-idp admin-create-user`, see `infra/README.md`).
   Opening self sign-up is a one-line Terraform change.
 - The first `terraform apply` after release creates the pool, the client and the managed login
@@ -70,5 +89,5 @@ We will authenticate people with one Cognito user pool, created in `infra/cognit
   deploy starts from it (ADR-0017).
 - Deleting the pool deletes every account. `deletion_protection` is on.
 - Checks: `tests/platform/test_auth.py` (valid, bad signature, expired, ID token, other client,
-  unknown key, not configured), the web tests in `apps/platform/web/src/api/auth.test.ts`, and
+  unknown key, unverified e-mail, dev mode, not configured), the web tests in `apps/platform/web/src/api/cognito.test.ts` and `features/auth/AuthControl.test.tsx`, and
   `terraform validate`.

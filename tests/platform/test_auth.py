@@ -1,8 +1,10 @@
 """Authentication (ADR-0026): Cognito access tokens on writes, the dev bypass, and fail-closed."""
 
+import urllib.error
 from collections.abc import Iterator
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
+from email.message import Message
 
 import pytest
 from fastapi.testclient import TestClient
@@ -130,6 +132,31 @@ def test_unknown_keys_do_not_hammer_the_jwks(cognito_client: TestClient, pool: F
     assert len(pool.jwks_fetches) <= 2
 
 
+def test_a_token_userinfo_refuses_is_401_not_an_outage(cognito_client: TestClient, pool: FakePool) -> None:
+    # A token revoked at sign-out still verifies offline; Cognito's userInfo is what says no.
+    pool.userinfo_failures.append(urllib.error.HTTPError("https://x", 401, "Unauthorized", Message(), None))
+    response = cognito_client.get("/api/me", headers=_bearer(pool.token()))
+    assert response.status_code == 401
+    assert response.headers["WWW-Authenticate"].startswith("Bearer")
+
+
+def test_userinfo_down_is_503(cognito_client: TestClient, pool: FakePool) -> None:
+    pool.userinfo_failures.append(urllib.error.HTTPError("https://x", 502, "Bad Gateway", Message(), None))
+    assert cognito_client.get("/api/me", headers=_bearer(pool.token())).status_code == 503
+    pool.userinfo_failures.append(urllib.error.URLError("timed out"))
+    assert cognito_client.get("/api/me", headers=_bearer(pool.token())).status_code == 503
+
+
+def test_userinfo_for_another_user_is_401(cognito_client: TestClient, pool: FakePool) -> None:
+    assert cognito_client.get("/api/me", headers=_bearer(pool.token(sub="someone-else"))).status_code == 401
+
+
+def test_a_failed_first_jwks_fetch_is_retried_at_once(cognito_client: TestClient, pool: FakePool) -> None:
+    pool.jwks_failures.append(urllib.error.URLError("network blip"))
+    assert _write(cognito_client, _bearer(pool.token())) == 503
+    assert _write(cognito_client, _bearer(pool.token())) == 201  # no 30 s lock-out after a failure
+
+
 def test_reads_need_no_token(cognito_client: TestClient) -> None:
     assert cognito_client.get("/api/items").status_code == 200
     assert cognito_client.get("/api/projects", params={"lat": -33.45, "lon": -70.66}).status_code == 200
@@ -182,6 +209,14 @@ def test_dev_mode_loads_the_dev_user() -> None:
     authenticator = load_authenticator(Settings(auth_mode="dev", dev_user_email="me@localhost"))
     assert isinstance(authenticator, DevAuthenticator)
     assert authenticator.email == "me@localhost"
+
+
+def test_dev_mode_is_refused_on_ecs(monkeypatch: pytest.MonkeyPatch) -> None:
+    # ECS sets this in every task: a stray PLATFORM_AUTH_MODE=dev must not open production to anyone.
+    monkeypatch.setenv("ECS_CONTAINER_METADATA_URI_V4", "http://169.254.170.2/v4/task")
+    with pytest.raises(ValueError, match="refused on ECS"):
+        Settings(auth_mode="dev")
+    assert Settings(auth_mode="cognito").auth_mode == "cognito"
 
 
 def test_cognito_mode_without_its_settings_fails_at_startup(monkeypatch: pytest.MonkeyPatch) -> None:
