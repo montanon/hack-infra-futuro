@@ -69,9 +69,10 @@ Coeva votes **2** (reject 2017, approve 2021); tribunal rulings for the company 
 | **Mine site (Dominga sector)** | **-29.3692, -71.1921** (29°22′09″ S, 71°11′31″ W) | Wikipedia (es), infobox; OCMAL gives -29.37 / -71.19 | second-hand (two sources agree) |
 | Port area, Totoralillo Norte (hamlet) | -29.4942, -71.3268 | OpenStreetMap Nominatim, node 248071196 (ODbL, 2026-12-06) | second-hand |
 | La Higuera (commune centroid) | -29.5116, -71.2015 | OpenStreetMap Nominatim, relation 1588846 | second-hand |
+| **SEA dataset point for Dominga** (project id 2128565332; the opening zoom and the demo clips use it) | **-29.36283, -71.14452** | `packages/map-data/projects.json`, SEA e-SEIA export captured 2026-12-05 | official |
 The mine and the port hamlet are about **19 km** apart in a straight line (our haversine); the
 company's three ducts between them are 26 km long (Wikipedia). The mine is about 16 km from the
-commune centroid, which fits Wikipedia's "16 km" from La Higuera. For a camera that must show both,
+commune centroid, which fits Wikipedia's "16 km" from La Higuera. The SEA point is **4.7 km** from the Wikipedia/OCMAL point. For a camera that must show both,
 the midpoint is **-29.4317, -71.2595** (our calculation). **Not read:** the UTM coordinates in the
 EIA itself on e-SEIA (the ficha timed out on automated fetch); treat the decimal degrees as
 good to about 1 km until checked there.

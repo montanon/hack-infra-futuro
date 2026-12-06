@@ -85,8 +85,10 @@ the slide must say so ("cálculo propio") or "equivale a".
 | G1 | Mine site (Dominga sector) | **-29,3692, -71,1921** (29°22′09″ S, 71°11′31″ O) | Wikipedia (es) "Mina Dominga" infobox; OCMAL project 502 gives -29,37 / -71,19 | https://es.wikipedia.org/wiki/Mina_Dominga and https://mapa.conflictosmineros.net/ocmal_db-v2/proyecto/view/502 | second-hand (two sources agree) |
 | G2 | Port area, Totoralillo Norte (hamlet) | -29,4942, -71,3268 | OpenStreetMap Nominatim node 248071196 (ODbL), read 2026-12-06 | https://nominatim.openstreetmap.org/search?q=Totoralillo+Norte,+La+Higuera,+Chile&format=json | second-hand |
 | G3 | Midpoint of G1 and G2 (our calc), if the camera must show both | -29,4317, -71,2595; ~19 km between G1 and G2 | our calc | n/a | second-hand (our calc) |
+| G4 | **Marker of the opening zoom: the SEA's own dataset point for Dominga** (project id 2128565332) | **-29,36283, -71,14452** | `packages/map-data/projects.json` (SEA e-SEIA export captured 2026-12-05, committed in this repo) | n/a (repo file) | official |
+| G5 | La Higuera (commune centroid), map label only | -29,5116, -71,2015 | OpenStreetMap Nominatim relation 1588846 (ODbL), read 2026-12-06; corpus `economy/dominga.md` | https://nominatim.openstreetmap.org/ | second-hand |
 
-Not checked against the EIA's own UTM coordinates in e-SEIA (automated fetch timed out). Good
+G4 is 4,7 km from G1 (Wikipedia/OCMAL). The deck uses G4 because the demo clips click the same dataset point. Not checked against the EIA's own UTM coordinates in e-SEIA (automated fetch timed out). Good
 to about 1 km. The flight can end on G1; the project's port is on the coast at G2.
 
 ## F. Savings model (scene 5): formula and inputs
@@ -113,3 +115,33 @@ to about 1 km. The flight can end on G1; the project's port is on the coast at G
 - **"15 meses de estudios antes de ingresar"** (Diario Financiero on Prisma Sofofa): headline only. Not used.
 - **Dominga's official coordinates and expediente figures from e-SEIA** (ICSARA count, exact days): not read. D2 uses the SEA's 2017 note.
 - **Not searched in depth:** Horizontal, Espacio Público, Libertad y Desarrollo, OECD country notes, Banco Central tables (GDP and investment come from the World Bank API, built on national accounts).
+
+## H. Coverage: every number on a slide, by scene
+Generated reading of `evidence/numbers.md` (last frame of each scene) mapped by hand to the IDs above. `tests/repo/test_pitch_deck.py` checks that every `Pitch.fig("ID")` and every `src` in `content/` is an ID of this file.
+| Scene | Number on the slide | ID | How it is shown |
+|---|---|---|---|
+| 1 `zoom` | -29,36 / -71,14 (centre readout at arrival); marker | G4 | decimal degrees, 2 decimals |
+| 1 `zoom` | La Higuera, Puerto (Totoralillo Norte): labels only, no number | G5, G2 | place names |
+| 1 `zoom` | scale bar (2.000 km ... 10 km) and the coordinate readout while flying | none | geometry of the projection, not data |
+| 2 `dominga` | 13,2 años; 13 pages numbered 1-13; axis 2013 and 2026 | D11, D1 | "años desde el ingreso (dic 2026)": 4.832 days / 365,25 |
+| 2 `dominga` | 3 rechazos del Comité (2017, 2023, 2025) | D11, D3, D6, D8 | counted as the playhead passes each vote |
+| 2 `dominga` | 1.231 observaciones ciudadanas | D2 | SEA 2017 note |
+| 2 `dominga` | 2.500 millones de US$ | D10 | "inversión al ingreso"; the "cerca de US$3.000 M" claim is not shown |
+| 2 `dominga` | event dates (13 sep 2013 ... 8 ene 2025), votes 3-2 and 11-1 | D1-D8 | one card per event; `content/dominga-timeline.js` |
+| 2 `dominga` | "En disputa", RCA 2021 claim | D9, D12 | company claim, shown as a dispute |
+| 3 `seia-money` | US$ 41.530 M, 356 proyectos, "récord desde 1993", 2025 | N1 | official, SEA 2026-01-05 |
+| 3 `seia-money` | US$ 99.793 M, 373 proyectos, julio 2026 | N3 | second-hand (BioBioChile on the SEA) |
+| 3 `seia-money` | ≈ 12 %, 12 cells | N6 | "equivale a", "cálculo propio" |
+| 3 `seia-money` | ≈ 28 %, 28 cells; PIB 2025 US$ 357.371 M | N4 | "equivale a", "cálculo propio"; GDP from the World Bank API |
+| 4 `seia-delay` | 120 días hábiles | T1 | next to "días corridos" |
+| 4 `seia-delay` | 790 días corridos, 2025 | T2 | USS, "tiempo medio" |
+| 4 `seia-delay` | 67-69 % del tiempo, "2 expedientes" | T8 | N = 2, shown as a range |
+| 4 `seia-delay` | US$ 1.300 - 2.960 M al año | C2, C1 | range, never one number |
+| 5 `solution` | none (chips and brackets are the proposal, tagged "propuesta") | none | |
+| 6 `savings` | US$ 2.960 M | M1 (C1) | input C |
+| 6 `savings` | 0,68 ("2 expedientes") | M2 (T8) | input σ |
+| 6 `savings` | q = 0 / 13 / 34 % | M5, M3, M4 | scenarios, "supuesto propio · sin piloto" |
+| 6 `savings` | ≈ US$ 2.010 M (C × σ = 2.012,8, rounded down) | M6 | derived |
+| 6 `savings` | US$ 0 / ≈ 260 / ≈ 680 M | M6 | "estimación"; rounded down to tens |
+| 8 `close` | US$ 1.300 y 2.960 M; US$ 0, ≈ 260, ≈ 680 M | C2, C1, M6 | same labels as scenes 4 and 6 |
+| rows not used on any slide | N2, N3b, N5, N7, N8, T3-T7, T9, T10, C3-C6, D9 (as a number), M7, M8 | | research only ("no usado en diapositivas") |
