@@ -388,8 +388,9 @@ se mezcla con las DIA.
 **Cómo se eligen los paquetes** [propuesta]. Hay dos tipos: *skills* (conocimiento general,
 escrito con palabras propias: base del evaluador, por fase, por clase de proyecto, por ubicación
 y por necesidad) y *paquetes de caso* (un expediente de entrenamiento por fase: ficha del caso y
-resumen de sus observaciones). Cada paquete declara en su encabezado las claves `phase`,
-`instrument`, `typology`, `location` (`sea_office`, `region`, `comuna`, `urban`), `needs`,
-`regime`, `derived_from_cases`, `sources`, `confidence` y `max_words`. Se elige un paquete
+resumen de sus observaciones). Cada paquete declara en su encabezado las claves `pack_id`,
+`kind` (`skill` o `case`), `phases`, `instruments`, `typologies`, `location` (`sea_office`,
+`region`, `comuna`, `urban`), `needs`, `regimes`, `derived_from_cases`, `expediente_id` (solo
+paquetes de caso), `sources`, `confidence` y `max_words`. Se elige un paquete
 cuando todas sus claves coinciden con el proyecto (una clave vacía vale para todos) y se
 descarta si deriva del expediente evaluado o de un caso de prueba.

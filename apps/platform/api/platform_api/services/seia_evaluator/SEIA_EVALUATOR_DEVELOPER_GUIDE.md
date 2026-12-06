@@ -203,9 +203,10 @@ context/
   splits/   r1-f1.yaml   (train ids, test ids, denylist, filed_before, budget)
 ```
 
-Skill front-matter keys: `id`, `phase`, `instrument`, `typology`, `location` (`sea_office`,
-`region`, `comuna`, `urban`), `needs`, `regime`, `derived_from_cases`, `sources`, `confidence`,
-`max_words`.
+Skill front-matter keys, named as the fields of `ContextPackMetadata` so a loader maps them one
+to one: `pack_id`, `kind`, `phases`, `instruments`, `typologies`, `location` (`sea_office`,
+`region`, `comuna`, `urban`), `needs`, `regimes`, `derived_from_cases`, `expediente_id` (case
+packs only), `sources`, `confidence`, `max_words`.
 
 Case-pack schema: `id_expediente`, `phase`, `split_role`, `card` (instrument, typology,
 trigger_component, region, comunas, office, filed_on, regime, outcome, rounds, needs, pas,
