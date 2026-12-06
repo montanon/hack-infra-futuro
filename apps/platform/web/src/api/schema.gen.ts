@@ -595,6 +595,11 @@ export interface components {
      * @description One row of a role's case list. ``last_step_at`` is when the case entered its state.
      */
     CaseSummaryOut: {
+      /**
+       * Business Days Left
+       * @description Días hábiles after today up to next_deadline (0 on that day), per the legal clock.
+       */
+      business_days_left?: number | null;
       /** Id */
       id: number;
       /** Imported */
@@ -606,6 +611,11 @@ export interface components {
       last_step_at: string;
       /** Mode */
       mode: string;
+      /**
+       * Next Deadline
+       * @description Last day of the earliest open participation window, in Chile; live and simulation cases only.
+       */
+      next_deadline?: string | null;
       project: components["schemas"]["CaseProjectOut"];
       /** Seia Id */
       seia_id: number | null;
