@@ -37,8 +37,13 @@ theorem ofYmd_consecutive :
 /-- The literal days used by the proofs are exactly the dates of `holidays`. -/
 theorem holidayDays_eq : holidays.map Holiday.day = holidayDays := by decide
 
-theorem calendarStart_eq : calendarStart = ofYmd 2021 1 1 := by decide
-theorem calendarEnd_eq_ymd : calendarEnd = ofYmd 2028 1 1 := by decide
+theorem calendarStart_eq : calendarStart = ofYmd calendarFirstYear 1 1 := by decide
+theorem calendarEnd_eq_ymd : calendarEnd = ofYmd (calendarLastYear + 1) 1 1 := by decide
+
+/-- Every holiday falls in the years the calendar covers. -/
+theorem holidays_in_calendar_years :
+    holidays.all (fun h => calendarFirstYear ≤ h.year && h.year ≤ calendarLastYear) = true := by
+  decide
 
 /-- Every holiday is in the bit set. -/
 theorem holidays_in_mask : holidayDays.all isHoliday = true := by decide +kernel
@@ -306,16 +311,20 @@ theorem running_clock_is_monotone (c : Clock) {since : Nat} (h : c.status = .run
   exact Nat.add_le_add_left (diasHabilesBetween_mono ht) _
 
 /-- Only a state that stops the clock (Adenda awaited, new participation round) can stop it,
-and only a running clock stops. -/
+only a running clock stops, and never before the day it started running. -/
 theorem stop_needs_a_stopping_state {c c' : Clock} {day : Nat} {reason : State}
     (h : c.stop day reason = some c') :
-    reason.clockStopped = true ∧ ∃ since, c.status = .running since := by
+    reason.clockStopped = true ∧ ∃ since, c.status = .running since ∧ since ≤ day := by
   unfold Clock.stop at h
   split at h
   · rename_i hr
     refine ⟨hr, ?_⟩
     cases hc : c.status with
-    | running since => exact ⟨since, rfl⟩
+    | running since =>
+      simp only [hc] at h
+      split at h
+      · rename_i hle; exact ⟨since, rfl, hle⟩
+      · simp at h
     | stopped _ _ => simp [hc] at h
   · simp at h
 
@@ -326,21 +335,29 @@ theorem stop_freezes_the_count {c c' : Clock} {day : Nat} {reason : State}
   split at h
   · cases hc : c.status with
     | running since =>
-      simp only [hc, Option.some.injEq] at h
-      subst h
-      simp [Clock.elapsedAt, hc]
+      simp only [hc] at h
+      split at h
+      · simp only [Option.some.injEq] at h
+        subst h
+        simp [Clock.elapsedAt, hc]
+      · simp at h
     | stopped _ _ => simp [hc] at h
   · simp at h
 
-/-- Resuming loses nothing: on the day of resumption the count is what it was when stopped. -/
+/-- Resuming loses nothing: on the day of resumption the count is what it was when stopped. And a
+clock never resumes before the day it stopped, so no stopped day is counted. -/
 theorem resume_keeps_the_count {c c' : Clock} {day : Nat} (h : c.resume day = some c') :
-    c'.elapsedAt day = c.elapsedAt day := by
+    c'.elapsedAt day = c.elapsedAt day ∧ ∃ since reason, c.status = .stopped since reason ∧ since ≤ day := by
   unfold Clock.resume at h
   cases hc : c.status with
-  | stopped _ _ =>
-    simp only [hc, Option.some.injEq] at h
-    subst h
-    simp [Clock.elapsedAt, hc, diasHabilesBetween_self]
+  | stopped since reason =>
+    simp only [hc] at h
+    split at h
+    · rename_i hle
+      simp only [Option.some.injEq] at h
+      subst h
+      exact ⟨by simp [Clock.elapsedAt, hc, diasHabilesBetween_self], since, reason, rfl, hle⟩
+    · simp at h
   | running _ => simp [hc] at h
 
 /-- A stopped clock has no deadline. -/

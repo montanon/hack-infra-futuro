@@ -66,15 +66,16 @@ def body : String :=
 /-! ## The legal clock (HIF-18, ADR-0022): `Seia.Calendar`, mirrored -/
 
 def holidayRow (h : Holiday) : String :=
-  s!"    Holiday(date({h.year}, {h.month}, {h.dayOfMonth}), {pyStr h.name}, {pyStr h.legalSource}),"
+  s!"    Holiday(date({h.year}, {h.month}, {h.dayOfMonth}), {pyStr h.name}, {pyStr h.legalSource}, " ++
+  s!"{pyStr h.unverified}),"
 
 def clockBody : String :=
   "\n\n" ++
-  r#"CALENDAR_START: date = date(2021, 1, 1)
-"""The first day the holiday calendar covers (`Seia.calendarStart`)."""
+  s!"CALENDAR_START: date = date({calendarFirstYear}, 1, 1)\n" ++
+  r#""""The first day the holiday calendar covers (`Seia.calendarStart`)."""
 
-CALENDAR_END: date = date(2027, 12, 31)
-"""The last day the holiday calendar covers; días hábiles after it are not known."""
+"# ++ s!"CALENDAR_END: date = date({calendarLastYear}, 12, 31)\n" ++
+  r#""""The last day the holiday calendar covers; días hábiles after it are not known."""
 
 HABIL_SEARCH: int = "# ++ toString habilSearch ++ r#"
 """How many days `next_dia_habil` looks ahead (`Seia.habilSearch`)."""
@@ -82,11 +83,12 @@ HABIL_SEARCH: int = "# ++ toString habilSearch ++ r#"
 
 @dataclass(frozen=True)
 class Holiday:
-    """A national holiday and the law that makes it one."""
+    """A national holiday, the law that makes it one, and why it is not verified ("" if it is)."""
 
     day: date
     name: str
     legal_source: str
+    unverified: str
 
 
 HOLIDAYS: tuple[Holiday, ...] = (
@@ -195,14 +197,22 @@ class Clock:
         return self.elapsed
 
     def stop(self, day: date, reason: State) -> "Clock | None":
-        """Stop a running clock on `day` (that day counts); None if stopped or `reason` does not stop it."""
+        """Stop a running clock on `day` (that day counts).
+
+        None if it is stopped, `reason` does not stop it, or `day` is before it started running.
+        """
         if reason not in CLOCK_STOPPED or not isinstance(self.status, ClockRunning):
+            return None
+        if day < self.status.since:
             return None
         return Clock(self.elapsed + dias_habiles_between(self.status.since, day), ClockStopped(day, reason))
 
     def resume(self, day: date) -> "Clock | None":
-        """Resume a stopped clock on `day`, counting from the day after; None if it runs."""
-        if isinstance(self.status, ClockStopped):
+        """Resume a stopped clock on `day`, counting from the day after.
+
+        None if it runs, or if `day` is before the day it stopped (stopped days would count twice).
+        """
+        if isinstance(self.status, ClockStopped) and self.status.since <= day:
             return Clock(self.elapsed, ClockRunning(day))
         return None
 

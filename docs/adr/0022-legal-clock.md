@@ -14,7 +14,7 @@ things about.
 Chile has no single holiday list in law. The days come from Ley 2.977 and later laws that add
 days (Ley 20.148, Ley 20.299, Ley 21.357), move them (Ley 19.668, Ley 20.299), add a day in some
 years (Ley 20.983, Código del Trabajo art. 35 ter) or declare one-off holidays (Ley 21.482). The
-government's holiday API no longer resolves (2026-12-06). Regional holidays exist and the corpus
+government's holiday API no longer resolves (2026-12-05). Regional holidays exist and the corpus
 does not say whether they make a day inhábil for a SEIA plazo.
 
 ## Decision
@@ -30,13 +30,21 @@ row and an entry in `oneOffHolidays`.
 Días hábiles exist only inside the calendar. `addDiasHabiles`, `diasHabilesBetween` and
 `isHabil` are total in Lean, and the theorems carry the premise "inside 2021-2027". The
 generated Python raises `CalendarRangeError` outside it instead of treating unknown days as
-ordinary ones.
+ordinary ones. A plazo of 0 días is the notification day itself, which may be a
+weekend; the "lands on a día hábil" theorem is for one día or more.
+
+`Gen.lean` generates the holiday rows (with an `unverified` note on each row an official source
+does not confirm), the calendar's years and the search bound from Lean. The Python algorithms
+(`add_dias_habiles`, `dias_habiles_between`, `Clock`) are a template in `Gen.lean` that mirrors
+the Lean definitions line for line, as the `step` function already does. The Lean proofs do not
+cover that template; `tests/platform/test_seia_clock.py` and the e-SEIA counts guard it.
 
 The clock is a value, not a state of the case: `Clock = {elapsed, running since | stopped since
 reason}`. It starts on the day of notification. Stopping it on day `s` adds the días hábiles
 after the start up to and including `s`. Only a kernel state whose `clockStopped` holds can stop
 it, and that state is recorded as the reason. Resuming it on day `r` counts again from the day
-after `r`. Lean proves that a stopped clock does not advance, that stopping keeps what had run,
+after `r`. A clock cannot stop before the day it started running, nor resume
+before the day it stopped, so no day is counted twice. Lean proves that a stopped clock does not advance, that stopping keeps what had run,
 that resuming loses nothing and that a stopped clock has no deadline. Regional holidays, election
 days on a weekday and 2028 onwards are out of the calendar (`holidays.md`, Gaps).
 

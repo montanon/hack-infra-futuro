@@ -1,4 +1,4 @@
-# GENERATED from formal/lean (sha256 193fbd669cc9a85a3714006ad131d6ad7043c5abbe4f7904c00b7fd4c889e4bf) by scripts/gen_fsm.py.
+# GENERATED from formal/lean (sha256 130007a8675eae9f282ee5239d54bc8ee0bde131ce3c106a8ace18ba8549c981) by scripts/gen_fsm.py.
 # Do not edit: change the Lean table and run `make gen-fsm` (ADR-0018).
 """The SEIA workflow kernel, generated from the Lean transition table (ADR-0018)."""
 
@@ -202,7 +202,7 @@ TERMINAL: frozenset[State] = frozenset(
 CLOCK_STOPPED: frozenset[State] = frozenset({State.AWAITING_ADENDA, State.NEW_PARTICIPATION_ROUND})
 """States in which the legal clock does not run."""
 
-KERNEL_SHA256: str = "193fbd669cc9a85a3714006ad131d6ad7043c5abbe4f7904c00b7fd4c889e4bf"
+KERNEL_SHA256: str = "130007a8675eae9f282ee5239d54bc8ee0bde131ce3c106a8ace18ba8549c981"
 """The sha256 of the Lean sources this file was generated from; filled in by scripts/gen_fsm.py."""
 
 TABLE: tuple[Transition, ...] = (
@@ -1983,131 +1983,274 @@ HABIL_SEARCH: int = 14
 
 @dataclass(frozen=True)
 class Holiday:
-    """A national holiday and the law that makes it one."""
+    """A national holiday, the law that makes it one, and why it is not verified ("" if it is)."""
 
     day: date
     name: str
     legal_source: str
+    unverified: str
 
 
 HOLIDAYS: tuple[Holiday, ...] = (
-    Holiday(date(2021, 1, 1), "Año Nuevo", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2021, 4, 2), "Viernes Santo", "Ley 2.977 art. 1 N° 3"),
-    Holiday(date(2021, 4, 3), "Sábado Santo", "Ley 2.977 art. 1 N° 3"),
-    Holiday(date(2021, 5, 1), "Día Nacional del Trabajo", "Ley 19.973 art. 2"),
-    Holiday(date(2021, 5, 21), "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5"),
-    Holiday(date(2021, 6, 21), "Día Nacional de los Pueblos Indígenas", "Ley 21.357 art. transitorio"),
-    Holiday(date(2021, 6, 28), "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668"),
-    Holiday(date(2021, 7, 16), "Virgen del Carmen", "Ley 20.148 art. 1"),
-    Holiday(date(2021, 8, 15), "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2021, 9, 17), "Feriado adicional de Fiestas Patrias", "Ley 20.983"),
-    Holiday(date(2021, 9, 18), "Independencia Nacional", "Ley 2.977 art. 1 N° 4"),
-    Holiday(date(2021, 9, 19), "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5"),
-    Holiday(date(2021, 10, 11), "Encuentro de Dos Mundos", "Ley 19.668"),
-    Holiday(date(2021, 10, 31), "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2"),
-    Holiday(date(2021, 11, 1), "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2021, 12, 8), "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2021, 12, 25), "Navidad", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2022, 1, 1), "Año Nuevo", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2022, 4, 15), "Viernes Santo", "Ley 2.977 art. 1 N° 3"),
-    Holiday(date(2022, 4, 16), "Sábado Santo", "Ley 2.977 art. 1 N° 3"),
-    Holiday(date(2022, 5, 1), "Día Nacional del Trabajo", "Ley 19.973 art. 2"),
-    Holiday(date(2022, 5, 21), "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5"),
-    Holiday(date(2022, 6, 21), "Día Nacional de los Pueblos Indígenas", "Ley 21.357"),
-    Holiday(date(2022, 6, 27), "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668"),
-    Holiday(date(2022, 7, 16), "Virgen del Carmen", "Ley 20.148 art. 1"),
-    Holiday(date(2022, 8, 15), "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2022, 9, 16), "Feriado nacional 16 de septiembre de 2022", "Ley 21.482"),
-    Holiday(date(2022, 9, 18), "Independencia Nacional", "Ley 2.977 art. 1 N° 4"),
-    Holiday(date(2022, 9, 19), "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5"),
-    Holiday(date(2022, 10, 10), "Encuentro de Dos Mundos", "Ley 19.668"),
-    Holiday(date(2022, 10, 31), "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2"),
-    Holiday(date(2022, 11, 1), "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2022, 12, 8), "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2022, 12, 25), "Navidad", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2023, 1, 1), "Año Nuevo", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2023, 1, 2), "Feriado adicional de Año Nuevo", "Ley 20.983"),
-    Holiday(date(2023, 4, 7), "Viernes Santo", "Ley 2.977 art. 1 N° 3"),
-    Holiday(date(2023, 4, 8), "Sábado Santo", "Ley 2.977 art. 1 N° 3"),
-    Holiday(date(2023, 5, 1), "Día Nacional del Trabajo", "Ley 19.973 art. 2"),
-    Holiday(date(2023, 5, 21), "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5"),
-    Holiday(date(2023, 6, 21), "Día Nacional de los Pueblos Indígenas", "Ley 21.357"),
-    Holiday(date(2023, 6, 26), "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668"),
-    Holiday(date(2023, 7, 16), "Virgen del Carmen", "Ley 20.148 art. 1"),
-    Holiday(date(2023, 8, 15), "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2023, 9, 18), "Independencia Nacional", "Ley 2.977 art. 1 N° 4"),
-    Holiday(date(2023, 9, 19), "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5"),
-    Holiday(date(2023, 10, 9), "Encuentro de Dos Mundos", "Ley 19.668"),
-    Holiday(date(2023, 10, 27), "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2"),
-    Holiday(date(2023, 11, 1), "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2023, 12, 8), "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2023, 12, 25), "Navidad", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2024, 1, 1), "Año Nuevo", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2024, 3, 29), "Viernes Santo", "Ley 2.977 art. 1 N° 3"),
-    Holiday(date(2024, 3, 30), "Sábado Santo", "Ley 2.977 art. 1 N° 3"),
-    Holiday(date(2024, 5, 1), "Día Nacional del Trabajo", "Ley 19.973 art. 2"),
-    Holiday(date(2024, 5, 21), "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5"),
-    Holiday(date(2024, 6, 20), "Día Nacional de los Pueblos Indígenas", "Ley 21.357"),
-    Holiday(date(2024, 6, 29), "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668"),
-    Holiday(date(2024, 7, 16), "Virgen del Carmen", "Ley 20.148 art. 1"),
-    Holiday(date(2024, 8, 15), "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2024, 9, 18), "Independencia Nacional", "Ley 2.977 art. 1 N° 4"),
-    Holiday(date(2024, 9, 19), "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5"),
-    Holiday(date(2024, 9, 20), "Feriado adicional de Fiestas Patrias", "Código del Trabajo art. 35 ter"),
-    Holiday(date(2024, 10, 12), "Encuentro de Dos Mundos", "Ley 19.668"),
-    Holiday(date(2024, 10, 31), "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2"),
-    Holiday(date(2024, 11, 1), "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2024, 12, 8), "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2024, 12, 25), "Navidad", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2025, 1, 1), "Año Nuevo", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2025, 4, 18), "Viernes Santo", "Ley 2.977 art. 1 N° 3"),
-    Holiday(date(2025, 4, 19), "Sábado Santo", "Ley 2.977 art. 1 N° 3"),
-    Holiday(date(2025, 5, 1), "Día Nacional del Trabajo", "Ley 19.973 art. 2"),
-    Holiday(date(2025, 5, 21), "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5"),
-    Holiday(date(2025, 6, 20), "Día Nacional de los Pueblos Indígenas", "Ley 21.357"),
-    Holiday(date(2025, 6, 29), "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668"),
-    Holiday(date(2025, 7, 16), "Virgen del Carmen", "Ley 20.148 art. 1"),
-    Holiday(date(2025, 8, 15), "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2025, 9, 18), "Independencia Nacional", "Ley 2.977 art. 1 N° 4"),
-    Holiday(date(2025, 9, 19), "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5"),
-    Holiday(date(2025, 10, 12), "Encuentro de Dos Mundos", "Ley 19.668"),
-    Holiday(date(2025, 10, 31), "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2"),
-    Holiday(date(2025, 11, 1), "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2025, 12, 8), "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2025, 12, 25), "Navidad", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2026, 1, 1), "Año Nuevo", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2026, 4, 3), "Viernes Santo", "Ley 2.977 art. 1 N° 3"),
-    Holiday(date(2026, 4, 4), "Sábado Santo", "Ley 2.977 art. 1 N° 3"),
-    Holiday(date(2026, 5, 1), "Día Nacional del Trabajo", "Ley 19.973 art. 2"),
-    Holiday(date(2026, 5, 21), "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5"),
-    Holiday(date(2026, 6, 21), "Día Nacional de los Pueblos Indígenas", "Ley 21.357"),
-    Holiday(date(2026, 6, 29), "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668"),
-    Holiday(date(2026, 7, 16), "Virgen del Carmen", "Ley 20.148 art. 1"),
-    Holiday(date(2026, 8, 15), "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2026, 9, 18), "Independencia Nacional", "Ley 2.977 art. 1 N° 4"),
-    Holiday(date(2026, 9, 19), "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5"),
-    Holiday(date(2026, 10, 12), "Encuentro de Dos Mundos", "Ley 19.668"),
-    Holiday(date(2026, 10, 31), "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2"),
-    Holiday(date(2026, 11, 1), "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2026, 12, 8), "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2026, 12, 25), "Navidad", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2027, 1, 1), "Año Nuevo", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2027, 3, 26), "Viernes Santo", "Ley 2.977 art. 1 N° 3"),
-    Holiday(date(2027, 3, 27), "Sábado Santo", "Ley 2.977 art. 1 N° 3"),
-    Holiday(date(2027, 5, 1), "Día Nacional del Trabajo", "Ley 19.973 art. 2"),
-    Holiday(date(2027, 5, 21), "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5"),
-    Holiday(date(2027, 6, 21), "Día Nacional de los Pueblos Indígenas", "Ley 21.357"),
-    Holiday(date(2027, 6, 28), "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668"),
-    Holiday(date(2027, 7, 16), "Virgen del Carmen", "Ley 20.148 art. 1"),
-    Holiday(date(2027, 8, 15), "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2027, 9, 17), "Feriado adicional de Fiestas Patrias", "Ley 20.983"),
-    Holiday(date(2027, 9, 18), "Independencia Nacional", "Ley 2.977 art. 1 N° 4"),
-    Holiday(date(2027, 9, 19), "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5"),
-    Holiday(date(2027, 10, 11), "Encuentro de Dos Mundos", "Ley 19.668"),
-    Holiday(date(2027, 10, 31), "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2"),
-    Holiday(date(2027, 11, 1), "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2027, 12, 8), "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2"),
-    Holiday(date(2027, 12, 25), "Navidad", "Ley 2.977 art. 1 N° 2"),
+    Holiday(date(2021, 1, 1), "Año Nuevo", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2021, 4, 2), "Viernes Santo", "Ley 2.977 art. 1 N° 3", ""),
+    Holiday(date(2021, 4, 3), "Sábado Santo", "Ley 2.977 art. 1 N° 3", ""),
+    Holiday(
+        date(2021, 5, 1),
+        "Día Nacional del Trabajo",
+        "Ley 19.973 art. 2",
+        "Ley 19.973 art. 2 presupposes the holiday; the norm that declared it was not located",
+    ),
+    Holiday(date(2021, 5, 21), "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5", ""),
+    Holiday(date(2021, 6, 21), "Día Nacional de los Pueblos Indígenas", "Ley 21.357 art. transitorio", ""),
+    Holiday(date(2021, 6, 28), "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668", ""),
+    Holiday(date(2021, 7, 16), "Virgen del Carmen", "Ley 20.148 art. 1", ""),
+    Holiday(date(2021, 8, 15), "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2021, 9, 17), "Feriado adicional de Fiestas Patrias", "Ley 20.983", ""),
+    Holiday(date(2021, 9, 18), "Independencia Nacional", "Ley 2.977 art. 1 N° 4", ""),
+    Holiday(date(2021, 9, 19), "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5", ""),
+    Holiday(date(2021, 10, 11), "Encuentro de Dos Mundos", "Ley 19.668", ""),
+    Holiday(date(2021, 10, 31), "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2", ""),
+    Holiday(date(2021, 11, 1), "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2021, 12, 8), "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2021, 12, 25), "Navidad", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2022, 1, 1), "Año Nuevo", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2022, 4, 15), "Viernes Santo", "Ley 2.977 art. 1 N° 3", ""),
+    Holiday(date(2022, 4, 16), "Sábado Santo", "Ley 2.977 art. 1 N° 3", ""),
+    Holiday(
+        date(2022, 5, 1),
+        "Día Nacional del Trabajo",
+        "Ley 19.973 art. 2",
+        "Ley 19.973 art. 2 presupposes the holiday; the norm that declared it was not located",
+    ),
+    Holiday(date(2022, 5, 21), "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5", ""),
+    Holiday(
+        date(2022, 6, 21),
+        "Día Nacional de los Pueblos Indígenas",
+        "Ley 21.357",
+        "solstice date from the press calendars, not checked against SHOA",
+    ),
+    Holiday(date(2022, 6, 27), "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668", ""),
+    Holiday(date(2022, 7, 16), "Virgen del Carmen", "Ley 20.148 art. 1", ""),
+    Holiday(date(2022, 8, 15), "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2022, 9, 16), "Feriado nacional 16 de septiembre de 2022", "Ley 21.482", ""),
+    Holiday(date(2022, 9, 18), "Independencia Nacional", "Ley 2.977 art. 1 N° 4", ""),
+    Holiday(date(2022, 9, 19), "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5", ""),
+    Holiday(date(2022, 10, 10), "Encuentro de Dos Mundos", "Ley 19.668", ""),
+    Holiday(date(2022, 10, 31), "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2", ""),
+    Holiday(date(2022, 11, 1), "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2022, 12, 8), "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2022, 12, 25), "Navidad", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2023, 1, 1), "Año Nuevo", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2023, 1, 2), "Feriado adicional de Año Nuevo", "Ley 20.983", ""),
+    Holiday(date(2023, 4, 7), "Viernes Santo", "Ley 2.977 art. 1 N° 3", ""),
+    Holiday(date(2023, 4, 8), "Sábado Santo", "Ley 2.977 art. 1 N° 3", ""),
+    Holiday(
+        date(2023, 5, 1),
+        "Día Nacional del Trabajo",
+        "Ley 19.973 art. 2",
+        "Ley 19.973 art. 2 presupposes the holiday; the norm that declared it was not located",
+    ),
+    Holiday(date(2023, 5, 21), "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5", ""),
+    Holiday(
+        date(2023, 6, 21),
+        "Día Nacional de los Pueblos Indígenas",
+        "Ley 21.357",
+        "solstice date from the press calendars, not checked against SHOA",
+    ),
+    Holiday(date(2023, 6, 26), "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668", ""),
+    Holiday(date(2023, 7, 16), "Virgen del Carmen", "Ley 20.148 art. 1", ""),
+    Holiday(date(2023, 8, 15), "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2023, 9, 18), "Independencia Nacional", "Ley 2.977 art. 1 N° 4", ""),
+    Holiday(date(2023, 9, 19), "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5", ""),
+    Holiday(date(2023, 10, 9), "Encuentro de Dos Mundos", "Ley 19.668", ""),
+    Holiday(date(2023, 10, 27), "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2", ""),
+    Holiday(date(2023, 11, 1), "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2023, 12, 8), "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2023, 12, 25), "Navidad", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2024, 1, 1), "Año Nuevo", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2024, 3, 29), "Viernes Santo", "Ley 2.977 art. 1 N° 3", ""),
+    Holiday(date(2024, 3, 30), "Sábado Santo", "Ley 2.977 art. 1 N° 3", ""),
+    Holiday(
+        date(2024, 5, 1),
+        "Día Nacional del Trabajo",
+        "Ley 19.973 art. 2",
+        "Ley 19.973 art. 2 presupposes the holiday; the norm that declared it was not located",
+    ),
+    Holiday(date(2024, 5, 21), "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5", ""),
+    Holiday(
+        date(2024, 6, 20),
+        "Día Nacional de los Pueblos Indígenas",
+        "Ley 21.357",
+        "solstice date from the press calendars, not checked against SHOA",
+    ),
+    Holiday(date(2024, 6, 29), "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668", ""),
+    Holiday(date(2024, 7, 16), "Virgen del Carmen", "Ley 20.148 art. 1", ""),
+    Holiday(date(2024, 8, 15), "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2024, 9, 18), "Independencia Nacional", "Ley 2.977 art. 1 N° 4", ""),
+    Holiday(date(2024, 9, 19), "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5", ""),
+    Holiday(
+        date(2024, 9, 20), "Feriado adicional de Fiestas Patrias", "Código del Trabajo art. 35 ter (Ley 20.215)", ""
+    ),
+    Holiday(date(2024, 10, 12), "Encuentro de Dos Mundos", "Ley 19.668", ""),
+    Holiday(date(2024, 10, 31), "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2", ""),
+    Holiday(date(2024, 11, 1), "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2024, 12, 8), "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2024, 12, 25), "Navidad", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2025, 1, 1), "Año Nuevo", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2025, 4, 18), "Viernes Santo", "Ley 2.977 art. 1 N° 3", ""),
+    Holiday(date(2025, 4, 19), "Sábado Santo", "Ley 2.977 art. 1 N° 3", ""),
+    Holiday(
+        date(2025, 5, 1),
+        "Día Nacional del Trabajo",
+        "Ley 19.973 art. 2",
+        "Ley 19.973 art. 2 presupposes the holiday; the norm that declared it was not located",
+    ),
+    Holiday(date(2025, 5, 21), "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5", ""),
+    Holiday(
+        date(2025, 6, 20),
+        "Día Nacional de los Pueblos Indígenas",
+        "Ley 21.357",
+        "solstice date from the press calendars, not checked against SHOA",
+    ),
+    Holiday(date(2025, 6, 29), "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668", ""),
+    Holiday(date(2025, 7, 16), "Virgen del Carmen", "Ley 20.148 art. 1", ""),
+    Holiday(date(2025, 8, 15), "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2025, 9, 18), "Independencia Nacional", "Ley 2.977 art. 1 N° 4", ""),
+    Holiday(date(2025, 9, 19), "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5", ""),
+    Holiday(date(2025, 10, 12), "Encuentro de Dos Mundos", "Ley 19.668", ""),
+    Holiday(date(2025, 10, 31), "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2", ""),
+    Holiday(date(2025, 11, 1), "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2025, 12, 8), "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2025, 12, 25), "Navidad", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2026, 1, 1), "Año Nuevo", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2026, 4, 3), "Viernes Santo", "Ley 2.977 art. 1 N° 3", ""),
+    Holiday(date(2026, 4, 4), "Sábado Santo", "Ley 2.977 art. 1 N° 3", ""),
+    Holiday(
+        date(2026, 5, 1),
+        "Día Nacional del Trabajo",
+        "Ley 19.973 art. 2",
+        "Ley 19.973 art. 2 presupposes the holiday; the norm that declared it was not located",
+    ),
+    Holiday(date(2026, 5, 21), "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5", ""),
+    Holiday(
+        date(2026, 6, 21),
+        "Día Nacional de los Pueblos Indígenas",
+        "Ley 21.357",
+        "solstice date from the press calendars, not checked against SHOA",
+    ),
+    Holiday(date(2026, 6, 29), "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668", ""),
+    Holiday(date(2026, 7, 16), "Virgen del Carmen", "Ley 20.148 art. 1", ""),
+    Holiday(date(2026, 8, 15), "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2026, 9, 18), "Independencia Nacional", "Ley 2.977 art. 1 N° 4", ""),
+    Holiday(date(2026, 9, 19), "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5", ""),
+    Holiday(date(2026, 10, 12), "Encuentro de Dos Mundos", "Ley 19.668", ""),
+    Holiday(date(2026, 10, 31), "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2", ""),
+    Holiday(date(2026, 11, 1), "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2026, 12, 8), "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(date(2026, 12, 25), "Navidad", "Ley 2.977 art. 1 N° 2", ""),
+    Holiday(
+        date(2027, 1, 1),
+        "Año Nuevo",
+        "Ley 2.977 art. 1 N° 2",
+        "future year: a one-off law or a weekday election may still add a holiday",
+    ),
+    Holiday(
+        date(2027, 3, 26),
+        "Viernes Santo",
+        "Ley 2.977 art. 1 N° 3",
+        "future year: a one-off law or a weekday election may still add a holiday",
+    ),
+    Holiday(
+        date(2027, 3, 27),
+        "Sábado Santo",
+        "Ley 2.977 art. 1 N° 3",
+        "future year: a one-off law or a weekday election may still add a holiday",
+    ),
+    Holiday(
+        date(2027, 5, 1),
+        "Día Nacional del Trabajo",
+        "Ley 19.973 art. 2",
+        "future year: a one-off law or a weekday election may still add a holiday; Ley 19.973 art. 2 presupposes the holiday; the norm that declared it was not located",
+    ),
+    Holiday(
+        date(2027, 5, 21),
+        "Día de las Glorias Navales",
+        "Ley 2.977 art. 1 N° 5",
+        "future year: a one-off law or a weekday election may still add a holiday",
+    ),
+    Holiday(
+        date(2027, 6, 21),
+        "Día Nacional de los Pueblos Indígenas",
+        "Ley 21.357",
+        "future year: a one-off law or a weekday election may still add a holiday; solstice date from the press calendars, not checked against SHOA",
+    ),
+    Holiday(
+        date(2027, 6, 28),
+        "San Pedro y San Pablo",
+        "Ley 2.977 art. 1 N° 2; Ley 19.668",
+        "future year: a one-off law or a weekday election may still add a holiday",
+    ),
+    Holiday(
+        date(2027, 7, 16),
+        "Virgen del Carmen",
+        "Ley 20.148 art. 1",
+        "future year: a one-off law or a weekday election may still add a holiday",
+    ),
+    Holiday(
+        date(2027, 8, 15),
+        "Asunción de la Virgen",
+        "Ley 2.977 art. 1 N° 2",
+        "future year: a one-off law or a weekday election may still add a holiday",
+    ),
+    Holiday(
+        date(2027, 9, 17),
+        "Feriado adicional de Fiestas Patrias",
+        "Ley 20.983",
+        "future year: a one-off law or a weekday election may still add a holiday",
+    ),
+    Holiday(
+        date(2027, 9, 18),
+        "Independencia Nacional",
+        "Ley 2.977 art. 1 N° 4",
+        "future year: a one-off law or a weekday election may still add a holiday",
+    ),
+    Holiday(
+        date(2027, 9, 19),
+        "Día de las Glorias del Ejército",
+        "Ley 2.977 art. 1 N° 5",
+        "future year: a one-off law or a weekday election may still add a holiday",
+    ),
+    Holiday(
+        date(2027, 10, 11),
+        "Encuentro de Dos Mundos",
+        "Ley 19.668",
+        "future year: a one-off law or a weekday election may still add a holiday",
+    ),
+    Holiday(
+        date(2027, 10, 31),
+        "Día de las Iglesias Evangélicas y Protestantes",
+        "Ley 20.299 arts. 1-2",
+        "future year: a one-off law or a weekday election may still add a holiday",
+    ),
+    Holiday(
+        date(2027, 11, 1),
+        "Día de Todos los Santos",
+        "Ley 2.977 art. 1 N° 2",
+        "future year: a one-off law or a weekday election may still add a holiday",
+    ),
+    Holiday(
+        date(2027, 12, 8),
+        "Inmaculada Concepción",
+        "Ley 2.977 art. 1 N° 2",
+        "future year: a one-off law or a weekday election may still add a holiday",
+    ),
+    Holiday(
+        date(2027, 12, 25),
+        "Navidad",
+        "Ley 2.977 art. 1 N° 2",
+        "future year: a one-off law or a weekday election may still add a holiday",
+    ),
 )
 """The national holidays of 2021-2027, as `Seia.holidays` (sources: corpus `seia/holidays.md`)."""
 
@@ -2212,14 +2355,22 @@ class Clock:
         return self.elapsed
 
     def stop(self, day: date, reason: State) -> "Clock | None":
-        """Stop a running clock on `day` (that day counts); None if stopped or `reason` does not stop it."""
+        """Stop a running clock on `day` (that day counts).
+
+        None if it is stopped, `reason` does not stop it, or `day` is before it started running.
+        """
         if reason not in CLOCK_STOPPED or not isinstance(self.status, ClockRunning):
+            return None
+        if day < self.status.since:
             return None
         return Clock(self.elapsed + dias_habiles_between(self.status.since, day), ClockStopped(day, reason))
 
     def resume(self, day: date) -> "Clock | None":
-        """Resume a stopped clock on `day`, counting from the day after; None if it runs."""
-        if isinstance(self.status, ClockStopped):
+        """Resume a stopped clock on `day`, counting from the day after.
+
+        None if it runs, or if `day` is before the day it stopped (stopped days would count twice).
+        """
+        if isinstance(self.status, ClockStopped) and self.status.since <= day:
             return Clock(self.elapsed, ClockRunning(day))
         return None
 

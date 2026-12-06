@@ -1,6 +1,6 @@
 # Holidays (feriados legales) 2021-2027
 - Sources: https://www.leychile.cl/Consulta/obtxml?opt=7&idLey=2977, https://www.leychile.cl/Consulta/obtxml?opt=7&idLey=19668, https://www.leychile.cl/Consulta/obtxml?opt=7&idLey=19973, https://www.leychile.cl/Consulta/obtxml?opt=7&idLey=20148, https://www.leychile.cl/Consulta/obtxml?opt=7&idLey=20215, https://www.leychile.cl/Consulta/obtxml?opt=7&idLey=20299, https://www.leychile.cl/Consulta/obtxml?opt=7&idLey=20983, https://www.leychile.cl/Consulta/obtxml?opt=7&idLey=21357, https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1181203 (Ley 21.482), Dirección del Trabajo, Ord. N°594/23 (2024-08-29) http://www.dt.gob.cl/legislacion/1624/w3-article-126661.html, press calendars per year (listed below)
-- Last verified: 2026-12-06
+- Last verified: 2026-12-05
 - Confidence: second-hand
 
 The national holidays that make a weekday a día inhábil for SEIA plazos, each with the law that
@@ -10,7 +10,9 @@ this list; `Seia.ClockProofs` proves the list equals the rules below applied yea
 **Confidence.** The rules are **official** (law texts read on leychile.cl, 2026-12-05/06; the
 Dirección del Trabajo's Ord. N°594/23). Applying them to each year is computed, and each year was
 cross-checked against a press calendar (second-hand), and against e-SEIA's own counts (official,
-below). Hence the file is second-hand.
+below). Hence the file is second-hand. In the kernel's data each holiday carries an `unverified` note
+saying why when it is not confirmed by an official source: the solstice dates of 2022-2025 and
+2027, every 1 May (see the rules), and all of 2027 (still ahead).
 
 ## Traps
 

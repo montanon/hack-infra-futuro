@@ -33,13 +33,15 @@ an official anchor, checked in `Seia.ClockProofs`: Ley 20.215 (art. transitorio)
 holiday on "lunes 17 de septiembre de 2007". -/
 def weekday (d : Day) : Nat := (d + 2) % 7
 
-/-- A holiday: its date and the law that makes it one. -/
+/-- A holiday: its date, the law that makes it one, and what is not verified about it. -/
 structure Holiday where
   year : Nat
   month : Nat
   dayOfMonth : Nat
   name : String
   legalSource : String
+  /-- Why the date is not confirmed by an official source; empty when it is. -/
+  unverified : String
   deriving Repr
 
 def Holiday.day (h : Holiday) : Day := ofYmd h.year h.month h.dayOfMonth
@@ -50,129 +52,129 @@ def Holiday.day (h : Holiday) : Day := ofYmd h.year h.month h.dayOfMonth
 proves the list equals the rules, plus Easter, the solstice and Ley 21.482 as data. -/
 def holidays : List Holiday := [
   -- 2021
-  ⟨2021, 1, 1, "Año Nuevo", "Ley 2.977 art. 1 N° 2"⟩, -- Fri
-  ⟨2021, 4, 2, "Viernes Santo", "Ley 2.977 art. 1 N° 3"⟩, -- Fri
-  ⟨2021, 4, 3, "Sábado Santo", "Ley 2.977 art. 1 N° 3"⟩, -- Sat
-  ⟨2021, 5, 1, "Día Nacional del Trabajo", "Ley 19.973 art. 2"⟩, -- Sat
-  ⟨2021, 5, 21, "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5"⟩, -- Fri
-  ⟨2021, 6, 21, "Día Nacional de los Pueblos Indígenas", "Ley 21.357 art. transitorio"⟩, -- Mon
-  ⟨2021, 6, 28, "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668"⟩, -- Mon
-  ⟨2021, 7, 16, "Virgen del Carmen", "Ley 20.148 art. 1"⟩, -- Fri
-  ⟨2021, 8, 15, "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2"⟩, -- Sun
-  ⟨2021, 9, 17, "Feriado adicional de Fiestas Patrias", "Ley 20.983"⟩, -- Fri
-  ⟨2021, 9, 18, "Independencia Nacional", "Ley 2.977 art. 1 N° 4"⟩, -- Sat
-  ⟨2021, 9, 19, "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5"⟩, -- Sun
-  ⟨2021, 10, 11, "Encuentro de Dos Mundos", "Ley 19.668"⟩, -- Mon
-  ⟨2021, 10, 31, "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2"⟩, -- Sun
-  ⟨2021, 11, 1, "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2"⟩, -- Mon
-  ⟨2021, 12, 8, "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2"⟩, -- Wed
-  ⟨2021, 12, 25, "Navidad", "Ley 2.977 art. 1 N° 2"⟩, -- Sat
+  ⟨2021, 1, 1, "Año Nuevo", "Ley 2.977 art. 1 N° 2", ""⟩, -- Fri
+  ⟨2021, 4, 2, "Viernes Santo", "Ley 2.977 art. 1 N° 3", ""⟩, -- Fri
+  ⟨2021, 4, 3, "Sábado Santo", "Ley 2.977 art. 1 N° 3", ""⟩, -- Sat
+  ⟨2021, 5, 1, "Día Nacional del Trabajo", "Ley 19.973 art. 2", "Ley 19.973 art. 2 presupposes the holiday; the norm that declared it was not located"⟩, -- Sat
+  ⟨2021, 5, 21, "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5", ""⟩, -- Fri
+  ⟨2021, 6, 21, "Día Nacional de los Pueblos Indígenas", "Ley 21.357 art. transitorio", ""⟩, -- Mon
+  ⟨2021, 6, 28, "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668", ""⟩, -- Mon
+  ⟨2021, 7, 16, "Virgen del Carmen", "Ley 20.148 art. 1", ""⟩, -- Fri
+  ⟨2021, 8, 15, "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2", ""⟩, -- Sun
+  ⟨2021, 9, 17, "Feriado adicional de Fiestas Patrias", "Ley 20.983", ""⟩, -- Fri
+  ⟨2021, 9, 18, "Independencia Nacional", "Ley 2.977 art. 1 N° 4", ""⟩, -- Sat
+  ⟨2021, 9, 19, "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5", ""⟩, -- Sun
+  ⟨2021, 10, 11, "Encuentro de Dos Mundos", "Ley 19.668", ""⟩, -- Mon
+  ⟨2021, 10, 31, "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2", ""⟩, -- Sun
+  ⟨2021, 11, 1, "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2", ""⟩, -- Mon
+  ⟨2021, 12, 8, "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2", ""⟩, -- Wed
+  ⟨2021, 12, 25, "Navidad", "Ley 2.977 art. 1 N° 2", ""⟩, -- Sat
   -- 2022
-  ⟨2022, 1, 1, "Año Nuevo", "Ley 2.977 art. 1 N° 2"⟩, -- Sat
-  ⟨2022, 4, 15, "Viernes Santo", "Ley 2.977 art. 1 N° 3"⟩, -- Fri
-  ⟨2022, 4, 16, "Sábado Santo", "Ley 2.977 art. 1 N° 3"⟩, -- Sat
-  ⟨2022, 5, 1, "Día Nacional del Trabajo", "Ley 19.973 art. 2"⟩, -- Sun
-  ⟨2022, 5, 21, "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5"⟩, -- Sat
-  ⟨2022, 6, 21, "Día Nacional de los Pueblos Indígenas", "Ley 21.357"⟩, -- Tue
-  ⟨2022, 6, 27, "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668"⟩, -- Mon
-  ⟨2022, 7, 16, "Virgen del Carmen", "Ley 20.148 art. 1"⟩, -- Sat
-  ⟨2022, 8, 15, "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2"⟩, -- Mon
-  ⟨2022, 9, 16, "Feriado nacional 16 de septiembre de 2022", "Ley 21.482"⟩, -- Fri
-  ⟨2022, 9, 18, "Independencia Nacional", "Ley 2.977 art. 1 N° 4"⟩, -- Sun
-  ⟨2022, 9, 19, "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5"⟩, -- Mon
-  ⟨2022, 10, 10, "Encuentro de Dos Mundos", "Ley 19.668"⟩, -- Mon
-  ⟨2022, 10, 31, "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2"⟩, -- Mon
-  ⟨2022, 11, 1, "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2"⟩, -- Tue
-  ⟨2022, 12, 8, "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2"⟩, -- Thu
-  ⟨2022, 12, 25, "Navidad", "Ley 2.977 art. 1 N° 2"⟩, -- Sun
+  ⟨2022, 1, 1, "Año Nuevo", "Ley 2.977 art. 1 N° 2", ""⟩, -- Sat
+  ⟨2022, 4, 15, "Viernes Santo", "Ley 2.977 art. 1 N° 3", ""⟩, -- Fri
+  ⟨2022, 4, 16, "Sábado Santo", "Ley 2.977 art. 1 N° 3", ""⟩, -- Sat
+  ⟨2022, 5, 1, "Día Nacional del Trabajo", "Ley 19.973 art. 2", "Ley 19.973 art. 2 presupposes the holiday; the norm that declared it was not located"⟩, -- Sun
+  ⟨2022, 5, 21, "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5", ""⟩, -- Sat
+  ⟨2022, 6, 21, "Día Nacional de los Pueblos Indígenas", "Ley 21.357", "solstice date from the press calendars, not checked against SHOA"⟩, -- Tue
+  ⟨2022, 6, 27, "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668", ""⟩, -- Mon
+  ⟨2022, 7, 16, "Virgen del Carmen", "Ley 20.148 art. 1", ""⟩, -- Sat
+  ⟨2022, 8, 15, "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2", ""⟩, -- Mon
+  ⟨2022, 9, 16, "Feriado nacional 16 de septiembre de 2022", "Ley 21.482", ""⟩, -- Fri
+  ⟨2022, 9, 18, "Independencia Nacional", "Ley 2.977 art. 1 N° 4", ""⟩, -- Sun
+  ⟨2022, 9, 19, "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5", ""⟩, -- Mon
+  ⟨2022, 10, 10, "Encuentro de Dos Mundos", "Ley 19.668", ""⟩, -- Mon
+  ⟨2022, 10, 31, "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2", ""⟩, -- Mon
+  ⟨2022, 11, 1, "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2", ""⟩, -- Tue
+  ⟨2022, 12, 8, "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2", ""⟩, -- Thu
+  ⟨2022, 12, 25, "Navidad", "Ley 2.977 art. 1 N° 2", ""⟩, -- Sun
   -- 2023
-  ⟨2023, 1, 1, "Año Nuevo", "Ley 2.977 art. 1 N° 2"⟩, -- Sun
-  ⟨2023, 1, 2, "Feriado adicional de Año Nuevo", "Ley 20.983"⟩, -- Mon
-  ⟨2023, 4, 7, "Viernes Santo", "Ley 2.977 art. 1 N° 3"⟩, -- Fri
-  ⟨2023, 4, 8, "Sábado Santo", "Ley 2.977 art. 1 N° 3"⟩, -- Sat
-  ⟨2023, 5, 1, "Día Nacional del Trabajo", "Ley 19.973 art. 2"⟩, -- Mon
-  ⟨2023, 5, 21, "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5"⟩, -- Sun
-  ⟨2023, 6, 21, "Día Nacional de los Pueblos Indígenas", "Ley 21.357"⟩, -- Wed
-  ⟨2023, 6, 26, "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668"⟩, -- Mon
-  ⟨2023, 7, 16, "Virgen del Carmen", "Ley 20.148 art. 1"⟩, -- Sun
-  ⟨2023, 8, 15, "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2"⟩, -- Tue
-  ⟨2023, 9, 18, "Independencia Nacional", "Ley 2.977 art. 1 N° 4"⟩, -- Mon
-  ⟨2023, 9, 19, "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5"⟩, -- Tue
-  ⟨2023, 10, 9, "Encuentro de Dos Mundos", "Ley 19.668"⟩, -- Mon
-  ⟨2023, 10, 27, "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2"⟩, -- Fri
-  ⟨2023, 11, 1, "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2"⟩, -- Wed
-  ⟨2023, 12, 8, "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2"⟩, -- Fri
-  ⟨2023, 12, 25, "Navidad", "Ley 2.977 art. 1 N° 2"⟩, -- Mon
+  ⟨2023, 1, 1, "Año Nuevo", "Ley 2.977 art. 1 N° 2", ""⟩, -- Sun
+  ⟨2023, 1, 2, "Feriado adicional de Año Nuevo", "Ley 20.983", ""⟩, -- Mon
+  ⟨2023, 4, 7, "Viernes Santo", "Ley 2.977 art. 1 N° 3", ""⟩, -- Fri
+  ⟨2023, 4, 8, "Sábado Santo", "Ley 2.977 art. 1 N° 3", ""⟩, -- Sat
+  ⟨2023, 5, 1, "Día Nacional del Trabajo", "Ley 19.973 art. 2", "Ley 19.973 art. 2 presupposes the holiday; the norm that declared it was not located"⟩, -- Mon
+  ⟨2023, 5, 21, "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5", ""⟩, -- Sun
+  ⟨2023, 6, 21, "Día Nacional de los Pueblos Indígenas", "Ley 21.357", "solstice date from the press calendars, not checked against SHOA"⟩, -- Wed
+  ⟨2023, 6, 26, "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668", ""⟩, -- Mon
+  ⟨2023, 7, 16, "Virgen del Carmen", "Ley 20.148 art. 1", ""⟩, -- Sun
+  ⟨2023, 8, 15, "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2", ""⟩, -- Tue
+  ⟨2023, 9, 18, "Independencia Nacional", "Ley 2.977 art. 1 N° 4", ""⟩, -- Mon
+  ⟨2023, 9, 19, "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5", ""⟩, -- Tue
+  ⟨2023, 10, 9, "Encuentro de Dos Mundos", "Ley 19.668", ""⟩, -- Mon
+  ⟨2023, 10, 27, "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2", ""⟩, -- Fri
+  ⟨2023, 11, 1, "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2", ""⟩, -- Wed
+  ⟨2023, 12, 8, "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2", ""⟩, -- Fri
+  ⟨2023, 12, 25, "Navidad", "Ley 2.977 art. 1 N° 2", ""⟩, -- Mon
   -- 2024
-  ⟨2024, 1, 1, "Año Nuevo", "Ley 2.977 art. 1 N° 2"⟩, -- Mon
-  ⟨2024, 3, 29, "Viernes Santo", "Ley 2.977 art. 1 N° 3"⟩, -- Fri
-  ⟨2024, 3, 30, "Sábado Santo", "Ley 2.977 art. 1 N° 3"⟩, -- Sat
-  ⟨2024, 5, 1, "Día Nacional del Trabajo", "Ley 19.973 art. 2"⟩, -- Wed
-  ⟨2024, 5, 21, "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5"⟩, -- Tue
-  ⟨2024, 6, 20, "Día Nacional de los Pueblos Indígenas", "Ley 21.357"⟩, -- Thu
-  ⟨2024, 6, 29, "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668"⟩, -- Sat
-  ⟨2024, 7, 16, "Virgen del Carmen", "Ley 20.148 art. 1"⟩, -- Tue
-  ⟨2024, 8, 15, "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2"⟩, -- Thu
-  ⟨2024, 9, 18, "Independencia Nacional", "Ley 2.977 art. 1 N° 4"⟩, -- Wed
-  ⟨2024, 9, 19, "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5"⟩, -- Thu
-  ⟨2024, 9, 20, "Feriado adicional de Fiestas Patrias", "Código del Trabajo art. 35 ter"⟩, -- Fri
-  ⟨2024, 10, 12, "Encuentro de Dos Mundos", "Ley 19.668"⟩, -- Sat
-  ⟨2024, 10, 31, "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2"⟩, -- Thu
-  ⟨2024, 11, 1, "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2"⟩, -- Fri
-  ⟨2024, 12, 8, "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2"⟩, -- Sun
-  ⟨2024, 12, 25, "Navidad", "Ley 2.977 art. 1 N° 2"⟩, -- Wed
+  ⟨2024, 1, 1, "Año Nuevo", "Ley 2.977 art. 1 N° 2", ""⟩, -- Mon
+  ⟨2024, 3, 29, "Viernes Santo", "Ley 2.977 art. 1 N° 3", ""⟩, -- Fri
+  ⟨2024, 3, 30, "Sábado Santo", "Ley 2.977 art. 1 N° 3", ""⟩, -- Sat
+  ⟨2024, 5, 1, "Día Nacional del Trabajo", "Ley 19.973 art. 2", "Ley 19.973 art. 2 presupposes the holiday; the norm that declared it was not located"⟩, -- Wed
+  ⟨2024, 5, 21, "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5", ""⟩, -- Tue
+  ⟨2024, 6, 20, "Día Nacional de los Pueblos Indígenas", "Ley 21.357", "solstice date from the press calendars, not checked against SHOA"⟩, -- Thu
+  ⟨2024, 6, 29, "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668", ""⟩, -- Sat
+  ⟨2024, 7, 16, "Virgen del Carmen", "Ley 20.148 art. 1", ""⟩, -- Tue
+  ⟨2024, 8, 15, "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2", ""⟩, -- Thu
+  ⟨2024, 9, 18, "Independencia Nacional", "Ley 2.977 art. 1 N° 4", ""⟩, -- Wed
+  ⟨2024, 9, 19, "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5", ""⟩, -- Thu
+  ⟨2024, 9, 20, "Feriado adicional de Fiestas Patrias", "Código del Trabajo art. 35 ter (Ley 20.215)", ""⟩, -- Fri
+  ⟨2024, 10, 12, "Encuentro de Dos Mundos", "Ley 19.668", ""⟩, -- Sat
+  ⟨2024, 10, 31, "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2", ""⟩, -- Thu
+  ⟨2024, 11, 1, "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2", ""⟩, -- Fri
+  ⟨2024, 12, 8, "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2", ""⟩, -- Sun
+  ⟨2024, 12, 25, "Navidad", "Ley 2.977 art. 1 N° 2", ""⟩, -- Wed
   -- 2025
-  ⟨2025, 1, 1, "Año Nuevo", "Ley 2.977 art. 1 N° 2"⟩, -- Wed
-  ⟨2025, 4, 18, "Viernes Santo", "Ley 2.977 art. 1 N° 3"⟩, -- Fri
-  ⟨2025, 4, 19, "Sábado Santo", "Ley 2.977 art. 1 N° 3"⟩, -- Sat
-  ⟨2025, 5, 1, "Día Nacional del Trabajo", "Ley 19.973 art. 2"⟩, -- Thu
-  ⟨2025, 5, 21, "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5"⟩, -- Wed
-  ⟨2025, 6, 20, "Día Nacional de los Pueblos Indígenas", "Ley 21.357"⟩, -- Fri
-  ⟨2025, 6, 29, "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668"⟩, -- Sun
-  ⟨2025, 7, 16, "Virgen del Carmen", "Ley 20.148 art. 1"⟩, -- Wed
-  ⟨2025, 8, 15, "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2"⟩, -- Fri
-  ⟨2025, 9, 18, "Independencia Nacional", "Ley 2.977 art. 1 N° 4"⟩, -- Thu
-  ⟨2025, 9, 19, "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5"⟩, -- Fri
-  ⟨2025, 10, 12, "Encuentro de Dos Mundos", "Ley 19.668"⟩, -- Sun
-  ⟨2025, 10, 31, "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2"⟩, -- Fri
-  ⟨2025, 11, 1, "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2"⟩, -- Sat
-  ⟨2025, 12, 8, "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2"⟩, -- Mon
-  ⟨2025, 12, 25, "Navidad", "Ley 2.977 art. 1 N° 2"⟩, -- Thu
+  ⟨2025, 1, 1, "Año Nuevo", "Ley 2.977 art. 1 N° 2", ""⟩, -- Wed
+  ⟨2025, 4, 18, "Viernes Santo", "Ley 2.977 art. 1 N° 3", ""⟩, -- Fri
+  ⟨2025, 4, 19, "Sábado Santo", "Ley 2.977 art. 1 N° 3", ""⟩, -- Sat
+  ⟨2025, 5, 1, "Día Nacional del Trabajo", "Ley 19.973 art. 2", "Ley 19.973 art. 2 presupposes the holiday; the norm that declared it was not located"⟩, -- Thu
+  ⟨2025, 5, 21, "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5", ""⟩, -- Wed
+  ⟨2025, 6, 20, "Día Nacional de los Pueblos Indígenas", "Ley 21.357", "solstice date from the press calendars, not checked against SHOA"⟩, -- Fri
+  ⟨2025, 6, 29, "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668", ""⟩, -- Sun
+  ⟨2025, 7, 16, "Virgen del Carmen", "Ley 20.148 art. 1", ""⟩, -- Wed
+  ⟨2025, 8, 15, "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2", ""⟩, -- Fri
+  ⟨2025, 9, 18, "Independencia Nacional", "Ley 2.977 art. 1 N° 4", ""⟩, -- Thu
+  ⟨2025, 9, 19, "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5", ""⟩, -- Fri
+  ⟨2025, 10, 12, "Encuentro de Dos Mundos", "Ley 19.668", ""⟩, -- Sun
+  ⟨2025, 10, 31, "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2", ""⟩, -- Fri
+  ⟨2025, 11, 1, "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2", ""⟩, -- Sat
+  ⟨2025, 12, 8, "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2", ""⟩, -- Mon
+  ⟨2025, 12, 25, "Navidad", "Ley 2.977 art. 1 N° 2", ""⟩, -- Thu
   -- 2026
-  ⟨2026, 1, 1, "Año Nuevo", "Ley 2.977 art. 1 N° 2"⟩, -- Thu
-  ⟨2026, 4, 3, "Viernes Santo", "Ley 2.977 art. 1 N° 3"⟩, -- Fri
-  ⟨2026, 4, 4, "Sábado Santo", "Ley 2.977 art. 1 N° 3"⟩, -- Sat
-  ⟨2026, 5, 1, "Día Nacional del Trabajo", "Ley 19.973 art. 2"⟩, -- Fri
-  ⟨2026, 5, 21, "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5"⟩, -- Thu
-  ⟨2026, 6, 21, "Día Nacional de los Pueblos Indígenas", "Ley 21.357"⟩, -- Sun
-  ⟨2026, 6, 29, "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668"⟩, -- Mon
-  ⟨2026, 7, 16, "Virgen del Carmen", "Ley 20.148 art. 1"⟩, -- Thu
-  ⟨2026, 8, 15, "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2"⟩, -- Sat
-  ⟨2026, 9, 18, "Independencia Nacional", "Ley 2.977 art. 1 N° 4"⟩, -- Fri
-  ⟨2026, 9, 19, "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5"⟩, -- Sat
-  ⟨2026, 10, 12, "Encuentro de Dos Mundos", "Ley 19.668"⟩, -- Mon
-  ⟨2026, 10, 31, "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2"⟩, -- Sat
-  ⟨2026, 11, 1, "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2"⟩, -- Sun
-  ⟨2026, 12, 8, "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2"⟩, -- Tue
-  ⟨2026, 12, 25, "Navidad", "Ley 2.977 art. 1 N° 2"⟩, -- Fri
+  ⟨2026, 1, 1, "Año Nuevo", "Ley 2.977 art. 1 N° 2", ""⟩, -- Thu
+  ⟨2026, 4, 3, "Viernes Santo", "Ley 2.977 art. 1 N° 3", ""⟩, -- Fri
+  ⟨2026, 4, 4, "Sábado Santo", "Ley 2.977 art. 1 N° 3", ""⟩, -- Sat
+  ⟨2026, 5, 1, "Día Nacional del Trabajo", "Ley 19.973 art. 2", "Ley 19.973 art. 2 presupposes the holiday; the norm that declared it was not located"⟩, -- Fri
+  ⟨2026, 5, 21, "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5", ""⟩, -- Thu
+  ⟨2026, 6, 21, "Día Nacional de los Pueblos Indígenas", "Ley 21.357", "solstice date from the press calendars, not checked against SHOA"⟩, -- Sun
+  ⟨2026, 6, 29, "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668", ""⟩, -- Mon
+  ⟨2026, 7, 16, "Virgen del Carmen", "Ley 20.148 art. 1", ""⟩, -- Thu
+  ⟨2026, 8, 15, "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2", ""⟩, -- Sat
+  ⟨2026, 9, 18, "Independencia Nacional", "Ley 2.977 art. 1 N° 4", ""⟩, -- Fri
+  ⟨2026, 9, 19, "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5", ""⟩, -- Sat
+  ⟨2026, 10, 12, "Encuentro de Dos Mundos", "Ley 19.668", ""⟩, -- Mon
+  ⟨2026, 10, 31, "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2", ""⟩, -- Sat
+  ⟨2026, 11, 1, "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2", ""⟩, -- Sun
+  ⟨2026, 12, 8, "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2", ""⟩, -- Tue
+  ⟨2026, 12, 25, "Navidad", "Ley 2.977 art. 1 N° 2", ""⟩, -- Fri
   -- 2027
-  ⟨2027, 1, 1, "Año Nuevo", "Ley 2.977 art. 1 N° 2"⟩, -- Fri
-  ⟨2027, 3, 26, "Viernes Santo", "Ley 2.977 art. 1 N° 3"⟩, -- Fri
-  ⟨2027, 3, 27, "Sábado Santo", "Ley 2.977 art. 1 N° 3"⟩, -- Sat
-  ⟨2027, 5, 1, "Día Nacional del Trabajo", "Ley 19.973 art. 2"⟩, -- Sat
-  ⟨2027, 5, 21, "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5"⟩, -- Fri
-  ⟨2027, 6, 21, "Día Nacional de los Pueblos Indígenas", "Ley 21.357"⟩, -- Mon
-  ⟨2027, 6, 28, "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668"⟩, -- Mon
-  ⟨2027, 7, 16, "Virgen del Carmen", "Ley 20.148 art. 1"⟩, -- Fri
-  ⟨2027, 8, 15, "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2"⟩, -- Sun
-  ⟨2027, 9, 17, "Feriado adicional de Fiestas Patrias", "Ley 20.983"⟩, -- Fri
-  ⟨2027, 9, 18, "Independencia Nacional", "Ley 2.977 art. 1 N° 4"⟩, -- Sat
-  ⟨2027, 9, 19, "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5"⟩, -- Sun
-  ⟨2027, 10, 11, "Encuentro de Dos Mundos", "Ley 19.668"⟩, -- Mon
-  ⟨2027, 10, 31, "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2"⟩, -- Sun
-  ⟨2027, 11, 1, "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2"⟩, -- Mon
-  ⟨2027, 12, 8, "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2"⟩, -- Wed
-  ⟨2027, 12, 25, "Navidad", "Ley 2.977 art. 1 N° 2"⟩  -- Sat
+  ⟨2027, 1, 1, "Año Nuevo", "Ley 2.977 art. 1 N° 2", "future year: a one-off law or a weekday election may still add a holiday"⟩, -- Fri
+  ⟨2027, 3, 26, "Viernes Santo", "Ley 2.977 art. 1 N° 3", "future year: a one-off law or a weekday election may still add a holiday"⟩, -- Fri
+  ⟨2027, 3, 27, "Sábado Santo", "Ley 2.977 art. 1 N° 3", "future year: a one-off law or a weekday election may still add a holiday"⟩, -- Sat
+  ⟨2027, 5, 1, "Día Nacional del Trabajo", "Ley 19.973 art. 2", "future year: a one-off law or a weekday election may still add a holiday; Ley 19.973 art. 2 presupposes the holiday; the norm that declared it was not located"⟩, -- Sat
+  ⟨2027, 5, 21, "Día de las Glorias Navales", "Ley 2.977 art. 1 N° 5", "future year: a one-off law or a weekday election may still add a holiday"⟩, -- Fri
+  ⟨2027, 6, 21, "Día Nacional de los Pueblos Indígenas", "Ley 21.357", "future year: a one-off law or a weekday election may still add a holiday; solstice date from the press calendars, not checked against SHOA"⟩, -- Mon
+  ⟨2027, 6, 28, "San Pedro y San Pablo", "Ley 2.977 art. 1 N° 2; Ley 19.668", "future year: a one-off law or a weekday election may still add a holiday"⟩, -- Mon
+  ⟨2027, 7, 16, "Virgen del Carmen", "Ley 20.148 art. 1", "future year: a one-off law or a weekday election may still add a holiday"⟩, -- Fri
+  ⟨2027, 8, 15, "Asunción de la Virgen", "Ley 2.977 art. 1 N° 2", "future year: a one-off law or a weekday election may still add a holiday"⟩, -- Sun
+  ⟨2027, 9, 17, "Feriado adicional de Fiestas Patrias", "Ley 20.983", "future year: a one-off law or a weekday election may still add a holiday"⟩, -- Fri
+  ⟨2027, 9, 18, "Independencia Nacional", "Ley 2.977 art. 1 N° 4", "future year: a one-off law or a weekday election may still add a holiday"⟩, -- Sat
+  ⟨2027, 9, 19, "Día de las Glorias del Ejército", "Ley 2.977 art. 1 N° 5", "future year: a one-off law or a weekday election may still add a holiday"⟩, -- Sun
+  ⟨2027, 10, 11, "Encuentro de Dos Mundos", "Ley 19.668", "future year: a one-off law or a weekday election may still add a holiday"⟩, -- Mon
+  ⟨2027, 10, 31, "Día de las Iglesias Evangélicas y Protestantes", "Ley 20.299 arts. 1-2", "future year: a one-off law or a weekday election may still add a holiday"⟩, -- Sun
+  ⟨2027, 11, 1, "Día de Todos los Santos", "Ley 2.977 art. 1 N° 2", "future year: a one-off law or a weekday election may still add a holiday"⟩, -- Mon
+  ⟨2027, 12, 8, "Inmaculada Concepción", "Ley 2.977 art. 1 N° 2", "future year: a one-off law or a weekday election may still add a holiday"⟩, -- Wed
+  ⟨2027, 12, 25, "Navidad", "Ley 2.977 art. 1 N° 2", "future year: a one-off law or a weekday election may still add a holiday"⟩  -- Sat
 ]
 
 /-- The days of `holidays`, as literals so that the bounded proofs evaluate fast;
@@ -190,6 +192,10 @@ def holidayDays : List Day :=
     740101, 740118, 740148, 740182, 740183, 740206, 740225, 740226, 740263, 740280,
     740287, 740371, 740372, 740407, 740427, 740458, 740465, 740483, 740513, 740546,
     740547, 740548, 740570, 740590, 740591, 740628, 740645]
+
+/-- The first and last years the calendar covers. -/
+def calendarFirstYear : Nat := 2021
+def calendarLastYear : Nat := 2027
 
 /-- The first day the calendar covers: 2021-01-01, that is `ofYmd 2021 1 1`
 (`calendarStart_eq` in `Seia.ClockProofs`). A literal, so the bounded proofs evaluate fast. -/
@@ -259,18 +265,22 @@ def Clock.elapsedAt (c : Clock) (today : Day) : Nat :=
   | .stopped .. => c.elapsed
 
 /-- Stop a running clock on `day` because the case entered `reason`; the days up to and including
-`day` count. `none` if the clock is already stopped or `reason` is not a state that stops it. -/
+`day` count. `none` if the clock is already stopped, `reason` is not a state that stops it, or
+`day` is before the day the clock started running. -/
 def Clock.stop (c : Clock) (day : Day) (reason : State) : Option Clock :=
   if reason.clockStopped then
     match c.status with
-    | .running since => some ⟨c.elapsed + diasHabilesBetween since day, .stopped day reason⟩
+    | .running since =>
+      if since ≤ day then some ⟨c.elapsed + diasHabilesBetween since day, .stopped day reason⟩
+      else none
     | .stopped .. => none
   else none
 
-/-- Resume a stopped clock on `day`; counting goes on from the day after. `none` if it runs. -/
+/-- Resume a stopped clock on `day`; counting goes on from the day after. `none` if it runs, or
+if `day` is before the day it stopped (that would count the stopped days twice). -/
 def Clock.resume (c : Clock) (day : Day) : Option Clock :=
   match c.status with
-  | .stopped .. => some ⟨c.elapsed, .running day⟩
+  | .stopped since _ => if since ≤ day then some ⟨c.elapsed, .running day⟩ else none
   | .running _ => none
 
 /-- The last day of a plazo of `total` días hábiles on a running clock; `none` while stopped. -/

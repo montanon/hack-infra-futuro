@@ -1,6 +1,6 @@
 # Live sources
 - Sources: the URLs below, each checked on the date given
-- Last verified: 2026-12-06
+- Last verified: 2026-12-05
 - Confidence: official
 
 The official page behind each topic. Fetch one when a corpus file does not cover what you
@@ -81,8 +81,8 @@ Endpoints for each layer are in `geodata/`; these are the roots.
 | Ley 19.300, consolidated (XML) | https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 | **No longer** (HTTP 401 on 2026-12-05: the API now asks for an API key). The JSON endpoint `https://nuevo.leychile.cl/servicios/Navegar/get_norma_json?idNorma=<id>&idVersion=<date>` answered earlier that day, then 401. Read the law on bcn.cl/leychile in a browser (HTML is browser only) |
 | Reglamento DS 40/2012, consolidated (XML) | https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 | No longer (HTTP 401, as above) |
 | Holiday laws, consolidated (XML): Ley 2.977, 19.668, 19.973, 20.148, 20.215, 20.299, 20.983, 21.357, 21.482 | https://www.leychile.cl/Consulta/obtxml?opt=7&idLey=<number> (Ley 21.482: `idNorma=1181203`) | Intermittent: WebFetch got the text on 2026-12-05/06, with some HTTP 401 that a retry cleared. `seia/holidays.md` |
-| Dirección del Trabajo, holidays in force (Ord. N°594/23) | http://www.dt.gob.cl/legislacion/1624/w3-article-126661.html | Yes (2026-12-06) |
-| Government holiday API | https://apis.digital.gob.cl/fl/feriados/<year> | No: the host no longer resolves (2026-12-06) |
+| Dirección del Trabajo, holidays in force (Ord. N°594/23) | http://www.dt.gob.cl/legislacion/1624/w3-article-126661.html | Yes (2026-12-05) |
+| Government holiday API | https://apis.digital.gob.cl/fl/feriados/<year> | No: the host no longer resolves (2026-12-05) |
 | SEA process page and diagrams | https://www.sea.gob.cl/evaluacion-de-impacto-ambiental/cual-es-el-proceso-de-evaluacion-de-impacto-ambiental | Text yes; diagrams are images (`/sites/default/files/imce/2.2.png`, `3.1.png`, `3.1v2.png`): view them in a browser |
 | SEA pages (SEIA, PAC, pertinencia, norms, guides, reports, terms) | https://www.sea.gob.cl/ | Yes |
 | SEIA project search | https://seia.sea.gob.cl/busqueda/buscarProyecto.php | Browser only (automated fetches got HTTP 500); results come from a POST form |
