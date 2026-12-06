@@ -3,7 +3,7 @@ import { Button, Card, Skeleton, Stack, Text } from "@hif/web/ui";
 
 import { useIcsaras, type Case } from "../data";
 import { answeredCount, localAnswerStore } from "../draft";
-import { NotLoaded } from "./NotLoaded";
+import { LoadFailed, NotLoaded } from "./NotLoaded";
 import { issuedRounds, latestRoundFiled, pickRound } from "./rounds";
 
 interface Props {
@@ -29,6 +29,10 @@ export function IcsaraSummary({ current, expedienteUrl = null, onAnswer }: Props
   const round = issuedRounds(current);
   const icsaras = useIcsaras(current.id);
   if (round === 0) return null;
+  if (icsaras.isError) {
+    // A failed load is no reason to lose the Adenda: the retry and the filing stay.
+    return <LoadFailed current={current} expedienteUrl={expedienteUrl} query={icsaras} />;
+  }
   return (
     <QueryView
       query={icsaras}

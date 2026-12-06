@@ -6,6 +6,7 @@ import type { Case } from "../data";
 import { AWAITING, ICSARA, IN_REVIEW, UPLOADED } from "../fixtures";
 import { renderCase } from "../testRender";
 import { IcsaraWorkspace } from "./IcsaraWorkspace";
+import { IcsaraSummary } from "./Summary";
 import { ADMITTED, FILED, REPLAY, SECOND_ROUND, bigIcsara } from "./testData";
 
 const api = vi.hoisted(() => ({
@@ -319,6 +320,22 @@ describe("the ICSARA workspace", () => {
     await waitFor(() => {
       expect(answerBoxes()).toHaveLength(0);
     });
+  });
+
+  it("keeps the Adenda's filing, with a retry, when the ICSARA fails to load", async () => {
+    api.listCaseIcsaras.mockRejectedValue(new Error("HTTP 500"));
+    show();
+    expect(await screen.findByText("No se pudo cargar el ICSARA")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Presentar la Adenda" })).toBeInTheDocument();
+  });
+
+  it("keeps the Adenda reachable from Ahora te toca when the ICSARA fails to load", async () => {
+    api.listCaseIcsaras.mockRejectedValue(new Error("HTTP 500"));
+    renderWithQuery(<IcsaraSummary current={AWAITING} onAnswer={() => undefined} />);
+    expect(await screen.findByText("No se pudo cargar el ICSARA")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Presentar la Adenda" })).toBeInTheDocument();
   });
 
   it("opens from the case page's ICSARA tab", async () => {

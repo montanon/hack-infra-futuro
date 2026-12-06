@@ -3,7 +3,7 @@ import { EmptyState } from "@hif/web/ui";
 
 import { useIcsaras, type Case } from "../data";
 import "../icsara.css";
-import { NotLoaded } from "./NotLoaded";
+import { LoadFailed, NotLoaded } from "./NotLoaded";
 import { issuedRounds, pickRound } from "./rounds";
 import { Workspace } from "./Workspace";
 
@@ -42,6 +42,10 @@ function Rounds({
   expedienteUrl: string | null;
 }) {
   const icsaras = useIcsaras(current.id);
+  if (icsaras.isError) {
+    // A failed load is no reason to lose the Adenda: the retry and the filing stay.
+    return <LoadFailed current={current} expedienteUrl={expedienteUrl} query={icsaras} />;
+  }
   return (
     <QueryView
       query={icsaras}
