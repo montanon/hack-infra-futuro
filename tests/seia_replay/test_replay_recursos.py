@@ -55,5 +55,17 @@ def test_a_reposicion_lacks_its_period_and_its_rejection_is_still_replayed(tmp_p
     )
     [rejection] = report.rejections
     assert rejection.doc_type == "Recurso de Reposición"
-    assert "within_reposicion_period" in rejection.reason
+    assert "notification date" in rejection.reason  # not judged: the record lacks it (HIF-174)
     assert report.final_state is State.RCA_FIRM_FAVOURABLE  # nor does reposición
+
+
+def test_a_reposicion_filed_as_solicita_lo_que_indica_is_not_judged_either(tmp_path: Path) -> None:
+    report = _replay(
+        tmp_path,
+        [
+            "## 902 Reposición; appeals tab: filed 01/09/2024, Resuelto (Rechazado)",
+            row(1, "Solicita lo que indica", "01/09/2024 10:00:00"),
+        ],
+    )
+    [rejection] = report.rejections
+    assert "notification date" in rejection.reason

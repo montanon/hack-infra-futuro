@@ -40,6 +40,8 @@ def body : String :=
   "\"\"\"Dead ends: no event moves the case on.\"\"\"\n\n" ++
   "CLOCK_STOPPED: frozenset[State] = frozenset({" ++ ", ".intercalate ((State.all.filter (·.clockStopped)).map fun st => s!"State.{st.py.toUpper}") ++ "})\n" ++
   "\"\"\"States in which the legal clock does not run.\"\"\"\n\n" ++
+  "RECURSO_EVENTS: frozenset[Event] = frozenset({" ++ ", ".intercalate ((Event.all.filter fun e => recursos.any (·.event == e)).map fun e => s!"Event.{e.py.toUpper}") ++ "})\n" ++
+  "\"\"\"The recursos of Ley 19.880 (`Seia.recursos`): open to a party in almost every state, so a case\nwhere one is merely possible is not waiting on anyone.\"\"\"\n\n" ++
   "KERNEL_SHA256: str = \"@KERNEL_SHA256@\"\n" ++
   "\"\"\"The sha256 of the Lean sources this file was generated from; filled in by scripts/gen_fsm.py.\"\"\"\n\n" ++
   "TABLE: tuple[Transition, ...] = (\n" ++ "\n".intercalate (table.map row) ++ "\n)\n\n\n" ++

@@ -8,6 +8,7 @@ rest. The report prints document types and expediente ids only: both are public 
 """
 
 import argparse
+import re
 import sys
 from collections import Counter
 from dataclasses import dataclass, field
@@ -17,7 +18,15 @@ from pathlib import Path
 
 from platform_api.services.seia_fsm_gen import Actor, Event, Rejection, State, Transition, regime_fact, step
 from scripts.seia_replay.clock import OUTSIDE_CALENDAR, Deadline, Participation, deadline_after, due
-from scripts.seia_replay.doc_types import ADMITS, OPENS_INVALIDACION, NotModelled, Skip, Step, classify
+from scripts.seia_replay.doc_types import (
+    ADMITS,
+    INVALIDACION_KIND,
+    OPENS_INVALIDACION,
+    NotModelled,
+    Skip,
+    Step,
+    classify,
+)
 from scripts.seia_replay.manifest import SANTIAGO, Doc, read_case
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -116,11 +125,16 @@ def _record(report: CaseReport, accepted: Transition, asserts: frozenset[str], d
 
 
 def _admitted(docs: list[Doc]) -> set[tuple[str, str]]:
-    """The appeal groups the SEA admitted: a reclamación admitted, or an invalidación opened."""
+    """The appeal groups the SEA admitted: a reclamación admitted, or an invalidación opened. An
+    opening admits only an invalidación's own group (HIF-174)."""
     return {
         (d.part, d.group)
         for d in docs
-        if d.part == "recursos" and (ADMITS.match(d.doc_type) or OPENS_INVALIDACION.match(d.doc_type))
+        if d.part == "recursos"
+        and (
+            ADMITS.match(d.doc_type)
+            or (OPENS_INVALIDACION.match(d.doc_type) and re.search(INVALIDACION_KIND, d.group_kind, re.IGNORECASE))
+        )
     }
 
 

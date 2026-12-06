@@ -264,7 +264,7 @@ records that an early termination is firm, who publishes the monthly DIA list, w
 an annulment or a quashed sentence, and in phase 5 the provisional suspension and its end,
 the return to execution after a sanction, and what follows a rejected compliance programme or
 a consulta the Tribunal does not approve; and the claim against an invalidación decision before
-Ley 21.850 (`Recursos`), whose reach over an RCA is unverified. -/
+Ley 21.850 (`Recursos`), only where the project has an RCA, whose reach over it is unverified. -/
 theorem inferred_rows :
     ((table.filter (·.inferred)).map (·.event)).eraseDups =
       [.complianceProgrammeSendsIn, .courtOrdersEntry, .terminationFirm, .publishDiaList, .agencyReport,
@@ -272,7 +272,7 @@ theorem inferred_rows :
        .supremeCourtUpholdsCasacion, .orderProvisionalSuspension, .liftProvisionalSuspension,
        .rejectComplianceProgramme, .consultaRejects, .payFineWithDiscount,
         .tribunalUpholdsSanction, .tribunalAnnulsSanction, .sueOnInvalidacion] ∧
-    (table.filter (·.inferred)).length = 118 ∧
+    (table.filter (·.inferred)).length = 104 ∧
     -- in phases 3-4, only rows out of the court states are inferred
     (phase3 ++ phase4).all (fun t => !t.inferred || needsInferredRows.contains t.source) = true := by
   decide +kernel

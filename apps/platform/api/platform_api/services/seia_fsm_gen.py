@@ -1,4 +1,4 @@
-# GENERATED from formal/lean (sha256 db6f2e1b9f8868d1e99dc97b5844f8e9cf1d4938fa1b985c024ab19dbb54c08c) by scripts/gen_fsm.py.
+# GENERATED from formal/lean (sha256 19969dea64bdc17b601fd8015b2a43a55127d5e9c32812cbb214bdf9fba62c7d) by scripts/gen_fsm.py.
 # Do not edit: change the Lean table and run `make gen-fsm` (ADR-0018).
 """The SEIA workflow kernel, generated from the Lean transition table (ADR-0018)."""
 
@@ -208,7 +208,20 @@ TERMINAL: frozenset[State] = frozenset(
 CLOCK_STOPPED: frozenset[State] = frozenset({State.AWAITING_ADENDA, State.NEW_PARTICIPATION_ROUND})
 """States in which the legal clock does not run."""
 
-KERNEL_SHA256: str = "db6f2e1b9f8868d1e99dc97b5844f8e9cf1d4938fa1b985c024ab19dbb54c08c"
+RECURSO_EVENTS: frozenset[Event] = frozenset(
+    {
+        Event.FILE_REPOSICION,
+        Event.REJECT_REPOSICION,
+        Event.REQUEST_INVALIDACION,
+        Event.OPEN_INVALIDACION,
+        Event.REJECT_INVALIDACION,
+        Event.SUE_ON_INVALIDACION,
+    }
+)
+"""The recursos of Ley 19.880 (`Seia.recursos`): open to a party in almost every state, so a case
+where one is merely possible is not waiting on anyone."""
+
+KERNEL_SHA256: str = "19969dea64bdc17b601fd8015b2a43a55127d5e9c32812cbb214bdf9fba62c7d"
 """The sha256 of the Lean sources this file was generated from; filled in by scripts/gen_fsm.py."""
 
 TABLE: tuple[Transition, ...] = (
@@ -3357,69 +3370,6 @@ TABLE: tuple[Transition, ...] = (
         False,
     ),
     Transition(
-        State.ADMITTED,
-        Event.SUE_ON_INVALIDACION,
-        Actor.TITULAR,
-        State.ADMITTED,
-        "Ley 20.600 arts. 17 N° 8, 18 N° 7 (before Ley 21.850)",
-        ("law_before_21850", "actor_requested_invalidacion", "within_court_period"),
-        True,
-    ),
-    Transition(
-        State.AWAITING_ADENDA,
-        Event.SUE_ON_INVALIDACION,
-        Actor.TITULAR,
-        State.AWAITING_ADENDA,
-        "Ley 20.600 arts. 17 N° 8, 18 N° 7 (before Ley 21.850)",
-        ("law_before_21850", "actor_requested_invalidacion", "within_court_period"),
-        True,
-    ),
-    Transition(
-        State.ADENDA_REVIEW,
-        Event.SUE_ON_INVALIDACION,
-        Actor.TITULAR,
-        State.ADENDA_REVIEW,
-        "Ley 20.600 arts. 17 N° 8, 18 N° 7 (before Ley 21.850)",
-        ("law_before_21850", "actor_requested_invalidacion", "within_court_period"),
-        True,
-    ),
-    Transition(
-        State.NEW_PARTICIPATION_ROUND,
-        Event.SUE_ON_INVALIDACION,
-        Actor.TITULAR,
-        State.NEW_PARTICIPATION_ROUND,
-        "Ley 20.600 arts. 17 N° 8, 18 N° 7 (before Ley 21.850)",
-        ("law_before_21850", "actor_requested_invalidacion", "within_court_period"),
-        True,
-    ),
-    Transition(
-        State.ICE_ISSUED,
-        Event.SUE_ON_INVALIDACION,
-        Actor.TITULAR,
-        State.ICE_ISSUED,
-        "Ley 20.600 arts. 17 N° 8, 18 N° 7 (before Ley 21.850)",
-        ("law_before_21850", "actor_requested_invalidacion", "within_court_period"),
-        True,
-    ),
-    Transition(
-        State.AWAITING_PERMIT,
-        Event.SUE_ON_INVALIDACION,
-        Actor.TITULAR,
-        State.AWAITING_PERMIT,
-        "Ley 20.600 arts. 17 N° 8, 18 N° 7 (before Ley 21.850)",
-        ("law_before_21850", "actor_requested_invalidacion", "within_court_period"),
-        True,
-    ),
-    Transition(
-        State.DELAY_DENOUNCED,
-        Event.SUE_ON_INVALIDACION,
-        Actor.TITULAR,
-        State.DELAY_DENOUNCED,
-        "Ley 20.600 arts. 17 N° 8, 18 N° 7 (before Ley 21.850)",
-        ("law_before_21850", "actor_requested_invalidacion", "within_court_period"),
-        True,
-    ),
-    Transition(
         State.RCA_FAVOURABLE,
         Event.SUE_ON_INVALIDACION,
         Actor.TITULAR,
@@ -3705,69 +3655,6 @@ TABLE: tuple[Transition, ...] = (
         State.REVOCATION_IN_CONSULTA,
         "Ley 20.600 arts. 17 N° 8, 18 N° 7 (before Ley 21.850)",
         ("law_before_21850", "actor_requested_invalidacion", "within_court_period"),
-        True,
-    ),
-    Transition(
-        State.ADMITTED,
-        Event.SUE_ON_INVALIDACION,
-        Actor.CITIZEN,
-        State.ADMITTED,
-        "Ley 20.600 arts. 17 N° 8, 18 N° 7 (before Ley 21.850)",
-        ("law_before_21850", "actor_requested_invalidacion", "within_court_period", "actor_has_standing"),
-        True,
-    ),
-    Transition(
-        State.AWAITING_ADENDA,
-        Event.SUE_ON_INVALIDACION,
-        Actor.CITIZEN,
-        State.AWAITING_ADENDA,
-        "Ley 20.600 arts. 17 N° 8, 18 N° 7 (before Ley 21.850)",
-        ("law_before_21850", "actor_requested_invalidacion", "within_court_period", "actor_has_standing"),
-        True,
-    ),
-    Transition(
-        State.ADENDA_REVIEW,
-        Event.SUE_ON_INVALIDACION,
-        Actor.CITIZEN,
-        State.ADENDA_REVIEW,
-        "Ley 20.600 arts. 17 N° 8, 18 N° 7 (before Ley 21.850)",
-        ("law_before_21850", "actor_requested_invalidacion", "within_court_period", "actor_has_standing"),
-        True,
-    ),
-    Transition(
-        State.NEW_PARTICIPATION_ROUND,
-        Event.SUE_ON_INVALIDACION,
-        Actor.CITIZEN,
-        State.NEW_PARTICIPATION_ROUND,
-        "Ley 20.600 arts. 17 N° 8, 18 N° 7 (before Ley 21.850)",
-        ("law_before_21850", "actor_requested_invalidacion", "within_court_period", "actor_has_standing"),
-        True,
-    ),
-    Transition(
-        State.ICE_ISSUED,
-        Event.SUE_ON_INVALIDACION,
-        Actor.CITIZEN,
-        State.ICE_ISSUED,
-        "Ley 20.600 arts. 17 N° 8, 18 N° 7 (before Ley 21.850)",
-        ("law_before_21850", "actor_requested_invalidacion", "within_court_period", "actor_has_standing"),
-        True,
-    ),
-    Transition(
-        State.AWAITING_PERMIT,
-        Event.SUE_ON_INVALIDACION,
-        Actor.CITIZEN,
-        State.AWAITING_PERMIT,
-        "Ley 20.600 arts. 17 N° 8, 18 N° 7 (before Ley 21.850)",
-        ("law_before_21850", "actor_requested_invalidacion", "within_court_period", "actor_has_standing"),
-        True,
-    ),
-    Transition(
-        State.DELAY_DENOUNCED,
-        Event.SUE_ON_INVALIDACION,
-        Actor.CITIZEN,
-        State.DELAY_DENOUNCED,
-        "Ley 20.600 arts. 17 N° 8, 18 N° 7 (before Ley 21.850)",
-        ("law_before_21850", "actor_requested_invalidacion", "within_court_period", "actor_has_standing"),
         True,
     ),
     Transition(

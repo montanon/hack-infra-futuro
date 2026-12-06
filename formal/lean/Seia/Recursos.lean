@@ -29,11 +29,16 @@ def recursoStates : List State :=
   State.all.filter fun s =>
     s.phase ≥ 2 && !s.terminal && s != .earlyTerminated && s != .reposicionPending
 
-/-- The proponent, and a third party with standing. -/
-def parties (e : Event) (src : String) (guards : List String) (inferred := false) :
-    List Transition :=
-  stays recursoStates e .titular src guards inferred ++
-  stays recursoStates e .citizen src (guards ++ ["actor_has_standing"]) inferred
+/-- The recurso states in which the project has an RCA: the claim to the Tribunal against an
+invalidación decision is against an RCA (Ley 20.600 art. 17 N° 8; HIF-174). -/
+def rcaStates : List State :=
+  recursoStates.filter fun s => s.phase ≥ 4 || s == .rcaFavourable || s == .rcaUnfavourable
+
+/-- The proponent, and a third party with standing, in `states`. -/
+def parties (e : Event) (src : String) (guards : List String) (inferred := false)
+    (states := recursoStates) : List Transition :=
+  stays states e .titular src guards inferred ++
+  stays states e .citizen src (guards ++ ["actor_has_standing"]) inferred
 
 def recursos : List Transition :=
   -- invalidación: requested by a party, opened and heard, decided by the SEA
@@ -42,7 +47,8 @@ def recursos : List Transition :=
   stays recursoStates .rejectInvalidacion .sea "Ley 19.880 art. 53" ++
   -- before Ley 21.850 only: the claim to the Tribunal Ambiental against that decision
   parties .sueOnInvalidacion "Ley 20.600 arts. 17 N° 8, 18 N° 7 (before Ley 21.850)"
-    ["law_before_21850", "actor_requested_invalidacion", "within_court_period"] (inferred := true) ++
+    ["law_before_21850", "actor_requested_invalidacion", "within_court_period"] (inferred := true)
+    (states := rcaStates) ++
   -- reposición: filed within 5 días, decided within 30 by the body that issued the act
   parties .fileReposicion "Ley 19.880 art. 59" ["within_reposicion_period"] ++
   stays recursoStates .rejectReposicion .sea "Ley 19.880 art. 59"
