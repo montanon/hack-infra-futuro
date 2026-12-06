@@ -374,10 +374,20 @@ def test_an_admission_filed_after_the_reclamacion_still_counts_for_it(tmp_path: 
 
 def test_an_admission_in_one_appeal_does_not_admit_another(tmp_path: Path) -> None:
     write_manifest(tmp_path, "100.txt", EIA_TO_RCA)
-    other = [
-        "## 901 Recurso de Reclamación; appeals tab: filed 02/09/2024, Resuelto (Rechazado)",
+    appeals = [
+        "## 900 Recurso de Reclamación; appeals tab: filed 01/09/2024, En trámite",
+        row(1, "Recurso de reclamación", "01/09/2024 10:00:00"),
+        "## 901 Recurso de Reclamación; appeals tab: filed 02/09/2024, En trámite",
         row(1, "Recurso de reclamación", "02/09/2024 10:00:00"),
+        row(2, "Resolución admite a trámite recurso de reclamación", "10/09/2024 10:00:00"),
     ]
-    data = write_manifest(tmp_path, "100-recursos.txt", [*reclamacion("Rechazado"), *other])
-    report = replay("100", read_case(data, "100"), kind="eia", rca=Outcome.FAVOURABLE)
-    assert report.asserted["actor_has_standing"] == 1
+    report = replay(
+        "100",
+        read_case(write_manifest(tmp_path, "100-recursos.txt", appeals), "100"),
+        kind="eia",
+        rca=Outcome.FAVOURABLE,
+    )
+    [unadmitted] = report.rejections  # 900: no admission in its own group, though 901 has one
+    assert unadmitted.date == "2024-09-01"
+    assert "actor_has_standing" in unadmitted.reason
+    assert report.final_state is State.RECLAMACION_ON_FAVOURABLE  # 901, admitted, was accepted

@@ -111,7 +111,7 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
     state = State.TO_BE_FILED
     base = frozenset({"is_dia" if kind == "dia" else "is_eia"})
     open_participation: Counter[str] = Counter()
-    admitted = {d.group for d in docs if d.part == "recursos" and ADMITS.match(d.doc_type)}
+    admitted = {(d.part, d.group) for d in docs if d.part == "recursos" and ADMITS.match(d.doc_type)}
     for n, doc in enumerate(docs, start=1):
         mapping = classify(doc, kind)
         if isinstance(mapping, Skip):
@@ -128,7 +128,7 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
         if mapping.closes:
             open_participation[mapping.closes] -= 1  # a closing document closes before its guard is checked
         closed = {"participation_closed"} if not +open_participation else set()
-        asserts = mapping.asserts | (mapping.if_admitted if doc.group in admitted else frozenset())
+        asserts = mapping.asserts | (mapping.if_admitted if (doc.part, doc.group) in admitted else frozenset())
         facts = frozenset(base | asserts | closed)
         if mapping.opens:
             open_participation[mapping.opens] += 1

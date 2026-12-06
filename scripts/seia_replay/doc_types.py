@@ -16,7 +16,8 @@ A rule maps a document to one of:
 A fact a `Step` asserts is taken from the record, not checked: an ICSARA's existence asserts a
 round was left. A reclamación's standing and timeliness come from SEA's admission of it ("admite a
 trámite", `ADMITS`) anywhere in its appeal group, not from the appeal existing: the period runs
-from notification to each claimant, which the record does not hold (HIF-128). Those guards cannot
+from notification to each claimant, which the record does not hold (HIF-128). One admission
+covers every reclamación in its group; the record does not pair them, and the report counts each. Those guards cannot
 reject once asserted, so the report counts, per case, every guard asserted instead of checked.
 """
 
@@ -225,9 +226,10 @@ RULES: tuple[Rule, ...] = (
         appeal_kind=r"Reclamaci.*\(Rechazado\)",
     ),
     Rule(r"^Acuerdo Comit. de Ministros$", NO_OUTCOME, scope="appeal", appeal_kind="Reclamaci"),
+    Rule(ADMITS.pattern, Skip("SEA admits the reclamación; its standing and period then hold"), scope="appeal"),
     Rule(
         r"^(Acta N.\s?\d|Convocatoria a sesi.n |Desistimiento$|Informe del OAECCA$|Notificaci.n Diario Oficial$"
-        r"|Oficio solicita informe |Resoluci.n admite a tr.mite recurso de reclamaci.n$|Resoluci.n final$"
+        r"|Oficio solicita informe |Resoluci.n final$"
         r"|Resoluci.n se pronuncia sobre presentaci.n que indica$)",
         INSIDE_ACT,
         scope="appeal",
