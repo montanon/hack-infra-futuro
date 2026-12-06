@@ -13,9 +13,9 @@ The repository is **public under MIT**: everything you commit is published.
 
 ## 1. Start of every session
 
-1. Tasks live in Linear (`list_issues`, `[J1]`..`[J3]`): pick one unassigned, not In Progress,
-   not blocked, and **set it In Progress and assign yourself before code**. Read it
-   (`get_issue`, `list_comments`). No issue, no code (section 2).
+1. Tasks live in Linear (`list_issues`, `[J1]`..`[J3]`): take one unassigned or handed to you,
+   not In Progress, not blocked. **Before code: In Progress, assign yourself, `Started:`
+   comment** (rule 11); re-read to confirm; read its comments. No issue, no code.
 2. `git status` and `git log --oneline -5`: know which branch you are on and what is unpushed.
    Never start work on `main`, `dev` or a personal branch: branch from `origin/<person>`, where
    `<person>` is `git config hif.person` (ask the person if it is empty) (ADR-0013).
@@ -155,7 +155,7 @@ confidence when you answer. When it is missing or stale, use `corpus-ingest`.
 
 ## 10. Several agents at once
 
-- **One agent, one issue, one branch.** Never take an In Progress issue.
+- **One agent, one issue, one branch.**
 - **See who is doing what**: `make who` lists the open PRs by person; a SessionStart hook
   puts the same list in your context. Check it before picking work (ADR-0015).
 - **Never commit to another agent's branch** unless its owner hands it over in Linear.
