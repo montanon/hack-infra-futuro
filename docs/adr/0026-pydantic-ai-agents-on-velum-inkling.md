@@ -3,6 +3,7 @@
 - Date: 2026-12-06
 - Linear: HIF-109
 
+- Amended 2026-12-06 by [ADR-0035](0035-agents-call-models-through-the-responses-api.md) (HIF-147): agents call models through the Responses API, not Chat Completions, and OpenAI's GPT-6 Luna (about 1M tokens of context, 128k output) is allowed beside Inkling as a second endpoint configuration of the same model layer.
 - Accepted 2026-12-06 (HIF-186): implemented in `apps/platform/api/platform_api/services/llm.py` and `api/llm.py`, tested by `tests/platform/test_llm.py`. No route runs an agent on `dev` yet (HIF-147).
 ## Context
 - The hackathon gives every participant unlimited tokens on Velum Labs' **Inkling 2 Mini** for the
@@ -20,8 +21,8 @@
 We will build agents with **Pydantic AI** (`pydantic-ai-slim[openai]`), and every agent will get its
 model from `platform_api.services.llm`:
 
-- Inkling over **Chat Completions** through `OpenAICompatibleProvider`, configured by
-  `VelumSettings` (`PLATFORM_VELUM_*`).
+- Inkling through `OpenAICompatibleProvider`, configured by `VelumSettings` (`PLATFORM_VELUM_*`).
+  The API surface (the Responses API) and the second endpoint (GPT-6 Luna) are set by ADR-0035.
 - Transient failures (408, 409, 429, 5xx, timeouts, dropped connections) are retried by the OpenAI
   SDK with backoff that honours `Retry-After`, up to `max_retries`; other 4xx fail at once.
 - Optional fallback models answer only for transient failures (`TRANSIENT_FAILURES`), so a bad key or
@@ -33,9 +34,7 @@ model from `platform_api.services.llm`:
   and fallback would be ours to write and test; Pydantic AI already does them with the same SDK.
 - **LangChain / LangGraph**: a larger surface and its own message and output types; output
   validation is not built on the Pydantic models we already use, and we need no graph runtime.
-- **The Responses API instead of Chat Completions**: Velum's guide calls it preferred, but Pydantic
-  AI's Responses model relies on OpenAI-only features (stored responses, encrypted reasoning) that a
-  compatible server may not implement. Chat Completions is the most widely implemented surface.
+- The choice between Chat Completions and the Responses API is ADR-0035's.
 
 ## Consequences
 - Agents are one call: `velum_agent(settings, client, OutputType, instructions)`. The caller owns

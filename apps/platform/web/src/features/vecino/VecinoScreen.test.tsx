@@ -2,12 +2,16 @@ import { renderWithQuery } from "@hif/web/testing";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { CASE, CLOSED, OPEN, openCase, STEP, UPCOMING, withWindows } from "./testFixtures";
+import { CASE, CLOSED, OPEN, openCase, PROJECT, STEP, UPCOMING, withWindows } from "./testFixtures";
 import { VecinoScreen } from "./VecinoScreen";
 
 const client = vi.hoisted(() => ({
   getCase: vi.fn(),
+  getProject: vi.fn(),
+  listCaseDocuments: vi.fn(),
   listCases: vi.fn(),
+  isFollowingCase: vi.fn(),
+  setFollowingCase: vi.fn(),
   newIdempotencyKey: vi.fn(),
 }));
 const participation = vi.hoisted(() => ({
@@ -24,7 +28,14 @@ beforeEach(() => {
   client.newIdempotencyKey.mockImplementation(() => `key-${String(++keys)}`);
   client.getCase.mockResolvedValue(CASE);
   participation.getCaseParticipation.mockResolvedValue(withWindows([CLOSED, OPEN]));
+  client.getProject.mockResolvedValue(PROJECT);
 });
+
+/** Opens a tab of the case and returns its panel. */
+async function tab(name: string) {
+  fireEvent.click(await screen.findByRole("tab", { name }));
+  return screen.getByRole("tabpanel");
+}
 
 afterEach(() => {
   window.history.replaceState(null, "", "/");
@@ -80,7 +91,9 @@ describe("the vecino home", () => {
       limit: 100,
     });
     expect(window.location.search).toBe("?screen=vecino&caso=14");
-    expect(await screen.findByRole("heading", { name: "Línea Sintética" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Línea Sintética", level: 1 })
+    ).toBeInTheDocument();
     expect(client.getCase).toHaveBeenCalledWith(14, "citizen");
   });
 
@@ -91,6 +104,29 @@ describe("the vecino home", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Ver el proyecto" }));
 
     expect(window.location.search).toBe("?screen=vecino&caso=14");
+  });
+
+  it("puts the app's workspace under a compact featured card, and opens a case from it", async () => {
+    seeded([14]);
+    window.history.replaceState(null, "", "/?screen=vecino");
+    renderWithQuery(
+      <VecinoScreen
+        workspace={(open) => (
+          <button
+            type="button"
+            onClick={() => {
+              open(7);
+            }}
+          >
+            Fila 7
+          </button>
+        )}
+      />
+    );
+    expect(await screen.findByRole("button", { name: "Ver el proyecto" })).toBeEnabled();
+    expect(screen.queryByRole("heading", { name: "Proyectos que te afectan" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Fila 7" }));
+    expect(window.location.search).toBe("?screen=vecino&caso=7");
   });
 
   it("says so when Kimal has no simulation yet", async () => {
@@ -125,49 +161,111 @@ describe("the vecino home", () => {
 });
 
 describe("a case for a neighbour", () => {
-  it("shows its stage in plain Spanish, the next deadline and the timeline", async () => {
+  it("opens on Resumen: what it is, where it passes, where it stands, taking part", async () => {
     openCase();
     renderWithQuery(<VecinoScreen />);
 
-    expect(await screen.findByRole("heading", { name: "Línea Sintética" })).toBeInTheDocument();
-    expect(
-      await screen.findByRole("heading", { name: "En evaluación ambiental", level: 2 })
-    ).toBeInTheDocument();
+    const tabs = await screen.findAllByRole("tab");
+    expect(tabs.map((t) => t.textContent)).toEqual(["Resumen", "Participa", "Historia"]);
+    expect(screen.getByRole("tab", { name: "Resumen" })).toHaveAttribute("aria-selected", "true");
     expect(client.getCase).toHaveBeenCalledWith(5, "citizen");
-    const deadline = screen.getByRole("group", { name: "Próximo plazo" });
-    expect(deadline).toHaveTextContent(
-      "La participación ciudadana cierra el 20 de diciembre de 2026"
+
+    const what = await screen.findByRole("region", { name: "¿Qué es?" });
+    expect(what).toHaveTextContent("Estudio de Impacto Ambiental (EIA)");
+    expect(what).toHaveTextContent(
+      "Líneas de transmisión eléctrica de alto voltaje, de Transmisora Sintética S.A. Inversión US$ 1.480 millones."
     );
-    const timeline = screen.getByRole("list", { name: "Historia del proyecto" });
-    expect(within(timeline).getByText("El SEA acogió el proyecto a trámite")).toBeInTheDocument();
-    expect(within(timeline).getByText("SEA · RSEIA art. 31")).toBeInTheDocument();
-    expect(within(timeline).getByText("31 oct 2023")).toBeInTheDocument();
+    expect(within(what).getByRole("link", { name: "Ver fuente" })).toHaveAttribute(
+      "href",
+      "https://seia.sea.gob.cl/expediente/1"
+    );
+    const where = screen.getByRole("region", { name: "¿Dónde pasa?" });
+    expect(where).toHaveTextContent("2 regiones · 3 comunas");
+    expect(within(where).getByRole("link", { name: "Buscar en el mapa" })).toHaveAttribute(
+      "href",
+      "?screen=mapa"
+    );
+    expect(screen.getByRole("region", { name: "¿En qué va?" })).toHaveTextContent(
+      "En evaluación ambiental"
+    );
+    expect(screen.getByRole("region", { name: "¿Puedo participar?" })).toHaveTextContent(
+      "Sí, hasta el 20 de diciembre de 2026, inclusive."
+    );
+    expect(screen.getByText(/Lo fijará la Resolución de Calificación Ambiental/)).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Escribir mi observación" }));
+    expect(screen.getByRole("tab", { name: "Participa" })).toHaveAttribute("aria-selected", "true");
+    expect(await screen.findByRole("form", { name: /Observación para/ })).toBeInTheDocument();
   });
 
-  it("marks a simulation and shows an assumption row's legal source", async () => {
-    client.getCase.mockResolvedValue({
-      ...CASE,
-      mode: "simulation",
-      history: [
+  it("leaves out the facts the API does not have", async () => {
+    client.getProject.mockResolvedValue({
+      ...PROJECT,
+      regions: [],
+      comunas: [],
+      expedientes: [
         {
-          ...STEP,
-          kind: "assumption",
-          event: null,
-          actor: null,
-          to_state: null,
-          from_state: "admitted",
-          legal_source: "Se asume admitido: Res. 20239900150",
+          ...PROJECT.expedientes[0],
+          instrument: null,
+          typology_name: null,
+          titular_name: null,
+          investment_usd: null,
+          url: null,
         },
       ],
     });
+    client.getCase.mockResolvedValue({ ...CASE, history: [] });
     openCase();
     renderWithQuery(<VecinoScreen />);
-    expect(await screen.findByText("Simulación")).toBeInTheDocument();
-    const timeline = screen.getByRole("list", { name: "Historia del proyecto" });
-    expect(within(timeline).getByText("Se asume admitido: Res. 20239900150")).toBeInTheDocument();
+    await screen.findByRole("region", { name: "¿En qué va?" });
+    expect(screen.queryByRole("region", { name: "¿Qué es?" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "¿Dónde pasa?" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Ver fuente" })).toBeNull();
+    expect(screen.queryByText(/sin dato/i)).toBeNull();
   });
 
-  it("names a step that stays in its state by its event, not as a repeat", async () => {
+  it("passes the instrument and the mode to Participa", async () => {
+    client.getCase.mockResolvedValue({ ...CASE, mode: "simulation" });
+    openCase();
+    renderWithQuery(<VecinoScreen />);
+    const panel = await tab("Participa");
+    expect(await within(panel).findByText("Esto es un ejercicio")).toBeInTheDocument();
+    expect(within(panel).getAllByText(/Ley 19\.300/).length).toBeGreaterThan(0);
+  });
+
+  it("says a closed participation closed, with the way to the map", async () => {
+    participation.getCaseParticipation.mockResolvedValue(
+      withWindows([{ ...OPEN, status: "closed" }])
+    );
+    openCase();
+    renderWithQuery(<VecinoScreen />);
+    expect(
+      await screen.findByText("La participación cerró el 20 de diciembre de 2026.")
+    ).toBeInTheDocument();
+    const panel = await tab("Participa");
+    expect(
+      within(panel).getByText("La participación cerró el 20 de diciembre de 2026.")
+    ).toBeInTheDocument();
+    expect(
+      within(panel).getByRole("link", { name: "Buscar proyectos abiertos en el mapa" })
+    ).toHaveAttribute("href", "?screen=mapa");
+    expect(within(panel).queryByRole("form")).toBeNull();
+  });
+
+  it("reads a real expediente without taking observations", async () => {
+    client.getCase.mockResolvedValue({ ...CASE, mode: "replay" });
+    openCase();
+    renderWithQuery(<VecinoScreen />);
+    expect(
+      await screen.findByText(/Este es el expediente real: puedes leerlo completo/)
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Escribir mi observación" })).toBeNull();
+    const panel = await tab("Participa");
+    expect(within(panel).getByText(/no recibe observaciones aquí/)).toBeInTheDocument();
+    expect(within(panel).queryByRole("form")).toBeNull();
+  });
+
+  it("tells the history in plain Spanish, by event, not as a repeat", async () => {
     const closePac = {
       ...STEP,
       seq: 2,
@@ -184,44 +282,61 @@ describe("a case for a neighbour", () => {
     });
     openCase();
     renderWithQuery(<VecinoScreen />);
-    const timeline = await screen.findByRole("list", { name: "Historia del proyecto" });
+    const panel = await tab("Historia");
+    const timeline = within(panel).getByRole("list", { name: "Historia del proyecto" });
+    expect(within(timeline).getByText("El SEA acogió el proyecto a trámite")).toBeInTheDocument();
+    expect(within(timeline).getByText("SEA · RSEIA art. 31")).toBeInTheDocument();
     expect(within(timeline).getByText("Se cerró la participación ciudadana")).toBeInTheDocument();
-    expect(
-      within(timeline).queryByText("Se revisan las respuestas del titular")
-    ).not.toBeInTheDocument();
   });
 
-  it("shows loading placeholders while the case loads", () => {
-    client.getCase.mockReturnValue(new Promise(() => undefined));
-    participation.getCaseParticipation.mockReturnValue(new Promise(() => undefined));
+  it("draws the history with the app's timeline when it gives one", async () => {
     openCase();
-    renderWithQuery(<VecinoScreen />);
-    expect(screen.getAllByRole("status", { name: "Cargando" }).length).toBeGreaterThanOrEqual(2);
+    renderWithQuery(
+      <VecinoScreen timeline={(history) => <p>{`Línea de ${String(history.length)} pasos`}</p>} />
+    );
+    const panel = await tab("Historia");
+    expect(within(panel).getByText("Línea de 1 pasos")).toBeInTheDocument();
   });
 
-  it("shows an error with a retry when the case fails, and keeps the participation", async () => {
+  it("fills the app's frame with its tabs, and goes back from it", async () => {
+    openCase();
+    renderWithQuery(
+      <VecinoScreen
+        frame={({ caseId, onBack, children }) => (
+          <div>
+            <button type="button" onClick={onBack}>
+              {`Marco ${String(caseId)}`}
+            </button>
+            {children(CASE)}
+          </div>
+        )}
+      />
+    );
+    expect(await screen.findByRole("tab", { name: "Resumen" })).toBeInTheDocument();
+    expect(client.getCase).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Marco 5" }));
+    expect(window.location.search).toBe("?screen=vecino");
+  });
+
+  it("shows an error with a retry when the case fails", async () => {
     client.getCase.mockRejectedValue(new Error("No se pudo cargar el caso 5"));
     openCase();
     renderWithQuery(<VecinoScreen />);
-
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("No se pudo cargar el estado del proyecto");
+    expect(alert).toHaveTextContent("No se pudo cargar el proyecto");
     client.getCase.mockResolvedValue(CASE);
     fireEvent.click(within(alert).getByRole("button", { name: "Reintentar" }));
-    expect(
-      await screen.findByRole("heading", { name: "En evaluación ambiental", level: 2 })
-    ).toBeInTheDocument();
-    expect(screen.getByRole("form", { name: /Observación para/ })).toBeInTheDocument();
+    expect(await screen.findByRole("tab", { name: "Resumen" })).toBeInTheDocument();
   });
 
   it("shows an error when the participation fails", async () => {
     participation.getCaseParticipation.mockRejectedValue(new Error("Este caso no existe."));
     openCase();
     renderWithQuery(<VecinoScreen />);
+    const panel = await tab("Participa");
     expect(
-      await screen.findByText("No se pudo cargar la participación ciudadana")
+      await within(panel).findByText("No se pudo cargar la participación ciudadana")
     ).toBeInTheDocument();
-    expect(screen.getByText("Este caso no existe.")).toBeInTheDocument();
   });
 
   it("says so when there are no steps and no participation windows", async () => {
@@ -229,13 +344,15 @@ describe("a case for a neighbour", () => {
     participation.getCaseParticipation.mockResolvedValue(withWindows([]));
     openCase();
     renderWithQuery(<VecinoScreen />);
-    expect(await screen.findByText("Aún no hay pasos registrados")).toBeInTheDocument();
     expect(
-      await screen.findByText("Este proyecto no tiene procesos de participación registrados")
+      await screen.findByText("Este proyecto no tiene participación ciudadana registrada.")
     ).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: "Próximo plazo" })).toHaveTextContent(
-      "No hay plazos para la ciudadanía por ahora"
-    );
+    expect(
+      within(await tab("Participa")).getByText(
+        "Este proyecto no tiene participación ciudadana registrada"
+      )
+    ).toBeInTheDocument();
+    expect(within(await tab("Historia")).getByText("Aún no hay pasos registrados")).toBeVisible();
   });
 
   it("takes no observation in an open indigenous consultation", async () => {
@@ -244,80 +361,25 @@ describe("a case for a neighbour", () => {
     );
     openCase();
     renderWithQuery(<VecinoScreen />);
-    expect(await screen.findByText(/no recibe observaciones del público/)).toBeInTheDocument();
-    expect(screen.queryByRole("form")).not.toBeInTheDocument();
-    expect(
-      screen.getByText("Ahora no hay un plazo abierto para enviar observaciones")
-    ).toBeInTheDocument();
-  });
-
-  it("says an open window with no closing day is open", async () => {
-    participation.getCaseParticipation.mockResolvedValue(
-      withWindows([{ ...OPEN, closes_on: null }])
-    );
-    openCase();
-    renderWithQuery(<VecinoScreen />);
-    expect(await screen.findByRole("group", { name: "Próximo plazo" })).toHaveTextContent(
-      "La participación ciudadana está abierta, sin fecha de cierre informada"
-    );
-    expect(screen.getByRole("form", { name: /Observación para/ })).toBeInTheDocument();
+    const panel = await tab("Participa");
+    expect(await within(panel).findByText(/no recibe observaciones del público/)).toBeVisible();
+    expect(within(panel).queryByRole("form")).toBeNull();
   });
 
   it("says when participation opens when no window is open, with no form", async () => {
     participation.getCaseParticipation.mockResolvedValue(withWindows([CLOSED, UPCOMING]));
     openCase();
     renderWithQuery(<VecinoScreen />);
+    expect(await screen.findByText("Aún no: abre el 10 de enero de 2027.")).toBeInTheDocument();
+    const panel = await tab("Participa");
     expect(
-      await screen.findByText("Ahora no hay un plazo abierto para enviar observaciones")
+      within(panel).getByText("Abre el 10 de enero de 2027 y cierra el 10 de febrero de 2027.")
     ).toBeInTheDocument();
-    expect(
-      screen.getByText("Abre el 10 de enero de 2027 y cierra el 10 de febrero de 2027.")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Cerró el 5 de marzo de 2024; abrió el 5 de enero de 2024.")
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("form")).not.toBeInTheDocument();
-    expect(screen.getByRole("group", { name: "Próximo plazo" })).toHaveTextContent(
-      "La participación ciudadana abre el 10 de enero de 2027"
-    );
-  });
-
-  it("says the SEA closed the PAC early, with no deadline and no form (HIF-168)", async () => {
-    participation.getCaseParticipation.mockResolvedValue(
-      withWindows([{ ...OPEN, status: "closed", closed_by_sea: true }])
-    );
-    openCase();
-    renderWithQuery(<VecinoScreen />);
-    expect(
-      await screen.findByText(
-        "El SEA cerró esta etapa antes de su plazo; abrió el 20 de noviembre de 2026."
-      )
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Ahora no hay un plazo abierto para enviar observaciones")
-    ).toBeInTheDocument();
-    expect(screen.queryByText(/cierra el/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Abierta hasta/)).not.toBeInTheDocument();
-    expect(screen.queryByRole("form")).not.toBeInTheDocument();
-  });
-
-  it("shows the case actions the app gives it, for the open case", async () => {
-    openCase();
-    renderWithQuery(
-      <VecinoScreen caseActions={(id) => <button type="button">Seguir {String(id)}</button>} />
-    );
-    expect(await screen.findByRole("button", { name: `Seguir ${String(CASE.id)}` })).toBeEnabled();
-    expect(screen.queryByText(/Pronto/)).not.toBeInTheDocument();
-  });
-
-  it("offers no follow button when the app gives no case actions", async () => {
-    openCase();
-    renderWithQuery(<VecinoScreen />);
-    await screen.findByRole("heading", { name: "¿En qué etapa está?" });
-    expect(screen.queryByRole("button", { name: /Seguir/ })).not.toBeInTheDocument();
+    expect(within(panel).queryByRole("form")).toBeNull();
   });
 
   it("goes back to the home", async () => {
+    seeded([]);
     openCase();
     renderWithQuery(<VecinoScreen />);
     fireEvent.click(await screen.findByRole("button", { name: "← Volver" }));

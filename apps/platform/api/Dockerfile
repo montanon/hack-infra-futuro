@@ -8,6 +8,10 @@ COPY packages/db packages/db
 COPY packages/documents packages/documents
 COPY packages/similares packages/similares
 COPY apps/platform/api apps/platform/api
+# The public seed (HIF-235): `scripts/seed_public.sh` runs from this image as a one-off task. data/seed is public.
+COPY scripts scripts
+COPY data/seed data/seed
+COPY .agents/skills/corpus/seia/gold .agents/skills/corpus/seia/gold
 RUN uv sync --frozen --no-dev --package platform-api
 ENV PATH="/app/.venv/bin:$PATH"
 RUN useradd --system --uid 10001 app

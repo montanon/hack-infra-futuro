@@ -8,8 +8,8 @@ steps; each step is then taken on a stored ``replay`` case with ``cases.apply_ev
 directly, under an idempotency key derived from the document, so a second run takes no new step.
 
 It also records the case's ICSARA rounds (from the dated record) and, where the corpus gold covers a
-round, its observations by key, chapter and number. The SEA's observation text stays in the private
-submodule and is not loaded. The gold names no source organisations for Kimal, so no attributions.
+round, its observations by key, chapter and number (titled where ``chapters.py`` has the round's
+table). The SEA's observation text stays in the private submodule and is not loaded. The gold names no source organisations for Kimal, so no attributions.
 
 Kimal's two citizen-participation (PAC) windows come from the corpus
 (``.agents/skills/corpus/seia/benchmark-kimal-lo-aguirre.md``, second-hand): sent to PAC on
@@ -38,6 +38,7 @@ from hif_db.models import CaseEvent, Document, Expediente, Icsara, Observation, 
 from hif_db.service import DatabaseService
 from platform_api.services import cases
 from platform_api.services import seia_fsm_gen as fsm
+from scripts.seia_replay.chapters import CHAPTER_TITLES
 from scripts.seia_replay.manifest import SANTIAGO, Doc, read_case
 from scripts.seia_replay.replay import CASES, replay
 
@@ -200,14 +201,21 @@ def _gold_rows(path: Path) -> list[tuple[str, str, str]]:
     return [(r["obs_id"], *gold_key(r["obs_id"])) for r in rows]
 
 
-def _observations(session: Session, icsara: Icsara, gold: Path) -> int:
-    """Add the gold's observations the round lacks; the number of distinct gold observations."""
-    known = set(session.scalars(select(col(Observation.obs_key)).where(col(Observation.icsara_id) == icsara.id)))
+def _observations(session: Session, icsara: Icsara, gold: Path, titles: Mapping[str, str]) -> int:
+    """Add the gold's observations the round lacks, titled from ``titles`` (the round's corpus table, empty
+    when there is none), and title a stored row that lacks one; the number of distinct gold observations."""
+    stored = session.scalars(select(Observation).where(col(Observation.icsara_id) == icsara.id)).all()
+    for row in stored:
+        if row.chapter_title is None and row.chapter_no in titles:
+            row.chapter_title = titles[row.chapter_no]
+    known = {row.obs_key for row in stored}
     rows = _gold_rows(gold)
     for key, chapter, number in rows:
         if key not in known:
             known.add(key)  # a key repeated in the gold is added once
-            session.add(Observation(icsara_id=icsara.id, obs_key=key, chapter_no=chapter, number=number))
+            obs = Observation(icsara_id=icsara.id, obs_key=key, chapter_no=chapter, number=number)
+            obs.chapter_title = titles.get(chapter)
+            session.add(obs)
     session.flush()
     return len({key for key, _, _ in rows})
 
@@ -307,6 +315,7 @@ def seed_case(
     simulations: Mapping[str, Simulation] = SIMULATIONS,
     today: date | None = None,
     fresh_simulation: bool = False,
+    chapter_titles: Mapping[tuple[str, int], Mapping[str, str]] = CHAPTER_TITLES,
 ) -> SeedReport:
     """Replay ``expediente`` onto its stored replay case, inside the caller's transaction."""
     if expediente not in CASES:
@@ -336,7 +345,7 @@ def seed_case(
     for sequence, doc in enumerate(rounds, start=1):
         icsara = _icsara(session, stored.id, sequence, doc)
         if (path := gold.get((expediente, sequence))) is not None:
-            observations += _observations(session, icsara, path)
+            observations += _observations(session, icsara, path, chapter_titles.get((expediente, sequence), {}))
     for window in windows.get(expediente, ()):
         _window(session, stored.id, window)
     demo = simulations.get(expediente)

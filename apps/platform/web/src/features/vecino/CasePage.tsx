@@ -1,138 +1,174 @@
-import type { ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 import { QueryView } from "@hif/web/query";
-import {
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  Eyebrow,
-  Heading,
-  Notice,
-  Skeleton,
-  Stack,
-  Stat,
-  Text,
-} from "@hif/web/ui";
+import { Button, EmptyState, Heading, Notice, Skeleton, Stack, Tabs, Text } from "@hif/web/ui";
 
-import { useCase, useParticipation, type CaseEvent, type CaseParticipation } from "./data";
+import { useCase, useParticipation, useProject, type Case, type CaseEvent } from "./data";
 import { Participation } from "./Participation";
-import { nextDeadline } from "./deadlines";
-import { ACTOR, eventLabel, moment, PHASE_LABEL, STAGE, stageLabel } from "./words";
+import { ClosedParticipation, Resumen } from "./Resumen";
+import { actorLabel, describeStep, expedienteOf, instrumentOf, participationNow } from "./summary";
+import { moment } from "./words";
 
-/** One case for a neighbour: where it stands, what comes next, what happened, and how to take part. */
+/** The page around the vecino's tabs: the app's shared case frame (header, ribbon, rail). */
+export type CaseFrameSlot = (args: {
+  caseId: number;
+  onBack: () => void;
+  /**
+   * Always false: Resumen already says what the project is and where it passes, so the frame's rail
+   * keeps only the next deadline and "Ver fuente" (CaseFrame's prop of the same name).
+   */
+  projectInRail: false;
+  children: (caseData: Case) => ReactNode;
+}) => ReactNode;
+
+/** The case's history in the vecino's words, drawn by the app's shared timeline. */
+export type TimelineSlot = (history: Case["history"]) => ReactNode;
+
+/** One case for a neighbour, in the app's frame: Resumen · Participa · Historia. */
 export function CasePage({
   caseId,
   onBack,
-  actions,
+  frame = PlainFrame,
+  timeline,
 }: {
   caseId: number;
   onBack: () => void;
-  /** What the app offers on this case (following it, from the notifications feature). */
-  actions?: ReactNode;
+  frame?: CaseFrameSlot | undefined;
+  timeline?: TimelineSlot | undefined;
+}) {
+  return frame({
+    caseId,
+    onBack,
+    projectInRail: false,
+    children: (c) => <CaseTabs caseData={c} timeline={timeline} />,
+  });
+}
+
+function CaseTabs({ caseData, timeline }: { caseData: Case; timeline: TimelineSlot | undefined }) {
+  const [tab, setTab] = useState("resumen");
+  const participation = useParticipation(caseData.id);
+  const project = useProject(participation.data?.project_id ?? null);
+  const expedienteName = participation.data?.expediente_name ?? null;
+  const windows = participation.data?.windows ?? [];
+  const instrument = instrumentOf(caseData, expedienteOf(project.data, expedienteName));
+  const now = participationNow(windows);
+  const [participaHost] = useState(() => document.createElement("div"));
+
+  const participa = (
+    <QueryView
+      query={participation}
+      loading={<Skeleton lines={3} />}
+      errorTitle="No se pudo cargar la participación ciudadana"
+    >
+      {(p) =>
+        caseData.mode === "replay" ? (
+          <Notice
+            tone="info"
+            title="Este es el expediente real tal como ocurrió. Puedes leerlo completo; no recibe observaciones aquí."
+          />
+        ) : p.windows.length === 0 ? (
+          <EmptyState
+            title="Este proyecto no tiene participación ciudadana registrada"
+            description="Si el SEA abre una, aparecerá aquí con sus fechas."
+          />
+        ) : (
+          <Stack gap={4}>
+            {now.kind === "closed" && <ClosedParticipation now={now} />}
+            <Participation
+              caseId={caseData.id}
+              windows={p.windows}
+              instrument={instrument}
+              mode={caseData.mode}
+            />
+          </Stack>
+        )
+      }
+    </QueryView>
+  );
+
+  return (
+    <>
+      {createPortal(participa, participaHost)}
+      <Tabs
+        label="Secciones del proyecto"
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          {
+            id: "resumen",
+            label: "Resumen",
+            content: (
+              <Resumen
+                caseData={caseData}
+                project={project.data}
+                expedienteName={expedienteName}
+                windows={windows}
+                onParticipate={() => {
+                  setTab("participa");
+                }}
+              />
+            ),
+          },
+          { id: "participa", label: "Participa", content: <Adopt host={participaHost} /> },
+          {
+            id: "historia",
+            label: "Historia",
+            content: timeline?.(caseData.history) ?? <Timeline events={caseData.history} />,
+          },
+        ]}
+      />
+    </>
+  );
+}
+
+/**
+ * Shows a node that lives outside the tab panel. Tabs mounts only the open panel, so Participa
+ * renders once into a stable host and the panel adopts it: the draft, the idempotency key and
+ * the receipt survive a visit to another tab.
+ */
+function Adopt({ host }: { host: HTMLElement }) {
+  const adopt = useCallback(
+    (el: HTMLDivElement | null) => {
+      el?.appendChild(host);
+    },
+    [host]
+  );
+  return <div ref={adopt} />;
+}
+
+/** The frame when the app gives none: a way back, the name, and the case once it loads. */
+function PlainFrame({ caseId, onBack, children }: Parameters<CaseFrameSlot>[0]) {
+  return <PlainFrameView caseId={caseId} onBack={onBack} render={children} />;
+}
+
+function PlainFrameView({
+  caseId,
+  onBack,
+  render,
+}: {
+  caseId: number;
+  onBack: () => void;
+  render: (caseData: Case) => ReactNode;
 }) {
   const kase = useCase(caseId);
   const participation = useParticipation(caseId);
-  const project = participation.data;
-
   return (
-    <Stack gap={8}>
-      <Stack gap={2}>
-        <div>
-          <Button variant="ghost" size="sm" onClick={onBack}>
-            ← Volver
-          </Button>
-        </div>
-        <Eyebrow>Proyecto</Eyebrow>
-        <Heading level={1}>{project?.project_name ?? `Caso ${String(caseId)}`}</Heading>
-        {project?.expediente_name !== undefined &&
-          project.expediente_name !== null &&
-          project.expediente_name !== project.project_name && (
-            <Text tone="muted">{project.expediente_name}</Text>
-          )}
-      </Stack>
-
-      <QueryView query={kase} errorTitle="No se pudo cargar el estado del proyecto">
-        {(c) => (
-          <Stack gap={8}>
-            <Card
-              title="¿En qué etapa está?"
-              actions={
-                <Stack direction="row" gap={2}>
-                  {c.mode === "simulation" && <Badge tone="warning">Simulación</Badge>}
-                  <Badge tone="brand">{PHASE_LABEL[STAGE[c.state].phase]}</Badge>
-                </Stack>
-              }
-            >
-              <Stack gap={4}>
-                <Heading level={2} size="lg">
-                  {STAGE[c.state].label}
-                </Heading>
-                <NextDeadline participation={participation.data} />
-                {actions}
-              </Stack>
-            </Card>
-            <section aria-labelledby="vecino-timeline">
-              <Stack gap={4}>
-                <Heading level={2} id="vecino-timeline">
-                  Lo que ha pasado
-                </Heading>
-                <Timeline events={c.history} />
-              </Stack>
-            </section>
-          </Stack>
-        )}
+    <Stack gap={6}>
+      <div>
+        <Button variant="ghost" size="sm" onClick={onBack}>
+          ← Volver
+        </Button>
+      </div>
+      <Heading level={1}>{participation.data?.project_name ?? "Proyecto"}</Heading>
+      <QueryView query={kase} errorTitle="No se pudo cargar el proyecto">
+        {render}
       </QueryView>
-
-      <section aria-labelledby="vecino-participation">
-        <Stack gap={4}>
-          <Heading level={2} id="vecino-participation">
-            Participa
-          </Heading>
-          <QueryView
-            query={participation}
-            loading={<Skeleton lines={3} />}
-            isEmpty={(p) => p.windows.length === 0}
-            empty={
-              <EmptyState
-                title="Este proyecto no tiene procesos de participación registrados"
-                description="Si el SEA abre uno, aparecerá aquí con sus fechas."
-              />
-            }
-            errorTitle="No se pudo cargar la participación ciudadana"
-          >
-            {(p) => <Participation caseId={caseId} windows={p.windows} />}
-          </QueryView>
-        </Stack>
-      </section>
     </Stack>
   );
 }
 
-function NextDeadline({ participation }: { participation: CaseParticipation | undefined }) {
-  if (participation === undefined) return null;
-  const next = nextDeadline(participation.windows);
-  return (
-    <Stat label="Próximo plazo" value={next ?? "No hay plazos para la ciudadanía por ahora"} />
-  );
-}
-
-function describe(event: CaseEvent): string {
-  switch (event.kind) {
-    case "step":
-      // By the event, not the target state: a step that stays in its state (closing a
-      // participation round) would otherwise read as a repeat of the row before it.
-      return (
-        (event.event === null ? null : eventLabel(event.event)) ??
-        (event.to_state === null ? "Avanzó de etapa" : stageLabel(event.to_state))
-      );
-    case "rejection":
-      return "Se intentó un paso que la ley no permite en esta etapa";
-    default:
-      return `El registro empieza en: ${stageLabel(event.from_state)}`;
-  }
-}
-
+/** The plain history, when the app gives no shared timeline. */
 function Timeline({ events }: { events: CaseEvent[] }) {
   if (events.length === 0) {
     return (
@@ -152,13 +188,12 @@ function Timeline({ events }: { events: CaseEvent[] }) {
                 {moment(e.occurred_at)}
               </Text>
             )}
-            <Text>{describe(e)}</Text>
+            <Text>{describeStep(e)}</Text>
             <Text tone="muted" size="sm">
-              {[e.actor === null ? null : (ACTOR[e.actor] ?? e.actor), e.legal_source]
+              {[e.actor === null ? null : actorLabel(e.actor), e.legal_source]
                 .filter((part) => part !== null)
                 .join(" · ")}
             </Text>
-            {e.kind === "rejection" && <Notice tone="info" title="Este paso no cambió la etapa" />}
           </Stack>
         </div>
       ))}

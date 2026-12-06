@@ -1,12 +1,12 @@
-import { renderWithQuery } from "@hif/web/testing";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { CaseView } from "./CaseView";
-import { AWAITING, IN_REVIEW, UPLOADED } from "./fixtures";
+import { AWAITING, ICSARA, UPLOADED } from "./fixtures";
+import { renderCase } from "./testRender";
 
 const api = vi.hoisted(() => ({
   getCase: vi.fn(),
+  getProject: vi.fn(),
   listCaseIcsaras: vi.fn(),
   listCaseDocuments: vi.fn(),
   uploadCaseDocument: vi.fn(),
@@ -14,10 +14,14 @@ const api = vi.hoisted(() => ({
   newIdempotencyKey: vi.fn(() => "key-1"),
 }));
 vi.mock("@/api/client", () => api);
+const participation = vi.hoisted(() => ({ getCaseParticipation: vi.fn() }));
+vi.mock("@/api/participation", () => participation);
+
+const EXPEDIENTE = "https://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?id_expediente=1";
 
 function open() {
   const onBack = vi.fn();
-  renderWithQuery(<CaseView caseId={42} title="Línea Kimal – Lo Aguirre" onBack={onBack} />);
+  renderCase(onBack);
   return onBack;
 }
 
@@ -29,115 +33,116 @@ describe("CaseView", () => {
   beforeEach(() => {
     for (const fn of Object.values(api)) fn.mockReset();
     api.newIdempotencyKey.mockReturnValue("key-1");
+    participation.getCaseParticipation.mockResolvedValue({
+      project_id: 5,
+      expediente_name: "Línea Kimal – Lo Aguirre",
+    });
+    api.getProject.mockResolvedValue({
+      expedientes: [{ name: "Línea Kimal – Lo Aguirre", url: EXPEDIENTE }],
+    });
+    api.listCaseIcsaras.mockResolvedValue([ICSARA]);
     window.localStorage.clear();
   });
 
-  it("asks for the case as the titular and shows its state, moves with their article, and history", async () => {
+  it("asks for the case as the titular and has the four tabs, landing on «Ahora te toca»", async () => {
     api.getCase.mockResolvedValue(AWAITING);
     open();
 
-    expect(
-      await screen.findByText("ICSARA emitido: debes presentar la Adenda")
-    ).toBeInTheDocument();
+    const tabs = await screen.findAllByRole("tab");
+    expect(tabs.map((t) => t.textContent)).toEqual([
+      "Ahora te toca",
+      "Preguntas del SEA (ICSARA)",
+      "Historia",
+      "Documentos",
+    ]);
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
     expect(api.getCase).toHaveBeenCalledWith(42, "titular");
-    expect(screen.getByText("Simulación")).toBeInTheDocument();
-    const moves = screen.getByRole("list", { name: "Lo que puedes hacer ahora" });
-    expect(within(moves).getByText("Presentar la Adenda")).toBeInTheDocument();
-    expect(within(moves).getByText("RSEIA art. 38")).toBeInTheDocument();
-    expect(within(moves).getByText("Ley 19.880 art. 42")).toBeInTheDocument();
-    const history = screen.getByRole("list", { name: "Historia del caso" });
-    const steps = within(history).getAllByRole("listitem");
-    expect(steps).toHaveLength(3);
-    expect(steps[0]).toHaveTextContent("El caso se toma desde su ingreso al SEIA.");
-    expect(steps[1]).toHaveTextContent("Admitir a trámite · SEA → Admitido a evaluación");
-    expect(steps[2]).toHaveTextContent("RSEIA arts. 38, 50");
-    // The step's legal date, not when the platform recorded it.
-    expect(steps[2]).toHaveTextContent("20 nov 2026");
   });
 
-  it("names every move and what it still waits on in Spanish, never the kernel's words", async () => {
-    api.getCase.mockResolvedValue({
-      ...AWAITING,
-      enabled: [
-        {
-          event: "publish_radio_notices",
-          to_state: "admitted",
-          legal_source: "RSEIA art. 88",
-          missing_guards: ["decision_period_lapsed"],
-          inferred: false,
-        },
-      ],
+  it("leads with the Adenda and sums up the ICSARA: loaded, answered and its deadline", async () => {
+    api.getCase.mockResolvedValue(AWAITING);
+    window.localStorage.setItem("hif.titular.adenda.42.7", JSON.stringify({ "101": "Listo." }));
+    open();
+
+    expect(await screen.findByText("2 observaciones cargadas · 1 respondidas")).toBeInTheDocument();
+    expect(screen.getByText("Adenda vence el 15 de febrero de 2027")).toBeInTheDocument();
+    expect(screen.getByText("Presentar la Adenda")).toBeInTheDocument();
+    expect(screen.getByText("RSEIA art. 38")).toBeInTheDocument();
+  });
+
+  it("opens the ICSARA tab from «Ir a responder el ICSARA»", async () => {
+    api.getCase.mockResolvedValue(AWAITING);
+    open();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Ir a responder el ICSARA" }));
+    expect(screen.getByRole("tab", { name: "Preguntas del SEA (ICSARA)" })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
+    expect(await screen.findByText("ICSARA N° 1")).toBeInTheDocument();
+  });
+
+  it("keeps «Presentar la Adenda» reachable when no observation is loaded (gap B)", async () => {
+    api.getCase.mockResolvedValue(AWAITING);
+    api.listCaseIcsaras.mockResolvedValue([{ ...ICSARA, observations: [] }]);
+    api.uploadCaseDocument.mockResolvedValue(UPLOADED);
+    api.applyCaseEvent.mockResolvedValue({
+      ok: true,
+      case: { ...AWAITING, state: "adenda_review", enabled: [] },
     });
     open();
 
-    const moves = await screen.findByRole("list", { name: "Más adelante" });
-    expect(within(moves).getByText("Publicar avisos radiales")).toBeInTheDocument();
     expect(
-      within(moves).getByText("Antes falta: que venza el plazo para decidir")
+      await screen.findByText("El SEA emitió el ICSARA; sus observaciones no están cargadas.")
     ).toBeInTheDocument();
-    expect(moves).not.toHaveTextContent(/Publish|_/);
+    expect(
+      screen.getByRole("link", { name: "Texto oficial: ver el ICSARA en el expediente" })
+    ).toHaveAttribute("href", EXPEDIENTE);
+    const bar = screen.getByRole("region", { name: "Presentar la Adenda" });
+    fireEvent.change(within(bar).getByLabelText("PDF de la Adenda"), {
+      target: { files: [pdf()] },
+    });
+    fireEvent.click(within(bar).getByRole("button", { name: "Presentar la Adenda" }));
+
+    expect(await screen.findByText("Adenda presentada")).toBeInTheDocument();
+    expect(api.applyCaseEvent).toHaveBeenCalledWith(42, {
+      event: "file_adenda",
+      actor: "titular",
+      idempotency_key: "key-1",
+    });
   });
 
-  it("lists the moves the titular can take now first, and folds the later ones away", async () => {
-    const later = (event: "file_reposicion" | "sue_in_tribunal", guard: string) => ({
-      event,
-      to_state: "reposicion_pending" as const,
-      legal_source: "Ley 19.300 art. 20",
-      missing_guards: [guard],
-      inferred: false,
-    });
-    api.getCase.mockResolvedValue({
-      ...AWAITING,
-      enabled: [
-        later("file_reposicion", "within_reclamacion_period"),
-        AWAITING.enabled[0]!,
-        later("sue_in_tribunal", "within_court_period"),
-      ],
-    });
+  it("says when it is not the titular's turn", async () => {
+    api.getCase.mockResolvedValue({ ...AWAITING, state: "adenda_review", enabled: [] });
     open();
 
-    const now = await screen.findByRole("list", { name: "Lo que puedes hacer ahora" });
-    expect(within(now).getAllByRole("listitem")).toHaveLength(1);
-    expect(within(now).getByText("Presentar la Adenda")).toBeInTheDocument();
-    expect(now).not.toHaveTextContent("Antes falta");
-    const disclosure = screen.getByText("Más adelante (2)").closest("details");
-    expect(disclosure).not.toHaveAttribute("open");
-    const folded = within(disclosure!).getByRole("list", { name: "Más adelante" });
-    expect(within(folded).getByText("Presentar recurso de reposición")).toBeInTheDocument();
-    expect(within(folded).getByText("Reclamar ante el Tribunal Ambiental")).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        "Ahora no te toca actuar. El caso espera al SEA. Te avisaremos cuando cambie."
+      )
+    ).toBeInTheDocument();
   });
 
-  it("says it is not the titular's turn when every move still waits on something", async () => {
-    api.getCase.mockResolvedValue({
-      ...AWAITING,
-      enabled: [{ ...AWAITING.enabled[0]!, missing_guards: ["adenda_deadline_lapsed"] }],
-    });
-    open();
+  it("shows the history the wiring gives, or its own list of steps", async () => {
+    api.getCase.mockResolvedValue(AWAITING);
+    renderCase(vi.fn(), (c) => <p>Historia con {c.history.length} pasos</p>);
 
-    expect(await screen.findByText("Ahora no te toca actuar")).toBeInTheDocument();
-    expect(screen.getByText("Más adelante (1)")).toBeInTheDocument();
-  });
-
-  it("says when it is not the titular's turn instead of an empty list", async () => {
-    api.getCase.mockResolvedValue(IN_REVIEW);
-    open();
-
-    expect(await screen.findByText("Ahora no te toca actuar")).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("tab", { name: "Historia" }));
+    expect(screen.getByText("Historia con 3 pasos")).toBeInTheDocument();
   });
 
   it("shows a case that failed to load as an error with a retry", async () => {
-    api.getCase.mockRejectedValue(new Error("Could not load case 42"));
+    api.getCase.mockRejectedValue(new Error("Este caso no existe."));
     open();
 
     expect(await screen.findByText("No se pudo cargar el caso")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
   });
 
   it("goes back to the list", async () => {
     api.getCase.mockResolvedValue(AWAITING);
     const onBack = open();
 
-    fireEvent.click(await screen.findByRole("button", { name: "← Mis proyectos" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Mis proyectos" }));
     expect(onBack).toHaveBeenCalled();
   });
 });
@@ -145,6 +150,8 @@ describe("CaseView", () => {
 describe("the case's documents", () => {
   beforeEach(() => {
     for (const fn of Object.values(api)) fn.mockReset();
+    participation.getCaseParticipation.mockRejectedValue(new Error("sin participación"));
+    api.listCaseIcsaras.mockResolvedValue([]);
     window.localStorage.clear();
   });
 

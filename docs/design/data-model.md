@@ -788,8 +788,9 @@ Each fact table has a full natural key, so its importer upserts and never checks
 | `gold_item` | `gold_set_id`, `item_key` (the CSV's row key: `R1-C1-001`, `021/i1`), `observation_id` (null when the item is not an observation: a letter item with no match, a PAC answer), `chapter_no`, `label`, `kind` (set exactly on `pre_filing_detectable` rows), `evidence_refs TEXT[]`, `confidence`, `passes`, `attributes` (task-specific vocabulary columns: `first_label`, `blind_kind`, `thread`, ...; never notes or the annotator) | NK `(gold_set_id, item_key)` |
 | `gold_link` | `gold_item_id`, `relation` (`attributed_to`, `parent_observation`, `answered_by`, `matches_observation`), `target_type` (`organization`, `observation`, `document`, `gold_item`), `target_key` (text id), `strength` (`exact`, `partial`) | NK `(gold_item_id, relation, target_type, target_key)` |
 | `checker` | `slug`, `version`, `description` | NK `(slug, version)` |
-| `checker_run` | `checker_id`, `expediente_id`, `case_id`, `model`, `params JSONB`, `status` (`queued`, `running`, `succeeded`, `failed`), `findings_sha256` (set exactly when succeeded), `cost_usd NUMERIC(12,4)`, `tokens_in`, `tokens_out` (final totals) | index `(expediente_id, created_at)` |
-| `checker_run_attempt` | `checker_run_id`, `attempt_no`, `lease_until`, `tokens_in`, `tokens_out`, `checkpoint JSONB`, `started_at`, `finished_at`, `error` | NK `(checker_run_id, attempt_no)`; partial UNIQUE `checker_run_id WHERE finished_at IS NULL` (one attempt holds the lease) |
+| `checker_run` | `checker_id`, `expediente_id` or `project_id` (exactly one: CHECK `num_nonnulls(project_id, expediente_id) = 1`), `case_id`, `model`, `params JSONB`, `status` (`queued`, `running`, `succeeded`, `failed`, `cancelled`), `findings_sha256` (set exactly when succeeded), `cost_usd NUMERIC(12,4)`, `tokens_in`, `tokens_out` (final totals), `token_budget BIGINT` (default 3,000,000, CHECK `> 0`), `summary TEXT` (the evaluation's 2-3 sentence ICSARA synthesis, null until written) | index `(expediente_id, created_at)`; index `(project_id, created_at)` |
+| `checker_run_attempt` | `checker_run_id`, `attempt_no`, `lease_until`, `lease_owner` (the worker, `hostname-pid`; non-empty), `tokens_in`, `tokens_out`, `checkpoint JSONB`, `started_at`, `finished_at`, `error` (null, or one of `budget_exceeded`, `run_timeout`, `invalid_output`, `model_unavailable`, `lease_expired`, `input_unavailable`, `internal_error`, `released`, `cancelled`) | NK `(checker_run_id, attempt_no)`; partial UNIQUE `checker_run_id WHERE finished_at IS NULL` (one attempt holds the lease) |
+| `model_response` | `checker_run_attempt_id`, `response_id` (OpenAI's `resp_...`, non-empty), `status` (`queued`, `in_progress`, `completed`, `failed`, `cancelled`, `incomplete`), `tokens_in`, `tokens_out`, `history JSONB` (the messages that resume the poll), `response JSONB` (the model's response, set exactly when completed) | NK `response_id` |
 | `checker_run_input` | `checker_run_id`, `document_file_id`, `blob_id`, `parse_run_id` (D10: composite FKs to `document_file (id, blob_id)` and `parse_run (id, blob_id)`) | PK `(checker_run_id, document_file_id)` |
 | `finding` | `checker_run_id`, `finding_key` (`f1`), `refs TEXT[]` (CHECK 1-5 non-empty elements), `summary`, `kind` (the gold's `detect_kind` vocabulary), `chapter_no` (as `observation.chapter_no`), `attributes` | NK `(checker_run_id, finding_key)`; index `(checker_run_id, chapter_no)` |
 | `run_score` | `checker_run_id`, `gold_set_id`, `scorer_version`, `gold_total`, `caught`, `noise`, `total_findings`, `scored_at` | NK `(checker_run_id, gold_set_id, scorer_version)` |
@@ -807,6 +808,14 @@ Each fact table has a full natural key, so its importer upserts and never checks
   gold item (SEA's observation split in parts); a repeat is kept with `credited = false`. The
   loader (`hif_db.gold`) loads `st5-icsara1`, `st5-icsara2` and `kimal-icsara1`: keys, chapters,
   labels and locators, never notes or SEA text.
+- **Completed for the SEIA evaluator in HIF-233** (migration `0019`). A titular can evaluate a project
+  before filing, so a run belongs to an expediente or to a project, never both: a filed project's run
+  names the expediente, which already names its project. `cancelled` joins the run statuses. An
+  attempt records who holds its lease, and its `error` is the evaluator's code (`released` and
+  `cancelled` are end reasons, not errors; `released` spends no attempt). Each Responses API
+  response (background mode) is a `model_response` row under its `response_id`, tied to the attempt
+  that requested it; the worker polls OpenAI by that id and the frontend polls its stored status. The unique
+  `response_id` makes each response's tokens count once against the run's `token_budget`.
 
 ### 5.10 geodata layers (`geodata.py`)
 

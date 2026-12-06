@@ -17,6 +17,7 @@ from hif_db.models.benchmark import (
     GoldItem,
     GoldLink,
     GoldSet,
+    ModelResponse,
     RunScore,
 )
 from hif_db.models.blob import BLOB_CONTENT_TYPES, Blob
@@ -35,6 +36,7 @@ from hif_db.models.evaluation import (
     PronouncementPas,
 )
 from hif_db.models.geodata import GeoFeature, GeoFeaturePart, GeoLayer, ProjectPart
+from hif_db.models.icsara_answer import IcsaraAnswer
 from hif_db.models.items import Base, Item
 from hif_db.models.notification import (
     AppUser,
@@ -93,8 +95,10 @@ __all__ = [
     "GoldSet",
     "Holiday",
     "Icsara",
+    "IcsaraAnswer",
     "ImportRun",
     "Item",
+    "ModelResponse",
     "Notification",
     "NotificationDelivery",
     "Observation",
