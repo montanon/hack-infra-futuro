@@ -106,6 +106,13 @@ class CaseReport:
     clock: Counter[str] = field(default_factory=Counter)  # clock events fired, by event
 
 
+_DECIDES: dict[Event, str] = {
+    Event.OPEN_INVALIDACION: "invalidacion_pending",
+    Event.REJECT_INVALIDACION: "invalidacion_pending",
+    Event.REJECT_REPOSICION: "reposicion_pending",
+}
+
+
 def _events(mapping: Step, rca: Outcome, expediente: str) -> tuple[Event, ...]:
     if not mapping.qualifies:
         return mapping.events
@@ -208,6 +215,7 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
     rounds = Participation()
     admitted = _admitted(docs)
     pending: list[Deadline] = []
+    pac_started = False
 
     for n, doc in enumerate(docs, start=1):
         for deadline in due(pending, doc.date.date()):
@@ -226,7 +234,15 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
         asserts = mapping.asserts | (mapping.if_admitted if (doc.part, doc.group) in admitted else frozenset())
         # close_pac needs an open PAC; the check above refused a close of a PAC that is not open.
         pac_open = {"pac_open"} if mapping.closes == "pac" else set()
-        facts = frozenset(base | asserts | closed | pac_open | {regime_fact(doc.date.date())})  # ADR-0033
+        pcpi_open = {"pcpi_open"} if mapping.closes == "pcpi" else set()
+        # open_pac needs a PAC not opened nor closed before: the record's first PAC opening.
+        pac_unopened = {"pac_unopened"} if mapping.opens == "pac" and not pac_started else set()
+        regime = {regime_fact(doc.date.date())}  # ADR-0033
+        # A document deciding a recurso shows one was pending, as the record has it.
+        recurso = {fact for event, fact in _DECIDES.items() if event in mapping.events}
+        facts = frozenset(base | asserts | closed | pac_open | pcpi_open | pac_unopened | regime | recurso)
+        if "pac" in (mapping.opens, mapping.closes):
+            pac_started = True
         if mapping.opens:
             rounds.opens(mapping.opens, n)
         results = [step(state, event, mapping.actor, facts) for event in _events(mapping, rca, expediente)]

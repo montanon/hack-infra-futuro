@@ -334,6 +334,15 @@ def test_closing_the_pac_leaves_a_pcpi_window_open(
     )
     session.add(pcpi)
     session.flush()
+    # The case's PCPI opens as its window does: only an open PCPI can be closed (HIF-168, rehearsal 3).
+    cases.apply_event(
+        session,
+        case.id,
+        fsm.Event.OPEN_PCPI,
+        fsm.Actor.SEA,
+        idempotency_key="open-pcpi",
+        facts={"indigenous_directly_affected"},
+    )
     _sea_closes(session, case, fsm.Event.CLOSE_PAC)
 
     def status() -> str:
