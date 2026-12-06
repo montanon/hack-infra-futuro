@@ -3,7 +3,7 @@
 from dataclasses import asdict
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path, Query, status
+from fastapi import APIRouter, HTTPException, Path, Query, Request, Response, status
 
 from hif_db.repositories import Located, ProjectGroup
 from platform_api.api.deps import DbDep, SessionDep
@@ -14,14 +14,13 @@ from platform_api.api.schemas import (
     ExpedienteOut,
     ExpedienteRecordOut,
     ExpedienteSummary,
-    MapProjectOut,
     MapProjectsOut,
     NearbyProjectOut,
     ProjectOut,
     RegionOut,
 )
 from platform_api.api.similares_schemas import ExpedientePackOut
-from platform_api.services import expedientes, projects, similares
+from platform_api.services import expedientes, map_cache, projects, similares
 
 router = APIRouter()
 
@@ -50,41 +49,49 @@ def list_projects_near(
     ]
 
 
-@router.get("/map/projects", operation_id="listMapProjects", responses={422: {"description": "A malformed box"}})
+@router.get(
+    "/map/projects",
+    operation_id="listMapProjects",
+    response_model=MapProjectsOut,
+    responses={
+        304: {"description": "The If-None-Match ETag is still current"},
+        422: {"description": "A malformed box"},
+    },
+)
 def list_map_projects(
     session: SessionDep,
+    request: Request,
     *,
     west: Annotated[float, Query(ge=-180, le=180)],
     south: Annotated[float, Query(ge=-90, le=90)],
     east: Annotated[float, Query(ge=-180, le=180)],
     north: Annotated[float, Query(ge=-90, le=90)],
     limit: Annotated[int, Query(ge=1, le=projects.MAX_MAP_POINTS)] = projects.MAX_MAP_POINTS,
-) -> MapProjectsOut:
+) -> Response:
     """Projects with a surveyed expediente inside the box (degrees, west < east, south < north), one point
-    per project at its newest expediente there, for a map view; ``truncated`` says the limit cut it."""
+    per project at its newest expediente there, for a map view; ``truncated`` says the limit cut it.
+    Coordinates carry 5 decimals. The answer is cached until the inventory changes and carries an ETag: send
+    it back as ``If-None-Match`` for a 304."""
+    version = projects.inventory_version(session)
+    headers = {"Cache-Control": "no-cache", "Vary": "Accept-Encoding"}
+    etag = map_cache.etag_for(version, west=west, south=south, east=east, north=north, limit=limit)
+    if etag in _etags(request.headers.get("if-none-match")):
+        return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers={**headers, "ETag": etag})
     try:
-        view = projects.in_box(session, west=west, south=south, east=east, north=north, limit=limit)
+        answer = map_cache.get(session, west=west, south=south, east=east, north=north, limit=limit, version=version)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
-    return MapProjectsOut(
-        projects=[
-            MapProjectOut(
-                id=p.project_id,
-                seia_id=p.expediente.seia_id,
-                name=p.expediente.name,
-                lon=p.lon,
-                lat=p.lat,
-                instrument=p.expediente.instrument,
-                listing_status=p.expediente.listing_status,
-                typology_name=p.expediente.typology_name,
-                comunas_text=p.expediente.comunas_text,
-                filed_on=p.expediente.filed_on,
-            )
-            for p in view.points
-        ],
-        truncated=view.truncated,
-        offshore=view.offshore,
-    )
+    headers["ETag"] = answer.etag
+    if "gzip" in request.headers.get("accept-encoding", ""):
+        # Already encoded: the GZip middleware leaves a response with a Content-Encoding alone.
+        return Response(
+            map_cache.gzipped(answer), media_type="application/json", headers={**headers, "Content-Encoding": "gzip"}
+        )
+    return Response(answer.body, media_type="application/json", headers=headers)
+
+
+def _etags(header: str | None) -> set[str]:
+    return {t.strip().removeprefix("W/") for t in header.split(",")} if header else set()
 
 
 @router.get(
