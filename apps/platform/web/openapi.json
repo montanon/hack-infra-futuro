@@ -2707,6 +2707,13 @@
       "SimulationIn": {
         "description": "Fork a real expediente (a replay case) after one of its steps into a new simulation.",
         "properties": {
+          "idempotency_key": {
+            "description": "One per click intent (a UUID): a retry with the same key returns the first simulation.",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Idempotency Key",
+            "type": "string"
+          },
           "replay_case_id": {
             "maximum": 9.223372036854776e+18,
             "minimum": 1.0,
@@ -2723,7 +2730,8 @@
         },
         "required": [
           "replay_case_id",
-          "upto_seq"
+          "upto_seq",
+          "idempotency_key"
         ],
         "title": "SimulationIn",
         "type": "object"
@@ -3793,7 +3801,7 @@
             "description": "No such case, or the ICSARA or observation is not the case's"
           },
           "409": {
-            "description": "The case is a real expediente (replay), which is read-only"
+            "description": "The case is a real expediente (replay), which is read-only, or does not await the Adenda (no ICSARA yet, the Adenda filed, or past it)"
           },
           "422": {
             "content": {
@@ -4874,7 +4882,7 @@
     },
     "/api/simulations": {
       "post": {
-        "description": "Open a new simulation at the real expediente's state after step ``upto_seq``, by taking its steps up\nto that one through the kernel. The real expediente does not change. All or nothing: a step the kernel\nrefuses opens nothing (409, with the step, the reason and its legal source).",
+        "description": "Open a new simulation at the real expediente's state after step ``upto_seq``, by taking its steps up\nto that one through the kernel. The real expediente does not change. A retry with the same\n``idempotency_key`` returns the simulation the first request opened. All or nothing: a step the kernel\nrefuses opens nothing (409, with the step, the reason and its legal source).",
         "operationId": "startSimulation",
         "requestBody": {
           "content": {

@@ -530,7 +530,8 @@ export interface paths {
     /**
      * Start Simulation
      * @description Open a new simulation at the real expediente's state after step ``upto_seq``, by taking its steps up
-     *     to that one through the kernel. The real expediente does not change. All or nothing: a step the kernel
+     *     to that one through the kernel. The real expediente does not change. A retry with the same
+     *     ``idempotency_key`` returns the simulation the first request opened. All or nothing: a step the kernel
      *     refuses opens nothing (409, with the step, the reason and its legal source).
      */
     post: operations["startSimulation"];
@@ -1607,6 +1608,11 @@ export interface components {
      * @description Fork a real expediente (a replay case) after one of its steps into a new simulation.
      */
     SimulationIn: {
+      /**
+       * Idempotency Key
+       * @description One per click intent (a UUID): a retry with the same key returns the first simulation.
+       */
+      idempotency_key: string;
       /** Replay Case Id */
       replay_case_id: number;
       /**
@@ -2341,7 +2347,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description The case is a real expediente (replay), which is read-only */
+      /** @description The case is a real expediente (replay), which is read-only, or does not await the Adenda (no ICSARA yet, the Adenda filed, or past it) */
       409: {
         headers: {
           [name: string]: unknown;

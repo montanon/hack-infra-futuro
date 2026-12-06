@@ -172,6 +172,14 @@ FORK_KEY_PREFIX = "simulation:fork:"
 """A fork's assumption row (``services/simulations``) carries an idempotency key with this prefix."""
 
 
+def opened_once(session: Session, assumption_key: str) -> SeiaCase | None:
+    """Serialise the callers opening a case with this assumption key (until their transaction ends),
+    then the case one of them already opened with it, if any: a retried request returns that one."""
+    repo = CaseRepository(session)
+    repo.serialize_on(assumption_key)
+    return repo.opened_with(assumption_key)
+
+
 def forked(session: Session, case_ids: Iterable[int]) -> set[int]:
     """Which of these cases are forks of a real expediente ("reproducir desde aquí"), not a seeded demo."""
     ids = list(case_ids)

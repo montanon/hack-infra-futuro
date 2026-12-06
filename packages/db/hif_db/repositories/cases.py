@@ -95,6 +95,20 @@ class CaseRepository:
             )
         ).first()
 
+    def serialize_on(self, key: str) -> None:
+        """Hold a transaction-level advisory lock on ``key`` until the caller's transaction ends: a second
+        request with the same key waits here, then reads what the first committed."""
+        self.session.execute(select(func.pg_advisory_xact_lock(func.hashtext(key))))
+
+    def opened_with(self, assumption_key: str) -> SeiaCase | None:
+        """The case whose assumption row (seq 1) carries this idempotency key, if one was opened with it."""
+        return self.session.scalars(
+            select(SeiaCase)
+            .join(CaseEvent, col(CaseEvent.case_id) == col(SeiaCase.id))
+            .where(col(CaseEvent.kind) == "assumption", col(CaseEvent.idempotency_key) == assumption_key)
+            .order_by(col(SeiaCase.id))
+        ).first()
+
     def add_case(self, case: SeiaCase) -> SeiaCase:
         self.session.add(case)
         self.session.flush()

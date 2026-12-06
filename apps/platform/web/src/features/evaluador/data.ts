@@ -216,10 +216,11 @@ export type SimulationStart =
  */
 export async function startSimulation(
   replayCaseId: number,
-  uptoSeq: number
+  uptoSeq: number,
+  idempotencyKey: string
 ): Promise<SimulationStart> {
   try {
-    const outcome = await postSimulation(replayCaseId, uptoSeq);
+    const outcome = await postSimulation(replayCaseId, uptoSeq, idempotencyKey);
     if (outcome.ok) return { ok: true, id: outcome.simulation.id };
     const { reason, legal_source } = outcome.rejected;
     return { ok: false, kind: "rejected", reason, legalSource: legal_source };
