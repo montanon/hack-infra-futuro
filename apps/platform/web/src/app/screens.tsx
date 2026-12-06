@@ -67,6 +67,12 @@ export const SCREENS: Screen[] = [
     ),
   },
   {
+    id: "titular",
+    label: "Titular",
+    roles: ["titular"],
+    view: lazy(() => import("@/features/titular").then((m) => ({ default: m.TitularScreen }))),
+  },
+  {
     id: "ingresar",
     label: "Ingresar",
     view: lazy(() => import("./Ingresar").then((m) => ({ default: m.Ingresar }))),

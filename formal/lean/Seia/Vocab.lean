@@ -60,7 +60,7 @@ inductive Event where
   | requestUrgency | declareSpecialRegime
   | admit | declareInadmissible | publishExtract | publishDiaList | publishRadioNotices
   -- phase 2
-  | agencyReport | notifySmaOfPas | visaIce
+  | agencyReport | notifySmaOfPas | visaIce | pacPeriodEnds
   | requestPac | openPac | closePac | openPcpi | closePcpi | holdIndigenousMeetings
   | issueIcsara | fileAdenda | adendaLapsed
   | openNewParticipationRound | closeNewParticipationRound
@@ -99,7 +99,7 @@ def Event.all : List Event :=
    .complianceProgrammeSendsIn, .courtOrdersEntry,
    .fileDia, .fileEia, .requestUrgency, .declareSpecialRegime,
    .admit, .declareInadmissible, .publishExtract, .publishDiaList, .publishRadioNotices,
-   .agencyReport, .notifySmaOfPas, .visaIce,
+   .agencyReport, .notifySmaOfPas, .visaIce, .pacPeriodEnds,
    .requestPac, .openPac, .closePac, .openPcpi, .closePcpi, .holdIndigenousMeetings,
    .issueIcsara, .fileAdenda, .adendaLapsed,
    .openNewParticipationRound, .closeNewParticipationRound,
@@ -176,7 +176,7 @@ def Event.py : Event → String
   | .admit => "admit" | .declareInadmissible => "declare_inadmissible"
   | .publishExtract => "publish_extract" | .publishDiaList => "publish_dia_list"
   | .agencyReport => "agency_report" | .notifySmaOfPas => "notify_sma_of_pas"
-  | .visaIce => "visa_ice"
+  | .visaIce => "visa_ice" | .pacPeriodEnds => "pac_period_ends"
   | .requestPac => "request_pac" | .openPac => "open_pac" | .closePac => "close_pac"
   | .openPcpi => "open_pcpi" | .closePcpi => "close_pcpi"
   | .holdIndigenousMeetings => "hold_indigenous_meetings"

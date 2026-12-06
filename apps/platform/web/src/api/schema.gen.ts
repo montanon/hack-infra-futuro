@@ -67,6 +67,31 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/cases/{case_id}/documents": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Case Documents
+     * @description The documents uploaded to the case through the platform, newest first.
+     */
+    get: operations["listCaseDocuments"];
+    put?: never;
+    /**
+     * Upload Case Document
+     * @description Upload one PDF to the case. The same file sent again to the same case returns the first upload.
+     *     It never moves the case: filing an Adenda is its own kernel step (``POST /cases/{id}/events``).
+     */
+    post: operations["uploadCaseDocument"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/cases/{case_id}/events": {
     parameters: {
       query?: never;
@@ -82,6 +107,27 @@ export interface paths {
      *     outcome. A system-only actor (the clock) fails validation (422).
      */
     post: operations["applyCaseEvent"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/cases/{case_id}/icsara": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Case Icsaras
+     * @description Every ICSARA of the case's expediente, newest first, each with its observations. Empty when the
+     *     case has none yet.
+     */
+    get: operations["listCaseIcsaras"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -209,6 +255,36 @@ export interface components {
      * @enum {string}
      */
     Actor: "titular" | "sea" | "sma" | "oaeca" | "citizen" | "court" | "ministers" | "clock";
+    /** CaseDocumentOut */
+    CaseDocumentOut: {
+      /** Bytes */
+      bytes: number;
+      /** Id */
+      id: number;
+      kind: components["schemas"]["DocumentKind"];
+      /**
+       * Name
+       * @description The file's name as uploaded.
+       */
+      name: string;
+      /**
+       * Page Count
+       * @description Pages in the file, once a parse has finished.
+       */
+      page_count: number | null;
+      /**
+       * Parse Status
+       * @description docparse's progress: not_queued, queued, running, ok, partial, failed, unsupported, too_large or encrypted.
+       */
+      parse_status: string;
+      /** Sha256 */
+      sha256: string;
+      /**
+       * Uploaded At
+       * Format: date-time
+       */
+      uploaded_at: string;
+    };
     /**
      * CaseEventIn
      * @description One step requested on a case. ``facts`` add to the case's standing guard facts for this step.
@@ -351,6 +427,8 @@ export interface components {
        */
       mode: "disabled";
     };
+    /** @enum {string} */
+    DocumentKind: "adenda" | "other";
     /** EnabledEventOut */
     EnabledEventOut: {
       event: components["schemas"]["Event"];
@@ -390,6 +468,7 @@ export interface components {
       | "agency_report"
       | "notify_sma_of_pas"
       | "visa_ice"
+      | "pac_period_ends"
       | "request_pac"
       | "open_pac"
       | "close_pac"
@@ -535,6 +614,25 @@ export interface components {
       /** Status */
       status: string;
     };
+    /** IcsaraOut */
+    IcsaraOut: {
+      /** Answer Due On */
+      answer_due_on: string | null;
+      /** Id */
+      id: number;
+      /**
+       * Kind
+       * @description icsara, complementario or additional.
+       */
+      kind: string;
+      /** Observations */
+      observations: components["schemas"]["ObservationOut"][];
+      /**
+       * Sequence
+       * @description 1, 2, 3... in the order issued.
+       */
+      sequence: number;
+    };
     /** ItemCreate */
     ItemCreate: {
       /** Name */
@@ -633,6 +731,30 @@ export interface components {
       lon: number;
       /** Name */
       name: string;
+    };
+    /** ObservationOut */
+    ObservationOut: {
+      /**
+       * Chapter No
+       * @description As printed: '1', '10' or a Roman 'XVII'.
+       */
+      chapter_no: string;
+      /** Chapter Title */
+      chapter_title: string | null;
+      /** Id */
+      id: number;
+      /** Number */
+      number: string;
+      /**
+       * Obs Key
+       * @description As the gold sets key it: R1-C1-001.
+       */
+      obs_key: string;
+      /**
+       * Text
+       * @description SEA's official text, when loaded (private submodule only).
+       */
+      text: string | null;
     };
     /** ProjectOut */
     ProjectOut: {
@@ -853,6 +975,122 @@ export interface operations {
       };
     };
   };
+  listCaseDocuments: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CaseDocumentOut"][];
+        };
+      };
+      /** @description No such case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  uploadCaseDocument: {
+    parameters: {
+      query: {
+        name: string;
+        kind?: "adenda" | "other";
+      };
+      header?: never;
+      path: {
+        case_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/pdf": string;
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CaseDocumentOut"];
+        };
+      };
+      /** @description No valid Cognito access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account has no verified e-mail */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No such case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Larger than 200 MB */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not a PDF */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Empty file or bad name */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The object store or authentication is not configured */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   applyCaseEvent: {
     parameters: {
       query?: never;
@@ -922,6 +1160,44 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  listCaseIcsaras: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IcsaraOut"][];
+        };
+      };
+      /** @description No such case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
       };
     };
   };
