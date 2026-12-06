@@ -14,7 +14,8 @@ export interface ProjectFilter {
   /** Filing years to keep, both ends included, in either order. */
   years: [number, number];
   /**
-   * 11,438 of the 29,368 projects (39%) carry no filing year — SNIFA has no matching row.
+   * A large share of the projects carry no filing year — SNIFA has no matching row (the exact
+   * count is in `packages/map-data/manifest.json`, and the UI reads it from the loaded data).
    * The year range cannot silently drop them, so whether they count as "within range" is its
    * own, visible choice (a checkbox in `ProjectFilters`), not an assumption baked into the
    * slider. Defaults to included: a year filter should narrow what has a year, not also hide
@@ -52,8 +53,8 @@ export interface SectorCount {
 }
 
 /**
- * The sectors present, busiest first. The real dataset carries e-SEIA's typology table — 14
- * named sectors, with 11,722 projects carrying none — so the filter offers what the data
+ * The sectors present, busiest first. The real dataset carries e-SEIA's typology table, and
+ * many projects carry no sector at all — so the filter offers what the data
  * actually holds rather than a tidier taxonomy we would have invented (AGENTS.md rule 10).
  * Projects with no sector are not listed here; they stay visible under "Todas" (`sector: null`).
  * Ties break alphabetically so the list does not reshuffle between loads.

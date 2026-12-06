@@ -2,7 +2,7 @@
  * The three outcomes a SEIA filing can reach, plus "unknown" for the few points the source
  * publishes with no icon. These are **exactly** the statuses the SEA's own map legend uses
  * (`https://seia.sea.gob.cl/mapa/`, `div#simbologia`; `scripts/map_dataset/status.py`), not a
- * taxonomy this app invented. `no_aprobado` is a bucket of 10,592 real projects that were
+ * taxonomy this app invented. `no_aprobado` is a bucket of real projects that were
  * rejected, revoked, not qualified, withdrawn or not admitted — it is never shortened to
  * "Rechazado" anywhere in this app: that would misstate every project that was merely
  * withdrawn or lapsed as having been refused (AGENTS.md hard rule 10).

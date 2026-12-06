@@ -72,7 +72,7 @@ export function ProjectOverlay({ map, onSelect }: Props) {
     };
   }, [map]);
 
-  // `Math.min(...projects)` would spread 29,368 arguments onto the call stack; a fold does not.
+  // `Math.min(...projects)` would spread tens of thousands of arguments onto the call stack; a fold does not.
   // The empty case has to be named: folding nothing leaves ±Infinity, which renders sliders
   // with nonsense bounds for however long the fetch takes.
   const bounds = useMemo(() => yearRange(projects), [projects]);
@@ -81,9 +81,9 @@ export function ProjectOverlay({ map, onSelect }: Props) {
   const years = chosenYears ?? bounds;
   const [outcomes, setOutcomes] = useState<ReadonlySet<Outcome>>(ALL_OUTCOMES_FILTER);
   const [sector, setSector] = useState<string | null>(null);
-  // 11,438 of the 29,368 projects carry no filing year (SNIFA has no matching row): included
+  // A large share of the projects carry no filing year (SNIFA has no matching row): included
   // by default, so narrowing the year range narrows what has a year rather than also hiding
-  // everything that does not.
+  // everything that does not. The exact count shown in the UI is computed from the data.
   const [includeUnknownYear, setIncludeUnknownYear] = useState(true);
 
   const sectors = useMemo(() => sectorsByFrequency(projects), [projects]);

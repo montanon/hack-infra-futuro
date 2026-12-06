@@ -6,7 +6,8 @@ import type { Project } from "@/map/dataset";
  * Aggregating the projects onto a grid whose cells are a constant size *on screen*.
  *
  * A symbol measured in metres (what the first version drew) covers more and more pixels as the
- * camera pulls back, which is how 28,605 circles became one mass over central Chile. A grid
+ * camera pulls back, which is how tens of thousands of circles became one mass over central
+ * Chile. A grid
  * cell that is always ~`CELL_PIXELS` px wide inverts that: pull back and projects merge into
  * one counted symbol, come in and the cell splits until each symbol is a single project.
  *
@@ -26,7 +27,8 @@ export const ZOOM_STEP = 0.5;
 
 /**
  * The camera's zoom, snapped to `ZOOM_STEP`. A drag reports a continuous zoom; regridding
- * 28,605 projects on every one of those frames would stutter the gesture that asked for it,
+ * tens of thousands of projects on every one of those frames would stutter the gesture that
+ * asked for it,
  * and the picture does not change for a hundredth of a zoom level anyway.
  */
 export function quantiseZoom(zoom: number, step = ZOOM_STEP): number {
