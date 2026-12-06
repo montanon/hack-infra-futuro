@@ -48,6 +48,15 @@ export function Shell({ visible, role, current, go, children }: Props) {
           href={`?screen=${bar.home}`}
           onClick={open({ id: bar.home, label: "", leavesRole: false })}
         >
+          <svg className="hif-app-brand__logo" viewBox="0 0 84 72" aria-hidden="true">
+            <g fill="none" stroke="currentColor" strokeWidth="5">
+              <circle cx="12" cy="12" r="8" />
+              <circle cx="42" cy="12" r="8" />
+              <circle cx="72" cy="12" r="8" />
+              <path d="M20 12h14M50 12h14M42 20v28" />
+            </g>
+            <circle cx="42" cy="58" r="9" className="hif-app-brand__dot" />
+          </svg>
           Territoria
         </a>
       }
