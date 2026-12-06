@@ -22,7 +22,8 @@ from scripts.seia_replay import demos
 from scripts.seia_replay.demos import DEMOS, current_simulation, seed_demo
 from scripts.seia_replay.replay import CASES, Outcome
 from scripts.seia_replay.seed import GOLD, SIMULATION_DAYS, SIMULATIONS, SeedError, SeedReport, gold_key, is_icsara
-from tests.seia_replay.test_replay import DIA_HAPPY, EIA_TO_RCA, row, write_manifest
+from tests.seia_replay.manifests import DIA_HAPPY, row, write_manifest
+from tests.seia_replay.test_replay import EIA_TO_RCA
 
 TODAY = date(2026, 12, 6)
 # EDCSCL11 was withdrawn after its ICSARA, before any RCA: so is its synthetic record.
