@@ -1,6 +1,6 @@
 # Benchmark cases: three real data-centre DIAs and one EIA, end to end
 - Sources: https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2143763121, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2161802015, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2152236746, https://www.latercera.com/pulso/noticia/segundo-tribunal-ambiental-anula-parcialmente-aprobacion-de-proyecto-cerrillos-data-center-y-ordena-incorporar-efectos-del-cambio-climatico-en-la-evaluacion-ambiental/KWPRU6PQ2NDSPHXBXO3S6D4UAU/, https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2024/02/27/anulan-parcialmente-permiso-de-data-center-de-google-piden-que-incluya-efectos-de-cambio-climatico.shtml, https://www.emol.com/noticias/Economia/2024/09/17/1143027/google-data-center-grau.html, https://media-front.elmostrador.cl/2024/02/2024.02.26_Sentencia_R-271-2020_Acum._R_N%C2%B0_270-2020.pdf (ruling text, e-signed by the Tribunal), https://seia.sea.gob.cl/expediente/newPlazos.php?modo=ficha&id_expediente=2161802015, https://seia.sea.gob.cl/archivos/2024/06/03/a3c_1717472866_DFE4ECFC-ED94-4467-BB66-5E396EEE24D2.pdf (ICSARA), https://firma.sea.gob.cl/publicaciones/2024/12/17/1734398125_2163899797 (ICSARA complementario), https://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?modo=normal&id_expediente=2160211381
-- Last verified: 2026-12-06
+- Last verified: 2026-12-05
 - Confidence: second-hand
 
 <!-- Facts in your own words, each traceable to a source above. Mark gaps as **not in docs**. -->
@@ -20,7 +20,7 @@ can be compared, and each ends differently, so together they cover the whole pro
 | 1 | Cerrillos Data Center (Google per press, 2019) | Approved → invalidation requests rejected → Tribunal Ambiental partially annuls (ruling) → RCA renounced | Two ICSARA rounds, PAC request refused (reposición rejected), invalidación, judicial review, renuncia |
 | 2 | Datacenter ST5 (Equinix, 2024) | Approved (2025, after DS 30/2023 but before DS 17/2025 and Ley 21.850) | Two ICSARA rounds, field visit, PAC opened for a DIA, PAS, repeated suspensions |
 | 3 | Data Center EDCSCL11 (EdgeConneX, 2021) | Withdrawn 4 weeks after the ICSARA | The negative class: ICSARA observations with no adenda |
-| 4 | Línea HVDC Kimal - Lo Aguirre (2023), **an EIA, not a data centre** | Approved (RCA 2025-11-13); appeals pending | The large-project path: EIA, interregional, Indigenous consultation, PAC reopened, 12 PAS. See [benchmark-kimal-lo-aguirre.md](benchmark-kimal-lo-aguirre.md) |
+| 4 | Línea HVDC Kimal - Lo Aguirre (2023), **an EIA, not a data centre** | Approved (RCA 2025-11-13); 2 appeals rejected, 3 still open | The large-project path: EIA, interregional, Indigenous consultation, PAC reopened, 12 PAS. See [benchmark-kimal-lo-aguirre.md](benchmark-kimal-lo-aguirre.md) |
 
 Case 4 is a different class (an interregional EIA for a transmission line). Use it for the process path, not for item-by-item comparison with the three DIAs.
 
