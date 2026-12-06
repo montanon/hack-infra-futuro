@@ -8,9 +8,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from platform_api.api.llm import add_llm_error_handlers
-from platform_api.api.routers import auth, cases, documents, health, icsara, items, llm, projects
+from platform_api.api.routers import auth, cases, documents, health, icsara, items, llm, notifications, projects
 from platform_api.services.auth import load_authenticator
 from platform_api.services.llm import velum_http_client
+from platform_api.services.notifications import inbox
 from platform_api.services.notifications.settings import get_notify_settings
 from platform_api.services.notifications.worker import delivery_pass, run_worker
 from platform_api.settings import get_settings
@@ -62,6 +63,8 @@ def create_app(*, worker: bool) -> FastAPI:
     app.include_router(llm.router, prefix="/api")
     app.include_router(icsara.router, prefix="/api")
     app.include_router(documents.router, prefix="/api")
+    app.include_router(notifications.router, prefix="/api")
+    app.add_exception_handler(inbox.InactiveUserError, notifications.inactive_to_403)
     add_llm_error_handlers(app)
     return app
 
