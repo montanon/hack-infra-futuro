@@ -8,6 +8,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from platform_api.api.similares_schemas import ExpedientePackOut
 from platform_api.services.seia_fsm_gen import Actor, Event, State
 
 
@@ -29,147 +30,6 @@ class ItemOut(BaseModel):
 class Health(BaseModel):
     status: str
     database: str
-
-
-# ── Similares report (HIF-46) ──────────────────────────────────────────────────
-# These mirror the frozen dataclasses of hif_similares one to one: same field names, same
-# nullability. Dates serialize as ISO strings. Enums go out as their string values. The
-# conversion lives in the services layer (services/similares.to_payload): the API layer
-# never imports hif_similares (ADR 0003).
-
-
-class ActuacionOut(BaseModel):
-    row: int
-    doc_type: str
-    date: date | None
-    folio: str | None
-    numero_oficial: str | None
-    emisor_kind: str
-    agency: str | None
-    hito: str | None
-
-
-class ProblemOut(BaseModel):
-    id: str
-    round: int
-    actuacion_row: int
-    theme: str
-    kind: str | None
-    detectable: bool
-    evidence_refs: list[str]
-    outcome: str | None
-    summary: str
-    agency: str | None
-
-
-class ExpedienteCoverageOut(BaseModel):
-    rows: int
-    rows_with_date: int
-    senders_unclassified: int
-    level: str
-    missing: list[str]
-
-
-class ProblemsCoverageOut(BaseModel):
-    mined_rows: list[int]
-    not_mined_rows: list[int]
-    level: str
-    note: str
-
-
-# Named ExpedientePackOut, not ExpedienteOut: the projects API (HIF-81) already uses that name
-# for one expediente as e-SEIA lists it. This one is the extracted document pack.
-class ExpedientePackOut(BaseModel):
-    id: str
-    source: str
-    captured: str
-    actuaciones: list[ActuacionOut]
-    hitos: dict[str, int]
-    problems: list[ProblemOut]
-    coverage: ExpedienteCoverageOut
-    problems_coverage: ProblemsCoverageOut
-
-
-class SimilarOut(BaseModel):
-    id_expediente: str
-    score: int
-    reasons: list[str]
-    expediente_coverage: str
-    # None only when the inventory row itself carries no listing status.
-    estado: str | None
-    # The inventory row's surveyed point; null when the row has no surveyed location.
-    lon: float | None
-    lat: float | None
-    expediente: ExpedientePackOut | None
-
-
-class CitationOut(BaseModel):
-    expediente: str
-    actuacion_row: int
-    problem_id: str | None
-
-
-class HitoDateOut(BaseModel):
-    """One expediente's date for a hito. An object, not a pair: JSON array tuples confuse clients."""
-
-    expediente: str
-    date: date
-
-
-class UnifiedHitoOut(BaseModel):
-    hito: str
-    n: int
-    dates: list[HitoDateOut]
-    mediana_dias_desde_presentacion: int | None
-    nota: str
-
-
-class CatalogEntryOut(BaseModel):
-    theme: str
-    kind: str | None
-    n_expedientes: int
-    n_problems: int
-    citations: list[CitationOut]
-
-
-class CitedNumberOut(BaseModel):
-    value: float
-    citations: list[CitationOut]
-
-
-class OutcomePrevalenceOut(BaseModel):
-    """How often the similars reached an outcome class, with the expediente ids behind the fraction."""
-
-    model_config = ConfigDict(from_attributes=True)
-
-    label: str
-    fraction: float
-    citations: list[str]
-
-
-class PredictionOut(BaseModel):
-    dias_hasta_rca: CitedNumberOut | None
-    icsara_rounds: CitedNumberOut | None
-    problemas_esperados: list[CatalogEntryOut]
-    outcome_prevalence: list[OutcomePrevalenceOut]
-    note: str
-
-
-class CoverageOut(BaseModel):
-    stage: int
-    widened: list[str]
-    considered: int
-    sin_expediente: list[str]
-    sin_problemas: list[str]
-    nota: str
-
-
-class SimilaresResultOut(BaseModel):
-    similars: list[SimilarOut]
-    timeline: list[UnifiedHitoOut]
-    catalog: list[CatalogEntryOut]
-    prediction: PredictionOut
-    coverage: CoverageOut
 
 
 # ── Projects (HIF-81) ──────────────────────────────────────────────────────────
@@ -201,6 +61,9 @@ class MapProjectOut(BaseModel):
     """One project group on the map, at its newest surveyed expediente inside the box."""
 
     id: int = Field(description="The group's id, as GET /api/projects/{project_id} takes it.")
+    seia_id: int | None = Field(
+        description="The drawn expediente's e-SEIA id, as GET /api/expedientes/{seia_id} takes it; null for other origins."
+    )
     name: str
     lon: float
     lat: float
@@ -231,6 +94,14 @@ class ExpedienteOut(ExpedienteSummary):
     )
     lon: float | None = Field(description="Set only for a surveyed point.")
     lat: float | None = Field(description="Set only for a surveyed point.")
+
+
+class ExpedienteFichaOut(BaseModel):
+    """One expediente for the ficha (HIF-51): its e-SEIA listing data, and its extracted
+    document pack when the expediente was mined — `null` while it was not, never invented."""
+
+    expediente: ExpedienteOut
+    pack: ExpedientePackOut | None
 
 
 class RegionOut(BaseModel):
@@ -300,12 +171,12 @@ AuthConfigOut = Annotated[CognitoAuthConfig | DevAuthConfig | DisabledAuthConfig
 
 
 class CaseEventIn(BaseModel):
-    """One step requested on a case. ``facts`` add to the case's standing guard facts for this step."""
+    """One step requested on a case. The guard facts are the server's: derived from the case and its
+    history, never sent by the client (judge review J-25)."""
 
     event: Event
     actor: Actor
     idempotency_key: str = Field(min_length=1, max_length=200)
-    facts: list[str] = Field(default_factory=list, max_length=50)
 
     @field_validator("actor")
     @classmethod

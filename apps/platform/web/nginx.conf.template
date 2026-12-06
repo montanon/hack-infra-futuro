@@ -1,6 +1,9 @@
 # The image's envsubst replaces only defined env vars (API_UPSTREAM), so $host and $uri survive.
 server {
   listen 8080;
+  # Matches the API's upload limit (MAX_BYTES in platform_api/services/case_documents.py); nginx's
+  # default of 1 MB turns any larger PDF into a 413 before it reaches the API.
+  client_max_body_size 200m;
   root /usr/share/nginx/html;
   # The stock list has no .mjs, and maplibre's worker is one: browsers refuse a module worker
   # served as application/octet-stream (HIF-123). A types block replaces the inherited map, so

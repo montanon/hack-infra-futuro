@@ -15,6 +15,11 @@ export interface Project {
   comuna: string | null;
   sector: string | null;
   year: number | null;
+  /**
+   * The e-SEIA id of the expediente the point is drawn at: what the ficha opens (HIF-51).
+   * `null` for an expediente from another origin, which has no e-SEIA ficha.
+   */
+  seiaId: number | null;
 }
 
 /** The span of filing years, ignoring the projects with no known year. */

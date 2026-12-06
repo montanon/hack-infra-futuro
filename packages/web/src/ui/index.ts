@@ -17,6 +17,7 @@ export { SplitView } from "./SplitView";
 export { Stat } from "./Stat";
 export { Table, type Column } from "./Table";
 export { Tabs, type TabItem } from "./Tabs";
+export { Timeline, type TimelineEvent } from "./Timeline";
 export { applyTheme, restoreTheme } from "./theme";
 export { ThemeToggle } from "./ThemeToggle";
 export { Eyebrow, Heading, Text, VisuallyHidden } from "./Typography";

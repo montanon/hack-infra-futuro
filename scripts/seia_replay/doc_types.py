@@ -97,6 +97,14 @@ QUALIFY = Step((), Actor.SEA, qualifies=True)
 ADMITS = re.compile(r"^Resoluci.n admite a tr.mite recurso de reclamaci.n$", re.IGNORECASE)
 # The SEA opens the procedure only on a request it admits (Ley 19.880 art. 53): standing and the
 # period then hold for that request, as `ADMITS` does for a reclamación
+INVALIDACION_KIND = "invalidaci"
+"""The appeal kind of an invalidación, as the appeals tab names it (a pattern on `group_kind`)."""
+
+REPOSICION_NOT_JUDGED = NotModelled(
+    "a reposición's period and the filer's standing need the challenged act's notification date "
+    "and the filer, which the record does not give (HIF-174)"
+)
+
 OPENS_INVALIDACION = re.compile(r"^Resoluci.n Inicia proceso de invalidaci.n$", re.IGNORECASE)
 
 
@@ -244,26 +252,31 @@ RULES: tuple[Rule, ...] = (
             if_admitted=frozenset({"actor_has_standing", "within_invalidacion_period"}),
         ),
         scope="appeal",
-        appeal_kind="invalidaci",
+        appeal_kind=INVALIDACION_KIND,
     ),
-    Rule(OPENS_INVALIDACION.pattern, step(Event.OPEN_INVALIDACION, actor=Actor.SEA), scope="appeal"),
+    Rule(
+        OPENS_INVALIDACION.pattern,
+        step(Event.OPEN_INVALIDACION, actor=Actor.SEA),
+        scope="appeal",
+        appeal_kind=INVALIDACION_KIND,
+    ),
     Rule(
         r"^Rechaza solicitud de invalidaci.n$",
         step(Event.REJECT_INVALIDACION, actor=Actor.SEA),
         scope="appeal",
-        appeal_kind="invalidaci",
+        appeal_kind=INVALIDACION_KIND,
     ),
     Rule(
         r"^Resoluci.n rechaza recurso administrativo$",
         Skip("the same rejection, as the appeals tab records it"),
         scope="appeal",
-        appeal_kind="invalidaci",
+        appeal_kind=INVALIDACION_KIND,
     ),
     Rule(
         r"^(Solicita lo que indica|Resuelve lo que Indica)$",
         Skip("a filing or a ruling inside the invalidación procedure"),
         scope="appeal",
-        appeal_kind="invalidaci",
+        appeal_kind=INVALIDACION_KIND,
     ),
     # A "Recurso Administrativo": the record does not say which recurso it is
     Rule(
@@ -272,11 +285,11 @@ RULES: tuple[Rule, ...] = (
         scope="appeal",
         appeal_kind="Recurso Administrativo",
     ),
-    # Reposición (Ley 19.880 art. 59): the period runs from the notification of the act it
-    # challenges, which the record does not give, so its filing carries no period fact
+    # Reposición (Ley 19.880 art. 59): the 5 días run from the notification of the act it challenges,
+    # and standing depends on who files; the record gives neither, so the filing is not judged (HIF-174)
     Rule(
         r"^Recurso de Reposici.n$",
-        step(Event.FILE_REPOSICION, actor=Actor.CITIZEN),
+        REPOSICION_NOT_JUDGED,
         scope="appeal",
         appeal_kind=".",  # also a reposición filed inside an invalidación
     ),
@@ -286,12 +299,7 @@ RULES: tuple[Rule, ...] = (
         scope="appeal",
         appeal_kind=".",
     ),
-    Rule(
-        r"^Solicita lo que indica$",
-        step(Event.FILE_REPOSICION, actor=Actor.CITIZEN),
-        scope="appeal",
-        appeal_kind="Reposici",
-    ),
+    Rule(r"^Solicita lo que indica$", REPOSICION_NOT_JUDGED, scope="appeal", appeal_kind="Reposici"),
     Rule(
         r"^Resoluci.n rechaza recurso administrativo$",
         step(Event.REJECT_REPOSICION, actor=Actor.SEA),

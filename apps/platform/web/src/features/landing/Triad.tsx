@@ -76,7 +76,7 @@ export function Triad() {
       ))}
       <div className="triad__center" style={at(50, 60)}>
         <strong>Un expediente</strong>
-        <span>y un agente que cita sus fuentes</span>
+        <span>y la fuente legal de cada paso</span>
       </div>
       {AUDIENCES.map((a) => (
         <a

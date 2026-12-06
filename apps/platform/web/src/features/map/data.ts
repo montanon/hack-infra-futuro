@@ -2,6 +2,7 @@
 import { queryOptions, useQuery } from "@hif/web/query";
 
 import {
+  getExpediente,
   getProject,
   listMapProjects,
   listSimilares,
@@ -47,6 +48,7 @@ export function toMapProject(p: MapProject): Project {
     comuna: p.comunas_text,
     sector: p.typology_name,
     year: p.filed_on === null ? null : Number(p.filed_on.slice(0, 4)),
+    seiaId: p.seia_id,
   };
 }
 
@@ -84,3 +86,15 @@ export function useProject(id: number) {
 
 // The similares consulta's loader (HIF-46), handed to SimilaresConsulta by MapScreen.
 export { listSimilares as loadSimilares };
+export type { ExpedienteFicha } from "@/api/client";
+
+/** One expediente's ficha for the panel (HIF-51): the one a map point is drawn at (`Project.seiaId`). */
+export const expedienteFichaQuery = (seiaId: number) =>
+  queryOptions({
+    queryKey: ["mapa", "expediente", seiaId],
+    queryFn: () => getExpediente(seiaId),
+  });
+
+export function useExpedienteFicha(seiaId: number) {
+  return useQuery(expedienteFichaQuery(seiaId));
+}

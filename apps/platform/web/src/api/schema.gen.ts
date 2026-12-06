@@ -104,7 +104,8 @@ export interface paths {
     /**
      * Apply Case Event
      * @description Take one kernel step on the case; a retry with the same idempotency key returns the first
-     *     outcome. A system-only actor (the clock) fails validation (422).
+     *     outcome. A system-only actor (the clock) fails validation (422). The actor must be one the caller's
+     *     role group allows (403 otherwise; judge review J-08).
      */
     post: operations["applyCaseEvent"];
     delete?: never;
@@ -187,6 +188,26 @@ export interface paths {
      * @description File an observation in an open window. A retry with the same key returns the first one.
      */
     post: operations["submitObservation"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/expedientes/{seia_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Expediente
+     * @description One expediente for the ficha: its listing data, and its document pack when mined.
+     */
+    get: operations["getExpediente"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -509,13 +530,12 @@ export interface components {
     };
     /**
      * CaseEventIn
-     * @description One step requested on a case. ``facts`` add to the case's standing guard facts for this step.
+     * @description One step requested on a case. The guard facts are the server's: derived from the case and its
+     *     history, never sent by the client (judge review J-25).
      */
     CaseEventIn: {
       actor: components["schemas"]["Actor"];
       event: components["schemas"]["Event"];
-      /** Facts */
-      facts?: string[];
       /** Idempotency Key */
       idempotency_key: string;
     };
@@ -848,6 +868,15 @@ export interface components {
       /** Senders Unclassified */
       senders_unclassified: number;
     };
+    /**
+     * ExpedienteFichaOut
+     * @description One expediente for the ficha (HIF-51): its e-SEIA listing data, and its extracted
+     *     document pack when the expediente was mined — `null` while it was not, never invented.
+     */
+    ExpedienteFichaOut: {
+      expediente: components["schemas"]["ExpedienteOut"];
+      pack: components["schemas"]["ExpedientePackOut"] | null;
+    };
     /** ExpedienteOut */
     ExpedienteOut: {
       /** Filed On */
@@ -1026,6 +1055,11 @@ export interface components {
       lon: number;
       /** Name */
       name: string;
+      /**
+       * Seia Id
+       * @description The drawn expediente's e-SEIA id, as GET /api/expedientes/{seia_id} takes it; null for other origins.
+       */
+      seia_id: number | null;
       /** Typology Name */
       typology_name: string | null;
     };
@@ -1681,7 +1715,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description The account has no verified e-mail */
+      /** @description The caller's role group may not act as this actor */
       403: {
         headers: {
           [name: string]: unknown;
@@ -2018,6 +2052,44 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  getExpediente: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        seia_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExpedienteFichaOut"];
+        };
+      };
+      /** @description No expediente carries that e-SEIA id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
       };
     };
   };

@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { QueryView } from "@hif/web/query";
 import {
   Badge,
@@ -19,7 +21,16 @@ import { nextDeadline } from "./deadlines";
 import { ACTOR, eventLabel, moment, PHASE_LABEL, STAGE, stageLabel } from "./words";
 
 /** One case for a neighbour: where it stands, what comes next, what happened, and how to take part. */
-export function CasePage({ caseId, onBack }: { caseId: number; onBack: () => void }) {
+export function CasePage({
+  caseId,
+  onBack,
+  actions,
+}: {
+  caseId: number;
+  onBack: () => void;
+  /** What the app offers on this case (following it, from the notifications feature). */
+  actions?: ReactNode;
+}) {
   const kase = useCase(caseId);
   const participation = useParticipation(caseId);
   const project = participation.data;
@@ -58,7 +69,7 @@ export function CasePage({ caseId, onBack }: { caseId: number; onBack: () => voi
                   {STAGE[c.state].label}
                 </Heading>
                 <NextDeadline participation={participation.data} />
-                <Follow />
+                {actions}
               </Stack>
             </Card>
             <section aria-labelledby="vecino-timeline">
@@ -103,19 +114,6 @@ function NextDeadline({ participation }: { participation: CaseParticipation | un
   const next = nextDeadline(participation.windows);
   return (
     <Stat label="Próximo plazo" value={next ?? "No hay plazos para la ciudadanía por ahora"} />
-  );
-}
-
-function Follow() {
-  return (
-    <Stack direction="row" gap={3} align="center">
-      <Button disabled aria-describedby="vecino-follow-soon">
-        Seguir este proyecto
-      </Button>
-      <span id="vecino-follow-soon">
-        <Badge tone="info">Pronto: te avisaremos cuando cambie de etapa</Badge>
-      </span>
-    </Stack>
   );
 }
 
