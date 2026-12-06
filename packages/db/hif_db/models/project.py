@@ -53,7 +53,9 @@ LISTING_STATUSES = (
     "Renuncia RCA",
 )
 INSTRUMENTS = ("DIA", "EIA")
-LOCATION_QUALITIES = ("surveyed", "placeholder", "missing")
+# ``offshore``: a point neither inside a comuna nor within 100 km of one (HIF-70's rule, HIF-144); kept as
+# published, never drawn or used for distance.
+LOCATION_QUALITIES = ("surveyed", "placeholder", "missing", "offshore")
 # Why two expedientes are related. ``filed_as``: a platform draft and the e-SEIA expediente it became.
 LINK_KINDS = ("modification_of", "refiling_of", "filed_as")
 MERGE_BASES = (*LINK_KINDS, "curated")

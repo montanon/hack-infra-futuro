@@ -48,6 +48,8 @@ export interface MapData {
   projects: Project[];
   /** The API's limit cut the list: the map says so instead of passing for complete. */
   truncated: boolean;
+  /** Points in the box that lie off Chile's territory (HIF-70's rule): never drawn, but counted. */
+  offshore: number;
 }
 
 export const mapProjectsQuery = (box: Box) =>
@@ -55,7 +57,11 @@ export const mapProjectsQuery = (box: Box) =>
     queryKey: ["map", "projects", box.west, box.south, box.east, box.north],
     queryFn: async (): Promise<MapData> => {
       const found = await listMapProjects(box);
-      return { projects: found.projects.map(toMapProject), truncated: found.truncated };
+      return {
+        projects: found.projects.map(toMapProject),
+        truncated: found.truncated,
+        offshore: found.offshore,
+      };
     },
   });
 
