@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from sqlmodel import col
 
 from hif_db.models import (
+    INDEX_PROCEEDING_REF,
     Document,
     DocumentFile,
     DocumentType,
@@ -25,7 +26,7 @@ from hif_seia_fetch.index import IndexRow
 
 PART: Final = "evaluacion"
 SEIA_URL: Final = "seia-url"
-PROCEEDING_REF: Final = "evaluacion-index"
+PROCEEDING_REF: Final = INDEX_PROCEEDING_REF
 PROCEEDING_KIND: Final = "revision"  # the closest existing kind; a dedicated one needs a migration (see handoff)
 _DOCUMENT_PAGE = "documento.php"
 

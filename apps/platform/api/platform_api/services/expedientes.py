@@ -8,7 +8,7 @@ from datetime import date
 
 from sqlalchemy.orm import Session
 
-from hif_db.models import ExpedienteFetch
+from hif_db.models import INDEX_PROCEEDING_REF, ExpedienteFetch
 from hif_db.repositories import ExpedienteFetchRepository, Located, ProjectGroupQueries
 from hif_db.repositories.documents import DocumentRepository
 from hif_db.service import DatabaseService
@@ -38,13 +38,19 @@ class Record:
 def _records(session: Session, expediente_id: int) -> list[Record]:
     found = DocumentRepository(session).proceeding_records(expediente_id)
     records = [
-        Record(p.filed_on, p.kind, p.outcome_stated or p.legal_source or p.source_ref, None) for p in found.proceedings
+        Record(p.filed_on, p.kind, p.outcome_stated or p.legal_source or p.source_ref, None)
+        for p in found.proceedings
+        # The fetched index's container proceeding is not an event of its own (ADR-0035).
+        if p.source_ref != INDEX_PROCEEDING_REF
     ]
     for row in found.documents:
         doc = row.document
         when = doc.generated_at.date() if doc.generated_at else None
         kind = row.type_name or "Documento"
-        records.append(Record(when, kind, doc.official_number or doc.folio or kind, row.url))
+        # A document without a direct file still links to its e-SEIA page.
+        page = doc.attributes.get("url") if doc.attributes else None
+        url = row.url or (page if isinstance(page, str) else None)
+        records.append(Record(when, kind, doc.official_number or doc.folio or kind, url))
     return sorted(records, key=lambda r: (r.date is None, r.date or date.min))
 
 

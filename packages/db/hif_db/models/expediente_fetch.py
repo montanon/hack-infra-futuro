@@ -31,3 +31,8 @@ class ExpedienteFetch(SQLModel, table=True):
     )
     started_at: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))
     finished_at: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))
+
+
+# The source_ref of the container proceeding the on-demand fetcher files an e-SEIA document
+# index under (ADR-0035). The ficha lists its documents, not the container itself.
+INDEX_PROCEEDING_REF = "evaluacion-index"

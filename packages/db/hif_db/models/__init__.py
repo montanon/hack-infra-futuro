@@ -21,7 +21,7 @@ from hif_db.models.evaluation import (
     Pronouncement,
     PronouncementPas,
 )
-from hif_db.models.expediente_fetch import FETCH_STATUSES, ExpedienteFetch
+from hif_db.models.expediente_fetch import FETCH_STATUSES, INDEX_PROCEEDING_REF, ExpedienteFetch
 from hif_db.models.geodata import GeoFeature, GeoFeaturePart, GeoLayer, ProjectPart
 from hif_db.models.items import Base, Item
 from hif_db.models.notification import (
@@ -48,6 +48,7 @@ from hif_db.models.territory import Comuna, ComunaAlias, Holiday, Provincia, Reg
 __all__ = [
     "BLOB_CONTENT_TYPES",
     "FETCH_STATUSES",
+    "INDEX_PROCEEDING_REF",
     "Adenda",
     "AppUser",
     "Base",

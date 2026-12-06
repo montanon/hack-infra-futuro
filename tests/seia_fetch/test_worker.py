@@ -133,3 +133,18 @@ def test_a_fetch_error_fails_the_job_with_its_message(session: Session) -> None:
 
 def test_an_empty_queue_does_nothing(session: Session) -> None:
     assert process_next(session, FakePageSource("")) is False
+
+
+def test_the_ficha_lists_the_fetched_documents_with_their_page_or_file_link(session: Session) -> None:
+    from platform_api.services import expedientes
+
+    _expediente(session)
+    ExpedienteFetchRepository(session).request(SEIA_ID)
+    process_next(session, FakePageSource(_html("index_current.html")))
+
+    records = expedientes.ficha(session, SEIA_ID).records
+
+    # The index's container proceeding is not a timeline event; each document is (ADR-0035).
+    assert len(records) == 3
+    # Row 1 links its document page, row 2 a direct file; row 3 has no link in the index.
+    assert sorted(r.url is not None for r in records) == [False, True, True]
