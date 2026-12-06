@@ -4,9 +4,11 @@ from datetime import UTC, datetime
 
 import pytest
 from geoalchemy2.elements import WKTElement
-from sqlalchemy import func, select
+from sqlalchemy import event, func, select
 from sqlalchemy.orm import Session
+from sqlmodel import col
 
+from hif_db import repository
 from hif_db.repository import BaseRepository, UpsertResult
 from tests.db.probe import Probe, ProbeBase, ProbeRepository, UnhashedProbe, UnhashedProbeRepository
 
@@ -86,20 +88,22 @@ def test_get_by_key_needs_exactly_the_natural_key(repo: ProbeRepository) -> None
 
 
 def test_upsert_inserts_then_updates_in_place(repo: ProbeRepository, session: Session) -> None:
-    first = repo.upsert(_probe("u", "old", point="POINT(-70.6 -33.4)"))
+    first_id = repo.upsert(_probe("u", "old", point="POINT(-70.6 -33.4)")).id
     second = repo.upsert(_probe("u", "new", point="POINT(-71.0 -33.0)"))
 
-    assert second.id == first.id
-    assert second.name == "new"
-    assert len(repo.page(limit=10)) == 1
-    assert session.scalar(select(func.ST_AsText(Probe.location))) == "POINT(-71 -33)"
+    assert second.id == first_id
+    stored = session.execute(select(col(Probe.id), col(Probe.name), func.ST_AsText(Probe.location))).all()
+    assert [tuple(row) for row in stored] == [(first_id, "new", "POINT(-71 -33)")]
 
 
-def test_upsert_of_unchanged_content_returns_the_stored_row(repo: ProbeRepository) -> None:
-    first = repo.upsert(_probe("u", "same"))
+def test_upsert_of_unchanged_content_returns_the_stored_row(repo: ProbeRepository, session: Session) -> None:
+    first_id = repo.upsert(_probe("u", "same")).id
+    session.expunge_all()  # so the second call must load the row, not hand back the cached object
+
     again = repo.upsert(_probe("u", "same"))
 
-    assert again.id == first.id
+    assert again.id == first_id
+    assert again.name == "same"
 
 
 def test_upsert_many_reports_inserted_updated_unchanged(repo: ProbeRepository) -> None:
@@ -118,15 +122,16 @@ def test_rerunning_an_unchanged_import_is_a_no_op(repo: ProbeRepository) -> None
     assert repo.upsert_many([_probe("1", "a"), _probe("2", "b")]) == UpsertResult(inserted=0, updated=0, unchanged=2)
 
 
-def test_upsert_never_overwrites_insert_only_columns(repo: ProbeRepository) -> None:
-    original = repo.upsert(_probe("u", "old"))
+def test_upsert_never_overwrites_insert_only_columns(repo: ProbeRepository, session: Session) -> None:
+    created_at = repo.upsert(_probe("u", "old")).created_at  # a value, not the identity-mapped object
     later = _probe("u", "new")
     later.created_at = datetime(2030, 1, 1, tzinfo=UTC)
 
-    updated = repo.upsert(later)
+    repo.upsert(later)
 
-    assert updated.name == "new"
-    assert updated.created_at == original.created_at
+    stored = session.execute(select(col(Probe.name), col(Probe.created_at))).one()
+    assert stored.name == "new"
+    assert stored.created_at == created_at
 
 
 def test_upsert_stamps_updated_at_only_when_the_content_changed(repo: ProbeRepository) -> None:
@@ -139,6 +144,19 @@ def test_upsert_stamps_updated_at_only_when_the_content_changed(repo: ProbeRepos
 def test_upsert_many_refuses_a_batch_that_repeats_a_key(repo: ProbeRepository) -> None:
     with pytest.raises(ValueError, match="twice"):
         repo.upsert_many([_probe("1", "a"), _probe("1", "b")])
+
+
+def test_upsert_many_splits_large_batches(repo: ProbeRepository, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 9 columns per row, so 20 parameters allow 2 rows per statement: 5 rows take 3 statements.
+    monkeypatch.setattr(repository, "MAX_BIND_PARAMS", 20)
+    statements: list[object] = []
+    event.listen(repo.session, "do_orm_execute", statements.append)
+
+    result = repo.upsert_many([_probe(str(i), f"n{i}") for i in range(5)])
+
+    assert result == UpsertResult(inserted=5, updated=0, unchanged=0)
+    assert len(statements) == 3
+    assert len(repo.page(limit=10)) == 5
 
 
 def test_upsert_many_with_nothing_is_a_no_op(repo: ProbeRepository) -> None:

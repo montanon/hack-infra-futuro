@@ -3,8 +3,9 @@
 from collections.abc import Iterator
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, insert, select
 from sqlalchemy.engine import Engine
+from sqlalchemy.exc import DBAPIError
 
 from hif_db.service import DatabaseService, ReadOnlySessionError, get_database_service
 from tests.db.probe import Probe, ProbeBase
@@ -68,11 +69,27 @@ def test_read_refuses_to_write(db: DatabaseService) -> None:
     assert _count(db) == 0
 
 
-def test_read_never_commits(db: DatabaseService) -> None:
+def _insert_and_commit_in_read(db: DatabaseService) -> None:
     with db.read() as s:
-        s.add(_probe())  # pending, never flushed
+        s.execute(insert(Probe).values(source="t", source_ref="1", name="a", content_sha256="h", created_at=func.now()))
+        s.commit()
+
+
+def test_read_refuses_core_writes_and_commits(db: DatabaseService) -> None:
+    # The flush guard cannot see Core statements (upsert_many uses them); the database must refuse.
+    with pytest.raises(DBAPIError, match="read-only transaction"):
+        _insert_and_commit_in_read(db)
 
     assert _count(db) == 0
+
+
+def test_a_read_leaves_its_pooled_connection_writable(db: DatabaseService) -> None:
+    for _ in range(3):  # cycle through the pool: read-only must not stick to a returned connection
+        _count(db)
+        with db.write() as s:
+            s.add(_probe(str(_count(db))))
+
+    assert _count(db) == 3
 
 
 def test_objects_stay_usable_after_the_block(db: DatabaseService) -> None:

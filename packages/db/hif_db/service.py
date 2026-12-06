@@ -1,6 +1,7 @@
 """The one owner of the database engine in a process, and the two ways to get a session from it.
 
-- ``read()``: a session for queries. It refuses to flush (so it cannot write) and is always rolled back.
+- ``read()``: a session for queries, in a READ ONLY transaction: the ORM refuses to flush and Postgres
+  refuses any other write, so nothing it does can be committed.
 - ``write()``: a session in one transaction: it commits when the block ends normally and rolls back,
   re-raising, when it raises. Repositories never commit; this block does.
 
@@ -45,10 +46,15 @@ class DatabaseService:
         # usable: a rollback would expire them.
         with self._sessions() as session:
             session.info[READ_ONLY] = True
+            # The flush guard below only sees ORM writes; a READ ONLY transaction makes Postgres refuse
+            # Core statements too (upserts, deletes), even if the caller commits. The option is reset
+            # when the connection goes back to the pool.
+            session.connection(execution_options={"postgresql_readonly": True})
             yield session
 
     @contextmanager
     def write(self) -> Iterator[Session]:
+        """One transaction. Do not call ``commit()`` or ``rollback()`` inside: the block ends it."""
         with self._sessions() as session, session.begin():
             yield session
 
