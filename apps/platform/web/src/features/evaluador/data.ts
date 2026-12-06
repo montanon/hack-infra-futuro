@@ -13,6 +13,7 @@ import {
   listCases,
   newIdempotencyKey,
   setFollowingCase,
+  startSimulation as postSimulation,
 } from "@/api/client";
 import type { Case, CaseEventRequest, CaseSummary } from "@/api/client";
 import { getCaseParticipation } from "@/api/participation";
@@ -187,4 +188,32 @@ export function useCaseDocuments(caseId: number) {
     queryKey: ["evaluador", "documents", caseId],
     queryFn: () => listCaseDocuments(caseId),
   });
+}
+
+/** What opening a simulation answered: the new case, the kernel's refusal (409), or 403. */
+export type SimulationStart =
+  | { ok: true; id: number }
+  | { ok: false; kind: "rejected"; reason: string; legalSource: string | null }
+  | { ok: false; kind: "forbidden" };
+
+/**
+ * Opens a simulation of the real expediente `replayCaseId` after its step `uptoSeq`
+ * (`POST /api/simulations`). A 403 (only the evaluator may) resolves too; the client reports it
+ * only in its error's "(HTTP 403)", so that is what is read. Any other failure throws.
+ */
+export async function startSimulation(
+  replayCaseId: number,
+  uptoSeq: number
+): Promise<SimulationStart> {
+  try {
+    const outcome = await postSimulation(replayCaseId, uptoSeq);
+    if (outcome.ok) return { ok: true, id: outcome.simulation.id };
+    const { reason, legal_source } = outcome.rejected;
+    return { ok: false, kind: "rejected", reason, legalSource: legal_source };
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("(HTTP 403)")) {
+      return { ok: false, kind: "forbidden" };
+    }
+    throw error;
+  }
 }
