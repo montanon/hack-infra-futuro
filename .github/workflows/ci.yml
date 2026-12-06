@@ -28,13 +28,13 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
+        shell: bash
         run: |
           if [ "$EVENT" != "pull_request" ]; then
-            python3 scripts/checks/formal_changes.py --all >> "$GITHUB_OUTPUT"
+            python3 scripts/checks/formal_changes.py --all | tee -a "$GITHUB_OUTPUT"
           else
-            git diff --name-only "$BASE"...HEAD | python3 scripts/checks/formal_changes.py >> "$GITHUB_OUTPUT"
+            python3 scripts/checks/formal_changes.py --base "$BASE" | tee -a "$GITHUB_OUTPUT"
           fi
-          cat "$GITHUB_OUTPUT"
 
   python:
     runs-on: ubuntu-latest
@@ -140,7 +140,8 @@ jobs:
 
   tla:
     needs: changes
-    if: needs.changes.outputs.tla == 'true'
+    # Fail closed: if the changes job itself fails, run anyway.
+    if: always() && (needs.changes.result != 'success' || needs.changes.outputs.tla == 'true')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -153,7 +154,8 @@ jobs:
   lean:
     # The SEIA kernel (ADR-0018): build, check the proofs, regenerate the Python, fail on drift.
     needs: changes
-    if: needs.changes.outputs.lean == 'true'
+    # Fail closed: if the changes job itself fails, run anyway.
+    if: always() && (needs.changes.result != 'success' || needs.changes.outputs.lean == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -166,7 +168,7 @@ jobs:
           path: |
             ~/.elan
             formal/lean/.lake
-          key: lean-${{ runner.os }}-${{ hashFiles('formal/lean/lean-toolchain', 'formal/lean/lake-manifest.json') }}
+          key: lean-${{ runner.os }}-${{ hashFiles('formal/lean/lean-toolchain', 'formal/lean/lake-manifest.json', 'formal/lean/lakefile.toml') }}
       - name: Install elan (checksum-verified; the toolchain comes from formal/lean/lean-toolchain)
         env:
           ELAN_VERSION: 4.5.0
