@@ -139,10 +139,14 @@ ROUND_ONE_CLOSING_REMINDER = (
     "Fin de la presentación. Antes de llamar a "
     f"`{ROUND_ONE_OUTPUT_TOOL}`, recuerda la definición: recorre los 11 capítulos del ICSARA con la "
     "lista de revisión de la sección 11, con la pasada formal y la de evaluador en cada uno; todo "
-    "capítulo lleva observaciones y la mayoría son `aclaracion_o_estudio` (reglas 11 y 12); no "
-    "observes artefactos de la extracción, campos del sistema ni adjuntos declarados (reglas 13 y "
-    "14); cita `legal_basis` solo si el artículo regula el objeto (regla 5); el `summary` nombra los "
-    "temas principales (regla 15)."
+    "capítulo lleva observaciones y la mayoría son pedidos de criterio con `aclaracion_o_estudio`, "
+    "uno concreto por observación (reglas 11, 12 y 19); cada pedido va una sola vez, en el capítulo "
+    "que lo posee según la tabla de la sección 6, y la ficha resumen lleva solo el pedido de "
+    "actualizarla (regla 16); elige la categoría en el orden de la sección 6; no observes erratas, "
+    "artefactos de la extracción (tablas o fichas que parecen vacías), formularios en blanco por "
+    "diseño, campos del sistema ni adjuntos declarados (reglas 13, 14 y 17); todo defecto detectable "
+    "cita el texto tal como está (regla 18); cita `legal_basis` solo si el artículo regula el objeto "
+    "(regla 5); el `summary` nombra los temas principales de los pedidos (regla 15)."
 )
 
 PHASE_LABELS = {
