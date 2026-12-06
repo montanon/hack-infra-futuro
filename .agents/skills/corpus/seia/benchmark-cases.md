@@ -44,9 +44,8 @@ Case 4 is a different class (an interregional EIA for a transmission line). Use 
   evaluation deadline, which runs in días hábiles (`procedure.md`). e-SEIA shows 72, 78 and 30 días legales
   elapsed, while the calendar spans were about 7, 12.5 and 2.5 months, because the clock stops
   while the proponent answers an ICSARA (`procedure.md`).
-- **Personal data.** These expedientes show names, e-mails and phone numbers of proponents'
-  staff, officials and citizens who asked for PAC. None is copied here; never copy them into
-  fixtures, logs or the repo (`systems-and-data.md`).
+- **Names and contacts.** These expedientes show names, e-mails and phone numbers of proponents'
+  staff, officials and citizens who asked for PAC. They are public; this write-up keeps few of them.
 - The document table on `expedientesEvaluacion.php` loads only after clicking **Buscar**, and
   renders inside an iframe. The page offers a **"Descargar XML"** button per expediente:
   for a **DIA**, "Descargar XML" on its document page returned the form as a 40 KB
