@@ -136,6 +136,7 @@ jobs:
   lean:
     # The SEIA kernel (ADR-0018): build, check the proofs, regenerate the Python, fail on drift.
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
