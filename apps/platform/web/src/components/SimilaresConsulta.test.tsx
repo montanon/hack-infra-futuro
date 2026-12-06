@@ -150,6 +150,51 @@ describe("SimilaresConsulta", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("tipología");
   });
 
+  it("closes the list when the click lands outside, without choosing a tipología", () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    const map = makeMap();
+    renderConsulta(map, load);
+
+    fireEvent.click(combobox());
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    fireEvent.mouseDown(document.body);
+
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    // Nothing was chosen: the consulta is still refused.
+    dblclick(map, -70.9, -33.1);
+    expect(load).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent("tipología");
+  });
+
+  it("closes the list when focus leaves the combobox, without choosing a tipología", () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    const map = makeMap();
+    renderConsulta(map, load);
+
+    fireEvent.click(combobox());
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    fireEvent.blur(combobox(), { relatedTarget: document.body });
+
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  });
+
+  it("still selects the option the user clicks, even though the click blurs the input", () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    const map = makeMap();
+    renderConsulta(map, load);
+
+    fireEvent.click(combobox());
+    const option = screen.getByRole("option", { name: /e\.1 — Aeropuertos/ });
+    // A real click on an option first presses the mouse (outside-close must spare it) and
+    // blurs the input with no focus target — the selection must still land.
+    fireEvent.mouseDown(option);
+    fireEvent.blur(combobox(), { relatedTarget: null });
+    fireEvent.click(option);
+
+    expect(combobox()).toHaveValue("e.1 — Aeropuertos");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  });
+
   it("marks the chosen point visibly, on the map and in words", () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();
