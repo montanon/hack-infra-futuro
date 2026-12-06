@@ -41,8 +41,8 @@ def upgrade() -> None:
         sa.Column("licence", sqlmodel.sql.sqltypes.AutoString(), nullable=True),
         sa.Column("redacted_fields", postgresql.ARRAY(sa.Text()), server_default="{}", nullable=False),
         sa.Column("query_url", sqlmodel.sql.sqltypes.AutoString(), nullable=True),
-        sa.Column("requires_token", sa.Boolean(), server_default=sa.false(), nullable=False),
-        sa.Column("loaded", sa.Boolean(), server_default=sa.false(), nullable=False),
+        sa.Column("requires_token", sa.Boolean(), server_default=sa.text("false"), nullable=False),
+        sa.Column("loaded", sa.Boolean(), server_default=sa.text("false"), nullable=False),
         sa.Column("content_sha256", sqlmodel.sql.sqltypes.AutoString(length=64), nullable=True),
         sa.Column("import_run_id", sa.BigInteger(), nullable=True),
         sa.CheckConstraint(
@@ -101,8 +101,8 @@ def upgrade() -> None:
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_geo_feature")),
         sa.UniqueConstraint("geo_layer_id", "source_ref", name=op.f("uq_geo_feature_geo_layer_id_source_ref")),
+        sa.UniqueConstraint("id", "geo_layer_id", name=op.f("uq_geo_feature_id_geo_layer_id")),
     )
-    op.create_index(op.f("ix_geo_feature_geo_layer_id"), "geo_feature", ["geo_layer_id"], unique=False)
     op.create_index(op.f("ix_geo_feature_geom"), "geo_feature", ["geom"], unique=False, postgresql_using="gist")
     op.create_index(op.f("ix_geo_feature_import_run_id"), "geo_feature", ["import_run_id"], unique=False)
     op.create_table(
@@ -125,16 +125,11 @@ def upgrade() -> None:
             nullable=False,
         ),
         sa.ForeignKeyConstraint(
-            ["geo_feature_id"],
-            ["geo_feature.id"],
+            ["geo_feature_id", "geo_layer_id"],
+            ["geo_feature.id", "geo_feature.geo_layer_id"],
             name=op.f("fk_geo_feature_part_geo_feature_id_geo_feature"),
+            onupdate="CASCADE",
             ondelete="CASCADE",
-        ),
-        sa.ForeignKeyConstraint(
-            ["geo_layer_id"],
-            ["geo_layer.id"],
-            name=op.f("fk_geo_feature_part_geo_layer_id_geo_layer"),
-            ondelete="RESTRICT",
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_geo_feature_part")),
     )
@@ -215,7 +210,6 @@ def downgrade() -> None:
     op.drop_table("geo_feature_part")
     op.drop_index(op.f("ix_geo_feature_import_run_id"), table_name="geo_feature")
     op.drop_index(op.f("ix_geo_feature_geom"), table_name="geo_feature", postgresql_using="gist")
-    op.drop_index(op.f("ix_geo_feature_geo_layer_id"), table_name="geo_feature")
     op.drop_table("geo_feature")
     op.drop_index(op.f("ix_geo_layer_import_run_id"), table_name="geo_layer")
     op.drop_index(op.f("ix_geo_layer_data_source_id"), table_name="geo_layer")

@@ -181,32 +181,79 @@ def test_refreshing_parts_replaces_them_and_a_deleted_feature_takes_its_parts(
 
 def test_near_uses_the_layer_and_geography_index(session: Session, source: DataSource) -> None:
     layers = [_layer(session, source, f"grid-{n}") for n in range(3)]
-    session.execute(
-        insert(GeoFeature),
-        [
-            {
-                "geo_layer_id": layers[(i + j) % 3].id,
-                "source_ref": f"{i}-{j}",
-                "geom": ewkt(f"POINT({LON - 1 + i / 30} {LAT - 1 + j / 30})"),
-                "content_sha256": sha(i, j),
-            }
-            for i in range(60)
-            for j in range(60)
-        ],
+    repo = GeoFeatureRepository(session)
+    repo.upsert_many(
+        GeoFeature(
+            geo_layer_id=layers[(i + j) % 3].id,
+            source_ref=f"{i}-{j}",
+            geom=ewkt(f"POINT({LON - 1 + i / 30} {LAT - 1 + j / 30})"),
+            content_sha256=sha(i, j),
+        )
+        for i in range(60)
+        for j in range(60)
     )
-    ids = list(session.scalars(select(col(GeoFeature.id))))
-    GeoFeatureRepository(session).refresh_parts(ids)
     session.connection().exec_driver_sql("ANALYZE geo_feature_part")
     # The index must be usable for this predicate; forbidding seq scans keeps the test off cost estimates.
     session.connection().exec_driver_sql("SET LOCAL enable_seqscan = off")
-    query = (
-        "SELECT geo_feature_id FROM geo_feature_part WHERE geo_layer_id = ANY(%(layers)s) "
-        "AND ST_DWithin(geog, ST_GeogFromText(%(pt)s), %(radius)s)"
+    compiled = (
+        repo.near_stmt([layers[0].id], LON, LAT, 2_000)
+        .limit(10)
+        .compile(dialect=session.get_bind().dialect, compile_kwargs={"render_postcompile": True})
     )
-    params = {"layers": [layers[0].id], "pt": f"SRID=4326;POINT({LON} {LAT})", "radius": 2_000}
-    plan = "\n".join(row[0] for row in session.connection().exec_driver_sql("EXPLAIN " + query, params))
+    plan = "\n".join(
+        row[0] for row in session.connection().exec_driver_sql("EXPLAIN " + str(compiled), compiled.params)
+    )
 
     assert "ix_geo_feature_part_geo_layer_id_geog" in plan, plan
+
+
+def test_writing_a_feature_keeps_its_parts_in_step(session: Session, source: DataSource) -> None:
+    layer = _layer(session, source, "stations")
+    repo = GeoFeatureRepository(session)
+
+    def station(lat: float, digest: str) -> GeoFeature:
+        return GeoFeature(
+            geo_layer_id=layer.id, source_ref="s1", geom=ewkt(f"POINT({LON} {lat})"), content_sha256=digest
+        )
+
+    def part_ids() -> list[int]:
+        return list(session.scalars(select(col(GeoFeaturePart.id))))
+
+    repo.upsert_many([station(LAT, sha("here"))])
+    assert [n.feature.source_ref for n in repo.near([layer.id], LON, LAT, 10, limit=5)] == ["s1"]
+    first = part_ids()
+
+    repo.upsert_many([station(LAT, sha("here"))])  # unchanged: its parts are left alone
+    assert part_ids() == first
+
+    repo.upsert_many([station(LAT + 0.1, sha("moved"))])  # ~11 km north
+    assert repo.near([layer.id], LON, LAT, 10, limit=5) == []
+    assert [n.feature.source_ref for n in repo.near([layer.id], LON, LAT + 0.1, 10, limit=5)] == ["s1"]
+
+
+def test_a_self_intersecting_polygon_still_gets_parts(session: Session, source: DataSource) -> None:
+    layer = _layer(session, source, "messy")
+    w, e, s, n = LON - 0.01, LON + 0.01, LAT - 0.01, LAT + 0.01
+    bow_tie = ewkt(f"POLYGON(({w} {s},{e} {n},{e} {s},{w} {n},{w} {s}))")
+    repo = GeoFeatureRepository(session)
+
+    repo.upsert_many([GeoFeature(geo_layer_id=layer.id, source_ref="bt", geom=bow_tie, content_sha256=sha("bt"))])
+
+    assert [n.feature.source_ref for n in repo.near([layer.id], LON - 0.008, LAT, 50, limit=5)] == ["bt"]
+    stored = repo.one_by_key(geo_layer_id=layer.id, source_ref="bt")
+    assert session.scalar(select(func.ST_IsValid(col(GeoFeature.geom))).where(col(GeoFeature.id) == stored.id)) is False
+
+
+def test_a_part_cannot_claim_another_layer_than_its_feature(session: Session, source: DataSource) -> None:
+    mine, other = _layer(session, source, "mine"), _layer(session, source, "other")
+    feature = _feature(session, mine, "f", ewkt(f"POINT({LON} {LAT})"))
+
+    with pytest.raises(IntegrityError, match="fk_geo_feature_part_geo_feature_id_geo_feature"):
+        session.execute(
+            insert(GeoFeaturePart).values(
+                geo_feature_id=feature.id, geo_layer_id=other.id, geog=ewkt(f"POINT({LON} {LAT})")
+            )
+        )
 
 
 def test_near_refuses_a_bad_point_radius_or_limit(session: Session) -> None:

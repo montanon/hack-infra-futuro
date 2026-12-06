@@ -8,7 +8,8 @@ per layer.
 - ``geo_feature_part`` is a feature cut by ``ST_Subdivide(geom, 256)`` and stored as geography, for
   "features of these layers near this point" (Q4): a 500,000-vertex polygon is slow to measure whole,
   and the composite GiST index on ``(geo_layer_id, geog)`` (btree_gist) serves the layer filter and the
-  distance together. Parts are derived: ``GeoFeatureRepository.refresh_parts`` rebuilds them.
+  distance together. Parts are derived: ``GeoFeatureRepository`` rebuilds a feature's parts whenever it
+  writes the feature with new content, so they never go stale.
 - ``project_part`` is a project's own footprint (works, area of influence) as its source draws it.
 """
 
@@ -18,7 +19,17 @@ from typing import Any
 
 from geoalchemy2 import Geography, Geometry, WKBElement
 from pydantic import ConfigDict
-from sqlalchemy import BigInteger, CheckConstraint, DateTime, Index, Numeric, Text, UniqueConstraint, false
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    ForeignKeyConstraint,
+    Index,
+    Numeric,
+    Text,
+    UniqueConstraint,
+    false,
+)
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlmodel import Field
 
@@ -75,14 +86,15 @@ class GeoLayer(Timestamped, table=True):
 class GeoFeature(Timestamped, table=True):
     __tablename__ = "geo_feature"
     __table_args__ = (
-        UniqueConstraint("geo_layer_id", "source_ref"),
+        UniqueConstraint("geo_layer_id", "source_ref"),  # also serves lookups by layer: no index of its own
+        UniqueConstraint("id", "geo_layer_id"),  # the target of the parts' composite foreign key
         Index(None, "geom", postgresql_using="gist"),
         hex_sha256(),
     )
     model_config = ConfigDict(arbitrary_types_allowed=True)  # type: ignore[assignment]  # geometry values are WKBElement
 
     id: int = id_field()  # set by the database at flush; never read before
-    geo_layer_id: int = fk_field("geo_layer.id")
+    geo_layer_id: int = Field(foreign_key="geo_layer.id", ondelete="RESTRICT", sa_type=BigInteger)
     source_ref: str = Field(description="The feature's id in its source (OBJECTID, a code).")
     name: str | None = None
     geom: WKBElement = Field(sa_type=Geometry("GEOMETRY", srid=SRID, spatial_index=False, nullable=False))
@@ -93,12 +105,22 @@ class GeoFeature(Timestamped, table=True):
 
 class GeoFeaturePart(Timestamped, table=True):
     __tablename__ = "geo_feature_part"
-    __table_args__ = (Index(None, "geo_layer_id", "geog", postgresql_using="gist"),)
+    __table_args__ = (
+        # A part's layer is its feature's: the pair is one foreign key, so the copy cannot disagree.
+        ForeignKeyConstraint(
+            ["geo_feature_id", "geo_layer_id"],
+            ["geo_feature.id", "geo_feature.geo_layer_id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+        ),
+        Index(None, "geo_feature_id"),
+        Index(None, "geo_layer_id", "geog", postgresql_using="gist"),
+    )
     model_config = ConfigDict(arbitrary_types_allowed=True)  # type: ignore[assignment]  # geography values are WKBElement
 
     id: int = id_field()  # set by the database at flush; never read before
-    geo_feature_id: int = Field(foreign_key="geo_feature.id", ondelete="CASCADE", sa_type=BigInteger, index=True)
-    geo_layer_id: int = Field(foreign_key="geo_layer.id", ondelete="RESTRICT", sa_type=BigInteger)  # for the index
+    geo_feature_id: int = Field(sa_type=BigInteger)
+    geo_layer_id: int = Field(sa_type=BigInteger)  # the feature's, copied for the composite index
     geog: WKBElement = Field(sa_type=Geography("GEOMETRY", srid=SRID, spatial_index=False, nullable=False))
 
 
