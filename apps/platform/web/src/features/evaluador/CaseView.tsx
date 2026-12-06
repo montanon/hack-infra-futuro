@@ -1,5 +1,6 @@
 import { QueryView } from "@hif/web/query";
 import { Badge, Card, Grid, Stack, Stat } from "@hif/web/ui";
+import type { ReactNode } from "react";
 
 import { CaseMoves } from "./CaseMoves";
 import { CaseTimeline } from "./CaseTimeline";
@@ -9,10 +10,12 @@ import { stateLabel } from "./labels";
 interface Props {
   caseId: number;
   actor: CaseActor;
+  /** Extra controls beside the state badge, e.g. following the case (the app passes them). */
+  actions?: ReactNode;
 }
 
 /** One case: where it is, what I may do now and with which article, and what happened. */
-export function CaseView({ caseId, actor }: Props) {
+export function CaseView({ caseId, actor, actions }: Props) {
   const query = useCase(caseId, actor);
   return (
     <QueryView query={query} errorTitle={`No se pudo cargar el caso ${String(caseId)}`}>
@@ -23,6 +26,7 @@ export function CaseView({ caseId, actor }: Props) {
             actions={
               <Stack direction="row" gap={2}>
                 {isSimulation(c) && <Badge tone="warning">simulación</Badge>}
+                {actions}
                 <Badge tone="brand" dot>
                   {stateLabel(c.state)}
                 </Badge>
