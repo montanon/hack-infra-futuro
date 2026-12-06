@@ -150,6 +150,17 @@ source_modules = ["hif_similares"]
 forbidden_modules = ["platform_api"]
 
 [[tool.importlinter.contracts]]
+# ADR-0018: a case's state changes only through the generated kernel. Its writers live in this
+# repository, and only the case service (which calls fsm.step first) may import it. A second
+# guard to tests/platform/test_cases.py::test_only_the_case_service_writes_a_case_state.
+name = "Only the case service imports the case repository (state moves only through the kernel)"
+type = "protected"
+protected_modules = ["hif_db.repositories.cases"]
+allowed_importers = ["platform_api.services.cases"]
+as_packages = false
+broken_contract_guidance = "Call platform_api.services.cases.apply_event instead: it takes the kernel step and logs it."
+
+[[tool.importlinter.contracts]]
 name = "hif_db never imports hif_documents"
 type = "forbidden"
 source_modules = ["hif_db"]

@@ -121,10 +121,17 @@ def test_the_loop_stops_promptly_on_shutdown() -> None:
     asyncio.run(scenario())
 
 
-def test_the_app_does_not_start_the_worker_in_tests() -> None:
-    from platform_api.main import create_app
+def test_the_app_does_not_start_the_worker_in_tests(monkeypatch: pytest.MonkeyPatch) -> None:
+    from fastapi.testclient import TestClient
 
-    assert create_app(worker=False).state.notify_worker is False
+    from platform_api import main
+
+    def must_not_run(*_: object, **__: object) -> None:
+        raise AssertionError("the delivery worker started")
+
+    monkeypatch.setattr(main, "delivery_pass", must_not_run)
+    with TestClient(main.create_app(worker=False)) as client:
+        assert client.get("/api/health").status_code == 200
 
 
 def test_a_pass_stops_between_deliveries_when_asked(committed: tuple[DatabaseService, list[int]]) -> None:

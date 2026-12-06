@@ -25,7 +25,7 @@ from email.utils import formatdate, make_msgid
 from pathlib import Path
 from typing import Protocol
 
-import httpx
+import httpx2
 from pydantic import SecretStr
 
 from platform_api.services.notifications.settings import NotifySettings
@@ -84,7 +84,7 @@ class FileMailer:
 
 
 class ResendMailer:
-    def __init__(self, api_key: SecretStr, *, sender: str, client: httpx.Client) -> None:
+    def __init__(self, api_key: SecretStr, *, sender: str, client: httpx2.Client) -> None:
         self._api_key = api_key
         self.sender = sender
         self.client = client
@@ -105,7 +105,7 @@ class ResendMailer:
         }
         try:
             response = self.client.post(RESEND_URL, json=payload, headers=headers, timeout=TIMEOUT_SECONDS)
-        except httpx.HTTPError as exc:  # connection refused, DNS, timeouts, decoding
+        except httpx2.HTTPError as exc:  # connection refused, DNS, timeouts, decoding
             raise MailerError(f"network: {type(exc).__name__}", transient=True) from exc
         body = _json_object(response)
         if response.is_success:
@@ -127,7 +127,7 @@ class ResendMailer:
         self.client.close()
 
 
-def _json_object(response: httpx.Response) -> dict[str, object]:
+def _json_object(response: httpx2.Response) -> dict[str, object]:
     """The response body as a JSON object, or an empty one when it is not (HTML, a list, garbage)."""
     try:
         body = response.json()
@@ -138,5 +138,5 @@ def _json_object(response: httpx.Response) -> dict[str, object]:
 
 def mailer_from_settings(settings: NotifySettings) -> Mailer:
     if settings.uses_resend:
-        return ResendMailer(settings.resend_api_key, sender=settings.from_email, client=httpx.Client())
+        return ResendMailer(settings.resend_api_key, sender=settings.from_email, client=httpx2.Client())
     return FileMailer(settings.outbox_dir, sender=settings.from_email)

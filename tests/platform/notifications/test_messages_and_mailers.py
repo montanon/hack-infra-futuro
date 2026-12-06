@@ -1,10 +1,10 @@
-"""HIF-115: the Spanish email, the file mailer and the Resend mailer (no network: httpx.MockTransport)."""
+"""HIF-115: the Spanish email, the file mailer and the Resend mailer (no network: httpx2.MockTransport)."""
 
 import json
 from email import message_from_bytes
 from pathlib import Path
 
-import httpx
+import httpx2
 import pytest
 from pydantic import SecretStr
 from sqlalchemy.orm import Session
@@ -56,18 +56,18 @@ def test_the_file_mailer_writes_one_eml_per_key(tmp_path: Path) -> None:
     assert parsed.is_multipart()
 
 
-def resend(handler: httpx.MockTransport) -> ResendMailer:
-    return ResendMailer(SecretStr("re_test"), sender=SENDER, client=httpx.Client(transport=handler))
+def resend(handler: httpx2.MockTransport) -> ResendMailer:
+    return ResendMailer(SecretStr("re_test"), sender=SENDER, client=httpx2.Client(transport=handler))
 
 
 def test_resend_gets_the_key_the_agent_and_the_payload() -> None:
-    seen: list[httpx.Request] = []
+    seen: list[httpx2.Request] = []
 
-    def handler(request: httpx.Request) -> httpx.Response:
+    def handler(request: httpx2.Request) -> httpx2.Response:
         seen.append(request)
-        return httpx.Response(200, json={"id": "49a3999c"})
+        return httpx2.Response(200, json={"id": "49a3999c"})
 
-    assert resend(httpx.MockTransport(handler)).send(MESSAGE, idempotency_key="notification-delivery/9") == "49a3999c"
+    assert resend(httpx2.MockTransport(handler)).send(MESSAGE, idempotency_key="notification-delivery/9") == "49a3999c"
     [request] = seen
     assert (request.method, str(request.url)) == ("POST", "https://api.resend.com/emails")
     assert request.headers["Authorization"] == "Bearer re_test"
@@ -99,22 +99,22 @@ def test_resend_gets_the_key_the_agent_and_the_payload() -> None:
     ],
 )
 def test_resend_errors_are_transient_or_permanent(status: int, name: str, transient: bool) -> None:
-    def handler(_: httpx.Request) -> httpx.Response:
-        return httpx.Response(status, json={"name": name, "message": "nope", "statusCode": status})
+    def handler(_: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(status, json={"name": name, "message": "nope", "statusCode": status})
 
     with pytest.raises(MailerError) as caught:
-        resend(httpx.MockTransport(handler)).send(MESSAGE, idempotency_key="k")
+        resend(httpx2.MockTransport(handler)).send(MESSAGE, idempotency_key="k")
     assert caught.value.transient is transient
     assert f"{status} {name}" in str(caught.value)
     assert "re_test" not in str(caught.value)
 
 
 def test_a_network_error_is_transient() -> None:
-    def handler(request: httpx.Request) -> httpx.Response:
-        raise httpx.ConnectTimeout("timed out", request=request)
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        raise httpx2.ConnectTimeout("timed out", request=request)
 
     with pytest.raises(MailerError) as caught:
-        resend(httpx.MockTransport(handler)).send(MESSAGE, idempotency_key="k")
+        resend(httpx2.MockTransport(handler)).send(MESSAGE, idempotency_key="k")
     assert caught.value.transient
 
 
@@ -128,11 +128,11 @@ def test_the_file_mailer_is_the_default_and_resend_needs_a_key(tmp_path: Path) -
 def test_the_same_payload_keeps_its_key_and_a_changed_one_gets_a_new_key() -> None:
     keys: list[str] = []
 
-    def handler(request: httpx.Request) -> httpx.Response:
+    def handler(request: httpx2.Request) -> httpx2.Response:
         keys.append(request.headers["Idempotency-Key"])
-        return httpx.Response(200, json={"id": "x"})
+        return httpx2.Response(200, json={"id": "x"})
 
-    mailer = resend(httpx.MockTransport(handler))
+    mailer = resend(httpx2.MockTransport(handler))
     mailer.send(MESSAGE, idempotency_key="notification-delivery/9")
     mailer.send(MESSAGE, idempotency_key="notification-delivery/9")
     renamed = EmailMessage(to=MESSAGE.to, subject=MESSAGE.subject, text="Hola Ana", html=MESSAGE.html)
@@ -143,13 +143,13 @@ def test_the_same_payload_keeps_its_key_and_a_changed_one_gets_a_new_key() -> No
 @pytest.mark.parametrize(
     "response",
     [
-        httpx.Response(200, text="<html>oops</html>"),
-        httpx.Response(200, json={"no": "id"}),
-        httpx.Response(502, json=["not", "an", "object"]),
-        httpx.Response(500, text="not json"),
+        httpx2.Response(200, text="<html>oops</html>"),
+        httpx2.Response(200, json={"no": "id"}),
+        httpx2.Response(502, json=["not", "an", "object"]),
+        httpx2.Response(500, text="not json"),
     ],
 )
-def test_a_malformed_response_is_a_transient_mailer_error(response: httpx.Response) -> None:
+def test_a_malformed_response_is_a_transient_mailer_error(response: httpx2.Response) -> None:
     with pytest.raises(MailerError) as caught:
-        resend(httpx.MockTransport(lambda _: response)).send(MESSAGE, idempotency_key="k")
+        resend(httpx2.MockTransport(lambda _: response)).send(MESSAGE, idempotency_key="k")
     assert caught.value.transient
