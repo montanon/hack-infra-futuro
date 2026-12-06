@@ -532,15 +532,15 @@ Document bytes go to an object store (S3 in AWS) under content-addressed keys. P
 | `blob` | `id BIGINT`, `sha256 CHAR(64)`, `key` (`blobs/sha256/...`; stored so the layout can change without a rewrite), `bytes BIGINT`, `content_type` (sniffed, never the client's claim), `etag` (opaque: multipart ETags are not MD5), `version_id`, `verified_at timestamptz` (last HEAD whose size and checksum matched), `created_at` | NK `sha256`; UNIQUE `key`; CHECK `sha256 ~ '^[0-9a-f]{64}$'`; CHECK `bytes >= 0`; CHECK `content_type IN ('application/pdf','application/zip','application/vnd.rar','application/xml','text/html','text/plain','text/tab-separated-values','image/png','image/jpeg','image/tiff','application/vnd.openxmlformats-officedocument','application/vnd.oasis.opendocument','application/vnd.google-earth.kmz','application/octet-stream')` (the sniffer's vocabulary; the OOXML and ODF families are one value each) |
 | `document_file` (5.6, changed) | adds `blob_id` (FK `blob`, RESTRICT; NULL only while a `seia-url` file is not yet downloaded), `original_name`, `parent_file_id` (FK `document_file`, CASCADE), `member_name_sha256 CHAR(64)`, `member_name`, `extracted_by_parse_run_id` (FK `parse_run`), `retired_by_parse_run_id` (FK `parse_run`; set when a later extraction no longer lists the member). `storage` keeps `data-seia`, `seed`, `object-store` (uploads), `seia-url` and adds `archive` | existing NK `(storage, path)` and UNIQUE `(document_id, locator)`; UNIQUE `(id, blob_id)` (target of composite FKs); UNIQUE `(parent_file_id, member_name_sha256)`; CHECK `(storage = 'archive') = (parent_file_id IS NOT NULL)`; CHECK `(parent_file_id IS NULL) = (member_name_sha256 IS NULL)`; CHECK `storage = 'seia-url' OR blob_id IS NOT NULL`, added `NOT VALID` in D2 and validated in D11; index `blob_id`. For `archive` rows, `path` = `file:<parent_file_id>!sha256:<member_name_sha256>` (stable under re-decoding) |
 | `upload` (D9) | `id BIGINT`, `staging_key` (`staging/<uuid4>`), `original_name`, `status` (`pending`, `hashing`, `stored`, `rejected`, `expired`), `max_bytes BIGINT`, `expires_at`, `blob_id`, `document_file_id`, `reject_reason` (`too_large`, `type_not_allowed`, `missing`) | NK `staging_key`; CHECK each vocabulary; CHECK `status <> 'stored' OR blob_id IS NOT NULL`; index `(status, expires_at)` |
-| `parse_run` | `id BIGINT`, `blob_id` (FK, RESTRICT), `parser` (`pdf`, `image-ocr`, `eseia-xml`, `html`, `plain`, `archive`), `parser_version INT` (= `PIPELINE_VERSION`), `tool_versions JSONB`, `status` (`queued`, `running`, `ok`, `partial`, `failed`, `unsupported`, `encrypted`), `attempts SMALLINT` (the fencing token), `lease_expires_at`, `started_at`, `finished_at`, `page_count INT`, `ocr_page_count INT`, `char_count BIGINT`, `text_blob_id` (FK `blob`), `text_sha256`, `error` (class and exit code, never text), `is_current BOOL` | NK `(blob_id, parser, parser_version)`; UNIQUE `(id, blob_id)`; CHECK `parser_version > 0`; CHECK `attempts BETWEEN 0 AND 3`; CHECK vocabularies; CHECK hex `text_sha256`; partial UNIQUE `(blob_id) WHERE is_current`; index `(status, lease_expires_at)` |
-| `parsed_page` | `parse_run_id` (CASCADE), `page_no INT`, `method` (`text`, `ocr`, `skipped-large`), `text`, `char_count INT`, `ocr_confidence NUMERIC(5,2)` | PK `(parse_run_id, page_no)`; CHECK `page_no >= 1`; CHECK `(method = 'ocr') = (ocr_confidence IS NOT NULL)` |
+| `parse_run` | `id BIGINT`, `blob_id` (FK, RESTRICT), `engine JSONB` (docparse's engine: Docling, its models, Tesseract, OCR languages), `engine_sha256 CHAR(64)` (sha256 of the canonical engine JSON), `config_sha256 CHAR(64)` (docparse's config), `schema_version SMALLINT` (docparse's response schema), `status` (`queued`, `running`, `ok`, `partial`, `failed`, `unsupported`, `too_large`, `encrypted`), `attempts SMALLINT` (the fencing token), `lease_expires_at`, `started_at`, `finished_at`, `paginated BOOL`, `truncated BOOL`, `page_count INT` (the file's pages), `char_count BIGINT`, `duration_ms INT`, `errors TEXT[]` (docparse components that failed in a partial parse), `error` (docparse's error code, never text), `is_current BOOL` | NK `(blob_id, engine_sha256, config_sha256)`; UNIQUE `(id, blob_id)`; CHECK hex on both sha columns; CHECK `schema_version > 0`; CHECK `attempts BETWEEN 0 AND 3`; CHECK the status vocabulary; CHECK `status IN ('ok','partial') OR NOT is_current`; partial UNIQUE `(blob_id) WHERE is_current`; index `(status, lease_expires_at)`. `text_blob_id` and `text_sha256` come later (§ Later) |
+| `parsed_page` | `parse_run_id` (CASCADE), `page_no INT`, `method` (`text`, `ocr`), `text` (indexed), `markdown` (docparse's per-page Markdown; its headings feed `heading_path`), `char_count INT`, `ocr_confidence NUMERIC(4,3)` (Docling's mean over the page's OCR cells, 0..1) | PK `(parse_run_id, page_no)`; CHECK `page_no >= 1`; CHECK `ocr_confidence` between 0 and 1; CHECK `method = 'ocr' OR ocr_confidence IS NULL` |
 | `text_chunk` | `id BIGINT`, `parse_run_id` (CASCADE), `chunk_no INT`, `page_from INT`, `page_to INT`, `heading_path TEXT[]`, `text`, `char_count INT`, `has_ocr BOOL`, `tsv tsvector GENERATED ALWAYS AS (to_tsvector('spanish'::regconfig, text)) STORED` | NK `(parse_run_id, chunk_no)`; CHECK `1 <= page_from AND page_from <= page_to`; GIN `tsv` |
 | `checker_run_input` (5.9, changed; D10) | adds `document_file_id`, `blob_id`, `parse_run_id` | composite FK `(document_file_id, blob_id)` → `document_file (id, blob_id)`; composite FK `(parse_run_id, blob_id)` → `parse_run (id, blob_id)`, both RESTRICT. The checker's text is therefore provably the file's bytes. The columns are NOT NULL if S6 has not landed, and nullable for older rows if it has |
 
 Notes:
 - **Duplicated file columns.** `document_file.sha256`, `bytes` and `media_type` repeat `blob`. The cleanup slice (D11) drops them, after asserting that every row's `sha256` equals its blob's. Until then, the importer writes both.
 - **The generated column.** It is declared with `Computed("to_tsvector('spanish'::regconfig, text)", persisted=True)`, as a string, so §4 holds. Autogenerate ignores generation expressions, so a test reads `information_schema.columns.generation_expression`. The two-argument `to_tsvector` is immutable.
-- **Moving `is_current`.** In the run's final transaction, clear the old row first, then set the new one. The partial unique index is not deferrable. The new run becomes current if it is `ok` and its version is the highest `ok` version. A `partial` run becomes current only when the blob has no `ok` run.
+- **Moving `is_current`.** In the run's final transaction, clear the old row first, then set the new one. The partial unique index is not deferrable. Engines have no order, so the newest `ok` run of the blob (by `finished_at`, then id) is current. A `partial` run becomes current only when the blob has no `ok` run.
 - **Text blob outside the transaction.** The text blob is put before the final transaction. If that transaction rolls back, the object is orphaned. That is harmless, because the key is content-addressed and the next attempt writes the same key.
 - **No ingestion status on facts.** Only `parse_run.status` describes work on a blob. Kernel state stays in `seia_case` (§3.3).
 - **Deletes.** The app never deletes blobs, parse runs or uploads. Pages and chunks are written once and cascade only from their run.
@@ -552,23 +552,16 @@ Notes:
   2. Stream each file, hash it and check the hash against `index.csv`. HEAD the content key, and `put` only if the object is missing, with `ChecksumSHA256`.
   3. Upsert `blob` on `sha256` (`ON CONFLICT DO NOTHING ... RETURNING`), set `document_file.blob_id`, and queue a `parse_run` at the current version.
   4. A second run performs 0 puts and 0 inserts. Inserts are batched (1,000 rows per statement), because GIN maintenance on EFS-backed Postgres is slow.
-- **Parse worker** (`python -m hif_documents parse --until-empty`, D4).
-  1. Claim: `UPDATE parse_run SET status='running', attempts=attempts+1, lease_expires_at=now()+'10 min' WHERE id = (SELECT id ... WHERE status='queued' OR (status='running' AND lease_expires_at < now()) ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING id, attempts`. A run that reaches `attempts = 3` and fails again (an OOM kill, say) is set to `failed`.
-  2. Download the blob to a private temp directory, then parse it with limits.
-  3. After every 20 pages, renew the lease with `UPDATE ... SET lease_expires_at = now()+'10 min' WHERE id=:id AND attempts=:mine AND status='running'`. If 0 rows are updated, the worker was fenced out: it stops and discards its work.
-  4. Final transaction:
-     1. Fence first: `UPDATE ... WHERE id=:id AND attempts=:mine AND status='running'`, which locks the row; on 0 rows, roll back.
-     2. Insert pages and chunks.
-     3. Move `is_current`.
-     4. Set the final status.
-  5. Raising `PIPELINE_VERSION` queues a new run per blob. Old runs stay, so scored checker runs keep their inputs.
-- **PDF parsing, per page.**
-  1. `pdftotext -layout` runs once, and the output is split on form feed. D4 stops here: a low-text page is stored as `text`.
-  2. From D7, a page with fewer than 50 non-space characters goes to OCR.
-     - If `pdfinfo -f N -l N` gives a page larger than A3, the page becomes `skipped-large`. These are plans, and their text is not worth OCR.
-     - Otherwise it is rendered with `pdftoppm -r 300 -scale-to 4000` (at most 4,000 px on the long side) and read with `tesseract -l spa`.
-  3. OCR is capped at 500 pages per root blob, archive members included, and at 60 s per page. Hitting a cap makes the run `partial`.
-  4. Errors on encrypted PDFs become `encrypted`.
+- **Parsing is docparse's (HIF-107, PR #116).** docparse is a separate service (Docling, its own image, no database). This side owns the bytes, the queue, chunking and search. The contract, agreed with docparse's owner:
+  - `POST /parse?first_page=F&max_pages=N` (N at most 500) with the raw bytes as the body and `X-Content-SHA256`; no file name, the type is detected from the bytes. Size limit `DOCPARSE_MAX_BYTES`, 200 MiB by default; 900 s per call, so the client waits 960 s.
+  - 200 gives `schema_version` 1: `engine`, `config_sha256`, `status` (`success` or `partial`), `paginated` (false for HTML and Office: one page), `page_count` (always the whole file's), `truncated` (pages follow the window), `pages[]` of `{page_no, text, markdown, ocr, ocr_confidence}`, `errors[]`, `duration_ms`, and an optional DoclingDocument (not requested yet).
+  - Errors are `{error, detail}`. Final: 400 (`empty`, `unparseable`, `encrypted` → status `encrypted`, `sha256_mismatch`, `page_out_of_range`), 413 → `too_large`, 415 → `unsupported`, 507. Retried, spending an attempt: 408, 500, 502, 504. 503 (`starting`, `busy`) releases the run without spending one.
+  - `GET /ready` (models warm) and `GET /version` (engine and config) let the worker check before claiming and queue a new run when docparse is upgraded.
+- **Parse worker** (`python -m hif_documents parse`, D4; `hif_documents.parse_worker`).
+  1. Queue: `GET /version`, then one `queued` run per parseable blob (PDF, HTML, Office, images) that has none for that engine and config. Upgrading docparse queues a new run per blob; old runs stay, so scored checker runs keep their inputs.
+  2. Claim: `UPDATE parse_run SET status='running', attempts=attempts+1, lease_expires_at=now()+lease WHERE id = (SELECT id ... WHERE (status='queued' OR (status='running' AND lease_expires_at < now())) AND attempts < 3 ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING id, attempts`. A run that expires at `attempts = 3` is set to `failed` first.
+  3. Stream the blob from the object store to docparse, 500 pages at a time while `truncated`, renewing the lease between windows (`UPDATE ... WHERE id=:id AND attempts=:mine AND status='running'`; 0 rows means fenced out: stop and discard). Every window must name the same engine and config as the run.
+  4. Chunk the pages, then the final transaction: fence first (the update locks the row; on 0 rows, write nothing), insert pages and chunks, set the counts and status, move `is_current`.
 - **e-SEIA XML (D7).** The parser honours the XML encoding declaration (ISO-8859-1). It extracts the CDATA HTML as text. It keeps `<Signers>` as a final page, because the data is public (ADR-0024).
 - **Archives (D8).**
   - One libarchive pass per archive, under `LANG=C.UTF-8`. Directories and links are skipped by entry type. OS litter (`__MACOSX/`, `.DS_Store`, `Thumbs.db`) is skipped by name.
@@ -637,50 +630,33 @@ def blob_key(sha256: str) -> str: ...  # "blobs/sha256/ab/cd/<sha256>"
 ```
 
 ```python
-# hif_documents.parsing: no DB, no storage; (path, limits) -> outcome; subprocess without a shell, LANG=C.UTF-8
-ParserName = Literal["pdf", "image-ocr", "eseia-xml", "html", "plain", "archive"]
-PIPELINE_VERSION: Final = 1   # = parse_run.parser_version; raise on any parser, chunker or tool change
-TOOL_VERSIONS: Final = {"pdftotext": "26.03.0", "tesseract": "5.5.2"}  # a test fails if the image differs
-
-@dataclass(frozen=True) class TextPage: page_no: int; text: str
-@dataclass(frozen=True) class OcrPage: page_no: int; text: str; confidence: Decimal
+# hif_documents.pages and hif_documents.chunking: pure; never import hif_db or storage
+@dataclass(frozen=True) class TextPage: page_no: int; text: str; markdown: str = ""; ocr: bool = False; ocr_confidence: float | None = None
 @dataclass(frozen=True) class SkippedPage: page_no: int
-@dataclass(frozen=True) class ParsedText: pages: Sequence[TextPage | OcrPage | SkippedPage]; tool_versions: Mapping[str, str]; partial: bool
-@dataclass(frozen=True) class ArchiveMember: name_raw: bytes; name: str; size: int; open: Callable[[], AbstractContextManager[BinaryIO]]
-@dataclass(frozen=True) class ArchiveListing: members: Sequence[ArchiveMember]
-@dataclass(frozen=True) class Rejected: status: Literal["unsupported", "encrypted", "failed"]; error: str
-ParseOutcome = ParsedText | ArchiveListing | Rejected
+def chunk(pages: Sequence[TextPage | SkippedPage], *, target_chars: int = 1800, overlap: int = 200) -> list[Chunk]: ...
 
-class Parser(Protocol):
-    name: ParserName
-    def accepts(self, content_type: ContentType) -> bool: ...
-    def parse(self, path: Path, limits: Limits) -> ParseOutcome: ...
-
-def sniff(path: Path) -> ContentType: ...  # skips BOM and whitespace; %PDF-, Rar!, <?xml, <!DOCTYPE html, <html;
-                                           # PK\x03\x04 inspects the root for [Content_Types].xml, mimetype, doc.kml
-def chunk(pages: Sequence[TextPage | OcrPage | SkippedPage], *, target_chars: int = 1800, overlap: int = 200) -> list[Chunk]: ...
+# hif_documents.docparse: the docparse client (contract above); DOCPARSE_URL required, no default
+class Docparse(Protocol):
+    def ready(self) -> bool: ...
+    def version(self) -> Engine: ...  # engine JSON + config_sha256; Engine.engine_sha256 names it
+    def parse(self, data: BinaryIO, *, size: int, sha256: str, first_page: int = 1, max_pages: int = 500) -> ParseResult: ...
+# HttpDocparse (standard library HTTP, streams the body); DocparseError carries outcome FINAL | RETRY | WAIT
+# and the parse_run status to record. Tests use a fake.
 ```
 
-`hif_documents.pipeline` imports `hif_db`, `storage` and `parsing`. It holds:
-- `SeiaImporter`;
-- `BlobService.ingest(stream) -> Blob`;
-- `ParseService.run_next() -> bool`;
-- `SearchService.search(expediente_id, q, n)` (Q9);
-- later, `UploadService`;
-- the CLI (`import-seia`, `parse`, `requeue --version`).
+`hif_documents.seia_import` and `hif_documents.parse_worker` import `hif_db`, `storage` and `docparse`; the CLI runs them (`import-seia`, `parse`). Q9, Q10 and the blob search live in `hif_db.repositories.TextSearch`. Later: `UploadService`.
 
 The repositories (`BlobRepository`, `ParseRunRepository`, `UploadRepository`) live in `hif_db/repositories/`.
 
 Import-linter contracts:
 - `hif_db` never imports `hif_documents`.
-- `hif_documents.storage` and `hif_documents.parsing` never import `hif_db` or each other.
+- `hif_documents.storage` never imports `hif_db`; `hif_documents.pages` and `chunking` import neither.
 - `platform_api.api` never imports `hif_documents`.
 - `platform_api.services` → `hif_documents.pipeline` sits above `hif_db` in the layer contract.
 
 Images:
 - `apps/platform/api/Dockerfile` adds `COPY packages/documents packages/documents` before `uv sync`. The API needs no system binaries.
-- `packages/documents/Dockerfile` (`doc-worker`): `python:3.12-slim` plus `poppler-utils`, then from D7 `tesseract-ocr` and `tesseract-ocr-spa`, then from D8 `libarchive13`, with `ENV LANG=C.UTF-8`.
-- Compose gains `doc-worker` under profile `docs`. CI installs the same packages and sets `LANG=C.UTF-8`.
+- No parser binaries on this side: poppler, Tesseract and Docling live in docparse's image (HIF-107). The worker needs only Python; until it has a compose service it runs as the CLI.
 - `stack/versions.md` gets rows for boto3, moto, poppler, tesseract and libarchive-c as each one lands.
 
 #### Build order (one issue, branch and PR each; HIF-104's split)
@@ -691,10 +667,10 @@ Images:
 | D1 | `hif_documents.storage`: protocol, Memory, S3, `blob_key`; one contract suite over both (S3 via moto); the RustFS dev container; settings union; workspace wiring, import-linter contracts, API Dockerfile `COPY` | D0 | hackathon |
 | D2 | Schema: `blob`; `document_file` gets `blob_id`, `original_name`, `archive` storage and member columns; storage CHECK rewritten in a new migration (`object-store` kept); blob CHECK `NOT VALID`; `BlobRepository`; CHECK and NK tests | D0 | hackathon |
 | D3 | `import-seia`: `index.csv` → `document`/`document_file` → object store → `blob`; idempotency test (second run: 0 puts, 0 inserts); `--expediente` | D1, D2 | hackathon |
-| D4 | `parse_run`, `parsed_page`, `text_chunk` migration; text-only `pdf` parser, chunker, fenced worker, `doc-worker` image; generated-column, GIN, fencing (two workers, one expired lease) and immutability tests; Q9 in `SearchService` with its three tests | D3 | hackathon |
+| D4 | `parse_run`, `parsed_page`, `text_chunk` migration; docparse client, chunker, fenced worker; generated-column, GIN, fencing (two workers, one expired lease) and immutability tests; Q9 in `SearchService` with its three tests | D3 | hackathon |
 | D5 | Search endpoint on Q9, `make gen-api`, a minimal UI list | D4 | hackathon, if time |
 | D6 | Infra: `infra/storage.tf` (bucket, versioning, SSE, public block, TLS policy, lifecycle incl. noncurrent `staging/`), `task_app` S3 policy scoped to `blobs/*` and `staging/*`, ECS variables, `doc-worker` task; `terraform plan` in the PR, applied by a person | D1 | after |
-| D7 | OCR (scale-to-fit, A3 skip, per-root cap; timing measured on one expediente before the full corpus), `eseia-xml`, `html`, `plain`; tool-version test | D4 | after |
+| D7 | e-SEIA XML acts and plain text (docparse answers 415 for both); OCR is docparse's (Docling with Tesseract) | D4 | after |
 | D8 | Archives via libarchive: members keyed on raw-name hash, retire rule, container sniff, limits; synthetic bomb, cp437, NFD and RAR5-directory tests | D4 | after |
 | D9 | Uploads: `upload` table, presigned POST, async completion in the worker, `make gen-api` | D6, authentication | after |
 | D10 | `checker_run_input` columns and composite FKs | D4, S6 | after |
@@ -713,7 +689,7 @@ D6–D11 are filed as Linear issues and are not started before 13:00. The hackat
 | A re-parse changes what a scored run read | Finished runs are immutable; versions add runs; D10 pins file, blob and run with composite FKs |
 | Duplicate search hits from shared blobs | Q9 groups by chunk and returns all `file_ids`; tested |
 | Zip bombs, hostile or mis-encoded names | Streamed, limits checked while streaming, never extracting by name, raw-name identity, depth 2 |
-| Tool upgrades change output silently | `TOOL_VERSIONS` test against the image; an upgrade means a `PIPELINE_VERSION` bump |
+| Tool upgrades change output silently | docparse reports its engine and config; a new engine hash queues a new run per blob, and every window must name the run's engine |
 | Erasing a shared blob removes another file's bytes | No erasure now; a later `blob.erased_at` must check for other references and delete every version |
 | Autogenerate misses generated columns, partial indexes and `NOT VALID` | Hand-written migrations; tests read `information_schema` and `pg_constraint.convalidated` |
 | `spanish` does not fold accents | Accepted; later an `unaccent` config behind an immutable wrapper |

@@ -24,7 +24,7 @@ from hif_db.models.document_text import MAX_ATTEMPTS, SEARCH_CONFIG
 from hif_db.repository import BaseRepository
 
 FINISHED_OK = ("ok", "partial")
-REJECTED = ("failed", "unsupported", "too_large")
+REJECTED = ("failed", "unsupported", "too_large", "encrypted")
 _CONFIG: ColumnClause[Any] = literal_column(f"'{SEARCH_CONFIG}'::regconfig")
 
 
