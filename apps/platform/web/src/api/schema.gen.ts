@@ -1057,7 +1057,7 @@ export interface components {
       error: string | null;
       /**
        * Status
-       * @description `stalled` is reported, never stored: still pending 5 minutes after it was requested (HIF-253).
+       * @description `stalled` is reported, never stored: still pending 5 minutes after it was requested while no worker has run anything for as long (HIF-253).
        * @enum {string}
        */
       status: "pending" | "running" | "done" | "failed" | "blocked" | "stalled";

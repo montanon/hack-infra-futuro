@@ -117,7 +117,7 @@ class ExpedienteFetchOut(BaseModel):
     """Where the on-demand fetch of the expediente's document index stands (HIF-228, ADR-0036)."""
 
     status: Literal["pending", "running", "done", "failed", "blocked", "stalled"] = Field(
-        description="`stalled` is reported, never stored: still pending 5 minutes after it was requested (HIF-253)."
+        description="`stalled` is reported, never stored: still pending 5 minutes after it was requested while no worker has run anything for as long (HIF-253)."
     )
     documents_total: int | None
     documents_done: int
