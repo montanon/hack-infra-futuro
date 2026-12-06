@@ -1,4 +1,6 @@
 // The feature's data: the only file here that may call @/api (ADR-0021).
+import { useEffect, useState } from "react";
+
 import {
   queryOptions,
   useMutation,
@@ -164,17 +166,45 @@ export function isFetching(ficha: ExpedienteFicha | undefined): boolean {
   return ficha?.fetch?.status === "pending" || ficha?.fetch?.status === "running";
 }
 
+/** Past this long of pending or running, the ficha stops polling and says it could not (HIF-253). */
+export const MAX_POLL_MS = 3 * 60_000;
+
+/** The ficha as the panel shows it once polling gave up: an unfinished fetch counts as stalled. */
+function giveUp(ficha: ExpedienteFicha): ExpedienteFicha {
+  return isFetching(ficha) && ficha.fetch !== null
+    ? { ...ficha, fetch: { ...ficha.fetch, status: "stalled" } }
+    : ficha;
+}
+
 /** One expediente's ficha for the panel (HIF-51): the one a map point is drawn at (`Project.seiaId`). */
-export const expedienteFichaQuery = (seiaId: number) =>
+export const expedienteFichaQuery = (seiaId: number, gaveUp = false) =>
   queryOptions({
     queryKey: ["mapa", "expediente", seiaId],
     queryFn: () => getExpediente(seiaId),
-    // Poll while the e-SEIA fetch runs; stop once it is done, failed or blocked (HIF-228).
-    refetchInterval: (query) => (isFetching(query.state.data) ? POLL_MS : false),
+    // Poll while the e-SEIA fetch runs; stop once it is done, failed or blocked (HIF-228), or
+    // once we gave up waiting (HIF-253).
+    refetchInterval: (query) => (!gaveUp && isFetching(query.state.data) ? POLL_MS : false),
+    select: (ficha) => (gaveUp ? giveUp(ficha) : ficha),
   });
 
 export function useExpedienteFicha(seiaId: number) {
-  return useQuery(expedienteFichaQuery(seiaId));
+  const client = useQueryClient();
+  const [gaveUp, setGaveUp] = useState(false);
+  const options = expedienteFichaQuery(seiaId, gaveUp);
+  const query = useQuery(options);
+  // The stored data, not the selected one: giving up must not look like the fetch ended.
+  const fetching = isFetching(client.getQueryData<ExpedienteFicha>(options.queryKey));
+  useEffect(() => {
+    if (!fetching) return undefined;
+    const timer = setTimeout(() => {
+      setGaveUp(true);
+    }, MAX_POLL_MS);
+    return () => {
+      clearTimeout(timer);
+      setGaveUp(false);
+    };
+  }, [fetching, seiaId]);
+  return query;
 }
 
 /** Ask for the e-SEIA fetch again, then reload the ficha. */
