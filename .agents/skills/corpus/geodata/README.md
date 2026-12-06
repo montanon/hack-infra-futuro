@@ -5,10 +5,12 @@
 | Which source for regions, communes, census manzanas and urban limits; CUT codes; CRS; basemaps | [boundaries-and-census.md](boundaries-and-census.md) |
 | Cuencas, subcuencas, acuíferos, escasez hídrica, water rights, glaciers, wetlands, hydrometric stations | [water.md](water.md) |
 | Protected areas, priority sites, wetlands, indigenous areas, heritage, every SEIA project with coordinates (all statuses), threatened species, tailings, energy, air quality; which Ley 19.300 art. 11 letter each supports | [environment-seia.md](environment-seia.md) |
+| Which official source to use for protected/conservation areas (SNAP, ex SNASPE) and indigenous communities; formats, CRS, licence, PostGIS load test; why the SEA seed catalog is not one | [conservation-indigenous.md](conservation-indigenous.md) |
 | PRC/PRMS zoning and permitted uses, urban limits, campamentos, indicators, health and schools, GTFS, roads | [urban-planning.md](urban-planning.md) |
 | Tsunami, volcanic, wildfire and landslide layers, climate risk by commune, DEM and satellite imagery | [hazards-and-imagery.md](hazards-and-imagery.md) |
 | Conversion commands, ArcGIS REST and WFS querying, storage choice for this repo, MapLibre and basemaps, licences | [tooling.md](tooling.md) |
 | Which downloaded file (in `data/seia/geodata/`) answers which need, with feature counts | [layers-index.md](layers-index.md) |
+| Which official source serves protected/conservation areas and indigenous communities, in what format, CRS and licence, and whether it loads into PostGIS today | [conservation-indigenous.md](conservation-indigenous.md) |
 
 Open spatial data for Chile, researched on 2026-12-05 for Track 01 (Ciudades y Territorio).
 Every endpoint marked *tested* answered a script on that day. Government servers are slow and
