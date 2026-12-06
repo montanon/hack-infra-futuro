@@ -42,7 +42,7 @@ resource "aws_ecs_task_definition" "db" {
 
   runtime_platform {
     operating_system_family = "LINUX"
-    cpu_architecture        = "X86_64"
+    cpu_architecture        = var.cpu_architecture
   }
 
   volume {
@@ -57,7 +57,7 @@ resource "aws_ecs_task_definition" "db" {
 
   container_definitions = jsonencode([{
     name      = "db"
-    image     = var.db_image
+    image     = "${aws_ecr_repository.image["db"].repository_url}:${var.db_image_tag}"
     essential = true
 
     # Allow a clean shutdown (fast stop) before ECS kills the container; 120 s is the Fargate maximum.
