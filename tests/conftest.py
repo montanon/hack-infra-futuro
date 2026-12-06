@@ -67,6 +67,18 @@ def _clean_git_env(monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delenv(name, raising=False)
 
 
+@pytest.fixture(autouse=True)
+def _no_host_aws(monkeypatch: pytest.MonkeyPatch) -> None:
+    """boto3 reads ~/.aws: an `aws login` profile there raises MissingDependencyException where a test
+    expects its own error, so every test sees no AWS config and fake keys (moto's)."""
+    for name in [k for k in os.environ if k.startswith("AWS_")]:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("AWS_CONFIG_FILE", os.devnull)
+    monkeypatch.setenv("AWS_SHARED_CREDENTIALS_FILE", os.devnull)
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "testing")
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "testing")
+
+
 @pytest.fixture(scope="session")
 def engine() -> Iterator[Engine]:
     name = _test_db_name()

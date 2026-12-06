@@ -5,7 +5,7 @@
 import { Button, Heading, Stack, Text, TextArea } from "@hif/web/ui";
 import { useEffect, useState } from "react";
 
-import { RunChip } from "./AgentPanel";
+import { RunChip } from "./RunChip";
 import { useDispositions } from "./dispositions";
 import { FieldReview, type FieldView } from "./FieldReview";
 import {
@@ -58,13 +58,6 @@ interface IngresoFormProps {
   /** Leave the map's basemap out (tests); its caption and notes stay. */
   map?: boolean;
 }
-
-/** The blind test's address, keeping the rest of the current one (the role, the case). */
-const blindTestHref = () => {
-  const address = new URL(window.location.href);
-  address.searchParams.set("screen", "prueba-ciega");
-  return address.search;
-};
 
 export function IngresoForm({ fixture = FIXTURE, liveReview, map = true }: IngresoFormProps) {
   // The screen opens on the titular's saved draft: the subject's data and its DIA text.
@@ -310,9 +303,6 @@ export function IngresoForm({ fixture = FIXTURE, liveReview, map = true }: Ingre
         </section>
 
         <IngresoSubmit sent={sent} missing={missing} onFile={file} />
-        <a className="hif-ingreso__proof" href={blindTestHref()}>
-          ¿Funciona? Mira la prueba ciega con ST5 →
-        </a>
       </Stack>
     </div>
   );

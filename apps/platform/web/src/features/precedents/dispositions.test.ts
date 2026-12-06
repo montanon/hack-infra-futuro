@@ -4,41 +4,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   DISPOSITIONS_SLOT,
   parseDispositions,
-  readyToFile,
   useDispositions,
   type Disposition,
 } from "./dispositions";
-import type { Finding, PrecedentsFixture } from "./types";
-
-const finding = (id: string, status: Finding["status"]): Finding => ({
-  id,
-  theme: "pas",
-  status,
-  advice: `advice ${id}`,
-  where: status === "no_encontrado" ? null : "Cap. 1",
-  precedent: { expediente: "1", project: "P", problem_id: id, quote: "q" },
-  weight: 1,
-});
-
-const fixtureWith = (findings: Finding[]) => ({ findings }) as unknown as PrecedentsFixture;
-
-describe("readyToFile", () => {
-  const fixture = fixtureWith([
-    finding("a", "no_encontrado"),
-    finding("b", "no_encontrado"),
-    finding("c", "parcial"),
-  ]);
-
-  it("needs a disposition on every not-found finding, and only those", () => {
-    expect(readyToFile(fixture, {})).toBe(false);
-    expect(readyToFile(fixture, { a: "revisado", c: "revisado" })).toBe(false);
-    expect(readyToFile(fixture, { a: "revisado", b: "descartado" })).toBe(true);
-  });
-
-  it("is ready when nothing was not found", () => {
-    expect(readyToFile(fixtureWith([finding("c", "parcial")]), {})).toBe(true);
-  });
-});
 
 describe("useDispositions", () => {
   afterEach(() => {

@@ -3,7 +3,8 @@
 An invalidación request holds standing and its period only when the SEA opened the procedure on
 it, as a reclamación does when the SEA admits it (HIF-158). A reposición's period runs from the
 notification of the act it challenges, which the record does not give: its filing is rejected for
-that fact, and its rejection by the SEA is still replayed.
+that fact. Its rejection by the SEA is then rejected too: a recurso is decided only while one is pending, and
+the replay derives that from its own steps, as the case service does from the history (HIF-254).
 """
 
 from pathlib import Path
@@ -44,7 +45,7 @@ def test_an_invalidacion_the_sea_never_opened_lacks_standing_and_its_period(tmp_
     assert "within_invalidacion_period" in rejection.reason
 
 
-def test_a_reposicion_lacks_its_period_and_its_rejection_is_still_replayed(tmp_path: Path) -> None:
+def test_a_reposicion_lacks_its_period_so_its_rejection_has_nothing_pending(tmp_path: Path) -> None:
     report = _replay(
         tmp_path,
         [
@@ -53,9 +54,12 @@ def test_a_reposicion_lacks_its_period_and_its_rejection_is_still_replayed(tmp_p
             row(2, "Resolución rechaza recurso de reposición", "01/10/2024 10:00:00"),
         ],
     )
-    [rejection] = report.rejections
-    assert rejection.doc_type == "Recurso de Reposición"
-    assert "notification date" in rejection.reason  # not judged: the record lacks it (HIF-174)
+    [filing, decision] = report.rejections
+    assert filing.doc_type == "Recurso de Reposición"
+    assert "notification date" in filing.reason  # not judged: the record lacks it (HIF-174)
+    assert decision.doc_type == "Resolución rechaza recurso de reposición"
+    assert "reposicion_pending" in decision.reason  # no filing was taken, so none is pending (HIF-254)
+    assert "reject_reposicion" not in {s.event.value for s in report.steps}
     assert report.final_state is State.RCA_FIRM_FAVOURABLE  # nor does reposición
 
 

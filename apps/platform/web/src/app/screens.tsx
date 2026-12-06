@@ -5,7 +5,7 @@
 import type { QueryClient } from "@hif/web/query";
 import { lazy, type ComponentType } from "react";
 
-import { prefetchMap } from "@/features/map";
+import { warmMap } from "@/features/map";
 
 import type { Role } from "./roles";
 import { MapaScreen } from "./wiring/mapa";
@@ -21,7 +21,7 @@ export interface Screen {
   /**
    * An ungated screen sits in the public site's bar. "both": the application's bar lists it too,
    * after the role's screens, and frames it for a viewer with a role (the map). "none": no bar lists
-   * it; it is reached by address (ingresar, galeria, or a role's screen such as prueba-ciega).
+   * it; it is reached by address (ingresar, galeria).
    */
   bar?: "both" | "none";
   /** Fills the area edge to edge (a map) instead of sitting in the page column. */
@@ -61,7 +61,7 @@ export const SCREENS: Screen[] = [
     bleed: true,
     // Not lazy here: the map feature's own MapScreen is, so its libraries come in one step (HIF-247).
     view: MapaScreen,
-    prefetch: prefetchMap,
+    prefetch: warmMap,
   },
   // No similares screen: the report lives inside the map view (HIF-46).
   // Each role's screens live in its own wiring file, so each role's work edits one file.
