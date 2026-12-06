@@ -1,18 +1,21 @@
 """Verification pass over round-1 observations (switch ``--verify``, HIF-147).
 
 First a deterministic check of each ``filing_reference``: the locators it names (pages, tables,
-figures, annexes, numbered sections) are looked up in the filing. An observation whose locators
-all fail is dropped here, without a model call. Every other observation goes to one model call
-(``verifier_agent``, output tool ``entregar_verificacion``) with the filing; it returns one verdict
-per observation, and the unsupported ones are dropped. An observation the model gave no verdict
-is kept. The survivors are numbered 1..n again.
+figures, annexes, numbered sections) are looked up in the filing; page locators are checked only
+when the filing carries ``[página N]`` marks. An observation whose checked locators all fail is
+dropped here, without a model call. Every other observation goes to one model call
+(``verifier_agent``, output tool ``entregar_verificacion``) with the filing; it must return exactly
+one verdict per numbered observation sent (retrying via the output validator or failing explicitly),
+and the unsupported ones are dropped. The survivors are numbered 1..n again.
 """
 
 import re
-from collections.abc import Awaitable, Callable
+from collections import Counter
+from collections.abc import Awaitable, Callable, Sequence
+from contextvars import ContextVar
 from dataclasses import dataclass
 
-from pydantic_ai import Agent, ToolOutput
+from pydantic_ai import Agent, ModelRetry, RunContext, ToolOutput, UnexpectedModelBehavior
 
 from platform_api.services.seia_evaluator.agent_definition import AGENT_DEFINITION
 from platform_api.services.seia_evaluator.evaluation_contracts import (
@@ -27,6 +30,9 @@ from platform_api.services.seia_evaluator.mandatory_checks import normalize
 from platform_api.services.seia_evaluator.seia_evaluator_tools import SeiaEvaluatorDeps
 
 VERIFICATION_OUTPUT_TOOL = "entregar_verificacion"
+_OBSERVATIONS_HEADER = "Observaciones a verificar (una por línea):\n"
+_NOTES_HEADER = "\n\nLocalizadores que un programa no encontró en la presentación:\n"
+_expected_verdict_numbers: ContextVar[frozenset[int] | None] = ContextVar("_expected_verdict_numbers", default=None)
 # "N° 3" ("Nº" normalizes to "no"); an id is a number ("3", "1-5", "4.2a"), a letter ("a", "b.1") or a roman numeral.
 _NUMBER_SIGN = r"(?:n(?:°|o\b\.?|\.)\s*)?"
 _ID = _NUMBER_SIGN + r"(\d[a-z0-9]*(?:[.\-][a-z0-9]+)*|[ivx]{1,4}\b|[a-z](?:[.\-]?\d+)*\b)"
@@ -38,6 +44,11 @@ _LOCATORS = {
     "sección": re.compile(r"(?<![\w.])(\d+(?:\.\d+){1,4})(?![\w.]*\d)"),
 }
 
+
+class IncompleteVerificationError(UnexpectedModelBehavior):
+    """The verifier did not return one verdict for each observation sent."""
+
+
 verifier_agent: Agent[SeiaEvaluatorDeps, VerificationReport] = Agent(
     None,
     deps_type=SeiaEvaluatorDeps,
@@ -46,6 +57,57 @@ verifier_agent: Agent[SeiaEvaluatorDeps, VerificationReport] = Agent(
     defer_model_check=True,
     name="seia_evaluator_verification",
 )
+
+
+def _numbers_from_prompt(prompt: object) -> frozenset[int] | None:
+    if not isinstance(prompt, str) or _OBSERVATIONS_HEADER not in prompt:
+        return None
+    block = prompt.rsplit(_OBSERVATIONS_HEADER, 1)[1].split(_NOTES_HEADER, 1)[0]
+    numbers: set[int] = set()
+    for line in block.splitlines():
+        if not line.strip():
+            continue
+        try:
+            numbers.add(Observation.model_validate_json(line).number)
+        except ValueError:
+            return None
+    return frozenset(numbers)
+
+
+def _duplicates(counts: Counter[int]) -> list[int]:
+    return sorted(number for number, count in counts.items() if count > 1)
+
+
+def _verdict_mismatch(verdicts: Sequence[ObservationVerdict], expected: frozenset[int] | None) -> str | None:
+    counts = Counter(verdict.number for verdict in verdicts)
+    duplicates = _duplicates(counts)
+    if expected is None:
+        if not counts:
+            return "Entrega un veredicto por cada observación recibida; la lista de veredictos llegó vacía."
+        if duplicates:
+            return f"Entrega un único veredicto por observación; recibí números repetidos {duplicates}."
+        return None
+    missing = sorted(expected - counts.keys())
+    extra = sorted(counts.keys() - expected)
+    problems = [
+        f"{label} {nums}" for label, nums in (("faltan", missing), ("sobran", extra), ("repetidos", duplicates)) if nums
+    ]
+    if not problems:
+        return None
+    detail = "; ".join(problems)
+    return f"Entrega exactamente un veredicto por cada observación recibida ({sorted(expected)}); {detail}."
+
+
+@verifier_agent.output_validator
+async def check_verdicts(ctx: RunContext[SeiaEvaluatorDeps], output: VerificationReport) -> VerificationReport:
+    """Require one verdict per observation sent; retry on empty, missing, extra or repeated numbers."""
+    expected = _expected_verdict_numbers.get()
+    if expected is None:
+        expected = _numbers_from_prompt(ctx.prompt)
+    if message := _verdict_mismatch(output.verdicts, expected):
+        raise ModelRetry(message)
+    return output
+
 
 # The model call: a prompt in, the report out. The agent module binds it to the run's model and record.
 VerifyCall = Callable[[str], Awaitable[VerificationReport]]
@@ -107,11 +169,16 @@ class FilingIndex:
 
 
 def check_reference(reference: str | None, index: FilingIndex) -> ReferenceCheck:
-    """Which locators of ``reference`` exist in the filing and which do not; none named, both empty."""
+    """Which locators of ``reference`` exist in the filing and which do not; none named, both empty.
+
+    Page locators are skipped when the filing carries no ``[página N]`` marks.
+    """
     found: list[str] = []
     missing: list[str] = []
     key = normalize(reference or "")
     for kind, pattern in _LOCATORS.items():
+        if kind == "página" and not index.pages:
+            continue
         for match in pattern.finditer(key):
             locator = match.group(1).rstrip(".-")
             label = f"{kind} {locator}"
@@ -121,13 +188,27 @@ def check_reference(reference: str | None, index: FilingIndex) -> ReferenceCheck
 
 def verification_prompt(request: RoundOneRequest, observations: list[Observation], notes: list[str]) -> str:
     listed = "\n".join(o.model_dump_json() for o in observations)
-    noted = ("\n\nLocalizadores que un programa no encontró en la presentación:\n" + "\n".join(notes)) if notes else ""
+    noted = (_NOTES_HEADER + "\n".join(notes)) if notes else ""
     return (
         "Tarea de verificación (ronda 1, sección 4 de la definición). Abajo van la presentación del Titular y "
         "las observaciones de un ICSARA propuesto. Entrega un veredicto por cada número con "
         f"`{VERIFICATION_OUTPUT_TOOL}`.\n\n{request.model_dump_json(indent=2)}\n\n"
-        f"Observaciones a verificar (una por línea):\n{listed}{noted}"
+        f"{_OBSERVATIONS_HEADER}{listed}{noted}"
     )
+
+
+async def _collect_verdicts(
+    request: RoundOneRequest, sent: list[Observation], notes: list[str], verify: VerifyCall
+) -> dict[int, ObservationVerdict]:
+    expected = frozenset(o.number for o in sent)
+    token = _expected_verdict_numbers.set(expected)
+    try:
+        report = await verify(verification_prompt(request, sent, notes))
+    finally:
+        _expected_verdict_numbers.reset(token)
+    if message := _verdict_mismatch(report.verdicts, expected):
+        raise IncompleteVerificationError(message)
+    return {verdict.number: verdict for verdict in report.verdicts}
 
 
 async def verify_evaluation(
@@ -147,14 +228,11 @@ async def verify_evaluation(
         sent.append(observation)
         if check.missing:
             notes.append(f"Observación {observation.number}: {', '.join(check.missing)}.")
-    verdicts: dict[int, ObservationVerdict] = {}
-    if sent:
-        report = await verify(verification_prompt(request, sent, notes))
-        verdicts = {verdict.number: verdict for verdict in report.verdicts}
+    verdicts = await _collect_verdicts(request, sent, notes, verify) if sent else {}
     kept: list[Observation] = []
     for observation in sent:
-        verdict = verdicts.get(observation.number)
-        if verdict is not None and not verdict.supported:
+        verdict = verdicts[observation.number]
+        if not verdict.supported:
             dropped.append(DroppedObservation(observation, "model", verdict.reason))
         else:
             kept.append(observation.model_copy(update={"number": len(kept) + 1}))
@@ -164,7 +242,7 @@ async def verify_evaluation(
         dropped_by_reference=by_reference,
         sent_to_model=len(sent),
         dropped_by_model=len(dropped) - by_reference,
-        without_verdict=sum(o.number not in verdicts for o in sent),
+        without_verdict=0,
         kept=len(kept),
     )
     return evaluation.model_copy(update={"observations": kept}), stats, dropped

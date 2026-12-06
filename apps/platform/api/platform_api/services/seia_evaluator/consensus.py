@@ -6,12 +6,12 @@ similarity of their summaries reaches ``SIMILARITY_THRESHOLD``; otherwise it ope
 Similarity is the Dice coefficient of the summaries' content words, cut to their first
 ``STEM_CHARACTERS`` letters so that Spanish inflections ("generador", "generadores") match.
 
-A cluster is kept when it holds observations from at least ``MIN_AGREEING_RUNS`` runs (or from
-every run, when fewer succeeded), or when any member has confidence ``alta``. Each kept cluster
-gives its most central member (highest total similarity to the others; then the higher
-confidence; then the earliest run). Kept observations go in the order of the definition's
-chapters, then by position within their run, numbered 1..n here. The ICSARA summary is that of the
-first successful run.
+A cluster is kept only when it holds observations from at least ``MIN_AGREEING_RUNS`` runs;
+merging fewer than ``MIN_AGREEING_RUNS`` runs raises ``InsufficientConsensusRunsError``. Each kept
+cluster gives its most central member (highest total similarity to the others; then the higher
+confidence, so ``alta`` only breaks ties; then the earliest run). Kept observations go in the order
+of the definition's chapters, then by position within their run, numbered 1..n here. The ICSARA
+summary is that of the first successful run.
 """
 
 import re
@@ -137,23 +137,24 @@ def _representative(cluster: _Cluster) -> _Member:
     return min(cluster.members, key=centrality)
 
 
+class InsufficientConsensusRunsError(ValueError):
+    """Fewer than ``MIN_AGREEING_RUNS`` runs succeeded, so real agreement across runs is impossible."""
+
+
 def merge_by_consensus(
     evaluations: list[RoundOneEvaluation], *, runs_requested: int
 ) -> tuple[RoundOneEvaluation, ConsensusStats]:
-    """One evaluation from several runs' evaluations (at least one), and the stats of the merge."""
-    min_runs = min(MIN_AGREEING_RUNS, len(evaluations))
+    """One evaluation from at least ``MIN_AGREEING_RUNS`` runs' evaluations, and the stats of the merge."""
+    if len(evaluations) < MIN_AGREEING_RUNS:
+        raise InsufficientConsensusRunsError(
+            f"consensus requires at least {MIN_AGREEING_RUNS} successful runs, "
+            f"got {len(evaluations)} of {runs_requested}"
+        )
     clusters = _cluster(evaluations)
-    kept = by_agreement = 0
-    chosen: list[_Member] = []
-    for cluster in clusters:
-        agreed = len(cluster.runs) >= min_runs
-        confident = any(m.observation.confidence is Confidence.HIGH for m in cluster.members)
-        if agreed or confident:
-            kept += 1
-            by_agreement += agreed
-            chosen.append(_representative(cluster))
+    chosen = [_representative(cluster) for cluster in clusters if len(cluster.runs) >= MIN_AGREEING_RUNS]
     chosen.sort(key=lambda m: (chapter_rank(m.observation.chapter), m.position, m.run))
     observations = [m.observation.model_copy(update={"number": n}) for n, m in enumerate(chosen, start=1)]
+    kept = len(chosen)
     stats = ConsensusStats(
         runs_requested=runs_requested,
         runs_ok=len(evaluations),
@@ -161,9 +162,9 @@ def merge_by_consensus(
         observations_per_run=[len(e.observations) for e in evaluations],
         clusters=len(clusters),
         kept=kept,
-        kept_by_agreement=by_agreement,
-        kept_by_confidence_only=kept - by_agreement,
+        kept_by_agreement=kept,
+        kept_by_confidence_only=0,
         cluster_sizes=dict(sorted(Counter(len(c.members) for c in clusters).items())),
-        min_agreeing_runs=min_runs,
+        min_agreeing_runs=MIN_AGREEING_RUNS,
     )
     return RoundOneEvaluation(summary=evaluations[0].summary, observations=observations), stats
