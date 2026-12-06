@@ -1175,7 +1175,7 @@ Pitch.data.notes = {
         "Con Territoria, lo sabe antes.",
         "Y todos ven el mismo expediente. Sí: hasta la señora Juanita."
       ],
-      "section_es": "Lo innovador",
+      "section_es": "Lo que nos diferencia",
       "copy_es": {
         "subtitle_es": "Lo que cambia para quien presenta un proyecto",
         "before_es": "Sin Territoria",
@@ -1192,9 +1192,9 @@ Pitch.data.notes = {
             "Todos, hasta la señora Juanita: el mismo expediente"
           ],
           [
-            "¿Qué toca ahora?",
-            "Lo averiguas tú",
-            "Te dice el próximo paso y cuántos días quedan"
+            "¿Cuánto llevas en la evaluación?",
+            "Lo calculas tú",
+            "El agente te dice cuántos días llevas en la evaluación ambiental"
           ]
         ]
       }
@@ -1202,7 +1202,7 @@ Pitch.data.notes = {
     "platform": {
       "title_es": "Lo difícil",
       "slotMs": 24000,
-      "section_es": "Lo innovador",
+      "section_es": "Lo que nos diferencia",
       "notes_es": [
         "Lo difícil: un agente que revisa como el Estado. En un caso real, el SEA tardó cincuenta y tres días en observar; el agente, menos de un minuto.",
         "Anticipa una de cada cuatro observaciones, y cerca de la mitad de lo que dice coincide con una real. Por tres centavos.",
@@ -1534,8 +1534,8 @@ Pitch.demos = {"version": 1, "scenes": []};
 (function () {
   "use strict";
   var U = Pitch.util, bar, segs = [], counter, section, hint, help, idle = 0;
-  /* The story's four parts, one chip per scene (notes.js `section_es`): problem, solution (with the demo), what is new, what comes next. */
-  var PARTS = { "El problema": ["1", "red"], "La solución": ["2", "green"], "Lo innovador": ["3", "blue"], "Qué sigue": ["4", "yellow"] };
+  /* The story's four parts, one chip per scene (notes.js `section_es`): problem, solution (with the demo), what sets us apart, what comes next. */
+  var PARTS = { "El problema": ["1", "red"], "La solución": ["2", "green"], "Lo que nos diferencia": ["3", "blue"], "Qué sigue": ["4", "yellow"] };
 
   var HELP = [
     ["→  Espacio  Enter", "siguiente (avanza al próximo punto o escena)"],

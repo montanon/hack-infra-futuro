@@ -30,7 +30,7 @@ Si el público se ríe con ella, ¡bien! Espera un segundo antes de seguir.
 |---|---|---|
 | ¿Cuándo sabes qué corregir? | Después de ingresar, cuando llegan las observaciones: 53 días en el caso que medimos | Antes de ingresar, en menos de un minuto |
 | ¿Quién ve el expediente? | Cada actor, su propia versión | Todos, hasta la señora Juanita: el mismo expediente |
-| ¿Qué toca ahora? | Lo averiguas tú | Te dice el próximo paso y cuántos días quedan |
+| ¿Cuánto llevas en la evaluación? | Lo calculas tú | El agente te dice cuántos días llevas en la evaluación ambiental |
 
 En una frase: **el SEIA te dice qué corregir después; Territoria, antes.**
 No competimos con el SEIA: lo usamos. Territoria prepara a la empresa para llegar mejor a él.
@@ -41,7 +41,7 @@ No competimos con el SEIA: lo usamos. Territoria prepara a la empresa para llega
 |---|---|---|---|
 | **1 · El problema** | 1 a 3 | Dominga, 13 años. No es la excepción: más de 2 años en vez de 6 meses, US$ 8 M perdidos cada día. La señora Juanita espera | 0:00 – 0:42 |
 | **2 · La solución y la demo** | 4 a 6 | Sin Territoria, un ping-pong. La frase. Un expediente compartido y un agente. Proyectos que avanzan: 40.000 + 23.000 empleos, agua y energía a tiempo, comunidades con respuesta. Demo en vivo | 0:42 – 1:44 |
-| **3 · Lo innovador** | 7 y 8 | En qué nos diferenciamos (hasta la señora Juanita ve el expediente). Lo difícil: un agente que revisa como el Estado, medido | 1:44 – 2:21 |
+| **3 · Lo que nos diferencia** | 7 y 8 | En qué nos diferenciamos (hasta la señora Juanita ve el expediente). Lo difícil: un agente que revisa como el Estado, medido | 1:44 – 2:21 |
 | **4 · Qué sigue** | 9 | Medirlo en más proyectos y llevarlo a todo el SEIA: hasta US$ 680 M al año | 2:21 – 2:34 |
 | **5 · La frase otra vez** | 10 y 11 | "Para terminar: hicimos Territoria para que…" y la señora Juanita. El equipo: "¿Quieres tu propio agente? Escríbenos. ¡Muchas gracias!" | 2:34 – 2:58 |
 
@@ -106,14 +106,14 @@ Y no es una maqueta: es Territoria, con los treinta mil proyectos reales del SEI
 
 > Cambia a la app: tienes unos 12 s de demo en vivo. Muestra una sola cosa.
 
-### 7. ¿En qué nos diferenciamos? · Lo innovador · 13 s (de 1:44 a 1:57)
+### 7. ¿En qué nos diferenciamos? · Lo que nos diferencia · 13 s (de 1:44 a 1:57)
 ¿La diferencia? Hoy, la empresa sabe qué corregir después de ingresar.
 
 **[→ clic]** Con Territoria, lo sabe antes.
 
 **[→ clic]** Y todos ven el mismo expediente. Sí: hasta la señora Juanita.
 
-### 8. Lo difícil · Lo innovador · 24 s (de 1:57 a 2:21)
+### 8. Lo difícil · Lo que nos diferencia · 24 s (de 1:57 a 2:21)
 Lo difícil: un agente que revisa como el Estado. En un caso real, el SEA tardó cincuenta y tres días en observar; el agente, menos de un minuto.
 
 **[→ clic]** Anticipa una de cada cuatro observaciones, y cerca de la mitad de lo que dice coincide con una real. Por tres centavos.

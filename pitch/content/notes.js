@@ -203,7 +203,7 @@ Pitch.data.notes = {
         "Con Territoria, lo sabe antes.",
         "Y todos ven el mismo expediente. Sí: hasta la señora Juanita."
       ],
-      "section_es": "Lo innovador",
+      "section_es": "Lo que nos diferencia",
       "copy_es": {
         "subtitle_es": "Lo que cambia para quien presenta un proyecto",
         "before_es": "Sin Territoria",
@@ -220,9 +220,9 @@ Pitch.data.notes = {
             "Todos, hasta la señora Juanita: el mismo expediente"
           ],
           [
-            "¿Qué toca ahora?",
-            "Lo averiguas tú",
-            "Te dice el próximo paso y cuántos días quedan"
+            "¿Cuánto llevas en la evaluación?",
+            "Lo calculas tú",
+            "El agente te dice cuántos días llevas en la evaluación ambiental"
           ]
         ]
       }
@@ -230,7 +230,7 @@ Pitch.data.notes = {
     "platform": {
       "title_es": "Lo difícil",
       "slotMs": 24000,
-      "section_es": "Lo innovador",
+      "section_es": "Lo que nos diferencia",
       "notes_es": [
         "Lo difícil: un agente que revisa como el Estado. En un caso real, el SEA tardó cincuenta y tres días en observar; el agente, menos de un minuto.",
         "Anticipa una de cada cuatro observaciones, y cerca de la mitad de lo que dice coincide con una real. Por tres centavos.",
