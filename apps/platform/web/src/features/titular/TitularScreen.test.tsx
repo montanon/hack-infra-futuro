@@ -98,6 +98,23 @@ describe("TitularScreen", () => {
     expect(names).toEqual(["Mi caso en curso", "Kimal simulación"]);
   });
 
+  it("lists only the current simulation of each project, the newest one", async () => {
+    api.listCases.mockResolvedValue([
+      { ...KIMAL, id: 29100, mode: "simulation", state: "ice_issued" },
+      { ...KIMAL, id: 29200, mode: "simulation" },
+      { ...KIMAL, id: 7, mode: "simulation", project: { id: 6, name: "Parque Solar Norte" } },
+      { ...KIMAL, id: 3, mode: "live", project: { id: 3, name: "Mi caso en curso" } },
+    ]);
+    renderWithQuery(<TitularScreen />);
+
+    const list = await screen.findByRole("list", { name: "Mis proyectos" });
+    const rows = within(list).getAllByRole("listitem");
+    expect(rows).toHaveLength(3);
+    expect(list).not.toHaveTextContent("ICE emitido");
+    fireEvent.click(within(list).getByRole("button", { name: "Línea Kimal – Lo Aguirre" }));
+    expect(api.getCase).toHaveBeenCalledWith(29200, "titular");
+  });
+
   it("says nothing waits on the titular when every case is imported or replayed", async () => {
     api.listCases.mockResolvedValue([
       { ...KIMAL, mode: "replay" },

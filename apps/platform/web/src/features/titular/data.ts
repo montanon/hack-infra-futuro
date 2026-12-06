@@ -64,14 +64,25 @@ function toRow(summary: WithClock): CaseRow {
   };
 }
 
+/**
+ * The titular's own cases. No ownership model yet: imported SEIA projects are strangers' and a
+ * replay is read-only history, so they are the live and simulated ones. A reset seeds a new
+ * simulation beside the old one; the newest (highest id) is the current one, the same rule as
+ * the vecino's card (HIF-155).
+ */
+function ownCases(cases: CaseSummary[]): CaseSummary[] {
+  const mine = cases.filter((c) => !c.imported && c.mode !== "replay");
+  const current = new Map<number, number>();
+  for (const c of mine) {
+    if (c.mode === "simulation")
+      current.set(c.project.id, Math.max(c.id, current.get(c.project.id) ?? 0));
+  }
+  return mine.filter((c) => c.mode !== "simulation" || current.get(c.project.id) === c.id);
+}
+
 export const myCasesQuery = queryOptions({
   queryKey: ["titular", "cases"],
-  // No ownership model yet: imported SEIA projects are strangers' and a replay is read-only
-  // history, so the titular's own cases are the live and simulated ones.
-  queryFn: async () =>
-    (await listCases({ actor: ACTOR }))
-      .filter((c) => !c.imported && c.mode !== "replay")
-      .map(toRow),
+  queryFn: async () => ownCases(await listCases({ actor: ACTOR })).map(toRow),
 });
 
 export function useMyCases() {

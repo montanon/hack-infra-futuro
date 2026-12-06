@@ -210,7 +210,7 @@ def _same_or_conflict(earlier: FiledObservation, process: ParticipationProcess, 
 
 def _not_open_reason(process: ParticipationProcess, status: WindowStatus, *, closed_by_sea: bool) -> str:
     if closed_by_sea and status == "closed":
-        return "the SEA closed this participation on the case"
+        return "El SEA cerró la participación ciudadana de este caso"
     if status == "upcoming":
         return f"the window opens on {process.opens_on}"
     if status == "closed":

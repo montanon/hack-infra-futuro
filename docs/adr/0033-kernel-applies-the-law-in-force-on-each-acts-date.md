@@ -36,16 +36,19 @@ case service derives it from the date of the step, next to the case-kind facts `
 Lean (`step_needs_one_regime`). If the facts hold neither, unguarded rows still apply. A versioned
 row is rejected with its regime guard named as the missing fact, so the error is not silent.
 
-**Determinism is restated per regime.** `table_deterministic` ("each key has at most one row")
-becomes `table_deterministic_per_regime`. When two rows share a (state, event, actor) key, both
-must carry a regime guard, and the guards must be opposite. An unguarded row never shares a key
-with a guarded one. Other guards (`is_eia`, a period) may sit beside the regime guard. With
-`step_needs_one_regime`, at most one row of a key holds, and row order never matters. This
-changes a proof gate, and this ADR is its justification (AGENTS.md rule 8).
+**Determinism.** `table_deterministic` ("each key has at most one row") still holds. No rule the
+benchmark needs has a pre-reform twin on the same key: the periods that changed (invalidación from
+two years to one, the Tribunal from 30 días to 20) are facts the caller computes, not rows. If a
+pair of twins is ever needed, `table_deterministic` becomes `table_deterministic_per_regime`:
+- two rows that share a key both carry a regime guard, and the guards are opposite;
+- an unguarded row never shares a key with a guarded one.
 
-**Liveness is proved per regime.** `inRegime r` is the table without the rows guarded by the
-other regime. The progress and reachability theorems are stated over `inRegime r` filtered to
-`certain`, for each `r`.
+With `step_needs_one_regime`, at most one row of a key then holds. That change of proof gate rests
+on this ADR (AGENTS.md rule 8).
+
+**Liveness is proved per regime.** `inRegime other rows` drops the rows guarded by the other
+regime. `liveness_in_each_regime` restates progress, and the reachability of a final decision,
+over those rows for each regime.
 
 **Terms already running on 2026-11-01 are not modelled.** The regime picks the rows. Whether a
 period has run is a fact the caller computes (`within_*_period`), and the replay asserts it only
@@ -58,10 +61,14 @@ does not answer it, and the corpus has no source. It stays out until a source is
 gets `inferred := true`. That includes the art. 17 N° 8 claim against an invalidación decision on
 an RCA before the reform.
 
-**Scope.** HIF-120 adds the invalidación and reposición rows for both regimes. It also guards
-the phase-4 rows that Ley 21.850 changed, art. 20 g's deemed rejection first, and adds their
-pre-reform twins where a benchmark act needs them. Other changes in `reforms.md` stay unguarded
-until a case meets them; each one needs its own issue.
+**Scope.** HIF-120 adds `Seia/Recursos.lean`:
+- invalidación and reposición against any act from admission on, shared by both regimes; neither
+  moves the case;
+- the claim to the Tribunal against an invalidación decision, guarded `law_before_21850` and marked
+  `inferred`.
+
+It also guards art. 20 g's deemed rejection `law_from_21850`. Other changes in `reforms.md` stay
+unguarded until a case meets them; each one needs its own issue.
 
 ## Alternatives considered
 - **Current law only, and label older acts** "under the law before Ley 21.850": the smallest
@@ -79,12 +86,11 @@ until a case meets them; each one needs its own issue.
 ## Consequences
 - Easier: the replay checks real cases against the law they ran under. A future reform is one
   more guard pair, not a new kernel.
-- Harder: every caller must pass the regime fact, and row twins double the rows to read in
-  phase 4.
+- Harder: every caller must pass the regime fact. A recurso can be brought in every state from
+  admission on, which adds several hundred self-loop rows to the generated table.
 - To watch: unguarded rows claim to hold in both regimes. That claim is only as good as
   `reforms.md`'s list of changes. A lawyer should confirm two points: that the act's date selects
   the regime, and how terms already running are treated.
-- Enforced by: nothing yet. The second HIF-120 PR adds `step_needs_one_regime`,
-  `table_deterministic_per_regime` and the per-regime liveness theorems (`make lean`), the drift
-  check of the regenerated Python (`make check-fsm-drift`), a test of `regime_fact` at
+- Enforced by: `step_needs_one_regime`, `regime_rows`, `table_deterministic` and
+  `liveness_in_each_regime` (`make lean`); the drift check of the regenerated Python (`make check-fsm-drift`), a test of `regime_fact` at
   2026-10-31 and 2026-11-01, and the replay's re-pinned real cases.

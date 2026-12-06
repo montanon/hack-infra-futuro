@@ -410,6 +410,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/similares": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Similares */
+    get: operations["listSimilares"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/voice/speech": {
     parameters: {
       query?: never;
@@ -441,6 +458,25 @@ export interface components {
      * @enum {string}
      */
     Actor: "titular" | "sea" | "sma" | "oaeca" | "citizen" | "court" | "ministers" | "clock";
+    /** ActuacionOut */
+    ActuacionOut: {
+      /** Agency */
+      agency: string | null;
+      /** Date */
+      date: string | null;
+      /** Doc Type */
+      doc_type: string;
+      /** Emisor Kind */
+      emisor_kind: string;
+      /** Folio */
+      folio: string | null;
+      /** Hito */
+      hito: string | null;
+      /** Numero Oficial */
+      numero_oficial: string | null;
+      /** Row */
+      row: number;
+    };
     /** CaseDocumentOut */
     CaseDocumentOut: {
       /** Bytes */
@@ -587,6 +623,35 @@ export interface components {
       /** Version */
       version: number;
     };
+    /** CatalogEntryOut */
+    CatalogEntryOut: {
+      /** Citations */
+      citations: components["schemas"]["CitationOut"][];
+      /** Kind */
+      kind: string | null;
+      /** N Expedientes */
+      n_expedientes: number;
+      /** N Problems */
+      n_problems: number;
+      /** Theme */
+      theme: string;
+    };
+    /** CitationOut */
+    CitationOut: {
+      /** Actuacion Row */
+      actuacion_row: number;
+      /** Expediente */
+      expediente: string;
+      /** Problem Id */
+      problem_id: string | null;
+    };
+    /** CitedNumberOut */
+    CitedNumberOut: {
+      /** Citations */
+      citations: components["schemas"]["CitationOut"][];
+      /** Value */
+      value: number;
+    };
     /**
      * CognitoAuthConfig
      * @description Sign in through this Cognito user pool's managed login, authorization code + PKCE.
@@ -614,6 +679,21 @@ export interface components {
       name: string;
       /** Region Code */
       region_code: number;
+    };
+    /** CoverageOut */
+    CoverageOut: {
+      /** Considered */
+      considered: number;
+      /** Nota */
+      nota: string;
+      /** Sin Expediente */
+      sin_expediente: string[];
+      /** Sin Problemas */
+      sin_problemas: string[];
+      /** Stage */
+      stage: number;
+      /** Widened */
+      widened: string[];
     };
     /**
      * DevAuthConfig
@@ -728,6 +808,10 @@ export interface components {
       | "file_anew"
       | "court_of_appeals_rules"
       | "reopen_after_annulment"
+      | "request_invalidacion"
+      | "open_invalidacion"
+      | "reject_invalidacion"
+      | "sue_on_invalidacion"
       | "report_execution_start"
       | "require_lapse_declaration"
       | "declare_lapse"
@@ -751,6 +835,19 @@ export interface components {
       | "pay_fine_with_discount"
       | "tribunal_upholds_sanction"
       | "tribunal_annuls_sanction";
+    /** ExpedienteCoverageOut */
+    ExpedienteCoverageOut: {
+      /** Level */
+      level: string;
+      /** Missing */
+      missing: string[];
+      /** Rows */
+      rows: number;
+      /** Rows With Date */
+      rows_with_date: number;
+      /** Senders Unclassified */
+      senders_unclassified: number;
+    };
     /** ExpedienteOut */
     ExpedienteOut: {
       /** Filed On */
@@ -796,6 +893,25 @@ export interface components {
       /** Url */
       url: string | null;
     };
+    /** ExpedientePackOut */
+    ExpedientePackOut: {
+      /** Actuaciones */
+      actuaciones: components["schemas"]["ActuacionOut"][];
+      /** Captured */
+      captured: string;
+      coverage: components["schemas"]["ExpedienteCoverageOut"];
+      /** Hitos */
+      hitos: {
+        [key: string]: number;
+      };
+      /** Id */
+      id: string;
+      /** Problems */
+      problems: components["schemas"]["ProblemOut"][];
+      problems_coverage: components["schemas"]["ProblemsCoverageOut"];
+      /** Source */
+      source: string;
+    };
     /**
      * ExpedienteSummary
      * @description One expediente as e-SEIA lists it; ``seia_id`` is absent only for expedientes from other origins.
@@ -830,6 +946,19 @@ export interface components {
       database: string;
       /** Status */
       status: string;
+    };
+    /**
+     * HitoDateOut
+     * @description One expediente's date for a hito. An object, not a pair: JSON array tuples confuse clients.
+     */
+    HitoDateOut: {
+      /**
+       * Date
+       * Format: date
+       */
+      date: string;
+      /** Expediente */
+      expediente: string;
     };
     /** IcsaraOut */
     IcsaraOut: {
@@ -1012,6 +1141,18 @@ export interface components {
        */
       text: string | null;
     };
+    /**
+     * OutcomePrevalenceOut
+     * @description How often the similars reached an outcome class, with the expediente ids behind the fraction.
+     */
+    OutcomePrevalenceOut: {
+      /** Citations */
+      citations: string[];
+      /** Fraction */
+      fraction: number;
+      /** Label */
+      label: string;
+    };
     /** ParticipationObservationOut */
     ParticipationObservationOut: {
       /** Id */
@@ -1055,6 +1196,51 @@ export interface components {
        * @enum {string}
        */
       status: "open" | "upcoming" | "closed" | "unscheduled";
+    };
+    /** PredictionOut */
+    PredictionOut: {
+      dias_hasta_rca: components["schemas"]["CitedNumberOut"] | null;
+      icsara_rounds: components["schemas"]["CitedNumberOut"] | null;
+      /** Note */
+      note: string;
+      /** Outcome Prevalence */
+      outcome_prevalence: components["schemas"]["OutcomePrevalenceOut"][];
+      /** Problemas Esperados */
+      problemas_esperados: components["schemas"]["CatalogEntryOut"][];
+    };
+    /** ProblemOut */
+    ProblemOut: {
+      /** Actuacion Row */
+      actuacion_row: number;
+      /** Agency */
+      agency: string | null;
+      /** Detectable */
+      detectable: boolean;
+      /** Evidence Refs */
+      evidence_refs: string[];
+      /** Id */
+      id: string;
+      /** Kind */
+      kind: string | null;
+      /** Outcome */
+      outcome: string | null;
+      /** Round */
+      round: number;
+      /** Summary */
+      summary: string;
+      /** Theme */
+      theme: string;
+    };
+    /** ProblemsCoverageOut */
+    ProblemsCoverageOut: {
+      /** Level */
+      level: string;
+      /** Mined Rows */
+      mined_rows: number[];
+      /** Not Mined Rows */
+      not_mined_rows: number[];
+      /** Note */
+      note: string;
     };
     /** ProfileOut */
     ProfileOut: {
@@ -1102,6 +1288,35 @@ export interface components {
       name: string;
       /** Roman */
       roman: string;
+    };
+    /** SimilarOut */
+    SimilarOut: {
+      /** Estado */
+      estado: string | null;
+      expediente: components["schemas"]["ExpedientePackOut"] | null;
+      /** Expediente Coverage */
+      expediente_coverage: string;
+      /** Id Expediente */
+      id_expediente: string;
+      /** Lat */
+      lat: number | null;
+      /** Lon */
+      lon: number | null;
+      /** Reasons */
+      reasons: string[];
+      /** Score */
+      score: number;
+    };
+    /** SimilaresResultOut */
+    SimilaresResultOut: {
+      /** Catalog */
+      catalog: components["schemas"]["CatalogEntryOut"][];
+      coverage: components["schemas"]["CoverageOut"];
+      prediction: components["schemas"]["PredictionOut"];
+      /** Similars */
+      similars: components["schemas"]["SimilarOut"][];
+      /** Timeline */
+      timeline: components["schemas"]["UnifiedHitoOut"][];
     };
     /**
      * SpeechIn
@@ -1180,6 +1395,19 @@ export interface components {
       legal_source: string | null;
       /** Reason */
       reason: string;
+    };
+    /** UnifiedHitoOut */
+    UnifiedHitoOut: {
+      /** Dates */
+      dates: components["schemas"]["HitoDateOut"][];
+      /** Hito */
+      hito: string;
+      /** Mediana Dias Desde Presentacion */
+      mediana_dias_desde_presentacion: number | null;
+      /** N */
+      n: number;
+      /** Nota */
+      nota: string;
     };
     /** UnreadCountOut */
     UnreadCountOut: {
@@ -2286,6 +2514,43 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  listSimilares: {
+    parameters: {
+      query: {
+        lon: number;
+        lat: number;
+        letra_tipologia: string;
+        comuna?: string | null;
+        region?: string | null;
+        via?: string | null;
+        inversion_us?: number | string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SimilaresResultOut"];
+        };
       };
       /** @description Validation Error */
       422: {

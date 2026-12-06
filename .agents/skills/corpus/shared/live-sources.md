@@ -69,6 +69,11 @@ Endpoints for each layer are in `geodata/`; these are the roots.
 | INE building permits, georeferenced | https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CRF_PE_v2/FeatureServer | Yes |
 | SERNAGEOMIN on ArcGIS Online (its own servers time out) | https://services1.arcgis.com/OyjvVdFTl5hfSdX3/arcgis/rest/services | Yes |
 | MMA RCE species list | https://clasificacionespecies.mma.gob.cl/ | Yes |
+| MMA Centro de Descargas (SNAP/SNASPE shapefiles) | https://sna.mma.gob.cl/centro-de-descargas | Yes (page); individual zips not tested |
+| IDE MBN catalogue (SNAP metadata, SHP download) | https://idembn.bienes.cl/idembn/catalog/8/SNAP%20%28antiguo%20SNASPE%29 | Metadata page yes; the download URL did not answer curl (2026-12-06) |
+| IDE Minagri layer downloads | https://ide.minagri.gob.cl/descarga-de-capas-shp/medio-ambiente/ | Yes (page) |
+| CONADI SIIC / SITI | https://siic.conadi.cl/ | SIIC landing yes; `siti.conadi.cl` refuses connections |
+| SBAP (Servicio de Biodiversidad y Áreas Protegidas) | https://sbap.gob.cl/ | Yes |
 | GBIF occurrences | https://api.gbif.org/v1/occurrence/search | Yes, no key |
 | Copernicus EMS activations | https://mapping.emergency.copernicus.eu/activations/api/activations/ | Yes |
 | SHOA CITSU file list | https://www.shoa.cl/php/citsu | Page lists the KMZ names; guessed names return 403 |

@@ -16,6 +16,90 @@
         "title": "Actor",
         "type": "string"
       },
+      "ActuacionOut": {
+        "properties": {
+          "agency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agency"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "doc_type": {
+            "title": "Doc Type",
+            "type": "string"
+          },
+          "emisor_kind": {
+            "title": "Emisor Kind",
+            "type": "string"
+          },
+          "folio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Folio"
+          },
+          "hito": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hito"
+          },
+          "numero_oficial": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero Oficial"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "row",
+          "doc_type",
+          "date",
+          "folio",
+          "numero_oficial",
+          "emisor_kind",
+          "agency",
+          "hito"
+        ],
+        "title": "ActuacionOut",
+        "type": "object"
+      },
       "CaseDocumentOut": {
         "properties": {
           "bytes": {
@@ -426,6 +510,100 @@
         "title": "CaseSummaryOut",
         "type": "object"
       },
+      "CatalogEntryOut": {
+        "properties": {
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/CitationOut"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "n_expedientes": {
+            "title": "N Expedientes",
+            "type": "integer"
+          },
+          "n_problems": {
+            "title": "N Problems",
+            "type": "integer"
+          },
+          "theme": {
+            "title": "Theme",
+            "type": "string"
+          }
+        },
+        "required": [
+          "theme",
+          "kind",
+          "n_expedientes",
+          "n_problems",
+          "citations"
+        ],
+        "title": "CatalogEntryOut",
+        "type": "object"
+      },
+      "CitationOut": {
+        "properties": {
+          "actuacion_row": {
+            "title": "Actuacion Row",
+            "type": "integer"
+          },
+          "expediente": {
+            "title": "Expediente",
+            "type": "string"
+          },
+          "problem_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem Id"
+          }
+        },
+        "required": [
+          "expediente",
+          "actuacion_row",
+          "problem_id"
+        ],
+        "title": "CitationOut",
+        "type": "object"
+      },
+      "CitedNumberOut": {
+        "properties": {
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/CitationOut"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "citations"
+        ],
+        "title": "CitedNumberOut",
+        "type": "object"
+      },
       "CognitoAuthConfig": {
         "description": "Sign in through this Cognito user pool's managed login, authorization code + PKCE.",
         "properties": {
@@ -482,6 +660,53 @@
           "region_code"
         ],
         "title": "ComunaOut",
+        "type": "object"
+      },
+      "CoverageOut": {
+        "properties": {
+          "considered": {
+            "title": "Considered",
+            "type": "integer"
+          },
+          "nota": {
+            "title": "Nota",
+            "type": "string"
+          },
+          "sin_expediente": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sin Expediente",
+            "type": "array"
+          },
+          "sin_problemas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sin Problemas",
+            "type": "array"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "integer"
+          },
+          "widened": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Widened",
+            "type": "array"
+          }
+        },
+        "required": [
+          "stage",
+          "widened",
+          "considered",
+          "sin_expediente",
+          "sin_problemas",
+          "nota"
+        ],
+        "title": "CoverageOut",
         "type": "object"
       },
       "DevAuthConfig": {
@@ -633,6 +858,10 @@
           "file_anew",
           "court_of_appeals_rules",
           "reopen_after_annulment",
+          "request_invalidacion",
+          "open_invalidacion",
+          "reject_invalidacion",
+          "sue_on_invalidacion",
           "report_execution_start",
           "require_lapse_declaration",
           "declare_lapse",
@@ -659,6 +888,42 @@
         ],
         "title": "Event",
         "type": "string"
+      },
+      "ExpedienteCoverageOut": {
+        "properties": {
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "rows_with_date": {
+            "title": "Rows With Date",
+            "type": "integer"
+          },
+          "senders_unclassified": {
+            "title": "Senders Unclassified",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows",
+          "rows_with_date",
+          "senders_unclassified",
+          "level",
+          "missing"
+        ],
+        "title": "ExpedienteCoverageOut",
+        "type": "object"
       },
       "ExpedienteOut": {
         "properties": {
@@ -840,6 +1105,61 @@
         "title": "ExpedienteOut",
         "type": "object"
       },
+      "ExpedientePackOut": {
+        "properties": {
+          "actuaciones": {
+            "items": {
+              "$ref": "#/components/schemas/ActuacionOut"
+            },
+            "title": "Actuaciones",
+            "type": "array"
+          },
+          "captured": {
+            "title": "Captured",
+            "type": "string"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/ExpedienteCoverageOut"
+          },
+          "hitos": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Hitos",
+            "type": "object"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/ProblemOut"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "problems_coverage": {
+            "$ref": "#/components/schemas/ProblemsCoverageOut"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "captured",
+          "actuaciones",
+          "hitos",
+          "problems",
+          "coverage",
+          "problems_coverage"
+        ],
+        "title": "ExpedientePackOut",
+        "type": "object"
+      },
       "ExpedienteSummary": {
         "description": "One expediente as e-SEIA lists it; ``seia_id`` is absent only for expedientes from other origins.",
         "properties": {
@@ -957,6 +1277,26 @@
           "database"
         ],
         "title": "Health",
+        "type": "object"
+      },
+      "HitoDateOut": {
+        "description": "One expediente's date for a hito. An object, not a pair: JSON array tuples confuse clients.",
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "expediente": {
+            "title": "Expediente",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expediente",
+          "date"
+        ],
+        "title": "HitoDateOut",
         "type": "object"
       },
       "IcsaraOut": {
@@ -1401,6 +1741,33 @@
         "title": "ObservationOut",
         "type": "object"
       },
+      "OutcomePrevalenceOut": {
+        "description": "How often the similars reached an outcome class, with the expediente ids behind the fraction.",
+        "properties": {
+          "citations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "fraction": {
+            "title": "Fraction",
+            "type": "number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "fraction",
+          "citations"
+        ],
+        "title": "OutcomePrevalenceOut",
+        "type": "object"
+      },
       "ParticipationObservationOut": {
         "properties": {
           "id": {
@@ -1504,6 +1871,173 @@
           "closed_by_sea"
         ],
         "title": "ParticipationWindowOut",
+        "type": "object"
+      },
+      "PredictionOut": {
+        "properties": {
+          "dias_hasta_rca": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CitedNumberOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "icsara_rounds": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CitedNumberOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "outcome_prevalence": {
+            "items": {
+              "$ref": "#/components/schemas/OutcomePrevalenceOut"
+            },
+            "title": "Outcome Prevalence",
+            "type": "array"
+          },
+          "problemas_esperados": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogEntryOut"
+            },
+            "title": "Problemas Esperados",
+            "type": "array"
+          }
+        },
+        "required": [
+          "dias_hasta_rca",
+          "icsara_rounds",
+          "problemas_esperados",
+          "outcome_prevalence",
+          "note"
+        ],
+        "title": "PredictionOut",
+        "type": "object"
+      },
+      "ProblemOut": {
+        "properties": {
+          "actuacion_row": {
+            "title": "Actuacion Row",
+            "type": "integer"
+          },
+          "agency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agency"
+          },
+          "detectable": {
+            "title": "Detectable",
+            "type": "boolean"
+          },
+          "evidence_refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Refs",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "theme": {
+            "title": "Theme",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "round",
+          "actuacion_row",
+          "theme",
+          "kind",
+          "detectable",
+          "evidence_refs",
+          "outcome",
+          "summary",
+          "agency"
+        ],
+        "title": "ProblemOut",
+        "type": "object"
+      },
+      "ProblemsCoverageOut": {
+        "properties": {
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "mined_rows": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Mined Rows",
+            "type": "array"
+          },
+          "not_mined_rows": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Not Mined Rows",
+            "type": "array"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mined_rows",
+          "not_mined_rows",
+          "level",
+          "note"
+        ],
+        "title": "ProblemsCoverageOut",
         "type": "object"
       },
       "ProfileOut": {
@@ -1629,6 +2163,124 @@
         "title": "RegionOut",
         "type": "object"
       },
+      "SimilarOut": {
+        "properties": {
+          "estado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estado"
+          },
+          "expediente": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpedientePackOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expediente_coverage": {
+            "title": "Expediente Coverage",
+            "type": "string"
+          },
+          "id_expediente": {
+            "title": "Id Expediente",
+            "type": "string"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id_expediente",
+          "score",
+          "reasons",
+          "expediente_coverage",
+          "estado",
+          "lon",
+          "lat",
+          "expediente"
+        ],
+        "title": "SimilarOut",
+        "type": "object"
+      },
+      "SimilaresResultOut": {
+        "properties": {
+          "catalog": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogEntryOut"
+            },
+            "title": "Catalog",
+            "type": "array"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/CoverageOut"
+          },
+          "prediction": {
+            "$ref": "#/components/schemas/PredictionOut"
+          },
+          "similars": {
+            "items": {
+              "$ref": "#/components/schemas/SimilarOut"
+            },
+            "title": "Similars",
+            "type": "array"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/UnifiedHitoOut"
+            },
+            "title": "Timeline",
+            "type": "array"
+          }
+        },
+        "required": [
+          "similars",
+          "timeline",
+          "catalog",
+          "prediction",
+          "coverage"
+        ],
+        "title": "SimilaresResultOut",
+        "type": "object"
+      },
       "SpeechIn": {
         "description": "Text to read aloud. The character cap (``ELEVENLABS_MAX_CHARS``) is checked by the service.",
         "properties": {
@@ -1736,6 +2388,49 @@
           "legal_source"
         ],
         "title": "StepRejectedOut",
+        "type": "object"
+      },
+      "UnifiedHitoOut": {
+        "properties": {
+          "dates": {
+            "items": {
+              "$ref": "#/components/schemas/HitoDateOut"
+            },
+            "title": "Dates",
+            "type": "array"
+          },
+          "hito": {
+            "title": "Hito",
+            "type": "string"
+          },
+          "mediana_dias_desde_presentacion": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mediana Dias Desde Presentacion"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "nota": {
+            "title": "Nota",
+            "type": "string"
+          }
+        },
+        "required": [
+          "hito",
+          "n",
+          "dates",
+          "mediana_dias_desde_presentacion",
+          "nota"
+        ],
+        "title": "UnifiedHitoOut",
         "type": "object"
       },
       "UnreadCountOut": {
@@ -3221,6 +3916,140 @@
           }
         },
         "summary": "Get Project"
+      }
+    },
+    "/api/similares": {
+      "get": {
+        "operationId": "listSimilares",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lon",
+            "required": true,
+            "schema": {
+              "maximum": 180,
+              "minimum": -180,
+              "title": "Lon",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lat",
+            "required": true,
+            "schema": {
+              "maximum": 90,
+              "minimum": -90,
+              "title": "Lat",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "letra_tipologia",
+            "required": true,
+            "schema": {
+              "maxLength": 20,
+              "minLength": 1,
+              "title": "Letra Tipologia",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "comuna",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 500,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Comuna"
+            }
+          },
+          {
+            "in": "query",
+            "name": "region",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 10,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Region"
+            }
+          },
+          {
+            "in": "query",
+            "name": "via",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 10,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Via"
+            }
+          },
+          {
+            "in": "query",
+            "name": "inversion_us",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Inversion Us"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimilaresResultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Similares"
       }
     },
     "/api/voice/speech": {

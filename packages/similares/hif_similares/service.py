@@ -8,7 +8,14 @@ from sqlmodel import col
 
 from hif_db.models import Expediente as ExpedienteRow
 from hif_similares.expediente import Expediente, ExpedienteNotAvailableError, load_expediente
-from hif_similares.matching import MatchCoverage, ScoredSimilar, Subject, find_similars, subject_from_expediente
+from hif_similares.matching import (
+    MatchCoverage,
+    ScoredSimilar,
+    Subject,
+    coordinates,
+    find_similars,
+    subject_from_expediente,
+)
 from hif_similares.predict import Prediction, predict
 from hif_similares.unify import CatalogEntry, UnifiedHito, unify_problems, unify_timeline
 
@@ -18,7 +25,11 @@ class Similar:
     scored: ScoredSimilar
     expediente: Expediente | None
     expediente_coverage: str
+    # None only when the inventory row itself carries no listing status.
     estado: str | None
+    # The inventory row's surveyed point; None when the row has no surveyed location.
+    lon: float | None
+    lat: float | None
 
 
 @dataclass(frozen=True)
@@ -75,12 +86,14 @@ def similar_projects(session: Session, subject: Subject, *, limit: int = 5) -> S
         select(ExpedienteRow).where(col(ExpedienteRow.seia_id).in_(int(id_expediente) for id_expediente in ids))
     ).all()
     estado_by_id = {str(row.seia_id): row.listing_status for row in rows}
+    coordinates_by_id = {str(row.seia_id): coordinates(row) for row in rows}
 
     similars: list[Similar] = []
     loaded_expedientes: list[Expediente] = []
     sin_expediente: list[str] = []
     sin_problemas: list[str] = []
     for candidate in scored:
+        lon, lat = coordinates_by_id.get(candidate.id_expediente, (None, None))
         try:
             expediente = load_expediente(candidate.id_expediente)
         except ExpedienteNotAvailableError:
@@ -90,6 +103,8 @@ def similar_projects(session: Session, subject: Subject, *, limit: int = 5) -> S
                     expediente=None,
                     expediente_coverage="sin_expediente",
                     estado=estado_by_id.get(candidate.id_expediente),
+                    lon=lon,
+                    lat=lat,
                 )
             )
             sin_expediente.append(candidate.id_expediente)
@@ -104,6 +119,8 @@ def similar_projects(session: Session, subject: Subject, *, limit: int = 5) -> S
                 expediente=expediente,
                 expediente_coverage="full",
                 estado=estado_by_id.get(candidate.id_expediente),
+                lon=lon,
+                lat=lat,
             )
         )
 

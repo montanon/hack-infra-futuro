@@ -106,6 +106,26 @@ describe("ProjectOverlay — the states of the projects API", () => {
     expect(screen.queryByRole("group", { name: "Vista del mapa" })).not.toBeInTheDocument();
   });
 
+  it("keeps the provenance reachable but collapsed, never a loose paragraph in the panel", () => {
+    render(<ProjectOverlay map={makeMap() as never} projects={loaded()} onSelect={vi.fn()} />);
+
+    const source = screen.getByTestId("data-source");
+    // Scope and attribution sit inside one collapsed disclosure at the end of the panel:
+    // honest about what the data is, out of the demo's way.
+    const disclosure = source.closest("details");
+    expect(disclosure).not.toBeNull();
+    expect(disclosure).not.toHaveAttribute("open");
+    const scope = screen.getByText(/Proyectos del SEIA con ubicación levantada/);
+    expect(scope.closest("details")).toBe(disclosure);
+  });
+
+  it("shows no click hint: the consulta rides on double-click now", () => {
+    render(<ProjectOverlay map={makeMap() as never} projects={loaded()} onSelect={vi.fn()} />);
+
+    expect(screen.getByTestId("data-source")).toBeInTheDocument();
+    expect(screen.queryByText(/Haz clic en un símbolo/)).not.toBeInTheDocument();
+  });
+
   it("says where the projects come from once they have loaded", () => {
     render(<ProjectOverlay map={makeMap() as never} projects={loaded()} onSelect={vi.fn()} />);
 

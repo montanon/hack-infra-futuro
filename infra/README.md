@@ -121,6 +121,15 @@ secret. Reads stay public; writes need a signed-in user.
 - **Deleting the pool deletes every account**: `cognito_deletion_protection` is on, so `terraform destroy` and any change
   that replaces the pool (e.g. editing its `schema`) fail by design. Turn it off first, knowing every account goes.
 
+## Object store (documents, ADR-0027)
+`object_store.tf` creates the private bucket `hif-documents-<account id>` (SSE-S3, public access blocked, TLS only,
+incomplete multipart uploads aborted after 7 days, `prevent_destroy`: it holds the document bytes) and lets the app task
+role list it and get, put and delete objects. The api container gets `OBJECT_STORE_KIND=s3`, `S3_BUCKET` and
+`S3_REGION`; `S3_ENDPOINT_URL` stays unset and the credentials come from the task role (what
+`packages/documents/hif_documents/settings.py` expects). Nothing is in the bucket until someone loads it: run
+`import-seia` (`packages/documents`) against it with `OBJECT_STORE_KIND=s3`, `S3_BUCKET`, `S3_REGION` and AWS
+credentials that can write to it. The role also signs the presigned download URLs.
+
 ## Change the domain
 
 `domain_name` in `variables.tf` is the only place (or pass `-var domain_name=...`, or set it in `terraform.tfvars`). A

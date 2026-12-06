@@ -1,6 +1,6 @@
 # Environmental and SEIA-relevant layers
-- Sources: https://ide.mma.gob.cl/servicios-de-interoperabilidad, https://snifa.sma.gob.cl/DatosAbiertos, https://sig.sea.gob.cl/, https://seia.sea.gob.cl/mapa/generarKMZ.php, https://seia.sea.gob.cl/mapa/info.php, https://www.sea.gob.cl/sites/default/files/imce/archivos/2025/09/04/Manual_Geoinformacion_V.16092025.pdf, https://clasificacionespecies.mma.gob.cl/ (RCE xlsx of 2026-10-20), https://api.gbif.org/v1/occurrence/search, https://ideserver.sma.gob.cl/arcgis/rest/services/IDE, https://services2.arcgis.com/mQ0T5ijzGExuCc9o/arcgis/rest/services, https://ide-energia.minenergia.cl/server/rest/services/IDE_Energia, https://www.sernageomin.cl/catastro-relaves.html, https://esri.ciren.cl/server/rest/services, https://arclim.mma.gob.cl/api/attributos/comunas/, https://sinca.mma.gob.cl/
-- Last verified: 2026-12-05
+- Sources: https://ide.mma.gob.cl/servicios-de-interoperabilidad, https://snifa.sma.gob.cl/DatosAbiertos, https://sig.sea.gob.cl/, https://seia.sea.gob.cl/mapa/generarKMZ.php, https://seia.sea.gob.cl/mapa/info.php, https://www.sea.gob.cl/sites/default/files/imce/archivos/2025/09/04/Manual_Geoinformacion_V.16092025.pdf, https://clasificacionespecies.mma.gob.cl/ (RCE xlsx of 2026-10-20), https://api.gbif.org/v1/occurrence/search, https://ideserver.sma.gob.cl/arcgis/rest/services/IDE, https://services2.arcgis.com/mQ0T5ijzGExuCc9o/arcgis/rest/services, https://ide-energia.minenergia.cl/server/rest/services/IDE_Energia, https://www.sernageomin.cl/catastro-relaves.html, https://esri.ciren.cl/server/rest/services, https://arclim.mma.gob.cl/api/attributos/comunas/, https://sinca.mma.gob.cl/, https://sbap.gob.cl/sobre-el-sbap/quienes-somos
+- Last verified: 2026-12-06
 - Confidence: second-hand
 
 Research agents compiled this file on 2026-12-05. The MMA GeoServer layer list was checked a
@@ -69,7 +69,10 @@ the SEA's.
 - **CMN layers are approximate.** CMN calls its layers "representación cartográfica
   referencial", and polygons exist only for 734 monuments; fall back to the points layer. Keep
   the disclaimer in the UI.
-- **No CONADI service of its own was reachable** (rechecked 2026-12-05).
+- **SNASPE is now SNAP** (Ley 21.600, SBAP operating since 2026-02-01), though the MMA layers
+  keep their `snaspe` names. Which official source to pick per topic, with formats, licences
+  and a PostGIS load test: [conservation-indigenous.md](conservation-indigenous.md).
+- **No CONADI service of its own was reachable** (rechecked 2026-12-06).
   - siti.conadi.cl refuses ports 80 and 443, the other `*.conadi.cl` map hosts do not resolve,
     and datos.gob.cl has no CONADI dataset.
   - No Registro Público de Tierras polygons were found anywhere.

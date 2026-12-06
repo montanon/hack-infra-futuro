@@ -81,7 +81,7 @@ def review (k other : Track) : List Transition :=
   appealBody k.reclamacion .upholdReclamacionReversing other.reversed ++
   [{ source := k.reclamacion, event := .deemedRejection, actor := .clock, target := k.decided,
      legalSource := "Ley 19.300 art. 20 g (Ley 21.850)",
-     guards := ["decision_period_lapsed", "decision_requested"] }] ++
+     guards := ["law_from_21850", "decision_period_lapsed", "decision_requested"] }] ++
   -- the Tribunal Ambiental, 20 días, only those who filed the reclamación
   ([k.decided, k.reversed].flatMap fun d =>
     challengers d .sueInTribunal k.tribunal

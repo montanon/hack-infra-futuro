@@ -39,11 +39,20 @@ pr_above() {
     jq -r --arg b "$1" '[.[] | select(.baseRefName == $b)][0].number // empty'
 }
 
-# The integration, release or a personal branch: what stacks sit on, never a layer.
-is_trunk() {
-  [ "$1" = "$DEFAULT_BRANCH" ] || [ "$1" = "$RELEASE_BRANCH" ] && return 0
+# The integration or the release branch (`dev`, `main`).
+is_release_head() {
+  [ "$1" = "$DEFAULT_BRANCH" ] || [ "$1" = "$RELEASE_BRANCH" ]
+}
+
+# One of the people's branches (ADR-0013).
+is_personal() {
   case " $PERSONAL_BRANCHES " in *" $1 "*) return 0 ;; esac
   return 1
+}
+
+# The integration, release or a personal branch: what stacks sit on, never a layer.
+is_trunk() {
+  is_release_head "$1" || is_personal "$1"
 }
 
 # A PR is in a stack when it does not target a trunk, or another open PR targets its branch.
@@ -109,19 +118,26 @@ failing_checks() {
 }
 
 cmd_ready() {
-  local pr="${1:?PR number}" state mergeable base behind open failing ok=0
+  local pr="${1:?PR number}" state mergeable base head behind open failing ok=0
   state="$(pr_field "$pr" state)"
   mergeable="$(pr_field "$pr" mergeable)"
   echo "state: $state"; [ "$state" = OPEN ] || ok=1
   # ADR-0015: work is announced as a draft PR; `gh pr ready N` when it is done.
   if [ "$(pr_field "$pr" isDraft)" = true ]; then echo "draft: yes (gh pr ready $pr)"; ok=1; fi
   base="$(pr_field "$pr" baseRefName)"
+  head="$(pr_field "$pr" headRefName)"
   is_trunk "$base" || echo "stack: on $base (sync with gh stack sync, not pr.sh sync)"
   echo "conflicts: $([ "$mergeable" = CONFLICTING ] && echo yes || echo no)"; [ "$mergeable" != CONFLICTING ] || ok=1
-  behind="$(cmd_behind "$pr")"
   open="$(threads_json "$pr" | jq '[.[] | select(.isResolved | not)] | length')"
   failing="$(failing_checks "$pr")" || { failing="unknown (lookup failed)"; }
-  echo "behind base: $behind"; [ "$behind" = 0 ] || ok=1
+  # A trunk -> personal-branch sync PR (dev -> seba) is always "behind" its base by the
+  # personal branch's own unreleased commits, so the behind check does not apply to it.
+  if is_release_head "$head" && is_personal "$base"; then
+    echo "behind base: skipped (sync PR $head -> $base)"
+  else
+    behind="$(cmd_behind "$pr")"
+    echo "behind base: $behind"; [ "$behind" = 0 ] || ok=1
+  fi
   echo "unresolved threads: $open"; [ "$open" = 0 ] || ok=1
   echo "checks not passing: ${failing:-none}"; [ -z "$failing" ] || ok=1
   # The Stop hook (.agents/hooks/ready_claim_gate.py) looks for this exact line.

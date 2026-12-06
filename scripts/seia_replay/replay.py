@@ -11,12 +11,14 @@ import argparse
 import sys
 from collections import Counter
 from dataclasses import dataclass, field
+from datetime import date, datetime, time, timedelta
 from enum import StrEnum
 from pathlib import Path
 
-from platform_api.services.seia_fsm_gen import Actor, Event, Rejection, State, Transition, step
-from scripts.seia_replay.doc_types import ADMITS, NotModelled, Skip, Step, classify
-from scripts.seia_replay.manifest import Doc, read_case
+from platform_api.services.seia_fsm_gen import Actor, Event, Rejection, State, Transition, regime_fact, step
+from scripts.seia_replay.clock import OUTSIDE_CALENDAR, Deadline, Participation, deadline_after, due
+from scripts.seia_replay.doc_types import ADMITS, OPENS_INVALIDACION, NotModelled, Skip, Step, classify
+from scripts.seia_replay.manifest import SANTIAGO, Doc, read_case
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -92,6 +94,7 @@ class CaseReport:
     skips: Counter[str] = field(default_factory=Counter)  # by Skip.why
     path: list[str] = field(default_factory=list)  # states entered, in order
     steps: list[AcceptedStep] = field(default_factory=list)  # in the order taken
+    clock: Counter[str] = field(default_factory=Counter)  # clock events fired, by event
 
 
 def _events(mapping: Step, rca: Outcome, expediente: str) -> tuple[Event, ...]:
@@ -112,12 +115,75 @@ def _record(report: CaseReport, accepted: Transition, asserts: frozenset[str], d
         report.path.append(accepted.target.value)
 
 
+def _admitted(docs: list[Doc]) -> set[tuple[str, str]]:
+    """The appeal groups the SEA admitted: a reclamación admitted, or an invalidación opened."""
+    return {
+        (d.part, d.group)
+        for d in docs
+        if d.part == "recursos" and (ADMITS.match(d.doc_type) or OPENS_INVALIDACION.match(d.doc_type))
+    }
+
+
+def _note_deadline(
+    report: CaseReport, pending: list[Deadline], accepted: Transition, day: date, *, kind: str, n: int
+) -> None:
+    """Note the period an accepted step starts, or report one the holiday calendar cannot count."""
+    started = deadline_after(accepted, day, kind, n)
+    if started == OUTSIDE_CALENDAR:
+        report.skips[OUTSIDE_CALENDAR] += 1
+    elif isinstance(started, Deadline):
+        pending.append(started)
+
+
+def _fire(report: CaseReport, state: State, base: frozenset[str], deadline: Deadline, rounds: Participation) -> State:
+    """Fire one lapsed clock event, the day after its last día. A PAC's deadline ends its own round,
+    whatever the kernel says. If the case has moved on (a reclamación was filed, the ICE is out), the
+    period no longer applies and nothing is reported."""
+    day = deadline.last_day + timedelta(days=1)
+    if deadline.opening:
+        rounds.lapse(deadline.opening)
+    facts = frozenset(base | {deadline.fact, regime_fact(day)})
+    result = step(state, deadline.event, Actor.CLOCK, facts)
+    if not isinstance(result, Transition):
+        return state
+    report.clock[deadline.event.value] += 1
+    # keyed by event and day, so the seed's idempotency key is stable however many fire before it
+    doc = Doc(
+        "clock",
+        deadline.event.value,
+        "clock",
+        deadline.last_day.toordinal(),
+        f"clock: {deadline.event.value}",
+        datetime.combine(day, time(), SANTIAGO),
+    )
+    _record(report, result, frozenset(), doc, facts)
+    return result.target
+
+
+def _closing(report: CaseReport, n: int, doc: Doc, kind: str, rounds: Participation) -> bool:
+    """Close a participation round for a closing document; False if the document is reported instead
+    (nothing open: rejected; a PAC the clock already ended: skipped)."""
+    outcome = rounds.close(kind)
+    if outcome == "lapsed":
+        report.skipped += 1
+        report.skips["records the end of a PAC that its period already ended (clock)"] += 1
+        return False
+    if outcome == "none":
+        reason = f"closes a {kind} that is not open (never opened, or already closed)"
+        report.rejections.append(StepRejected(n, f"{doc.date:%Y-%m-%d}", doc.doc_type, reason, None))
+        return False
+    return True
+
+
 def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.UNRECORDED) -> CaseReport:
     """Fire each document's event in date order, from a case about to be filed.
 
+    Each step is judged under the law in force on its document's date (ADR-0033).
+    Between documents, the clock events whose period has lapsed fire in date order (`clock`).
     A document's asserted facts hold for its own step only. Participation (PAC, PCPI) is open from
-    the document that opens it to the one that closes it, as the record shows, even when the kernel
-    rejected either: the guard `participation_closed` then reflects the record, not a gap.
+    the document that opens it to the one that closes it or, for a DIA's PAC, to the end of its
+    period, as the record shows, even when the kernel rejected either: the guard
+    `participation_closed` then reflects the record, not a gap.
     The live app derives the same guard from the case's steps instead
     (`platform_api.services.cases.participation_closed`); the seed's `apply_event` re-derives it, so a
     record whose participation documents disagree with its steps is refused there, not here.
@@ -125,10 +191,14 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
     report = CaseReport(expediente, documents=len(docs))
     state = State.TO_BE_FILED
     base = frozenset({"is_dia" if kind == "dia" else "is_eia"})
-    open_participation: Counter[str] = Counter()
+    rounds = Participation()
+    admitted = _admitted(docs)
+    pending: list[Deadline] = []
     pac_started = False
-    admitted = {(d.part, d.group) for d in docs if d.part == "recursos" and ADMITS.match(d.doc_type)}
+
     for n, doc in enumerate(docs, start=1):
+        for deadline in due(pending, doc.date.date()):
+            state = _fire(report, state, base, deadline, rounds)
         mapping = classify(doc, kind)
         if isinstance(mapping, Skip):
             report.skipped += 1
@@ -137,24 +207,21 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
         if isinstance(mapping, NotModelled):
             report.rejections.append(StepRejected(n, f"{doc.date:%Y-%m-%d}", doc.doc_type, mapping.why, None))
             continue
-        if mapping.closes and not open_participation[mapping.closes]:
-            reason = f"closes a {mapping.closes} that is not open (never opened, or already closed)"
-            report.rejections.append(StepRejected(n, f"{doc.date:%Y-%m-%d}", doc.doc_type, reason, None))
+        if mapping.closes and not _closing(report, n, doc, mapping.closes, rounds):
             continue
-        if mapping.closes:
-            open_participation[mapping.closes] -= 1  # a closing document closes before its guard is checked
-        closed = {"participation_closed"} if not +open_participation else set()
+        closed = {"participation_closed"} if rounds.all_closed() else set()
         asserts = mapping.asserts | (mapping.if_admitted if (doc.part, doc.group) in admitted else frozenset())
         # close_pac needs an open PAC; the check above refused a close of a PAC that is not open.
         pac_open = {"pac_open"} if mapping.closes == "pac" else set()
         pcpi_open = {"pcpi_open"} if mapping.closes == "pcpi" else set()
         # open_pac needs a PAC not opened nor closed before: the record's first PAC opening.
         pac_unopened = {"pac_unopened"} if mapping.opens == "pac" and not pac_started else set()
-        facts = frozenset(base | asserts | closed | pac_open | pcpi_open | pac_unopened)
+        regime = {regime_fact(doc.date.date())}  # ADR-0033
+        facts = frozenset(base | asserts | closed | pac_open | pcpi_open | pac_unopened | regime)
         if "pac" in (mapping.opens, mapping.closes):
             pac_started = True
         if mapping.opens:
-            open_participation[mapping.opens] += 1
+            rounds.opens(mapping.opens, n)
         results = [step(state, event, mapping.actor, facts) for event in _events(mapping, rca, expediente)]
         accepted = next((r for r in results if isinstance(r, Transition)), None)
         if accepted is None:
@@ -165,6 +232,9 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
             continue
         _record(report, accepted, asserts, doc, facts)
         state = accepted.target
+        _note_deadline(report, pending, accepted, doc.date.date(), kind=kind, n=n)
+    for deadline in due(pending, docs[-1].date.date() if docs else date.min):
+        state = _fire(report, state, base, deadline, rounds)
     report.final_state = state
     return report
 

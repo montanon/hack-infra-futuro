@@ -1,0 +1,3 @@
+/* Drop the identity's fonts into theme/fonts/ (woff2) and declare them here, e.g.
+@font-face { font-family: "Identidad"; src: url("fonts/identidad.woff2") format("woff2"); font-display: block; }
+then set --font-display / --font-body in tokens.css. Relative url() only: the deck must work offline. */

@@ -58,8 +58,6 @@ const NO_NOTES = { truncated: false, offshore: 0 };
 function DataNotes({ truncated, offshore }: { truncated: boolean; offshore: number }) {
   return (
     <>
-      {/* Placeholder and missing locations never reach the map (docs/data/seia-seed.md). */}
-      <span className="data-scope">Proyectos del SEIA con ubicación levantada</span>
       {truncated && (
         <span className="data-scope" role="status">
           Se muestra solo una parte de los proyectos: hay más de los que el mapa carga a la vez.
@@ -201,10 +199,17 @@ export function ProjectOverlay({ map, projects: state, onSelect }: Props) {
             </p>
           )}
           <DataNotes truncated={truncated} offshore={offshore} />
-          <span className="data-source" data-testid="data-source">
-            Servicio de Evaluación Ambiental (SEA), e-SEIA
-          </span>
-          <span className="hint">Haz clic en un símbolo del mapa</span>
+          {/* Provenance stays one disclosure away: the scope is a long export paragraph, and
+              reading it raw made the panel a wall of text. Collapsed it stays honest and out
+              of the demo's way. */}
+          <details className="data-provenance">
+            <summary>Fuente y alcance de los datos</summary>
+            {/* Placeholder and missing locations never reach the map (docs/data/seia-seed.md). */}
+            <span>Proyectos del SEIA con ubicación levantada</span>
+            <span className="data-source" data-testid="data-source">
+              Servicio de Evaluación Ambiental (SEA), e-SEIA
+            </span>
+          </details>
         </>
       )}
     </div>
