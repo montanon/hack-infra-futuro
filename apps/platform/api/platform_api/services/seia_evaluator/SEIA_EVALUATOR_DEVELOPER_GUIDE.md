@@ -45,7 +45,10 @@ One run, round 1:
    for phase `p2a`, the similar-projects finder, the denylist (`excluded_expedientes` plus the
    request's own `expediente_id`) and the cutoff `filed_before = project.filed_on`.
 3. The agent's instructions are the definition file, then a dynamic block: the phase line and the
-   rendered selected packs.
+   rendered selected packs. The user prompt is the request JSON followed by
+   `ROUND_ONE_CLOSING_REMINDER`, which restates the key round-1 rules (definition section 11
+   checklist, rules 5 and 11 to 15) after the filing, because a filing of hundreds of thousands
+   of tokens pushes the definition far back in the context.
 4. The model may call `find_similar_projects`. The tool passes the deps' denylist and cutoff to
    the finder (never values from the model) and filters the results again after the call.
 5. The model ends by calling `entregar_icsara`. Pydantic AI validates the schema; the output
