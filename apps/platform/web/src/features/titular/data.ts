@@ -74,7 +74,7 @@ function ownCases(cases: CaseSummary[]): CaseSummary[] {
   const mine = cases.filter((c) => !c.imported && c.mode !== "replay");
   const current = new Map<number, number>();
   for (const c of mine) {
-    if (c.mode === "simulation")
+    if (c.mode === "simulation" && !c.forked)
       current.set(c.project.id, Math.max(c.id, current.get(c.project.id) ?? 0));
   }
   return mine.filter((c) => c.mode !== "simulation" || current.get(c.project.id) === c.id);

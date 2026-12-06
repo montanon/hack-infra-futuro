@@ -437,6 +437,12 @@
             "description": "D\u00edas h\u00e1biles after today up to next_deadline (0 on that day), per the legal clock.",
             "title": "Business Days Left"
           },
+          "forked": {
+            "default": false,
+            "description": "A simulation started from a step of a real expediente (POST /simulations), not a seeded demo; never the project's current simulation.",
+            "title": "Forked",
+            "type": "boolean"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -4238,7 +4244,7 @@
             "description": "No valid Cognito access token"
           },
           "403": {
-            "description": "The account has no verified e-mail"
+            "description": "Only an evaluador (or a dev session) may start a simulation"
           },
           "404": {
             "description": "No such real expediente (replay case)"

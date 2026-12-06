@@ -28,6 +28,7 @@ const summary = (id: number, name: string, daysLeft: number | null): CaseSummary
   seia_id: null,
   last_step_at: "2026-12-05T12:00:00Z",
   imported: false,
+  forked: false,
   next_deadline: null,
   business_days_left: daysLeft,
 });
