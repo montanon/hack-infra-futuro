@@ -25,14 +25,14 @@ class IcsaraAnswers:
 
     def save(self, case_id: int, observation_id: int, *, text: str, answered_by: str) -> IcsaraAnswer:
         """Insert the answer, or replace the one the case already has for the observation."""
-        stmt = insert(IcsaraAnswer).values(
+        values = insert(IcsaraAnswer).values(
             case_id=case_id, observation_id=observation_id, text=text, answered_by=answered_by
         )
-        stmt = stmt.on_conflict_do_update(
+        upsert = values.on_conflict_do_update(
             index_elements=["case_id", "observation_id"],
-            set_={"text": stmt.excluded.text, "answered_by": stmt.excluded.answered_by, "updated_at": func.now()},
+            set_={"text": values.excluded.text, "answered_by": values.excluded.answered_by, "updated_at": func.now()},
         ).returning(IcsaraAnswer)
-        answer = self.session.scalars(stmt, execution_options={"populate_existing": True}).one()
+        answer: IcsaraAnswer = self.session.scalars(upsert, execution_options={"populate_existing": True}).one()
         self.session.flush()
         return answer
 

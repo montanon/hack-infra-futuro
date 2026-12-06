@@ -4,7 +4,7 @@
 ``GET /api/cases/{case}/icsara/{icsara}/answers`` reads them back (the titular and the evaluador).
 """
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import pytest
@@ -33,7 +33,7 @@ class RoleAuthenticator:
 
 
 @pytest.fixture
-def as_role(client: TestClient) -> Iterator[Callable[[str], TestClient]]:
+def as_role(client: TestClient) -> Callable[[str], TestClient]:
     app = client.app
     assert isinstance(app, FastAPI)
 
@@ -181,8 +181,7 @@ def test_unknown_case_icsara_or_observation_is_404(
     client: TestClient, session: Session, project: Project, live: Round
 ) -> None:
     other_icsara, other_obs = _icsara(session, _expediente(session, project, origin="platform"), ["R1-C9-001"])
-    unknown_case = Round(SeiaCase(id=999999999, mode="live", state="admitted"), live.icsara, live.observations)
-    assert client.get(_url(unknown_case)).status_code == 404
+    assert client.get(f"/api/cases/999999999/icsara/{live.icsara.id}/answers").status_code == 404
     # An ICSARA that is not the case's, and an observation of another ICSARA.
     assert client.get(_url(Round(live.case, other_icsara, other_obs))).status_code == 404
     assert client.put(_url(live, other_obs[0]), json={"text": "x"}).status_code == 404
