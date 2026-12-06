@@ -1,0 +1,48 @@
+# 0026. Build agents with Pydantic AI, on Velum's Inkling through one model layer
+- Status: Proposed
+- Date: 2026-12-06
+- Linear: HIF-109
+
+## Context
+- The hackathon gives every participant unlimited tokens on Velum Labs' **Inkling 2 Mini** for the
+  event, behind an OpenAI-compatible API (`/v1/chat/completions`, `/v1/responses`), Bearer key, 1M
+  context, 16,384 output tokens. Rate limits, retry headers and tool-calling support are not
+  documented (corpus `sponsors/velum.md`).
+- The backend is Python with Pydantic models everywhere (FastAPI, pydantic-settings). Agents must
+  return structured data we can validate, store and show, not free text.
+- A demo that dies on one 503 loses the Functionality criterion (25%); a model call must survive
+  transient failures and, if Velum is down, move to another model.
+- No model-calling code existed before this decision.
+
+## Decision
+We will build agents with **Pydantic AI** (`pydantic-ai-slim[openai]`), and every agent will get its
+model from `platform_api.services.llm`:
+
+- Inkling over **Chat Completions** through `OpenAICompatibleProvider`, configured by
+  `VelumSettings` (`PLATFORM_VELUM_*`).
+- Transient failures (408, 409, 429, 5xx, timeouts, dropped connections) are retried by the OpenAI
+  SDK with backoff that honours `Retry-After`, up to `max_retries`; other 4xx fail at once.
+- Optional fallback models answer only for transient failures (`TRANSIENT_FAILURES`), so a bad key or
+  a bad request still surfaces.
+- Output is a Pydantic model; invalid output is sent back to the model up to `output_retries` times.
+
+## Alternatives considered
+- **The OpenAI SDK directly**: retries come free, but structured output, validation feedback, tools
+  and fallback would be ours to write and test; Pydantic AI already does them with the same SDK.
+- **LangChain / LangGraph**: a larger surface and its own message and output types; output
+  validation is not built on the Pydantic models we already use, and we need no graph runtime.
+- **The Responses API instead of Chat Completions**: Velum's guide calls it preferred, but Pydantic
+  AI's Responses model relies on OpenAI-only features (stored responses, encrypted reasoning) that a
+  compatible server may not implement. Chat Completions is the most widely implemented surface.
+
+## Consequences
+- Agents are one call: `velum_agent(get_velum_settings(), OutputType, instructions)`. Build each
+  once and reuse it; it owns an HTTP connection pool.
+- Tests never hit the network: `agent.override(model=FunctionModel(...))` or a mocked transport
+  (`tests/platform/test_llm.py`). A live check runs with `HIF_LIVE_LLM=1`.
+- After the event the key expires: switching provider means new `PLATFORM_VELUM_*` values, or a new
+  factory beside `velum_model`; agents do not change.
+- Pydantic AI moves fast (2.79 with `httpx2` at adoption); upgrades go one at a time, with
+  `tests/platform/test_llm.py` as the gate.
+- Enforced by `tests/platform/test_llm.py` (retry, fallback and output behaviour) and review: a model
+  client built outside `platform_api.services.llm` is a finding.
