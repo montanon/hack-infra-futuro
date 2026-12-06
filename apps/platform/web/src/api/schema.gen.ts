@@ -332,6 +332,7 @@ export interface components {
       | "publish_radio_notices"
       | "agency_report"
       | "notify_sma_of_pas"
+      | "visa_ice"
       | "request_pac"
       | "open_pac"
       | "close_pac"
