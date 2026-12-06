@@ -97,13 +97,13 @@ variable "db_port" {
 variable "db_cpu" {
   description = "Fargate CPU units for the db task (1024 = 1 vCPU)."
   type        = number
-  default     = 512
+  default     = 1024
 }
 
 variable "db_memory" {
   description = "Fargate memory (MiB) for the db task."
   type        = number
-  default     = 1024
+  default     = 2048
 }
 
 variable "api_port" {
@@ -133,25 +133,25 @@ variable "web_health_path" {
 variable "api_cpu" {
   description = "Fargate CPU units for each backend task."
   type        = number
-  default     = 256
+  default     = 512
 }
 
 variable "api_memory" {
   description = "Fargate memory (MiB) for each backend task."
   type        = number
-  default     = 512
+  default     = 1024
 }
 
 variable "web_cpu" {
   description = "Fargate CPU units for each frontend task."
   type        = number
-  default     = 256
+  default     = 512
 }
 
 variable "web_memory" {
   description = "Fargate memory (MiB) for each frontend task."
   type        = number
-  default     = 512
+  default     = 1024
 }
 
 variable "web_api_upstream" {
