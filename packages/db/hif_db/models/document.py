@@ -49,7 +49,7 @@ DOCUMENT_CATEGORIES = (
 )
 INDEX_PARTS = ("evaluacion", "recursos", "pac", "judicial")
 PARTY_KINDS = ("organization", "natural_person", "group")
-FILE_STORAGES = ("data-seia", "seed", "object-store", "seia-url")
+FILE_STORAGES = ("data-seia", "seed", "object-store", "seia-url", "archive")
 ONE_OWNER = "num_nonnulls(expediente_id, project_id) = 1"
 
 
@@ -158,6 +158,12 @@ class DocumentFile(Timestamped, table=True):
         CheckConstraint("sha256 IS NULL OR sha256 ~ '^[0-9a-f]{64}$'", name="sha256_hex"),
         CheckConstraint("bytes IS NULL OR bytes >= 0", name="bytes_non_negative"),
         UniqueConstraint("id", "blob_id"),  # the target of future composite foreign keys
+        # An archive member (HIF-173): under its root archive's file, keyed on its member key.
+        UniqueConstraint("parent_file_id", "member_key"),
+        CheckConstraint("(storage = 'archive') = (parent_file_id IS NOT NULL)", name="archive_has_parent"),
+        CheckConstraint("(parent_file_id IS NULL) = (member_key IS NULL)", name="member_key_iff_member"),
+        CheckConstraint("(parent_file_id IS NULL) = (extracted_by_parse_run_id IS NULL)", name="member_has_extraction"),
+        CheckConstraint("member_key IS NULL OR member_key ~ '^[0-9a-f]{64}$'", name="member_key_hex"),
     )
 
     id: int = id_field()  # set by the database at flush; never read before
@@ -172,3 +178,16 @@ class DocumentFile(Timestamped, table=True):
     original_name: str | None = None  # the name as filed, NFC-normalised by the writer
     content_sha256: str | None = content_hash_field()
     import_run_id: int | None = import_run_field()
+    # Archive members (HIF-173). ``member_key`` is sha256 of the member's path, a NUL and its content sha256:
+    # one archive can list a path twice with different bytes. ``path`` is file:<parent>!<member_key>.
+    parent_file_id: int | None = Field(
+        default=None, foreign_key="document_file.id", ondelete="CASCADE", sa_type=BigInteger, nullable=True, index=True
+    )
+    member_key: str | None = Field(default=None, max_length=64)
+    member_name: str | None = None  # the path in the archive as docparse lists it (NFC, / separators), for display
+    extracted_by_parse_run_id: int | None = Field(
+        default=None, foreign_key="parse_run.id", ondelete="RESTRICT", sa_type=BigInteger, nullable=True
+    )
+    retired_by_parse_run_id: int | None = Field(  # a later unpack no longer lists the member; never deleted
+        default=None, foreign_key="parse_run.id", ondelete="RESTRICT", sa_type=BigInteger, nullable=True
+    )
