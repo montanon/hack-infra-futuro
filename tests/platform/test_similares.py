@@ -19,7 +19,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from hif_db.models import SeiaProject
+from hif_db.models import Expediente as SeiaProject
 from hif_similares.actors import EmisorKind
 from hif_similares.expediente import (
     Actuacion,
@@ -107,11 +107,13 @@ def _contract_result() -> SimilaresResult:
                 ),
                 expediente=expediente,
                 expediente_coverage="full",
+                estado="Aprobado",
             ),
             Similar(
                 scored=ScoredSimilar(id_expediente="9999999999", score=7, reasons=("misma región",)),
                 expediente=None,
                 expediente_coverage="sin_expediente",
+                estado="No calificado",
             ),
         ),
         timeline=(

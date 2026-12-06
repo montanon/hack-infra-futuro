@@ -18,7 +18,7 @@ from platform_api.main import create_app
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from hif_db.models import SeiaProject
+    from hif_db.models import Expediente as SeiaProject
 
 
 @pytest.fixture
