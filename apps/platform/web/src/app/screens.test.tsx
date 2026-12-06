@@ -41,7 +41,16 @@ vi.mock("@deck.gl/maplibre", () => ({
     }
   },
 }));
-vi.mock("@/map/projectLayers", () => ({ createProjectLayers: vi.fn(() => []) }));
+vi.mock("@/map/projectLayers", () => ({
+  createProjectLayers: vi.fn(() => []),
+  POINT_RADIUS_PIXELS: 4,
+}));
+// The similares rings are deck.gl layers; loading the real package slows the lazy tab past the
+// wait below, and the rings are not what these tests are about.
+vi.mock("@deck.gl/layers", () => ({
+  LineLayer: vi.fn(),
+  ScatterplotLayer: vi.fn(),
+}));
 
 const DATASET: ProjectDataset = {
   projects: [],

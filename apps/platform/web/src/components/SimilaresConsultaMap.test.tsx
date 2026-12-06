@@ -85,8 +85,7 @@ function drawnLayer(map: FakeMap, id: string): DrawnLayer {
   const [overlay] = overlaysOn(map);
   if (overlay === undefined) throw new Error("no deck.gl overlay on the map");
   const layer = overlay.layers.find((l) => (l as { id: string }).id === id) as
-    | { props: DrawnLayer }
-    | undefined;
+    { props: DrawnLayer } | undefined;
   if (layer === undefined) throw new Error(`layer ${id} was never drawn`);
   return layer.props;
 }
