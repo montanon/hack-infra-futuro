@@ -1,6 +1,6 @@
 # Benchmark cases: three real data-centre DIAs and one EIA, end to end
 - Sources: https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2143763121, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2161802015, https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2152236746, https://www.latercera.com/pulso/noticia/segundo-tribunal-ambiental-anula-parcialmente-aprobacion-de-proyecto-cerrillos-data-center-y-ordena-incorporar-efectos-del-cambio-climatico-en-la-evaluacion-ambiental/KWPRU6PQ2NDSPHXBXO3S6D4UAU/, https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2024/02/27/anulan-parcialmente-permiso-de-data-center-de-google-piden-que-incluya-efectos-de-cambio-climatico.shtml, https://www.emol.com/noticias/Economia/2024/09/17/1143027/google-data-center-grau.html, https://media-front.elmostrador.cl/2024/02/2024.02.26_Sentencia_R-271-2020_Acum._R_N%C2%B0_270-2020.pdf (ruling text, e-signed by the Tribunal), https://seia.sea.gob.cl/expediente/newPlazos.php?modo=ficha&id_expediente=2161802015, https://seia.sea.gob.cl/archivos/2024/06/03/a3c_1717472866_DFE4ECFC-ED94-4467-BB66-5E396EEE24D2.pdf (ICSARA), https://firma.sea.gob.cl/publicaciones/2024/12/17/1734398125_2163899797 (ICSARA complementario), https://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?modo=normal&id_expediente=2160211381
-- Last verified: 2026-12-05
+- Last verified: 2026-12-06
 - Confidence: second-hand
 
 <!-- Facts in your own words, each traceable to a source above. Mark gaps as **not in docs**. -->
@@ -128,6 +128,7 @@ proponent Equinix Chile SpA. Four data modules on 42,409 m² of land, 17 diesel 
 | 2024-05-28 → 06-14 | 16 PAC requests from natural persons |
 | 2024-06-03 | **ICSARA** (No. 202413103279) |
 | 2024-07-05 | Resolution deciding the PAC requests (No. 202413001287) |
+| about 2024-07-24 | The PAC's 20 días hábiles start: the resolution counts them from the last published notice (RSEIA art. 94; [participation.md](participation.md)). The record's "Fin Participación Ciudadana" 2024-08-22 is 20 días hábiles after 2024-07-24; the notice itself is not in the document index. The last electronic observations came in on 2024-08-22 between 22:51 and 23:37; the five dated 2024-09-02 have no electronic signature and were uploaded within 40 seconds, so they look like paper observations digitized later |
 | 2024-07-30 | DIA sent to PAC; 2024-10-01 "Anexo Participación Ciudadana" to the proponent. That PAC was **opened** is inferred from these two documents |
 | 2024-07-01, 10-21 | Suspensions extended |
 | 2024-11-11 | **Adenda** |
