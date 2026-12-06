@@ -161,8 +161,8 @@ def test_a_stopped_clock_cannot_stop_again_and_a_running_one_cannot_resume() -> 
 def test_the_python_calendar_bounds_come_from_the_lean_holiday_years() -> None:
     years = {h.day.year for h in fsm.HOLIDAYS}
 
-    assert fsm.CALENDAR_START == date(min(years), 1, 1)
-    assert fsm.CALENDAR_END == date(max(years), 12, 31)
+    assert date(min(years), 1, 1) == fsm.CALENDAR_START
+    assert date(max(years), 12, 31) == fsm.CALENDAR_END
 
 
 def test_holidays_not_confirmed_by_an_official_source_say_why() -> None:
