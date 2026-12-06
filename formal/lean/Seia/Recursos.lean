@@ -18,7 +18,8 @@ RCA is `unverified` in the corpus, so that row is `inferred`.
 
 Facts the app passes: `within_invalidacion_period` (Ley 19.880 art. 53), `within_reposicion_period`
 (5 días, art. 59), `actor_has_standing` (art. 21), `actor_requested_invalidacion` (Ley 20.600
-art. 18 N° 7), `within_court_period` (30 días, art. 17 N° 8), and the regime fact.
+art. 18 N° 7), `within_court_period` (30 días, art. 17 N° 8), and the regime fact. Derived from the
+history, never passed: `invalidacion_pending` and `reposicion_pending` (a recurso not yet decided).
 -/
 namespace Seia
 
@@ -38,13 +39,17 @@ def parties (e : Event) (src : String) (guards : List String) (inferred := false
 def recursos : List Transition :=
   -- invalidación: requested by a party, opened and heard, decided by the SEA
   parties .requestInvalidacion "Ley 19.880 art. 53" ["within_invalidacion_period"] ++
-  stays recursoStates .openInvalidacion .sea "Ley 19.880 art. 53" ++
-  stays recursoStates .rejectInvalidacion .sea "Ley 19.880 art. 53" ++
-  -- before Ley 21.850 only: the claim to the Tribunal Ambiental against that decision
-  parties .sueOnInvalidacion "Ley 20.600 arts. 17 N° 8, 18 N° 7 (before Ley 21.850)"
+  -- HIF-168 (rehearsal 4): the SEA opens or decides an invalidación only while one is pending
+  -- (`invalidacion_pending`, derived from the case's history: more requested than decided).
+  stays recursoStates .openInvalidacion .sea "Ley 19.880 art. 53" ["invalidacion_pending"] ++
+  stays recursoStates .rejectInvalidacion .sea "Ley 19.880 art. 53" ["invalidacion_pending"] ++
+  -- before Ley 21.850 only: the claim to the Tribunal Ambiental against that decision (the
+  -- `law_before_21850` guard carries the regime; the source is the citation only)
+  parties .sueOnInvalidacion "Ley 20.600 arts. 17 N° 8, 18 N° 7"
     ["law_before_21850", "actor_requested_invalidacion", "within_court_period"] (inferred := true) ++
   -- reposición: filed within 5 días, decided within 30 by the body that issued the act
   parties .fileReposicion "Ley 19.880 art. 59" ["within_reposicion_period"] ++
-  stays recursoStates .rejectReposicion .sea "Ley 19.880 art. 59"
+  -- likewise a reposición: decided only while one is pending (`reposicion_pending`, derived)
+  stays recursoStates .rejectReposicion .sea "Ley 19.880 art. 59" ["reposicion_pending"]
 
 end Seia

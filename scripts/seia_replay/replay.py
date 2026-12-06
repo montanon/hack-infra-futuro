@@ -97,6 +97,13 @@ class CaseReport:
     clock: Counter[str] = field(default_factory=Counter)  # clock events fired, by event
 
 
+_DECIDES: dict[Event, str] = {
+    Event.OPEN_INVALIDACION: "invalidacion_pending",
+    Event.REJECT_INVALIDACION: "invalidacion_pending",
+    Event.REJECT_REPOSICION: "reposicion_pending",
+}
+
+
 def _events(mapping: Step, rca: Outcome, expediente: str) -> tuple[Event, ...]:
     if not mapping.qualifies:
         return mapping.events
@@ -217,7 +224,9 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
         # open_pac needs a PAC not opened nor closed before: the record's first PAC opening.
         pac_unopened = {"pac_unopened"} if mapping.opens == "pac" and not pac_started else set()
         regime = {regime_fact(doc.date.date())}  # ADR-0033
-        facts = frozenset(base | asserts | closed | pac_open | pcpi_open | pac_unopened | regime)
+        # A document deciding a recurso shows one was pending, as the record has it.
+        recurso = {fact for event, fact in _DECIDES.items() if event in mapping.events}
+        facts = frozenset(base | asserts | closed | pac_open | pcpi_open | pac_unopened | regime | recurso)
         if "pac" in (mapping.opens, mapping.closes):
             pac_started = True
         if mapping.opens:

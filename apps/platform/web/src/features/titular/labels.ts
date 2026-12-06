@@ -197,6 +197,8 @@ const GUARDS = {
   pas_environmental_only: "que el permiso sectorial sea solo ambiental",
   pas_mixed: "que el permiso sectorial sea mixto",
   pcpi_open: "que la consulta indígena esté abierta",
+  invalidacion_pending: "que haya una invalidación pendiente de decisión",
+  reposicion_pending: "que haya una reposición pendiente de decisión",
   pas_requested: "que se haya pedido el permiso sectorial",
   permit_period_lapsed: "que venza el plazo del permiso",
   programme_not_barred: "que el programa de cumplimiento no esté impedido",

@@ -50,7 +50,9 @@ _CLOSES: dict[Window, frozenset[str]] = {
     Window.PCPI: frozenset({fsm.Event.CLOSE_PCPI}),
     Window.NEW_ROUND: frozenset({fsm.Event.CLOSE_NEW_PARTICIPATION_ROUND}),
 }
-DERIVED_FACTS = frozenset({"participation_closed", "pac_open", "pac_unopened", "pcpi_open"})
+DERIVED_FACTS = frozenset(
+    {"participation_closed", "pac_open", "pac_unopened", "pcpi_open", "invalidacion_pending", "reposicion_pending"}
+)
 """Guard facts computed from the history at each step, never stored nor taken from a caller."""
 
 
@@ -105,6 +107,11 @@ def _window_open(history: Sequence[CaseEvent], facts: frozenset[str], kind: Wind
     return is_open
 
 
+def _pending(history: Sequence[CaseEvent], brought: set[fsm.Event], decided: set[fsm.Event]) -> bool:
+    steps = [e.event for e in history if e.kind == "step"]
+    return sum(e in brought for e in steps) > sum(e in decided for e in steps)
+
+
 def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str]) -> frozenset[str]:
     """The facts a step is judged on: ``facts`` without the derived ones, plus those derived now."""
     given = frozenset(facts) - DERIVED_FACTS
@@ -118,6 +125,11 @@ def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str]) -> frozenset
         ),
         # close_pcpi needs an open (or due) PCPI.
         "pcpi_open": not participation_closed(history, given, Window.PCPI),
+        # A recurso is decided only while one is pending: more brought than decided (Ley 19.880 arts. 53, 59).
+        "invalidacion_pending": _pending(history, {fsm.Event.REQUEST_INVALIDACION}, {fsm.Event.REJECT_INVALIDACION}),
+        "reposicion_pending": _pending(
+            history, {fsm.Event.FILE_REPOSICION}, {fsm.Event.REJECT_REPOSICION, fsm.Event.UPHOLD_REPOSICION}
+        ),
     }
     return given | {fact for fact, holds in derived.items() if holds}
 
@@ -328,9 +340,9 @@ def _first_outcome(case: SeiaCase, earlier: CaseEvent, event: fsm.Event, actor: 
     return case
 
 
-NOTHING_TO_ACT_ON = frozenset({"pac_open", "pac_unopened", "pcpi_open"})
+NOTHING_TO_ACT_ON = frozenset({"pac_open", "pac_unopened", "pcpi_open", "invalidacion_pending", "reposicion_pending"})
 """Guards whose absence means the move has nothing to act on (no open PAC or PCPI to close, a PAC
-already opened or closed): not offered."""
+already opened or closed, no recurso waiting for a decision): not offered."""
 
 ALREADY_HOLDS: dict[fsm.Event, str] = {fsm.Event.OPEN_PAC: "pac_open"}
 """Moves whose outcome already holds: an ordered DIA PAC and an EIA's count as open (HIF-168)."""
