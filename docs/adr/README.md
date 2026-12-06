@@ -23,9 +23,11 @@
 | [0018](0018-verified-seia-workflow-kernel.md) | Run every SEIA case through one Lean-verified state machine, with the Python generated from Lean | Accepted |
 | [0019](0019-commit-the-public-seia-snapshot-as-seed-data.md) | Commit the public SEIA snapshot as seed data in this repository | Proposed |
 | [0022](0022-run-only-the-platform-app-park-citizen.md) | Run only the platform app; park the citizen app in archive/citizen | Accepted |
+| [0024](0024-all-project-data-is-public.md) | Treat all project data as public; drop the customer-data ban | Accepted |
 <!-- adr-index:end -->
 
 Partial overrides: **0018** lifts 0007's "Lean proofs are out of scope" for the SEIA workflow
 kernel only; the rest of 0007 stands.
 **0022** supersedes 0016 (one app, the citizen app parked) and overrides 0017's per-app hosts: only the
 platform host exists.
+**0024** drops the customer-data ban from ADR-0008 (secrets and internal URLs stay banned) and from hard rule 4.
