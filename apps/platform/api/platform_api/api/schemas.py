@@ -84,6 +84,8 @@ class ProjectOut(BaseModel):
     expedientes: list[ExpedienteOut] = Field(description="Newest filing first.")
     comunas: list[ComunaOut] = Field(description="The comunas its expedientes list, by CUT.")
     regions: list[RegionOut] = Field(description="The regions of those comunas, by code.")
+
+
 class CaseEventIn(BaseModel):
     """One step requested on a case. ``facts`` add to the case's standing guard facts for this step."""
 

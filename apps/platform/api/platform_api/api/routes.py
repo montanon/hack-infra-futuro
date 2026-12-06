@@ -120,6 +120,8 @@ def _expediente_out(located: Located) -> ExpedienteOut:
         lon=lon,
         lat=lat,
     )
+
+
 def _case_out(session: Session, case_id: int, actor: Actor | None) -> CaseOut:
     case = cases.get_case(session, case_id)
     state = State(case.state)
