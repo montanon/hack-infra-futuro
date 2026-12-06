@@ -17,8 +17,10 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+from sqlmodel import col
 
 from hif_db.models import CaseEvent, SeiaCase
 from hif_db.repositories.cases import CaseListing, CaseRepository
@@ -164,6 +166,25 @@ def list_cases(
     return CaseRepository(session).listing(
         states=states, limit=limit, seia_id=seia_id, project_id=project_id, mode=mode
     )
+
+
+FORK_KEY_PREFIX = "simulation:fork:"
+"""A fork's assumption row (``services/simulations``) carries an idempotency key with this prefix."""
+
+
+def forked(session: Session, case_ids: Iterable[int]) -> set[int]:
+    """Which of these cases are forks of a real expediente ("reproducir desde aquí"), not a seeded demo."""
+    ids = list(case_ids)
+    if not ids:
+        return set()
+    rows = session.scalars(
+        select(col(CaseEvent.case_id)).where(
+            col(CaseEvent.case_id).in_(ids),
+            col(CaseEvent.kind) == "assumption",
+            col(CaseEvent.idempotency_key).startswith(FORK_KEY_PREFIX),
+        )
+    )
+    return set(rows)
 
 
 def is_imported(listing: CaseListing) -> bool:

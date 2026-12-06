@@ -642,6 +642,12 @@ export interface components {
        * @description Días hábiles after today up to next_deadline (0 on that day), per the legal clock.
        */
       business_days_left?: number | null;
+      /**
+       * Forked
+       * @description A simulation started from a step of a real expediente (POST /simulations), not a seeded demo; never the project's current simulation.
+       * @default false
+       */
+      forked: boolean;
       /** Id */
       id: number;
       /** Imported */
@@ -2724,7 +2730,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description The account has no verified e-mail */
+      /** @description Only an evaluador (or a dev session) may start a simulation */
       403: {
         headers: {
           [name: string]: unknown;

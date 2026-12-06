@@ -7,7 +7,7 @@ from platform_api.api.auth import CallerDep
 from platform_api.api.deps import UNAUTHENTICATED, DbDep
 from platform_api.api.routers.participation import NowDep
 from platform_api.api.schemas import SimulationIn, SimulationOut, SimulationRejectedOut
-from platform_api.services import participation, simulations
+from platform_api.services import auth, participation, simulations
 from platform_api.services.seia_fsm_gen import State
 
 router = APIRouter()
@@ -20,15 +20,21 @@ router = APIRouter()
     response_model=SimulationOut,  # the 409 body is SimulationRejectedOut, returned as a JSONResponse
     responses={
         **UNAUTHENTICATED,
+        403: {"description": "Only an evaluador (or a dev session) may start a simulation"},
         404: {"description": "No such real expediente (replay case)"},
         409: {"model": SimulationRejectedOut, "description": "The kernel refuses one of the replay's steps"},
         422: {"description": "The step is not in the replay's history"},
     },
 )
-def start_simulation(payload: SimulationIn, db: DbDep, _caller: CallerDep, now: NowDep) -> SimulationOut | JSONResponse:
+def start_simulation(payload: SimulationIn, db: DbDep, caller: CallerDep, now: NowDep) -> SimulationOut | JSONResponse:
     """Open a new simulation at the real expediente's state after step ``upto_seq``, by taking its steps up
     to that one through the kernel. The real expediente does not change. All or nothing: a step the kernel
     refuses opens nothing (409, with the step, the reason and its legal source)."""
+    if not auth.may_act_as(caller, "sea"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Solo quien evalúa (grupo «evaluador») puede reproducir un expediente real desde un paso.",
+        )
     today = now.astimezone(participation.CHILE).date()
     try:
         with db.transaction() as session:

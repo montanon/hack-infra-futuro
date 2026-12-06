@@ -34,7 +34,9 @@ def _case_out(session: Session, case_id: int, actor: Actor | None) -> CaseOut:
     history = cases.history(session, case_id)
     # Stored facts plus those derived for a step taken now (HIF-168, HIF-162).
     known = cases.guard_facts(history, case.facts, on=cases.legal_day(None))
-    enabled = cases.offered_events(state, actor, known) if actor is not None else []
+    # A real expediente (replay) is read-only: it offers no step (a step on it is refused, 409).
+    read_only = case.mode == READ_ONLY_MODE
+    enabled = cases.offered_events(state, actor, known) if actor is not None and not read_only else []
     return CaseOut(
         id=case.id,
         state=state,
@@ -70,6 +72,7 @@ def list_cases(
     today = now.astimezone(participation.CHILE).date()
     rows = cases.list_cases(session, actor=actor, limit=limit, seia_id=seia_id, project_id=project_id, mode=mode)
     deadlines = [participation.next_deadline(session, row.case, today) for row in rows]
+    forks = cases.forked(session, (row.case.id for row in rows))
     return [
         CaseSummaryOut(
             id=row.case.id,
@@ -80,6 +83,7 @@ def list_cases(
             seia_id=row.seia_id,
             last_step_at=row.case.state_since,
             imported=cases.is_imported(row),
+            forked=row.case.id in forks,
             next_deadline=None if deadline is None else deadline.on,
             business_days_left=None if deadline is None else deadline.business_days_left,
         )

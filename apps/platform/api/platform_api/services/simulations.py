@@ -76,7 +76,7 @@ def fork(session: Session, replay_case_id: int, upto_seq: int, *, today: date) -
         facts=replay.facts,
         assumption=cases.Assumption(
             FORK_REASON.format(seq=upto_seq, case_id=replay.id),
-            f"simulation:fork:{replay.id}:{upto_seq}:{uuid4().hex}",
+            f"{cases.FORK_KEY_PREFIX}{replay.id}:{upto_seq}:{uuid4().hex}",
         ),
     )
     for row in (e for e in history if e.seq <= upto_seq):

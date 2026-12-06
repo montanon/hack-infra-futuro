@@ -240,6 +240,11 @@ class CaseSummaryOut(BaseModel):
     seia_id: int | None  # the expediente's e-SEIA id; none for a case owned by a project (a draft)
     last_step_at: datetime
     imported: bool  # opened at its state from the SEIA snapshot, with no replayed steps
+    forked: bool = Field(
+        default=False,
+        description="A simulation started from a step of a real expediente (POST /simulations), not a seeded demo; "
+        "never the project's current simulation.",
+    )
     next_deadline: date | None = Field(
         default=None,
         description="Last day of the earliest open participation window, in Chile; live and simulation cases only.",

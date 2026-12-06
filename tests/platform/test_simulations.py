@@ -10,6 +10,7 @@ Synthetic replays only (no real names), built through the case service as the se
 
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
+from typing import cast
 
 import pytest
 from fastapi import FastAPI
@@ -19,9 +20,11 @@ from sqlalchemy.orm import Session
 from sqlmodel import col
 
 from hif_db.models import CaseEvent, Expediente, ParticipationProcess, Project, SeiaCase
+from platform_api.api.auth import get_authenticator
 from platform_api.api.routers.participation import utc_now
 from platform_api.services import cases
 from platform_api.services import seia_fsm_gen as fsm
+from platform_api.services.auth import Caller
 
 E, A, S = fsm.Event, fsm.Actor, fsm.State
 NOW = datetime(2026, 12, 6, 15, 0, tzinfo=UTC)  # noon in Santiago
@@ -224,3 +227,61 @@ def test_a_step_on_a_replay_case_is_refused_as_read_only(pinned: TestClient, ses
     assert response.status_code == 409
     assert response.json()["reason"] == "El expediente real es de solo lectura"
     assert cases.get_case(session, replay.id).version == 2
+
+
+class _Signed:
+    def __init__(self, *groups: str) -> None:
+        self.groups = groups
+
+    def authenticate(self, _token: str | None) -> Caller:
+        return Caller(sub="u-1", username="u-1", email="u@example.org", groups=self.groups, scopes=(), mode="cognito")
+
+
+@pytest.mark.parametrize("groups", [(), ("vecino",), ("titular",)])
+def test_only_an_evaluador_may_start_a_simulation(
+    pinned: TestClient, session: Session, groups: tuple[str, ...]
+) -> None:
+    replay = _replay(session, EIA, instrument="EIA")
+    before = _counts(session)
+    cast("FastAPI", pinned.app).dependency_overrides[get_authenticator] = lambda: _Signed(*groups)
+
+    response = pinned.post(
+        "/api/simulations", json={"replay_case_id": replay.id, "upto_seq": 2}, headers={"Authorization": "Bearer t"}
+    )
+
+    assert response.status_code == 403, response.text
+    assert "evaluador" in response.json()["detail"]
+    assert _counts(session) == before
+
+
+def test_an_evaluador_may_start_a_simulation(pinned: TestClient, session: Session) -> None:
+    replay = _replay(session, EIA, instrument="EIA")
+    cast("FastAPI", pinned.app).dependency_overrides[get_authenticator] = lambda: _Signed("Evaluador")
+
+    response = pinned.post(
+        "/api/simulations", json={"replay_case_id": replay.id, "upto_seq": 2}, headers={"Authorization": "Bearer t"}
+    )
+
+    assert response.status_code == 201, response.text
+
+
+def test_a_fork_is_listed_as_forked_so_it_never_becomes_the_current_simulation(
+    pinned: TestClient, session: Session
+) -> None:
+    replay = _replay(session, EIA, instrument="EIA")
+    expediente = session.get(Expediente, replay.expediente_id)
+    assert expediente is not None
+    seeded = cases.open_case(session, project_id=expediente.project_id, mode="simulation", state=fsm.State.ADMITTED)
+    fork = pinned.post("/api/simulations", json={"replay_case_id": replay.id, "upto_seq": 2}).json()
+
+    listed = pinned.get("/api/cases", params={"project_id": expediente.project_id, "mode": "simulation"}).json()
+
+    assert {c["id"]: c["forked"] for c in listed} == {seeded.id: False, fork["id"]: True}
+
+
+def test_a_real_expedientes_case_offers_no_step(pinned: TestClient, session: Session) -> None:
+    replay = _replay(session, EIA, instrument="EIA")
+
+    for actor in ("sea", "titular", "citizen"):
+        body = pinned.get(f"/api/cases/{replay.id}", params={"actor": actor}).json()
+        assert body["enabled"] == [], actor
