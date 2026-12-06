@@ -89,8 +89,7 @@ shape the schema:
   casación, SMA sanction, revisión, caducidad).
 
 **The kernel** (ADR-0018; `formal/lean/Seia/Vocab.lean`, generated
-`apps/platform/api/platform_api/services/seia_fsm_gen.py`): `Actor` (8 on the phases 3-4 branch, with `ministers` and `clock`), `State` (16 today; phases
-3-5 are being added in PR #42), `Event` (39), and `transition(state, event, actor, facts)` that
+`apps/platform/api/platform_api/services/seia_fsm_gen.py`): `Actor`, `State` and `Event` enums (their sizes grow with each kernel phase; PR #42 and #57), and `transition(state, event, actor, facts)` that
 returns the target or a `Rejection` with its legal reason. Rows carry `legal_source`, `guards`,
 `inferred`. The generated file names the Lean source hash in its header.
 
@@ -137,10 +136,12 @@ returns the target or a `Rejection` with its legal reason. Rows carry `legal_sou
 2. **Facts, kernel runs, judgements and program output live in separate scopes.**
    - An **expediente** is what e-SEIA records: an id, a titular, a location, documents, and the
      ICSARAs and resolutions inside them. Importers write every `origin = 'seia'` row; the
-     platform writes only its own drafts (`origin = 'platform'`) and sets `seia_id` on a draft
-     when the filing receipt gives it, so the importer then finds the draft by `seia_id`.
+     platform writes only its own drafts (`origin = 'platform'`, no `seia_id`, project key
+     `draft:<uuid>`). A draft never becomes the imported row: when e-SEIA assigns the id, the
+     importer creates the `seia` expediente as for any other, and the platform links the two
+     (`expediente_link` kind `filed_as`) and folds the draft's project into the imported one.
    - A **case** (`seia_case`) is one run of our kernel: a replay of an expediente, a live
-     evaluation, or a simulation. Only `CaseRepository` writes it, from the kernel's answer.
+     evaluation, or a simulation. Only `CaseWriter` writes it, from the kernel's answer.
    - A **gold label** is an annotator's judgement about facts. A **finding** is a checker's
      output. Neither overwrites a fact, and a fact never stores a judgement.
 3. **The kernel is the only process state.** No fact table has a status column that tracks
@@ -243,7 +244,7 @@ facility names, layer address fields) are dropped before storage, and their name
 | Table | Columns | Keys |
 |---|---|---|
 | `region` | `code SMALLINT` (1-16, no autoincrement), `name`, `roman` (`I`...`XVI`, `RM`), `geom geometry(MultiPolygon,4326)` (union of its comunas, nullable) | PK `code`; NK `roman`; CHECK `code BETWEEN 1 AND 16`; GiST `geom` |
-| `comuna` | `cut CHAR(5)` (`'01101'`), `region_code`, `provincia_code SMALLINT`, `name`, `name_key` (lower case, no accents: for adapters' name matching), `geom geometry(MultiPolygon,4326)` (nullable: Antártica, absent from the INE layer, is seeded without geometry), `census JSONB` | PK `cut`; CHECK `cut ~ '^[0-9]{5}$'`; NK `(region_code, name_key)`; GiST `geom` |
+| `comuna` | `cut CHAR(5)` (`'01101'`), `region_code`, `provincia_code SMALLINT`, `name`, `name_key` (lower case, no accents: for adapters' name matching), `geom geometry(MultiPolygon,4326)` (nullable: Antártica, absent from the INE layer, is seeded without geometry), `census JSONB` | PK `cut`; CHECK `cut ~ '^[0-9]{5}$'`; NK `name_key` (unique nationally, as adapters match it); GiST `geom` |
 | `holiday` | `day DATE`, `name`, `scope` (`national`, `regional`), `region_code` (null when national), `legal_source` | NK `(day, region_code)` NULLS NOT DISTINCT; CHECK scope matches `region_code IS NULL` |
 
 - **Codes.** The official codes are the keys: D.S. 1.115/2018 makes the CUT the only coding
@@ -287,11 +288,19 @@ part of each filing (corpus `seia/procedure.md`).
 Rules the snapshot forces (30,002 rows, PR #45):
 
 - **Upserts key on `seia_id`.** The adapter finds or creates the expediente by `seia_id`. A new
-  expediente gets a new project keyed `seia:<seia_id>`. When a modification or re-filing is
-  found, both expedientes point to one project: `project_id` is repointed and an
-  `expediente_link` records why. `project_id` is insert-only in `ExpedienteRepository`, so a
-  re-import never undoes a repoint. Nothing is a recursive walk. Other tables point at the
-  expediente, never at a copy of its `project_id`.
+  expediente gets a new project keyed `seia:<seia_id>`. `project_id` is never changed after
+  insert (`ExpedienteRepository.insert_only`).
+- **Projects are folded, never repointed.** When a modification, a re-filing or a filed draft
+  shows that two projects are one, the absorbed project gets `merged_into_id` and
+  `merge_basis` (`modification_of`, `refiling_of`, `filed_as`, `curated`); an
+  `expediente_link` records the evidence. The survivor is the project of the earliest-filed
+  expediente, so a rebuild in any order picks the same one. It is one hop: folding into an
+  absorbed project moves its own absorbed projects too. Readers resolve
+  `coalesce(merged_into_id, id)`; adapters keep finding projects by `key`. Project-level rows
+  (a pertinencia's `proceeding`, its documents) stay where they are and are read through the hop.
+- **Owners, not copies.** A row that belongs to an expediente points at it alone; it carries a
+  `project_id` only when it has no expediente (CHECK exactly one of the two). No copy of a
+  project id sits in any key.
 - **One writer per column set.** Alonso's snapshot is authoritative for every expediente
   column. The KMZ export (29,368 points; 23 ids it alone has) only inserts ids that are missing,
   with `instrument`, `listing_status` and `filed_on` left NULL; it never updates a snapshot row,
@@ -302,8 +311,8 @@ Rules the snapshot forces (30,002 rows, PR #45):
     Aguirre: 5 regions, 37 comunas).
   - Comuna names resolve to CUT through `name_key`, nationally: the 345 INE names have no
     duplicates, and 27 rows carry a pre-split region label (XIV/X, I/XV, VIII/XVI). Spelling
-    variants (`paiguano`, `treguaco`) resolve through a `comuna_alias (alias, comuna_cut)` table
-    that the snapshot importer adds; non-comunas (`malleco`) stay unresolved.
+    variants (`paiguano`, `treguaco`) resolve through a `comuna_alias (alias, comuna_cut)` table,
+    created by the snapshot importer's own issue and migration (listed in §9); non-comunas (`malleco`) stay unresolved.
   - An unresolved name stays in `comunas_text` and counts as `rejected` in the run. No code is
     ever guessed.
   - Regions derive from comunas.
@@ -329,41 +338,51 @@ Rules the snapshot forces (30,002 rows, PR #45):
 | Table | Columns | Keys and indexes |
 |---|---|---|
 | `seia_case` | `expediente_id` (null only for a simulation with no expediente), `project_id` (set only when `expediente_id` is null), `mode` (`replay`, `live`, `simulation`), `current BOOL` (the case Q3 shows for its expediente), `state` (kernel `State` value), `facts TEXT[]` (the case's standing guard facts, such as `is_eia`), `version INT`, `kernel_sha256` (generated `KERNEL_SHA256` of the last step), `opened_at`, `state_since` | CHECK exactly one of `expediente_id`, `project_id`; UNIQUE `(expediente_id)` WHERE `current`; index `(state)`, `(project_id)`, `(expediente_id)` |
-| `case_event` | `case_id`, `seq INT`, `event`, `actor` (kernel values), `party_id`, `from_state`, `to_state`, `facts TEXT[]` (the guard facts passed), `legal_source`, `kernel_sha256`, `occurred_at` (the act's legal time), `recorded_at`, `document_id` (the fact that evidences it, if any), `idempotency_key` | NK `(case_id, seq)`; UNIQUE `idempotency_key`; index `(case_id, occurred_at, seq)` |
+| `case_event` | `case_id`, `seq INT`, `kind` (`step`, `rejection`, `assumption`), `event`, `actor` (kernel values; NULL for an assumption), `from_state`, `to_state` (NULL for a rejection), `guards TEXT[]` and `inferred BOOL` (from the kernel's `Transition` row), `legal_source`, `rejection_reason`, `kernel_sha256`, `party_id`, `document_id` (the fact that evidences it, if any), `occurred_at` (the act's legal time; NULL for a pre-filing step with no document), `recorded_at`, `idempotency_key` | NK `(case_id, seq)`; UNIQUE `(case_id, idempotency_key)`; CHECK `(to_state IS NULL) = (kind = 'rejection')`; CHECK `(event IS NULL) = (kind = 'assumption')`; index `(case_id, occurred_at, seq)` |
 
 The write path for a case:
 
-- **Only writer.** `CaseRepository` is the only code that writes `seia_case` or `case_event`.
+- **Only writer.** `CaseWriter` is the only code that writes `seia_case` or `case_event`.
 - **Opening.** `open_case(expediente | project, mode, facts, kernel_sha256)` inserts a case in
   `idea`, the kernel's only state with no incoming row. A replay that starts later in the
   process (an expediente already in evaluation when the data begins) opens in `idea` and replays
-  the filing events first; when those are missing, it records an explicit
-  `replay_assumption` event naming the entry state and why, and the platform shows it.
+  the filing events first: the pre-filing steps (`assess_listed`, by the titular) carry no
+  document and no `occurred_at`. When the filing events are missing, the writer records an
+  `assumption` row (no event or actor, `to_state` the entry state, the reason in
+  `legal_source`) and the platform shows it. The start-up check reads only `kind = 'step'`
+  rows, so an assumption is never mistaken for a kernel event.
 - **One step.** `apply_transition(case_id, expected_version, step, idempotency_key, ...)` runs in
   one `transaction()`:
-  1. If `idempotency_key` already exists, return that event. A retried request gets its
-     original result, not a 409.
-  2. `SELECT ... FOR UPDATE` the case. If `version ≠ expected_version` or
-     `state ≠ step.source`, raise `StaleCaseError` (HTTP 409).
-  3. Update `state = step.target`, `version + 1`, and `facts` if the step sets them (`file_eia`
-     sets `is_eia`), then insert the event with `seq = version + 1`.
+  1. `SELECT ... FOR UPDATE` the case.
+  2. If `(case_id, idempotency_key)` already exists, return that event: a retried request gets
+     its original result, not a 409, and looking it up after the lock closes the race between
+     two retries. Keys are per case, so a replay re-run as a new case writes its own events.
+  3. If `version ≠ expected_version` or `state ≠ step.source`, raise `StaleCaseError` (409).
+  4. Every recorded row bumps `version` and takes `seq = version + 1`. A step sets
+     `state = step.target` and the facts it establishes. A rejection leaves `state` alone and
+     stores `rejection_reason` and the rejection's `legal_source`.
 
-  `step` is a small dataclass in `hif_db` (`source`, `event`, `actor`, `target`, `legal_source`,
-  `kernel_sha256`). Today `transition()` returns `State | Rejection`, and the Lean hash is only
-  a header comment. **Asked of the kernel owners (sea-flow):** a generated `KERNEL_SHA256`
-  constant and a function returning the matched row. Until then the platform builds `step` from
-  the arguments and the returned `State`, and `kernel_sha256` from the header.
-  - **Guard facts** are of two kinds. Standing facts (`is_eia`) are set by the event that
-    establishes them, through a map generated from the Lean table, not a second hand-written
-    table. Derived facts (`icsara_rounds_left`, `participation_closed`,
-    `adenda_deadline_lapsed`) are computed at each step from `case_event` and the deadlines,
-    never stored.
-  - A `Rejection` is recorded as a `case_event` with `to_state` NULL and the rejection's legal
-    source, so a replay that stops shows why.
+  Live requests the kernel rejects are answered (409 with the legal reason) and not stored;
+  replay rejections are stored, because they are where a replay stops.
+
+  `step` is the kernel's own row: `fsm.step(...)` returns a `Transition` (`source`, `event`,
+  `actor`, `target`, `legal_source`, `guards`, `inferred`) or a `Rejection` (`reason`,
+  `legal_source`), and `fsm.KERNEL_SHA256` names the kernel (HIF-74, PR #57). `hif_db`
+  declares a structural `Protocol` with those fields and never imports the kernel.
+  - **Guard facts.** Each of the kernel's guard facts is classified once, in a table that S4
+    ships and the kernel owners review: *standing* (true of the case from its inputs, such as
+    `no_art_11_effect`, `indigenous_land_nearby`, `pas_mixed`; given to `open_case(facts)` or
+    added by the step that establishes them), *per party* (`actor_has_standing`,
+    `actor_filed_reclamacion`; computed from that party's events) and *derived*
+    (`icsara_rounds_left`, `participation_closed`, `adenda_deadline_lapsed`; computed at each
+    step from `case_event` and the deadlines, never stored).
+  - **Current case.** `CaseWriter` sets `current` when a replay completes or a live case opens,
+    unsetting the previous one in the same transaction; a live case wins over a replay of the
+    same expediente.
 - **Enforcement.**
   - The case repository is split into `CaseReader` (Q3, both apps) and `CaseWriter`. An
     import-linter contract forbids `citizen_api` from importing `hif_db.repositories.case_writer`.
-    It changes `pyproject.toml`, so it ships with S3 after the coordinator approves.
+    It changes `pyproject.toml`, so it ships with S4 after the coordinator approves.
   - The platform API, at start-up, compares the distinct `state`, `event` and `actor` values
     stored against the generated enums, and refuses to start on an unknown value. This works on
     real data; the CI contract test only proves the check runs.
@@ -389,10 +408,10 @@ The write path for a case:
 | Table | Columns | Keys and indexes |
 |---|---|---|
 | `document_type` | `slug`, `name` (e-SEIA label, exact), `category` (`filing`, `request`, `publicity`, `pronouncement`, `icsara`, `adenda`, `clock`, `pac`, `field_visit`, `committee`, `decision`, `rca`, `recurso`, `judicial`, `notice`, `other`) | NK `slug`; UNIQUE `name` |
-| `document` | `project_id`, `expediente_id` (null for a document of a proceeding with no expediente: a pertinencia, an SMA elusion case), `source_ref` (stable, built by the adapter: `evaluacion/40`, `recursos/2146311207/7`, `judicial/2024-02-26_Sentencia_R-271-2020`), `index_seia_id BIGINT` (the e-SEIA index the row is listed in: the main expediente or a recurso's own id), `part` (`evaluacion`, `recursos`, `pac`, `judicial`), `row_no`, `folio` (`2024-13-105-40`), `official_number`, `document_type_id`, `sender_party_id`, `generated_at`, `seia_document_id BIGINT`, `parent_document_id`, `tier`, `attributes`, `content_sha256`, `import_run_id` | NK `(project_id, expediente_id, source_ref)` NULLS NOT DISTINCT; UNIQUE `folio` (an empty folio loads as NULL); index `(expediente_id, part, index_seia_id, row_no)`, `(document_type_id)`, `(generated_at)` |
-| `party` | `project_id`, `expediente_id` (nullable, as for documents), `kind` (`organization`, `natural_person`, `group`), `organization_id`, `role` (actors-register id: `titular`, `observante-pac`, `interesado`, ...), `appearance_ref` (for a natural person or group: the document's source ref plus an ordinal, `evaluacion/38#3`), `member_count` (for a group, such as a PAC request by ten or more natural persons), `label` (non-identifying: "PAC requester 3, row 38") | NK `(project_id, expediente_id, role, organization_id, appearance_ref)` NULLS NOT DISTINCT; CHECK `organization_id` set iff kind `organization`; `appearance_ref` set iff kind is not `organization`; `member_count` only for `group` |
+| `document` | `expediente_id`, `project_id` (exactly one: the project only for a proceeding with no expediente, such as a pertinencia or an SMA elusion case), `source_ref` (stable, built by the adapter: `evaluacion/40`, `recursos/2146311207/7`, `judicial/2024-02-26_Sentencia_R-271-2020`), `index_seia_id BIGINT` (the e-SEIA index the row is listed in: the main expediente or a recurso's own id), `part` (`evaluacion`, `recursos`, `pac`, `judicial`), `row_no`, `folio` (`2024-13-105-40`), `official_number`, `document_type_id`, `sender_party_id`, `generated_at`, `seia_document_id BIGINT`, `parent_document_id`, `tier`, `attributes`, `content_sha256`, `import_run_id` | NK `(expediente_id, project_id, source_ref)` NULLS NOT DISTINCT; CHECK exactly one owner; index `folio` (not unique: a resolution and its notification share one in the seed expediente; empty loads as NULL); index `(expediente_id, part, index_seia_id, row_no)`, `(document_type_id)`, `(generated_at)` |
+| `party` | `expediente_id`, `project_id` (exactly one, as for documents), `kind` (`organization`, `natural_person`, `group`), `organization_id`, `role` (actors-register id: `titular`, `observante-pac`, `interesado`, ...), `appearance_ref` (for a natural person or group: the document's source ref plus an ordinal, `evaluacion/38#3`), `member_count` (for a group, such as a PAC request by ten or more natural persons), `label` (non-identifying: "PAC requester 3, row 38") | NK `uq_party_natural_key` `(expediente_id, project_id, role, organization_id, appearance_ref)` NULLS NOT DISTINCT; CHECK exactly one owner; CHECK `organization_id` set iff kind `organization`; `appearance_ref` set iff kind is not `organization`; `member_count` only for `group` |
 | `document_recipient` | `document_id`, `party_id` | PK `(document_id, party_id)` |
-| `document_file` | `document_id`, `storage` (`data-seia`, `seed`, `object-store`), `path`, `locator` (the scorer's document name: `dia-cap1`, `dia-form`, `dia-anexo-3.3`, `adenda1`, `icsara1`), `sha256`, `bytes BIGINT`, `media_type` | NK `(storage, path)`; UNIQUE `(document_id, locator)`; index `sha256`, `locator` |
+| `document_file` | `document_id`, `storage` (`data-seia`, `seed`, `object-store`, `seia-url` for a file known only by its e-SEIA URL), `path`, `locator` (the scorer's document name: `dia-cap1`, `dia-form`, `dia-anexo-3.3`, `adenda1`, `icsara1`), `sha256`, `bytes BIGINT`, `media_type` | NK `(storage, path)`; UNIQUE `(document_id, locator)`; index `sha256`, `locator` |
 
 - **Parties live here**, with documents, because senders and recipients are parties and cases
   (S4) refer to both. Recipient lists of up to 57 organisations are one row each; persons get
@@ -409,7 +428,12 @@ The write path for a case:
   - Senders and recipients are parties. "N destinatarios" lists become one recipient row per
     organisation, read from the list.
   - Natural persons appear by role.
-  - A document has no free-text title column: the type is the title.
+  - A document has no free-text title column: the type is the title. File and attachment names
+    stay in the redacted `source_record` payload, because they can name a person.
+  - The schema does not check that a document's sender, recipients and parent share its owner;
+    the importer builds them from one index and its tests check it.
+  - The seed timeline is the index again with the seed pipeline's event label: each row
+    resolves to an index row by document id or URL, so it needs no table.
 
 ### 5.7 evaluation: ICSARA, pronouncements, Adenda, PAS (`evaluation.py`)
 
@@ -434,10 +458,10 @@ Each fact table has a full natural key, so its importer upserts and never checks
 | Table | Columns | Keys |
 |---|---|---|
 | `participation_process` | `expediente_id`, `kind` (`pac`, `pac_new_round`, `pcpi`, `pcpi_new_round`, `indigenous_meetings`), `round SMALLINT`, `opens_on`, `closes_on`, `ordered_by_document_id` | NK `(expediente_id, kind, round)` NULLS NOT DISTINCT |
-| `citizen_observation` | `participation_process_id`, `party_id` (natural persons by role), `document_id`, `submitted_at` | NK `(participation_process_id, document_id)` |
+| `citizen_observation` | `participation_process_id`, `party_id` (natural persons by role), `document_id`, `submitted_at` | NK `(participation_process_id, document_id, party_id)` (a compiled PAC document holds several observers) |
 | `qualification` | `expediente_id`, `kind` (`ice`, `rca`, `deemed_approval_certificate`, `committee_minutes`), `document_id`, `number`, `issued_on`, `notified_on`, `published_on`, `outcome_stated` (`favourable`, `favourable_with_conditions`, `unfavourable`, `recommends_approval`, `recommends_rejection`; what the document says) | NK `(expediente_id, document_id)` |
 | `rca_commitment` | `qualification_id`, `item_ref` (section of the RCA), `kind` (`condition`, `voluntary_commitment`, `monitoring`), `summary` | NK `(qualification_id, item_ref)` |
-| `proceeding` | `project_id`, `expediente_id` (nullable: an SMA elusion case has no RCA), `source_ref` (the recurso's e-SEIA id, the court rol `R-271-2020`, the SMA case id), `kind` (`reposicion`, `reclamacion`, `invalidacion`, `tribunal_ambiental`, `corte_apelaciones`, `casacion`, `sma_sanction`, `revision`, `caducidad`, `renuncia`, `pertinencia`), `forum_organization_id`, `challenged_document_id`, `parent_proceeding_id`, `filed_on`, `decided_on`, `outcome_stated`, `legal_source` | NK `(project_id, kind, source_ref)` |
+| `proceeding` | `expediente_id`, `project_id` (exactly one: an SMA elusion case or a pertinencia has no expediente), `source_ref` (the recurso's e-SEIA id, the court rol `R-271-2020`, the SMA case id), `kind` (`reposicion`, `reclamacion`, `invalidacion`, `tribunal_ambiental`, `corte_apelaciones`, `casacion`, `sma_sanction`, `revision`, `caducidad`, `renuncia`, `pertinencia`), `forum_organization_id`, `challenged_document_id`, `parent_proceeding_id`, `filed_on`, `decided_on`, `outcome_stated`, `legal_source` | NK `(expediente_id, project_id, kind, source_ref)` NULLS NOT DISTINCT; CHECK exactly one owner |
 | `proceeding_document` | `proceeding_id`, `document_id`, `role` (`filing`, `admissibility`, `ruling`, ...) | PK both |
 
 - **What these tables hold.** Each records what a document says (`outcome_stated`), never where
@@ -537,7 +561,7 @@ use their GiST index.
 | Risk | Handling |
 |---|---|
 | Kernel values drift from stored values | One writer; the platform's start-up check over real data; the contract test; a generated vocabulary module for `hif_db` proposed to the kernel owners |
-| Two apps write the same table | Only the platform writes `seia_case` and `case_event` (an import-linter contract from S3); importers write facts; the citizen app reads |
+| Two apps write the same table | Only the platform writes `seia_case` and `case_event` (an import-linter contract from S4); importers write facts; the citizen app reads |
 | Autogenerate does not compare CHECKs | A test asserts every named CHECK exists in `pg_constraint`; a CHECK change ships its migration by review |
 | GeoAlchemy2 and Alembic | Spatial columns use `spatial_index=False`, and every spatial index is explicit; `env.py` uses GeoAlchemy2's `render_item` and chains its `include_object` with ours. No expression indexes |
 | An expediente id over int4 | `BIGINT` everywhere, and a test with `2170179278` |

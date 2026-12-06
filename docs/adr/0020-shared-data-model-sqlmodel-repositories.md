@@ -38,16 +38,16 @@ transactions.
 
 The rules every table follows:
 - **Facts, kernel runs and judgements are separate scopes.** An `expediente` holds what e-SEIA
-  records and only importers write it. A `seia_case` is one run of the kernel (replay, live or
-  simulation) and only `CaseRepository` writes it. Gold labels and checker findings live in
+  records; importers write every e-SEIA row and the platform only its own drafts. A `seia_case` is one run of the kernel (replay, live or
+  simulation) and only `CaseWriter` writes it. Gold labels and checker findings live in
   their own tables. No fact table keeps a process status: where a case is lives in
   `seia_case.state` and its `case_event` history, nowhere else. Deadlines are computed from
   events and a holiday table, not stored.
 - **Kernel vocabulary** is stored as the generated enum **values** in `text` columns, with no
   CHECK constraint and no Postgres enum.
   - The platform service passes the kernel's own transition row to
-    `CaseRepository.apply_transition`. That method returns the original event for a repeated
-    idempotency key, locks the case and compares its version and state, then appends a
+    `CaseWriter.apply_transition`. That method locks the case, returns the original event for a repeated
+    idempotency key of that case, compares its version and state, then appends a
     `case_event`.
   - The platform refuses to start if the database holds a value the generated enums lack.
 - **Keys.** `BIGINT` surrogate primary keys, except where an official code is the key (region
@@ -84,7 +84,7 @@ The starter `items` table is dropped once a slice no longer needs it as an examp
   download. Generic `geo_feature` and `source_record` tables, with promotion on use, keep it
   stable.
 - **One `project` table with the e-SEIA fields on it** (one row per `id_expediente`): simpler,
-  but titular, location and typology belong to each filing (RSEIA art. 60), and a replay, a
+  but titular, location and typology belong to each filing (RSEIA arts. 18 and 19), and a replay, a
   simulation and the documents would all hang on one row; a fact would need a case to exist.
 - **Store geometries in EPSG:32719 (UTM 19S)**: metric without casts. But mainland Chile spans
   UTM zones 18 and 19, the islands need others, and every source arrives in 4326.
@@ -97,9 +97,9 @@ The starter `items` table is dropped once a slice no longer needs it as an examp
   vocabulary is checked by a start-up check and a test, not by the database. Autogenerate does
   not compare CHECK constraints, so a test asserts they exist.
 - Watch: two apps writing one table. Only the platform writes `seia_case` and `case_event`.
-  Natural keys must be full unique constraints, because an upsert cannot target a partial one.
+  Natural keys are full unique constraints: Postgres can target a partial one (`ON CONFLICT (cols) WHERE pred`), but `BaseRepository` does not, and a full key is simpler to reason about.
 - Enforced by: `make check-migrations` (one head, round trip, models match), the import-linter
   layer contracts, per-slice tests on real PostGIS (constraints, upsert idempotency, `EXPLAIN`
   using the GiST index for "near a point"), a kernel-vocabulary contract test and the platform's start-up check, an import-linter contract
-  keeping `citizen_api` away from the case repository,
+  keeping `citizen_api` away from the case writer (it may use the reader),
   and `review-diff` on each slice.
