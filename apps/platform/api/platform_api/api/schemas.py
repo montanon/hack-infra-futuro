@@ -207,10 +207,13 @@ class CitedNumberOut(BaseModel):
 
 
 class OutcomePrevalenceOut(BaseModel):
-    """How often the similars reached an outcome class. An object, not a pair, for the same reason."""
+    """How often the similars reached an outcome class, with the expediente ids behind the fraction."""
 
-    outcome: str
-    share: float
+    model_config = ConfigDict(from_attributes=True)
+
+    label: str
+    fraction: float
+    citations: list[str]
 
 
 class PredictionOut(BaseModel):
@@ -273,8 +276,11 @@ class SimilaresResultOut(BaseModel):
                 ),
                 problemas_esperados=[CatalogEntryOut.from_catalog_entry(e) for e in prediction.problemas_esperados],
                 outcome_prevalence=[
-                    OutcomePrevalenceOut(outcome=outcome, share=share)
-                    for outcome, share in prediction.outcome_prevalence
+                    # Validate by attributes (like ItemOut): the in-branch stub still types these
+                    # as pairs, while the corrected contract is a dataclass with
+                    # label/fraction/citations.
+                    OutcomePrevalenceOut.model_validate(entry)
+                    for entry in prediction.outcome_prevalence
                 ],
                 note=prediction.note,
             ),

@@ -199,13 +199,15 @@ export interface components {
     };
     /**
      * OutcomePrevalenceOut
-     * @description How often the similars reached an outcome class. An object, not a pair, for the same reason.
+     * @description How often the similars reached an outcome class, with the expediente ids behind the fraction.
      */
     OutcomePrevalenceOut: {
-      /** Outcome */
-      outcome: string;
-      /** Share */
-      share: number;
+      /** Citations */
+      citations: string[];
+      /** Fraction */
+      fraction: number;
+      /** Label */
+      label: string;
     };
     /** PredictionOut */
     PredictionOut: {

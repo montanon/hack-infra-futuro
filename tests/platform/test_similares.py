@@ -10,6 +10,7 @@ Two kinds of tests live here:
 
 import itertools
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from typing import Any
@@ -37,6 +38,19 @@ from platform_api.api.schemas import SimilaresResultOut
 from platform_api.services import similares as similares_service
 
 QUERY = {"lon": "-70.66", "lat": "-33.44", "letra_tipologia": "x.1", "comuna": "Pudahuel"}
+
+
+@dataclass(frozen=True)
+class OutcomePrevalence:
+    """Stand-in for the corrected contract's hif_similares.predict.OutcomePrevalence (HIF-37).
+
+    The in-branch stub still annotates outcome_prevalence as plain pairs; the schema validates
+    by attributes, so this stand-in serializes exactly like the real dataclass will.
+    """
+
+    label: str
+    fraction: float
+    citations: tuple[str, ...]
 
 
 def _actuacion(row: int, doc_type: str, day: date | None, hito: Hito | None) -> Actuacion:
@@ -114,7 +128,7 @@ def _contract_result() -> SimilaresResult:
             dias_hasta_rca=CitedNumber(value=253.0, citations=(citation, citation)),
             icsara_rounds=CitedNumber(value=2.0, citations=(citation, citation)),
             problemas_esperados=(entry,),
-            outcome_prevalence=(("approved", 1.0),),
+            outcome_prevalence=(OutcomePrevalence(label="approved", fraction=1.0, citations=("2161802015",)),),  # type: ignore[arg-type]  # in-branch stub still annotates pairs
             note="estimación con dos expedientes",
         ),
         coverage=ResultCoverage(
@@ -267,7 +281,7 @@ def test_the_response_schema_mirrors_the_contract() -> None:
     assert len(prediction["dias_hasta_rca"]["citations"]) == 2
     assert prediction["icsara_rounds"]["value"] == 2.0
     assert prediction["problemas_esperados"][0]["theme"] == "pas"
-    assert prediction["outcome_prevalence"] == [{"outcome": "approved", "share": 1.0}]
+    assert prediction["outcome_prevalence"] == [{"label": "approved", "fraction": 1.0, "citations": ["2161802015"]}]
 
     coverage = body["coverage"]
     assert coverage["stage"] == 1

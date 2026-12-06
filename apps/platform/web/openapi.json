@@ -408,20 +408,28 @@
         "type": "object"
       },
       "OutcomePrevalenceOut": {
-        "description": "How often the similars reached an outcome class. An object, not a pair, for the same reason.",
+        "description": "How often the similars reached an outcome class, with the expediente ids behind the fraction.",
         "properties": {
-          "outcome": {
-            "title": "Outcome",
-            "type": "string"
+          "citations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Citations",
+            "type": "array"
           },
-          "share": {
-            "title": "Share",
+          "fraction": {
+            "title": "Fraction",
             "type": "number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
           }
         },
         "required": [
-          "outcome",
-          "share"
+          "label",
+          "fraction",
+          "citations"
         ],
         "title": "OutcomePrevalenceOut",
         "type": "object"
