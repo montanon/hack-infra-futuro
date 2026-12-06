@@ -43,6 +43,8 @@ export function SimilaresConsulta({ map, load }: Props) {
   const tipologiaRef = useRef(tipologia);
   const loadRef = useRef(load);
   const markerRef = useRef<Marker | null>(null);
+  // Token of the latest consulta: a slow earlier response never overwrites a newer point.
+  const requestRef = useRef(0);
   useEffect(() => {
     tipologiaRef.current = tipologia;
     loadRef.current = load;
@@ -53,6 +55,12 @@ export function SimilaresConsulta({ map, load }: Props) {
     map.doubleClickZoom.disable();
     const onDblclick = (event: { lngLat: Point }) => {
       const clicked = event.lngLat;
+      const letra = tipologiaRef.current.trim();
+      if (letra === "") {
+        setState({ kind: "error", message: "Elige una tipología antes de consultar un punto." });
+        return;
+      }
+      // Only a validated consulta marks the map: the marked point is always the queried one.
       setPoint({ lng: clicked.lng, lat: clicked.lat });
       const existing = markerRef.current;
       if (existing === null) {
@@ -60,17 +68,15 @@ export function SimilaresConsulta({ map, load }: Props) {
       } else {
         existing.setLngLat(clicked);
       }
-      const letra = tipologiaRef.current.trim();
-      if (letra === "") {
-        setState({ kind: "error", message: "Elige una tipología antes de consultar un punto." });
-        return;
-      }
+      const token = ++requestRef.current;
       setState({ kind: "loading" });
       void loadRef.current({ lon: clicked.lng, lat: clicked.lat, letraTipologia: letra }).then(
         (report) => {
+          if (token !== requestRef.current) return;
           setState({ kind: "ready", report });
         },
         (err: unknown) => {
+          if (token !== requestRef.current) return;
           setState({
             kind: "error",
             message: err instanceof Error ? err.message : "Error al cargar el informe",
