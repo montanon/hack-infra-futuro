@@ -319,9 +319,9 @@ def test_a_case_with_no_expediente_is_named_by_its_project_or_its_number(session
     session.add(no_file)
     session.flush()
 
-    assert fanout._project_name(session, no_file) == "Parque Eólico Sur"
+    assert fanout.project_name(session, no_file) == "Parque Eólico Sur"
     no_file.project_id = None
-    assert fanout._project_name(session, no_file) == f"Caso {no_file.id}"
+    assert fanout.project_name(session, no_file) == f"Caso {no_file.id}"
 
 
 @pytest.mark.parametrize(

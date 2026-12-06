@@ -285,7 +285,7 @@ def apply_event(
                 case_id, expected_version=version, state=result.target.value, kernel_sha256=fsm.KERNEL_SHA256
             ):
                 raise StaleCaseError(f"case {case_id} changed since version {version}; reload and retry")
-            fanout.on_step(session, case, step, result, actions=_moves_from(result.target), triggered_by=triggered_by)
+            fanout.on_step(session, case, step, result, actions=moves_from(result.target), triggered_by=triggered_by)
     except IntegrityError as exc:
         # Only the unique keys of case_event mean another writer got there first; any other
         # violation is a bug, not a conflict.
@@ -297,7 +297,7 @@ def apply_event(
     return get_case(session, case_id)
 
 
-def _moves_from(state: fsm.State) -> Callable[[str], list[fanout.Action]]:
+def moves_from(state: fsm.State) -> Callable[[str], list[fanout.Action]]:
     """What a kernel role may fire from ``state``, for the fan-out's "what to do next". A role the
     kernel does not know, or a system role, has nothing to do."""
 
