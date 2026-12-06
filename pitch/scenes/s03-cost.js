@@ -1,6 +1,6 @@
 /* Scene 3: we are losing money. Three parts the presenter clicks through: the legal deadline
    against the real time of an EIA (numbers only, T1, T2), three in four projects late (T6), and
-   the yearly cost of waiting today (C1, USS). The jobs (C5) are on the
+   the investment waiting for an environmental verdict today (N3, SEA) and its size against GDP (N4). The jobs (C5) are on the
    solution side, scene "jobs". */
 (function () {
   "use strict";
@@ -21,11 +21,11 @@
     id: "cost",
     title: N.title_es,
     slotMs: N.slotMs,
-    beats: [{ id: "atraso", label: "Proyectos fuera de plazo", atMs: BEATS[0] }, { id: "costo", label: "Costo anual", atMs: BEATS[1] }],
+    beats: [{ id: "atraso", label: "Proyectos fuera de plazo", atMs: BEATS[0] }, { id: "parada", label: "Inversión parada", atMs: BEATS[1] }],
     transition: { in: "push" },
     mount: function (root) {
       var law = Pitch.fig("T1"), real = Pitch.fig("T2"), late = Pitch.fig("T6");
-      var hi = Pitch.fig("C1"), wait = Pitch.fig("N3");
+      var wait = Pitch.fig("N3"), pib = Pitch.fig("N4");
       var title = U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.subtitle_es + "</small>" }, root);
       var realM = Math.round(real.value / DAYS_PER_MONTH);
       var a = stat(root, 110, C.law_es, "blue", C.law_sub_es);
@@ -35,7 +35,7 @@
       var card = U.el("div", { class: "card pl-card", style: "opacity:0" }, root);
       U.el("div", { class: "panel-kicker", text: C.cost_kicker_es }, card);
       var money = U.el("div", { class: "big red pl-money" }, card);
-      U.el("div", { class: "cost-wait", text: C.cost_sub_es.replace("{wait}", U.int(wait.value)).replace("{day}", U.dec(hi.value / 365, 1)) }, card);
+      U.el("div", { class: "cost-wait", text: C.cost_sub_es.replace("{n}", U.int(wait.count)).replace("{pib}", U.int(pib.value)) }, card);
 
       var foot = U.el("div", { class: "note", style: "left:110px;right:110px;bottom:34px;opacity:0", text: C.foot_es }, root);
 
@@ -52,7 +52,7 @@
 
       tl.at(BEATS[1] + 100, 700, show(card), { ease: "cubicOut" });
       tl.at(BEATS[1] + 400, 2600, function (e) {
-        money.textContent = C.cost_es.replace("{hi}", U.int(hi.value * e));
+        money.textContent = C.cost_es.replace("{wait}", U.int(wait.value * e));
       }, { ease: "cubicInOut" });
 
       tl.at(BEATS[1] + 3200, 900, function (e) { foot.style.opacity = e; });

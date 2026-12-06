@@ -39,8 +39,8 @@ No competimos con el SEIA: lo usamos. Territoria prepara a la empresa para llega
 
 | Parte | Diapos | Qué pasa | Tiempo |
 |---|---|---|---|
-| **1 · El problema** | 1 a 3 | Dominga, 13 años. No es la excepción: más de 2 años en vez de 6 meses, US$ 8 M perdidos cada día. La señora Juanita espera | 0:00 – 0:42 |
-| **2 · La solución y la demo** | 4 a 7 | Sin Territoria, un ping-pong. La frase. Un expediente compartido y un agente. Proyectos que avanzan: 40.000 + 23.000 empleos, agua y energía a tiempo, comunidades con respuesta. Video de la app | 0:42 – 2:03 |
+| **1 · El problema** | 1 a 3 | Dominga, 13 años. No es la excepción: más de 2 años en vez de 6 meses; casi US$ 100.000 M parados, más de un cuarto del PIB. La señora Juanita espera | 0:00 – 0:44 |
+| **2 · La solución y la demo** | 4 a 7 | Sin Territoria, un ping-pong. La frase. Un expediente compartido y un agente. Proyectos que avanzan: 40.000 + 23.000 empleos, agua y energía a tiempo, comunidades con respuesta. Video de la app | 0:44 – 2:03 |
 | **3 · Lo que nos diferencia** | 8 | En qué nos diferenciamos (hasta la señora Juanita ve el expediente) | 2:03 – 2:16 |
 | **4 · La frase otra vez** | 9 y 10 | "Para terminar: hicimos Territoria para que…" y la señora Juanita. El equipo: "¿Quieres tu propio agente? Escríbenos. ¡Muchas gracias!" | 2:16 – 2:40 |
 
@@ -50,7 +50,7 @@ Las diapos suman 2:40; la narración dura unos 2:15 a ritmo tranquilo, más el v
 
 | Criterio | Peso | Dónde lo ganamos |
 |---|---|---|
-| Impacto | 35 % | Dominga, US$ 8 M al día; del lado de la solución, 40.000 + 23.000 empleos esperando |
+| Impacto | 35 % | Dominga; US$ 99.793 M parados (≈ 28 % del PIB); del lado de la solución, 40.000 + 23.000 empleos esperando |
 | Creatividad | 25 % | Corregir *antes* de ingresar, no después: la diapo "¿En qué nos diferenciamos?" |
 | Funcionalidad | 25 % | El muro de capturas reales y el video de la app funcionando |
 | Complejidad técnica | 15 % | El video del agente revisando un borrador real y 30 mil proyectos reales (lo medido del agente, solo si preguntan) |
@@ -71,39 +71,33 @@ Dominga, en Coquimbo, ingresó al SEIA en 2013. En 2017: rechazado.
 
 > Di cada año y haz clic: el sello cae justo después.
 
-### 3. Estamos perdiendo plata · El problema · 25 s (de 0:17 a 0:42)
+### 3. Estamos perdiendo plata · El problema · 27 s (de 0:17 a 0:44)
 Y no es la excepción: la ley da seis meses; en 2025 fueron más de dos años.
 
 **[→ clic]** Tres de cada cuatro, fuera de plazo.
 
-**[→ clic]** Eso le cuesta a Chile hasta ocho millones de dólares cada día. Y detrás hay personas, como la señora Juanita: vive al lado del futuro parque solar y lleva años sin saber qué va a pasar.
+**[→ clic]** Hoy hay casi cien mil millones de dólares parados esperando aprobación: más de un cuarto del PIB. Y detrás hay personas, como la señora Juanita: vive al lado del futuro parque solar y lleva años sin saber qué va a pasar.
 
-> "Ocho millones cada día": dilo lento. Al nombrar a la señora Juanita, sonríe y baja el ritmo.
+> "Casi cien mil millones": dilo lento. Al nombrar a la señora Juanita, sonríe y baja el ritmo.
 
-### 4. Nuestra solución · La solución · 29 s (de 0:42 a 1:11)
+### 4. Nuestra solución · La solución · 29 s (de 0:44 a 1:13)
 Sin Territoria, el expediente va y viene entre todos: **un ping-pong.** *(Apunta al lado izquierdo.)* Por eso **hicimos Territoria, para que quien quiere construir en Chile pueda corregir su proyecto antes de entrar al SEIA, sin perder meses en idas y vueltas.**
 
 **[→ clic]** Empresa, Estado y ciudadanía trabajan sobre un mismo expediente.
 
-**[→ clic]** Y un agente que conoce el SEIA lo revisa como lo haría el Estado:
-
-**[→ clic]** anticipa observaciones,
-
-**[→ clic]** guía las respuestas
-
-**[→ clic]** y muestra el estado del proyecto.
+**[→ clic]** Y un agente que conoce el SEIA lo revisa como lo haría el Estado: anticipa observaciones, guía las respuestas y muestra el estado del proyecto.
 
 > La frase es lo más importante del pitch: dila completa, sin apuro, mirando al jurado.
 
-### 5. Proyectos que avanzan, beneficios que llegan · La solución · 13 s (de 1:11 a 1:24)
+### 5. Proyectos que avanzan, beneficios que llegan · La solución · 13 s (de 1:13 a 1:26)
 Proyectos que avanzan traen empleo: cuarenta mil de construcción y veintitrés mil permanentes esperan. Y también agua y energía a tiempo, y comunidades con respuesta.
 
 > Es lo que se gana cuando los proyectos avanzan. Ojo: son empleos que *esperan*, no empleos que crea Territoria.
 
-### 6. La plataforma hoy · La solución · 9 s (de 1:24 a 1:33)
+### 6. La plataforma hoy · La solución · 9 s (de 1:26 a 1:35)
 No es una maqueta: es Territoria, con treinta mil proyectos reales del SEIA.
 
-### 7. Territoria funcionando (video) · La solución · 30 s (de 1:33 a 2:03)
+### 7. Territoria funcionando (video) · La solución · 28 s (de 1:35 a 2:03)
 Así funciona, en la app real.
 
 > El video parte solo al llegar a la diapo (sin sonido, dura 80 s). Tienes unos 30 s: di la frase y deja que el jurado mire; puedes comentar lo que aparece (el agente revisando el borrador). Pasa a la siguiente sin esperar que termine.
@@ -138,7 +132,8 @@ Si quieres que se vea más, pídelo: se puede acelerar (`rate` en `content/notes
 |---|---|
 | ¿En qué se diferencian del SEIA? | El SEIA te dice qué corregir después de ingresar; Territoria, antes. No lo reemplazamos: preparamos a la empresa para llegar mejor. |
 | ¿Y de otras herramientas? | Lo nuestro es revisar *antes* de ingresar, como lo haría el Estado, sobre un expediente que comparten todos. *(Si conoces una herramienta concreta, nómbrala y di en qué se diferencia; no inventes.)* |
-| ¿De dónde salen los 8 millones al día? | La USS calcula que los retrasos costaron casi US$ 3.000 M en 2025. Dividido en 365 días, son unos US$ 8 M diarios. |
+| ¿De dónde salen los cien mil millones? | Es la inversión declarada de los 373 proyectos en evaluación al 29 de julio de 2026: US$ 99.793 M (SEA, Cuenta Pública 2026). Dividida por el PIB 2025 de Chile (US$ 357.371 M, Banco Mundial) da ≈ 28 %. Ojo: es inversión que se gasta en varios años y el PIB es un año, por eso decimos "equivale a". J.P. Morgan calcula algo parecido: US$ 93.000 M, cerca del 25 %. |
+| ¿Cuánto cuesta esperar? | La USS calcula que los retrasos costaron US$ 2.960 M en 2025, unos US$ 8 M al día. |
 | ¿Cómo calculan el ahorro? | El retraso cuesta US$ 2.960 M al año (USS). Dos de cada tres días se espera a la empresa: ≈ US$ 2.010 M. Si una revisión antes de ingresar evita el 13 % de esa espera, son ≈ US$ 260 M; si se revisa también antes de cada adenda (34 %), ≈ US$ 680 M. |
 | ¿De dónde sale el 13 %? | Revisamos observaciones reales de dos expedientes y marcamos las que una revisión previa habría anticipado. Es una estimación propia; un piloto lo mediría. |
 | ¿El agente reemplaza al evaluador? | No. Ayuda a preparar mejor el expediente; la decisión sigue siendo del SEA. |

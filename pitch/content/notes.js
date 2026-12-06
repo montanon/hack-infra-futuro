@@ -44,11 +44,11 @@ Pitch.data.notes = {
     },
     "cost": {
       "title_es": "Estamos perdiendo plata",
-      "slotMs": 25000,
+      "slotMs": 27000,
       "notes_es": [
         "Y no es la excepción: la ley da seis meses; en 2025 fueron más de dos años.",
         "Tres de cada cuatro, fuera de plazo.",
-        "Eso le cuesta a Chile hasta ocho millones de dólares cada día. Y detrás hay personas, como la señora Juanita: vive al lado del futuro parque solar y lleva años sin saber qué va a pasar."
+        "Hoy hay casi cien mil millones de dólares parados esperando aprobación: más de un cuarto del PIB. Y detrás hay personas, como la señora Juanita: vive al lado del futuro parque solar y lleva años sin saber qué va a pasar."
       ],
       "copy_es": {
         "subtitle_es": "Estudio de impacto ambiental (EIA): plazo legal contra tiempo real",
@@ -59,10 +59,10 @@ Pitch.data.notes = {
         "real_val_es": "{n} días",
         "real_sub_es": "≈ {m} meses: más de 2 años",
         "late_es": "de los proyectos, <b>fuera de plazo</b>",
-        "cost_kicker_es": "Lo que nos cuesta hoy esperar, cada año",
-        "cost_es": "US$ {hi} M",
-        "cost_sub_es": "≈ US$ {day} M cada día (cálculo propio con la cifra de la USS)",
-        "foot_es": "Días: tiempo medio de un EIA en días corridos (USS, 2026); el plazo legal se suspende mientras se espera al titular. Costo: U. San Sebastián (USS).",
+        "cost_kicker_es": "Inversión parada hoy, esperando aprobación ambiental",
+        "cost_es": "US$ {wait} M",
+        "cost_sub_es": "{n} proyectos · equivale a ≈ {pib} % del PIB de Chile",
+        "foot_es": "Días: tiempo medio de un EIA en días corridos (USS, 2026); el plazo legal se suspende mientras se espera al titular. Inversión: proyectos en evaluación al 29-07-2026 (SEA, Cuenta Pública 2026); % del PIB: cálculo propio con el PIB 2025 (Banco Mundial).",
         "late_k_es": "Proyectos fuera de plazo"
       },
       "section_es": "El problema"
@@ -73,10 +73,7 @@ Pitch.data.notes = {
       "notes_es": [
         "Sin Territoria, el expediente va y viene entre todos: un ping-pong. Por eso hicimos Territoria, para que quien quiere construir en Chile pueda corregir su proyecto antes de entrar al SEIA, sin perder meses en idas y vueltas.",
         "Empresa, Estado y ciudadanía trabajan sobre un mismo expediente.",
-        "Y un agente que conoce el SEIA lo revisa como lo haría el Estado:",
-        "anticipa observaciones,",
-        "guía las respuestas",
-        "y muestra el estado del proyecto."
+        "Y un agente que conoce el SEIA lo revisa como lo haría el Estado: anticipa observaciones, guía las respuestas y muestra el estado del proyecto."
       ],
       "copy_es": {
         "subtitle_es": "El problema que resolvemos y cómo",
@@ -86,12 +83,6 @@ Pitch.data.notes = {
         "before_cap_es": "Cada uno con su versión. El expediente va y viene.",
         "shared_es": "Un solo expediente, tres miradas",
         "agent_es": "Lo que hace el agente, antes de cada envío",
-        "checks_es": [
-          "Revisa el expediente antes de ingresarlo",
-          "Anticipa las observaciones",
-          "Guía las respuestas",
-          "Muestra el estado del proyecto"
-        ],
         "after_cap_es": "Menos rondas, menos espera.",
         "version_es": "versión {n}",
         "sat_es": [
@@ -182,7 +173,7 @@ Pitch.data.notes = {
     },
     "video": {
       "title_es": "Territoria funcionando",
-      "slotMs": 30000,
+      "slotMs": 28000,
       "notes_es": [
         "Así funciona, en la app real."
       ],

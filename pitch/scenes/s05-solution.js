@@ -2,13 +2,13 @@
    middle). Left, "Hoy": three actor cards, each with its own version of the expediente, and red
    dashed lines crossing BEHIND the cards. Right: the same actors plus the agent around one
    Territoria card, grey dashed spokes behind. On the left, documents bounce along the red lines
-   like a ping-pong. Third beat: the "Hoy" side gives way to the agent's
-   steps (01..04), one click per step, in the same list style as the previous slide. A proposal, tagged so. */
+   like a ping-pong. Second click: the agent card lights up and the caption
+   on the right appears; the "Sin Territoria" side stays on screen. A proposal, tagged so. */
 (function () {
   "use strict";
   var U = Pitch.util;
   var N = Pitch.data.notes.scenes.solution, C = N.copy_es;
-  var LEN = 18200, BEATS = [4200, 8400], ROW_AT = [9600, 11600, 13600, 15600];
+  var LEN = 11000, BEATS = [4200, 8400];
   var LEFT = [[230, 380, "company", "blue"], [730, 380, "sea", "green"], [480, 760, "people", "yellow"]];
   var HUB = [1400, 590];
   var SAT = [[1130, 370, "company", "blue"], [1670, 370, "sea", "green"], [1130, 810, "people", "yellow"], [1670, 810, "agent", "red"]];
@@ -25,8 +25,7 @@
     id: "solution",
     title: N.title_es,
     slotMs: N.slotMs,
-    beats: [{ id: "plataforma", label: "Un solo expediente", atMs: BEATS[0] }, { id: "agente", label: "El agente", atMs: BEATS[1] }]
-      .concat(ROW_AT.slice(1).map(function (t, i) { return { id: "check" + (i + 2), label: "Agente: paso " + (i + 2), atMs: t - 1200 }; })),
+    beats: [{ id: "plataforma", label: "Un solo expediente", atMs: BEATS[0] }, { id: "agente", label: "El agente", atMs: BEATS[1] }],
     transition: { in: "fade" },
     mount: function (root) {
       var title = U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.subtitle_es + "</small>" }, root);
@@ -56,17 +55,6 @@
       U.el("span", { text: C.shared_es }, hub);
       var sats = SAT.map(function (s, i) { return node(root, s[0], s[1], s[2], s[3], C.sat_es[i], i === 3 ? "agent-node" : ""); });
 
-      /* The agent's steps replace "Hoy" */
-      var steps = U.el("div", { class: "card nexts agent-steps", style: "opacity:0" }, root);
-      var sh = U.el("div", { class: "nexts-h" }, steps);
-      U.el("b", { text: C.agent_es }, sh);
-      var rows = C.checks_es.map(function (t, i) {
-        var r = U.el("div", { class: "nx" }, steps);
-        U.el("code", { text: "0" + (i + 1) }, r);
-        U.el("i", {}, r);
-        U.el("span", { text: t }, r);
-        return r;
-      });
       var capR = U.el("div", { class: "split-cap green", text: C.after_cap_es, style: "left:1010px;opacity:0" }, root);
 
       var tl = Pitch.timeline({ lengthMs: LEN });
@@ -80,13 +68,9 @@
       spokes.forEach(function (s, i) { tl.at(BEATS[0] + 900 + i * 200, 500, function (e) { s.setAttribute("opacity", e); }); });
       sats.forEach(function (n, i) { tl.at(BEATS[0] + 900 + i * 200, 500, fade(n), { ease: "cubicOut" }); });
 
-      tl.at(BEATS[1] + 100, 600, function (e) {
-        before.style.opacity = 1 - e;
-        mess.forEach(function (p) { p.style.opacity = 1 - e; });
-      });
-      tl.at(BEATS[1] + 500, 600, fade(steps, 24), { ease: "cubicOut" });
-      rows.forEach(function (r, i) { tl.at(ROW_AT[i], 400, function (e) { r.className = "nx" + (e > 0.5 ? " done" : ""); }); });
-      tl.at(ROW_AT[3] + 900, 700, fade(capR));
+      var agent = sats[3];
+      tl.at(BEATS[1] + 100, 900, function (e) { agent.style.transform = "scale(" + (1 + 0.12 * Math.sin(Math.PI * e)) + ")"; }, { ease: "cubicInOut" });
+      tl.at(BEATS[1] + 1200, 700, fade(capR));
       /* Ping-pong: documents keep bouncing along the red lines while the "Sin Territoria" side is
          on screen, also while the deck waits for a click (the timeline is paused then). */
       var layer = U.el("div", { class: "tokens" }, root);
