@@ -19,6 +19,11 @@ the SEA's.
     returns an empty 559-byte KMZ.
   - What it returns: 29,368 placemarks, about 1.3 MB in about 5 s. Each has the project name,
     coordinates and `info.php?id=<id_expediente>`.
+  - **Parsing trap:** the KML is **ISO-8859-1** (read the XML declaration; decoding it as UTF-8
+    garbles the accents). `<name>` is **empty**: the project name is the `<b>` inside
+    `<description>`. A first parser that read `<name>` produced 29,368 empty names. The ready
+    layer is `data/seia/geodata/layers/sea/seia_proyectos.geojson` (fields `id_expediente`,
+    `nombre`, `estilo`), built by `scripts/geodata/seia.py`.
   - Instrument and status are encoded in the style:
 
     | `styleUrl` value | Projects | Meaning |
