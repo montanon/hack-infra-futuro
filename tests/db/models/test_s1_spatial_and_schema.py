@@ -16,7 +16,7 @@ SANTIAGO = "SRID=4326;POINT(-70.6506 -33.4372)"
 
 
 def _seed(session: Session, n: int = 4000) -> Project:
-    project = Project(name="Synthetic")
+    project = Project(key="seia:900001", name="Synthetic")
     session.add(project)
     session.flush()
     # A deterministic scatter over mainland Chile's bounding box: about 8 x 37 degrees.
@@ -49,7 +49,7 @@ def test_near_a_point_uses_the_gist_index(session: Session) -> None:
 
 
 def test_near_a_point_orders_by_distance_and_skips_placeholders(session: Session) -> None:
-    project = Project(name="Synthetic")
+    project = Project(key="seia:900002", name="Synthetic")
     session.add(project)
     session.flush()
     session.execute(

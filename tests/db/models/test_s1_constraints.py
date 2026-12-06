@@ -40,7 +40,7 @@ def rejects(session: Session, *rows: SQLModel) -> None:
 
 @pytest.fixture
 def project(session: Session) -> Project:
-    p = Project(name="Synthetic project")
+    p = Project(key="seia:900001", name="Synthetic project")
     session.add(p)
     session.flush()
     return p
@@ -221,3 +221,12 @@ def test_typology_is_unique_per_regulation(session: Session) -> None:
     )
     session.flush()
     rejects(session, Typology(code="ñ.3", regulation="DS40-2012", title="Again"))
+
+
+def test_project_key_is_unique_and_typed(session: Session) -> None:
+    session.add(Project(key="seia:42", name="A"))
+    session.flush()
+    rejects(session, Project(key="seia:42", name="Same founder"))
+    rejects(session, Project(key="42", name="No scheme"))
+    session.add(Project(key="pertinencia:PERTI-2024-123", name="Pertinencia with no expediente"))
+    session.flush()

@@ -45,11 +45,15 @@ LOCATION_QUALITIES = ("surveyed", "placeholder", "missing")
 
 
 class Project(Timestamped, table=True):
-    """A group of expedientes about one undertaking; no source gives project identity, so no natural key."""
+    """A group of expedientes about one undertaking. No source gives project identity, so the key is the
+    record that founded it: ``seia:<seia_id>`` for the first expediente, ``<kind>:<source_ref>`` for a
+    proceeding with no expediente (a pertinencia). A merge repoints expedientes; the key never changes."""
 
     __tablename__ = "project"
+    __table_args__ = (UniqueConstraint("key"), CheckConstraint("key ~ '^[a-z_]+:.+$'", name="key_format"))
 
     id: int | None = id_field()
+    key: str = Field(max_length=120)
     name: str
 
 
