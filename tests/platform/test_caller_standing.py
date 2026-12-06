@@ -22,7 +22,17 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from sqlmodel import col
 
-from hif_db.models import CaseEvent, CitizenObservation, Expediente, ParticipationProcess, Project, SeiaCase
+from hif_db.models import (
+    AppUser,
+    CaseEvent,
+    CitizenObservation,
+    Expediente,
+    Organization,
+    OrganizationMember,
+    ParticipationProcess,
+    Project,
+    SeiaCase,
+)
 from platform_api.api.auth import get_authenticator
 from platform_api.services import cases, participation, standing
 from platform_api.services import seia_fsm_gen as fsm
@@ -54,10 +64,15 @@ def as_user(client: TestClient) -> Callable[[str, str], TestClient]:
 @pytest.fixture
 def decided(session: Session) -> tuple[SeiaCase, int]:
     """An EIA with its RCA, inside the reclamación period, and a PAC window open today to file in."""
+    org = Organization(slug="titular-214", name="Titular 214 SpA", kind="company")
+    user = AppUser(cognito_sub="titular-sub-1", email="titular-214@example.org")
     project = Project(key="seia:214", name="Planta Sintética")
-    session.add(project)
+    session.add_all([org, user, project])
     session.flush()
-    expediente = Expediente(project_id=project.id, seia_id=214, name="Planta Sintética EIA", instrument="EIA")
+    session.add(OrganizationMember(user_id=user.id, organization_id=org.id))
+    expediente = Expediente(
+        project_id=project.id, seia_id=214, name="Planta Sintética EIA", instrument="EIA", titular_id=org.id
+    )
     session.add(expediente)
     session.flush()
     today = participation.today_in_chile()
