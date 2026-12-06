@@ -258,11 +258,38 @@ describe("sending an observation", () => {
     expect(participation.submitObservation).not.toHaveBeenCalled();
   });
 
-  it("says the window is no longer open on a refusal", async () => {
+  it("keeps the refusal and the draft when the reload shows the window closed", async () => {
     participation.submitObservation.mockResolvedValue({ ok: false, reason: "not_open" });
     const form = await write("Me preocupa el agua del estero.");
+    participation.getCaseParticipation.mockResolvedValue(
+      withWindows([CLOSED, { ...OPEN, status: "closed" }])
+    );
     send(form);
+
     expect(await screen.findByText("El plazo ya no está abierto")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getAllByText("Cerrada")).toHaveLength(2);
+    });
+    const kept = screen.getByRole("form", { name: /Observación para/ });
+    expect(screen.getByText("El plazo ya no está abierto")).toBeInTheDocument();
+    expect(within(kept).getByRole("textbox", { name: "Tu observación" })).toHaveValue(
+      "Me preocupa el agua del estero."
+    );
+    expect(within(kept).getByRole("button", { name: "Enviar observación" })).toBeDisabled();
+  });
+
+  it("hides the confirmation once the citizen writes again", async () => {
+    participation.submitObservation.mockResolvedValue({
+      ok: true,
+      observation: { id: 1, participation_process_id: 31, submitted_at: "2026-12-06T15:00:00Z" },
+    });
+    const form = await write("Me preocupa el agua del estero.");
+    send(form);
+    await screen.findByText("Recibimos tu observación");
+    const box = within(form).getByRole("textbox", { name: "Tu observación" });
+    fireEvent.change(box, { target: { value: "otra" } });
+    fireEvent.change(box, { target: { value: "" } });
+    expect(screen.queryByText("Recibimos tu observación")).not.toBeInTheDocument();
   });
 
   it("shows the error and resends the same text with the same key", async () => {

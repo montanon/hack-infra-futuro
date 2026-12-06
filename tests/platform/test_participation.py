@@ -11,8 +11,9 @@ from sqlalchemy.orm import Session
 from sqlmodel import col
 
 from hif_db.models import CitizenObservation, Document, Expediente, ParticipationProcess, Party, Project, SeiaCase
+from hif_db.repositories.participation import FiledObservation, ParticipationRepository
 from platform_api.api.participation import utc_now
-from platform_api.services import cases
+from platform_api.services import cases, participation
 from platform_api.services import seia_fsm_gen as fsm
 
 # 15:00 UTC on 2026-12-06 is noon in Santiago: the same date on both sides.
@@ -186,3 +187,30 @@ def test_an_invalid_observation_is_422(
     response = pinned.post(f"/api/cases/{case.id}/participation/{process_id}/observations", json=payload)
 
     assert response.status_code == 422
+
+
+def test_a_concurrent_retry_that_loses_the_race_returns_the_first_observation(
+    session: Session, expediente: Expediente, case: SeiaCase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Two requests with one key both read "not filed yet"; the second insert hits the unique key and
+    must answer with the first observation, not a 500."""
+    process_id = window(session, expediente, date(2026, 11, 20), date(2026, 12, 20), 1)
+    first = participation.submit(
+        session, case.id, process_id, text="Me preocupa el agua.", idempotency_key="k", now=NOW
+    )
+    real_by_key = ParticipationRepository.by_key
+    reads: list[str] = []
+
+    def stale_first_read(self: ParticipationRepository, expediente_id: int, key: str) -> FiledObservation | None:
+        reads.append(key)
+        return None if len(reads) == 1 else real_by_key(self, expediente_id, key)
+
+    monkeypatch.setattr(ParticipationRepository, "by_key", stale_first_read)
+
+    again = participation.submit(
+        session, case.id, process_id, text="Me preocupa el agua.", idempotency_key="k", now=NOW
+    )
+
+    assert again.observation.id == first.observation.id
+    assert len(reads) == 2
+    assert len(session.scalars(select(CitizenObservation)).all()) == 1

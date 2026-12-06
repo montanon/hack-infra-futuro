@@ -13,6 +13,7 @@ from datetime import date, datetime
 from typing import Literal
 from zoneinfo import ZoneInfo
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from hif_db.models import ParticipationProcess
@@ -20,6 +21,7 @@ from hif_db.repositories.participation import FiledObservation, ParticipationRep
 from platform_api.services import cases
 
 CHILE = ZoneInfo("America/Santiago")
+UNIQUE_VIOLATION = "23505"
 
 WindowStatus = Literal["open", "upcoming", "closed", "unscheduled"]
 
@@ -103,13 +105,28 @@ def submit(
         raise ProcessNotFoundError(f"case {case_id} has no participation window {process_id}")
     earlier = repo.by_key(process.expediente_id, idempotency_key)
     if earlier is not None:
-        if earlier.text != text or earlier.observation.participation_process_id != process.id:
-            raise ObservationKeyReusedError("this idempotency key already filed another observation")
-        return earlier
+        return _same_or_conflict(earlier, process, text)
     status = status_on(process, now.astimezone(CHILE).date())
     if status != "open":
         raise WindowNotOpenError(_not_open_reason(process, status))
-    return repo.add_observation(process, text=text, idempotency_key=idempotency_key, submitted_at=now)
+    try:
+        # A savepoint: a concurrent retry with the same key that commits first makes this insert hit
+        # the document's unique key; only the savepoint rolls back and the first observation answers.
+        with session.begin_nested():
+            return repo.add_observation(process, text=text, idempotency_key=idempotency_key, submitted_at=now)
+    except IntegrityError as exc:
+        if getattr(exc.orig, "sqlstate", None) != UNIQUE_VIOLATION:
+            raise
+        first = repo.by_key(process.expediente_id, idempotency_key)
+        if first is None:
+            raise
+        return _same_or_conflict(first, process, text)
+
+
+def _same_or_conflict(earlier: FiledObservation, process: ParticipationProcess, text: str) -> FiledObservation:
+    if earlier.text != text or earlier.observation.participation_process_id != process.id:
+        raise ObservationKeyReusedError("this idempotency key already filed another observation")
+    return earlier
 
 
 def _not_open_reason(process: ParticipationProcess, status: WindowStatus) -> str:

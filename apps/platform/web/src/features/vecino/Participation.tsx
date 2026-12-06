@@ -27,6 +27,9 @@ export function Participation({
   windows: ParticipationWindow[];
 }) {
   const open = windows.filter((w) => w.status === "open");
+  // A window that refused an observation keeps its form (and the draft) after the reload shows it
+  // closed, so the citizen sees why and does not lose what they wrote.
+  const [refused, setRefused] = useState<number | null>(null);
   return (
     <Stack gap={4}>
       {open.length === 0 && (
@@ -49,7 +52,15 @@ export function Participation({
             <Text tone="muted" size="sm">
               {observationsText(w.observations)}
             </Text>
-            {w.status === "open" && <ObservationForm caseId={caseId} window={w} />}
+            {(w.status === "open" || refused === w.id) && (
+              <ObservationForm
+                caseId={caseId}
+                window={w}
+                onRefused={() => {
+                  setRefused(w.id);
+                }}
+              />
+            )}
           </Stack>
         </Card>
       ))}
@@ -57,8 +68,17 @@ export function Participation({
   );
 }
 
-function ObservationForm({ caseId, window: w }: { caseId: number; window: ParticipationWindow }) {
+function ObservationForm({
+  caseId,
+  window: w,
+  onRefused,
+}: {
+  caseId: number;
+  window: ParticipationWindow;
+  onRefused: () => void;
+}) {
   const [text, setText] = useState("");
+  const [sent, setSent] = useState(false);
   // One key per draft: resending the same text after a failure cannot file it twice.
   const [draft, setDraft] = useState(() => ({ key: newObservationKey(), text: "" }));
   const [tooShort, setTooShort] = useState(false);
@@ -72,6 +92,7 @@ function ObservationForm({ caseId, window: w }: { caseId: number; window: Partic
       return;
     }
     setTooShort(false);
+    setSent(false);
     const key = trimmed === draft.text ? draft.key : newObservationKey();
     setDraft({ key, text: trimmed });
     submit.mutate(
@@ -80,14 +101,16 @@ function ObservationForm({ caseId, window: w }: { caseId: number; window: Partic
         onSuccess: (result) => {
           if (result.ok) {
             setText("");
+            setSent(true);
             setDraft({ key: newObservationKey(), text: "" });
+          } else {
+            onRefused();
           }
         },
       }
     );
   };
 
-  const sent = submit.data?.ok === true && text === "";
   return (
     <form onSubmit={onSubmit} aria-label={`Observación para ${kindLabel(w.kind)}`}>
       <Stack gap={3}>
@@ -98,6 +121,7 @@ function ObservationForm({ caseId, window: w }: { caseId: number; window: Partic
           maxLength={MAX}
           onChange={(e) => {
             setText(e.target.value);
+            setSent(false);
           }}
           {...(tooShort ? { error: `Escribe al menos ${String(MIN)} caracteres.` } : {})}
         />
@@ -117,7 +141,12 @@ function ObservationForm({ caseId, window: w }: { caseId: number; window: Partic
           </Notice>
         )}
         <div>
-          <Button type="submit" variant="primary" loading={submit.isPending}>
+          <Button
+            type="submit"
+            variant="primary"
+            loading={submit.isPending}
+            disabled={w.status !== "open"}
+          >
             Enviar observación
           </Button>
         </div>
