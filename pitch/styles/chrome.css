@@ -9,7 +9,7 @@
   border-radius: var(--radius); padding: 28px 36px; font-size: 18px; pointer-events: auto; min-width: 560px; }
 #chrome .help h2 { font-size: 24px; margin-bottom: 12px; }
 #chrome .help .row { display: flex; gap: 20px; padding: 4px 0; }
-#chrome .help kbd { min-width: 200px; font-family: var(--font-mono); color: var(--c-yellow); }
+#chrome .help kbd { min-width: 200px; font-family: var(--font-mono); color: var(--c-blue); }
 body.idle #chrome .progress, body.idle #chrome .pg-count { opacity: .25; }
 #presenter { position: fixed; right: 0; top: 6px; bottom: 0; width: 420px; display: none; z-index: 60; padding: 18px 22px; overflow: auto;
   background: var(--c-shade); border-left: 1px solid var(--c-line); font-size: 17px; backdrop-filter: blur(6px); }
@@ -24,3 +24,12 @@ body.idle #chrome .progress, body.idle #chrome .pg-count { opacity: .25; }
 body.presenter-only #stage, body.presenter-only #chrome .progress { display: none; }
 body.presenter-only #presenter { width: auto; left: 0; font-size: 24px; }
 body.presenter-only #presenter .notes { font-size: 34px; }
+#chrome .chrome-brand { position: absolute; right: 24px; top: 16px; font-size: 18px; opacity: .9; }
+body.idle #chrome .chrome-brand { opacity: .5; }
+#chrome .chrome-section { position: absolute; left: 24px; top: 14px; display: flex; align-items: center; gap: 8px; font: 700 13px var(--font-body);
+  letter-spacing: .08em; text-transform: uppercase; color: var(--c-muted); }
+#chrome .chrome-section b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: #fff; background: currentColor; font-size: 12px; letter-spacing: 0; }
+#chrome .chrome-section b { color: #fff; }
+#chrome .chrome-section.red { color: var(--c-red); } #chrome .chrome-section.blue { color: var(--c-blue); } #chrome .chrome-section.green { color: var(--c-green); }
+#chrome .chrome-section.red b { background: var(--c-red); } #chrome .chrome-section.blue b { background: var(--c-blue); } #chrome .chrome-section.green b { background: var(--c-green); }
+#chrome .chrome-section.yellow { color: var(--c-yellow); } #chrome .chrome-section.yellow b { background: var(--c-yellow); }

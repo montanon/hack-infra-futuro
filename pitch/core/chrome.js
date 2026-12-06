@@ -2,7 +2,9 @@
    start hint, help overlay, hidden cursor when idle. Lives outside the stage. */
 (function () {
   "use strict";
-  var U = Pitch.util, bar, segs = [], counter, hint, help, idle = 0;
+  var U = Pitch.util, bar, segs = [], counter, section, hint, help, idle = 0;
+  /* The story's four parts, one chip per scene (notes.js `section_es`): problem, solution (with the demo), what sets us apart, what comes next. */
+  var PARTS = { "El problema": ["1", "red"], "La solución": ["2", "green"], "Lo que nos diferencia": ["3", "blue"], "Qué sigue": ["4", "yellow"] };
 
   var HELP = [
     ["→  Espacio  Enter", "siguiente (avanza al próximo punto o escena)"],
@@ -29,6 +31,8 @@
       s.addEventListener("click", function (ev) { ev.stopPropagation(); Pitch.go(i, undefined, true); });
     });
     counter = U.el("div", { class: "pg-count" }, c);
+    if (Pitch.brand) Pitch.brand(c, "chrome-brand");
+    section = U.el("div", { class: "chrome-section" }, c);
     hint = U.el("div", { class: "hint", text: "Pulsa → o haz clic para comenzar · ? ayuda" }, c);
     help = U.el("div", { class: "help", style: "display:none" }, c);
     U.el("h2", { text: "Atajos" }, help);
@@ -44,6 +48,9 @@
   function update(s) {
     if (!s || !segs.length) return;
     counter.textContent = s.index + 1 + " / " + s.total;
+    var d = Pitch.list()[s.index], n = d && Pitch.data.notes.scenes[d.id], sec = n && n.section_es, part = sec && PARTS[sec];
+    section.style.display = part ? "" : "none";
+    if (part) { section.className = "chrome-section " + part[1]; section.innerHTML = "<b>" + part[0] + "</b>" + sec; }
     segs.forEach(function (el, i) {
       el.style.transform = "scaleX(" + (i < s.index ? 1 : i === s.index ? U.clamp(s.t / s.length, 0, 1) : 0) + ")";
     });
