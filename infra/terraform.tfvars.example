@@ -2,8 +2,7 @@
 domain_name = "territoria.hedgie.cl"
 
 # apps = {
-#   platform = { priority = 10 }
-#   citizen  = { priority = 20 }
+#   platform = { priority = 10, subdomain = "" }
 # }
 # app_desired_count = 1
 # image_tag         = "latest"

@@ -5,7 +5,7 @@
 !alembic.ini
 !README.md
 !packages/db/**
-!apps/*/api/**
+!apps/platform/api/**
 # platform-web builds with the repo root as context and needs its own tree plus the map dataset
 !apps/platform/web/**
 !packages/map-data/**

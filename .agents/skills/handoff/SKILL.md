@@ -28,4 +28,4 @@ description: Write a session hand-off so another person or agent can resume the 
    ```
 
 3. Comment the hand-off link on each Linear issue still in progress (`save_comment`).
-4. Commit it on the working branch or in its own PR. Never include secrets or personal data.
+4. Commit it on the working branch or in its own PR. Never include secrets.
