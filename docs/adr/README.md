@@ -26,6 +26,7 @@
 | [0021](0021-shared-frontend-foundation.md) | Share one frontend foundation between the web apps, and keep each app's src/ in levels | Proposed |
 | [0022](0022-run-only-the-platform-app-park-citizen.md) | Run only the platform app; park the citizen app in archive/citizen | Accepted |
 | [0024](0024-all-project-data-is-public.md) | Treat all project data as public; drop the customer-data ban | Accepted |
+| [0025](0025-expediente-artifacts-committed-not-mined-at-runtime.md) | Commit mined expediente artifacts; never parse PDFs at runtime | Proposed |
 <!-- adr-index:end -->
 
 Partial overrides: **0018** lifts 0007's "Lean proofs are out of scope" for the SEIA workflow
