@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from sqlmodel import col
 
 from hif_db.models import (
+    Comuna,
     Expediente,
     ExpedienteComuna,
     ImportRun,
@@ -242,3 +243,49 @@ def test_a_comuna_is_found_by_its_name_nationally(session: Session) -> None:
     assert found is not None
     assert found.cut == "05101"
     assert comunas.by_name_key("atlantis") is None
+
+
+def test_a_point_is_placed_in_the_comuna_that_covers_it(session: Session) -> None:
+    seed_territory(session)
+    comunas = ComunaRepository(session)
+
+    assert _cut(comunas.containing(-70.65, -33.45)) == "13101"
+    assert _cut(comunas.containing(-70.52, -33.38)) == "13114"
+    assert comunas.containing(-75.0, -20.0) is None  # the sea
+
+
+def _cut(comuna: Comuna | None) -> str | None:
+    return comuna.cut if comuna is not None else None
+
+
+def test_a_point_out_of_range_is_refused(session: Session) -> None:
+    with pytest.raises(ValueError, match="latitude"):
+        ComunaRepository(session).containing(-70.6, -91.0)
+
+
+# ── near a point ────────────────────────────────────────────────────────────────
+
+
+def _at(lon: float, lat: float) -> dict[str, object]:
+    return {"location": f"SRID=4326;POINT({lon} {lat})", "location_quality": "surveyed"}
+
+
+def test_expedientes_near_a_point_come_nearest_first_with_distances(session: Session) -> None:
+    repo = ExpedienteRepository(session)
+    p = project(session, "seia:near")
+    repo.upsert_many(
+        [
+            expediente(1, p, **_at(-70.65, -33.45)),
+            expediente(2, p, **_at(-70.65, -33.46), instrument="EIA"),
+            expediente(3, p, **_at(-71.62, -33.05)),  # Valparaíso, about 100 km away
+            expediente(4, p),  # no location
+        ]
+    )
+
+    near = repo.near(-70.65, -33.45, 5_000, limit=10)
+    eia = repo.near(-70.65, -33.45, 5_000, where=ExpedienteFilter(instrument="EIA"), limit=10)
+
+    assert [(e.seia_id, round(d, -1)) for e, d in near] == [(1, 0.0), (2, 1110.0)]
+    assert [e.seia_id for e, _ in eia] == [2]
+    with pytest.raises(ValueError, match="limit"):
+        repo.near(-70.65, -33.45, 5_000, limit=501)

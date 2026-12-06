@@ -1,14 +1,11 @@
-"""Repositories for regions, comunas and holidays (design §5.2).
-
-The point-in-comuna query waits for the spatial helpers (HIF-67, #50) to reach this stack, so the
-point and its checks are written once.
-"""
+"""Repositories for regions, comunas and holidays (design §5.2)."""
 
 from typing import ClassVar
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlmodel import col
 
+from hif_db import spatial
 from hif_db.models import Comuna, Holiday, Region
 from hif_db.repository import BaseRepository
 
@@ -21,6 +18,13 @@ class RegionRepository(BaseRepository[Region]):
 class ComunaRepository(BaseRepository[Comuna]):
     model = Comuna
     natural_key: ClassVar[tuple[str, ...]] = ("cut",)
+
+    def containing(self, lon: float, lat: float) -> Comuna | None:
+        """The comuna whose outline covers the point (its border included), or None outside every comuna.
+        Two comunas share a border: a point on it gets the lower code, so the answer is stable."""
+        spatial.check_point(lon, lat)
+        covers = func.ST_Covers(col(Comuna.geom), spatial.planar_point(lon, lat))
+        return self.session.scalars(select(Comuna).where(covers).order_by(col(Comuna.cut)).limit(1)).first()
 
     def by_name_key(self, name_key: str) -> Comuna | None:
         """The comuna with this normalised name, matched across the whole country: the 345 INE names are

@@ -1,19 +1,17 @@
-"""Repositories for projects and expedientes (design §5.4), with the list queries the apps need.
-
-"Expedientes near a point" waits for the spatial helpers (HIF-67, #50) to reach this stack.
-"""
+"""Repositories for projects and expedientes (design §5.4), with the list queries the apps need."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 from typing import Any, ClassVar
 
-from sqlalchemy import Select, exists, select
+from sqlalchemy import ColumnElement, exists, select
 from sqlmodel import col
 
 from hif_db.models import Comuna, Expediente, ExpedienteComuna, ExpedienteLink, Project, Typology
 from hif_db.models.project import INSTRUMENTS, LISTING_STATUSES
 from hif_db.repository import BaseRepository
+from hif_db.spatial_repository import SpatialRepository
 
 MAX_PAGE = 500
 
@@ -41,22 +39,27 @@ class ExpedienteFilter:
         if self.filed_from and self.filed_to and self.filed_from > self.filed_to:
             raise ValueError(f"filed_from ({self.filed_from}) is after filed_to ({self.filed_to})")
 
-    def apply(self, stmt: Select[Any]) -> Select[Any]:
+    def conditions(self) -> list[ColumnElement[bool]]:
+        """The filter as WHERE conditions, after checking it."""
+        self.check()
+        found: list[ColumnElement[bool]] = []
         if self.listing_statuses:
-            stmt = stmt.where(col(Expediente.listing_status).in_(self.listing_statuses))
+            found.append(col(Expediente.listing_status).in_(self.listing_statuses))
         if self.instrument is not None:
-            stmt = stmt.where(col(Expediente.instrument) == self.instrument)
+            found.append(col(Expediente.instrument) == self.instrument)
         if self.filed_from is not None:
-            stmt = stmt.where(col(Expediente.filed_on) >= self.filed_from)
+            found.append(col(Expediente.filed_on) >= self.filed_from)
         if self.filed_to is not None:
-            stmt = stmt.where(col(Expediente.filed_on) <= self.filed_to)
-        return stmt
+            found.append(col(Expediente.filed_on) <= self.filed_to)
+        return found
 
 
-class ExpedienteRepository(BaseRepository[Expediente]):
-    """``project_id`` is insert-only: a merge re-points an expediente, and a re-import must not undo it."""
+class ExpedienteRepository(SpatialRepository[Expediente]):
+    """``project_id`` is insert-only: projects merge by pointing one at the other, so an expediente's
+    project never changes, whatever a later import computes."""
 
     model = Expediente
+    geo_column: ClassVar[str] = "location"
     natural_key: ClassVar[tuple[str, ...]] = ("seia_id",)
     insert_only: ClassVar[frozenset[str]] = frozenset({"id", "created_at", "project_id"})
 
@@ -73,6 +76,20 @@ class ExpedienteRepository(BaseRepository[Expediente]):
         )
         return self._list(inside, where, limit, offset)
 
+    def near(
+        self,
+        lon: float,
+        lat: float,
+        radius_m: float,
+        *,
+        where: ExpedienteFilter = ExpedienteFilter(),
+        limit: int,
+    ) -> list[tuple[Expediente, float]]:
+        """Expedientes located within ``radius_m`` metres, nearest first, with their distance in metres.
+        One without a location is never near anything."""
+        _check_page(limit, 0)
+        return self.within_radius(lon, lat, radius_m, limit=limit, where=where.conditions())
+
     def in_region(
         self, code: int, *, where: ExpedienteFilter = ExpedienteFilter(), limit: int, offset: int = 0
     ) -> list[Expediente]:
@@ -85,15 +102,18 @@ class ExpedienteRepository(BaseRepository[Expediente]):
         return self._list(inside, where, limit, offset)
 
     def _list(self, inside: Any, where: ExpedienteFilter, limit: int, offset: int) -> list[Expediente]:
-        if not 1 <= limit <= MAX_PAGE:
-            raise ValueError(f"limit must be within 1..{MAX_PAGE}, got {limit}")
-        if offset < 0:
-            raise ValueError(f"offset must not be negative, got {offset}")
-        where.check()
-        stmt = where.apply(select(Expediente).where(inside))
+        _check_page(limit, offset)
+        stmt = select(Expediente).where(inside, *where.conditions())
         stmt = stmt.order_by(col(Expediente.filed_on).desc().nulls_last(), col(Expediente.id))
         stmt = stmt.limit(limit).offset(offset)
         return list(self.session.scalars(stmt))
+
+
+def _check_page(limit: int, offset: int) -> None:
+    if not 1 <= limit <= MAX_PAGE:
+        raise ValueError(f"limit must be within 1..{MAX_PAGE}, got {limit}")
+    if offset < 0:
+        raise ValueError(f"offset must not be negative, got {offset}")
 
 
 class ExpedienteComunaRepository(BaseRepository[ExpedienteComuna]):
