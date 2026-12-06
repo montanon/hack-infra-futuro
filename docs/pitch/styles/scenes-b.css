@@ -1,0 +1,37 @@
+/* Scenes 5-8 (solution, savings, demo, close) */
+.bracket { height: 60px; border-top: 4px solid var(--c-yellow); padding-top: 10px; text-align: center; font-size: var(--text-sm); color: var(--c-yellow); }
+.solution-caption { left: 110px; right: 110px; bottom: 110px; font-size: var(--text-md); text-align: center; color: var(--c-fg); }
+/* Scene 6 */
+.formula { left: 110px; top: 190px; font-family: var(--font-display); font-weight: var(--weight-bold); font-size: 104px; display: flex; gap: 32px; align-items: baseline; }
+.formula span { display: inline-block; }
+.card.input { top: 350px; width: 540px; height: 280px; padding: 14px 24px; }
+.card.input .sym { font-family: var(--font-display); font-size: 56px; font-weight: var(--weight-bold); line-height: 1.1; }
+.card.input .val { font-size: 58px; margin: 6px 0 4px; white-space: nowrap; }
+.card.input .note { min-height: 66px; }
+.bridge { left: 110px; top: 652px; font-size: var(--text-md); white-space: nowrap; }
+.bridge b { font-size: var(--text-lg); }
+.scen { left: 110px; right: 110px; height: 80px; }
+.scen > * { position: absolute; }
+.scen-q { left: 0; top: 4px; width: 620px; font-size: var(--text-md); line-height: 1.15; }
+.scen-q .note { display: block; }
+.scen-track { left: 640px; top: 14px; width: 800px; height: 44px; border-radius: 10px; background: var(--c-line); overflow: hidden; }
+.scen-track i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--c-green); border-radius: 10px; }
+.scen-val { left: 1460px; top: 10px; font-size: var(--text-md); white-space: nowrap; }
+/* Scene 7 */
+.demo-frame { left: 110px; top: 200px; width: 1200px; height: 675px; border: 3px solid var(--c-line); border-radius: var(--radius); overflow: hidden; background: var(--c-bg); box-shadow: var(--glow); }
+.demo-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.demo-list { left: 1350px; top: 200px; width: 460px; display: flex; flex-direction: column; gap: 18px; }
+.demo-item { padding: 14px 18px; border-left: 6px solid var(--c-line); opacity: 0.5; }
+.demo-item.on { opacity: 1; border-color: var(--c-green); background: var(--c-surface); }
+.demo-item b { display: block; font-size: var(--text-md); margin-bottom: 4px; }
+.demo-item .note { font-size: var(--text-sm); }
+.demo-tag { right: 110px; top: 78px; }
+/* Scene 8 */
+.close-line { top: 247px; height: 6px; border-radius: 3px; background: var(--c-yellow); box-shadow: 0 0 30px var(--c-yellow); opacity: 0; }
+.close-kicker { left: 110px; right: 110px; top: 300px; font-size: var(--text-md); color: var(--c-muted); text-align: center; }
+.close-kicker b { color: var(--c-red); }
+.close-main { left: 160px; right: 160px; top: 390px; font-family: var(--font-display); font-weight: var(--weight-bold); font-size: 76px; line-height: 1.12; text-align: center; }
+.close-sub { left: 160px; right: 160px; top: 620px; font-size: var(--text-md); text-align: center; color: var(--c-muted); }
+.close-sub b { color: var(--c-green); }
+.close-ask { left: 360px; right: 360px; top: 770px; text-align: center; border-color: var(--c-yellow); padding: 22px 30px; }
+.close-ask-text { font-size: var(--text-lg); font-weight: var(--weight-bold); margin-top: 10px; line-height: 1.15; }

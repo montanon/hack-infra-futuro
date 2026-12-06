@@ -1,0 +1,9 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--c-bg); color: var(--c-fg);
+  font-family: var(--font-body); font-size: var(--text-sm); -webkit-font-smoothing: antialiased; }
+body.idle { cursor: none; }
+body.blackout::after { content: ""; position: fixed; inset: 0; background: var(--c-black); z-index: 99; }
+h1, h2, h3, p { margin: 0; }
+b, strong { font-weight: var(--weight-bold); }
+.num { font-variant-numeric: tabular-nums; font-family: var(--font-display); font-weight: var(--weight-bold); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
