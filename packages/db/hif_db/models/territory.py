@@ -69,7 +69,7 @@ class Holiday(Timestamped, table=True):
         CheckConstraint("(scope = 'national') = (region_code IS NULL)", name="scope_region"),
     )
 
-    id: int | None = id_field()
+    id: int = id_field()  # set by the database at flush; never read before
     day: date
     name: str
     scope: str = Field(max_length=10)

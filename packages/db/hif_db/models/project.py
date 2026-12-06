@@ -65,7 +65,7 @@ class Project(Timestamped, table=True):
         CheckConstraint("merged_into_id <> id", name="not_merged_into_self"),
     )
 
-    id: int | None = id_field()
+    id: int = id_field()  # set by the database at flush; never read before
     key: str = Field(max_length=120)
     name: str
     merged_into_id: int | None = fk_field("project.id", nullable=True)
@@ -91,7 +91,7 @@ class Expediente(Timestamped, table=True):
     )
     model_config = ConfigDict(arbitrary_types_allowed=True)  # type: ignore[assignment]  # geography values are WKBElement
 
-    id: int | None = id_field()
+    id: int = id_field()  # set by the database at flush; never read before
     project_id: int = fk_field("project.id")
     seia_id: int | None = Field(default=None, sa_type=BigInteger, description="e-SEIA id_expediente (exceeds int4).")
     origin: str = Field(default="seia", max_length=10)
@@ -138,7 +138,7 @@ class ExpedienteLink(Timestamped, table=True):
         CheckConstraint("from_expediente_id <> to_expediente_id", name="not_self"),
     )
 
-    id: int | None = id_field()
+    id: int = id_field()  # set by the database at flush; never read before
     from_expediente_id: int = fk_field("expediente.id")
     to_expediente_id: int = fk_field("expediente.id")
     kind: str = Field(max_length=20)
@@ -153,7 +153,7 @@ class Typology(Timestamped, table=True):
         CheckConstraint("valid_to IS NULL OR valid_to > valid_from", name="validity"),
     )
 
-    id: int | None = id_field()
+    id: int = id_field()  # set by the database at flush; never read before
     code: str = Field(max_length=10)
     regulation: str = Field(max_length=20)
     title: str

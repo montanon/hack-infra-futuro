@@ -82,5 +82,5 @@ def hex_sha256(column: str = "content_sha256") -> CheckConstraint:
 
 
 class Timestamped(SQLModel):
-    created_at: datetime | None = created_at_field()
-    updated_at: datetime | None = updated_at_field()
+    created_at: datetime = created_at_field()  # server default
+    updated_at: datetime = updated_at_field()  # server default

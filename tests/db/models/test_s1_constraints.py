@@ -118,7 +118,6 @@ def test_an_expediente_link_cannot_point_to_itself(session: Session, project: Pr
     e = expediente(project)
     session.add(e)
     session.flush()
-    assert e.id is not None
     rejects(session, ExpedienteLink(from_expediente_id=e.id, to_expediente_id=e.id, kind="modification_of"))
 
 
@@ -157,7 +156,6 @@ def test_expediente_comuna_is_unique_per_basis(session: Session, project: Projec
     e = expediente(project)
     session.add(e)
     session.flush()
-    assert e.id is not None
     session.add_all(
         [
             ExpedienteComuna(expediente_id=e.id, comuna_cut="13101", basis="listed"),
@@ -183,7 +181,6 @@ def test_one_alias_per_scheme(session: Session) -> None:
     org = Organization(slug="seremi-ma-rm", name="SEREMI Medio Ambiente RM", kind="agency")
     session.add(org)
     session.flush()
-    assert org.id is not None
     session.add(OrganizationAlias(organization_id=org.id, scheme="gold-st5", alias="seremi_ma"))
     session.flush()
     rejects(session, OrganizationAlias(organization_id=org.id, scheme="gold-st5", alias="seremi_ma"))
@@ -193,11 +190,9 @@ def test_source_record_key_and_hash(session: Session) -> None:
     src = DataSource(slug="synthetic", title="Synthetic", kind="file")
     session.add(src)
     session.flush()
-    assert src.id is not None
     run = ImportRun(data_source_id=src.id, adapter_version="1")
     session.add(run)
     session.flush()
-    assert run.id is not None
 
     source_id, run_id = src.id, run.id
 
@@ -258,7 +253,6 @@ def test_import_run_counts_are_non_negative(session: Session) -> None:
     src = DataSource(slug="counts", title="Counts", kind="file")
     session.add(src)
     session.flush()
-    assert src.id is not None
     for field in ("inserted", "updated", "unchanged", "rejected"):
         rejects(session, ImportRun.model_validate({"data_source_id": src.id, "adapter_version": "1", field: -1}))
 
@@ -267,11 +261,9 @@ def test_source_record_entity_key(session: Session) -> None:
     src = DataSource(slug="ent", title="Ent", kind="file")
     session.add(src)
     session.flush()
-    assert src.id is not None
     run = ImportRun(data_source_id=src.id, adapter_version="1")
     session.add(run)
     session.flush()
-    assert run.id is not None
     rec = SourceRecord(
         data_source_id=src.id,
         source_ref="r",
@@ -282,7 +274,6 @@ def test_source_record_entity_key(session: Session) -> None:
     )
     session.add(rec)
     session.flush()
-    assert rec.id is not None
     session.add(SourceRecordEntity(source_record_id=rec.id, entity_type="comuna", entity_key="13101"))
     session.flush()
     rejects(session, SourceRecordEntity(source_record_id=rec.id, entity_type="comuna", entity_key="13101"))
@@ -292,8 +283,6 @@ def test_expediente_link_key_and_kind(session: Session, project: Project) -> Non
     a, b = expediente(project, seia_id=1), expediente(project, seia_id=2)
     session.add_all([a, b])
     session.flush()
-    assert a.id is not None
-    assert b.id is not None
     session.add(ExpedienteLink(from_expediente_id=a.id, to_expediente_id=b.id, kind="modification_of"))
     session.flush()
     rejects(session, ExpedienteLink(from_expediente_id=a.id, to_expediente_id=b.id, kind="modification_of"))
@@ -332,7 +321,5 @@ def test_a_draft_links_to_the_expediente_it_became(session: Session, project: Pr
     filed = expediente(project, seia_id=555)
     session.add_all([draft, filed])
     session.flush()
-    assert draft.id is not None
-    assert filed.id is not None
     session.add(ExpedienteLink(from_expediente_id=draft.id, to_expediente_id=filed.id, kind="filed_as"))
     session.flush()

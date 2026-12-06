@@ -23,7 +23,7 @@ class DataSource(Timestamped, table=True):
     __tablename__ = "data_source"
     __table_args__ = (UniqueConstraint("slug"), one_of("kind", SOURCE_KINDS, "kind"))
 
-    id: int | None = id_field()
+    id: int = id_field()  # set by the database at flush; never read before
     slug: str = Field(max_length=100)
     title: str
     kind: str = Field(max_length=20)
@@ -41,11 +41,11 @@ class ImportRun(Timestamped, table=True):
         Index(None, "data_source_id", "started_at"),
     )
 
-    id: int | None = id_field()
+    id: int = id_field()  # set by the database at flush; never read before
     data_source_id: int = fk_field("data_source.id")
     adapter_version: str = Field(max_length=40)
     status: str = Field(default="running", max_length=10)
-    started_at: datetime | None = Field(
+    started_at: datetime = Field(  # server default
         default=None,
         sa_type=DateTime(timezone=True),
         sa_column_kwargs={"server_default": func.now(), "nullable": False},
@@ -66,7 +66,7 @@ class SourceRecord(Timestamped, table=True):
     __tablename__ = "source_record"
     __table_args__ = (UniqueConstraint("data_source_id", "source_ref"), hex_sha256("payload_sha256"))
 
-    id: int | None = id_field()
+    id: int = id_field()  # set by the database at flush; never read before
     data_source_id: int = fk_field("data_source.id")
     source_ref: str
     payload: dict[str, Any] = Field(
@@ -90,7 +90,7 @@ class SourceRecordEntity(Timestamped, table=True):
         Index(None, "entity_type", "entity_key"),
     )
 
-    id: int | None = id_field()
+    id: int = id_field()  # set by the database at flush; never read before
     source_record_id: int = fk_field("source_record.id")
     entity_type: str = Field(max_length=63)
     entity_key: str = Field(sa_type=Text)

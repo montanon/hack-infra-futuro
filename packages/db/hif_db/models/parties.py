@@ -42,7 +42,7 @@ class Organization(Timestamped, table=True):
         CheckConstraint("rut ~ '^[0-9]{7,8}-[0-9K]$'", name="rut_format"),
     )
 
-    id: int | None = id_field()
+    id: int = id_field()  # set by the database at flush; never read before
     slug: str = Field(max_length=100)
     name: str
     kind: str = Field(max_length=30)
@@ -60,7 +60,7 @@ class OrganizationAlias(Timestamped, table=True):
     __tablename__ = "organization_alias"
     __table_args__ = (UniqueConstraint("scheme", "alias"),)
 
-    id: int | None = id_field()
+    id: int = id_field()  # set by the database at flush; never read before
     organization_id: int = fk_field("organization.id")
     scheme: str = Field(max_length=40)
     alias: str
