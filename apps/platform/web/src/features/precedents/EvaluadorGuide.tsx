@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Heading, Spinner, Stack, Text } from "@hif/web/ui";
 
 import { AgentBrief } from "./AgentBrief";
+import { EvaluadorAgentReview } from "./EvaluadorAgentReview";
 import { useDispositions } from "./dispositions";
 import fixtureJson from "./fixture.json";
 import { FilingOutline } from "./FilingOutline";
@@ -72,6 +73,9 @@ export function EvaluadorGuide({ fixture = FIXTURE, prepareMs = PREPARE_MS }: Ev
         {ready ? (
           <div className="hif-guide__sections">
             <ReceivedFiling fixture={fixture} submission={submission} />
+            {submission !== null && (
+              <EvaluadorAgentReview fixture={fixture} submission={submission} />
+            )}
             <AgentBrief fixture={fixture} />
             <FilingOutline fixture={fixture} mode="evaluador" dispositions={dispositions} />
           </div>
