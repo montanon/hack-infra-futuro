@@ -7,9 +7,12 @@ import type { Chapter, Finding, PrecedentsFixture } from "./types";
 
 export const ICSARA_DRAFT_SLOT = "hif.precedentes.icsara-draft.v1";
 
-/** What the evaluador did with one proposed observation; absent means undecided. */
+/**
+ * What the evaluador did with one proposed observation; absent means undecided. "pendiente" is an
+ * undecided proposal the evaluador edited: the edit is kept, nothing is included.
+ */
 export interface DraftChoice {
-  state: "incluida" | "descartada";
+  state: "incluida" | "descartada" | "pendiente";
   /** The evaluador's edited text; absent keeps the agent's draft. */
   text?: string;
 }
@@ -44,6 +47,24 @@ export function draftChapters(fixture: PrecedentsFixture): DraftChapter[] {
 export const draftText = (f: Finding, choice: DraftChoice | undefined): string =>
   choice?.text ?? f.icsara_draft ?? "";
 
+/** The choice with `state`, keeping an edit; with no edit to keep, undecided means no entry. */
+export function withState(
+  choice: DraftChoice | undefined,
+  state: DraftChoice["state"]
+): DraftChoice | null {
+  const text = choice?.text;
+  if (text === undefined) return state === "pendiente" ? null : { state };
+  return { state, text };
+}
+
+/** Saving an edit: trimmed; an empty edit falls back to the agent's draft. Never includes. */
+export function saveEdit(choice: DraftChoice | undefined, edited: string): DraftChoice | null {
+  const text = edited.trim();
+  const state = choice?.state ?? "pendiente";
+  if (text === "") return withState(undefined, state);
+  return { state, text };
+}
+
 export function includedCount(chapters: DraftChapter[], choices: DraftChoices): number {
   return chapters.flatMap((c) => c.findings).filter((f) => choices[f.id]?.state === "incluida")
     .length;
@@ -67,7 +88,7 @@ export function draftClipboardText(chapters: DraftChapter[], choices: DraftChoic
 function parseChoice(value: unknown): DraftChoice | null {
   if (typeof value !== "object" || value === null) return null;
   const v = value as Record<string, unknown>;
-  if (v.state !== "incluida" && v.state !== "descartada") return null;
+  if (v.state !== "incluida" && v.state !== "descartada" && v.state !== "pendiente") return null;
   return typeof v.text === "string" ? { state: v.state, text: v.text } : { state: v.state };
 }
 

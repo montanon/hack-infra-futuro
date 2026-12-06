@@ -12,6 +12,8 @@ import {
   draftChapters,
   draftClipboardText,
   draftText,
+  saveEdit,
+  withState,
   includedCount,
   useDraftChoices,
   type DraftChoice,
@@ -57,7 +59,7 @@ function CardActions({ text, choice, editing, setEditing, onChoose }: ActionsPro
           size="sm"
           variant="primary"
           onClick={() => {
-            onChoose({ state: choice?.state ?? "incluida", text: editing });
+            onChoose(saveEdit(choice, editing));
             setEditing(null);
           }}
         >
@@ -72,7 +74,7 @@ function CardActions({ text, choice, editing, setEditing, onChoose }: ActionsPro
             size="sm"
             variant="ghost"
             onClick={() => {
-              onChoose(null);
+              onChoose(withState(choice, "pendiente"));
             }}
           >
             Deshacer
@@ -105,7 +107,7 @@ function CardActions({ text, choice, editing, setEditing, onChoose }: ActionsPro
           size="sm"
           variant="ghost"
           onClick={() => {
-            onChoose({ state: "descartada" });
+            onChoose(withState(choice, "descartada"));
           }}
         >
           Descartar
@@ -127,7 +129,7 @@ function DraftCard({ finding, choice, declared, onChoose }: CardProps) {
           size="sm"
           variant="ghost"
           onClick={() => {
-            onChoose(null);
+            onChoose(withState(choice, "pendiente"));
           }}
         >
           Deshacer
@@ -179,7 +181,7 @@ export function EvaluadorAgentReview({ fixture, submission }: Props) {
   const queue = useFieldReview();
   const { choices, choose } = useDraftChoices();
   const [started, setStarted] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"no" | "si" | "error">("no");
   const chapters = draftChapters(fixture);
   const n = includedCount(chapters, choices);
   const precedent = usedPrecedentName(fixture);
@@ -199,9 +201,14 @@ export function EvaluadorAgentReview({ fixture, submission }: Props) {
   const copy = () => {
     const clip = typeof navigator === "undefined" ? undefined : navigator.clipboard;
     if (clip === undefined) return;
-    void clip.writeText(draftClipboardText(chapters, choices)).then(() => {
-      setCopied(true);
-    });
+    clip.writeText(draftClipboardText(chapters, choices)).then(
+      () => {
+        setCopied("si");
+      },
+      () => {
+        setCopied("error");
+      }
+    );
   };
 
   return (
@@ -244,6 +251,7 @@ export function EvaluadorAgentReview({ fixture, submission }: Props) {
                         declared={submission.dispositions[f.id]}
                         onChoose={(c) => {
                           choose(f.id, c);
+                          setCopied("no");
                         }}
                       />
                     ))}
@@ -261,7 +269,11 @@ export function EvaluadorAgentReview({ fixture, submission }: Props) {
             ICSARA
           </span>
           <Button size="sm" variant="secondary" onClick={copy} disabled={n === 0}>
-            {copied ? "Copiado" : "Copiar borrador del ICSARA"}
+            {copied === "si"
+              ? "Copiado"
+              : copied === "error"
+                ? "No se pudo copiar"
+                : "Copiar borrador del ICSARA"}
           </Button>
           <span className="hif-agent-review__muted">
             Borrador propuesto por un agente a partir de lo que el SEA pidió a {precedent}. No es un
