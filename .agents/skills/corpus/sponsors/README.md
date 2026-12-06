@@ -11,6 +11,7 @@ endpoint. When the file and the live docs disagree, the live docs win: update th
 | Croma | Government-data API and MCP for agents: auth, Chilean sources, endpoints, Extract, agent Browser, credit costs, starter repos | official | [croma.md](croma.md) |
 | ElevenLabs, Firecrawl, Wispr Flow, Markip | Perks for everyone and developer docs | official | [others.md](others.md) |
 | Flyra | **Not a current sponsor.** Field-service CRM: REST API, named actions, MCP server (kept for reference) | official | [flyra.md](flyra.md) |
+| Velum Labs: Inkling 2 Mini API | Velum Labs' hackathon model API (Inkling 2 Mini): base URL, auth, routes, limits, and our client in the platform API | official | [velum.md](velum.md) |
 
 ## Rules for any sponsor integration
 

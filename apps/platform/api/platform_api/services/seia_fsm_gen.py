@@ -1,4 +1,4 @@
-# GENERATED from formal/lean (sha256 fb6598d7937d90b742984a288848cc39347a771f4b22040681f3afa36d4f22ba) by scripts/gen_fsm.py.
+# GENERATED from formal/lean (sha256 f4540dec5a6d7bac3411fec8779ef692dcd8743c7cfb525483188fa4e5507d0d) by scripts/gen_fsm.py.
 # Do not edit: change the Lean table and run `make gen-fsm` (ADR-0018).
 """The SEIA workflow kernel, generated from the Lean transition table (ADR-0018)."""
 
@@ -61,6 +61,19 @@ class State(StrEnum):
     RCA_FIRM_UNFAVOURABLE = "rca_firm_unfavourable"
     RCA_FIRM_FAVOURABLE = "rca_firm_favourable"
     DEEMED_APPROVED = "deemed_approved"
+    EXECUTING = "executing"
+    LAPSE_VERIFIED = "lapse_verified"
+    RCA_LAPSED = "rca_lapsed"
+    REVISION_UNDERWAY = "revision_underway"
+    PROVISIONALLY_SUSPENDED = "provisionally_suspended"
+    SANCTION_PROCEDURE = "sanction_procedure"
+    PROGRAMME_FILED = "programme_filed"
+    PROGRAMME_RUNNING = "programme_running"
+    SANCTION_IMPOSED = "sanction_imposed"
+    SANCTION_CHALLENGED = "sanction_challenged"
+    CLOSURE_IN_CONSULTA = "closure_in_consulta"
+    REVOCATION_IN_CONSULTA = "revocation_in_consulta"
+    RCA_REVOKED = "rca_revoked"
 
 
 class Event(StrEnum):
@@ -134,6 +147,29 @@ class Event(StrEnum):
     FILE_ANEW = "file_anew"
     COURT_OF_APPEALS_RULES = "court_of_appeals_rules"
     REOPEN_AFTER_ANNULMENT = "reopen_after_annulment"
+    REPORT_EXECUTION_START = "report_execution_start"
+    REQUIRE_LAPSE_DECLARATION = "require_lapse_declaration"
+    DECLARE_LAPSE = "declare_lapse"
+    REQUEST_REVISION = "request_revision"
+    DECIDE_REVISION = "decide_revision"
+    INSPECT = "inspect"
+    ORDER_PROVISIONAL_SUSPENSION = "order_provisional_suspension"
+    LIFT_PROVISIONAL_SUSPENSION = "lift_provisional_suspension"
+    FORMULATE_CHARGES = "formulate_charges"
+    FILE_COMPLIANCE_PROGRAMME = "file_compliance_programme"
+    APPROVE_COMPLIANCE_PROGRAMME = "approve_compliance_programme"
+    REJECT_COMPLIANCE_PROGRAMME = "reject_compliance_programme"
+    DECLARE_PROGRAMME_MET = "declare_programme_met"
+    DECLARE_PROGRAMME_BREACHED = "declare_programme_breached"
+    IMPOSE_WARNING_OR_FINE = "impose_warning_or_fine"
+    ORDER_CLOSURE = "order_closure"
+    REVOKE_RCA = "revoke_rca"
+    CONSULTA_APPROVES = "consulta_approves"
+    CONSULTA_REJECTS = "consulta_rejects"
+    CLAIM_AGAINST_SMA = "claim_against_sma"
+    PAY_FINE_WITH_DISCOUNT = "pay_fine_with_discount"
+    TRIBUNAL_UPHOLDS_SANCTION = "tribunal_upholds_sanction"
+    TRIBUNAL_ANNULS_SANCTION = "tribunal_annuls_sanction"
 
 
 @dataclass(frozen=True)
@@ -157,11 +193,16 @@ class Rejection:
     legal_source: str | None
 
 
-TERMINAL: frozenset[State] = frozenset({State.INADMISSIBLE, State.RETURNED, State.WITHDRAWN})
+TERMINAL: frozenset[State] = frozenset(
+    {State.INADMISSIBLE, State.RETURNED, State.WITHDRAWN, State.RCA_LAPSED, State.RCA_REVOKED}
+)
 """Dead ends: no event moves the case on."""
 
 CLOCK_STOPPED: frozenset[State] = frozenset({State.AWAITING_ADENDA, State.NEW_PARTICIPATION_ROUND})
 """States in which the legal clock does not run."""
+
+KERNEL_SHA256: str = "f4540dec5a6d7bac3411fec8779ef692dcd8743c7cfb525483188fa4e5507d0d"
+"""The sha256 of the Lean sources this file was generated from; filled in by scripts/gen_fsm.py."""
 
 TABLE: tuple[Transition, ...] = (
     Transition(
@@ -929,6 +970,24 @@ TABLE: tuple[Transition, ...] = (
         False,
     ),
     Transition(
+        State.EXECUTING,
+        Event.GRANT_PAS_ENVIRONMENTAL,
+        Actor.OAECA,
+        State.EXECUTING,
+        "Ley 21.770 art. 4 a; RSEIA art. 108",
+        ("pas_requested", "pas_environmental_only", "rca_not_suspended"),
+        False,
+    ),
+    Transition(
+        State.EXECUTING,
+        Event.GRANT_PAS_MIXED,
+        Actor.OAECA,
+        State.EXECUTING,
+        "Ley 21.770 art. 4 a; RSEIA art. 108",
+        ("pas_requested", "pas_mixed", "rca_not_suspended"),
+        False,
+    ),
+    Transition(
         State.RCA_UNFAVOURABLE,
         Event.DENY_RELATED_PERMITS,
         Actor.OAECA,
@@ -1606,19 +1665,294 @@ TABLE: tuple[Transition, ...] = (
     Transition(
         State.RCA_FIRM_UNFAVOURABLE, Event.FILE_ANEW, Actor.TITULAR, State.TO_BE_FILED, "Ley 19.300 art. 21", (), False
     ),
+    Transition(
+        State.RCA_FIRM_FAVOURABLE,
+        Event.REPORT_EXECUTION_START,
+        Actor.TITULAR,
+        State.EXECUTING,
+        "Ley 19.300 art. 25 ter; RSEIA art. 73",
+        ("within_5_anos_of_notification",),
+        False,
+    ),
+    Transition(
+        State.RCA_FIRM_FAVOURABLE,
+        Event.REQUIRE_LAPSE_DECLARATION,
+        Actor.SMA,
+        State.LAPSE_VERIFIED,
+        "Ley 19.300 art. 25 ter; RSEIA art. 73; LOSMA art. 3 l",
+        ("five_anos_without_execution",),
+        False,
+    ),
+    Transition(
+        State.DEEMED_APPROVED,
+        Event.REPORT_EXECUTION_START,
+        Actor.TITULAR,
+        State.EXECUTING,
+        "Ley 19.300 art. 25 ter; RSEIA art. 73",
+        ("within_5_anos_of_notification",),
+        False,
+    ),
+    Transition(
+        State.DEEMED_APPROVED,
+        Event.REQUIRE_LAPSE_DECLARATION,
+        Actor.SMA,
+        State.LAPSE_VERIFIED,
+        "Ley 19.300 art. 25 ter; RSEIA art. 73; LOSMA art. 3 l",
+        ("five_anos_without_execution",),
+        False,
+    ),
+    Transition(
+        State.EXECUTING,
+        Event.REQUIRE_LAPSE_DECLARATION,
+        Actor.SMA,
+        State.LAPSE_VERIFIED,
+        "LOSMA art. 3 l",
+        ("grave_repeated_infringements",),
+        False,
+    ),
+    Transition(
+        State.LAPSE_VERIFIED,
+        Event.DECLARE_LAPSE,
+        Actor.SEA,
+        State.RCA_LAPSED,
+        "Ley 19.300 art. 25 ter; RSEIA art. 73; LOSMA art. 3 l",
+        (),
+        False,
+    ),
+    Transition(
+        State.EXECUTING,
+        Event.REQUEST_REVISION,
+        Actor.SEA,
+        State.REVISION_UNDERWAY,
+        "Ley 19.300 art. 25 quinquies; RSEIA art. 74",
+        ("revision_grounds",),
+        False,
+    ),
+    Transition(
+        State.EXECUTING,
+        Event.REQUEST_REVISION,
+        Actor.TITULAR,
+        State.REVISION_UNDERWAY,
+        "Ley 19.300 art. 25 quinquies; RSEIA art. 74",
+        ("revision_grounds",),
+        False,
+    ),
+    Transition(
+        State.EXECUTING,
+        Event.REQUEST_REVISION,
+        Actor.SMA,
+        State.REVISION_UNDERWAY,
+        "Ley 19.300 art. 25 quinquies; RSEIA art. 74",
+        ("revision_grounds",),
+        False,
+    ),
+    Transition(
+        State.EXECUTING,
+        Event.REQUEST_REVISION,
+        Actor.CITIZEN,
+        State.REVISION_UNDERWAY,
+        "Ley 19.300 art. 25 quinquies; RSEIA art. 74",
+        ("revision_grounds", "actor_directly_affected"),
+        False,
+    ),
+    Transition(
+        State.REVISION_UNDERWAY,
+        Event.DECIDE_REVISION,
+        Actor.SEA,
+        State.EXECUTING,
+        "Ley 19.300 art. 25 quinquies; RSEIA art. 74",
+        ("revision_hearing_held",),
+        False,
+    ),
+    Transition(State.EXECUTING, Event.INSPECT, Actor.SMA, State.EXECUTING, "LOSMA arts. 24-26", (), False),
+    Transition(
+        State.EXECUTING,
+        Event.ORDER_PROVISIONAL_SUSPENSION,
+        Actor.SMA,
+        State.PROVISIONALLY_SUSPENDED,
+        "Ley 20.600 art. 17 N° 4",
+        ("tribunal_authorised",),
+        True,
+    ),
+    Transition(
+        State.PROVISIONALLY_SUSPENDED,
+        Event.LIFT_PROVISIONAL_SUSPENSION,
+        Actor.SMA,
+        State.EXECUTING,
+        "Ley 20.600 art. 17 N° 4",
+        (),
+        True,
+    ),
+    Transition(
+        State.EXECUTING,
+        Event.FORMULATE_CHARGES,
+        Actor.SMA,
+        State.SANCTION_PROCEDURE,
+        "LOSMA arts. 36, 37",
+        ("infringement_found", "within_3_anos_of_offence"),
+        False,
+    ),
+    Transition(
+        State.SANCTION_PROCEDURE,
+        Event.FILE_COMPLIANCE_PROGRAMME,
+        Actor.TITULAR,
+        State.PROGRAMME_FILED,
+        "LOSMA art. 42",
+        ("within_10_dias_of_charges", "programme_not_barred"),
+        False,
+    ),
+    Transition(
+        State.PROGRAMME_FILED,
+        Event.APPROVE_COMPLIANCE_PROGRAMME,
+        Actor.SMA,
+        State.PROGRAMME_RUNNING,
+        "LOSMA art. 42",
+        (),
+        False,
+    ),
+    Transition(
+        State.PROGRAMME_FILED,
+        Event.REJECT_COMPLIANCE_PROGRAMME,
+        Actor.SMA,
+        State.SANCTION_PROCEDURE,
+        "LOSMA art. 42",
+        (),
+        True,
+    ),
+    Transition(
+        State.PROGRAMME_RUNNING, Event.DECLARE_PROGRAMME_MET, Actor.SMA, State.EXECUTING, "LOSMA art. 42", (), False
+    ),
+    Transition(
+        State.PROGRAMME_RUNNING,
+        Event.DECLARE_PROGRAMME_BREACHED,
+        Actor.SMA,
+        State.SANCTION_PROCEDURE,
+        "LOSMA art. 42",
+        (),
+        False,
+    ),
+    Transition(
+        State.SANCTION_PROCEDURE,
+        Event.IMPOSE_WARNING_OR_FINE,
+        Actor.SMA,
+        State.SANCTION_IMPOSED,
+        "LOSMA arts. 38, 39",
+        (),
+        False,
+    ),
+    Transition(
+        State.SANCTION_PROCEDURE,
+        Event.ORDER_CLOSURE,
+        Actor.SMA,
+        State.CLOSURE_IN_CONSULTA,
+        "LOSMA arts. 38, 39; Ley 20.600 art. 17 N° 4",
+        ("class_grave_or_gravisima",),
+        False,
+    ),
+    Transition(
+        State.SANCTION_PROCEDURE,
+        Event.REVOKE_RCA,
+        Actor.SMA,
+        State.REVOCATION_IN_CONSULTA,
+        "LOSMA arts. 38, 39; Ley 20.600 art. 17 N° 4",
+        ("class_grave_or_gravisima",),
+        False,
+    ),
+    Transition(
+        State.CLOSURE_IN_CONSULTA,
+        Event.CONSULTA_APPROVES,
+        Actor.COURT,
+        State.SANCTION_IMPOSED,
+        "Ley 20.600 art. 17 N° 4",
+        (),
+        False,
+    ),
+    Transition(
+        State.REVOCATION_IN_CONSULTA,
+        Event.CONSULTA_APPROVES,
+        Actor.COURT,
+        State.RCA_REVOKED,
+        "Ley 20.600 art. 17 N° 4",
+        (),
+        False,
+    ),
+    Transition(
+        State.CLOSURE_IN_CONSULTA,
+        Event.CONSULTA_REJECTS,
+        Actor.COURT,
+        State.SANCTION_PROCEDURE,
+        "Ley 20.600 art. 17 N° 4",
+        (),
+        True,
+    ),
+    Transition(
+        State.REVOCATION_IN_CONSULTA,
+        Event.CONSULTA_REJECTS,
+        Actor.COURT,
+        State.SANCTION_PROCEDURE,
+        "Ley 20.600 art. 17 N° 4",
+        (),
+        True,
+    ),
+    Transition(
+        State.SANCTION_IMPOSED,
+        Event.CLAIM_AGAINST_SMA,
+        Actor.TITULAR,
+        State.SANCTION_CHALLENGED,
+        "LOSMA art. 56",
+        ("within_15_dias_habiles_of_sanction",),
+        False,
+    ),
+    Transition(
+        State.SANCTION_IMPOSED,
+        Event.PAY_FINE_WITH_DISCOUNT,
+        Actor.TITULAR,
+        State.EXECUTING,
+        "LOSMA art. 56",
+        ("within_5_dias_habiles_of_sanction", "sanction_is_fine"),
+        True,
+    ),
+    Transition(
+        State.SANCTION_IMPOSED,
+        Event.BECOMES_FIRM,
+        Actor.CLOCK,
+        State.EXECUTING,
+        "LOSMA art. 56",
+        ("court_period_lapsed",),
+        True,
+    ),
+    Transition(
+        State.SANCTION_CHALLENGED,
+        Event.TRIBUNAL_UPHOLDS_SANCTION,
+        Actor.COURT,
+        State.EXECUTING,
+        "LOSMA art. 56",
+        (),
+        True,
+    ),
+    Transition(
+        State.SANCTION_CHALLENGED,
+        Event.TRIBUNAL_ANNULS_SANCTION,
+        Actor.COURT,
+        State.EXECUTING,
+        "LOSMA art. 56",
+        (),
+        True,
+    ),
 )
 
 
-def transition(state: State, event: Event, actor: Actor, facts: frozenset[str] = frozenset()) -> State | Rejection:
+def step(state: State, event: Event, actor: Actor, facts: frozenset[str] = frozenset()) -> Transition | Rejection:
     """One step, as `Seia.step` in Lean: the row matching state, event and actor whose guards all hold.
 
-    `facts` are the case facts the guards name; the caller computes them from the case.
+    `facts` are the case facts the guards name; the caller computes them from the case. The row
+    is what a case history records, with `KERNEL_SHA256`.
     """
     rows = [t for t in TABLE if t.source is state and t.event is event]
     mine = [t for t in rows if t.actor is actor]
     for t in mine:
         if all(g in facts for g in t.guards):
-            return t.target
+            return t
     if mine:
         missing = ", ".join(sorted(set(mine[0].guards) - facts))
         return Rejection(f"{event.value} in state {state.value} requires: {missing}", mine[0].legal_source)
@@ -1628,3 +1962,9 @@ def transition(state: State, event: Event, actor: Actor, facts: frozenset[str] =
             f"{actor.value} may not {event.value} a case in state {state.value}; only {allowed}", rows[0].legal_source
         )
     return Rejection(f"{event.value} is not allowed in state {state.value}", None)
+
+
+def transition(state: State, event: Event, actor: Actor, facts: frozenset[str] = frozenset()) -> State | Rejection:
+    """The state `step` leads to, or its rejection."""
+    result = step(state, event, actor, facts)
+    return result if isinstance(result, Rejection) else result.target

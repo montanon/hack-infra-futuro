@@ -72,6 +72,7 @@ recalled.
 | Payku `Sign` encoding | `encodeURIComponent` on values (space → `%20`) | Form encoding (space → `+`); see `sponsors/payku.md` |
 | Payku rejection status | One value | `rejected` on the transaction, `failed` in the webhook example: handle both |
 | Payku errors | Non-2xx means failure | Many errors return HTTP 200: check the body's `status` |
+| Velum Labs perk | Unknown endpoint; "ask the organisers" | Inkling 2 Mini at `https://inkling.velum.sh/v1` (OpenAI-compatible), personal key on the participant platform; our client is `platform_api.services.llm` (ADR-0026). See `sponsors/velum.md` |
 | Flyra paths | `/api/public/*` | `/v2026-06-01/*`; the legacy paths sunset on 2026-12-01 |
 | TypeScript | Latest (7.x) | `~5.9` until typescript-eslint and openapi-typescript accept newer |
 
