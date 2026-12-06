@@ -7,6 +7,11 @@ variable "region" {
   default     = "us-east-1"
 }
 
+variable "project_tag" {
+  description = "Value of the Project tag on every resource this stack creates (provider default_tags). Filter by it in the AWS console and Cost Explorer."
+  type        = string
+  default     = "hackathon-infra-futuro"
+}
 variable "project" {
   description = "Prefix of every resource name (hif-...)."
   type        = string

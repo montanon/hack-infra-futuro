@@ -38,11 +38,19 @@ terraform output -raw backend_hcl > ../backend.hcl
 ```
 
 The bucket is named `hif-tfstate-<account id>`; the account id comes from your credentials, it is not in the repo.
-Bootstrap keeps its state in `infra/bootstrap/terraform.tfstate` (git-ignored). Keep that file safe: if it is lost,
-run `terraform init` again and import the bucket and its companion resources (`terraform import
-aws_s3_bucket.state hif-tfstate-<account id>`, and the same for each `aws_s3_bucket_*` resource in `main.tf`). The
-bucket has `prevent_destroy`.
-
+The first apply keeps its state locally (`infra/bootstrap/terraform.tfstate`, git-ignored). Right after it, move that
+state into the bucket so no laptop or worktree holds the only copy (a removed worktree lost it once):
+```sh
+cp backend.tf.example backend.tf   # git-ignored
+terraform init -migrate-state -backend-config="bucket=hif-tfstate-<account id>"
+```
+Later runs: `cp backend.tf.example backend.tf`, then `terraform init -backend-config="bucket=hif-tfstate-<account id>"`.
+The state lives at `bootstrap/terraform.tfstate` in the bucket, next to the stack's `hif/terraform.tfstate`. The bucket
+has `prevent_destroy`.
+## Tags
+Every resource carries `Project = hackathon-infra-futuro` and `ManagedBy = terraform` (provider `default_tags`, variable
+`project_tag`). ECS services propagate them to the tasks they run. Filter by `Project` in the AWS console, Resource
+Groups or Cost Explorer (activate it as a cost allocation tag once). Resource names keep the `hif-` prefix.
 ## 2. Initialise the stack
 
 ```sh
