@@ -1,13 +1,15 @@
 """SEIA cases: read one, and take a kernel step on it (ADR-0018)."""
 
+from datetime import datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from platform_api.api.auth import CallerDep
 from platform_api.api.deps import UNAUTHENTICATED, DbDep, ReadDep
+from platform_api.api.routers.participation import utc_now
 from platform_api.api.schemas import (
     CaseEventIn,
     CaseEventOut,
@@ -17,7 +19,7 @@ from platform_api.api.schemas import (
     EnabledEventOut,
     StepRejectedOut,
 )
-from platform_api.services import cases
+from platform_api.services import cases, participation
 from platform_api.services.seia_fsm_gen import Actor, State
 
 router = APIRouter()
@@ -55,11 +57,15 @@ def list_cases(
     seia_id: Annotated[int | None, Query(ge=1, le=2**63 - 1)] = None,
     project_id: Annotated[int | None, Query(ge=1, le=2**63 - 1)] = None,
     mode: Literal["replay", "live", "simulation"] | None = None,
+    now: Annotated[datetime, Depends(utc_now)],
 ) -> list[CaseSummaryOut]:
     """Cases newest step first. With ``actor``, only the cases where that actor has a kernel rule
     from the current state (what waits on that role now); ``seia_id``, ``project_id`` and ``mode``
     narrow to one expediente's cases, one project's (its simulations included) and one kind of run. Open one with ``GET /cases/{id}?actor=`` for its
     history and enabled events."""
+    today = now.astimezone(participation.CHILE).date()
+    rows = cases.list_cases(session, actor=actor, limit=limit, seia_id=seia_id, project_id=project_id, mode=mode)
+    deadlines = [participation.next_deadline(session, row.case, today) for row in rows]
     return [
         CaseSummaryOut(
             id=row.case.id,
@@ -70,10 +76,10 @@ def list_cases(
             seia_id=row.seia_id,
             last_step_at=row.case.state_since,
             imported=cases.is_imported(row),
+            next_deadline=None if deadline is None else deadline.on,
+            business_days_left=None if deadline is None else deadline.business_days_left,
         )
-        for row in cases.list_cases(
-            session, actor=actor, limit=limit, seia_id=seia_id, project_id=project_id, mode=mode
-        )
+        for row, deadline in zip(rows, deadlines, strict=True)
     ]
 
 
