@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
 
 import { TIPOLOGIAS, tipologiaLabel, type Tipologia } from "@/map/tipologias";
 
@@ -22,21 +22,28 @@ function matches(tipologia: Tipologia, query: string): boolean {
 
 /**
  * The tipología picker (HIF-133): clicking the field opens the full catalog without typing;
- * typing filters it in natural language. Arrows move, Enter selects, Escape closes. What the
- * consulta sends to the API is always the chosen entry's letter — never the typed text.
+ * typing filters it in natural language. Arrows move, Enter selects, Escape closes, and the
+ * list also closes when the click lands outside or focus leaves — otherwise it would overlay
+ * the map and swallow its clicks. What the consulta sends to the API is always the chosen
+ * entry's letter — never the typed text.
  */
 export function TipologiaCombobox({ value, onChange }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const rootRef = useRef<HTMLLabelElement | null>(null);
 
   const options = TIPOLOGIAS.filter((t) => matches(t, query));
 
-  const select = (tipologia: Tipologia) => {
-    onChange(tipologia);
+  const close = () => {
     setOpen(false);
     setQuery("");
     setActive(0);
+  };
+
+  const select = (tipologia: Tipologia) => {
+    onChange(tipologia);
+    close();
   };
 
   const expand = () => {
@@ -47,10 +54,34 @@ export function TipologiaCombobox({ value, onChange }: Props) {
     }
   };
 
+  // A mousedown outside the component closes the list. Containment is checked on mousedown,
+  // before the option's click: a press inside (an option) never closes the list, so the
+  // click that follows still selects.
+  useEffect(() => {
+    if (!open) return undefined;
+    const onMouseDown = (event: MouseEvent) => {
+      if (event.target instanceof Node && !rootRef.current?.contains(event.target)) {
+        close();
+      }
+    };
+    document.addEventListener("mousedown", onMouseDown);
+    return () => {
+      document.removeEventListener("mousedown", onMouseDown);
+    };
+  }, [open]);
+
+  const onBlur = (event: FocusEvent<HTMLInputElement>) => {
+    // Close only when focus lands on a real element outside (Tab away). Clicking an option
+    // blurs with relatedTarget null — that click is handled by the option itself, and a
+    // click elsewhere is already closed by the mousedown listener above.
+    if (event.relatedTarget instanceof Node && !rootRef.current?.contains(event.relatedTarget)) {
+      close();
+    }
+  };
+
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Escape") {
-      setOpen(false);
-      setQuery("");
+      close();
       return;
     }
     if (!open) {
@@ -68,7 +99,7 @@ export function TipologiaCombobox({ value, onChange }: Props) {
   };
 
   return (
-    <label className="tipologia-combobox">
+    <label className="tipologia-combobox" ref={rootRef}>
       Tipología
       <input
         name="tipologia"
@@ -90,6 +121,7 @@ export function TipologiaCombobox({ value, onChange }: Props) {
           setOpen(true);
         }}
         onKeyDown={onKeyDown}
+        onBlur={onBlur}
       />
       {open && (
         <ul role="listbox" id="tipologia-listbox" className="tipologia-combobox__list">
