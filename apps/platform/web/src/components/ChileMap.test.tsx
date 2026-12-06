@@ -130,9 +130,7 @@ describe("ChileMap", () => {
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
     expect(screen.queryByRole("slider")).not.toBeInTheDocument();
     expect(
-      map.layoutCalls.filter((c) =>
-        [COLOR_RELIEF_LAYER_ID, HILLSHADE_LAYER_ID].includes(c.id)
-      )
+      map.layoutCalls.filter((c) => [COLOR_RELIEF_LAYER_ID, HILLSHADE_LAYER_ID].includes(c.id))
     ).toEqual([
       { id: COLOR_RELIEF_LAYER_ID, name: "visibility", value: "visible" },
       { id: HILLSHADE_LAYER_ID, name: "visibility", value: "visible" },
