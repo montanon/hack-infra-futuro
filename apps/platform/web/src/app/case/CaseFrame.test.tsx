@@ -74,6 +74,70 @@ describe("the case frame", () => {
     expect(rail).toHaveTextContent("2 documentos");
   });
 
+  it("leaves the project's facts to the role's main column when it asks: deadline and source only", () => {
+    render(
+      <CaseFrame
+        caseData={aCase({ mode: "simulation" })}
+        title="Kimal"
+        project={kimalProject()}
+        windows={[aWindow({ status: "open", closes_on: "2027-01-17" })]}
+        documents={2}
+        projectInRail={false}
+      >
+        <p>main</p>
+      </CaseFrame>
+    );
+    const rail = screen.getByRole("complementary", { name: "Información del caso" });
+    expect(rail).toHaveTextContent("Próximo plazo");
+    expect(within(rail).queryByText("El proyecto")).not.toBeInTheDocument();
+    expect(within(rail).queryByRole("heading", { name: "¿Qué es?" })).not.toBeInTheDocument();
+    expect(within(rail).queryByRole("heading", { name: "¿Dónde pasa?" })).not.toBeInTheDocument();
+    expect(within(rail).getByRole("link", { name: "Ver fuente" })).toHaveAttribute(
+      "href",
+      "https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=2160211381"
+    );
+  });
+
+  it("asks for no source link in the rail when the project has no listed address", () => {
+    render(
+      <CaseFrame
+        caseData={aCase({ mode: "simulation" })}
+        title="Proyecto sin ficha"
+        project={aProject({ expedientes: [platformExpediente("Sin ficha")] })}
+        projectInRail={false}
+      >
+        <p>main</p>
+      </CaseFrame>
+    );
+    const rail = screen.getByRole("complementary", { name: "Información del caso" });
+    expect(rail).toHaveTextContent("No hay plazos en curso");
+    expect(within(rail).queryByRole("link", { name: "Ver fuente" })).not.toBeInTheDocument();
+  });
+
+  it("names regions and comunas in title case and hides a count of zero documents", () => {
+    render(
+      <CaseFrame
+        caseData={aCase({ mode: "simulation" })}
+        title="Proyecto"
+        project={aProject({
+          regions: [
+            { code: 2, name: "ANTOFAGASTA", roman: "II" },
+            { code: 13, name: "METROPOLITANA DE SANTIAGO", roman: "XIII" },
+          ],
+          comunas: [{ cut: "13121", name: "PEDRO AGUIRRE CERDA", region_code: 13 }],
+        })}
+        documents={0}
+      >
+        <p>main</p>
+      </CaseFrame>
+    );
+    const rail = screen.getByRole("complementary", { name: "Información del caso" });
+    expect(rail).toHaveTextContent("Antofagasta, Metropolitana de Santiago");
+    expect(rail).toHaveTextContent("Pedro Aguirre Cerda");
+    expect(rail).not.toHaveTextContent("ANTOFAGASTA");
+    expect(rail).not.toHaveTextContent("documento");
+  });
+
   it("says when no deadline is running", () => {
     render(
       <CaseFrame caseData={aCase({ mode: "simulation" })} title="Kimal" windows={[]}>
@@ -140,9 +204,12 @@ describe("the frame with its data", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Kimal – Lo Aguirre" })
     ).toBeInTheDocument();
-    expect(await screen.findByText("0 documentos")).toBeInTheDocument();
-    expect(screen.getByText(/cierra el 17 de enero de 2027/)).toBeInTheDocument();
+    expect(await screen.findByText(/cierra el 17 de enero de 2027/)).toBeInTheDocument();
+    expect(await screen.findAllByText(/Transelec S.A./)).not.toHaveLength(0);
     expect(api.getProject).toHaveBeenCalledWith(9);
+    expect(api.listDocuments).toHaveBeenCalledWith(5);
+    // No documents yet: the rail says nothing rather than "0 documentos".
+    expect(screen.queryByText(/documentos?$/)).not.toBeInTheDocument();
   });
 
   it("shows an error with a retry when the case does not load", async () => {
