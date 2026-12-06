@@ -3,8 +3,8 @@
 (function () {
   "use strict";
   var U = Pitch.util, bar, segs = [], counter, section, hint, help, idle = 0;
-  /* The story's three parts, one chip per scene (notes.js `section_es`): problem, opportunity, solution. */
-  var PARTS = { "El problema": ["1", "red"], "La oportunidad": ["2", "blue"], "La solución": ["3", "green"] };
+  /* The story's four parts, one chip per scene (notes.js `section_es`): problem, solution (with the demo), what is new, what comes next. */
+  var PARTS = { "El problema": ["1", "red"], "La solución": ["2", "green"], "Lo innovador": ["3", "blue"], "Qué sigue": ["4", "yellow"] };
 
   var HELP = [
     ["→  Espacio  Enter", "siguiente (avanza al próximo punto o escena)"],

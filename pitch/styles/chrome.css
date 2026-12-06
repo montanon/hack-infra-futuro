@@ -32,3 +32,4 @@ body.idle #chrome .chrome-brand { opacity: .5; }
 #chrome .chrome-section b { color: #fff; }
 #chrome .chrome-section.red { color: var(--c-red); } #chrome .chrome-section.blue { color: var(--c-blue); } #chrome .chrome-section.green { color: var(--c-green); }
 #chrome .chrome-section.red b { background: var(--c-red); } #chrome .chrome-section.blue b { background: var(--c-blue); } #chrome .chrome-section.green b { background: var(--c-green); }
+#chrome .chrome-section.yellow { color: var(--c-yellow); } #chrome .chrome-section.yellow b { background: var(--c-yellow); }

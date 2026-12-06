@@ -141,6 +141,7 @@ body.idle #chrome .chrome-brand { opacity: .5; }
 #chrome .chrome-section b { color: #fff; }
 #chrome .chrome-section.red { color: var(--c-red); } #chrome .chrome-section.blue { color: var(--c-blue); } #chrome .chrome-section.green { color: var(--c-green); }
 #chrome .chrome-section.red b { background: var(--c-red); } #chrome .chrome-section.blue b { background: var(--c-blue); } #chrome .chrome-section.green b { background: var(--c-green); }
+#chrome .chrome-section.yellow { color: var(--c-yellow); } #chrome .chrome-section.yellow b { background: var(--c-yellow); }
 
 </style>
 <style>/* styles/scenes-a.css */
@@ -531,6 +532,15 @@ body.idle #chrome .chrome-brand { opacity: .5; }
 /* seia-delay: each actor card says what the body is, under its name */
 .node.who { width: 270px; height: 176px; gap: 6px; padding: 0 14px; }
 .node.who > em { font-style: normal; font-size: 17px; line-height: 1.25; color: var(--c-muted); }
+
+/* compare: today vs Territoria, three rows */
+.cmp-h { top: 290px; font: 700 34px var(--font-display); color: var(--c-muted); }
+.cmp-h.green { color: var(--c-green); }
+.cmp-h .brand { font-size: 38px; }
+.cmp-q { left: 110px; width: 460px; height: 150px; display: flex; align-items: center; font: 700 32px var(--font-display); color: var(--c-fg); line-height: 1.2; }
+.cmp-a, .cmp-b { height: 150px; box-sizing: border-box; display: flex; align-items: center; font-size: 30px; line-height: 1.3; }
+.cmp-a { left: 600px; width: 560px; color: var(--c-muted); background: var(--c-bg); box-shadow: none; }
+.cmp-b { left: 1200px; width: 610px; color: var(--c-fg); font-weight: var(--weight-bold); border: 2px solid var(--c-green); }
 
 </style>
 </head>
@@ -940,7 +950,7 @@ Pitch.data.notes = {
       "title_es": "Del mundo a Dominga",
       "slotMs": 5000,
       "notes_es": [
-        "Les cuento dos historias: una real, y otra que todavía no pasa."
+        "¿Cuánto tarda Chile en decir sí o no a un proyecto?"
       ],
       "copy_es": {
         "kicker_es": "Proyecto",
@@ -951,12 +961,12 @@ Pitch.data.notes = {
     },
     "dominga": {
       "title_es": "Dominga: 13 años en el SEIA",
-      "slotMs": 14000,
+      "slotMs": 12000,
       "notes_es": [
-        "La real: Dominga, en Coquimbo, ingresó al SEIA en 2013. En 2017: rechazado.",
+        "Dominga, en Coquimbo, ingresó al SEIA en 2013. En 2017: rechazado.",
         "En 2021: aprobado.",
         "En 2023 y 2025: rechazado otra vez.",
-        "Trece años después, sigue esperando. Y tiene para rato."
+        "Trece años después, sigue esperando."
       ],
       "copy_es": {
         "subtitle_es": "Mina y puerto en La Higuera · cada hoja es un año en evaluación",
@@ -971,32 +981,12 @@ Pitch.data.notes = {
       },
       "section_es": "El problema"
     },
-    "seia-money": {
-      "title_es": "Lo que está en juego",
-      "slotMs": 14000,
-      "notes_es": [
-        "Y Camila no está sola: casi cien mil millones de dólares esperan veredicto, cerca del veintiocho por ciento del PIB. Ahora imaginen que el expediente no tuviera que ir y venir."
-      ],
-      "copy_es": {
-        "subtitle_es": "Inversión declarada de los proyectos que pasan por el SEIA",
-        "approved_es": "Aprobado en 2025",
-        "approved_sub_es": "{n} proyectos · récord desde 1993",
-        "waiting_es": "Esperando veredicto hoy",
-        "waiting_sub_es": "{n} proyectos en evaluación (jul 2026)",
-        "equals_es": "Lo que espera equivale a",
-        "gdp_es": "del PIB de un año (PIB 2025: US$ {gdp} M)",
-        "own_es": "cálculo propio",
-        "later_es": "Inversión que podría entrar a Chile, pero sigue esperando.",
-        "foot_es": "Inversión (capex) declarada por los titulares. Fuentes: SEA (5 ene 2026); SEA, Cuenta Pública vía BioBioChile (30 jul 2026); PIB: Banco Mundial."
-      },
-      "section_es": "La oportunidad"
-    },
     "cost": {
       "title_es": "Estamos perdiendo plata",
-      "slotMs": 18000,
+      "slotMs": 16000,
       "notes_es": [
-        "Y Dominga no es la excepción. La ley da seis meses para evaluar; en 2025 se tomó, en promedio, más de dos años.",
-        "Tres de cada cuatro proyectos, fuera de plazo.",
+        "Y no es la excepción: la ley da seis meses, y en 2025 se tomaron más de dos años.",
+        "Tres de cada cuatro, fuera de plazo.",
         "Eso le cuesta a Chile hasta ocho millones de dólares cada día."
       ],
       "copy_es": {
@@ -1019,7 +1009,7 @@ Pitch.data.notes = {
       "title_es": "Detrás de cada expediente, personas",
       "slotMs": 10000,
       "notes_es": [
-        "Y detrás de cada expediente hay personas: cuarenta mil empleos esperando, energía y agua que llegan tarde, comunidades sin respuesta."
+        "Y detrás hay personas. Como la señora Juanita: vive al lado del futuro parque solar y lleva años sin saber qué va a pasar."
       ],
       "copy_es": {
         "build_es": "empleos de construcción",
@@ -1034,15 +1024,15 @@ Pitch.data.notes = {
     },
     "seia-delay": {
       "title_es": "El expediente va y viene",
-      "slotMs": 25000,
+      "slotMs": 21000,
       "notes_es": [
-        "Ahora, la otra historia. Imaginen a Camila: quiere construir un parque solar.",
-        "Ingresa su estudio al SEA.",
-        "El SEA consulta a decenas de servicios y a la ciudadanía.",
+        "¿Por qué pasa?",
+        "La empresa ingresa su estudio.",
+        "El SEA consulta a decenas de servicios… y a la señora Juanita.",
         "Vuelven decenas de observaciones.",
-        "Camila responde, y empieza otra ronda.",
-        "Si alguien no está de acuerdo: Comité de Ministros y tribunales.",
-        "Dos de cada tres días, su expediente espera. Es un ping-pong."
+        "La empresa responde, y empieza otra ronda.",
+        "Si hay desacuerdo: Comité de Ministros y tribunales.",
+        "Dos de cada tres días, el expediente espera. Es un ping-pong."
       ],
       "copy_es": {
         "subtitle_es": "Muchos actores trabajan sobre un mismo expediente",
@@ -1083,11 +1073,11 @@ Pitch.data.notes = {
     },
     "solution": {
       "title_es": "Nuestra solución",
-      "slotMs": 20000,
+      "slotMs": 23000,
       "notes_es": [
-        "Hoy Camila, el SEA y los servicios trabajan cada uno con su versión.",
-        "Con Territoria, todos trabajan sobre un mismo expediente.",
-        "Y un agente que conoce el SEIA revisa antes de cada envío:",
+        "Hicimos Territoria para que quien quiere construir en Chile pueda corregir su proyecto antes de entrar al SEIA, sin perder meses en idas y vueltas.",
+        "Empresa, Estado y ciudadanía trabajan sobre un mismo expediente.",
+        "Y un agente que conoce el SEIA lo revisa como lo haría el Estado:",
         "anticipa observaciones,",
         "guía las respuestas",
         "y avisa los plazos."
@@ -1118,30 +1108,31 @@ Pitch.data.notes = {
           "Titular",
           "Estado",
           "Ciudadanía"
-        ]
+        ],
+        "frase_es": "Hicimos Territoria para que quien quiere construir en Chile pueda corregir su proyecto antes de entrar al SEIA, sin perder meses en idas y vueltas."
       },
       "section_es": "La solución"
     },
     "savings": {
-      "title_es": "¿Cuánto más eficiente?",
-      "slotMs": 11000,
+      "title_es": "Qué sigue",
+      "slotMs": 13000,
       "notes_es": [
-        "¿Cuánto puede ahorrar Chile? Con una revisión antes de ingresar, unos doscientos sesenta millones de dólares al año.",
+        "¿Qué sigue? Medirlo en más proyectos y llevarlo a todo el SEIA: unos doscientos sesenta millones de dólares ahorrados al año.",
         "Revisando en cada ronda, hasta seiscientos ochenta millones."
       ],
       "copy_es": {
-        "subtitle_es": "Ahorro anual estimado si Territoria evita parte de la espera",
+        "subtitle_es": "Llevarlo a todo el SEIA: ahorro anual estimado si Territoria evita parte de la espera",
         "tag_es": "estimación",
         "foot_es": "Estimación propia con datos públicos, no una promesa: si ninguna ronda desaparece, el ahorro es 0. Un piloto permitiría medirlo.",
         "per_year_es": "al año"
       },
-      "section_es": "La solución"
+      "section_es": "Qué sigue"
     },
     "demo": {
       "title_es": "La plataforma hoy",
-      "slotMs": 24000,
+      "slotMs": 20000,
       "notes_es": [
-        "Y no es una maqueta: es Territoria, con los treinta mil proyectos reales del SEIA. Se los muestro en vivo."
+        "Y no es una maqueta: es Territoria, con los treinta mil proyectos reales del SEIA. Se los muestro."
       ],
       "copy_es": {
         "subtitle_es": "Grabaciones de la aplicación real",
@@ -1176,17 +1167,49 @@ Pitch.data.notes = {
       },
       "section_es": "La solución"
     },
-    "platform": {
-      "title_es": "Qué hace Territoria",
-      "slotMs": 29000,
-      "section_es": "La solución",
+    "compare": {
+      "title_es": "¿En qué nos diferenciamos?",
+      "slotMs": 14000,
       "notes_es": [
-        "Volvamos a Camila. En un caso real, el SEA tardó cincuenta y tres días en su primera ronda de observaciones. Nuestro agente entrega la suya en menos de un minuto.",
-        "Anticipa una de cada cuatro observaciones del Estado, y cerca de la mitad de lo que dice coincide con una real. Por tres centavos.",
-        "Camila llega al SEIA sabiendo antes parte de lo que le van a preguntar. Menos idas y vueltas."
+        "¿En qué nos diferenciamos? Hoy, la empresa sabe qué corregir después de ingresar.",
+        "Con Territoria, lo sabe antes.",
+        "Y todos ven el mismo expediente. Sí: hasta la señora Juanita."
+      ],
+      "section_es": "Lo innovador",
+      "copy_es": {
+        "subtitle_es": "Lo que cambia para quien presenta un proyecto",
+        "before_es": "Hoy",
+        "after_es": "Con Territoria",
+        "rows_es": [
+          [
+            "¿Cuándo sabes qué corregir?",
+            "Después de ingresar: {n} días en el caso que medimos",
+            "Antes de ingresar, en menos de un minuto"
+          ],
+          [
+            "¿Quién ve el expediente?",
+            "Cada actor, su propia versión",
+            "Todos, hasta la señora Juanita: el mismo expediente"
+          ],
+          [
+            "¿Qué toca ahora?",
+            "Lo averiguas tú",
+            "Te dice el próximo paso y cuántos días quedan"
+          ]
+        ]
+      }
+    },
+    "platform": {
+      "title_es": "Lo difícil",
+      "slotMs": 27000,
+      "section_es": "Lo innovador",
+      "notes_es": [
+        "Lo difícil: un agente que revisa como el Estado. En un caso real, el SEA tardó cincuenta y tres días en observar; el agente, menos de un minuto.",
+        "Anticipa una de cada cuatro observaciones, y cerca de la mitad de lo que dice coincide con una real. Por tres centavos.",
+        "Y la ley está programada y verificada: la app solo permite los pasos que la ley permite."
       ],
       "copy_es": {
-        "subtitle_es": "Nuestro agente, medido contra un expediente real del SEIA",
+        "subtitle_es": "Un agente que revisa como el Estado, medido contra un expediente real",
         "tag_es": "caso real",
         "sea_es": "SEA: del ingreso al primer ICSARA",
         "sea_val_es": "{n} días",
@@ -1199,17 +1222,18 @@ Pitch.data.notes = {
         "prec_es": "de sus observaciones coinciden con una observación real del SEA",
         "cost_big_es": "US$ 0,03",
         "cost_es": "por revisión",
-        "foot_es": "Caso: Datacenter ST5 (DIA, 2024). Su primer ICSARA tuvo {obs} observaciones de {bodies} organismos. Es el caso con que desarrollamos el agente: falta medirlo en un caso nuevo."
+        "foot_es": "Caso: Datacenter ST5 (DIA, 2024). Su primer ICSARA tuvo {obs} observaciones de {bodies} organismos. Es el caso con que desarrollamos el agente: falta medirlo en un caso nuevo.",
+        "line_es": "Y la ley del SEIA, programada y verificada en la app"
       }
     },
     "close": {
       "title_es": "Cierre",
-      "slotMs": 10000,
+      "slotMs": 16000,
       "notes_es": [
-        "Dominga lleva trece años. La historia de Camila todavía no se escribe, y puede ser distinta. Territoria: menos idas y vueltas."
+        "Para terminar: hicimos Territoria para que quien quiere construir en Chile pueda corregir su proyecto antes de entrar al SEIA, sin perder meses en idas y vueltas. Y la señora Juanita, por fin, sabe qué va a pasar."
       ],
       "copy_es": {
-        "main_es": "Dominga lleva 13 años.<br>El próximo proyecto no tiene por qué.",
+        "main_es": "Corregir antes de entrar al SEIA,<br>sin meses de idas y vueltas.",
         "legal_es": "Lo que dice la ley",
         "legal_kind_es": "Plazo de un EIA",
         "legal_val_es": "≈ 6 meses",
@@ -1480,8 +1504,8 @@ Pitch.demos = {"version": 1, "scenes": []};
 (function () {
   "use strict";
   var U = Pitch.util, bar, segs = [], counter, section, hint, help, idle = 0;
-  /* The story's three parts, one chip per scene (notes.js `section_es`): problem, opportunity, solution. */
-  var PARTS = { "El problema": ["1", "red"], "La oportunidad": ["2", "blue"], "La solución": ["3", "green"] };
+  /* The story's four parts, one chip per scene (notes.js `section_es`): problem, solution (with the demo), what is new, what comes next. */
+  var PARTS = { "El problema": ["1", "red"], "La solución": ["2", "green"], "Lo innovador": ["3", "blue"], "Qué sigue": ["4", "yellow"] };
 
   var HELP = [
     ["→  Espacio  Enter", "siguiente (avanza al próximo punto o escena)"],
@@ -2364,69 +2388,6 @@ Pitch.demos = {"version": 1, "scenes": []};
 })();
 
 </script>
-<script>/* scenes/s03-seia-money.js */
-/* Scene: what is at stake. Two columns grow from one baseline, height proportional to the
-   money: approved in 2025 (N1) against waiting for a verdict now (N3), then the second one as a
-   share of one year of GDP (N4, our calculation, never "share of the economy"). */
-(function () {
-  "use strict";
-  var U = Pitch.util;
-  var N = Pitch.data.notes.scenes["seia-money"], C = N.copy_es;
-  var LEN = 11000, BASE = 930, HMAX = 470;
-
-  function column(root, left, cfg, max) {
-    var h = (cfg.f.value / max) * HMAX;
-    var col = U.el("div", { class: "mcol", style: "left:" + left + "px;top:" + (BASE - h - 210) + "px;opacity:0" }, root);
-    U.el("div", { class: "mcol-k " + cfg.cls, text: cfg.kicker }, col);
-    var big = U.el("div", { class: "big mcol-v " + cfg.cls }, col);
-    var sub = U.el("div", { class: "mcol-s", text: cfg.sub.replace("{n}", U.int(cfg.f.count)) }, col);
-    var bar = U.el("div", { class: "mcol-bar bg-" + cfg.cls, style: "left:" + left + "px;top:" + BASE + "px;height:0" }, root);
-    return {
-      show: function (e) { col.style.opacity = e; },
-      grow: function (e) {
-        bar.style.height = h * e + "px"; bar.style.top = BASE - h * e + "px";
-        col.style.transform = "translateY(" + (1 - e) * h + "px)";
-        big.textContent = "US$ " + U.int(cfg.f.value * e) + " M";
-        sub.style.opacity = e > 0.95 ? 1 : 0;
-      },
-    };
-  }
-
-  Pitch.scene({
-    id: "seia-money",
-    title: N.title_es,
-    slotMs: N.slotMs,
-    beats: [],
-    transition: { in: "push" },
-    mount: function (root) {
-      var ap = Pitch.fig("N1"), wt = Pitch.fig("N3"), gdp = Pitch.fig("N4");
-      var title = U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.subtitle_es + "</small>" }, root);
-      U.el("div", { class: "mbase", style: "top:" + BASE + "px" }, root);
-      var a = column(root, 110, { f: ap, cls: "blue", kicker: C.approved_es, sub: C.approved_sub_es }, wt.value);
-      var b = column(root, 660, { f: wt, cls: "red", kicker: C.waiting_es, sub: C.waiting_sub_es }, wt.value);
-      var side = U.el("div", { class: "card mside", style: "opacity:0" }, root);
-      U.el("div", { class: "panel-kicker", text: C.equals_es }, side);
-      var pct = U.el("div", { class: "big red", text: "≈ 0 %" }, side);
-      U.el("div", { class: "note", style: "position:static", text: C.gdp_es.replace("{gdp}", U.int(gdp.calc.den)) }, side);
-      U.el("div", { class: "tag blue", style: "position:static;margin-top:14px", text: C.own_es }, side);
-      U.el("div", { class: "mside-t", text: C.later_es }, side);
-      var foot = U.el("div", { class: "note", style: "left:110px;right:110px;bottom:34px;opacity:0", text: C.foot_es }, root);
-
-      var tl = Pitch.timeline({ lengthMs: LEN });
-      tl.at(0, 600, function (e) { title.style.opacity = e; });
-      tl.at(300, 500, a.show);
-      tl.at(400, 1800, a.grow, { ease: "cubicOut" });
-      tl.at(2600, 500, b.show);
-      tl.at(2700, 3000, b.grow, { ease: "cubicInOut" });
-      tl.at(6100, 700, function (e) { side.style.opacity = e; side.style.transform = "translateY(" + (1 - e) * 24 + "px)"; }, { ease: "cubicOut" });
-      tl.at(6300, 1600, function (e) { pct.textContent = "≈ " + U.int(gdp.value * e) + " %"; }, { ease: "cubicOut" });
-      tl.at(8600, 900, function (e) { foot.style.opacity = e; });
-      return { timeline: tl, destroy: function () {} };
-    },
-  });
-})();
-
-</script>
 <script>/* scenes/s05-solution.js */
 /* Scene: the solution, as before and after (hub diagram in the Oneleet style, Territoria in the
    middle). Left, "Hoy": three actor cards, each with its own version of the expediente, and red
@@ -2522,60 +2483,6 @@ Pitch.demos = {"version": 1, "scenes": []};
 })();
 
 </script>
-<script>/* scenes/s06-savings.js */
-/* Scene: how much more efficient. Only the results, no calculation on screen (the presenter asked
-   to keep the method for questions; it is in GUION.md and sources.md M1-M6): two scenarios, each a
-   green circle (area proportional to the saving) with its annual figure. Results are computed here
-   from content/savings.js (rounded DOWN to tens, never up) and always labelled "estimación". */
-(function () {
-  "use strict";
-  var U = Pitch.util;
-  var N = Pitch.data.notes.scenes.savings, C = N.copy_es, S = Pitch.data.savings;
-  var LEN = 7600, BEATS = [3200], RMAX = 210;
-
-  function floorTo(v) { return Math.floor(v / S.roundDownTo + 1e-9) * S.roundDownTo; }
-  Pitch.savingsModel = function () {
-    var c = Pitch.fig(S.C.fig).value, sig = S.sigma.value;
-    return { C: c, sigma: sig, suspended: floorTo(c * sig), results: S.scenarios.map(function (s) { return floorTo(c * sig * s.q); }) };
-  };
-
-  Pitch.scene({
-    id: "savings",
-    title: N.title_es,
-    slotMs: N.slotMs,
-    beats: [{ id: "escenario-alto", label: "Revisión en cada ronda", atMs: BEATS[0] }],
-    transition: { in: "wipe" },
-    mount: function (root) {
-      var M = Pitch.savingsModel();
-      var title = U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.subtitle_es + "</small>" }, root);
-      var tag = U.el("span", { class: "tag", text: C.tag_es, style: "right:110px;top:78px;opacity:0" }, root);
-      var scen = S.scenarios.map(function (s, i) { return { s: s, v: M.results[i] }; }).filter(function (x) { return x.s.q > 0; });
-      var top = scen[scen.length - 1].v;
-      var cols = scen.map(function (x, i) {
-        var r = Math.sqrt(x.v / top) * RMAX, cx = 560 + i * 800;
-        var col = U.el("div", { class: "sv2-col", style: "left:" + (cx - 330) + "px;opacity:0" }, root);
-        var dot = U.el("div", { class: "sv2-dot" + (i === scen.length - 1 ? " top" : ""), style: "width:" + 2 * r + "px;height:" + 2 * r + "px;left:" + (330 - r) + "px;top:" + (RMAX - r) * 2 + "px" }, col);
-        var v = U.el("div", { class: "big green sv2-v", style: "top:" + (2 * RMAX + 26) + "px" }, col);
-        U.el("div", { class: "sv2-y", text: C.per_year_es, style: "top:" + (2 * RMAX + 150) + "px" }, col);
-        U.el("div", { class: "sv2-l", text: x.s.label_es.charAt(0).toUpperCase() + x.s.label_es.slice(1), style: "top:" + (2 * RMAX + 196) + "px" }, col);
-        return { col: col, dot: dot, v: v, n: x.v };
-      });
-      var foot = U.el("div", { class: "note", style: "left:110px;right:110px;bottom:34px;opacity:0", text: C.foot_es }, root);
-
-      var tl = Pitch.timeline({ lengthMs: LEN });
-      tl.at(0, 700, function (e) { title.style.opacity = e; tag.style.opacity = e; });
-      cols.forEach(function (c, i) {
-        var t = i ? BEATS[0] + 200 : 500;
-        tl.at(t, 500, function (e) { c.col.style.opacity = e; });
-        tl.at(t + 100, 1600, function (e) { c.dot.style.transform = "scale(" + e + ")"; c.v.textContent = "≈ US$ " + U.int(c.n * e) + " M"; }, { ease: "backOut" });
-      });
-      tl.at(BEATS[0] + 2400, 900, function (e) { foot.style.opacity = e; });
-      return { timeline: tl, destroy: function () {} };
-    },
-  });
-})();
-
-</script>
 <script>/* scenes/s07-wall.js */
 /* Scene: the platform today, as a wall of real screenshots of the app (media/app/01..12.jpg,
    taken from the running app with the public SEIA data). Tiles open one by one and drift slowly;
@@ -2631,6 +2538,56 @@ Pitch.demos = {"version": 1, "scenes": []};
 })();
 
 </script>
+<script>/* scenes/s07c-compare.js */
+/* Scene: how Territoria differs from today's process, for whoever files a project. Three rows:
+   when you learn what to fix (the 53 days of the measured case, AG1), who sees the expediente,
+   and what to do next. First the "today" side of row one, then Territoria's answer, then the
+   other two rows. One click per part. */
+(function () {
+  "use strict";
+  var U = Pitch.util;
+  var N = Pitch.data.notes.scenes.compare, C = N.copy_es;
+  var LEN = 5600, BEATS = [2200, 3600], Y0 = 370, RH = 190;
+
+  Pitch.scene({
+    id: "compare",
+    title: N.title_es,
+    slotMs: N.slotMs,
+    beats: [{ id: "antes", label: "Con Territoria, antes", atMs: BEATS[0] }, { id: "todos", label: "El mismo expediente", atMs: BEATS[1] }],
+    transition: { in: "fade" },
+    mount: function (root) {
+      var ag1 = Pitch.fig("AG1");
+      var title = U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.subtitle_es + "</small>" }, root);
+      var hBefore = U.el("div", { class: "cmp-h", text: C.before_es, style: "left:620px;opacity:0" }, root);
+      var hAfter = U.el("div", { class: "cmp-h green", style: "left:1220px;opacity:0" }, root);
+      Pitch.brand(hAfter);
+      var rows = C.rows_es.map(function (r, i) {
+        var top = Y0 + i * RH;
+        return {
+          q: U.el("div", { class: "cmp-q", text: r[0], style: "top:" + top + "px;opacity:0" }, root),
+          a: U.el("div", { class: "card cmp-a", text: r[1].replace("{n}", U.int(ag1.value)), style: "top:" + top + "px;opacity:0" }, root),
+          b: U.el("div", { class: "card cmp-b", text: r[2], style: "top:" + top + "px;opacity:0" }, root),
+        };
+      });
+      function show(el) { return function (e) { el.style.opacity = e; el.style.transform = "translateY(" + (1 - e) * 16 + "px)"; }; }
+      var tl = Pitch.timeline({ lengthMs: LEN });
+      tl.at(0, 600, function (e) { title.style.opacity = e; hBefore.style.opacity = e; });
+      tl.at(500, 600, show(rows[0].q), { ease: "cubicOut" });
+      tl.at(900, 600, show(rows[0].a), { ease: "cubicOut" });
+      tl.at(BEATS[0] + 100, 600, function (e) { hAfter.style.opacity = e; });
+      tl.at(BEATS[0] + 300, 700, show(rows[0].b), { ease: "backOut" });
+      [1, 2].forEach(function (i, k) {
+        var t = BEATS[1] + 100 + k * 700;
+        tl.at(t, 600, show(rows[i].q), { ease: "cubicOut" });
+        tl.at(t + 150, 600, show(rows[i].a), { ease: "cubicOut" });
+        tl.at(t + 300, 700, show(rows[i].b), { ease: "backOut" });
+      });
+      return { timeline: tl, destroy: function () {} };
+    },
+  });
+})();
+
+</script>
 <script>/* scenes/s07b-platform.js */
 /* Scene: what Territoria's agent does, measured on a real expediente (ST5, AG1-AG5). First a
    race: the SEA took 53 days to its first ICSARA, the agent under a minute. Then three facts from
@@ -2677,7 +2634,7 @@ Pitch.demos = {"version": 1, "scenes": []};
         if (f[2]) U.el("div", { class: "ag-s", text: f[2] }, c);
         return c;
       });
-      var line = U.el("div", { class: "ag-line", text: N.notes_es[2], style: "opacity:0" }, root);
+      var line = U.el("div", { class: "ag-line", text: C.line_es || N.notes_es[2], style: "opacity:0" }, root);
       var foot = U.el("div", { class: "note", style: "left:110px;right:110px;bottom:34px;opacity:0", text: C.foot_es.replace("{obs}", ag5.value).replace("{bodies}", ag5.bodies) }, root);
 
       function show(el, dy) { return function (e) { el.style.opacity = e; el.style.transform = "translateY(" + (1 - e) * (dy || 20) + "px)"; }; }
@@ -2696,6 +2653,60 @@ Pitch.demos = {"version": 1, "scenes": []};
       facts.forEach(function (f, i) { tl.at(BEATS[0] + 200 + i * 700, 600, show(f), { ease: "cubicOut" }); });
       tl.at(BEATS[0] + 2600, 800, function (e) { foot.style.opacity = e; });
       tl.at(BEATS[1] + 200, 800, show(line), { ease: "cubicOut" });
+      return { timeline: tl, destroy: function () {} };
+    },
+  });
+})();
+
+</script>
+<script>/* scenes/s06-savings.js */
+/* Scene: how much more efficient. Only the results, no calculation on screen (the presenter asked
+   to keep the method for questions; it is in GUION.md and sources.md M1-M6): two scenarios, each a
+   green circle (area proportional to the saving) with its annual figure. Results are computed here
+   from content/savings.js (rounded DOWN to tens, never up) and always labelled "estimación". */
+(function () {
+  "use strict";
+  var U = Pitch.util;
+  var N = Pitch.data.notes.scenes.savings, C = N.copy_es, S = Pitch.data.savings;
+  var LEN = 7600, BEATS = [3200], RMAX = 210;
+
+  function floorTo(v) { return Math.floor(v / S.roundDownTo + 1e-9) * S.roundDownTo; }
+  Pitch.savingsModel = function () {
+    var c = Pitch.fig(S.C.fig).value, sig = S.sigma.value;
+    return { C: c, sigma: sig, suspended: floorTo(c * sig), results: S.scenarios.map(function (s) { return floorTo(c * sig * s.q); }) };
+  };
+
+  Pitch.scene({
+    id: "savings",
+    title: N.title_es,
+    slotMs: N.slotMs,
+    beats: [{ id: "escenario-alto", label: "Revisión en cada ronda", atMs: BEATS[0] }],
+    transition: { in: "wipe" },
+    mount: function (root) {
+      var M = Pitch.savingsModel();
+      var title = U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.subtitle_es + "</small>" }, root);
+      var tag = U.el("span", { class: "tag", text: C.tag_es, style: "right:110px;top:78px;opacity:0" }, root);
+      var scen = S.scenarios.map(function (s, i) { return { s: s, v: M.results[i] }; }).filter(function (x) { return x.s.q > 0; });
+      var top = scen[scen.length - 1].v;
+      var cols = scen.map(function (x, i) {
+        var r = Math.sqrt(x.v / top) * RMAX, cx = 560 + i * 800;
+        var col = U.el("div", { class: "sv2-col", style: "left:" + (cx - 330) + "px;opacity:0" }, root);
+        var dot = U.el("div", { class: "sv2-dot" + (i === scen.length - 1 ? " top" : ""), style: "width:" + 2 * r + "px;height:" + 2 * r + "px;left:" + (330 - r) + "px;top:" + (RMAX - r) * 2 + "px" }, col);
+        var v = U.el("div", { class: "big green sv2-v", style: "top:" + (2 * RMAX + 26) + "px" }, col);
+        U.el("div", { class: "sv2-y", text: C.per_year_es, style: "top:" + (2 * RMAX + 150) + "px" }, col);
+        U.el("div", { class: "sv2-l", text: x.s.label_es.charAt(0).toUpperCase() + x.s.label_es.slice(1), style: "top:" + (2 * RMAX + 196) + "px" }, col);
+        return { col: col, dot: dot, v: v, n: x.v };
+      });
+      var foot = U.el("div", { class: "note", style: "left:110px;right:110px;bottom:34px;opacity:0", text: C.foot_es }, root);
+
+      var tl = Pitch.timeline({ lengthMs: LEN });
+      tl.at(0, 700, function (e) { title.style.opacity = e; tag.style.opacity = e; });
+      cols.forEach(function (c, i) {
+        var t = i ? BEATS[0] + 200 : 500;
+        tl.at(t, 500, function (e) { c.col.style.opacity = e; });
+        tl.at(t + 100, 1600, function (e) { c.dot.style.transform = "scale(" + e + ")"; c.v.textContent = "≈ US$ " + U.int(c.n * e) + " M"; }, { ease: "backOut" });
+      });
+      tl.at(BEATS[0] + 2400, 900, function (e) { foot.style.opacity = e; });
       return { timeline: tl, destroy: function () {} };
     },
   });

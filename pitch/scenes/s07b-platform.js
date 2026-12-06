@@ -43,7 +43,7 @@
         if (f[2]) U.el("div", { class: "ag-s", text: f[2] }, c);
         return c;
       });
-      var line = U.el("div", { class: "ag-line", text: N.notes_es[2], style: "opacity:0" }, root);
+      var line = U.el("div", { class: "ag-line", text: C.line_es || N.notes_es[2], style: "opacity:0" }, root);
       var foot = U.el("div", { class: "note", style: "left:110px;right:110px;bottom:34px;opacity:0", text: C.foot_es.replace("{obs}", ag5.value).replace("{bodies}", ag5.bodies) }, root);
 
       function show(el, dy) { return function (e) { el.style.opacity = e; el.style.transform = "translateY(" + (1 - e) * (dy || 20) + "px)"; }; }

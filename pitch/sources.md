@@ -140,9 +140,9 @@ Generated reading of `evidence/numbers.md` (last frame of each scene) mapped by 
 | 2 `dominga` | 1.231 observaciones ciudadanas | D2 | SEA 2017 note |
 | 2 `dominga` | 27 organismos del Estado | D2 | SEA 2017 note ("27 agencies") |
 | 2 `dominga` | pile of 13 sheets (one per year) and four stamps: rechazado 2017, aprobado 2021, rechazado otra vez 2023 y 2025, en disputa hoy | D1, D2, D5, D6, D8, D12 | `content/dominga-timeline.js` |
-| 3 `seia-money` | US$ 41.530 M, 356 proyectos, "récord desde 1993", 2025 | N1 | official, SEA 2026-01-05; two columns from one baseline, height proportional to the amount |
-| 3 `seia-money` | US$ 99.793 M, 373 proyectos, julio 2026 | N3 | second-hand (BioBioChile on the SEA) |
-| 3 `seia-money` | ≈ 28 %; PIB 2025 US$ 357.371 M | N4 | "equivale a", "cálculo propio"; GDP from the World Bank API |
+| 3 `seia-money` (fuera del corte desde 2026-12-06) | US$ 41.530 M, 356 proyectos, "récord desde 1993", 2025 | N1 | official, SEA 2026-01-05; two columns from one baseline, height proportional to the amount |
+| 3 `seia-money` (fuera del corte desde 2026-12-06) | US$ 99.793 M, 373 proyectos, julio 2026 | N3 | second-hand (BioBioChile on the SEA) |
+| 3 `seia-money` (fuera del corte desde 2026-12-06) | ≈ 28 %; PIB 2025 US$ 357.371 M | N4 | "equivale a", "cálculo propio"; GDP from the World Bank API |
 | 4 `cost` | 120 días hábiles, "≈ 6 meses" (6 month tiles) | T1 | 120 días hábiles ≈ 168 días corridos ≈ 6 meses (our conversion) |
 | 4 `cost` | 790 días, 2025, "≈ 26 meses" (26 month tiles) | T2 | USS, tiempo medio de un EIA; 790 / 30,44 (our conversion) |
 | 4 `cost` | 77 %, "fuera de plazo"; 3 of 4 files red | T6 | USS 2025 |
@@ -155,6 +155,7 @@ Generated reading of `evidence/numbers.md` (last frame of each scene) mapped by 
 | 7 `solution` | none (before and after hub drawing around one Territoria card; the agent's four checks are the proposal, tagged "propuesta") | none | |
 | 8 `savings` | ≈ US$ 260 M and ≈ US$ 680 M al año (two circles, area proportional; the method is not on screen, see M1-M6); "si ninguna ronda desaparece, el ahorro es 0" | M6 (M3-M5) | "estimación"; q from our labels on real expedientes; rounded down to tens |
 | 9 `demo` | 30.002 proyectos del SEIA; wall of 12 screenshots of the real app (`media/app/`) | A1 | screenshots taken 2026-12-06 from the running app with the public data |
+| 9a `compare` | "53 días en el caso que medimos" (hoy) vs "antes de ingresar, en menos de un minuto"; the other two rows describe the app, not figures | AG1 | same case as `platform` |
 | 9b `platform` | 53 días vs < 1 minuto; 1 de cada 4 observaciones anticipadas; cerca de la mitad coincide; US$ 0,03; 125 observaciones, 15 organismos | AG1-AG5 | "caso de desarrollo" said on the slide |
 | 10 `close` | piles of sheets, one per year in the SEIA: Dominga 13,2 (still open) and five EIAs from 6,7 to 16,4 years; legal term ≈ 6 meses | D11, P1-P5, T1 | the five are among the longest finished EIAs in the SEA's map service |
 | rows not used on any slide | N2, N3b, N5, N6, N7, N8, N9, B1, T3-T5, T7, T9, C3, C4, C6, D3-D8 as counters, D10, M7, M8 | | research only ("no usado en diapositivas"); the benchmark scene (B1) is out of the 3-minute cut |

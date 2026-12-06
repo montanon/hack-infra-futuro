@@ -11,7 +11,7 @@ Pitch.data.notes = {
       "title_es": "Del mundo a Dominga",
       "slotMs": 5000,
       "notes_es": [
-        "Les cuento dos historias: una real, y otra que todavía no pasa."
+        "¿Cuánto tarda Chile en decir sí o no a un proyecto?"
       ],
       "copy_es": {
         "kicker_es": "Proyecto",
@@ -22,12 +22,12 @@ Pitch.data.notes = {
     },
     "dominga": {
       "title_es": "Dominga: 13 años en el SEIA",
-      "slotMs": 14000,
+      "slotMs": 12000,
       "notes_es": [
-        "La real: Dominga, en Coquimbo, ingresó al SEIA en 2013. En 2017: rechazado.",
+        "Dominga, en Coquimbo, ingresó al SEIA en 2013. En 2017: rechazado.",
         "En 2021: aprobado.",
         "En 2023 y 2025: rechazado otra vez.",
-        "Trece años después, sigue esperando. Y tiene para rato."
+        "Trece años después, sigue esperando."
       ],
       "copy_es": {
         "subtitle_es": "Mina y puerto en La Higuera · cada hoja es un año en evaluación",
@@ -42,32 +42,12 @@ Pitch.data.notes = {
       },
       "section_es": "El problema"
     },
-    "seia-money": {
-      "title_es": "Lo que está en juego",
-      "slotMs": 14000,
-      "notes_es": [
-        "Y Camila no está sola: casi cien mil millones de dólares esperan veredicto, cerca del veintiocho por ciento del PIB. Ahora imaginen que el expediente no tuviera que ir y venir."
-      ],
-      "copy_es": {
-        "subtitle_es": "Inversión declarada de los proyectos que pasan por el SEIA",
-        "approved_es": "Aprobado en 2025",
-        "approved_sub_es": "{n} proyectos · récord desde 1993",
-        "waiting_es": "Esperando veredicto hoy",
-        "waiting_sub_es": "{n} proyectos en evaluación (jul 2026)",
-        "equals_es": "Lo que espera equivale a",
-        "gdp_es": "del PIB de un año (PIB 2025: US$ {gdp} M)",
-        "own_es": "cálculo propio",
-        "later_es": "Inversión que podría entrar a Chile, pero sigue esperando.",
-        "foot_es": "Inversión (capex) declarada por los titulares. Fuentes: SEA (5 ene 2026); SEA, Cuenta Pública vía BioBioChile (30 jul 2026); PIB: Banco Mundial."
-      },
-      "section_es": "La oportunidad"
-    },
     "cost": {
       "title_es": "Estamos perdiendo plata",
-      "slotMs": 18000,
+      "slotMs": 16000,
       "notes_es": [
-        "Y Dominga no es la excepción. La ley da seis meses para evaluar; en 2025 se tomó, en promedio, más de dos años.",
-        "Tres de cada cuatro proyectos, fuera de plazo.",
+        "Y no es la excepción: la ley da seis meses, y en 2025 se tomaron más de dos años.",
+        "Tres de cada cuatro, fuera de plazo.",
         "Eso le cuesta a Chile hasta ocho millones de dólares cada día."
       ],
       "copy_es": {
@@ -90,7 +70,7 @@ Pitch.data.notes = {
       "title_es": "Detrás de cada expediente, personas",
       "slotMs": 10000,
       "notes_es": [
-        "Y detrás de cada expediente hay personas: cuarenta mil empleos esperando, energía y agua que llegan tarde, comunidades sin respuesta."
+        "Y detrás hay personas. Como la señora Juanita: vive al lado del futuro parque solar y lleva años sin saber qué va a pasar."
       ],
       "copy_es": {
         "build_es": "empleos de construcción",
@@ -105,15 +85,15 @@ Pitch.data.notes = {
     },
     "seia-delay": {
       "title_es": "El expediente va y viene",
-      "slotMs": 25000,
+      "slotMs": 21000,
       "notes_es": [
-        "Ahora, la otra historia. Imaginen a Camila: quiere construir un parque solar.",
-        "Ingresa su estudio al SEA.",
-        "El SEA consulta a decenas de servicios y a la ciudadanía.",
+        "¿Por qué pasa?",
+        "La empresa ingresa su estudio.",
+        "El SEA consulta a decenas de servicios… y a la señora Juanita.",
         "Vuelven decenas de observaciones.",
-        "Camila responde, y empieza otra ronda.",
-        "Si alguien no está de acuerdo: Comité de Ministros y tribunales.",
-        "Dos de cada tres días, su expediente espera. Es un ping-pong."
+        "La empresa responde, y empieza otra ronda.",
+        "Si hay desacuerdo: Comité de Ministros y tribunales.",
+        "Dos de cada tres días, el expediente espera. Es un ping-pong."
       ],
       "copy_es": {
         "subtitle_es": "Muchos actores trabajan sobre un mismo expediente",
@@ -154,11 +134,11 @@ Pitch.data.notes = {
     },
     "solution": {
       "title_es": "Nuestra solución",
-      "slotMs": 20000,
+      "slotMs": 23000,
       "notes_es": [
-        "Hoy Camila, el SEA y los servicios trabajan cada uno con su versión.",
-        "Con Territoria, todos trabajan sobre un mismo expediente.",
-        "Y un agente que conoce el SEIA revisa antes de cada envío:",
+        "Hicimos Territoria para que quien quiere construir en Chile pueda corregir su proyecto antes de entrar al SEIA, sin perder meses en idas y vueltas.",
+        "Empresa, Estado y ciudadanía trabajan sobre un mismo expediente.",
+        "Y un agente que conoce el SEIA lo revisa como lo haría el Estado:",
         "anticipa observaciones,",
         "guía las respuestas",
         "y avisa los plazos."
@@ -189,30 +169,31 @@ Pitch.data.notes = {
           "Titular",
           "Estado",
           "Ciudadanía"
-        ]
+        ],
+        "frase_es": "Hicimos Territoria para que quien quiere construir en Chile pueda corregir su proyecto antes de entrar al SEIA, sin perder meses en idas y vueltas."
       },
       "section_es": "La solución"
     },
     "savings": {
-      "title_es": "¿Cuánto más eficiente?",
-      "slotMs": 11000,
+      "title_es": "Qué sigue",
+      "slotMs": 13000,
       "notes_es": [
-        "¿Cuánto puede ahorrar Chile? Con una revisión antes de ingresar, unos doscientos sesenta millones de dólares al año.",
+        "¿Qué sigue? Medirlo en más proyectos y llevarlo a todo el SEIA: unos doscientos sesenta millones de dólares ahorrados al año.",
         "Revisando en cada ronda, hasta seiscientos ochenta millones."
       ],
       "copy_es": {
-        "subtitle_es": "Ahorro anual estimado si Territoria evita parte de la espera",
+        "subtitle_es": "Llevarlo a todo el SEIA: ahorro anual estimado si Territoria evita parte de la espera",
         "tag_es": "estimación",
         "foot_es": "Estimación propia con datos públicos, no una promesa: si ninguna ronda desaparece, el ahorro es 0. Un piloto permitiría medirlo.",
         "per_year_es": "al año"
       },
-      "section_es": "La solución"
+      "section_es": "Qué sigue"
     },
     "demo": {
       "title_es": "La plataforma hoy",
-      "slotMs": 24000,
+      "slotMs": 20000,
       "notes_es": [
-        "Y no es una maqueta: es Territoria, con los treinta mil proyectos reales del SEIA. Se los muestro en vivo."
+        "Y no es una maqueta: es Territoria, con los treinta mil proyectos reales del SEIA. Se los muestro."
       ],
       "copy_es": {
         "subtitle_es": "Grabaciones de la aplicación real",
@@ -247,17 +228,49 @@ Pitch.data.notes = {
       },
       "section_es": "La solución"
     },
-    "platform": {
-      "title_es": "Qué hace Territoria",
-      "slotMs": 29000,
-      "section_es": "La solución",
+    "compare": {
+      "title_es": "¿En qué nos diferenciamos?",
+      "slotMs": 14000,
       "notes_es": [
-        "Volvamos a Camila. En un caso real, el SEA tardó cincuenta y tres días en su primera ronda de observaciones. Nuestro agente entrega la suya en menos de un minuto.",
-        "Anticipa una de cada cuatro observaciones del Estado, y cerca de la mitad de lo que dice coincide con una real. Por tres centavos.",
-        "Camila llega al SEIA sabiendo antes parte de lo que le van a preguntar. Menos idas y vueltas."
+        "¿En qué nos diferenciamos? Hoy, la empresa sabe qué corregir después de ingresar.",
+        "Con Territoria, lo sabe antes.",
+        "Y todos ven el mismo expediente. Sí: hasta la señora Juanita."
+      ],
+      "section_es": "Lo innovador",
+      "copy_es": {
+        "subtitle_es": "Lo que cambia para quien presenta un proyecto",
+        "before_es": "Hoy",
+        "after_es": "Con Territoria",
+        "rows_es": [
+          [
+            "¿Cuándo sabes qué corregir?",
+            "Después de ingresar: {n} días en el caso que medimos",
+            "Antes de ingresar, en menos de un minuto"
+          ],
+          [
+            "¿Quién ve el expediente?",
+            "Cada actor, su propia versión",
+            "Todos, hasta la señora Juanita: el mismo expediente"
+          ],
+          [
+            "¿Qué toca ahora?",
+            "Lo averiguas tú",
+            "Te dice el próximo paso y cuántos días quedan"
+          ]
+        ]
+      }
+    },
+    "platform": {
+      "title_es": "Lo difícil",
+      "slotMs": 27000,
+      "section_es": "Lo innovador",
+      "notes_es": [
+        "Lo difícil: un agente que revisa como el Estado. En un caso real, el SEA tardó cincuenta y tres días en observar; el agente, menos de un minuto.",
+        "Anticipa una de cada cuatro observaciones, y cerca de la mitad de lo que dice coincide con una real. Por tres centavos.",
+        "Y la ley está programada y verificada: la app solo permite los pasos que la ley permite."
       ],
       "copy_es": {
-        "subtitle_es": "Nuestro agente, medido contra un expediente real del SEIA",
+        "subtitle_es": "Un agente que revisa como el Estado, medido contra un expediente real",
         "tag_es": "caso real",
         "sea_es": "SEA: del ingreso al primer ICSARA",
         "sea_val_es": "{n} días",
@@ -270,17 +283,18 @@ Pitch.data.notes = {
         "prec_es": "de sus observaciones coinciden con una observación real del SEA",
         "cost_big_es": "US$ 0,03",
         "cost_es": "por revisión",
-        "foot_es": "Caso: Datacenter ST5 (DIA, 2024). Su primer ICSARA tuvo {obs} observaciones de {bodies} organismos. Es el caso con que desarrollamos el agente: falta medirlo en un caso nuevo."
+        "foot_es": "Caso: Datacenter ST5 (DIA, 2024). Su primer ICSARA tuvo {obs} observaciones de {bodies} organismos. Es el caso con que desarrollamos el agente: falta medirlo en un caso nuevo.",
+        "line_es": "Y la ley del SEIA, programada y verificada en la app"
       }
     },
     "close": {
       "title_es": "Cierre",
-      "slotMs": 10000,
+      "slotMs": 16000,
       "notes_es": [
-        "Dominga lleva trece años. La historia de Camila todavía no se escribe, y puede ser distinta. Territoria: menos idas y vueltas."
+        "Para terminar: hicimos Territoria para que quien quiere construir en Chile pueda corregir su proyecto antes de entrar al SEIA, sin perder meses en idas y vueltas. Y la señora Juanita, por fin, sabe qué va a pasar."
       ],
       "copy_es": {
-        "main_es": "Dominga lleva 13 años.<br>El próximo proyecto no tiene por qué.",
+        "main_es": "Corregir antes de entrar al SEIA,<br>sin meses de idas y vueltas.",
         "legal_es": "Lo que dice la ley",
         "legal_kind_es": "Plazo de un EIA",
         "legal_val_es": "≈ 6 meses",
