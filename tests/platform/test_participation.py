@@ -6,6 +6,7 @@ import httpx2
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import event as sa_event
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from sqlmodel import col
@@ -381,3 +382,30 @@ def test_a_retry_of_an_observation_filed_before_the_close_still_returns_it(
 
     assert again.status_code == 201
     assert again.json()["id"] == first["id"]
+
+
+def test_filing_locks_the_case_before_reading_whether_the_sea_closed_the_pac(
+    client: TestClient, session: Session, expediente: Expediente, case: SeiaCase
+) -> None:
+    """A close_pac committing between the window check and the insert would let an observation in after
+    the close. The filing holds a share lock on the case row (the close's compare-and-set updates it)
+    from before it reads the history until it commits."""
+    today = _real_now(client)
+    process_id = window(session, expediente, today - timedelta(days=1), today + timedelta(days=20), 1)
+    statements: list[str] = []
+
+    def record(conn: object, cursor: object, statement: str, *args: object) -> None:
+        statements.append(" ".join(statement.split()))
+
+    engine = session.get_bind()
+    sa_event.listen(engine, "before_cursor_execute", record)
+    try:
+        assert observe(client, case.id, process_id).status_code == 201
+    finally:
+        sa_event.remove(engine, "before_cursor_execute", record)
+
+    locked = [i for i, s in enumerate(statements) if "FROM seia_case" in s and s.endswith("FOR SHARE")]
+    history = [i for i, s in enumerate(statements) if "FROM case_event" in s and "ORDER BY case_event.seq" in s]
+    assert locked, statements
+    assert history, statements
+    assert locked[0] < history[0], statements
