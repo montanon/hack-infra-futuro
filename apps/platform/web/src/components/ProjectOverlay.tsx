@@ -20,7 +20,7 @@ const EMPTY_PROJECTS: Project[] = [];
 export type ProjectsState =
   | { kind: "loading" }
   | { kind: "error"; message: string }
-  | { kind: "loaded"; projects: Project[]; truncated: boolean };
+  | { kind: "loaded"; projects: Project[]; truncated: boolean; offshore: number };
 
 interface Props {
   map: MaplibreMap;
@@ -52,6 +52,31 @@ function ProjectsStatus({ state }: { state: ProjectsState }) {
   }
 }
 
+const NO_NOTES = { truncated: false, offshore: 0 };
+
+/** What the drawn set leaves out, said rather than hidden. */
+function DataNotes({ truncated, offshore }: { truncated: boolean; offshore: number }) {
+  return (
+    <>
+      {/* Placeholder and missing locations never reach the map (docs/data/seia-seed.md). */}
+      <span className="data-scope">Proyectos del SEIA con ubicación levantada</span>
+      {truncated && (
+        <span className="data-scope" role="status">
+          Se muestra solo una parte de los proyectos: hay más de los que el mapa carga a la vez.
+        </span>
+      )}
+      {/* The SEA's export puts some points far out at sea (HIF-70): left off, never silently. */}
+      {offshore > 0 && (
+        <span className="data-scope">
+          {`${String(offshore)} ${
+            offshore === 1 ? "proyecto" : "proyectos"
+          } con ubicación por verificar no se muestran.`}
+        </span>
+      )}
+    </>
+  );
+}
+
 /**
  * Attaches a deck.gl overlay (overlaid mode — the deck canvas sits on top of the map) to a
  * maplibre map and owns the layer-mode toggle, the filters and the zoom the layers are built
@@ -62,7 +87,7 @@ export function ProjectOverlay({ map, projects: state, onSelect }: Props) {
   const [mode, setMode] = useState<LayerMode>("points");
 
   const projects = state.kind === "loaded" ? state.projects : EMPTY_PROJECTS;
-  const truncated = state.kind === "loaded" && state.truncated;
+  const { truncated, offshore } = state.kind === "loaded" ? state : NO_NOTES;
 
   // What a symbol stands for depends on how far out the camera is, so the layers are rebuilt
   // when the zoom changes — snapped to a step, so a drag does not regrid on every frame.
@@ -175,13 +200,7 @@ export function ProjectOverlay({ map, projects: state, onSelect }: Props) {
               Ningún proyecto cumple estos filtros.
             </p>
           )}
-          {/* Placeholder and missing locations never reach the map (docs/data/seia-seed.md). */}
-          <span className="data-scope">Proyectos del SEIA con ubicación levantada</span>
-          {truncated && (
-            <span className="data-scope" role="status">
-              Se muestra solo una parte de los proyectos: hay más de los que el mapa carga a la vez.
-            </span>
-          )}
+          <DataNotes truncated={truncated} offshore={offshore} />
           <span className="data-source" data-testid="data-source">
             Servicio de Evaluación Ambiental (SEA), e-SEIA
           </span>

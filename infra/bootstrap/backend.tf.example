@@ -1,0 +1,11 @@
+# After the first apply, the bootstrap keeps its own state in the bucket it created, so no worktree or laptop
+# holds the only copy. Copy this file to backend.tf (git-ignored) and run:
+#   terraform init -migrate-state -backend-config="bucket=hif-tfstate-<account id>"
+terraform {
+  backend "s3" {
+    key          = "bootstrap/terraform.tfstate"
+    region       = "us-east-1"
+    encrypt      = true
+    use_lockfile = true
+  }
+}

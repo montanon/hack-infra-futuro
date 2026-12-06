@@ -68,6 +68,9 @@ class MapProjectOut(BaseModel):
 class MapProjectsOut(BaseModel):
     projects: list[MapProjectOut]
     truncated: bool = Field(description="True when more projects are in the box than the limit returned.")
+    offshore: int = Field(
+        description="Projects with a point in the box that lies off Chile's territory (HIF-70's rule) and none drawn."
+    )
 
 
 class ExpedienteOut(ExpedienteSummary):
@@ -77,7 +80,9 @@ class ExpedienteOut(ExpedienteSummary):
     typology_letter: str | None
     typology_name: str | None
     region_label: str | None = Field(description="As e-SEIA states it, such as 'Interregional'.")
-    location_quality: str = Field(description="surveyed, placeholder (a whole-degree stand-in) or missing.")
+    location_quality: str = Field(
+        description="surveyed, placeholder (a whole-degree stand-in), offshore (off Chile's territory, HIF-70's rule) or missing."
+    )
     lon: float | None = Field(description="Set only for a surveyed point.")
     lat: float | None = Field(description="Set only for a surveyed point.")
 
@@ -225,3 +230,11 @@ class StepRejectedOut(BaseModel):
 
     reason: str
     legal_source: str | None
+
+
+class SpeechIn(BaseModel):
+    """Text to read aloud. The character cap (``ELEVENLABS_MAX_CHARS``) is checked by the service."""
+
+    # A generous bound so an oversized body is refused before the service; the real cap is the setting.
+    text: str = Field(min_length=1, max_length=100_000)
+    voice_id: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")

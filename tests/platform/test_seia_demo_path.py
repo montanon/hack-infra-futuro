@@ -1,6 +1,11 @@
 """The demo's Kimal simulation must keep working as the kernel grows (HIF-116 constraint)."""
 
+from sqlalchemy.orm import Session
+
+from hif_db.models import Project
+from platform_api.services import cases
 from platform_api.services import seia_fsm_gen as fsm
+from scripts.seia_replay.seed import KIMAL, SIMULATIONS
 
 A, E, S = fsm.Actor, fsm.Event, fsm.State
 
@@ -13,3 +18,19 @@ def test_the_kimal_demo_path_from_admitted_is_unchanged() -> None:
         assert isinstance(result, fsm.Transition), (state, event, result)
         state = result.target
     assert state is S.ADENDA_REVIEW
+
+
+def test_after_the_evaluador_closes_the_pac_the_sea_may_issue_the_ice(session: Session) -> None:
+    # HIF-168: the demo could never reach the ICE, because nothing recorded the PAC as closed.
+    project = Project(key="seia:demo-168", name="Synthetic EIA")
+    session.add(project)
+    session.flush()
+    demo = SIMULATIONS[KIMAL]  # the demo's own state and facts, as the seed opens it
+    case = cases.open_case(session, project_id=project.id, mode="simulation", state=demo.state, facts=demo.facts)
+    for n, (event, actor) in enumerate([(E.ISSUE_ICSARA, A.SEA), (E.FILE_ADENDA, A.TITULAR), (E.CLOSE_PAC, A.SEA)]):
+        case = cases.apply_event(session, case.id, event, actor, idempotency_key=f"demo-{n}")
+
+    known = cases.guard_facts(cases.history(session, case.id), case.facts)  # as the cases router does
+    ice = [e for e in cases.enabled_events(S(case.state), A.SEA, known) if e.event is E.ISSUE_ICE]
+    assert [e.missing_guards for e in ice] == [()]
+    assert cases.apply_event(session, case.id, E.ISSUE_ICE, A.SEA, idempotency_key="demo-ice").state == S.ICE_ISSUED

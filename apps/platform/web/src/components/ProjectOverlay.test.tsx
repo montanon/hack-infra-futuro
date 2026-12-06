@@ -31,9 +31,10 @@ function project(year: number | null, id = 1, status: Project["status"] = "aprob
 
 function loaded(
   projects: Project[] = [project(1993), project(2024, 2)],
-  truncated = false
+  truncated = false,
+  offshore = 0
 ): ProjectsState {
-  return { kind: "loaded", projects, truncated };
+  return { kind: "loaded", projects, truncated, offshore };
 }
 
 /** Just enough map for the overlay: a control to attach, and a zoom to follow. */
@@ -122,6 +123,26 @@ describe("ProjectOverlay — the states of the projects API", () => {
     );
 
     expect(screen.getByText(/Se muestra solo una parte de los proyectos/)).toBeInTheDocument();
+  });
+
+  it("discloses how many points at sea it leaves off the map", () => {
+    render(
+      <ProjectOverlay
+        map={makeMap() as never}
+        projects={loaded(undefined, false, 18)}
+        onSelect={vi.fn()}
+      />
+    );
+
+    expect(
+      screen.getByText("18 proyectos con ubicación por verificar no se muestran.")
+    ).toBeInTheDocument();
+  });
+
+  it("says nothing about verification when every point is on the territory", () => {
+    render(<ProjectOverlay map={makeMap() as never} projects={loaded()} onSelect={vi.fn()} />);
+
+    expect(screen.queryByText(/ubicación por verificar/)).not.toBeInTheDocument();
   });
 
   it("lands the year range on the span of whatever loaded", async () => {

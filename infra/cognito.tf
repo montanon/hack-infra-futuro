@@ -2,16 +2,14 @@
 # and the web app is a public client using the authorization code grant with PKCE (no client secret). The API
 # verifies the access tokens; it gets the pool's coordinates as plain env vars (none of them is secret).
 
-resource "random_id" "auth_domain" {
-  byte_length = 4
-}
 
 locals {
   # Cognito redirects back to the app's root after sign-in and sign-out (apps/platform/web/src/api/cognito.ts).
   auth_redirect_urls = concat([for host in values(local.app_hosts) : "https://${host}/"], var.cognito_local_redirect_urls)
 
-  # Managed login prefixes are global per region and may not contain "aws", "amazon" or "cognito".
-  auth_domain = "${aws_cognito_user_pool_domain.main.domain}.auth.${var.region}.amazoncognito.com"
+  # Sign-in lives on our own domain (auth.<domain_name>), not on amazoncognito.com.
+  auth_host   = "${var.auth_subdomain}.${var.domain_name}"
+  auth_domain = aws_cognito_user_pool_domain.main.domain
 
   # Env vars of every api container (platform_api.settings: PLATFORM_AUTH_MODE, PLATFORM_COGNITO_*).
   auth_env = [
@@ -112,11 +110,30 @@ resource "aws_cognito_user_pool_client" "web" {
 }
 
 resource "aws_cognito_user_pool_domain" "main" {
-  domain                = "${local.name}-auth-${random_id.auth_domain.hex}"
+  domain                = local.auth_host
   user_pool_id          = aws_cognito_user_pool.main.id
+  certificate_arn       = aws_acm_certificate_validation.main.certificate_arn # wildcard *.<domain_name>
   managed_login_version = 2
+  # Cognito only accepts a custom domain whose parent domain already resolves (the apex alias in dns.tf).
+  depends_on = [aws_route53_record.app]
+  lifecycle {
+    precondition {
+      condition     = var.region == "us-east-1"
+      error_message = "A Cognito custom domain needs its ACM certificate in us-east-1."
+    }
+  }
 }
-
+# Cognito serves the domain from CloudFront.
+resource "aws_route53_record" "auth" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = local.auth_host
+  type    = "A"
+  alias {
+    name                   = aws_cognito_user_pool_domain.main.cloudfront_distribution
+    zone_id                = aws_cognito_user_pool_domain.main.cloudfront_distribution_zone_id
+    evaluate_target_health = false
+  }
+}
 # Managed login (version 2) shows nothing until the client has a branding style; Cognito's defaults are enough.
 resource "aws_cognito_managed_login_branding" "web" {
   user_pool_id                = aws_cognito_user_pool.main.id

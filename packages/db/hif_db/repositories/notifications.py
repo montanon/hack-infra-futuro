@@ -7,10 +7,11 @@ already there and changes nothing, so a step can never notify anyone twice.
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any, ClassVar, NoReturn
+from typing import Any, ClassVar, NoReturn, cast
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.orm import Session
 from sqlmodel import SQLModel, col
 
@@ -54,6 +55,15 @@ class CaseFollowerRepository(BaseRepository[CaseFollower]):
     model = CaseFollower
     natural_key: ClassVar[tuple[str, ...]] = ("case_id", "user_id")
 
+    def follow(self, case_id: int, user_id: int) -> None:
+        """Following twice is a no-op."""
+        self.session.execute(insert(CaseFollower).values(case_id=case_id, user_id=user_id).on_conflict_do_nothing())
+
+    def unfollow(self, case_id: int, user_id: int) -> None:
+        self.session.execute(
+            delete(CaseFollower).where(col(CaseFollower.case_id) == case_id, col(CaseFollower.user_id) == user_id)
+        )
+
 
 class CaseAssignmentRepository(BaseRepository[CaseAssignment]):
     model = CaseAssignment
@@ -89,15 +99,49 @@ class NotificationRepository(_WriteOnce[Notification]):
         created = self._insert_if_missing(notice)
         return self.one_by_key(user_id=notice.user_id, dedup_key=notice.dedup_key), created
 
-    def for_user(self, user_id: int, *, limit: int = 50, before_id: int | None = None) -> list[Notification]:
+    def for_user(
+        self, user_id: int, *, limit: int = 50, before_id: int | None = None, unread: bool = False
+    ) -> list[Notification]:
         """One page of the user's notices, newest first; pass the last id seen as ``before_id`` for the next."""
         if limit < 1:
             raise ValueError(f"limit must be at least 1, got {limit}")
         where: list[Any] = [col(Notification.user_id) == user_id]
         if before_id is not None:
             where.append(col(Notification.id) < before_id)
+        if unread:
+            where.append(col(Notification.read_at).is_(None))
         stmt = select(Notification).where(*where).order_by(col(Notification.id).desc()).limit(limit)
         return list(self.session.scalars(stmt))
+
+    def unread_count(self, user_id: int) -> int:
+        stmt = select(func.count()).where(col(Notification.user_id) == user_id, col(Notification.read_at).is_(None))
+        return int(self.session.scalar(stmt) or 0)
+
+    def mark_read(self, user_id: int, notice_id: int) -> bool:
+        """Mark one of the user's notices read (idempotent: a read notice keeps its first ``read_at``).
+        False when the user has no such notice."""
+        notice = self.session.get(Notification, notice_id)
+        if notice is None or notice.user_id != user_id:
+            return False
+        if notice.read_at is None:
+            self.session.execute(
+                update(Notification)
+                .where(col(Notification.id) == notice_id, col(Notification.read_at).is_(None))
+                .values(read_at=func.now())
+            )
+            self.session.expire(notice)
+        return True
+
+    def mark_all_read(self, user_id: int) -> int:
+        """Mark every unread notice of the user read; returns how many changed."""
+        stmt = (
+            update(Notification)
+            .where(col(Notification.user_id) == user_id, col(Notification.read_at).is_(None))
+            .values(read_at=func.now())
+        )
+        changed = cast("CursorResult[Any]", self.session.execute(stmt)).rowcount
+        self.session.expire_all()
+        return changed
 
 
 @dataclass(frozen=True)

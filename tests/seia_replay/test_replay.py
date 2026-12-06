@@ -266,10 +266,13 @@ def test_a_titulars_withdrawal_ends_the_case(tmp_path: Path) -> None:
     assert report.final_state is State.WITHDRAWN
 
 
+# An EIA always has a PAC (Ley 19.300 art. 29): it opens with the extract and must close before the ICE.
 EIA_TO_RCA = [
     *EIA_START,
-    row(3, "Informe consolidado de la evaluación de impacto ambiental (ICE)", "01/07/2024 10:00:00"),
-    row(4, "Resolución de Calificación Ambiental (RCA)", "01/08/2024 10:00:00"),
+    row(3, "Oficio envío de EIA a participación ciudadana", "06/02/2024 10:00:00"),
+    row(4, "Informe final PAC", "01/06/2024 10:00:00"),
+    row(5, "Informe consolidado de la evaluación de impacto ambiental (ICE)", "01/07/2024 10:00:00"),
+    row(6, "Resolución de Calificación Ambiental (RCA)", "01/08/2024 10:00:00"),
 ]
 
 
