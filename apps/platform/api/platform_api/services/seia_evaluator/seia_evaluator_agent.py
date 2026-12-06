@@ -133,6 +133,18 @@ ROUND_ONE_OUTPUT_TOOL = "entregar_icsara"
 COMPLEMENTARY_ICSARA_OUTPUT_TOOL = "entregar_icsara_complementario"
 VERDICT_OUTPUT_TOOL = "proponer_veredicto"
 
+# A filing can run to hundreds of thousands of tokens, which pushes the definition far back in the
+# context; the key rules are restated after it, where the model reads them last.
+ROUND_ONE_CLOSING_REMINDER = (
+    "Fin de la presentación. Antes de llamar a "
+    f"`{ROUND_ONE_OUTPUT_TOOL}`, recuerda la definición: recorre los 11 capítulos del ICSARA con la "
+    "lista de revisión de la sección 11, con la pasada formal y la de evaluador en cada uno; todo "
+    "capítulo lleva observaciones y la mayoría son `aclaracion_o_estudio` (reglas 11 y 12); no "
+    "observes artefactos de la extracción, campos del sistema ni adjuntos declarados (reglas 13 y "
+    "14); cita `legal_basis` solo si el artículo regula el objeto (regla 5); el `summary` nombra los "
+    "temas principales (regla 15)."
+)
+
 PHASE_LABELS = {
     SeiaPhase.P2A_ICSARA_ROUND_ONE: "ICSARA ronda 1",
     SeiaPhase.P2B_ADENDA_REVIEW: "revisión de Adenda",
@@ -248,7 +260,7 @@ async def evaluate_round_one(
     )
     prompt = (
         "Presentación inicial del Titular (ronda 1). Evalúala y entrega el ICSARA resumido con "
-        f"`{ROUND_ONE_OUTPUT_TOOL}`.\n\n{request.model_dump_json(indent=2)}"
+        f"`{ROUND_ONE_OUTPUT_TOOL}`.\n\n{request.model_dump_json(indent=2)}\n\n{ROUND_ONE_CLOSING_REMINDER}"
     )
     result = await round_one_agent.run(
         prompt,

@@ -6,6 +6,7 @@ from pathlib import Path
 import pydantic_ai.models
 import pytest
 from pydantic_ai import UnexpectedModelBehavior, UsageLimitExceeded
+from pydantic_ai.messages import UserPromptPart
 
 from platform_api.services import seia_evaluator
 from platform_api.services.seia_evaluator import run_round_one as round_one_cli
@@ -21,6 +22,7 @@ from platform_api.services.seia_evaluator.seia_evaluator_agent import (
     AGENT_DEFINITION,
     COMPLEMENTARY_ICSARA_OUTPUT_TOOL,
     DEFINITION_PATH,
+    ROUND_ONE_CLOSING_REMINDER,
     ROUND_ONE_OUTPUT_TOOL,
     VERDICT_OUTPUT_TOOL,
     evaluate_round_one,
@@ -127,6 +129,17 @@ async def test_instructions_are_the_definition_then_the_phase_and_only_the_selec
     assert "CUERPO DEL PAQUETE ELEGIDO" in info.instructions
     assert "CUERPO DEL CASO EVALUADO" not in info.instructions
     assert "CUERPO DE OTRA FASE" not in info.instructions
+
+
+async def test_the_round_one_prompt_restates_the_key_rules_after_the_filing() -> None:
+    script = Script(call(ROUND_ONE_OUTPUT_TOOL, round_one_args(1)))
+
+    await run_round_one(script)
+
+    (prompt,) = [part.content for part in script.last_request_parts(0) if isinstance(part, UserPromptPart)]
+    assert isinstance(prompt, str)
+    assert prompt.endswith(ROUND_ONE_CLOSING_REMINDER)
+    assert prompt.index(round_one_request().filing[-1].text) < prompt.index(ROUND_ONE_CLOSING_REMINDER)
 
 
 # ── Round 1: output and retries ─────────────────────────────────────────────────
