@@ -6,6 +6,7 @@ It calls Velum live: the key is ``PLATFORM_VELUM_API_KEY``, read by ``get_velum_
 environment or from ``.env`` in the working directory. Velum failures propagate as the entry point
 raises them, so a caller sees an auth, quota or outage error as such.
 """
+
 import argparse
 import asyncio
 from collections.abc import Sequence
