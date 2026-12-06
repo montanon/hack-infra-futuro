@@ -3,17 +3,17 @@
 from datetime import datetime
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict
 
-from hif_db.service import DatabaseService, get_db
+from hif_db.service import DatabaseService
 from platform_api.api.auth import CallerDep
+from platform_api.api.deps import DbDep
 from platform_api.services.auth import Caller
 from platform_api.services.notifications import inbox
 
 router = APIRouter(tags=["notifications"])
-DbDep = Annotated[DatabaseService, Depends(get_db)]
 
 _AUTH: dict[int | str, dict[str, Any]] = {
     401: {"description": "No valid token"},

@@ -24,6 +24,29 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/cases": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Cases
+     * @description Cases newest step first. With ``actor``, only the cases where that actor has a kernel rule
+     *     from the current state (what waits on that role now); ``seia_id``, ``project_id`` and ``mode``
+     *     narrow to one expediente's cases, one project's (its simulations included) and one kind of run. Open one with ``GET /cases/{id}?actor=`` for its
+     *     history and enabled events.
+     */
+    get: operations["listCases"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/cases/{case_id}": {
     parameters: {
       query?: never;
@@ -341,6 +364,8 @@ export interface components {
       kind: string;
       /** Legal Source */
       legal_source: string | null;
+      /** Occurred At */
+      occurred_at: string | null;
       /**
        * Recorded At
        * Format: date-time
@@ -363,6 +388,38 @@ export interface components {
       id: number;
       /** Kernel Sha256 */
       kernel_sha256: string;
+      /** Mode */
+      mode: string;
+      state: components["schemas"]["State"];
+      /** Version */
+      version: number;
+    };
+    /** CaseProjectOut */
+    CaseProjectOut: {
+      /** Id */
+      id: number;
+      /** Name */
+      name: string;
+    };
+    /**
+     * CaseSummaryOut
+     * @description One row of a role's case list. ``last_step_at`` is when the case entered its state.
+     */
+    CaseSummaryOut: {
+      /** Id */
+      id: number;
+      /** Imported */
+      imported: boolean;
+      /**
+       * Last Step At
+       * Format: date-time
+       */
+      last_step_at: string;
+      /** Mode */
+      mode: string;
+      project: components["schemas"]["CaseProjectOut"];
+      /** Seia Id */
+      seia_id: number | null;
       state: components["schemas"]["State"];
       /** Version */
       version: number;
@@ -895,6 +952,41 @@ export interface operations {
             | components["schemas"]["CognitoAuthConfig"]
             | components["schemas"]["DevAuthConfig"]
             | components["schemas"]["DisabledAuthConfig"];
+        };
+      };
+    };
+  };
+  listCases: {
+    parameters: {
+      query?: {
+        actor?: components["schemas"]["Actor"] | null;
+        limit?: number;
+        seia_id?: number | null;
+        project_id?: number | null;
+        mode?: ("replay" | "live" | "simulation") | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CaseSummaryOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };
