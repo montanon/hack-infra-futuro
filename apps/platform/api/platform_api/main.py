@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from platform_api.api import participation
 from platform_api.api.llm import add_llm_error_handlers
 from platform_api.api.routes import router
 from platform_api.services.llm import velum_http_client
@@ -29,6 +30,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(router, prefix="/api")
+    app.include_router(participation.router, prefix="/api")
     add_llm_error_handlers(app)
     return app
 

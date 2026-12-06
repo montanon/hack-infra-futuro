@@ -194,6 +194,64 @@
         "title": "CaseOut",
         "type": "object"
       },
+      "CaseParticipationOut": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "integer"
+          },
+          "expediente_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expediente Name"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "project_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Name"
+          },
+          "windows": {
+            "description": "Earliest opening first; unscheduled last.",
+            "items": {
+              "$ref": "#/components/schemas/ParticipationWindowOut"
+            },
+            "title": "Windows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "case_id",
+          "project_id",
+          "project_name",
+          "expediente_name",
+          "windows"
+        ],
+        "title": "CaseParticipationOut",
+        "type": "object"
+      },
       "ComunaOut": {
         "properties": {
           "cut": {
@@ -713,6 +771,128 @@
         "title": "NearbyProjectOut",
         "type": "object"
       },
+      "ObservationIn": {
+        "properties": {
+          "idempotency_key": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 5000,
+            "minLength": 10,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "idempotency_key"
+        ],
+        "title": "ObservationIn",
+        "type": "object"
+      },
+      "ObservationOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "participation_process_id": {
+            "title": "Participation Process Id",
+            "type": "integer"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "participation_process_id",
+          "submitted_at"
+        ],
+        "title": "ObservationOut",
+        "type": "object"
+      },
+      "ParticipationWindowOut": {
+        "properties": {
+          "closes_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closes On"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "description": "pac, pac_new_round, pcpi, pcpi_new_round or indigenous_meetings.",
+            "title": "Kind",
+            "type": "string"
+          },
+          "observations": {
+            "description": "Observations filed in this window, on e-SEIA or here.",
+            "title": "Observations",
+            "type": "integer"
+          },
+          "opens_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opens On"
+          },
+          "round": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round"
+          },
+          "status": {
+            "description": "Against today's date in Chile; closes_on is the last day an observation is taken.",
+            "enum": [
+              "open",
+              "upcoming",
+              "closed",
+              "unscheduled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "round",
+          "opens_on",
+          "closes_on",
+          "status",
+          "observations"
+        ],
+        "title": "ParticipationWindowOut",
+        "type": "object"
+      },
       "ProjectOut": {
         "properties": {
           "comunas": {
@@ -1034,6 +1214,126 @@
           }
         },
         "summary": "Apply Case Event"
+      }
+    },
+    "/api/cases/{case_id}/participation": {
+      "get": {
+        "description": "The case's project and its participation windows, each open, upcoming, closed or unscheduled.",
+        "operationId": "getCaseParticipation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Case Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseParticipationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such case"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Case Participation",
+        "tags": [
+          "participation"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/participation/{process_id}/observations": {
+      "post": {
+        "description": "File an observation in an open window. A retry with the same key returns the first one.",
+        "operationId": "submitObservation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Case Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "process_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Process Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObservationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObservationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such case, or the window is not the case's"
+          },
+          "409": {
+            "description": "The window is not open, or the key filed another observation"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit Observation",
+        "tags": [
+          "participation"
+        ]
       }
     },
     "/api/health": {

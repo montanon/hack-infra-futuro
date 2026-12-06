@@ -1,0 +1,123 @@
+"""Participation routes (HIF-140): a case's participation windows, and filing a citizen observation.
+
+Thin: parse, call ``services.participation``, map errors. Reads are public (project data is public,
+ADR-0024).
+"""
+
+from datetime import UTC, date, datetime
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Path, status
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.orm import Session
+
+from hif_db.service import DatabaseService, get_db, read_session
+from platform_api.services import cases, participation
+
+router = APIRouter(tags=["participation"])
+ReadDep = Annotated[Session, Depends(read_session)]
+DbDep = Annotated[DatabaseService, Depends(get_db)]
+CaseId = Annotated[int, Path(ge=1, le=2**63 - 1)]
+ProcessId = Annotated[int, Path(ge=1, le=2**63 - 1)]
+
+
+def utc_now() -> datetime:
+    """The request's clock; tests override this dependency to pin the date."""
+    return datetime.now(UTC)
+
+
+NowDep = Annotated[datetime, Depends(utc_now)]
+
+
+class ParticipationWindowOut(BaseModel):
+    id: int
+    kind: str = Field(description="pac, pac_new_round, pcpi, pcpi_new_round or indigenous_meetings.")
+    round: int | None
+    opens_on: date | None
+    closes_on: date | None
+    status: Literal["open", "upcoming", "closed", "unscheduled"] = Field(
+        description="Against today's date in Chile; closes_on is the last day an observation is taken."
+    )
+    observations: int = Field(description="Observations filed in this window, on e-SEIA or here.")
+
+
+class CaseParticipationOut(BaseModel):
+    case_id: int
+    project_id: int | None
+    project_name: str | None
+    expediente_name: str | None
+    windows: list[ParticipationWindowOut] = Field(description="Earliest opening first; unscheduled last.")
+
+
+class ObservationIn(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    text: str = Field(min_length=10, max_length=5000)
+    idempotency_key: str = Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9_-]+$")
+
+
+class ObservationOut(BaseModel):
+    id: int
+    participation_process_id: int
+    submitted_at: datetime
+
+
+@router.get(
+    "/cases/{case_id}/participation",
+    operation_id="getCaseParticipation",
+    responses={404: {"description": "No such case"}},
+)
+def get_case_participation(case_id: CaseId, session: ReadDep, now: NowDep) -> CaseParticipationOut:
+    """The case's project and its participation windows, each open, upcoming, closed or unscheduled."""
+    try:
+        found = participation.for_case(session, case_id, now.astimezone(participation.CHILE).date())
+    except cases.CaseNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return CaseParticipationOut(
+        case_id=found.case_id,
+        project_id=found.project_id,
+        project_name=found.project_name,
+        expediente_name=found.expediente_name,
+        windows=[
+            ParticipationWindowOut(
+                id=w.process.id,
+                kind=w.process.kind,
+                round=w.process.round,
+                opens_on=w.process.opens_on,
+                closes_on=w.process.closes_on,
+                status=w.status,
+                observations=w.observations,
+            )
+            for w in found.windows
+        ],
+    )
+
+
+@router.post(
+    "/cases/{case_id}/participation/{process_id}/observations",
+    operation_id="submitObservation",
+    status_code=status.HTTP_201_CREATED,
+    responses={
+        404: {"description": "No such case, or the window is not the case's"},
+        409: {"description": "The window is not open, or the key filed another observation"},
+    },
+)
+def submit_observation(
+    case_id: CaseId, process_id: ProcessId, payload: ObservationIn, db: DbDep, now: NowDep
+) -> ObservationOut:
+    """File an observation in an open window. A retry with the same key returns the first one."""
+    try:
+        with db.transaction() as session:
+            filed = participation.submit(
+                session, case_id, process_id, text=payload.text, idempotency_key=payload.idempotency_key, now=now
+            )
+            observation = filed.observation
+            return ObservationOut(
+                id=observation.id,
+                participation_process_id=observation.participation_process_id,
+                submitted_at=observation.submitted_at or now,
+            )
+    except (cases.CaseNotFoundError, participation.ProcessNotFoundError) as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except (participation.WindowNotOpenError, participation.ObservationKeyReusedError) as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc

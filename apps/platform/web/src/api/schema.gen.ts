@@ -45,6 +45,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/cases/{case_id}/participation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Case Participation
+     * @description The case's project and its participation windows, each open, upcoming, closed or unscheduled.
+     */
+    get: operations["getCaseParticipation"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/cases/{case_id}/participation/{process_id}/observations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Submit Observation
+     * @description File an observation in an open window. A retry with the same key returns the first one.
+     */
+    post: operations["submitObservation"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/health": {
     parameters: {
       query?: never;
@@ -183,6 +223,22 @@ export interface components {
       state: components["schemas"]["State"];
       /** Version */
       version: number;
+    };
+    /** CaseParticipationOut */
+    CaseParticipationOut: {
+      /** Case Id */
+      case_id: number;
+      /** Expediente Name */
+      expediente_name: string | null;
+      /** Project Id */
+      project_id: number | null;
+      /** Project Name */
+      project_name: string | null;
+      /**
+       * Windows
+       * @description Earliest opening first; unscheduled last.
+       */
+      windows: components["schemas"]["ParticipationWindowOut"][];
     };
     /** ComunaOut */
     ComunaOut: {
@@ -411,6 +467,52 @@ export interface components {
       /** Name */
       name: string;
     };
+    /** ObservationIn */
+    ObservationIn: {
+      /** Idempotency Key */
+      idempotency_key: string;
+      /** Text */
+      text: string;
+    };
+    /** ObservationOut */
+    ObservationOut: {
+      /** Id */
+      id: number;
+      /** Participation Process Id */
+      participation_process_id: number;
+      /**
+       * Submitted At
+       * Format: date-time
+       */
+      submitted_at: string;
+    };
+    /** ParticipationWindowOut */
+    ParticipationWindowOut: {
+      /** Closes On */
+      closes_on: string | null;
+      /** Id */
+      id: number;
+      /**
+       * Kind
+       * @description pac, pac_new_round, pcpi, pcpi_new_round or indigenous_meetings.
+       */
+      kind: string;
+      /**
+       * Observations
+       * @description Observations filed in this window, on e-SEIA or here.
+       */
+      observations: number;
+      /** Opens On */
+      opens_on: string | null;
+      /** Round */
+      round: number | null;
+      /**
+       * Status
+       * @description Against today's date in Chile; closes_on is the last day an observation is taken.
+       * @enum {string}
+       */
+      status: "open" | "upcoming" | "closed" | "unscheduled";
+    };
     /** ProjectOut */
     ProjectOut: {
       /**
@@ -611,6 +713,94 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["StepRejectedOut"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getCaseParticipation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CaseParticipationOut"];
+        };
+      };
+      /** @description No such case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  submitObservation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: number;
+        process_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ObservationIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ObservationOut"];
+        };
+      };
+      /** @description No such case, or the window is not the case's */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The window is not open, or the key filed another observation */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {
