@@ -6,6 +6,7 @@ import importlib.util
 import json
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -58,6 +59,18 @@ def _advance_dev(work: Path, name: str = "dev-only") -> None:
 
 
 def test_in_sync_says_nothing(clone: Path) -> None:
+    _git(clone, "switch", "-q", "-c", "feat/x", "origin/seba")
+    assert nudge.nudges(str(clone)) == []
+
+
+@pytest.fixture
+def late(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The hook's clock reads a minute after this module was imported, as in the full suite (HIF-71)."""
+    real = nudge.time.monotonic
+    monkeypatch.setattr(nudge, "time", SimpleNamespace(monotonic=lambda: real() + 60))
+
+
+def test_a_test_running_long_after_import_still_reads_git(late: None, clone: Path) -> None:
     _git(clone, "switch", "-q", "-c", "feat/x", "origin/seba")
     assert nudge.nudges(str(clone)) == []
 
