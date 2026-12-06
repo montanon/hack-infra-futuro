@@ -84,6 +84,13 @@ class Derived:
 
 
 @runtime_checkable
+class Noter(Protocol):
+    """The optional hook for what the counts do not show; its lines close the printed report."""
+
+    def notes(self) -> list[str]: ...
+
+
+@runtime_checkable
 class Deriver(Protocol):
     """The optional hook for rows keyed by their parents' generated ids: build them after the parents
     are written. Called for every table, in dependency order; return ``Derived(())`` for the rest."""
@@ -166,6 +173,8 @@ class ImportReport:
     source: str
     dry_run: bool
     tables: dict[str, TableCounts] = field(default_factory=dict)
+    # What the adapter wants a reader to see beyond the counts: the names it could not place, say.
+    notes: list[str] = field(default_factory=list)
 
     def add(self, counts: Mapping[str, TableCounts]) -> None:
         for name, c in counts.items():
@@ -184,6 +193,7 @@ class ImportReport:
         for name, c in self.tables.items():
             values = (c.inserted, c.updated, c.unchanged, c.rejected, c.duplicates)
             lines.append(f"{name:<{width}}  " + " ".join(f"{v:>10}" for v in values))
+        lines.extend(f"note: {note}" for note in self.notes)
         return "\n".join(lines) + "\n"
 
 
@@ -251,6 +261,8 @@ def run_import(
             run = _Run(db, adapter, order, batch_size, report, provenance)
             run.execute()
     finally:
+        if isinstance(adapter, Noter):
+            report.notes = adapter.notes()
         out.write(report.render())
     return report
 

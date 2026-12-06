@@ -1,0 +1,2400 @@
+{
+  "problems": [
+    {
+      "id": "R1-C1-001",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": "other",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-cap1#1.5.1",
+        "dia-cap1#1.6.3",
+        "dia-cap1#Tabla 1-4"
+      ],
+      "outcome": "complement",
+      "summary": "Malformed built-surface figure in the brief description; the surface table and the e-SEIA form carry the well-formed value.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-002",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": "internal_contradiction",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-cap1#1.5.1",
+        "dia-cap1#1.6.3",
+        "dia-cap1#Tabla 1-4"
+      ],
+      "outcome": null,
+      "summary": "Brief description gives a two-level building while the surface table adds a mechanical floor; floor count unclear.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-003",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": "internal_contradiction",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-cap1#1.5.1",
+        "dia-cap1#1.5.6",
+        "dia-cap1#Tabla 1-1",
+        "dia-form#Descripción",
+        "dia-form#Desarrollo de proyectos o actividades por etapas"
+      ],
+      "outcome": null,
+      "summary": "Chapter 1 and the form describe four construction stages yet declare the project is not developed in stages under RSEIA art. 14.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-004",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": "internal_contradiction",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-cap1#1.5.1",
+        "dia-cap1#1.5.8",
+        "dia-cap1#Tabla 1-2",
+        "dia-form#Vida Útil"
+      ],
+      "outcome": "complement",
+      "summary": "Useful life stated as about 25, 26.5 and 33.5 years in the same chapter; form gives 33.5.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-005",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": "missing_mandatory",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-cap1#1.5.7",
+        "dia-cap1#Tabla 1-1",
+        "dia-inicio#Tabla 1-1",
+        "dia-form#Establecimiento del inicio de ejecución de proyecto"
+      ],
+      "outcome": null,
+      "summary": "RSEIA art. 16 minimal act is not stated as a single systematic and permanent act; table lists per-stage milestones instead.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-006",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": "cross_chapter_mismatch",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-anexo-1.2",
+        "dia-cap1#1.6.3",
+        "dia-cap1#Tabla 1-4"
+      ],
+      "outcome": null,
+      "summary": "KMZ in annex 1.2 shows an underground level absent from the chapter 1 description and surface table.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-007",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Compiled table of all work surfaces; presentation request. Location and surface of individual works is covered by obs 15 and 27",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-008",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.5.1",
+        "dia-cap1#Tabla 1-49",
+        "dia-anexo-1.3"
+      ],
+      "outcome": null,
+      "summary": "Green-area irrigation already appears in the operation water table; request for green-area and impervious surface totals serves the evaluator water and stormwater assessment.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-009",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": "cross_chapter_mismatch",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-cap1#1.6.4.1",
+        "dia-cap1#Figura 1-4",
+        "dia-cap1#Figura 1-23",
+        "dia-cap1#Tabla 1-6"
+      ],
+      "outcome": "complement",
+      "summary": "Text and route table treat the access street as existing paved road while the access figure shows it unbuilt; public or private status also asked.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-010",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#Tabla 1-6",
+        "dia-cap1#Figura 1-6"
+      ],
+      "outcome": null,
+      "summary": "Mainly a presentation request (origin and destination column) plus clarifying operation routes shown only in a figure; could be read as incomplete route description.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-011",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Asks for a preventive climate adaptation agenda; new measures at the evaluator discretion.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-012",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.6.5.1"
+      ],
+      "outcome": null,
+      "summary": "Asks to explain the methodology behind the climate risk figures; adequacy of method is judgement.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-013",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.6.5.1",
+        "dia-anexo-1.3"
+      ],
+      "outcome": null,
+      "summary": "mixed: the stormwater plan cited in annex 1.3 is not there (detectable), but most items ask for a maintenance programme, infiltration studies and guarantees.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-014",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.6.5.1",
+        "dia-cap1#Figura 1-16"
+      ],
+      "outcome": null,
+      "summary": "Asks for fuller justification that the project does not worsen drought risk; significance judgement.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-015",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": "missing_mandatory",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-cap1#1.7.1",
+        "dia-cap1#1.7.1.3",
+        "dia-cap1#Tabla 1-9",
+        "dia-cap1#Figura 1-17"
+      ],
+      "outcome": null,
+      "summary": "Temporary works listed in the text (access roads, utility connections, chemical toilets) are missing from the temporary surface table and figure.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-016",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": "internal_contradiction",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-cap1#1.7.1.1",
+        "dia-cap1#Tabla 1-8",
+        "dia-cap1#Tabla 1-9"
+      ],
+      "outcome": null,
+      "summary": "Internal temporary access road described in text but absent from the temporary works table and not located; its route is only in an annex KMZ.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-017",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.7.1.2"
+      ],
+      "outcome": null,
+      "summary": "Asks for a utility feasibility certificate; DIA states the site is inside the concession area; not a content requirement of the DIA.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-018",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Asks to clarify how long the site installation lasts across the staged build; an ambiguity, not a stated contradiction",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-019",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#Figura 1-17"
+      ],
+      "outcome": "complement",
+      "summary": "Asks for coordinates of the vehicle access point; extra locational detail rather than a clearly required item.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-020",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.7.1.3"
+      ],
+      "outcome": null,
+      "summary": "Asks for detailed spill containment design of storage buildings; DIA already cites the fuel storage rule; adequacy is judgement.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-021",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.7.1.3",
+        "dia-cap1#1.9.1.1"
+      ],
+      "outcome": null,
+      "summary": "mixed: discharge monitoring, water efficiency measures and cooling system detail; mostly new commitments and technical judgement.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-022",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Water balance with recirculation indicators is extra information for the evaluator.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-023",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.7.1.3",
+        "dia-cap1#Figura 1-18"
+      ],
+      "outcome": null,
+      "summary": "Asks to substantiate the no-spill-risk claim for the hazardous waste store; adequacy judgement.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-024",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.7.1.3",
+        "dia-cap1#1.8.9.2"
+      ],
+      "outcome": null,
+      "summary": "Agency directive on household waste containers and pickup frequency; the DIA already declares similar measures.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-025",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#Tabla 1-11"
+      ],
+      "outcome": null,
+      "summary": "Agency directive on concrete floor for container areas; DIA already declares a concrete base.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-026",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.7.1.3"
+      ],
+      "outcome": null,
+      "summary": "Feasibility certificate for wheel-wash effluent and a technical objection to gravel as impervious surface; both judgement.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-027",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": "missing_mandatory",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-cap1#1.7.2",
+        "dia-cap1#1.6.3",
+        "dia-anexo-1.3"
+      ],
+      "outcome": "complement",
+      "summary": "Permanent works lack georeferenced location, surface and use per work; the format of a summary table is the evaluator preference.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-028",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-anexo-1.2"
+      ],
+      "outcome": null,
+      "summary": "Landscaping design detail and suggested native planting; voluntary-commitment type request.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-029",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": "missing_mandatory",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-cap1#1.8.1",
+        "dia-cap1#1.8.1.2",
+        "dia-cap1#1.8.7",
+        "dia-cap1#Tabla 1-19"
+      ],
+      "outcome": null,
+      "summary": "Construction actions incomplete against the SEA construction-phase guide; also a claimed conflict on renewable resource use. Soil reuse suggestion is judgement of lesser weight.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-030",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.8.1.1",
+        "dia-anexo-1.5",
+        "dia-anexo-1.6"
+      ],
+      "outcome": null,
+      "summary": "Based on field visit findings of trenches and earth mounds.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-031",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Clarify how long chemical toilets are used; the text does not contradict itself",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-032",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.8.1.2"
+      ],
+      "outcome": null,
+      "summary": "Asks to guarantee no groundwater harm from truck leaks; impact judgement.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-033",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.8.6.7",
+        "dia-cap1#1.8.6.9"
+      ],
+      "outcome": null,
+      "summary": "Requests a plan of hazardous substance and fuel reception zones and water protection measures; extra detail for assessment.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-034",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Location of the temporary power connection; extra detail beyond the declared supply",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-035",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": "other",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-cap1#1.8.6.6"
+      ],
+      "outcome": null,
+      "summary": "Sentence on the traffic study conclusion is incomplete and unintelligible.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-036",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Dust measures in construction; whether suppression is needed is a judgement on emissions",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-037",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "mixed: cooling-loop water lacks source and volume (formal gap), but the main request is a full water table in the evaluator template",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-038",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Normal supply is declared in 1.9.6; quantification, definitive connection and feasibility are extra detail",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-039",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.9.1.4"
+      ],
+      "outcome": null,
+      "summary": "Asks technical specs to verify the fuel spill containment is sufficient; compliance judgement.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-040",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.10"
+      ],
+      "outcome": null,
+      "summary": "Closure description mentions dismantling equipment with tanks but asks for contaminated soil management and water protection measures; new measures.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-041",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Clarify vague waste categories; borderline incomplete description",
+      "agency": null
+    },
+    {
+      "id": "R1-C2-042",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap6#Tabla 6-1/DFL 458/1976 LGUC"
+      ],
+      "outcome": null,
+      "summary": "mixed: compliance plan omits the airport protection zone article, but placement in that zone needs the metropolitan plan map, outside the DIA; main request is an aviation authority consultation",
+      "agency": null
+    },
+    {
+      "id": "R1-C2-043",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "New noise management plan requested by the evaluator; not a content requirement of the DIA",
+      "agency": null
+    },
+    {
+      "id": "R1-C2-044",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap6#6.2.1",
+        "dia-cap6#Tabla 6-1/DFL 850/1998"
+      ],
+      "outcome": null,
+      "summary": "DFL 850 is listed but whether the project is a cargo-generating company under DS MOP 18/93 is an applicability call needing new calculations",
+      "agency": null
+    },
+    {
+      "id": "R1-C2-045",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "normativa",
+      "kind": "other",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-cap6#Tabla 6-1/DS 54/1994",
+        "dia-cap6#Tabla 6-1/Decreto Exento 281/2017"
+      ],
+      "outcome": null,
+      "summary": "Chapter 6 applies the medium-vehicle emission rule (D.S. 54/1994) to light vehicles and never cites the light-vehicle rule; verified in the filed text",
+      "agency": null
+    },
+    {
+      "id": "R1-C2-046",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap6#Tabla 6-1/Ley 17.288"
+      ],
+      "outcome": null,
+      "summary": "Standard reminder of the chance-find procedure; the DIA already lists the monuments law with a find protocol, so no defect is raised",
+      "agency": null
+    },
+    {
+      "id": "R1-C3-047",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "pas",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-anexo-3.4"
+      ],
+      "outcome": null,
+      "summary": "Agency view that the reptile PAS is not warranted, suggesting a controlled-disturbance CAV instead",
+      "agency": null
+    },
+    {
+      "id": "R1-C4-048",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Survey-point map and specialist credentials follow the monuments agency content standard, not an SEA filing requirement",
+      "agency": null
+    },
+    {
+      "id": "R1-C4-049",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-anexo-3.2"
+      ],
+      "outcome": "reiterated",
+      "summary": "New paleontological monitoring, induction talks and find protocol based on the agency reading of the geological unit as fossiliferous",
+      "agency": null
+    },
+    {
+      "id": "R1-C4-050",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-anexo-1.5"
+      ],
+      "outcome": null,
+      "summary": "Rework of the emissions estimate for methodological errors against the RM guide plus extra KMZ files; adequacy of the method is judgement",
+      "agency": null
+    },
+    {
+      "id": "R1-C4-051",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-anexo-1.5#Tabla 117",
+        "dia-anexo-1.5#5.1.3",
+        "dia-anexo-1.5#Tabla 91",
+        "dia-cap1#1.7.1"
+      ],
+      "outcome": null,
+      "summary": "mixed: some items are checkable errors (Stage V equated to Tier 4, activity level vs declared fuel storage) but most are worst-case and verification-means judgements",
+      "agency": null
+    },
+    {
+      "id": "R1-C4-052",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-anexo-1.6#6.6",
+        "dia-anexo-1.6#6.9",
+        "dia-anexo-1.6#6.11.3"
+      ],
+      "outcome": "complement",
+      "summary": "mixed: background stabilization values and zone homologation are checkable, but extra receptors, HVAC scheme, KMZ and verification means dominate",
+      "agency": null
+    },
+    {
+      "id": "R1-C4-053",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-anexo-3.5#3"
+      ],
+      "outcome": null,
+      "summary": "New primary fieldwork requested because the evaluator judges the interview sample not representative",
+      "agency": null
+    },
+    {
+      "id": "R1-C4-054",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "art11",
+      "kind": "other",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-anexo-1.7#3.7.2"
+      ],
+      "outcome": null,
+      "summary": "Wrong metro station cited as serving the site, likely carried over from another project; spotting it needs only the declared location and basic city geography",
+      "agency": null
+    },
+    {
+      "id": "R1-C4-055",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-anexo-1.7#Figura 17"
+      ],
+      "outcome": "complement",
+      "summary": "mixed: formal defects (highlighted figure caption, leftover references to another data center) sit among substantive traffic modelling and design requests",
+      "agency": null
+    },
+    {
+      "id": "R1-C4-056",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Presence and effect on a threatened tree species not addressed in the DIA text; significance assessment and new abundance data",
+      "agency": null
+    },
+    {
+      "id": "R1-C4-057",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-anexo-3.3#Tabla 2"
+      ],
+      "outcome": null,
+      "summary": "Extra abundance data and restoration measures for native flora requested by the evaluator",
+      "agency": null
+    },
+    {
+      "id": "R1-C4-058",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap3#Art. 6 RSEIA letra b)"
+      ],
+      "outcome": "reiterated",
+      "summary": "Count of trees to be removed plus a replacement proposal; the measure dominates, though the count alone could be read as an incomplete description",
+      "agency": null
+    },
+    {
+      "id": "R1-C4-059",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Participatory monitoring and its outreach requested as a new commitment; not established as mandatory for a DIA",
+      "agency": null
+    },
+    {
+      "id": "R1-C4-060",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "art11",
+      "kind": "missing_mandatory",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-cap3#Art. 6 RSEIA letra d)",
+        "dia-cap3#Figura 3-6",
+        "dia-cap6#Tabla 6-1"
+      ],
+      "outcome": null,
+      "summary": "The secondary-norm analysis lists water norms for other basins while the DIA itself places the project in the Maipo basin, whose secondary norm is omitted",
+      "agency": null
+    },
+    {
+      "id": "R1-C4-061",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap3#Art. 7 RSEIA letra b)",
+        "dia-anexo-3.5",
+        "dia-anexo-1.7"
+      ],
+      "outcome": null,
+      "summary": "The vehicle inspection plant is mentioned in the DIA but not analyzed; the request is a new circulation and travel-time analysis",
+      "agency": null
+    },
+    {
+      "id": "R1-C4-062",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap3#Art. 7 RSEIA letra b)",
+        "dia-anexo-1.7#Tablas 4-8"
+      ],
+      "outcome": null,
+      "summary": "Adequacy of the travel-time argument; DIA claims small increases versus base, the evaluator wants a structured with/without comparison by mode",
+      "agency": null
+    },
+    {
+      "id": "R1-C4-063",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-anexo-3.5#5"
+      ],
+      "outcome": null,
+      "summary": "Based on the SEA field visit observing recreational use of the site",
+      "agency": null
+    },
+    {
+      "id": "R1-C5-064",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "contingencias",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap2#2.10",
+        "dia-cap2#Tabla 2-10"
+      ],
+      "outcome": null,
+      "summary": "Additional emergency contact requested by the road agency; not a required content",
+      "agency": null
+    },
+    {
+      "id": "R1-C5-065",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "contingencias",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Coordination with the municipal risk office requested; the observation cites the wrong DIA chapter for the plan",
+      "agency": null
+    },
+    {
+      "id": "R1-C5-066",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "contingencias",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap2#Tabla 2-10"
+      ],
+      "outcome": null,
+      "summary": "Additional emergency contact for water-related contingencies; evaluator preference",
+      "agency": null
+    },
+    {
+      "id": "R1-C5-067",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "contingencias",
+      "kind": "cross_chapter_mismatch",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-cap2#Tabla 2-1",
+        "dia-cap1#1.8.6.9",
+        "dia-cap1#1.8.9.2"
+      ],
+      "outcome": null,
+      "summary": "Risk table marks hazardous spills only for operation while chapter 1 declares a hazardous-substance store and hazardous waste during construction",
+      "agency": null
+    },
+    {
+      "id": "R1-C5-068",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "contingencias",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#2.2.6.1"
+      ],
+      "outcome": null,
+      "summary": "New contingency protocol for chemical toilets; whether this risk needs a plan is judgement (observation cites a section number not in chapter 1)",
+      "agency": null
+    },
+    {
+      "id": "R1-C5-069",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "contingencias",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.7.1.3"
+      ],
+      "outcome": null,
+      "summary": "New contingency protocol for washing areas during construction",
+      "agency": null
+    },
+    {
+      "id": "R1-C5-070",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "contingencias",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.8.1.2",
+        "dia-cap2#Tabla 2-9"
+      ],
+      "outcome": null,
+      "summary": "DIA already has a groundwater-upwelling contingency table; the request is about its sufficiency for excavations",
+      "agency": null
+    },
+    {
+      "id": "R1-C5-071",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "contingencias",
+      "kind": "internal_contradiction",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-cap2#Tabla 2-6",
+        "dia-cap2#Tabla 2-7"
+      ],
+      "outcome": null,
+      "summary": "Two tables carry the same spill risk name with different content; the second has upwelling text in its emergency field",
+      "agency": null
+    },
+    {
+      "id": "R1-C5-072",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "contingencias",
+      "kind": "cross_chapter_mismatch",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-cap2#Tabla 2-6",
+        "dia-cap1#1.8.6.9",
+        "dia-cap1#1.8.9.2"
+      ],
+      "outcome": null,
+      "summary": "Spill analysis limited to operation although construction declares hazardous storage and waste; same gap as the risk-table observation",
+      "agency": null
+    },
+    {
+      "id": "R1-C6-073",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap10"
+      ],
+      "outcome": null,
+      "summary": "Boilerplate request to reissue the summary sheets after the ICSARA in a set format; it raises no specific filed defect, though the filed sheet has some",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-074",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "pladeco",
+      "kind": "missing_mandatory",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-cap4#4.3.1",
+        "dia-cap5#5.5"
+      ],
+      "outcome": "complement",
+      "summary": "DIA states the communal plan was not strategically evaluated and so skips analysis of its objectives; detecting this needs the plan EAE status, a public fact outside the DIA",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-075",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "pladeco",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "Figures should show zoning and risk areas legibly; the defect cannot be confirmed from the filed text",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-076",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "pladeco",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap4#Tabla 4-1 ID 1.4",
+        "dia-cap4#Tabla 4-2 ID 4.1"
+      ],
+      "outcome": null,
+      "summary": "Explanation of a certification and new voluntary commitments suggested by the evaluator",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-077",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "pladeco",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap4#Tabla 4-2 ID 4.6"
+      ],
+      "outcome": null,
+      "summary": "New awareness campaigns suggested as part of a local energy strategy",
+      "agency": null
+    },
+    {
+      "id": "R1-C8-078",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "planes_regionales",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Neutral relation to regional strategy asserted without argument; adequacy of the justification is judgement",
+      "agency": null
+    },
+    {
+      "id": "R1-C8-079",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "planes_regionales",
+      "kind": "other",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-cap5#5.2",
+        "dia-cap5#Tabla 5-3"
+      ],
+      "outcome": null,
+      "summary": "Analysis uses the original national energy policy although an update was approved two years before filing",
+      "agency": null
+    },
+    {
+      "id": "R1-C9-080",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compatibilidad_territorial",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-anexo-1.2",
+        "dia-cap3#Figura 3-12",
+        "dia-cap2#Tabla 2-9"
+      ],
+      "outcome": null,
+      "summary": "mixed: locating works within the declared groundwater risk area is checkable, but the core ask is specific control measures; DIA already has a generic upwelling plan",
+      "agency": null
+    },
+    {
+      "id": "R1-C9-081",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compatibilidad_territorial",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.6",
+        "dia-cap1#Figura 1-1"
+      ],
+      "outcome": "reiterated",
+      "summary": "Property history, road dedication and public access need legal and documentary analysis beyond the filed DIA",
+      "agency": null
+    },
+    {
+      "id": "R1-C9-082",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compatibilidad_territorial",
+      "kind": "cross_chapter_mismatch",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-cap4#Tabla 4-2 ID 4.1",
+        "dia-cap1#1.7.1.2",
+        "dia-anexo-1.2"
+      ],
+      "outcome": null,
+      "summary": "Chapter 4 names a different water utility than chapter 1 and cites a feasibility certificate absent from the annex; the observation miscites the table as chapter 1",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-083",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "New environmental education program and printed biodiversity maps suggested as a CAV; voluntary commitment requested by the evaluator.",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-084",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap7#Tabla 7-1"
+      ],
+      "outcome": null,
+      "summary": "Asks to widen an existing CAV (firefighter meeting) to include a municipal risk unit; policy preference, not a defect.",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-085",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap7#Tabla 7-1"
+      ],
+      "outcome": null,
+      "summary": "Adds outreach material to the archaeological monitoring CAV; new voluntary content.",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-086",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Requests a new CAV for pest and vector control with records; the text frames it as the health authority requirement.",
+      "agency": "SEREMI de Salud"
+    },
+    {
+      "id": "R1-C10-087",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "New CAV on recycling and valorisation of non-hazardous waste with municipal coordination.",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-088",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Suggests a worker shuttle bus CAV; voluntary and discretionary.",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-089",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Suggests a native-species landscaping CAV with size and share targets; policy preference.",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-090",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap7#Tabla 7-1"
+      ],
+      "outcome": null,
+      "summary": "Suggests a fire brigade coordination and training CAV; overlaps an existing CAV but asks for more.",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-091",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Suggests a rainwater harvesting CAV for irrigation.",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-092",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Asks whether waste training is planned and otherwise to commit it as a CAV; based on an industry good-practice guide, not a requirement.",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-093",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Suggests green roofs or solar panels as a CAV; voluntary.",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-094",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Suggests EV charging points as a CAV in line with regional policy.",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-095",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.6.4.1",
+        "dia-cap1#1.8.2",
+        "dia-cap3#3.13.3",
+        "dia-anexo-1.7"
+      ],
+      "outcome": null,
+      "summary": "Road authority wants truck identification signage and periodic reports; a new measure, not a gap in the filing.",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-096",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.7.1.1"
+      ],
+      "outcome": null,
+      "summary": "Asks for traffic control measures at the site access as a CAV; evaluator judgement on road effects.",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-097",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Requests a road condition follow-up plan for an intersection; new monitoring.",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-098",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Suggests a website or app and a dedicated community liaison; voluntary.",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-099",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.8.4"
+      ],
+      "outcome": null,
+      "summary": "Suggests a local hiring quota CAV via the municipal employment office.",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-100",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#Figura 1-17",
+        "dia-anexo-1.7"
+      ],
+      "outcome": null,
+      "summary": "Suggests a gender-focused CAV with lighting, signage and cameras; voluntary.",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-101",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap7#Tabla 7-1"
+      ],
+      "outcome": null,
+      "summary": "Asks to extend talks in an existing CAV to more schools and groups; policy preference.",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-102",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Main request is archaeological induction talks for all workers plus monthly monitoring reports to the SMA; heritage agency conditions, new commitments.",
+      "agency": "CMN"
+    },
+    {
+      "id": "R1-C11-103",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap3"
+      ],
+      "outcome": null,
+      "summary": "Reminder about the groundwater prohibition area; the DIA already acknowledges it, so nothing to flag pre-filing.",
+      "agency": null
+    },
+    {
+      "id": "R1-C11-104",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-anexo-1.5"
+      ],
+      "outcome": null,
+      "summary": "Asks for detail and extra actions on dust prevention measures and municipal coordination; evaluator wants more, plus a suggested CAV.",
+      "agency": null
+    },
+    {
+      "id": "R1-C11-105",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Asks the proponent to acknowledge conditions on construction waste disposal; regulatory reminder.",
+      "agency": null
+    },
+    {
+      "id": "R1-C11-106",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "General reminder on waste management responsibility and hierarchy; no defect identified.",
+      "agency": null
+    },
+    {
+      "id": "R1-C11-107",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Reminder to dispose of surplus earth and debris at authorised sites; no defect identified.",
+      "agency": null
+    },
+    {
+      "id": "R1-C11-108",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap6"
+      ],
+      "outcome": null,
+      "summary": "Reminder about the hazardous waste storage regulation, which the DIA already cites; no formal gap.",
+      "agency": null
+    },
+    {
+      "id": "R1-C11-109",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Spill response instructions from the health authority; a reminder rather than a filing defect.",
+      "agency": "SEREMI de Salud"
+    },
+    {
+      "id": "R1-C11-110",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Asks to use a road design manual for accessibility topics; methodology preference.",
+      "agency": null
+    },
+    {
+      "id": "R1-C11-111",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Reminder that any intervention on state roads needs prior approval.",
+      "agency": null
+    },
+    {
+      "id": "R1-C11-112",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap6"
+      ],
+      "outcome": null,
+      "summary": "Main ask is a monthly waste register reported to the SMA; new follow-up. The DIA already cites the pollutant register and the illegal dumping law.",
+      "agency": null
+    },
+    {
+      "id": "R1-C11-113",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap2",
+        "dia-cap1"
+      ],
+      "outcome": null,
+      "summary": "Reminder of two SMA resolutions on contingency reporting. The DIA cites one but attributes it to the ministry and omits the other, so a formal-gap reading is defensible.",
+      "agency": null
+    },
+    {
+      "id": "R1-C11-114",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Requests a wildfire prevention plan with several bodies; new measures from the evaluator.",
+      "agency": null
+    },
+    {
+      "id": "R1-C11-115",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Plan annotations for road width and bicycle parking; the mismatch with declared spaces is not verified",
+      "agency": null
+    },
+    {
+      "id": "R1-C11-116",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": "cross_chapter_mismatch",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-anexo-1.2",
+        "dia-cap3#Figura 3-3",
+        "dia-cap1#1.6"
+      ],
+      "outcome": null,
+      "summary": "Area-of-influence maps in the annex are empty and the noise KMZ falls in another comuna than the project; checkable from the files.",
+      "agency": null
+    },
+    {
+      "id": "R1-C11-117",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-anexo-1.4"
+      ],
+      "outcome": null,
+      "summary": "Asks to extend the accessibility project to upper and technical levels; whether the building code requires it there is a sector judgement.",
+      "agency": null
+    },
+    {
+      "id": "R1-C11-118",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-anexo-1.4"
+      ],
+      "outcome": null,
+      "summary": "Asks to justify landscaping species choice; evaluator wants more for their own review.",
+      "agency": null
+    },
+    {
+      "id": "R1-C11-119",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-anexo-3.3",
+        "dia-cap6"
+      ],
+      "outcome": null,
+      "summary": "Main ask is a commitment to native species in landscaping; the forestry decree is only to be considered if needed.",
+      "agency": null
+    },
+    {
+      "id": "R1-C11-120",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": "other",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-anexo-3.3"
+      ],
+      "outcome": null,
+      "summary": "The land cover file shows only layer names without data; a defective deliverable visible on opening it.",
+      "agency": null
+    },
+    {
+      "id": "R1-C11-121",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": "other",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-anexo-3.7"
+      ],
+      "outcome": null,
+      "summary": "The hydrology report refers to appendices that were not attached; broken internal references.",
+      "agency": null
+    },
+    {
+      "id": "R1-C11-122",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": "other",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-anexo-3.8"
+      ],
+      "outcome": null,
+      "summary": "The hydrogeology report refers to appendices that were not attached; same defect as the previous observation.",
+      "agency": null
+    },
+    {
+      "id": "R1-C11-123",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": "other",
+      "detectable": true,
+      "evidence_refs": [
+        "dia-form#ST5_Indice Anexos",
+        "dia-cap1#ANEXOS",
+        "dia-cap3#INDICE DE ANEXOS"
+      ],
+      "outcome": null,
+      "summary": "Generic request to update the index; the filed annex index skips annexes 1.5 to 1.7 that the chapters cite, so the defect is visible.",
+      "agency": null
+    },
+    {
+      "id": "R1-C11-124",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Template request citing the EIA summary rule (RSEIA art. 18); names no defect in the filed DIA",
+      "agency": null
+    },
+    {
+      "id": "R1-C11-125",
+      "round": 1,
+      "actuacion_row": 40,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Formatting instruction for the Adenda (cite page per answer); not a defect in the filed DIA",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-1.1",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "descripcion_proyecto",
+      "kind": "other",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1#p8"
+      ],
+      "outcome": "complement",
+      "summary": "Answer 1 points the corrected summary sheet to annex A-06, which the Adenda's own annex list gives as the soil study; answer 83 places the sheet in A-05. Wrong annex reference",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-1.2",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "descripcion_proyecto",
+      "kind": "cross_chapter_mismatch",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1#p9"
+      ],
+      "outcome": "complement",
+      "summary": "Useful-life figure settled in answer 4 was not carried consistently into all chapters and summary sheets; uniformar request. Final answer changes the figure again to a different total",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-1.3",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1#p13"
+      ],
+      "outcome": "complement",
+      "summary": "mixed. Main ask is the legal urbanization obligation under the general urban planning law and street profile per the CIP; street origin part repeats an unanswered part of obs 81",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-1.4",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "descripcion_proyecto",
+      "kind": "other",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1#p26"
+      ],
+      "outcome": "complement",
+      "summary": "Access figure in answer 19 repeats the construction-phase image twice and omits the operation access that its own coordinate table lists",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-1.5",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "descripcion_proyecto",
+      "kind": "cross_chapter_mismatch",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1#p29"
+      ],
+      "outcome": "complement",
+      "summary": "Narrative of permanent works in answer 27 uses names and areas that do not match the cited surface plans; the requested summary table and georeferencing were also not given",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-1.6",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "descripcion_proyecto",
+      "kind": "other",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1#p20"
+      ],
+      "outcome": null,
+      "summary": "Sanitary feasibility certificates attached to the Adenda were dated over a year before filing and no longer valid; stale document in the Adenda, not a DIA defect",
+      "agency": null
+    },
+    {
+      "id": "R2-C2-2.1",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1#p49"
+      ],
+      "outcome": null,
+      "summary": "mixed. Substantive review of emission estimates, Tier technology and abatement backing under the metropolitan decontamination plan; one sub-part (SCR sheets said to be in annex but absent) was detectable",
+      "agency": null
+    },
+    {
+      "id": "R2-C2-2.2",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1#p51"
+      ],
+      "outcome": "complement",
+      "summary": "Answer 52f supplied the requested data; evaluator disputes the representativeness of the background noise measurement location, a method judgement",
+      "agency": null
+    },
+    {
+      "id": "R2-C2-2.3",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1#p51"
+      ],
+      "outcome": "complement",
+      "summary": "Answer 52g gave the HVAC scheme; evaluator reading the roof plans raises possible fans as extra noise sources. Final answer specifies the units but argues their contribution is negligible instead of assessing each receptor",
+      "agency": null
+    },
+    {
+      "id": "R2-C2-2.4",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "art11",
+      "kind": "unanswered_request",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1#p46"
+      ],
+      "outcome": "reiterated",
+      "summary": "Answer 49 accepts the chance-find steps only by reference and never sets out the protocol requested in round 1; weekly monitoring also left out",
+      "agency": null
+    },
+    {
+      "id": "R2-C2-2.5",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "New request on whether industrial qualification under RSEIA art 161 is needed, tied to zoning compatibility; legal judgement. Final answer only points to the summary sheet",
+      "agency": null
+    },
+    {
+      "id": "R2-C3-3.1",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "descripcion_proyecto",
+      "kind": "unanswered_request",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1#p35"
+      ],
+      "outcome": "complement",
+      "summary": "Second half of obs 37 asked supply, volumes, storage, transport and effluents for the closed cooling loop; narrative answer gives none of them and does not tie to the one-off row in its own table. Final answer gives refill volumes and origin but not the initial charge",
+      "agency": null
+    },
+    {
+      "id": "R2-C3-3.2",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1#p62"
+      ],
+      "outcome": "complement",
+      "summary": "Round-1 KMZ request was answered; new ask for a combined access, routes and human-environment influence area map in the SEA guide format. Guide-based elements make a formal reading arguable",
+      "agency": null
+    },
+    {
+      "id": "R2-C3-3.3",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1#p62"
+      ],
+      "outcome": "complement",
+      "summary": "Answer 55d provided the holding space; evaluator asks for justification of its sufficiency and capacity, a substantive adequacy question",
+      "agency": null
+    },
+    {
+      "id": "R2-C3-3.4",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "art11",
+      "kind": "unanswered_request",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1#p71"
+      ],
+      "outcome": "reiterated",
+      "summary": "Answer 58 counted the trees but gave no replacement proposal, a named part of the round-1 request",
+      "agency": null
+    },
+    {
+      "id": "R2-C3-3.5",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "art11",
+      "kind": "unanswered_request",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1#p75"
+      ],
+      "outcome": "complement",
+      "summary": "Table 26 in answer 62 has blank cells for closure and for the supporting analysis and no explanatory text; its source line also cites the flora report. Implicit parent is obs 62 though the computed parent is blank",
+      "agency": null
+    },
+    {
+      "id": "R2-C4-4.1",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "art11",
+      "kind": "other",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1#p77"
+      ],
+      "outcome": null,
+      "summary": "Wrong entry in the emergency phone table of the corrected contingency chapter filed with the Adenda; not present in the DIA table. Corrected chapter text not available to verify",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-5.1",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "contingencias",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Routine request to update the summary sheets for all phases after this round under RSEIA art 19 f; contingent on round-2 changes, not a defect of the Adenda. Long embedded template ignored",
+      "agency": null
+    },
+    {
+      "id": "R2-C6-6.1",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "pladeco",
+      "kind": "unanswered_request",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1#p80"
+      ],
+      "outcome": "complement",
+      "summary": "Answer 75 only pasted two figures, with no text describing zoning, road widths and restrictions as round 1 asked, and no statement of whether they replace the DIA figures",
+      "agency": null
+    },
+    {
+      "id": "R2-C7-7.1",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "pladeco",
+      "kind": "unanswered_request",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1#p80"
+      ],
+      "outcome": "complement",
+      "summary": "Answer 74 is a bare pointer to the corrected strategic-plans chapter; the image-objective and planning-objectives analysis named in round 1 is requested again. Corrected chapter not available to confirm",
+      "agency": null
+    },
+    {
+      "id": "R2-C8-8.1",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "pladeco",
+      "kind": "cross_chapter_mismatch",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1#p80"
+      ],
+      "outcome": "complement",
+      "summary": "Answer 74 says the communal plan relation was updated in the corrected chapter, yet the plan is missing from that chapter's table of plans under strategic assessment",
+      "agency": null
+    },
+    {
+      "id": "R2-C8-8.2",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compatibilidad_territorial",
+      "kind": "unanswered_request",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1#p85"
+      ],
+      "outcome": "reiterated",
+      "summary": "Answer 81 gave a servitude deed and the recent subdivision only; origin of the three streets and their public-utility or public-use status, asked in round 1, were not addressed. Item also adds municipal records",
+      "agency": null
+    },
+    {
+      "id": "R2-C8-8.3",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "pladeco",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1#p80"
+      ],
+      "outcome": "complement",
+      "summary": "mixed. Figure omitted the use zoning, which was detectable, but the main ask is to justify land-use compatibility in zone K and the applicability of a DDU circular; legal judgement",
+      "agency": null
+    },
+    {
+      "id": "R2-C9-9.1",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1#p88"
+      ],
+      "outcome": "complement",
+      "summary": "Answer 83 accepted the education program; follow-up refines the voluntary commitment with coordination of content and number of sessions, a CAV suggestion",
+      "agency": null
+    },
+    {
+      "id": "R2-C9-9.2",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "art11",
+      "kind": "unanswered_request",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1#p46"
+      ],
+      "outcome": "reiterated",
+      "summary": "Answer 49 dropped the weekly paleontological monitoring and the induction talks were not carried into the corrected chapters or summary sheet",
+      "agency": null
+    },
+    {
+      "id": "R2-C9-9.3",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1#p90"
+      ],
+      "outcome": "complement",
+      "summary": "Shuttle-bus commitment was introduced in answer 88; agency asks for routes, schedules and a map, a CAV detail request. Implicit parent obs 88",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-10.1",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": "other",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1-pac#respuesta 1"
+      ],
+      "outcome": "complement",
+      "summary": "PAC answer 1 asserts compliance with unnamed fuel storage regulations and gives flash points with no source, and its gasoline figures are garbled; missing references",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-10.2",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": "unanswered_request",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1-pac#respuesta 3"
+      ],
+      "outcome": "complement",
+      "summary": "Citizen asked whether the trees are evergreen or deciduous and about CO2 uptake; answer shows a species legend and project emissions but never answers those parts",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-10.3",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1-pac#respuesta 4"
+      ],
+      "outcome": "complement",
+      "summary": "Answer gives modelling results and points to the report; evaluator wants the method explained, an adequacy call close to the self-contained rule",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-10.4",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": "unanswered_request",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1-pac#respuesta 5"
+      ],
+      "outcome": "complement",
+      "summary": "Citizen asked about liquid wastes besides sewage, which works sit in risk areas and specific contingency actions; answer skips liquid wastes and only points to the corrected chapter for measures",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-10.5",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1-pac#respuesta 6"
+      ],
+      "outcome": "complement",
+      "summary": "Answer covered management and quantities that were asked; listing regulatory requirements is an added suggestion",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-10.6",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": "unanswered_request",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1-pac#respuesta 7"
+      ],
+      "outcome": "complement",
+      "summary": "Answer details supply and consumption but never addresses the citizen concern that the grid cannot meet the demand",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-10.7",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": "unanswered_request",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1-pac#respuesta 8"
+      ],
+      "outcome": "reformulate",
+      "summary": "Answer refers to the previous answer and says nothing on renewable sourcing, the actual question; also breaks the self-contained rule for PAC answers",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-10.8",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": "unanswered_request",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1-pac#respuesta 11"
+      ],
+      "outcome": "reiterated",
+      "summary": "Citizen asked quantities and destination of e-waste; answer gives storage only, no quantities. Map of the container is an added ask",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-10.9",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1-pac#respuesta 13"
+      ],
+      "outcome": "complement",
+      "summary": "Answer addresses the EIA question and describes tank containment; further spill-control detail and a system image are extra substance",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-10.10",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": "unanswered_request",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1-pac#respuesta 17"
+      ],
+      "outcome": "reformulate",
+      "summary": "Citizen asked about emanations from refrigeration and storage systems; answer mentions only generator exhaust and fire detection",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-10.11",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": "unanswered_request",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1-pac#respuesta 18"
+      ],
+      "outcome": "complement",
+      "summary": "Citizen asked for combustion gases per material type; answer gives fire-safety design and a generic comparison, no per-material gases. Final answer only points to 10.10",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-10.12",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1-pac#respuesta 21"
+      ],
+      "outcome": "complement",
+      "summary": "Answer states the influence distance versus the orchard; evaluator wants a map to support it, an evidentiary judgement",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-10.13",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": "unanswered_request",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1-pac#respuesta 27"
+      ],
+      "outcome": "complement",
+      "summary": "Citizen asked for heat emitted and compensation measures; answer gives GHG totals only, while the climate-risk preventive table sits in another PAC answer",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-10.14",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1-pac#respuesta 27"
+      ],
+      "outcome": "complement",
+      "summary": "Request for technical sources behind the cooling and building design claims; supporting evidence rather than a missing part",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-10.15",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": "unanswered_request",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1-pac#respuesta 29"
+      ],
+      "outcome": "reiterated",
+      "summary": "Citizen asked for contingency plans for groundwater contamination by fuel spills; answer gives only design features, no contingency plan",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-10.16",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1-pac#respuesta 31"
+      ],
+      "outcome": "complement",
+      "summary": "Evaluator wants the mobility report conclusions on travel times summarised; the citizen point on private-road closures was also left unaddressed but is not what the item asks",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-10.17",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1-pac#respuesta 32"
+      ],
+      "outcome": "complement",
+      "summary": "Answer presents the intersection tables; evaluator asks for deeper analysis of saturation and travel times, a substantive request",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-10.18",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1-pac#respuesta 35"
+      ],
+      "outcome": "complement",
+      "summary": "Answer asserts the condominiums are unaffected; evaluator asks for a map and a compliance table to support it. The monitoring device ask was also left unanswered",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-10.19",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": "other",
+      "detectable": true,
+      "evidence_refs": [
+        "adenda1-pac#respuesta 35"
+      ],
+      "outcome": "complement",
+      "summary": "New request for a pedestrian and cycle summary for the art 7 b discard; answer 35 concerns noise, so the reference may be misnumbered",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-10.20",
+      "round": 2,
+      "actuacion_row": 89,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "Routine request to reissue the PAC report consistent with this round and update references; contingent on round-2 changes",
+      "agency": null
+    }
+  ],
+  "problems_coverage": {
+    "mined_rows": [
+      40,
+      89
+    ],
+    "not_mined_rows": [],
+    "level": "full",
+    "note": "Gold labels mined from the public ICSARA observation CSVs (gold-st5-icsara1.md)."
+  }
+}

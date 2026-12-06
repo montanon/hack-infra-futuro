@@ -6,17 +6,42 @@ declarative ``Base`` until it is retired.
 """
 
 from hif_db.models import _base  # noqa: F401  # sets the naming convention before any table exists
+from hif_db.models.blob import BLOB_CONTENT_TYPES, Blob
 from hif_db.models.case import CaseEvent, SeiaCase
 from hif_db.models.document import Document, DocumentFile, DocumentRecipient, DocumentType, Party
+from hif_db.models.evaluation import (
+    Adenda,
+    ExpedientePermit,
+    Icsara,
+    Observation,
+    ObservationAttribution,
+    Pas,
+    PasGrantor,
+    Pronouncement,
+    PronouncementPas,
+)
+from hif_db.models.geodata import GeoFeature, GeoFeaturePart, GeoLayer, ProjectPart
 from hif_db.models.items import Base, Item
 from hif_db.models.parties import Organization, OrganizationAlias
+from hif_db.models.proceedings import (
+    CitizenObservation,
+    ParticipationProcess,
+    Proceeding,
+    ProceedingDocument,
+    Qualification,
+    RcaCommitment,
+)
 from hif_db.models.project import Expediente, ExpedienteComuna, ExpedienteLink, Project, Typology
 from hif_db.models.provenance import DataSource, ImportRun, SourceRecord, SourceRecordEntity
-from hif_db.models.territory import Comuna, ComunaAlias, Holiday, Region
+from hif_db.models.territory import Comuna, ComunaAlias, Holiday, Provincia, Region
 
 __all__ = [
+    "BLOB_CONTENT_TYPES",
+    "Adenda",
     "Base",
+    "Blob",
     "CaseEvent",
+    "CitizenObservation",
     "Comuna",
     "ComunaAlias",
     "DataSource",
@@ -27,13 +52,31 @@ __all__ = [
     "Expediente",
     "ExpedienteComuna",
     "ExpedienteLink",
+    "ExpedientePermit",
+    "GeoFeature",
+    "GeoFeaturePart",
+    "GeoLayer",
     "Holiday",
+    "Icsara",
     "ImportRun",
     "Item",
+    "Observation",
+    "ObservationAttribution",
     "Organization",
     "OrganizationAlias",
+    "ParticipationProcess",
     "Party",
+    "Pas",
+    "PasGrantor",
+    "Proceeding",
+    "ProceedingDocument",
     "Project",
+    "ProjectPart",
+    "Pronouncement",
+    "PronouncementPas",
+    "Provincia",
+    "Qualification",
+    "RcaCommitment",
     "Region",
     "SeiaCase",
     "SourceRecord",
