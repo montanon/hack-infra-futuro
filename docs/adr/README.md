@@ -25,6 +25,7 @@
 | [0020](0020-shared-data-model-sqlmodel-repositories.md) | Model the platform's data as SQLModel tables per scope, behind repositories and one sync DatabaseService | Proposed |
 | [0021](0021-shared-frontend-foundation.md) | Share one frontend foundation between the web apps, and keep each app's src/ in levels | Proposed |
 | [0022](0022-run-only-the-platform-app-park-citizen.md) | Run only the platform app; park the citizen app in archive/citizen | Accepted |
+| [0023](0023-similarity-criterion-deterministic-scoring.md) | Score similarity deterministically over the shared kernel's expediente columns | Proposed |
 | [0024](0024-all-project-data-is-public.md) | Treat all project data as public; drop the customer-data ban | Accepted |
 | [0025](0025-expediente-artifacts-committed-not-mined-at-runtime.md) | Commit mined expediente artifacts; never parse PDFs at runtime | Proposed |
 <!-- adr-index:end -->
