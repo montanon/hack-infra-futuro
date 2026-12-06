@@ -1,7 +1,9 @@
 # 0018. Run every SEIA case through one Lean-verified state machine, with the Python generated from Lean
 - Status: Accepted
 - Date: 2026-12-05
-- Linear: HIF-5 (project P-HIF-8, milestone "Verified workflow kernel")
+- Linear: HIF-13 (project "SEIA Orchestrator", milestone "Verified workflow kernel")
+- Renumbered from 0016 on 2026-12-05, when `dev` published its own 0016 and 0017; paths updated
+  for the two-app layout (ADR-0016), reasoning unchanged.
 
 ## Context
 The SEIA Orchestrator (P-HIF-8) replays a real case through roles that each move it forward:
