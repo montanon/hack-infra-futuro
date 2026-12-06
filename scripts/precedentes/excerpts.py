@@ -9,6 +9,8 @@ human read for personal names before they are committed.
 import re
 from typing import Any
 
+from scripts.precedentes.common import FIXTURE, read_json, scratch, write_json
+
 MAX_CHARS = 700
 # The DIA chapter each theme's excerpt comes from when no finding locates a numeral.
 CHAPTER_BY_THEME = {
@@ -23,6 +25,13 @@ CHAPTER_BY_THEME = {
     "compromisos_voluntarios": 7,
     "ficha_resumen": 10,
     "otras": 6,
+}
+# Themes with no finding: the DIA passage that answers that ICSARA chapter (chapter, heading).
+PASSAGE_BY_THEME = {
+    "contingencias": (2, r"2\.8\s+MEDIDAS"),
+    "art11": (3, r"3\.\s+ANTECEDENTES QUE JUSTIFIQUEN"),
+    "pladeco": (4, r"4\.3\s+RELACIÓN"),
+    "ficha_resumen": (10, r"10\.2\.\s+Partes"),
 }
 WHERE = re.compile(r"Cap\.\s*(\d+)(?:,\s*([\d.]+\d))?")
 DOT_LEADERS = re.compile(r"\.{4,}")
@@ -87,3 +96,37 @@ def dia_excerpts(filing: list[dict[str, str]], findings: list[dict[str, Any]]) -
         if lines:
             out[theme] = _clean(lines)
     return out
+
+
+def _heading_passage(text: str, heading: str) -> list[str]:
+    lines = _body_lines(text)
+    pattern = re.compile(rf"^{heading}")
+    start = max((i for i, line in enumerate(lines) if pattern.match(line.strip())), default=-1)
+    return lines[start : start + 40] if start >= 0 else []
+
+
+def fill_missing(filing: list[dict[str, str]], excerpts: dict[str, str]) -> dict[str, str]:
+    """``excerpts`` plus one passage for every theme it lacks; existing excerpts stay as they are."""
+    out = dict(excerpts)
+    for theme, number in CHAPTER_BY_THEME.items():
+        if theme in out:
+            continue
+        text = _chapter(filing, PASSAGE_BY_THEME.get(theme, (number, ""))[0]) or ""
+        lines = _heading_passage(text, PASSAGE_BY_THEME[theme][1]) if theme in PASSAGE_BY_THEME else []
+        lines = lines or _passage(text, None)
+        if lines:
+            out[theme] = _clean(lines)
+    return out
+
+
+def main() -> None:
+    """Give every ICSARA chapter an excerpt in the committed fixture, changing nothing else."""
+    fixture = read_json(FIXTURE)
+    fixture["dia_excerpts"] = fill_missing(read_json(scratch("st5_filing.json")), fixture.get("dia_excerpts", {}))
+    write_json(FIXTURE, fixture)
+    for theme, text in fixture["dia_excerpts"].items():
+        print(f"{len(text):>4}  {theme}")
+
+
+if __name__ == "__main__":
+    main()
