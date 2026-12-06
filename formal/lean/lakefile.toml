@@ -1,0 +1,9 @@
+name = "seia"
+defaultTargets = ["Seia", "seia-gen"]
+
+[[lean_lib]]
+name = "Seia"
+
+[[lean_exe]]
+name = "seia-gen"
+root = "Gen"
