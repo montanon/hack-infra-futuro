@@ -27,10 +27,24 @@ def upgrade() -> None:
         sa.Column("id", sa.BigInteger(), nullable=False),
         sa.Column("key", sqlmodel.sql.sqltypes.AutoString(length=120), nullable=False),
         sa.Column("name", sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+        sa.Column("merged_into_id", sa.BigInteger(), nullable=True),
+        sa.Column("merge_basis", sqlmodel.sql.sqltypes.AutoString(length=20), nullable=True),
         sa.CheckConstraint("key ~ '^[a-z_]+:.+$'", name=op.f("ck_project_key_format")),
+        sa.CheckConstraint(
+            "merge_basis IN ('modification_of', 'refiling_of', 'filed_as', 'curated')",
+            name=op.f("ck_project_merge_basis"),
+        ),
+        sa.CheckConstraint(
+            "(merged_into_id IS NULL) = (merge_basis IS NULL)", name=op.f("ck_project_merge_basis_iff_merged")
+        ),
+        sa.CheckConstraint("merged_into_id <> id", name=op.f("ck_project_not_merged_into_self")),
+        sa.ForeignKeyConstraint(
+            ["merged_into_id"], ["project.id"], name=op.f("fk_project_merged_into_id_project"), ondelete="RESTRICT"
+        ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_project")),
         sa.UniqueConstraint("key", name=op.f("uq_project_key")),
     )
+    op.create_index(op.f("ix_project_merged_into_id"), "project", ["merged_into_id"], unique=False)
     op.create_table(
         "typology",
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
@@ -215,7 +229,9 @@ def upgrade() -> None:
         sa.Column("from_expediente_id", sa.BigInteger(), nullable=False),
         sa.Column("to_expediente_id", sa.BigInteger(), nullable=False),
         sa.Column("kind", sqlmodel.sql.sqltypes.AutoString(length=20), nullable=False),
-        sa.CheckConstraint("kind IN ('modification_of', 'refiling_of')", name=op.f("ck_expediente_link_kind")),
+        sa.CheckConstraint(
+            "kind IN ('modification_of', 'refiling_of', 'filed_as')", name=op.f("ck_expediente_link_kind")
+        ),
         sa.CheckConstraint("from_expediente_id <> to_expediente_id", name=op.f("ck_expediente_link_not_self")),
         sa.ForeignKeyConstraint(
             ["from_expediente_id"],
@@ -265,4 +281,5 @@ def downgrade() -> None:
     op.drop_index(op.f("ix_organization_import_run_id"), table_name="organization")
     op.drop_table("organization")
     op.drop_table("typology")
+    op.drop_index(op.f("ix_project_merged_into_id"), table_name="project")
     op.drop_table("project")

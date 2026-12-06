@@ -302,3 +302,34 @@ def test_typology_validity_window(session: Session) -> None:
         session,
         Typology(code="b.1", regulation="DS40-2012", title="X", valid_from=date(2020, 1, 1), valid_to=date(2019, 1, 1)),
     )
+
+
+def test_a_merge_is_one_hop_with_a_reason(session: Session) -> None:
+    survivor = Project(key="seia:100", name="Survivor")
+    absorbed = Project(key="draft:5f0c", name="Platform draft")
+    session.add_all([survivor, absorbed])
+    session.flush()
+    savepoint = session.begin_nested()
+    absorbed.merged_into_id = survivor.id  # no reason
+    with pytest.raises(IntegrityError):
+        session.flush()
+    savepoint.rollback()
+    savepoint = session.begin_nested()
+    absorbed.merged_into_id, absorbed.merge_basis = absorbed.id, "curated"  # into itself
+    with pytest.raises(IntegrityError):
+        session.flush()
+    savepoint.rollback()
+    rejects(session, Project(key="seia:101", name="X", merged_into_id=survivor.id, merge_basis="vibes"))
+    session.add(Project(key="seia:102", name="Filed draft", merged_into_id=survivor.id, merge_basis="filed_as"))
+    session.flush()
+
+
+def test_a_draft_links_to_the_expediente_it_became(session: Session, project: Project) -> None:
+    draft = expediente(project, seia_id=None, origin="platform")
+    filed = expediente(project, seia_id=555)
+    session.add_all([draft, filed])
+    session.flush()
+    assert draft.id is not None
+    assert filed.id is not None
+    session.add(ExpedienteLink(from_expediente_id=draft.id, to_expediente_id=filed.id, kind="filed_as"))
+    session.flush()

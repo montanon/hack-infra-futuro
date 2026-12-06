@@ -42,19 +42,34 @@ LISTING_STATUSES = (
 )
 INSTRUMENTS = ("DIA", "EIA")
 LOCATION_QUALITIES = ("surveyed", "placeholder", "missing")
+# Why two expedientes are related. ``filed_as``: a platform draft and the e-SEIA expediente it became.
+LINK_KINDS = ("modification_of", "refiling_of", "filed_as")
+MERGE_BASES = (*LINK_KINDS, "curated")
 
 
 class Project(Timestamped, table=True):
     """A group of expedientes about one undertaking. No source gives project identity, so the key is the
     record that founded it: ``seia:<seia_id>`` for the first expediente, ``<kind>:<source_ref>`` for a
-    proceeding with no expediente (a pertinencia). A merge repoints expedientes; the key never changes."""
+    proceeding with no expediente (a pertinencia), ``draft:<uuid>`` for a platform draft.
+
+    Nothing is ever repointed. When two projects turn out to be one, the absorbed one gets
+    ``merged_into_id`` (the survivor: the project of the earliest-filed expediente) and the reason;
+    readers follow that one hop, and merging into an absorbed project moves its absorbed ones too."""
 
     __tablename__ = "project"
-    __table_args__ = (UniqueConstraint("key"), CheckConstraint("key ~ '^[a-z_]+:.+$'", name="key_format"))
+    __table_args__ = (
+        UniqueConstraint("key"),
+        CheckConstraint("key ~ '^[a-z_]+:.+$'", name="key_format"),
+        one_of("merge_basis", MERGE_BASES, "merge_basis"),
+        CheckConstraint("(merged_into_id IS NULL) = (merge_basis IS NULL)", name="merge_basis_iff_merged"),
+        CheckConstraint("merged_into_id <> id", name="not_merged_into_self"),
+    )
 
     id: int | None = id_field()
     key: str = Field(max_length=120)
     name: str
+    merged_into_id: int | None = fk_field("project.id", nullable=True)
+    merge_basis: str | None = Field(default=None, max_length=20)
 
 
 class Expediente(Timestamped, table=True):
@@ -119,7 +134,7 @@ class ExpedienteLink(Timestamped, table=True):
     __tablename__ = "expediente_link"
     __table_args__ = (
         UniqueConstraint("from_expediente_id", "to_expediente_id", "kind"),
-        one_of("kind", ("modification_of", "refiling_of"), "kind"),
+        one_of("kind", LINK_KINDS, "kind"),
         CheckConstraint("from_expediente_id <> to_expediente_id", name="not_self"),
     )
 
