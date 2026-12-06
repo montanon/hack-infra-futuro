@@ -1,0 +1,85 @@
+import { renderWithQuery } from "@hif/web/testing";
+import { fireEvent, screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { AWAITING } from "./fixtures";
+import { TitularScreen } from "./TitularScreen";
+
+const api = vi.hoisted(() => ({
+  listCases: vi.fn(),
+  getCase: vi.fn(),
+  newIdempotencyKey: vi.fn(() => "key-1"),
+}));
+vi.mock("@/api/client", () => api);
+
+const KIMAL = {
+  id: 42,
+  state: "awaiting_adenda",
+  mode: "replay",
+  version: 9,
+  project: { id: 5, name: "Línea Kimal – Lo Aguirre" },
+  seia_id: 2147000000,
+  last_step_at: "2026-11-20T13:00:00Z",
+  imported: false,
+};
+
+describe("TitularScreen", () => {
+  beforeEach(() => {
+    for (const fn of Object.values(api)) fn.mockReset();
+  });
+
+  it("lists the cases waiting on the titular with their state, and opens one", async () => {
+    api.listCases.mockResolvedValue([
+      KIMAL,
+      { ...KIMAL, id: 43, project: { id: 6, name: "Parque Solar Norte" }, imported: true },
+      { ...KIMAL, id: 44, mode: "simulation" },
+    ]);
+    api.getCase.mockResolvedValue(AWAITING);
+    renderWithQuery(<TitularScreen />);
+
+    const list = await screen.findByRole("list", { name: "Mis proyectos" });
+    expect(api.listCases).toHaveBeenCalledWith({ actor: "titular" });
+    const [kimal, solar, simulated] = within(list).getAllByRole("listitem");
+    expect(kimal).toHaveTextContent("ICSARA emitido: debes presentar la Adenda");
+    expect(kimal).toHaveTextContent("Último paso: 20 de noviembre de 2026");
+    expect(solar).toHaveTextContent("Importado del SEIA");
+    expect(kimal).not.toHaveTextContent("Simulación");
+    expect(simulated).toHaveTextContent("Simulación");
+
+    fireEvent.click(within(kimal!).getByRole("button", { name: "Línea Kimal – Lo Aguirre" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Línea Kimal – Lo Aguirre" })
+    ).toBeInTheDocument();
+    expect(api.getCase).toHaveBeenCalledWith(42, "titular");
+    fireEvent.click(screen.getByRole("button", { name: "← Mis proyectos" }));
+    expect(await screen.findByRole("list", { name: "Mis proyectos" })).toBeInTheDocument();
+  });
+
+  it("shows the next deadline in días hábiles when the API gives one", async () => {
+    api.listCases.mockResolvedValue([
+      { ...KIMAL, next_deadline: "2027-02-15", business_days_left: 12 },
+    ]);
+    renderWithQuery(<TitularScreen />);
+
+    const list = await screen.findByRole("list", { name: "Mis proyectos" });
+    expect(within(list).getByText("Próximo plazo: 15 de febrero de 2027")).toBeInTheDocument();
+    expect(within(list).getByText("Quedan 12 días hábiles")).toBeInTheDocument();
+  });
+
+  it("says when nothing waits on the titular, instead of an empty list", async () => {
+    api.listCases.mockResolvedValue([]);
+    renderWithQuery(<TitularScreen />);
+
+    expect(await screen.findByText("Ningún caso espera algo de ti")).toBeInTheDocument();
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+  });
+
+  it("shows a failed list as an error with a retry, never as empty", async () => {
+    api.listCases.mockRejectedValue(new Error("No se pudieron cargar los casos."));
+    renderWithQuery(<TitularScreen />);
+
+    expect(await screen.findByText("No se pudieron cargar tus proyectos")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
+  });
+});

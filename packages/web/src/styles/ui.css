@@ -742,19 +742,20 @@
   box-shadow: 0 0 0 var(--focus-width) var(--color-focus);
 }
 
+.hif-textarea {
+  height: auto;
+  padding-block: var(--space-2);
+  resize: vertical;
+  font: inherit;
+  line-height: inherit;
+}
+
 .hif-field[data-invalid="true"] .hif-input {
   border-color: var(--color-danger);
 }
 
 .hif-select {
   cursor: pointer;
-}
-
-.hif-textarea {
-  height: auto;
-  padding-block: var(--space-2);
-  line-height: var(--leading-normal);
-  resize: vertical;
 }
 
 .hif-field__hint {

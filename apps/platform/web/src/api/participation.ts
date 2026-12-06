@@ -2,11 +2,11 @@
 // observation. Typed from the OpenAPI schema like client.ts; kept in its own file so the role UIs
 // built in parallel do not edit the same lines.
 import { api } from "./client";
-import type { components, operations } from "./schema.gen";
+import type { components } from "./schema.gen";
 
 export type CaseParticipation = components["schemas"]["CaseParticipationOut"];
 export type ParticipationWindow = components["schemas"]["ParticipationWindowOut"];
-export type Observation = components["schemas"]["ObservationOut"];
+export type Observation = components["schemas"]["CitizenObservationOut"];
 
 /** The case's project and its participation windows, each open, upcoming, closed or unscheduled. */
 export async function getCaseParticipation(caseId: number): Promise<CaseParticipation> {
@@ -61,17 +61,4 @@ function failureMessage(status: number): string {
     default:
       return "No se pudo enviar tu observación. Inténtalo de nuevo.";
   }
-}
-
-export type CaseSummary = components["schemas"]["CaseSummaryOut"];
-export type CaseFilters = NonNullable<operations["listCases"]["parameters"]["query"]>;
-
-/**
- * Cases matching filters (`seia_id`, `project_id`, `mode`), newest step first. The per-role list
- * (`?actor=` alone) is the titular's `listCases`; this one finds a case by what it is about.
- */
-export async function findCases(filters: CaseFilters): Promise<CaseSummary[]> {
-  const { data } = await api.GET("/api/cases", { params: { query: filters } });
-  if (data === undefined) throw new Error("No se pudieron cargar los casos.");
-  return data;
 }

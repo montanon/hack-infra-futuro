@@ -1,9 +1,8 @@
 // The feature's data: the only file here that may call @/api (ADR-0021).
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@hif/web/query";
 
-import { getCase, newIdempotencyKey, type Case } from "@/api/client";
+import { getCase, listCases, newIdempotencyKey, type Case } from "@/api/client";
 import {
-  findCases,
   getCaseParticipation,
   submitObservation,
   type ParticipationWindow,
@@ -45,10 +44,10 @@ export interface Featured {
  * newest (highest id) is the current one. Null when either is not seeded.
  */
 export async function loadFeatured(): Promise<Featured | null> {
-  const [replay] = await findCases({ seia_id: KIMAL_SEIA_ID, mode: "replay", limit: 1 });
+  const [replay] = await listCases({ seia_id: KIMAL_SEIA_ID, mode: "replay", limit: 1 });
   if (replay === undefined) return null;
   // Kimal has a handful of simulations; the newest id among the first 100 is the current one.
-  const simulations = await findCases({
+  const simulations = await listCases({
     project_id: replay.project.id,
     mode: "simulation",
     limit: 100,

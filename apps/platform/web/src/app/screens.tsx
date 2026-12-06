@@ -53,6 +53,11 @@ export const SCREENS: Screen[] = [
     roles: ["vecino"],
     view: lazy(() => import("@/features/vecino").then((m) => ({ default: m.VecinoScreen }))),
   },
+  {
+    id: "titular",
+    label: "Titular",
+    view: lazy(() => import("@/features/titular").then((m) => ({ default: m.TitularScreen }))),
+  },
   // The component kit, to build screens from (development builds only).
   ...(import.meta.env.DEV
     ? [

@@ -16,6 +16,64 @@
         "title": "Actor",
         "type": "string"
       },
+      "CaseDocumentOut": {
+        "properties": {
+          "bytes": {
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DocumentKind"
+          },
+          "name": {
+            "description": "The file's name as uploaded.",
+            "title": "Name",
+            "type": "string"
+          },
+          "page_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pages in the file, once a parse has finished.",
+            "title": "Page Count"
+          },
+          "parse_status": {
+            "description": "docparse's progress: not_queued, queued, running, ok, partial, failed, unsupported, too_large or encrypted.",
+            "title": "Parse Status",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "uploaded_at": {
+            "format": "date-time",
+            "title": "Uploaded At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "bytes",
+          "sha256",
+          "uploaded_at",
+          "parse_status",
+          "page_count"
+        ],
+        "title": "CaseDocumentOut",
+        "type": "object"
+      },
       "CaseEventIn": {
         "description": "One step requested on a case. ``facts`` add to the case's standing guard facts for this step.",
         "properties": {
@@ -343,6 +401,30 @@
         "title": "CaseSummaryOut",
         "type": "object"
       },
+      "CitizenObservationOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "participation_process_id": {
+            "title": "Participation Process Id",
+            "type": "integer"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "participation_process_id",
+          "submitted_at"
+        ],
+        "title": "CitizenObservationOut",
+        "type": "object"
+      },
       "CognitoAuthConfig": {
         "description": "Sign in through this Cognito user pool's managed login, authorization code + PKCE.",
         "properties": {
@@ -435,6 +517,13 @@
         ],
         "title": "DisabledAuthConfig",
         "type": "object"
+      },
+      "DocumentKind": {
+        "enum": [
+          "adenda",
+          "other"
+        ],
+        "type": "string"
       },
       "EnabledEventOut": {
         "properties": {
@@ -855,6 +944,52 @@
         "title": "Health",
         "type": "object"
       },
+      "IcsaraOut": {
+        "properties": {
+          "answer_due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Due On"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "description": "icsara, complementario or additional.",
+            "title": "Kind",
+            "type": "string"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/ObservationOut"
+            },
+            "title": "Observations",
+            "type": "array"
+          },
+          "sequence": {
+            "description": "1, 2, 3... in the order issued.",
+            "title": "Sequence",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "sequence",
+          "kind",
+          "answer_due_on",
+          "observations"
+        ],
+        "title": "IcsaraOut",
+        "type": "object"
+      },
       "ItemCreate": {
         "properties": {
           "name": {
@@ -1122,24 +1257,55 @@
       },
       "ObservationOut": {
         "properties": {
+          "chapter_no": {
+            "description": "As printed: '1', '10' or a Roman 'XVII'.",
+            "title": "Chapter No",
+            "type": "string"
+          },
+          "chapter_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapter Title"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
           },
-          "participation_process_id": {
-            "title": "Participation Process Id",
-            "type": "integer"
-          },
-          "submitted_at": {
-            "format": "date-time",
-            "title": "Submitted At",
+          "number": {
+            "title": "Number",
             "type": "string"
+          },
+          "obs_key": {
+            "description": "As the gold sets key it: R1-C1-001.",
+            "title": "Obs Key",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SEA's official text, when loaded (private submodule only).",
+            "title": "Text"
           }
         },
         "required": [
           "id",
-          "participation_process_id",
-          "submitted_at"
+          "obs_key",
+          "chapter_no",
+          "chapter_title",
+          "number",
+          "text"
         ],
         "title": "ObservationOut",
         "type": "object"
@@ -1644,6 +1810,153 @@
         "summary": "Get Case"
       }
     },
+    "/api/cases/{case_id}/documents": {
+      "get": {
+        "description": "The documents uploaded to the case through the platform, newest first.",
+        "operationId": "listCaseDocuments",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Case Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CaseDocumentOut"
+                  },
+                  "title": "Response Listcasedocuments",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such case"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Case Documents",
+        "tags": [
+          "documents"
+        ]
+      },
+      "post": {
+        "description": "Upload one PDF to the case. The same file sent again to the same case returns the first upload.\nIt never moves the case: filing an Adenda is its own kernel step (``POST /cases/{id}/events``).",
+        "operationId": "uploadCaseDocument",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Case Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "default": "other",
+              "enum": [
+                "adenda",
+                "other"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/pdf": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseDocumentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No valid Cognito access token"
+          },
+          "403": {
+            "description": "The account has no verified e-mail"
+          },
+          "404": {
+            "description": "No such case"
+          },
+          "413": {
+            "description": "Larger than 200 MB"
+          },
+          "415": {
+            "description": "Not a PDF"
+          },
+          "422": {
+            "description": "Empty file or bad name"
+          },
+          "503": {
+            "description": "The object store or authentication is not configured"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload Case Document",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
     "/api/cases/{case_id}/events": {
       "post": {
         "description": "Take one kernel step on the case; a retry with the same idempotency key returns the first\noutcome. A system-only actor (the clock) fails validation (422).",
@@ -1719,6 +2032,58 @@
           }
         ],
         "summary": "Apply Case Event"
+      }
+    },
+    "/api/cases/{case_id}/icsara": {
+      "get": {
+        "description": "Every ICSARA of the case's expediente, newest first, each with its observations. Empty when the\ncase has none yet.",
+        "operationId": "listCaseIcsaras",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Case Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IcsaraOut"
+                  },
+                  "title": "Response Listcaseicsaras",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such case"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Case Icsaras",
+        "tags": [
+          "icsara"
+        ]
       }
     },
     "/api/cases/{case_id}/participation": {
@@ -1812,7 +2177,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ObservationOut"
+                  "$ref": "#/components/schemas/CitizenObservationOut"
                 }
               }
             },

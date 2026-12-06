@@ -3,7 +3,7 @@
 // breaks the contract fails `npm run typecheck` instead of failing at runtime.
 import createClient from "openapi-fetch";
 
-import type { components, paths } from "./schema.gen";
+import type { components, operations, paths } from "./schema.gen";
 
 export type Item = components["schemas"]["ItemOut"];
 export type Me = components["schemas"]["MeOut"];
@@ -130,5 +130,70 @@ export async function getProject(id: number): Promise<Project> {
       response.status === 404 ? "Este proyecto ya no existe." : "No se pudo cargar el proyecto."
     );
   }
+  return data;
+}
+
+export type Icsara = components["schemas"]["IcsaraOut"];
+export type CaseDocument = components["schemas"]["CaseDocumentOut"];
+export type CaseDocumentKind = CaseDocument["kind"];
+
+/** Every ICSARA of the case, newest first, each with its observations (HIF-142). */
+export async function listCaseIcsaras(caseId: number): Promise<Icsara[]> {
+  const { data } = await api.GET("/api/cases/{case_id}/icsara", {
+    params: { path: { case_id: caseId } },
+  });
+  if (data === undefined) throw new Error("No se pudieron cargar las observaciones del ICSARA.");
+  return data;
+}
+
+/** The documents uploaded to the case through the platform, newest first (HIF-142). */
+export async function listCaseDocuments(caseId: number): Promise<CaseDocument[]> {
+  const { data } = await api.GET("/api/cases/{case_id}/documents", {
+    params: { path: { case_id: caseId } },
+  });
+  if (data === undefined) throw new Error("No se pudieron cargar los documentos del caso.");
+  return data;
+}
+
+const UPLOAD_ERRORS: Record<number, string> = {
+  404: "Este caso ya no existe.",
+  413: "El archivo pesa más de 200 MB.",
+  415: "El archivo no es un PDF.",
+  422: "El archivo está vacío.",
+  503: "El almacenamiento de documentos no está disponible.",
+};
+
+/** Upload one PDF to the case; the body is the file itself. It never moves the case (HIF-142). */
+export async function uploadCaseDocument(
+  caseId: number,
+  file: Blob,
+  name: string,
+  kind: CaseDocumentKind
+): Promise<CaseDocument> {
+  const { data, response } = await api.POST("/api/cases/{case_id}/documents", {
+    params: { path: { case_id: caseId }, query: { name, kind } },
+    // The schema types a binary body as a string; the file itself is what is sent.
+    body: "",
+    bodySerializer: () => file,
+    headers: { "Content-Type": "application/pdf" },
+  });
+  if (data === undefined) {
+    throw new Error(UPLOAD_ERRORS[response.status] ?? "No se pudo subir el documento.");
+  }
+  return data;
+}
+
+export type CaseSummary = components["schemas"]["CaseSummaryOut"];
+
+export type CaseFilters = NonNullable<operations["listCases"]["parameters"]["query"]>;
+
+/**
+ * Cases, newest step first (HIF-139). `actor`: only those where that actor has a move from the
+ * current state, what is waiting on them; `seia_id`, `project_id` and `mode` narrow to one
+ * expediente, one project or one kind of run. `limit` defaults to 50.
+ */
+export async function listCases(filters: CaseFilters): Promise<CaseSummary[]> {
+  const { data } = await api.GET("/api/cases", { params: { query: { limit: 50, ...filters } } });
+  if (data === undefined) throw new Error("No se pudieron cargar los casos.");
   return data;
 }

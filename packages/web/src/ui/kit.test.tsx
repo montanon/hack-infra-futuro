@@ -151,21 +151,24 @@ describe("Table", () => {
   });
 });
 
-describe("TextInput and Select", () => {
+describe("TextInput, TextArea and Select", () => {
+  it("labels the text area, describes its hint and passes the value through", () => {
+    const onChange = vi.fn();
+    render(
+      <TextArea label="Respuesta" hint="Responde la observación" value="" onChange={onChange} />
+    );
+    const area = screen.getByRole("textbox", { name: "Respuesta" });
+    expect(area.tagName).toBe("TEXTAREA");
+    expect(area).toHaveAccessibleDescription("Responde la observación");
+    fireEvent.change(area, { target: { value: "Se aclara" } });
+    expect(onChange).toHaveBeenCalled();
+  });
+
   it("labels the input and describes its hint and error", () => {
     render(<TextInput label="Comuna" hint="Como en el SEIA" error="Requerida" />);
     const input = screen.getByRole("textbox", { name: "Comuna" });
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(input).toHaveAccessibleDescription("Como en el SEIA Requerida");
-  });
-
-  it("labels the text area, describes its hint and takes several lines", () => {
-    render(<TextArea label="Observación" hint="Mínimo 10 caracteres" defaultValue={"uno\ndos"} />);
-    const area = screen.getByRole("textbox", { name: "Observación" });
-    expect(area.tagName).toBe("TEXTAREA");
-    expect(area).toHaveValue("uno\ndos");
-    expect(area).toHaveAccessibleDescription("Mínimo 10 caracteres");
-    expect(area).not.toHaveAttribute("aria-invalid");
   });
 
   it("labels the select and lists its options", () => {

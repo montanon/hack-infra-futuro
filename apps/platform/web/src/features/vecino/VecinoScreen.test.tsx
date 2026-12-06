@@ -5,9 +5,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Case, CaseParticipation, ParticipationWindow } from "./data";
 import { VecinoScreen } from "./VecinoScreen";
 
-const client = vi.hoisted(() => ({ getCase: vi.fn(), newIdempotencyKey: vi.fn() }));
+const client = vi.hoisted(() => ({
+  getCase: vi.fn(),
+  listCases: vi.fn(),
+  newIdempotencyKey: vi.fn(),
+}));
 const participation = vi.hoisted(() => ({
-  findCases: vi.fn(),
   getCaseParticipation: vi.fn(),
   submitObservation: vi.fn(),
 }));
@@ -111,7 +114,7 @@ const summary = (id: number, mode: string) => ({
 });
 
 function seeded(simulations: number[]) {
-  participation.findCases.mockImplementation((filters: { mode?: string }) =>
+  client.listCases.mockImplementation((filters: { mode?: string }) =>
     Promise.resolve(
       filters.mode === "replay"
         ? [summary(3, "replay")]
@@ -132,12 +135,12 @@ describe("the vecino home", () => {
     );
     fireEvent.click(await screen.findByRole("button", { name: "Ver el proyecto" }));
 
-    expect(participation.findCases).toHaveBeenCalledWith({
+    expect(client.listCases).toHaveBeenCalledWith({
       seia_id: 2160211381,
       mode: "replay",
       limit: 1,
     });
-    expect(participation.findCases).toHaveBeenCalledWith({
+    expect(client.listCases).toHaveBeenCalledWith({
       project_id: 9,
       mode: "simulation",
       limit: 100,
@@ -155,15 +158,15 @@ describe("the vecino home", () => {
   });
 
   it("says so when Kimal is not seeded", async () => {
-    participation.findCases.mockResolvedValue([]);
+    client.listCases.mockResolvedValue([]);
     window.history.replaceState(null, "", "/?screen=vecino");
     renderWithQuery(<VecinoScreen />);
     expect(await screen.findByText("Aún no hay un caso destacado")).toBeInTheDocument();
-    expect(participation.findCases).toHaveBeenCalledTimes(1);
+    expect(client.listCases).toHaveBeenCalledTimes(1);
   });
 
   it("shows an error when the cases fail to load", async () => {
-    participation.findCases.mockRejectedValue(new Error("No se pudieron cargar los casos."));
+    client.listCases.mockRejectedValue(new Error("No se pudieron cargar los casos."));
     window.history.replaceState(null, "", "/?screen=vecino");
     renderWithQuery(<VecinoScreen />);
     expect(await screen.findByText("No se pudo cargar el caso destacado")).toBeInTheDocument();
