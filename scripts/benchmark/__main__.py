@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from scripts.benchmark.findings import FindingsFormatError, load_findings
-from scripts.benchmark.gold import GOLD_ST5_ICSARA1, load_gold
+from scripts.benchmark.gold import GOLD_ST5_ICSARA1, GoldFormatError, load_gold
 from scripts.benchmark.score import format_report, score
 
 
@@ -20,7 +20,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (FindingsFormatError, OSError) as exc:
         print(f"{args.findings}: {exc}", file=sys.stderr)
         return 2
-    sys.stdout.write(format_report(score(load_gold(args.gold), findings)))
+    try:
+        gold = load_gold(args.gold)
+    except (GoldFormatError, OSError, UnicodeDecodeError) as exc:
+        print(f"{args.gold}: {exc}", file=sys.stderr)
+        return 2
+    sys.stdout.write(format_report(score(gold, findings)))
     return 0
 
 

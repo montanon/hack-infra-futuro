@@ -1,15 +1,26 @@
 """Match findings to gold observations by document locator, and report.
 
-A finding catches an observation when one of its refs and one of the observation's refs name
-the same document and the same place, ignoring case:
-- equal anchors (`dia-cap1#Tabla 1-4`);
-- or numbered sections where one is a parent of the other (`dia-cap1#1.5` and
-  `dia-cap1#1.5.1`, but not `1.6.3` and `1.6.30`).
-A ref with no anchor (a whole chapter) catches nothing, so a checker cannot score by citing
-every chapter. Findings that catch nothing are reported as noise.
+A locator is `<document>#<anchor>` (`dia-cap1#1.5.1`, `dia-form#Vida Útil`) or a document
+alone (`dia-anexo-3.3`). Both sides are normalised: Unicode NFKD with accents removed,
+casefold, runs of spaces collapsed, trailing `.,;)` and spaces stripped.
+
+A finding ref matches a gold ref when, after normalising:
+1. they are equal; or
+2. they name the same document and both anchors are numbered sections, and either the
+   finding's section lies inside the gold one (`1.5.1.2` in `1.5.1`), or the finding's
+   section contains the gold one and has at least two levels (`1.5` contains `1.5.1`; `1`
+   is too broad and matches nothing).
+A bare chapter or the bare form (`dia-cap1`, `dia-form`) matches nothing, even itself.
+
+Each finding is credited to **one** observation: the not-yet-caught observation it matches
+best (equal beats inside, inside beats contains; ties go to gold order), so citing many
+locators in one finding cannot raise the score. A finding whose matches are all already
+caught is listed under the best of them without extra credit. Findings are processed in
+file order, so the result is deterministic. Findings that match nothing are noise.
 """
 
 import re
+import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
@@ -17,6 +28,37 @@ from scripts.benchmark.findings import Finding
 from scripts.benchmark.gold import GoldObservation
 
 _SECTION = re.compile(r"^\d+(\.\d+)*$")
+_BARE_DOC = re.compile(r"^dia-(cap\d+|form|inicio)$")
+EQUAL, INSIDE, CONTAINS = 3, 2, 1
+
+
+def normalise(ref: str) -> str:
+    text = unicodedata.normalize("NFKD", ref)
+    text = "".join(c for c in text if not unicodedata.combining(c)).casefold()
+    text = re.sub(r"\s+", " ", text).strip()
+    return re.sub(r"[.,;)\s]+$", "", text)
+
+
+def match_strength(finding_ref: str, gold_ref: str) -> int:
+    """0 for no match, otherwise EQUAL, INSIDE or CONTAINS (see the module docstring)."""
+    f, g = normalise(finding_ref), normalise(gold_ref)
+    f_doc, _, f_anchor = f.partition("#")
+    g_doc, _, g_anchor = g.partition("#")
+    if not f_anchor and _BARE_DOC.match(f_doc):
+        return 0
+    if f == g:
+        return EQUAL
+    if f_doc != g_doc or not (_SECTION.match(f_anchor) and _SECTION.match(g_anchor)):
+        return 0
+    if f_anchor.startswith(g_anchor + "."):
+        return INSIDE
+    if g_anchor.startswith(f_anchor + ".") and f_anchor.count(".") >= 1:
+        return CONTAINS
+    return 0
+
+
+def refs_match(finding_ref: str, gold_ref: str) -> bool:
+    return match_strength(finding_ref, gold_ref) > 0
 
 
 @dataclass
@@ -27,34 +69,17 @@ class ScoreResult:
     total_findings: int = 0
 
 
-def _split(ref: str) -> tuple[str, str] | None:
-    doc, sep, anchor = ref.strip().lower().partition("#")
-    if not sep or not doc.strip() or not anchor.strip():
-        return None
-    return doc.strip(), anchor.strip()
-
-
-def refs_match(a: str, b: str) -> bool:
-    pa, pb = _split(a), _split(b)
-    if pa is None or pb is None or pa[0] != pb[0]:
-        return False
-    x, y = pa[1], pb[1]
-    if x == y:
-        return True
-    if _SECTION.match(x) and _SECTION.match(y):
-        shorter, longer = sorted((x, y), key=len)
-        return longer.startswith(shorter + ".")
-    return False
-
-
 def score(gold: Sequence[GoldObservation], findings: Sequence[Finding]) -> ScoreResult:
     result = ScoreResult(gold=[g.obs_id for g in gold], total_findings=len(findings))
     for f in findings:
-        hits = [g.obs_id for g in gold if any(refs_match(fr, gr) for fr in f.refs for gr in g.refs)]
-        if not hits:
+        strengths = [max((match_strength(fr, gr) for fr in f.refs for gr in g.refs), default=0) for g in gold]
+        ranked = sorted(
+            (i for i, s in enumerate(strengths) if s), key=lambda i: (gold[i].obs_id in result.caught, -strengths[i], i)
+        )
+        if not ranked:
             result.noise.append(f.id)
-        for obs_id in hits:
-            result.caught.setdefault(obs_id, []).append(f.id)
+            continue
+        result.caught.setdefault(gold[ranked[0]].obs_id, []).append(f.id)
     return result
 
 

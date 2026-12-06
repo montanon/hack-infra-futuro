@@ -13,6 +13,11 @@ from pathlib import Path
 GOLD_DIR = Path(__file__).resolve().parents[2] / ".agents" / "skills" / "corpus" / "seia" / "gold"
 GOLD_ST5_ICSARA1 = GOLD_DIR / "st5-icsara1.csv"
 DETECTABLE = "pre_filing_detectable"
+REQUIRED = ("evidence_ref", "label", "obs_id")
+
+
+class GoldFormatError(ValueError):
+    """The gold CSV lacks a column the scorer needs."""
 
 
 @dataclass(frozen=True)
@@ -28,7 +33,11 @@ def split_refs(field: str) -> tuple[str, ...]:
 
 def load_gold(path: Path) -> list[GoldObservation]:
     with path.open(encoding="utf-8", newline="") as handle:
-        rows = list(csv.DictReader(handle))
+        reader = csv.DictReader(handle)
+        missing = sorted(set(REQUIRED) - set(reader.fieldnames or ()))
+        if missing:
+            raise GoldFormatError(f"{path}: missing columns {', '.join(missing)}")
+        rows = list(reader)
     return [
         GoldObservation(row["obs_id"], row.get("detect_kind") or "", split_refs(row.get("evidence_ref") or ""))
         for row in rows

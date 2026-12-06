@@ -11,14 +11,19 @@
       ]
     }
 
-`refs` use the gold set's locators: a document (`dia-cap<N>` for a DIA chapter, `dia-form`
-for the e-SEIA form, `dia-annex-...` for an annex), then `#` and a section number, table or
-form field. Extra keys are allowed and ignored.
+`refs` (1 to MAX_REFS) use the gold set's locators: a document (`dia-cap<N>` for a DIA
+chapter, `dia-form` for the e-SEIA form, `dia-anexo-<N.M>` for an annex), then `#` and a
+section number, table, figure or form field (`dia-cap1#1.5.1`, `dia-cap1#Tabla 1-4`,
+`dia-form#Vida Útil`). An annex may be cited alone (`dia-anexo-3.3`); a bare chapter matches
+nothing. How refs are compared: `score.py`. `kind` is optional and not scored yet. Extra keys
+are allowed and ignored.
 """
 
 import json
 from dataclasses import dataclass
 from pathlib import Path
+
+MAX_REFS = 5
 
 
 class FindingsFormatError(ValueError):
@@ -46,6 +51,8 @@ def _parse(index: int, raw: object) -> Finding:
     refs = raw.get("refs")
     if not isinstance(refs, list) or not refs or any(_text(r) is None for r in refs):
         raise FindingsFormatError(f"finding {fid}: 'refs' must be a non-empty list of non-empty strings")
+    if len(refs) > MAX_REFS:
+        raise FindingsFormatError(f"finding {fid}: 'refs' may hold at most {MAX_REFS} locators")
     summary = _text(raw.get("summary"))
     if summary is None:
         raise FindingsFormatError(f"finding {fid}: 'summary' must be a non-empty string")
@@ -58,6 +65,8 @@ def _parse(index: int, raw: object) -> Finding:
 def load_findings(path: Path) -> list[Finding]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
+    except UnicodeDecodeError as exc:
+        raise FindingsFormatError(f"not UTF-8 text: {exc}") from exc
     except json.JSONDecodeError as exc:
         raise FindingsFormatError(f"not valid JSON: {exc}") from exc
     if not isinstance(data, dict):
