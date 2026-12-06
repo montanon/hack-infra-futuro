@@ -40,7 +40,7 @@ function useCaseInAddress() {
 export function VecinoScreen() {
   const { caseId, open } = useCaseInAddress();
   return caseId === null ? (
-    <Home />
+    <Home onOpen={open} />
   ) : (
     <CasePage
       key={caseId}

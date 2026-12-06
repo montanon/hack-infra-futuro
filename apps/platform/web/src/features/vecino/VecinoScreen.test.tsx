@@ -7,6 +7,7 @@ import { VecinoScreen } from "./VecinoScreen";
 
 const client = vi.hoisted(() => ({ getCase: vi.fn(), newIdempotencyKey: vi.fn() }));
 const participation = vi.hoisted(() => ({
+  findCases: vi.fn(),
   getCaseParticipation: vi.fn(),
   submitObservation: vi.fn(),
 }));
@@ -30,6 +31,7 @@ const STEP: Case["history"][number] = {
 const CASE: Case = {
   id: 5,
   state: "admitted",
+  mode: "live",
   version: 1,
   facts: [],
   kernel_sha256: "a".repeat(64),
@@ -93,19 +95,81 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
+const KIMAL = { id: 9, name: "Kimal – Lo Aguirre" };
+const summary = (id: number, mode: string) => ({
+  id,
+  state: "admitted",
+  mode,
+  version: 1,
+  project: KIMAL,
+  seia_id: mode === "replay" ? 2160211381 : null,
+  last_step_at: "2026-12-06T04:00:00Z",
+  imported: mode === "replay",
+  next_deadline: null,
+  business_days_left: null,
+});
+
+function seeded(simulations: number[]) {
+  participation.findCases.mockImplementation((filters: { mode?: string }) =>
+    Promise.resolve(
+      filters.mode === "replay"
+        ? [summary(3, "replay")]
+        : simulations.map((id) => summary(id, "simulation"))
+    )
+  );
+}
+
 describe("the vecino home", () => {
-  it("features Kimal – Lo Aguirre and leads to the map", () => {
+  it("features Kimal's newest simulation and opens it", async () => {
+    seeded([11, 14, 12]);
     window.history.replaceState(null, "", "/?screen=vecino");
     renderWithQuery(<VecinoScreen />);
     expect(screen.getByRole("heading", { name: "Proyectos que te afectan" })).toBeInTheDocument();
-    expect(screen.getByText("Línea de transmisión Kimal – Lo Aguirre")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ver proyectos en el mapa" })).toHaveAttribute(
       "href",
       "?screen=mapa"
     );
+    fireEvent.click(await screen.findByRole("button", { name: "Ver el proyecto" }));
+
+    expect(participation.findCases).toHaveBeenCalledWith({
+      seia_id: 2160211381,
+      mode: "replay",
+      limit: 1,
+    });
+    expect(participation.findCases).toHaveBeenCalledWith({
+      project_id: 9,
+      mode: "simulation",
+      limit: 100,
+    });
+    expect(window.location.search).toBe("?screen=vecino&caso=14");
+    expect(await screen.findByRole("heading", { name: "Línea Sintética" })).toBeInTheDocument();
+    expect(client.getCase).toHaveBeenCalledWith(14, "citizen");
+  });
+
+  it("says so when Kimal has no simulation yet", async () => {
+    seeded([]);
+    window.history.replaceState(null, "", "/?screen=vecino");
+    renderWithQuery(<VecinoScreen />);
+    expect(await screen.findByText("Aún no hay un caso destacado")).toBeInTheDocument();
+  });
+
+  it("says so when Kimal is not seeded", async () => {
+    participation.findCases.mockResolvedValue([]);
+    window.history.replaceState(null, "", "/?screen=vecino");
+    renderWithQuery(<VecinoScreen />);
+    expect(await screen.findByText("Aún no hay un caso destacado")).toBeInTheDocument();
+    expect(participation.findCases).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows an error when the cases fail to load", async () => {
+    participation.findCases.mockRejectedValue(new Error("No se pudieron cargar los casos."));
+    window.history.replaceState(null, "", "/?screen=vecino");
+    renderWithQuery(<VecinoScreen />);
+    expect(await screen.findByText("No se pudo cargar el caso destacado")).toBeInTheDocument();
   });
 
   it("ignores a case id that is not a positive number", () => {
+    seeded([]);
     window.history.replaceState(null, "", "/?screen=vecino&caso=abc");
     renderWithQuery(<VecinoScreen />);
     expect(screen.getByRole("heading", { name: "Proyectos que te afectan" })).toBeInTheDocument();
@@ -130,6 +194,29 @@ describe("a case for a neighbour", () => {
     const timeline = screen.getByRole("list", { name: "Historia del proyecto" });
     expect(within(timeline).getByText("En evaluación ambiental")).toBeInTheDocument();
     expect(within(timeline).getByText("SEA · RSEIA art. 31")).toBeInTheDocument();
+  });
+
+  it("marks a simulation and shows an assumption row's legal source", async () => {
+    client.getCase.mockResolvedValue({
+      ...CASE,
+      mode: "simulation",
+      history: [
+        {
+          ...STEP,
+          kind: "assumption",
+          event: null,
+          actor: null,
+          to_state: null,
+          from_state: "admitted",
+          legal_source: "Se asume admitido: Res. 20239900150",
+        },
+      ],
+    });
+    openCase();
+    renderWithQuery(<VecinoScreen />);
+    expect(await screen.findByText("Simulación")).toBeInTheDocument();
+    const timeline = screen.getByRole("list", { name: "Historia del proyecto" });
+    expect(within(timeline).getByText("Se asume admitido: Res. 20239900150")).toBeInTheDocument();
   });
 
   it("shows loading placeholders while the case loads", () => {

@@ -3,6 +3,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@hif/web/qu
 
 import { getCase, newIdempotencyKey, type Case } from "@/api/client";
 import {
+  findCases,
   getCaseParticipation,
   submitObservation,
   type ParticipationWindow,
@@ -25,6 +26,43 @@ const KINDS = {
 } as const;
 
 export const isWindowKind = (kind: string): kind is WindowKind => Object.hasOwn(KINDS, kind);
+
+/** Kimal – Lo Aguirre's expediente in e-SEIA (corpus: seia/benchmark-kimal-lo-aguirre.md). */
+export const KIMAL_SEIA_ID = 2160211381;
+
+export interface Featured {
+  caseId: number;
+  projectName: string;
+}
+
+/**
+ * The case the home features: Kimal's current simulation, where a citizen can file an observation.
+ * Its project comes from the replay of the real expediente; of that project's simulations the
+ * newest (highest id) is the current one. Null when either is not seeded.
+ */
+export async function loadFeatured(): Promise<Featured | null> {
+  const [replay] = await findCases({ seia_id: KIMAL_SEIA_ID, mode: "replay", limit: 1 });
+  if (replay === undefined) return null;
+  const simulations = await findCases({
+    project_id: replay.project.id,
+    mode: "simulation",
+    limit: 100,
+  });
+  const current = simulations.reduce<(typeof simulations)[number] | null>(
+    (best, c) => (best === null || c.id > best.id ? c : best),
+    null
+  );
+  return current === null ? null : { caseId: current.id, projectName: current.project.name };
+}
+
+export const featuredQuery = queryOptions({
+  queryKey: ["vecino", "featured"],
+  queryFn: loadFeatured,
+});
+
+export function useFeatured() {
+  return useQuery(featuredQuery);
+}
 
 /** The vecino reads a case as the citizen actor: `enabled` lists what a citizen may do now. */
 export const caseQuery = (id: number) =>

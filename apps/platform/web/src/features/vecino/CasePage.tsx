@@ -46,7 +46,12 @@ export function CasePage({ caseId, onBack }: { caseId: number; onBack: () => voi
           <Stack gap={8}>
             <Card
               title="¿En qué etapa está?"
-              actions={<Badge tone="brand">{PHASE_LABEL[STAGE[c.state].phase]}</Badge>}
+              actions={
+                <Stack direction="row" gap={2}>
+                  {c.mode === "simulation" && <Badge tone="warning">Simulación</Badge>}
+                  <Badge tone="brand">{PHASE_LABEL[STAGE[c.state].phase]}</Badge>
+                </Stack>
+              }
             >
               <Stack gap={4}>
                 <Heading level={2} size="lg">
