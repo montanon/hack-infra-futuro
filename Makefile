@@ -60,11 +60,15 @@ demo-reset: ## Open a fresh simulation for every demo, or for CASE=<slug>; old c
 
 demo-up: ## Build the demo database from scratch, in order, then check its counts (idempotent; needs the private data/seia submodule)
 	@test -f data/seia/geodata/layers/ine/ine-comunas-2024.geojson -a -d data/seia/manifests || { echo "demo-up: data/seia is missing; it is a private submodule: git submodule update --init data/seia (needs access)"; exit 2; }
+	$(MAKE) object-store-check
 	$(MAKE) migrate
 	$(MAKE) import-seed
 	$(MAKE) import-cases
 	$(MAKE) seed-demos
 	$(MAKE) demo-check
+
+object-store-check: ## Fail unless the titular's uploads have a real object store (s3-compatible RustFS from compose; HIF-104)
+	uv run python -m scripts.object_store_check
 
 demo-check: ## Print the demo database's counts and fail loudly if any is wrong (the last step of demo-up)
 	uv run python -m scripts.demo_check
@@ -179,4 +183,4 @@ check-fast: ## Quick pre-push loop
 	$(WEB_PKG) npm run -s lint && npm run -s typecheck
 	$(PLATFORM_WEB) npm run -s lint && npm run -s typecheck
 
-.PHONY: who sync-status help setup link-agents sync-agents db up down migrate import-seed seed-kimal import-cases dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla tla-behaviours secrets check check-fast expediente-pack check-expediente-data demo-up demo-check seed-demos seed-demo demo-reset
+.PHONY: who sync-status help setup link-agents sync-agents db up down migrate import-seed seed-kimal import-cases dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla tla-behaviours secrets check check-fast expediente-pack check-expediente-data demo-up demo-check seed-demos seed-demo demo-reset object-store-check

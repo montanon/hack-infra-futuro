@@ -58,7 +58,7 @@ The app runs on your machine; they still need a PostgreSQL 18 + PostGIS server.
 make dev-platform-api   # http://localhost:8000/docs
 make dev-platform-web   # http://localhost:5173 (proxies /api to :8000)
 ```
-   The demo database from scratch, then its counts checked: `make demo-up` (needs the private `data/seia` submodule; safe to re-run).
+   The demo database from scratch, then its counts checked: `make demo-up` (about 5 min, also on a re-run). It needs the private `data/seia` submodule and the object store the titular's uploads go to: `OBJECT_STORE_KIND=s3-compatible`, the RustFS container from `compose.yaml` (`docker compose up -d s3 s3-init`, HIF-104); it stops first if either is missing.
    Demo data (needs `data/seia`): `make seed-demos` loads the four benchmark cases; `make demo-reset [CASE=kimal]` starts a fresh simulation, history kept.
 5. Tests and `make check` use a second database, `hif_test`. The Compose database creates it
    on its first start (`packages/db/initdb/20-create-test-db.sql`). On a native server create
