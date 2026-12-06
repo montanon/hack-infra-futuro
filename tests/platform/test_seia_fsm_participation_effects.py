@@ -31,6 +31,10 @@ def test_opening_participation_again_clears_it() -> None:
 
     assert "participation_closed" not in fsm.facts_after(row(S.ADMITTED, E.OPEN_PAC, A.SEA, facts), facts)
     assert "participation_closed" not in fsm.facts_after(row(S.ADMITTED, E.OPEN_PCPI, A.SEA, facts), facts)
+    new_round = row(
+        S.ADENDA_REVIEW, E.OPEN_NEW_PARTICIPATION_ROUND, A.SEA, facts | {"adenda_substantive", "new_round_due"}
+    )
+    assert "participation_closed" not in fsm.facts_after(new_round, facts)
 
 
 def test_a_step_that_says_nothing_about_a_fact_keeps_it() -> None:

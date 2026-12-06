@@ -1,4 +1,4 @@
-# GENERATED from formal/lean (sha256 0ff80c4ad56eb9344d0f4e3ad053cea9f79bb8a7a1f4be9826740f883ce28695) by scripts/gen_fsm.py.
+# GENERATED from formal/lean (sha256 a2a131e2b6a68fe15437df21a0d5479760631383f5f629fcf34de3defa5f67e9) by scripts/gen_fsm.py.
 # Do not edit: change the Lean table and run `make gen-fsm` (ADR-0018).
 """The SEIA workflow kernel, generated from the Lean transition table (ADR-0018)."""
 
@@ -205,7 +205,7 @@ TERMINAL: frozenset[State] = frozenset(
 CLOCK_STOPPED: frozenset[State] = frozenset({State.AWAITING_ADENDA, State.NEW_PARTICIPATION_ROUND})
 """States in which the legal clock does not run."""
 
-KERNEL_SHA256: str = "0ff80c4ad56eb9344d0f4e3ad053cea9f79bb8a7a1f4be9826740f883ce28695"
+KERNEL_SHA256: str = "a2a131e2b6a68fe15437df21a0d5479760631383f5f629fcf34de3defa5f67e9"
 """The sha256 of the Lean sources this file was generated from; filled in by scripts/gen_fsm.py."""
 
 TABLE: tuple[Transition, ...] = (

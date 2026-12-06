@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from hif_db.models import Project
 from platform_api.services import cases
 from platform_api.services import seia_fsm_gen as fsm
+from scripts.seia_replay.seed import KIMAL, SIMULATIONS
 
 A, E, S = fsm.Actor, fsm.Event, fsm.State
 
@@ -24,8 +25,8 @@ def test_after_the_evaluador_closes_the_pac_the_sea_may_issue_the_ice(session: S
     project = Project(key="seia:demo-168", name="Synthetic EIA")
     session.add(project)
     session.flush()
-    facts = {"is_eia", "icsara_rounds_left", "pac_due"}
-    case = cases.open_case(session, project_id=project.id, mode="simulation", state=S.ADMITTED, facts=facts)
+    demo = SIMULATIONS[KIMAL]  # the demo's own state and facts, as the seed opens it
+    case = cases.open_case(session, project_id=project.id, mode="simulation", state=demo.state, facts=demo.facts)
     for n, (event, actor) in enumerate([(E.ISSUE_ICSARA, A.SEA), (E.FILE_ADENDA, A.TITULAR), (E.CLOSE_PAC, A.SEA)]):
         case = cases.apply_event(session, case.id, event, actor, idempotency_key=f"demo-{n}")
 

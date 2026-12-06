@@ -134,3 +134,21 @@ def test_base_tree_loads_its_own_workspace_packages(tmp_path: Path) -> None:
     assert (modules / "@hif" / "web").resolve() == (tree / "packages" / "web").resolve()
     assert (modules / "react").resolve() == (repo / "node_modules" / "react").resolve()
     assert (modules / "@types" / "react").resolve() == (repo / "node_modules" / "@types" / "react").resolve()
+
+
+def test_the_base_run_imports_the_base_trees_python_packages_not_the_editable_installs(tmp_path: Path) -> None:
+    # HIF-168: the uv workspace installs each member editable from the main checkout, so without
+    # this the "base" run imported the branch's fixed code and a real fix read as green.
+    tree = tmp_path / "tree"
+    tree.mkdir()
+    (tree / "pyproject.toml").write_text('[tool.uv.workspace]\nmembers = ["packages/db", "apps/platform/api"]\n')
+
+    env = red_first.base_python_env(tree, {"PYTHONPATH": "/elsewhere", "HOME": "/h"})
+
+    assert env["PYTHONPATH"].split(os.pathsep) == [
+        str(tree),
+        str(tree / "packages" / "db"),
+        str(tree / "apps" / "platform" / "api"),
+        "/elsewhere",
+    ]
+    assert env["HOME"] == "/h"

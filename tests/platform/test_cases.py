@@ -121,7 +121,10 @@ def test_the_log_is_append_only_and_gapless(client: TestClient, session: Session
 def test_a_stale_write_changes_nothing(session: Session, case: SeiaCase) -> None:
     repo = CaseRepository(session)
 
-    assert repo.compare_and_set(case.id, expected_version=5, state=S.ADMITTED, kernel_sha256=fsm.KERNEL_SHA256) is False
+    stale = repo.compare_and_set(
+        case.id, expected_version=5, state=S.ADMITTED, kernel_sha256=fsm.KERNEL_SHA256, facts=()
+    )
+    assert stale is False
     session.refresh(case)
     assert (case.state, case.version) == (S.FILED, 0)
 

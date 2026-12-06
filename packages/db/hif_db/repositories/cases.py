@@ -106,18 +106,21 @@ class CaseRepository:
         expected_version: int,
         state: str,
         kernel_sha256: str,
-        facts: Iterable[str] | None = None,
+        facts: Iterable[str],
     ) -> bool:
         """Move the case to ``state`` and bump its version, only if its version is still the one read.
-        ``facts``, when given, replace the case's standing facts (the step's sets and clears, HIF-168).
+        ``facts`` replace the case's standing facts: the step's sets and clears applied (HIF-168).
         False when another writer got there first: the caller rolls back its event."""
-        values: dict[str, Any] = {"state": state, "version": expected_version + 1, "kernel_sha256": kernel_sha256}
-        if facts is not None:
-            values["facts"] = sorted(set(facts))
         statement = (
             update(SeiaCase)
             .where(col(SeiaCase.id) == case_id, col(SeiaCase.version) == expected_version)
-            .values(**values, state_since=func.now())
+            .values(
+                state=state,
+                version=expected_version + 1,
+                kernel_sha256=kernel_sha256,
+                facts=sorted(set(facts)),
+                state_since=func.now(),
+            )
         )
         result = cast("CursorResult[Any]", self.session.execute(statement))
         return result.rowcount == 1
