@@ -262,7 +262,7 @@ describe("ProjectOverlay — following the camera", () => {
       <ProjectOverlay map={makeMap(6.2345) as never} projects={loaded()} onSelect={vi.fn()} />
     );
 
-    // Rounded to a half step: the grid only changes when the picture would.
+    // Snapped to its zoom band: the grid only changes when the picture would.
     await waitFor(() => {
       expect(lastZoomAsked()).toBe(6);
     });
@@ -272,14 +272,14 @@ describe("ProjectOverlay — following the camera", () => {
     const map = makeMap(4);
     render(<ProjectOverlay map={map as never} projects={loaded()} onSelect={vi.fn()} />);
     await waitFor(() => {
-      expect(lastZoomAsked()).toBe(4);
+      expect(lastZoomAsked()).toBe(3);
     });
 
     map.zoom = 11.2;
     map.emit("zoom");
 
     await waitFor(() => {
-      expect(lastZoomAsked()).toBe(11);
+      expect(lastZoomAsked()).toBe(10.5);
     });
   });
 

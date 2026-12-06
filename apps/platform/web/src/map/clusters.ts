@@ -1,4 +1,4 @@
-import { dominantOutcome, tallyOutcomes } from "@/map/outcomes";
+import { OUTCOMES, tallyOutcomes } from "@/map/outcomes";
 import type { Outcome, OutcomeTally } from "@/map/outcomes";
 import type { Project } from "@/map/project";
 
@@ -19,21 +19,12 @@ export const CELL_PIXELS = 56;
 
 const EARTH_CIRCUMFERENCE_M = 40_075_016.686;
 
-/** From here in, the map draws the projects themselves: a cell would hold one anyway. */
-export const POINT_ZOOM = 11;
-
-/** The zoom granularity the grid reacts to. */
-export const ZOOM_STEP = 0.5;
-
 /**
- * The camera's zoom, snapped to `ZOOM_STEP`. A drag reports a continuous zoom; regridding
- * tens of thousands of projects on every one of those frames would stutter the gesture that
- * asked for it,
- * and the picture does not change for a hundredth of a zoom level anyway.
+ * From here in, the map draws the projects themselves: a cell would hold one anyway. A zoom
+ * band edge (a multiple of `ZOOM_BAND`, HIF-237), so the switch happens exactly where a band
+ * starts and a band is never half clusters, half points.
  */
-export function quantiseZoom(zoom: number, step = ZOOM_STEP): number {
-  return Math.round(zoom / step) * step;
-}
+export const POINT_ZOOM = 12;
 
 export interface ProjectCluster {
   /** Mean position of its projects — a symbol sits on its projects, not on a cell corner. */
@@ -88,6 +79,32 @@ export function metresPerPixel(zoom: number, latitude: number): number {
   return (EARTH_CIRCUMFERENCE_M * Math.cos((latitude * Math.PI) / 180)) / worldSizePixels(zoom);
 }
 
+/** Where a project sits in the unit square of the world (Web Mercator), computed once per array. */
+interface Projected {
+  nx: Float64Array;
+  ny: Float64Array;
+}
+
+const projectedCache = new WeakMap<readonly Project[], Projected>();
+
+function projectedFor(projects: readonly Project[]): Projected {
+  const cached = projectedCache.get(projects);
+  if (cached) return cached;
+  const nx = new Float64Array(projects.length);
+  const ny = new Float64Array(projects.length);
+  projects.forEach((project, i) => {
+    const [x, y] = toPixels(project.position, 0);
+    nx[i] = x / 256;
+    ny[i] = y / 256;
+  });
+  const projected = { nx, ny };
+  projectedCache.set(projects, projected);
+  return projected;
+}
+
+/** Cells per axis never exceed 2^20 at any zoom the map reaches, so `cx * STRIDE + cy` is exact. */
+const KEY_STRIDE = 1 << 21;
+
 /**
  * Groups the projects by grid cell. Order follows first appearance, so redraws are stable.
  *
@@ -95,32 +112,72 @@ export function metresPerPixel(zoom: number, latitude: number): number {
  * apart that straddle a cell boundary stay two symbols — the known cost of grid clustering,
  * and the reason a symbol's count is a lower bound on what sits under the cursor, never a
  * claim about a radius.
+ *
+ * One pass over numeric cell keys (no string per project); the projection is cached per array.
  */
 export function clusterProjects(projects: readonly Project[], zoom: number): ProjectCluster[] {
-  const cells = new Map<string, Project[]>();
-  for (const project of projects) {
-    const [x, y] = toPixels(project.position, zoom);
-    const key = `${String(Math.floor(x / CELL_PIXELS))}:${String(Math.floor(y / CELL_PIXELS))}`;
-    const bucket = cells.get(key);
-    if (bucket) bucket.push(project);
-    else cells.set(key, [project]);
+  const { nx, ny } = projectedFor(projects);
+  const scale = worldSizePixels(zoom) / CELL_PIXELS;
+  const slots = new Map<number, number>();
+  const buckets: Project[][] = [];
+  for (let i = 0; i < projects.length; i += 1) {
+    const key = Math.floor((nx[i] ?? 0) * scale) * KEY_STRIDE + Math.floor((ny[i] ?? 0) * scale);
+    const slot = slots.get(key);
+    const project = projects[i];
+    if (project === undefined) continue;
+    if (slot === undefined) {
+      slots.set(key, buckets.length);
+      buckets.push([project]);
+    } else buckets[slot]?.push(project);
   }
-  return [...cells.values()].map(toCluster);
+  return buckets.map(toCluster);
 }
 
 function toCluster(projects: Project[]): ProjectCluster {
   const count = projects.length;
-  const [lonSum, latSum] = projects.reduce(
-    ([lon, lat], project) => [lon + project.position[0], lat + project.position[1]],
-    [0, 0]
-  );
+  const outcomes = tallyOutcomes(projects);
+  let lonSum = 0;
+  let latSum = 0;
+  for (const project of projects) {
+    lonSum += project.position[0];
+    latSum += project.position[1];
+  }
   return {
     position: [lonSum / count, latSum / count],
     count,
     projects,
     project: count === 1 ? projects[0] : undefined,
-    // `projects` is never empty here, so there is always a dominant outcome.
-    dominant: dominantOutcome(projects) ?? "unknown",
-    outcomes: tallyOutcomes(projects),
+    dominant: dominantFromTally(outcomes),
+    outcomes,
   };
+}
+
+function dominantFromTally(tally: OutcomeTally): Outcome {
+  return OUTCOMES.reduce((best, outcome) => (tally[outcome] > tally[best] ? outcome : best));
+}
+
+/** The clusters for a project set and zoom band, kept for the last few bands per set. */
+const CACHED_BANDS = 6;
+const clusterCache = new WeakMap<readonly Project[], Map<number, ProjectCluster[]>>();
+
+export function clustersFor(projects: readonly Project[], band: number): ProjectCluster[] {
+  let bands = clusterCache.get(projects);
+  if (!bands) {
+    bands = new Map();
+    clusterCache.set(projects, bands);
+  }
+  const hit = bands.get(band);
+  if (hit) {
+    // Re-insert so the Map's order is least-recently-used first.
+    bands.delete(band);
+    bands.set(band, hit);
+    return hit;
+  }
+  const clusters = clusterProjects(projects, band);
+  bands.set(band, clusters);
+  if (bands.size > CACHED_BANDS) {
+    const oldest = bands.keys().next();
+    if (oldest.done !== true) bands.delete(oldest.value);
+  }
+  return clusters;
 }

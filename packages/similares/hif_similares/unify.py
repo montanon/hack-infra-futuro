@@ -13,6 +13,18 @@ class Citation:
     expediente: str
     actuacion_row: int
     problem_id: str | None
+    source: str = "expediente"
+
+
+@dataclass(frozen=True)
+class SourceCitation:
+    """A citation that is not a row of a mined pack (HIF-239): an expediente whose inventory dates
+    ("inventario") or downloaded e-SEIA index ("documentos") back a prediction number."""
+
+    expediente: str
+    source: str
+    actuacion_row: None = None
+    problem_id: None = None
 
 
 @dataclass(frozen=True)

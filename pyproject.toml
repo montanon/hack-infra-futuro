@@ -5,7 +5,7 @@ description = "Operator platform monorepo (API and web) on a PostgreSQL + PostGI
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
-dependencies = ["hif-db", "hif-documents", "hif-similares", "platform-api"]
+dependencies = ["hif-db", "hif-documents", "hif-similares", "hif-seia-fetch", "platform-api"]
 
 [dependency-groups]
 dev = [
@@ -23,12 +23,13 @@ dev = [
 package = false
 
 [tool.uv.workspace]
-members = ["packages/db", "packages/documents", "packages/similares", "apps/platform/api"]
+members = ["packages/db", "packages/documents", "packages/similares", "packages/seia_fetch", "apps/platform/api"]
 
 [tool.uv.sources]
 hif-db = { workspace = true }
 hif-documents = { workspace = true }
 hif-similares = { workspace = true }
+hif-seia-fetch = { workspace = true }
 platform-api = { workspace = true }
 
 # ── Ruff ────────────────────────────────────────────────────────────────────────
@@ -37,7 +38,7 @@ platform-api = { workspace = true }
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-src = [".", "packages/db", "packages/documents", "packages/similares", "apps/platform/api"]
+src = [".", "packages/db", "packages/documents", "packages/similares", "packages/seia_fetch", "apps/platform/api"]
 extend-exclude = ["apps/*/web", "data", "archive"]  # data/: private submodule (ADR-0014); archive/: parked citizen app (ADR-0022)
 force-exclude = true
 
@@ -105,7 +106,7 @@ ban-relative-imports = "all"
 python_version = "3.12"
 strict = true
 warn_unreachable = true
-files = ["packages/db/hif_db", "packages/documents/hif_documents", "packages/similares/hif_similares", "apps/platform/api/platform_api", "scripts", "tests"]
+files = ["packages/db/hif_db", "packages/documents/hif_documents", "packages/similares/hif_similares", "packages/seia_fetch/hif_seia_fetch", "apps/platform/api/platform_api", "scripts", "tests"]
 plugins = []
 
 [[tool.mypy.overrides]]
@@ -131,7 +132,7 @@ filterwarnings = [
 # ── import-linter: the layer contracts ──────────────────────────────────────────
 # api → services → db. A lower layer never imports a higher one.
 [tool.importlinter]
-root_packages = ["platform_api", "hif_db", "hif_similares", "hif_documents"]
+root_packages = ["platform_api", "hif_db", "hif_similares", "hif_documents", "hif_seia_fetch"]
 
 [[tool.importlinter.contracts]]
 name = "Platform layers: api -> services -> similares -> db"
@@ -142,7 +143,13 @@ layers = ["platform_api.api", "platform_api.services", "hif_similares", "hif_db"
 name = "The shared db package never imports an app"
 type = "forbidden"
 source_modules = ["hif_db"]
-forbidden_modules = ["platform_api", "hif_similares"]
+forbidden_modules = ["platform_api", "hif_similares", "hif_seia_fetch"]
+
+[[tool.importlinter.contracts]]
+name = "The seia_fetch worker never imports an app"
+type = "forbidden"
+source_modules = ["hif_seia_fetch"]
+forbidden_modules = ["platform_api"]
 
 [[tool.importlinter.contracts]]
 name = "The similares package never imports an app"

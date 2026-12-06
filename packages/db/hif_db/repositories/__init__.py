@@ -14,6 +14,7 @@ from hif_db.repositories.documents import (
     DocumentWithFiles,
     PartyRepository,
 )
+from hif_db.repositories.expediente_fetch import ExpedienteFetchRepository
 from hif_db.repositories.geodata import GeoFeatureRepository, GeoLayerRepository, NearbyFeature, ProjectPartRepository
 from hif_db.repositories.items import add_item, list_items
 from hif_db.repositories.notifications import (
@@ -67,6 +68,7 @@ __all__ = [
     "DocumentTypeRepository",
     "DocumentWithFiles",
     "ExpedienteComunaRepository",
+    "ExpedienteFetchRepository",
     "ExpedienteFilter",
     "ExpedienteLinkRepository",
     "ExpedienteRepository",
