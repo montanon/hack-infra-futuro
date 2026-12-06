@@ -75,7 +75,19 @@ export const SCREENS: Screen[] = [
     id: "vecino",
     label: "Mis proyectos",
     roles: ["vecino"],
-    view: lazy(() => import("@/features/vecino").then((m) => ({ default: m.VecinoScreen }))),
+    view: lazy(async () => {
+      const [{ VecinoScreen }, { FollowButton }] = await Promise.all([
+        import("@/features/vecino"),
+        import("@/features/notifications"),
+      ]);
+      return {
+        default: () => (
+          <VecinoScreen
+            caseActions={(id) => <FollowButton caseId={id} label="Seguir este proyecto" />}
+          />
+        ),
+      };
+    }),
   },
   {
     id: "titular",
