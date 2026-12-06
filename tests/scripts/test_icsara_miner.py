@@ -125,3 +125,15 @@ def test_build_problems_artifact_is_json_serialisable() -> None:
     )
     blob = json.dumps(artifact, ensure_ascii=False)
     assert '"not_mined_rows": [89]' in blob
+
+
+def test_the_coverage_note_declares_the_mid_sentence_names_limitation() -> None:
+    artifact = build_problems_artifact(
+        problems=[],
+        mined_rows=[37],
+        not_mined_rows=[],
+        unattributed=0,
+        notes={},
+    )
+    note = artifact["problems_coverage"]["note"]
+    assert "do not redact person names" in note

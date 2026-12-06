@@ -172,7 +172,10 @@ def build_problems_artifact(
                 "detectable is always false: pre-filing detectability needs the filed DIA, which "
                 "the miner does not read. kind is a keyword heuristic over each observation's own "
                 "text; null when the text does not state it. agency attribution cross-references "
-                "the expediente's pronouncement oficios; unattributable observations keep null."
+                "the expediente's pronouncement oficios; unattributable observations keep null. "
+                "Known limitation: summaries strip e-mails but do not redact person names "
+                "appearing mid-sentence in an observation's body; artifact review is required "
+                "before any mined artifact is committed (ADR-0025)."
             ),
             "unattributed": unattributed,
             "unmined_reasons": {str(row): notes[row] for row in sorted(not_mined_rows)},
