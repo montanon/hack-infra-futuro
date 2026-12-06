@@ -52,6 +52,26 @@ What the public demo has, all from committed public data (`data/seed/`, the corp
 On a public clone `make demo-check` runs the public check (`scripts.demo_check --public`) and `make demo-reset CASE=kimal` works as
 above. To try the public path on a checkout that has the submodule: `make demo-up SEIA_DATA=/tmp/empty`.
 
+## 1b. Live play of a whole real expediente (local only)
+
+`make demo-live CASE=kimal` plays the real record from filing to the RCA onto a **new** simulation case (HIF-248).
+It goes through the documents oldest first. For each one, it uploads the document's real PDFs from `data/seia`
+to the case, then takes the kernel steps the replay takes for it, dated with the act's real date. Then it waits
+`PACE` seconds (default 2). It prints `case <N>` first: open `?screen=evaluador&caso=N` and the titular's
+"Documentos" tab, and reload them to watch the case advance.
+
+| Option | What |
+|---|---|
+| `PACE=0.5` | Seconds after each document that takes a step or has files |
+| `UNTIL=2024-03-01` | Stop after that day, for example just before the ICSARA, and talk |
+| `LIVE_CASE=N` | Continue case `N` from where it stopped: nothing is taken or uploaded twice |
+
+The PDFs are SEA's documents from the private submodule, so the command refuses AWS S3 (a deployed bucket),
+and it does nothing on a public clone. Kimal has about 450 PDFs (about 900 MB), so a full play with files takes
+a while: use `UNTIL`, or `uv run python -m scripts.seia_replay.live --no-files kimal` for the steps alone. The
+simulation has no participation window of its own, so the vecino sees the case but cannot send an
+observation on it. Use the seeded simulation (section 2) for that.
+
 ## 2. Click path on the Kimal simulation
 
 The simulation starts at "Admitido a trámite". It is an EIA, so its PAC is open from admission (Ley 19.300 art. 29). Write the case id `N` from `demo-reset` on a sticky note.
