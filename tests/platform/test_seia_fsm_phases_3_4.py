@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.services import seia_fsm_gen as fsm
+from platform_api.services import seia_fsm_gen as fsm
 
 A, E, S = fsm.Actor, fsm.Event, fsm.State
 
