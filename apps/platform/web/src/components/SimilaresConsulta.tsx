@@ -172,14 +172,16 @@ export function SimilaresConsulta({ map, load }: Props) {
       ) : null}
       {consulta.kind !== "idle" && picker === null ? (
         <div className="similares-consulta__report">
-          <header className="similares-consulta__report-head">
-            <p className="similares-consulta__point" data-testid="punto-consulta">
-              Punto consultado: {formatPoint(consulta.point)}
-            </p>
-            <button type="button" className="similares-consulta__clear" onClick={clearConsulta}>
-              Limpiar consulta
-            </button>
-          </header>
+          {consulta.kind !== "ready" && (
+            <header className="similares-consulta__report-head">
+              <p className="similares-consulta__point" data-testid="punto-consulta">
+                Punto consultado: {formatPoint(consulta.point)}
+              </p>
+              <button type="button" className="similares-consulta__clear" onClick={clearConsulta}>
+                Limpiar consulta
+              </button>
+            </header>
+          )}
           {consulta.kind === "loading" && <p role="status">Cargando informe…</p>}
           {consulta.kind === "error" && (
             <>
@@ -189,7 +191,21 @@ export function SimilaresConsulta({ map, load }: Props) {
               </p>
             </>
           )}
-          {consulta.kind === "ready" && <SimilaresReport report={consulta.report} />}
+          {consulta.kind === "ready" && (
+            <SimilaresReport
+              report={consulta.report}
+              point={consulta.point}
+              onClear={clearConsulta}
+              onSelectSimilar={(id) => {
+                const similar = consulta.report.similars.find((s) => s.id_expediente === id);
+                const lon = similar?.lon ?? null;
+                const lat = similar?.lat ?? null;
+                if (lon !== null && lat !== null) {
+                  map.easeTo({ center: [lon, lat] });
+                }
+              }}
+            />
+          )}
         </div>
       ) : null}
     </>

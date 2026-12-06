@@ -119,7 +119,7 @@ describe("MapScreen as the consulta's input", () => {
       lat: -33.1,
       letraTipologia: "x.1",
     } satisfies SimilaresQuery);
-    expect(await screen.findByText("Informe de proyectos similares")).toBeInTheDocument();
+    expect(await screen.findByText("Proyectos similares")).toBeInTheDocument();
   });
 
   it("marks the double-clicked point on that same map, beside the report", () => {
