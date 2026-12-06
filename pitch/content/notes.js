@@ -241,7 +241,7 @@ Pitch.data.notes = {
             "src": "supuesto"
           }
         ],
-        "foot_es": "Fuente: cálculo propio con datos públicos (USS 2025 y e-SEIA). Es una estimación, no una promesa: si ninguna ronda desaparece, el ahorro es 0. Un piloto permitiría medirlo.",
+        "foot_es": "Fuente: cálculo propio con datos públicos (USS 2025 y e-SEIA).",
         "per_year_es": "al año"
       },
       "section_es": "Qué sigue"

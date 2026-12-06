@@ -33,8 +33,8 @@
 
       var calc = U.el("div", { class: "sv2-calc", style: "opacity:0" }, root);
       var vals = ["US$ " + U.int(M.C) + " M", U.dec(M.sigma, 2), U.int(sc.q * 100) + " %"];
-      var syms = vals.map(function (v, k) { var l = Math.floor((v.length - 1) / 2); return " ".repeat(l) + C.legend_es[k].sym + " ".repeat(v.length - 1 - l); });
-      ["  " + syms.join(" × "), "= " + vals.join(" × "), "≈ US$ " + U.int(n) + " M"].forEach(function (t, k) {
+      var syms = " ".repeat(1 + vals[0].length) + C.legend_es.map(function (l) { return l.sym; }).join("  ×  ");
+      [syms, "= " + vals.join(" × "), "≈ US$ " + U.int(n) + " M"].forEach(function (t, k) {
         U.el("div", { class: "sv2-f" + (k === 2 ? " green" : ""), text: t }, calc);
       });
       var leg = U.el("div", { class: "sv2-leg" }, calc);
