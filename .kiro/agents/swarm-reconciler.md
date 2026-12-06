@@ -17,8 +17,8 @@ handoffs, and a working tree with the conflict.
 1. Read both sides of each conflicted hunk and the decisions they implement.
 2. Keep the intent of both sides. When they truly disagree, the planner's decisions win;
    if the decisions do not settle it, stop and report the question instead of choosing.
-3. Generated files are never merged by hand: `web/openapi.json` and
-   `web/src/api/schema.gen.ts` are regenerated with `make gen-api`; a second Alembic head is
+3. Generated files are never merged by hand: `apps/<app>/web/openapi.json` and
+   `apps/<app>/web/src/api/schema.gen.ts` are regenerated with `make gen-api`; a second Alembic head is
    fixed by regenerating the later migration (`make migration`), not by editing ids.
 4. Run the acceptance tests of both tasks and `make check-fast`. Commit the merge, or `git add` and `git rebase --continue` for a rebase.
 5. Report: each file resolved, what you kept from each side and why, and the checks run

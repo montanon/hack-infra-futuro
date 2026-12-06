@@ -1,13 +1,13 @@
 ---
 paths:
-  - "app/api/**"
+  - "apps/*/api/*/api/**"
 ---
 # API rules
 
 1. Every route declares a response model (return annotation) and an `operation_id`: the
    frontend client and its generated types are built from them.
 2. After any change to a route, schema or status code: `make gen-api`, and commit
-   `web/openapi.json` and `web/src/api/schema.gen.ts` with the change. CI fails on drift.
+   `apps/<app>/web/openapi.json` and `apps/<app>/web/src/api/schema.gen.ts` with the change. CI fails on drift.
 3. Status codes: 201 for creates, 204 for deletes with no body, 404 for a missing resource,
    409 for a conflict, 422 for a business-rule violation. Never 200 with `{"error": ...}`.
 4. Validate at the edge with Pydantic (`Field(min_length=...)`); business rules stay in services.
