@@ -1,6 +1,6 @@
 # Gold: Kimal - Lo Aguirre ICSARA observations, pre-filing detectable or expert judgement
 - Sources: https://seia.sea.gob.cl/expediente/expedientesEvaluacion.php?modo=ficha&id_expediente=2160211381 (index row 219: ICSARA, 2024-01-29; row 302: ICSARA complementario, 2025-02-25; row 3: the EIA and its attachment list)
-- Last verified: 2026-12-06
+- Last verified: 2026-12-05
 - Confidence: second-hand
 
 The same question as [gold-st5-icsara1.md](gold-st5-icsara1.md), asked of benchmark case 4
@@ -36,7 +36,9 @@ ICSARA itself.
 2. **Sample, not census** (decided by the team on 2026-12-05, given the size). 20% of each
    chapter was drawn, rounded up and at least 1, for a total of **346**. The draw used Python's
    `random.Random(57)`. Chapters were taken in order I to XVII, and each draw was
-   `rng.sample(pool, k)` from that chapter's observations, sorted by number, without 30.
+   `rng.sample(pool, k)` from that chapter's observations, sorted by number, without 30. The
+   chapters' number ranges are in the results table, so the draw can be repeated without the
+   private texts.
 3. **Rule:** the ST5 round-1 rule and tie-breakers, adapted to an EIA. They add two
    tie-breakers. In a PAS, a content the regulation lists as required and that is plainly
    absent is `missing_mandatory`, while its adequacy is judgement. In the line base, requests
@@ -55,14 +57,16 @@ ICSARA itself.
    The table recomputes from `first_label` and `blind_label`. **Adjudication** followed
    ST5's rule: a disputed row stays detectable only if the defect is visible in the filed
    text, and mixed rows are judgement.
-   - **Kept detectable (2):** 1556 is visible in chapter 8. 769 matches 904 and 1106, which
+   - **Kept detectable (2):** 1556 is visible in EIA chapter 8. 769 matches 904 and 1106, which
      both passes labelled detectable under the same section of the CONAF guide.
    - **Made judgement (15):** each `notes` cell gives the reason. For two of them, the
      chapter shows the "defect" is not one. In 38, the permanent roads lead to the towers
      and the station needs no new road. In 113, the 7 and 8 m³ mixer trucks serve different
      works.
    - **Kind:** the passes agreed on 35 of the 43 rows both called detectable. The other 8
-     were set by the guide's first-match order.
+     take the first match in the guide's order (contradiction, then mismatch, then missing
+     content, then other): 1175, 1358 and 1497 become `internal_contradiction`, 133 and 134
+     `cross_chapter_mismatch`, and 1304, 1316 and 1324 `missing_mandatory`.
 
 All annotators were Claude Opus 5.5, so this is model-vs-model agreement. No person has
 reviewed the labels.
@@ -73,25 +77,25 @@ reviewed the labels.
 (95%, stratified estimate with finite-population correction), about 220 of 1,697.** ST5:
 21% (26 of 125).
 
-| ICSARA chapter | Observations | Sampled | Detectable |
-|---|---|---|---|
-| I Descripción del proyecto | 181 | 37 | 5 |
-| II Área de influencia | 30 | 6 | 1 |
-| III Línea de base | 288 | 58 | 6 |
-| IV Normativa ambiental aplicable | 26 | 6 | 1 |
-| V Permisos ambientales sectoriales | 654 | 131 | 10 |
-| VI Predicción y evaluación de impactos | 178 | 36 | 9 |
-| VII Efectos del artículo 11 | 105 | 21 | 3 |
-| VIII Medidas de mitigación, reparación y compensación | 74 | 15 | 6 |
-| IX Contingencias y emergencias | 35 | 7 | 2 |
-| X Plan de seguimiento | 12 | 3 | 0 |
-| XI Políticas y planes evaluados estratégicamente | 3 | 1 | 0 |
-| XII Planes de desarrollo comunal | 31 | 7 | 2 |
-| XIII Planes regionales | 5 | 1 | 0 |
-| XIV Compatibilidad territorial | 4 | 1 | 0 |
-| XV Compromisos ambientales voluntarios | 58 | 12 | 0 |
-| XVI Otras consideraciones | 12 | 3 | 0 |
-| XVII Ficha resumen | 1 | 1 | 0 |
+| ICSARA chapter | Numbers | Observations | Sampled | Detectable |
+|---|---|---|---|---|
+| I Descripción del proyecto | 1-182 | 181 | 37 | 5 |
+| II Área de influencia | 183-212 | 30 | 6 | 1 |
+| III Línea de base | 213-500 | 288 | 58 | 6 |
+| IV Normativa ambiental aplicable | 501-526 | 26 | 6 | 1 |
+| V Permisos ambientales sectoriales | 527-1180 | 654 | 131 | 10 |
+| VI Predicción y evaluación de impactos | 1181-1358 | 178 | 36 | 9 |
+| VII Efectos del artículo 11 | 1359-1463 | 105 | 21 | 3 |
+| VIII Medidas de mitigación, reparación y compensación | 1464-1537 | 74 | 15 | 6 |
+| IX Contingencias y emergencias | 1538-1572 | 35 | 7 | 2 |
+| X Plan de seguimiento | 1573-1584 | 12 | 3 | 0 |
+| XI Políticas y planes evaluados estratégicamente | 1585-1587 | 3 | 1 | 0 |
+| XII Planes de desarrollo comunal | 1588-1618 | 31 | 7 | 2 |
+| XIII Planes regionales | 1619-1623 | 5 | 1 | 0 |
+| XIV Compatibilidad territorial | 1624-1627 | 4 | 1 | 0 |
+| XV Compromisos ambientales voluntarios | 1628-1685 | 58 | 12 | 0 |
+| XVI Otras consideraciones | 1686-1697 | 12 | 3 | 0 |
+| XVII Ficha resumen | 1698 | 1 | 1 | 0 |
 
 **The difference from ST5 is mostly the instrument, not the review.** An EIA carries two
 large blocks a DIA lacks or keeps small:
@@ -105,15 +109,16 @@ ST5's 21%. The chapters both cases share agree in direction: voluntary commitmen
 
 | `detect_kind` | Kimal (sample) | ST5 |
 |---|---|---|
-| `other` | 21 | 9 |
-| `cross_chapter_mismatch` | 11 | 6 |
-| `missing_mandatory` | 10 | 6 |
-| `internal_contradiction` | 3 | 5 |
+| `other` | 18 | 9 |
+| `missing_mandatory` | 13 | 6 |
+| `cross_chapter_mismatch` | 9 | 6 |
+| `internal_contradiction` | 5 | 5 |
 
-`other` dominates because of two families. In the PAS 150 expert reports, in-text citations
-do not match the reference lists. And three impact ratings misapply a published SEA
-criterion, for example noise above the physiological threshold for fauna rated "not
-significant". Those three sit closest to the judgement line *(our reading)*.
+`other` is largest mostly because of one family: in the PAS 150 expert reports, in-text
+citations do not match the reference lists. Three `missing_mandatory` rows (1304, 1316,
+1324) are impact ratings that ignore a published SEA criterion, for example noise above
+the physiological threshold for fauna rated "not significant". They sit closest to the
+judgement line *(our reading)*.
 
 What the detectable rows that cite an available chapter look like, in our words:
 - **Chapter 1:** the permanent and temporary surfaces do not add up to the table's total;
@@ -122,7 +127,7 @@ What the detectable rows that cite an available chapter look like, in our words:
 - **Chapter 10:** a lighting standard is cited without its number.
 - **Chapter 12:** an expired communal plan is analysed; a regional plan listed as in force
   is never analysed.
-- **Chapter 8:** the plan omits the environmental regulator's reporting resolutions, and
+- **EIA chapter 8 (ICSARA chapter IX):** the plan omits the environmental regulator's reporting resolutions, and
   one plan reports outside the regulator's platform.
 
 ## Columns
@@ -134,8 +139,9 @@ What the detectable rows that cite an available chapter look like, in our words:
 - `evidence_ref`: `eia-cap<N>#<section or table>`, or `not-available:<annex>`. No text.
 - `first_label`, `first_kind`, `blind_label`, `blind_kind`: the two passes before
   adjudication.
+- `first_confidence`, `blind_confidence`: each pass's own confidence.
 - `passes`: `agreed` or `adjudicated`.
-- `confidence`: the lower of the two passes' confidences; `medium` when adjudicated.
+- `confidence`: the lower of the two; `medium` when adjudicated.
 - `notes`: own words, no names.
 
 Round 2, agency attribution and answer status are out of scope here. The ICSARAs and

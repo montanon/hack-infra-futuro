@@ -1,347 +1,347 @@
-obs_id,chapter,label,detect_kind,evidence_ref,first_label,first_kind,blind_label,blind_kind,passes,confidence,notes
-K1-I-0005,I,pre_filing_detectable,other,not-available:Anexo 1-10,pre_filing_detectable,other,pre_filing_detectable,other,agreed,medium,Runoff volume threshold for one structure omitted from the alluvium table; formal gap in filed annex
-K1-I-0006,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Extend alluvium risk to works pending PAS 156/157 applicability review; depends on evaluator judgement
-K1-I-0011,I,expert_judgement,,,expert_judgement,,pre_filing_detectable,other,adjudicated,medium,"Adjudicated judgement: needs the MOP road network, outside the filed EIA"
-K1-I-0028,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Clarify and detail surfaces of road and track improvement; extra detail requested
-K1-I-0037,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Legal status of new roads and easements under OGUC; agency requirement beyond EIA content
-K1-I-0038,I,expert_judgement,,,expert_judgement,,pre_filing_detectable,internal_contradiction,adjudicated,medium,"Adjudicated judgement: the two statements cover different works (tower roads, station access); no contradiction"
-K1-I-0041,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,mixed: art 18 c.6 operation maintenance plus monitoring parameters and actions; mainly extra detail
-K1-I-0044,I,pre_filing_detectable,internal_contradiction,eia-cap1#Tabla 1-27;eia-cap1#Tabla 1-28;eia-cap1#Tabla 1-29;eia-cap1#1.5.6;eia-cap1#Tabla 1-21,pre_filing_detectable,internal_contradiction,pre_filing_detectable,internal_contradiction,agreed,high,Surface and count figures disagree across tables and sections of chapter 1; 967.17 plus 1807.21 not 2602.62
-K1-I-0047,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Waste volumes and storage detail for stringing yards; extra detail requested
-K1-I-0059,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Settling pond capacity and number of water tanks; clarification and detail
-K1-I-0067,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Concrete washing effluent handling detail; extra information
-K1-I-0076,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Water source stated as tanker trucks; request for logistics detail and local water concern
-K1-I-0084,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Quantifiable revegetation indicators; new commitment design
-K1-I-0095,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Wind speed justification and raw station data; method adequacy
-K1-I-0096,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Stockpile duration detail for emission source; method detail
-K1-I-0097,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Clarify whether access road earthworks were inventoried; clarification
-K1-I-0098,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Scraping activity levels and parameters for emission model; method detail
-K1-I-0099,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Preferred AP-42 factor and bulldozer travel; method choice
-K1-I-0103,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Paved roads by traffic range per regional emissions guide; agency method preference
-K1-I-0111,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Dust suppressant measure detail; extra information
-K1-I-0112,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,"mixed: one-way trips vs chapter 1 flows, but mainly default parameters and route detail"
-K1-I-0113,I,expert_judgement,,,expert_judgement,,pre_filing_detectable,internal_contradiction,adjudicated,medium,Adjudicated judgement: the two mixer sizes belong to different works; a clarification
-K1-I-0124,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,"mixed: k factor mismatch with cited reference, but mainly method and source detail"
-K1-I-0126,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,mixed: k factor mismatch repeated; main request is expanded activity tables and justification
-K1-I-0132,I,pre_filing_detectable,cross_chapter_mismatch,eia-cap1#1.5.1.3.1;not-available:Anexo 1-7,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,cross_chapter_mismatch,agreed,medium,Diesel generator described in chapter 1 transformer assembly missing from emissions inventory
-K1-I-0133,I,pre_filing_detectable,cross_chapter_mismatch,eia-cap1#Tabla 1-91;not-available:Anexo 1-7,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,missing_mandatory,agreed,medium,Blasting listed in chapter 1 not included in emissions inventory
-K1-I-0134,I,pre_filing_detectable,cross_chapter_mismatch,eia-cap1#Tabla 1-94;not-available:Anexo 1-7,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,missing_mandatory,agreed,low,Helicopter trips from aerodromes in chapter 1 omitted from emissions inventory
-K1-I-0141,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"Plant location, flood defence and PAS 156/157 applicability; judgement"
-K1-I-0144,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Interference with planned reservoir project; external new fact
-K1-I-0146,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Synergistic health impact with nearby mining project; significance call
-K1-I-0151,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Tower maintenance activities and frequency; extra detail
-K1-I-0152,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,low,KMZ precision for work camps and fronts per region; extra detail
-K1-I-0156,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Add horsepower and operating hours to equipment tables; extra detail
-K1-I-0157,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Clarify aggregate plants; clarification
-K1-I-0164,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Road maintenance timing preference; agency preference
-K1-I-0170,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Transhumance route analysis for new roads; new study
-K1-I-0179,I,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Extra map of a work camp at local scale; extra detail
-K1-II-0190,II,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Landscape influence area via visual basins; method adequacy
-K1-II-0191,II,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Tourism value analysis exists in chapter 5; request redoes it per guide table; method adequacy
-K1-II-0199,II,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Influence area expansion to roads based on field verification
-K1-II-0201,II,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Agency criterion that flora area not smaller than soil area; judgement on delimitation
-K1-II-0209,II,pre_filing_detectable,other,not-available:Anexo 2-1,pre_filing_detectable,other,pre_filing_detectable,other,agreed,low,Maps omit or mislabel approved projects; cartographic defect in filed annex
-K1-II-0211,II,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Update human influence area after line base changes; follows other observations
-K1-III-0213,III,pre_filing_detectable,other,not-available:Anexo 3-23;not-available:Anexo 4-11,pre_filing_detectable,other,pre_filing_detectable,other,agreed,low,Model and source files behind traffic annexes not supplied; missing files
-K1-III-0214,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,low,mixed: route clarification plus data age criterion; staleness not shown in available text
-K1-III-0219,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Consolidated station validity table; extra detail
-K1-III-0222,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Station representativeness and possible new measurements; method adequacy
-K1-III-0223,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Station representativeness and possible new measurements; method adequacy
-K1-III-0224,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Higher suppressant efficiency demanded; agency preference
-K1-III-0225,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Station representativeness and possible new measurements; method adequacy
-K1-III-0231,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Clarify soil sampling method
-K1-III-0234,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,"mixed: soil classification criteria and method, with one depth inconsistency"
-K1-III-0236,III,expert_judgement,,,expert_judgement,,pre_filing_detectable,internal_contradiction,adjudicated,medium,Adjudicated judgement: mixed; defect only in an annex
-K1-III-0238,III,expert_judgement,,,expert_judgement,,pre_filing_detectable,internal_contradiction,adjudicated,medium,Adjudicated judgement: mixed; defect only in an annex
-K1-III-0241,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Why some sampling points lie outside influence area; clarification
-K1-III-0253,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,"mixed: ecosystem classifications mismatch, main request new ecosystem evaluation"
-K1-III-0267,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Archaeological test pits; new field studies
-K1-III-0271,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Caliche pits presence; new facts
-K1-III-0283,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Vibration radius constants justification; method
-K1-III-0288,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Add electric field at strip edge column; extra detail
-K1-III-0292,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Receptor KMZ and region column; extra detail
-K1-III-0293,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Justify receptor choice; method adequacy
-K1-III-0294,III,pre_filing_detectable,missing_mandatory,not-available:Anexo 4-10.D,pre_filing_detectable,missing_mandatory,pre_filing_detectable,missing_mandatory,agreed,medium,SEA EMF criterion requires receptor type and location characterization; absent from receptor table
-K1-III-0295,III,expert_judgement,,,pre_filing_detectable,other,expert_judgement,,adjudicated,medium,"Adjudicated judgement: figure legibility, a presentation preference"
-K1-III-0298,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Hydrographic network description and flood study; extra study
-K1-III-0300,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,"mixed: inconsistent geology codes, plus fault interaction and site characterization requests"
-K1-III-0304,III,expert_judgement,,,expert_judgement,,pre_filing_detectable,other,adjudicated,medium,"Adjudicated judgement: recalculation of noise distances, a method question"
-K1-III-0318,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Separate receptor images; extra detail
-K1-III-0324,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Noise sources at one point; extra detail
-K1-III-0334,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Habitat characterization detail
-K1-III-0339,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Invertebrate coverage at priority sites and possible new campaigns; sampling effort
-K1-III-0345,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Clarify stony substrate classification
-K1-III-0348,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Abundance statistic clarification; method
-K1-III-0352,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Altitudinal migrants in collision assessment; judgement
-K1-III-0355,III,expert_judgement,,,expert_judgement,,pre_filing_detectable,other,adjudicated,medium,Adjudicated judgement: habitat mapping in an annex; classification
-K1-III-0366,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Evaluate significance of impact on a reptile; significance
-K1-III-0368,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Air transit study methodology and new campaigns; sampling effort
-K1-III-0374,III,pre_filing_detectable,other,not-available:Anexo 3-13,pre_filing_detectable,other,pre_filing_detectable,other,agreed,medium,Species classification not updated to eighteenth process decree published before filing; outdated regulation
-K1-III-0387,III,pre_filing_detectable,other,not-available:Anexo 3-12,pre_filing_detectable,other,pre_filing_detectable,other,agreed,medium,Vegetation classification table has wrong legend and missing formation name
-K1-III-0391,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Singularity determination criterion; method
-K1-III-0400,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Calculation backing for density and frequency; extra data
-K1-III-0401,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Formation errors found in field visit; new sampling
-K1-III-0406,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Field-verified vegetation errors; broader recharacterization
-K1-III-0411,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Justify 20 m luminosity influence area; method
-K1-III-0415,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,KMZ for a figure; extra detail
-K1-III-0423,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Backups of contact efforts; extra detail
-K1-III-0425,III,pre_filing_detectable,other,not-available:Anexo 3-24B,pre_filing_detectable,other,pre_filing_detectable,other,agreed,medium,Atacama annex introduction names wrong region; leftover text
-K1-III-0426,III,pre_filing_detectable,cross_chapter_mismatch,eia-cap1#Tabla 1-2;not-available:Anexo 3-24B,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,cross_chapter_mismatch,agreed,low,Chapter 1 places works in Diego de Almagro; human influence area table omits that commune
-K1-III-0427,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Seasonal use of corrals; field knowledge
-K1-III-0436,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Additional effects on indigenous groups; analysis extension
-K1-III-0437,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Cultural activities location and timing; extra detail
-K1-III-0441,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Other indigenous communities from registry; new facts
-K1-III-0447,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Update from article 86 meeting; participation finding
-K1-III-0451,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Update from article 86 meeting; participation finding
-K1-III-0454,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Update from article 86 meeting; participation finding
-K1-III-0469,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Road use raised in article 86 meeting; participation finding
-K1-III-0477,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Travel time concern from article 86 meeting
-K1-III-0485,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Cultural sites raised in article 86 meeting
-K1-III-0488,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Archaeological sectors raised in article 86 meetings
-K1-III-0493,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Ceremonial sites raised in article 86 meeting
-K1-III-0498,III,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Cultural activities raised in article 86 meeting
-K1-IV-0502,IV,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Receptor zone class under foreign noise norm; judgement
-K1-IV-0504,IV,pre_filing_detectable,other,eia-cap10#Tabla 10-4;not-available:Anexo 1-8,pre_filing_detectable,other,pre_filing_detectable,other,agreed,medium,Lighting criteria cite incomplete decree number and old norm; current norm article 5 limits not applied
-K1-IV-0505,IV,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Cap 10 already lists road law; agency asks for extra articles; preference
-K1-IV-0513,IV,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Applicability of a regional decontamination plan conditional on location; not in cap 10
-K1-IV-0523,IV,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Precautionary fisheries law compliance; voluntary
-K1-IV-0526,IV,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Agency list of additional norms to include; preference
-K1-V-0529,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Surface collection for finds within 10 m; agency standard for PAS 132
-K1-V-0533,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Museum deposit compensation; new commitment
-K1-V-0536,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Change measure to rescue; agency preference
-K1-V-0538,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Photogrammetric survey; new study
-K1-V-0546,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Paleontological monitoring frequency; new commitment
-K1-V-0548,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Specialist team for sectoral permit; agency requirement
-K1-V-0549,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Generic resubmission of PAS 132
-K1-V-0554,V,expert_judgement,,,expert_judgement,,pre_filing_detectable,missing_mandatory,adjudicated,medium,Adjudicated judgement: mixed; main request is plan detail
-K1-V-0556,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Generic resubmission of PAS 138
-K1-V-0558,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Generic closing request to redo PAS 138 per earlier observations
-K1-V-0561,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,"mixed; mostly storage detail requests, plus a missing plan and region data issues"
-K1-V-0562,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,"mixed; mostly storage detail requests, plus a missing plan and region data issues"
-K1-V-0570,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Clarifications on operational hazardous waste and storage capacity
-K1-V-0574,V,expert_judgement,,,pre_filing_detectable,missing_mandatory,expert_judgement,,adjudicated,medium,Adjudicated judgement: required content for the plan not established
-K1-V-0583,V,pre_filing_detectable,missing_mandatory,not-available:Anexo 11 PAS antecedentes,pre_filing_detectable,missing_mandatory,pre_filing_detectable,missing_mandatory,agreed,low,Property surface and tax roll missing from PAS land information; requirement depends on which PAS
-K1-V-0603,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Evaluator disputes declared zero habitat alteration; asks fuller quantification
-K1-V-0606,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,Figures disputed based on field visit findings
-K1-V-0610,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0630,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0637,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,mixed; plot count mismatch noted but main issue is sampling design representativeness
-K1-V-0647,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0651,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Species presence found by agency; asks identification of all listed species
-K1-V-0652,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0661,V,pre_filing_detectable,other,not-available:Anexo 11-8 PAS 150 informe experto,pre_filing_detectable,other,pre_filing_detectable,other,agreed,medium,Citations and reference list do not match; broken references visible in filed report
-K1-V-0664,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0668,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0670,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0672,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0673,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,mixed; stale land-use source noted but main ask is methodology clarification
-K1-V-0679,V,pre_filing_detectable,other,not-available:Anexo 11-8 PAS 150 informe experto,pre_filing_detectable,other,pre_filing_detectable,other,agreed,medium,In-text citations missing from reference list and vice versa
-K1-V-0699,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0701,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0709,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0710,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0712,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0713,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0715,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0717,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,mixed; plot count mismatch noted but main issue is sampling design representativeness
-K1-V-0718,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0721,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0726,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0736,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0737,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0738,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0750,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0755,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0761,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0765,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0766,V,expert_judgement,,,expert_judgement,,pre_filing_detectable,internal_contradiction,adjudicated,medium,"Adjudicated judgement: mixed; plot counts differ but the main request is sampling design, as in 637, 717, 880, 986, 1124"
-K1-V-0769,V,pre_filing_detectable,missing_mandatory,not-available:Anexo 11-8 PAS 150 informe experto,pre_filing_detectable,missing_mandatory,expert_judgement,,adjudicated,medium,CONAF guide 2.2.4.2.3 requires BNP surfaces per work; altered surface and individuals not quantified
-K1-V-0777,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0780,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0785,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0787,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0790,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0798,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0803,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0805,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0811,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0824,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0825,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0827,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0835,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0843,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0853,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0854,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0855,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0866,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0870,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0872,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0878,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,mixed; stale land-use source noted but main ask is methodology clarification
-K1-V-0880,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,mixed; plot count mismatch noted but main issue is sampling design representativeness
-K1-V-0888,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0889,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0890,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0892,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0893,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0896,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0904,V,pre_filing_detectable,missing_mandatory,not-available:Anexo 11-8 PAS 150 informe experto,pre_filing_detectable,missing_mandatory,pre_filing_detectable,missing_mandatory,agreed,medium,Table 4-4 summarises three works only; guide 2.2.4.2.3 requires per-work BNP surfaces
-K1-V-0912,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0917,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0918,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0919,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0920,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0929,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0930,V,pre_filing_detectable,other,not-available:Anexo 11-8 PAS 150 informe experto,pre_filing_detectable,other,pre_filing_detectable,other,agreed,medium,Reference list and in-text citations mismatch
-K1-V-0931,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0934,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0935,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0937,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0949,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0953,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0971,V,pre_filing_detectable,other,not-available:Anexo 11-8 PAS 150 informe experto,pre_filing_detectable,other,pre_filing_detectable,other,agreed,medium,Reference list and in-text citations mismatch
-K1-V-0974,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0980,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0982,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0983,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-0986,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,mixed; plot count mismatch noted but main issue is sampling design representativeness
-K1-V-0998,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-1002,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,mixed; stale land-use source noted but main ask is methodology clarification
-K1-V-1015,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-1017,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-1018,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-1022,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-1030,V,pre_filing_detectable,other,not-available:Anexo 11-8 PAS 150 informe experto,pre_filing_detectable,other,pre_filing_detectable,other,agreed,medium,Twenty listed references never cited; one citation absent from list
-K1-V-1045,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-1048,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-1057,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-1058,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-1067,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-1073,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-1078,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-1087,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-1091,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-1094,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-1095,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-1100,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,mixed; stale land-use source noted but main ask is methodology clarification
-K1-V-1106,V,pre_filing_detectable,missing_mandatory,not-available:Anexo 11-8 PAS 150 informe experto,pre_filing_detectable,missing_mandatory,pre_filing_detectable,missing_mandatory,agreed,medium,Table 4-4 summarises two works only; guide 2.2.4.2.3 requires per-work altered surface
-K1-V-1115,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-1124,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,mixed; plot count mismatch noted but main issue is sampling design representativeness
-K1-V-1128,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,Field visit found unclassified BNP stands; method adequacy
-K1-V-1131,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-1138,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-1142,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-1146,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
-K1-V-1153,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-V-1157,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,mixed: field resampling dominates; also Huasco typo and stream count gap
-K1-V-1170,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-V-1172,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-V-1175,V,pre_filing_detectable,internal_contradiction,not-available:Anexo PAS 160,pre_filing_detectable,internal_contradiction,pre_filing_detectable,missing_mandatory,agreed,low,Tabla 7 claims ten worksites but values cover one; PAS 160 literal b.1 surfaces incomplete
-K1-V-1176,V,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,low,clarification of table scope
-K1-VI-1190,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VI-1191,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VI-1198,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VI-1199,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VI-1200,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VI-1208,VI,pre_filing_detectable,missing_mandatory,not-available:Anexo 4-7,pre_filing_detectable,missing_mandatory,pre_filing_detectable,missing_mandatory,agreed,medium,"Air model annex lacks kmz, WRF year rationale and validation content the SEA 2023 modelling guide requires"
-K1-VI-1210,VI,expert_judgement,,,pre_filing_detectable,other,expert_judgement,,adjudicated,medium,Adjudicated judgement: model configuration in an annex
-K1-VI-1214,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VI-1225,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,
-K1-VI-1235,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VI-1237,VI,pre_filing_detectable,cross_chapter_mismatch,not-available:Anexo 3-4;not-available:Anexo 1-8,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,cross_chapter_mismatch,agreed,medium,Lighting baseline table and lighting study describe project works inconsistently
-K1-VI-1240,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VI-1242,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,"asks to demonstrate consistency, no stated mismatch"
-K1-VI-1245,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VI-1252,VI,pre_filing_detectable,internal_contradiction,not-available:Anexo 4-9,pre_filing_detectable,internal_contradiction,pre_filing_detectable,internal_contradiction,agreed,medium,Receptor R251 limit in Tabla 4-10 differs from limits used in Tablas 4-20 to 4-22
-K1-VI-1253,VI,expert_judgement,,,pre_filing_detectable,missing_mandatory,expert_judgement,,adjudicated,medium,Adjudicated judgement: extra detail for the noise model
-K1-VI-1256,VI,pre_filing_detectable,cross_chapter_mismatch,eia-cap1#Tabla 1-159;not-available:Anexo 4-08.A,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,cross_chapter_mismatch,agreed,medium,Cap 1 lists dump truck in Lo Aguirre civil works; noise model Tabla 6-5 omits it
-K1-VI-1266,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,
-K1-VI-1268,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VI-1269,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VI-1286,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VI-1290,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,"mixed: no operation or closure flora impacts in Cap 4, but asks new impacts"
-K1-VI-1304,VI,pre_filing_detectable,other,not-available:Anexo 3-12,pre_filing_detectable,missing_mandatory,pre_filing_detectable,other,agreed,low,Near threatened species not treated as singular despite SEA 2015 guide criterion S-10
-K1-VI-1312,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VI-1315,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,mixed: inactive nest evaluation dominates; receptor inconsistency secondary
-K1-VI-1316,VI,pre_filing_detectable,other,eia-cap5#5.4 fauna ruido p5-37;eia-cap4#C-AS-AN-4,pre_filing_detectable,missing_mandatory,pre_filing_detectable,other,agreed,low,"EIA admits physiological threshold exceedance yet rates non-significant, against SEA 2022 noise-fauna criterion"
-K1-VI-1317,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,
-K1-VI-1323,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VI-1324,VI,pre_filing_detectable,other,eia-cap5#5.4 fauna ruido p5-37;eia-cap4#C-AS-AN-4,pre_filing_detectable,missing_mandatory,pre_filing_detectable,other,agreed,low,"Same as physiological exceedance rule: criterion requires significance and mitigation, filed text rates non-significant"
-K1-VI-1328,VI,expert_judgement,,,pre_filing_detectable,internal_contradiction,expert_judgement,,adjudicated,medium,Adjudicated judgement: mixed; main request is technical support of demand
-K1-VI-1332,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VI-1339,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VI-1342,VI,pre_filing_detectable,other,not-available:Anexo 3-25.B,pre_filing_detectable,other,pre_filing_detectable,other,agreed,medium,Cited annex missing from file; 23 vs 33 indigenous groups also unclear
-K1-VI-1345,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,relies on art 86 consultation records
-K1-VI-1346,VI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,relies on art 86 consultation records
-K1-VI-1358,VI,pre_filing_detectable,cross_chapter_mismatch,not-available:Anexo 4-02#Figura 1-44,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,internal_contradiction,agreed,low,Interaction claimed in text not visible in the cited figure
-K1-VII-1359,VII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VII-1364,VII,pre_filing_detectable,other,not-available:Anexo 4.11.D,pre_filing_detectable,other,pre_filing_detectable,other,agreed,medium,Wrong section numbering in road model annex
-K1-VII-1371,VII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VII-1377,VII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VII-1379,VII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VII-1384,VII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VII-1387,VII,pre_filing_detectable,missing_mandatory,not-available:Anexo 4-08.B,pre_filing_detectable,missing_mandatory,pre_filing_detectable,missing_mandatory,agreed,low,Reference noise emissions lack sources required by SEA 2019 noise guide
-K1-VII-1399,VII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VII-1403,VII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VII-1407,VII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VII-1422,VII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VII-1424,VII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VII-1426,VII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VII-1439,VII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VII-1444,VII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VII-1448,VII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VII-1450,VII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VII-1451,VII,pre_filing_detectable,missing_mandatory,not-available:Anexo 3-25,pre_filing_detectable,missing_mandatory,pre_filing_detectable,missing_mandatory,agreed,low,Ethical criteria from Anexo 2 of SEA 2020 human-groups guide not accredited
-K1-VII-1452,VII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VII-1454,VII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VII-1462,VII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VIII-1474,VIII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VIII-1476,VIII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,mixed: seasonality and method dominate; inconsistency with Cap 4 secondary
-K1-VIII-1483,VIII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,low,
-K1-VIII-1484,VIII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VIII-1485,VIII,pre_filing_detectable,other,not-available:Anexo 7-1#Tabla 2-3,pre_filing_detectable,other,pre_filing_detectable,other,agreed,medium,Multiplier values differ from SEA 2023 compensation guide
-K1-VIII-1487,VIII,pre_filing_detectable,other,not-available:Anexo 7-1 Apendice 1,pre_filing_detectable,other,pre_filing_detectable,other,agreed,medium,Promised shape and kmz cartography not attached
-K1-VIII-1492,VIII,pre_filing_detectable,cross_chapter_mismatch,not-available:Anexo 7-1;not-available:Anexo 05 parcelas,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,cross_chapter_mismatch,agreed,medium,Dominant species claimed for compensation sites not supported by parcel data annexes
-K1-VIII-1493,VIII,expert_judgement,,,pre_filing_detectable,missing_mandatory,expert_judgement,,adjudicated,medium,Adjudicated judgement: adequacy of compensation sites
-K1-VIII-1497,VIII,pre_filing_detectable,cross_chapter_mismatch,not-available:Anexo 7-1 cartografia,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,internal_contradiction,agreed,medium,Own method requires site visits; cartography shows part of a site unvisited
-K1-VIII-1498,VIII,pre_filing_detectable,cross_chapter_mismatch,not-available:Anexo 7-2#Tabla 3-1;not-available:Anexo 7-1,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,cross_chapter_mismatch,agreed,medium,Species list in management plan inconsistent with evaluated and compensated species
-K1-VIII-1513,VIII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VIII-1522,VIII,pre_filing_detectable,cross_chapter_mismatch,not-available:Cap 14#Tabla 14-12;not-available:Anexo 3-18,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,cross_chapter_mismatch,agreed,medium,Paleontological zoning terms differ from baseline annex and CMN guide classes
-K1-VIII-1525,VIII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VIII-1529,VIII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-VIII-1534,VIII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,"mixed: place correction from facts, indicator gap minor"
-K1-IX-1543,IX,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-IX-1547,IX,pre_filing_detectable,missing_mandatory,eia-cap8,pre_filing_detectable,missing_mandatory,pre_filing_detectable,missing_mandatory,agreed,medium,Contingency plan omits SMA reporting and update resolutions 885/2016 and 1610/2018
-K1-IX-1556,IX,pre_filing_detectable,other,eia-cap8#Tabla 8-27,pre_filing_detectable,other,expert_judgement,,adjudicated,medium,"Fauna collision plan reports to SMA outside electronic platform, unlike other plans in chapter"
-K1-IX-1562,IX,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-IX-1567,IX,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-IX-1569,IX,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-IX-1570,IX,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-X-1577,X,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-X-1578,X,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,mixed: 80 vs 100 percent inconsistency but mostly method requests
-K1-X-1583,X,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XI-1586,XI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XII-1588,XII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XII-1596,XII,pre_filing_detectable,missing_mandatory,eia-cap12-1#12.1.4.4,pre_filing_detectable,missing_mandatory,pre_filing_detectable,missing_mandatory,agreed,medium,Zonas Rezagadas plan listed as in force for Valparaiso but never analysed
-K1-XII-1600,XII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XII-1601,XII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XII-1605,XII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XII-1614,XII,pre_filing_detectable,other,eia-cap12-2#12.1.4.4.6;eia-cap12-2#Tabla 12-32,pre_filing_detectable,other,pre_filing_detectable,other,agreed,high,Stale PLADECO 2014-2018 analysed; source line even cites another period
-K1-XII-1617,XII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XIII-1619,XIII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XIV-1625,XIV,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XV-1628,XV,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XV-1629,XV,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XV-1635,XV,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XV-1639,XV,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XV-1648,XV,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XV-1649,XV,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XV-1658,XV,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XV-1660,XV,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,"mixed: undefined acronym, mostly detail requests"
-K1-XV-1662,XV,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XV-1664,XV,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XV-1668,XV,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XV-1680,XV,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XVI-1687,XVI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XVI-1690,XVI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XVI-1692,XVI,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,high,
-K1-XVII-1698,XVII,expert_judgement,,,expert_judgement,,expert_judgement,,agreed,medium,standard summary-sheet update request
+obs_id,chapter,label,detect_kind,evidence_ref,first_label,first_kind,blind_label,blind_kind,first_confidence,blind_confidence,passes,confidence,notes
+K1-I-0005,I,pre_filing_detectable,other,not-available:Anexo 1-10,pre_filing_detectable,other,pre_filing_detectable,other,medium,medium,agreed,medium,Runoff volume threshold for one structure omitted from the alluvium table; formal gap in filed annex
+K1-I-0006,I,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Extend alluvium risk to works pending PAS 156/157 applicability review; depends on evaluator judgement
+K1-I-0011,I,expert_judgement,,,expert_judgement,,pre_filing_detectable,other,low,medium,adjudicated,medium,"Adjudicated judgement: needs the MOP road network, outside the filed EIA"
+K1-I-0028,I,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,Clarify and detail surfaces of road and track improvement; extra detail requested
+K1-I-0037,I,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,Legal status of new roads and easements under OGUC; agency requirement beyond EIA content
+K1-I-0038,I,expert_judgement,,,expert_judgement,,pre_filing_detectable,internal_contradiction,low,high,adjudicated,medium,"Adjudicated judgement: the two statements cover different works (tower roads, station access); no contradiction"
+K1-I-0041,I,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,mixed: art 18 c.6 operation maintenance plus monitoring parameters and actions; mainly extra detail
+K1-I-0044,I,pre_filing_detectable,internal_contradiction,eia-cap1#Tabla 1-27;eia-cap1#Tabla 1-28;eia-cap1#Tabla 1-29;eia-cap1#1.5.6;eia-cap1#Tabla 1-21,pre_filing_detectable,internal_contradiction,pre_filing_detectable,internal_contradiction,high,high,agreed,high,Surface and count figures disagree across tables and sections of chapter 1; 967.17 plus 1807.21 not 2602.62
+K1-I-0047,I,expert_judgement,,,expert_judgement,,expert_judgement,,medium,high,agreed,medium,Waste volumes and storage detail for stringing yards; extra detail requested
+K1-I-0059,I,expert_judgement,,,expert_judgement,,expert_judgement,,medium,high,agreed,medium,Settling pond capacity and number of water tanks; clarification and detail
+K1-I-0067,I,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,Concrete washing effluent handling detail; extra information
+K1-I-0076,I,expert_judgement,,,expert_judgement,,expert_judgement,,medium,high,agreed,medium,Water source stated as tanker trucks; request for logistics detail and local water concern
+K1-I-0084,I,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Quantifiable revegetation indicators; new commitment design
+K1-I-0095,I,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Wind speed justification and raw station data; method adequacy
+K1-I-0096,I,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Stockpile duration detail for emission source; method detail
+K1-I-0097,I,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,Clarify whether access road earthworks were inventoried; clarification
+K1-I-0098,I,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Scraping activity levels and parameters for emission model; method detail
+K1-I-0099,I,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Preferred AP-42 factor and bulldozer travel; method choice
+K1-I-0103,I,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,Paved roads by traffic range per regional emissions guide; agency method preference
+K1-I-0111,I,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Dust suppressant measure detail; extra information
+K1-I-0112,I,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,"mixed: one-way trips vs chapter 1 flows, but mainly default parameters and route detail"
+K1-I-0113,I,expert_judgement,,,expert_judgement,,pre_filing_detectable,internal_contradiction,medium,high,adjudicated,medium,Adjudicated judgement: the two mixer sizes belong to different works; a clarification
+K1-I-0124,I,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,"mixed: k factor mismatch with cited reference, but mainly method and source detail"
+K1-I-0126,I,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,mixed: k factor mismatch repeated; main request is expanded activity tables and justification
+K1-I-0132,I,pre_filing_detectable,cross_chapter_mismatch,eia-cap1#1.5.1.3.1;not-available:Anexo 1-7,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,cross_chapter_mismatch,medium,medium,agreed,medium,Diesel generator described in chapter 1 transformer assembly missing from emissions inventory
+K1-I-0133,I,pre_filing_detectable,cross_chapter_mismatch,eia-cap1#Tabla 1-91;not-available:Anexo 1-7,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,missing_mandatory,medium,medium,agreed,medium,Blasting listed in chapter 1 not included in emissions inventory
+K1-I-0134,I,pre_filing_detectable,cross_chapter_mismatch,eia-cap1#Tabla 1-94;not-available:Anexo 1-7,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,missing_mandatory,medium,low,agreed,low,Helicopter trips from aerodromes in chapter 1 omitted from emissions inventory
+K1-I-0141,I,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"Plant location, flood defence and PAS 156/157 applicability; judgement"
+K1-I-0144,I,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Interference with planned reservoir project; external new fact
+K1-I-0146,I,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Synergistic health impact with nearby mining project; significance call
+K1-I-0151,I,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,Tower maintenance activities and frequency; extra detail
+K1-I-0152,I,expert_judgement,,,expert_judgement,,expert_judgement,,medium,low,agreed,low,KMZ precision for work camps and fronts per region; extra detail
+K1-I-0156,I,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Add horsepower and operating hours to equipment tables; extra detail
+K1-I-0157,I,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Clarify aggregate plants; clarification
+K1-I-0164,I,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Road maintenance timing preference; agency preference
+K1-I-0170,I,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Transhumance route analysis for new roads; new study
+K1-I-0179,I,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,Extra map of a work camp at local scale; extra detail
+K1-II-0190,II,expert_judgement,,,expert_judgement,,expert_judgement,,medium,high,agreed,medium,Landscape influence area via visual basins; method adequacy
+K1-II-0191,II,expert_judgement,,,expert_judgement,,expert_judgement,,medium,high,agreed,medium,Tourism value analysis exists in chapter 5; request redoes it per guide table; method adequacy
+K1-II-0199,II,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,Influence area expansion to roads based on field verification
+K1-II-0201,II,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,Agency criterion that flora area not smaller than soil area; judgement on delimitation
+K1-II-0209,II,pre_filing_detectable,other,not-available:Anexo 2-1,pre_filing_detectable,other,pre_filing_detectable,other,low,medium,agreed,low,Maps omit or mislabel approved projects; cartographic defect in filed annex
+K1-II-0211,II,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Update human influence area after line base changes; follows other observations
+K1-III-0213,III,pre_filing_detectable,other,not-available:Anexo 3-23;not-available:Anexo 4-11,pre_filing_detectable,other,pre_filing_detectable,other,low,low,agreed,low,Model and source files behind traffic annexes not supplied; missing files
+K1-III-0214,III,expert_judgement,,,expert_judgement,,expert_judgement,,low,medium,agreed,low,mixed: route clarification plus data age criterion; staleness not shown in available text
+K1-III-0219,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,Consolidated station validity table; extra detail
+K1-III-0222,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Station representativeness and possible new measurements; method adequacy
+K1-III-0223,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Station representativeness and possible new measurements; method adequacy
+K1-III-0224,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Higher suppressant efficiency demanded; agency preference
+K1-III-0225,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Station representativeness and possible new measurements; method adequacy
+K1-III-0231,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Clarify soil sampling method
+K1-III-0234,III,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,"mixed: soil classification criteria and method, with one depth inconsistency"
+K1-III-0236,III,expert_judgement,,,expert_judgement,,pre_filing_detectable,internal_contradiction,medium,medium,adjudicated,medium,Adjudicated judgement: mixed; defect only in an annex
+K1-III-0238,III,expert_judgement,,,expert_judgement,,pre_filing_detectable,internal_contradiction,medium,medium,adjudicated,medium,Adjudicated judgement: mixed; defect only in an annex
+K1-III-0241,III,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,Why some sampling points lie outside influence area; clarification
+K1-III-0253,III,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,"mixed: ecosystem classifications mismatch, main request new ecosystem evaluation"
+K1-III-0267,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Archaeological test pits; new field studies
+K1-III-0271,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Caliche pits presence; new facts
+K1-III-0283,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Vibration radius constants justification; method
+K1-III-0288,III,expert_judgement,,,expert_judgement,,expert_judgement,,medium,high,agreed,medium,Add electric field at strip edge column; extra detail
+K1-III-0292,III,expert_judgement,,,expert_judgement,,expert_judgement,,medium,high,agreed,medium,Receptor KMZ and region column; extra detail
+K1-III-0293,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Justify receptor choice; method adequacy
+K1-III-0294,III,pre_filing_detectable,missing_mandatory,not-available:Anexo 4-10.D,pre_filing_detectable,missing_mandatory,pre_filing_detectable,missing_mandatory,medium,medium,agreed,medium,SEA EMF criterion requires receptor type and location characterization; absent from receptor table
+K1-III-0295,III,expert_judgement,,,pre_filing_detectable,other,expert_judgement,,medium,low,adjudicated,medium,"Adjudicated judgement: figure legibility, a presentation preference"
+K1-III-0298,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Hydrographic network description and flood study; extra study
+K1-III-0300,III,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,"mixed: inconsistent geology codes, plus fault interaction and site characterization requests"
+K1-III-0304,III,expert_judgement,,,expert_judgement,,pre_filing_detectable,other,high,medium,adjudicated,medium,"Adjudicated judgement: recalculation of noise distances, a method question"
+K1-III-0318,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Separate receptor images; extra detail
+K1-III-0324,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Noise sources at one point; extra detail
+K1-III-0334,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Habitat characterization detail
+K1-III-0339,III,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,Invertebrate coverage at priority sites and possible new campaigns; sampling effort
+K1-III-0345,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Clarify stony substrate classification
+K1-III-0348,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,Abundance statistic clarification; method
+K1-III-0352,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Altitudinal migrants in collision assessment; judgement
+K1-III-0355,III,expert_judgement,,,expert_judgement,,pre_filing_detectable,other,medium,low,adjudicated,medium,Adjudicated judgement: habitat mapping in an annex; classification
+K1-III-0366,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Evaluate significance of impact on a reptile; significance
+K1-III-0368,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,Air transit study methodology and new campaigns; sampling effort
+K1-III-0374,III,pre_filing_detectable,other,not-available:Anexo 3-13,pre_filing_detectable,other,pre_filing_detectable,other,medium,high,agreed,medium,Species classification not updated to eighteenth process decree published before filing; outdated regulation
+K1-III-0387,III,pre_filing_detectable,other,not-available:Anexo 3-12,pre_filing_detectable,other,pre_filing_detectable,other,medium,medium,agreed,medium,Vegetation classification table has wrong legend and missing formation name
+K1-III-0391,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Singularity determination criterion; method
+K1-III-0400,III,expert_judgement,,,expert_judgement,,expert_judgement,,medium,high,agreed,medium,Calculation backing for density and frequency; extra data
+K1-III-0401,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Formation errors found in field visit; new sampling
+K1-III-0406,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Field-verified vegetation errors; broader recharacterization
+K1-III-0411,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Justify 20 m luminosity influence area; method
+K1-III-0415,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,KMZ for a figure; extra detail
+K1-III-0423,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Backups of contact efforts; extra detail
+K1-III-0425,III,pre_filing_detectable,other,not-available:Anexo 3-24B,pre_filing_detectable,other,pre_filing_detectable,other,medium,medium,agreed,medium,Atacama annex introduction names wrong region; leftover text
+K1-III-0426,III,pre_filing_detectable,cross_chapter_mismatch,eia-cap1#Tabla 1-2;not-available:Anexo 3-24B,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,cross_chapter_mismatch,medium,low,agreed,low,Chapter 1 places works in Diego de Almagro; human influence area table omits that commune
+K1-III-0427,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Seasonal use of corrals; field knowledge
+K1-III-0436,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Additional effects on indigenous groups; analysis extension
+K1-III-0437,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Cultural activities location and timing; extra detail
+K1-III-0441,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Other indigenous communities from registry; new facts
+K1-III-0447,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,Update from article 86 meeting; participation finding
+K1-III-0451,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Update from article 86 meeting; participation finding
+K1-III-0454,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Update from article 86 meeting; participation finding
+K1-III-0469,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,Road use raised in article 86 meeting; participation finding
+K1-III-0477,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Travel time concern from article 86 meeting
+K1-III-0485,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Cultural sites raised in article 86 meeting
+K1-III-0488,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,Archaeological sectors raised in article 86 meetings
+K1-III-0493,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Ceremonial sites raised in article 86 meeting
+K1-III-0498,III,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Cultural activities raised in article 86 meeting
+K1-IV-0502,IV,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,Receptor zone class under foreign noise norm; judgement
+K1-IV-0504,IV,pre_filing_detectable,other,eia-cap10#Tabla 10-4;not-available:Anexo 1-8,pre_filing_detectable,other,pre_filing_detectable,other,medium,medium,agreed,medium,Lighting criteria cite incomplete decree number and old norm; current norm article 5 limits not applied
+K1-IV-0505,IV,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,Cap 10 already lists road law; agency asks for extra articles; preference
+K1-IV-0513,IV,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,Applicability of a regional decontamination plan conditional on location; not in cap 10
+K1-IV-0523,IV,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Precautionary fisheries law compliance; voluntary
+K1-IV-0526,IV,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,Agency list of additional norms to include; preference
+K1-V-0529,V,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,Surface collection for finds within 10 m; agency standard for PAS 132
+K1-V-0533,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Museum deposit compensation; new commitment
+K1-V-0536,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Change measure to rescue; agency preference
+K1-V-0538,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Photogrammetric survey; new study
+K1-V-0546,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Paleontological monitoring frequency; new commitment
+K1-V-0548,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Specialist team for sectoral permit; agency requirement
+K1-V-0549,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Generic resubmission of PAS 132
+K1-V-0554,V,expert_judgement,,,expert_judgement,,pre_filing_detectable,missing_mandatory,medium,medium,adjudicated,medium,Adjudicated judgement: mixed; main request is plan detail
+K1-V-0556,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Generic resubmission of PAS 138
+K1-V-0558,V,expert_judgement,,,expert_judgement,,expert_judgement,,medium,high,agreed,medium,Generic closing request to redo PAS 138 per earlier observations
+K1-V-0561,V,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,"mixed; mostly storage detail requests, plus a missing plan and region data issues"
+K1-V-0562,V,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,"mixed; mostly storage detail requests, plus a missing plan and region data issues"
+K1-V-0570,V,expert_judgement,,,expert_judgement,,expert_judgement,,medium,high,agreed,medium,Clarifications on operational hazardous waste and storage capacity
+K1-V-0574,V,expert_judgement,,,pre_filing_detectable,missing_mandatory,expert_judgement,,low,low,adjudicated,medium,Adjudicated judgement: required content for the plan not established
+K1-V-0583,V,pre_filing_detectable,missing_mandatory,not-available:Anexo 11 PAS antecedentes,pre_filing_detectable,missing_mandatory,pre_filing_detectable,missing_mandatory,low,low,agreed,low,Property surface and tax roll missing from PAS land information; requirement depends on which PAS
+K1-V-0603,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,Evaluator disputes declared zero habitat alteration; asks fuller quantification
+K1-V-0606,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,Figures disputed based on field visit findings
+K1-V-0610,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0630,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0637,V,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,mixed; plot count mismatch noted but main issue is sampling design representativeness
+K1-V-0647,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0651,V,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,Species presence found by agency; asks identification of all listed species
+K1-V-0652,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0661,V,pre_filing_detectable,other,not-available:Anexo 11-8 PAS 150 informe experto,pre_filing_detectable,other,pre_filing_detectable,other,medium,medium,agreed,medium,Citations and reference list do not match; broken references visible in filed report
+K1-V-0664,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0668,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0670,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0672,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0673,V,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,mixed; stale land-use source noted but main ask is methodology clarification
+K1-V-0679,V,pre_filing_detectable,other,not-available:Anexo 11-8 PAS 150 informe experto,pre_filing_detectable,other,pre_filing_detectable,other,medium,medium,agreed,medium,In-text citations missing from reference list and vice versa
+K1-V-0699,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0701,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0709,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0710,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0712,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0713,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0715,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0717,V,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,mixed; plot count mismatch noted but main issue is sampling design representativeness
+K1-V-0718,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0721,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0726,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0736,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0737,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0738,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0750,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0755,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0761,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0765,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0766,V,expert_judgement,,,expert_judgement,,pre_filing_detectable,internal_contradiction,medium,medium,adjudicated,medium,"Adjudicated judgement: mixed; plot counts differ but the main request is sampling design, as in 637, 717, 880, 986, 1124"
+K1-V-0769,V,pre_filing_detectable,missing_mandatory,not-available:Anexo 11-8 PAS 150 informe experto,pre_filing_detectable,missing_mandatory,expert_judgement,,medium,medium,adjudicated,medium,CONAF guide 2.2.4.2.3 requires BNP surfaces per work; altered surface and individuals not quantified
+K1-V-0777,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0780,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0785,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0787,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0790,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0798,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0803,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0805,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0811,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0824,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0825,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0827,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0835,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0843,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0853,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0854,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0855,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0866,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0870,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0872,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0878,V,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,mixed; stale land-use source noted but main ask is methodology clarification
+K1-V-0880,V,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,mixed; plot count mismatch noted but main issue is sampling design representativeness
+K1-V-0888,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0889,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0890,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0892,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0893,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0896,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0904,V,pre_filing_detectable,missing_mandatory,not-available:Anexo 11-8 PAS 150 informe experto,pre_filing_detectable,missing_mandatory,pre_filing_detectable,missing_mandatory,medium,medium,agreed,medium,Table 4-4 summarises three works only; guide 2.2.4.2.3 requires per-work BNP surfaces
+K1-V-0912,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0917,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0918,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0919,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0920,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0929,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0930,V,pre_filing_detectable,other,not-available:Anexo 11-8 PAS 150 informe experto,pre_filing_detectable,other,pre_filing_detectable,other,medium,medium,agreed,medium,Reference list and in-text citations mismatch
+K1-V-0931,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0934,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0935,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0937,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0949,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0953,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0971,V,pre_filing_detectable,other,not-available:Anexo 11-8 PAS 150 informe experto,pre_filing_detectable,other,pre_filing_detectable,other,medium,medium,agreed,medium,Reference list and in-text citations mismatch
+K1-V-0974,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0980,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0982,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0983,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-0986,V,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,mixed; plot count mismatch noted but main issue is sampling design representativeness
+K1-V-0998,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-1002,V,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,mixed; stale land-use source noted but main ask is methodology clarification
+K1-V-1015,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-1017,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-1018,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-1022,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-1030,V,pre_filing_detectable,other,not-available:Anexo 11-8 PAS 150 informe experto,pre_filing_detectable,other,pre_filing_detectable,other,medium,medium,agreed,medium,Twenty listed references never cited; one citation absent from list
+K1-V-1045,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-1048,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-1057,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-1058,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-1067,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-1073,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-1078,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-1087,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-1091,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-1094,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-1095,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-1100,V,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,mixed; stale land-use source noted but main ask is methodology clarification
+K1-V-1106,V,pre_filing_detectable,missing_mandatory,not-available:Anexo 11-8 PAS 150 informe experto,pre_filing_detectable,missing_mandatory,pre_filing_detectable,missing_mandatory,medium,medium,agreed,medium,Table 4-4 summarises two works only; guide 2.2.4.2.3 requires per-work altered surface
+K1-V-1115,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-1124,V,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,mixed; plot count mismatch noted but main issue is sampling design representativeness
+K1-V-1128,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,Field visit found unclassified BNP stands; method adequacy
+K1-V-1131,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-1138,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-1142,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-1146,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,"PAS 150 expert report adequacy, field findings or evaluator preference"
+K1-V-1153,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-V-1157,V,expert_judgement,,,expert_judgement,,expert_judgement,,medium,high,agreed,medium,mixed: field resampling dominates; also Huasco typo and stream count gap
+K1-V-1170,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-V-1172,V,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-V-1175,V,pre_filing_detectable,internal_contradiction,not-available:Anexo PAS 160,pre_filing_detectable,internal_contradiction,pre_filing_detectable,missing_mandatory,medium,low,agreed,low,Tabla 7 claims ten worksites but values cover one; PAS 160 literal b.1 surfaces incomplete
+K1-V-1176,V,expert_judgement,,,expert_judgement,,expert_judgement,,medium,low,agreed,low,clarification of table scope
+K1-VI-1190,VI,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VI-1191,VI,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VI-1198,VI,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VI-1199,VI,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VI-1200,VI,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VI-1208,VI,pre_filing_detectable,missing_mandatory,not-available:Anexo 4-7,pre_filing_detectable,missing_mandatory,pre_filing_detectable,missing_mandatory,medium,medium,agreed,medium,"Air model annex lacks kmz, WRF year rationale and validation content the SEA 2023 modelling guide requires"
+K1-VI-1210,VI,expert_judgement,,,pre_filing_detectable,other,expert_judgement,,low,medium,adjudicated,medium,Adjudicated judgement: model configuration in an annex
+K1-VI-1214,VI,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VI-1225,VI,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,
+K1-VI-1235,VI,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VI-1237,VI,pre_filing_detectable,cross_chapter_mismatch,not-available:Anexo 3-4;not-available:Anexo 1-8,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,cross_chapter_mismatch,medium,medium,agreed,medium,Lighting baseline table and lighting study describe project works inconsistently
+K1-VI-1240,VI,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VI-1242,VI,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,"asks to demonstrate consistency, no stated mismatch"
+K1-VI-1245,VI,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VI-1252,VI,pre_filing_detectable,internal_contradiction,not-available:Anexo 4-9,pre_filing_detectable,internal_contradiction,pre_filing_detectable,internal_contradiction,medium,medium,agreed,medium,Receptor R251 limit in Tabla 4-10 differs from limits used in Tablas 4-20 to 4-22
+K1-VI-1253,VI,expert_judgement,,,pre_filing_detectable,missing_mandatory,expert_judgement,,low,medium,adjudicated,medium,Adjudicated judgement: extra detail for the noise model
+K1-VI-1256,VI,pre_filing_detectable,cross_chapter_mismatch,eia-cap1#Tabla 1-159;not-available:Anexo 4-08.A,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,cross_chapter_mismatch,medium,medium,agreed,medium,Cap 1 lists dump truck in Lo Aguirre civil works; noise model Tabla 6-5 omits it
+K1-VI-1266,VI,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,
+K1-VI-1268,VI,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VI-1269,VI,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VI-1286,VI,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VI-1290,VI,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,"mixed: no operation or closure flora impacts in Cap 4, but asks new impacts"
+K1-VI-1304,VI,pre_filing_detectable,missing_mandatory,not-available:Anexo 3-12,pre_filing_detectable,missing_mandatory,pre_filing_detectable,other,low,low,agreed,low,Near threatened species not treated as singular despite SEA 2015 guide criterion S-10
+K1-VI-1312,VI,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VI-1315,VI,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,mixed: inactive nest evaluation dominates; receptor inconsistency secondary
+K1-VI-1316,VI,pre_filing_detectable,missing_mandatory,eia-cap5#5.4 fauna ruido p5-37;eia-cap4#C-AS-AN-4,pre_filing_detectable,missing_mandatory,pre_filing_detectable,other,medium,low,agreed,low,"EIA admits physiological threshold exceedance yet rates non-significant, against SEA 2022 noise-fauna criterion"
+K1-VI-1317,VI,expert_judgement,,,expert_judgement,,expert_judgement,,high,medium,agreed,medium,
+K1-VI-1323,VI,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VI-1324,VI,pre_filing_detectable,missing_mandatory,eia-cap5#5.4 fauna ruido p5-37;eia-cap4#C-AS-AN-4,pre_filing_detectable,missing_mandatory,pre_filing_detectable,other,medium,low,agreed,low,"Same as physiological exceedance rule: criterion requires significance and mitigation, filed text rates non-significant"
+K1-VI-1328,VI,expert_judgement,,,pre_filing_detectable,internal_contradiction,expert_judgement,,medium,medium,adjudicated,medium,Adjudicated judgement: mixed; main request is technical support of demand
+K1-VI-1332,VI,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VI-1339,VI,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VI-1342,VI,pre_filing_detectable,other,not-available:Anexo 3-25.B,pre_filing_detectable,other,pre_filing_detectable,other,medium,medium,agreed,medium,Cited annex missing from file; 23 vs 33 indigenous groups also unclear
+K1-VI-1345,VI,expert_judgement,,,expert_judgement,,expert_judgement,,medium,high,agreed,medium,relies on art 86 consultation records
+K1-VI-1346,VI,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,relies on art 86 consultation records
+K1-VI-1358,VI,pre_filing_detectable,internal_contradiction,not-available:Anexo 4-02#Figura 1-44,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,internal_contradiction,medium,low,agreed,low,Interaction claimed in text not visible in the cited figure
+K1-VII-1359,VII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VII-1364,VII,pre_filing_detectable,other,not-available:Anexo 4.11.D,pre_filing_detectable,other,pre_filing_detectable,other,medium,high,agreed,medium,Wrong section numbering in road model annex
+K1-VII-1371,VII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VII-1377,VII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VII-1379,VII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VII-1384,VII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VII-1387,VII,pre_filing_detectable,missing_mandatory,not-available:Anexo 4-08.B,pre_filing_detectable,missing_mandatory,pre_filing_detectable,missing_mandatory,medium,low,agreed,low,Reference noise emissions lack sources required by SEA 2019 noise guide
+K1-VII-1399,VII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VII-1403,VII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VII-1407,VII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VII-1422,VII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VII-1424,VII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VII-1426,VII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VII-1439,VII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VII-1444,VII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VII-1448,VII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VII-1450,VII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VII-1451,VII,pre_filing_detectable,missing_mandatory,not-available:Anexo 3-25,pre_filing_detectable,missing_mandatory,pre_filing_detectable,missing_mandatory,low,medium,agreed,low,Ethical criteria from Anexo 2 of SEA 2020 human-groups guide not accredited
+K1-VII-1452,VII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VII-1454,VII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VII-1462,VII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VIII-1474,VIII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VIII-1476,VIII,expert_judgement,,,expert_judgement,,expert_judgement,,medium,high,agreed,medium,mixed: seasonality and method dominate; inconsistency with Cap 4 secondary
+K1-VIII-1483,VIII,expert_judgement,,,expert_judgement,,expert_judgement,,high,low,agreed,low,
+K1-VIII-1484,VIII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VIII-1485,VIII,pre_filing_detectable,other,not-available:Anexo 7-1#Tabla 2-3,pre_filing_detectable,other,pre_filing_detectable,other,medium,medium,agreed,medium,Multiplier values differ from SEA 2023 compensation guide
+K1-VIII-1487,VIII,pre_filing_detectable,other,not-available:Anexo 7-1 Apendice 1,pre_filing_detectable,other,pre_filing_detectable,other,medium,high,agreed,medium,Promised shape and kmz cartography not attached
+K1-VIII-1492,VIII,pre_filing_detectable,cross_chapter_mismatch,not-available:Anexo 7-1;not-available:Anexo 05 parcelas,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,cross_chapter_mismatch,medium,medium,agreed,medium,Dominant species claimed for compensation sites not supported by parcel data annexes
+K1-VIII-1493,VIII,expert_judgement,,,pre_filing_detectable,missing_mandatory,expert_judgement,,low,medium,adjudicated,medium,Adjudicated judgement: adequacy of compensation sites
+K1-VIII-1497,VIII,pre_filing_detectable,internal_contradiction,not-available:Anexo 7-1 cartografia,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,internal_contradiction,medium,medium,agreed,medium,Own method requires site visits; cartography shows part of a site unvisited
+K1-VIII-1498,VIII,pre_filing_detectable,cross_chapter_mismatch,not-available:Anexo 7-2#Tabla 3-1;not-available:Anexo 7-1,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,cross_chapter_mismatch,medium,medium,agreed,medium,Species list in management plan inconsistent with evaluated and compensated species
+K1-VIII-1513,VIII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VIII-1522,VIII,pre_filing_detectable,cross_chapter_mismatch,not-available:Cap 14#Tabla 14-12;not-available:Anexo 3-18,pre_filing_detectable,cross_chapter_mismatch,pre_filing_detectable,cross_chapter_mismatch,medium,medium,agreed,medium,Paleontological zoning terms differ from baseline annex and CMN guide classes
+K1-VIII-1525,VIII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VIII-1529,VIII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-VIII-1534,VIII,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,"mixed: place correction from facts, indicator gap minor"
+K1-IX-1543,IX,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-IX-1547,IX,pre_filing_detectable,missing_mandatory,"eia-cap8#whole chapter, no mention",pre_filing_detectable,missing_mandatory,pre_filing_detectable,missing_mandatory,medium,medium,agreed,medium,Contingency plan omits SMA reporting and update resolutions 885/2016 and 1610/2018
+K1-IX-1556,IX,pre_filing_detectable,other,eia-cap8#Tabla 8-27,pre_filing_detectable,other,expert_judgement,,high,medium,adjudicated,medium,"Fauna collision plan reports to SMA outside electronic platform, unlike other plans in chapter"
+K1-IX-1562,IX,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-IX-1567,IX,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-IX-1569,IX,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-IX-1570,IX,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-X-1577,X,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-X-1578,X,expert_judgement,,,expert_judgement,,expert_judgement,,medium,medium,agreed,medium,mixed: 80 vs 100 percent inconsistency but mostly method requests
+K1-X-1583,X,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XI-1586,XI,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XII-1588,XII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XII-1596,XII,pre_filing_detectable,missing_mandatory,eia-cap12-1#12.1.4.4,pre_filing_detectable,missing_mandatory,pre_filing_detectable,missing_mandatory,high,medium,agreed,medium,Zonas Rezagadas plan listed as in force for Valparaiso but never analysed
+K1-XII-1600,XII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XII-1601,XII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XII-1605,XII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XII-1614,XII,pre_filing_detectable,other,eia-cap12-2#12.1.4.4.6;eia-cap12-2#Tabla 12-32,pre_filing_detectable,other,pre_filing_detectable,other,high,high,agreed,high,Stale PLADECO 2014-2018 analysed; source line even cites another period
+K1-XII-1617,XII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XIII-1619,XIII,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XIV-1625,XIV,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XV-1628,XV,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XV-1629,XV,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XV-1635,XV,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XV-1639,XV,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XV-1648,XV,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XV-1649,XV,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XV-1658,XV,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XV-1660,XV,expert_judgement,,,expert_judgement,,expert_judgement,,medium,high,agreed,medium,"mixed: undefined acronym, mostly detail requests"
+K1-XV-1662,XV,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XV-1664,XV,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XV-1668,XV,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XV-1680,XV,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XVI-1687,XVI,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XVI-1690,XVI,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XVI-1692,XVI,expert_judgement,,,expert_judgement,,expert_judgement,,high,high,agreed,high,
+K1-XVII-1698,XVII,expert_judgement,,,expert_judgement,,expert_judgement,,medium,high,agreed,medium,standard summary-sheet update request
