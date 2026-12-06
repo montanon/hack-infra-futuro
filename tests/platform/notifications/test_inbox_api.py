@@ -22,6 +22,7 @@ ROUTES = [
     ("get", "/api/notifications/unread-count"),
     ("post", "/api/notifications/1/read"),
     ("post", "/api/notifications/read-all"),
+    ("get", "/api/cases/1/follow"),
     ("put", "/api/cases/1/follow"),
     ("delete", "/api/cases/1/follow"),
 ]
@@ -126,8 +127,10 @@ def test_another_users_notice_is_404_and_stays_unread(client: TestClient, sessio
 def test_following_is_idempotent_and_unfollowing_removes_it(
     client: TestClient, session: Session, case: SeiaCase
 ) -> None:
+    assert client.get(f"/api/cases/{case.id}/follow").json() == {"following": False}
     assert client.put(f"/api/cases/{case.id}/follow").status_code == 204
     assert client.put(f"/api/cases/{case.id}/follow").status_code == 204
+    assert client.get(f"/api/cases/{case.id}/follow").json() == {"following": True}
 
     def follows() -> int:
         stmt = select(CaseFollower).where(

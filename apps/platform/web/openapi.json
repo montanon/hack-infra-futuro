@@ -674,6 +674,19 @@
         "title": "ExpedienteSummary",
         "type": "object"
       },
+      "FollowOut": {
+        "properties": {
+          "following": {
+            "title": "Following",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "following"
+        ],
+        "title": "FollowOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1396,6 +1409,60 @@
           }
         ],
         "summary": "Unfollow Case",
+        "tags": [
+          "notifications"
+        ]
+      },
+      "get": {
+        "operationId": "getCaseFollow",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No valid token"
+          },
+          "403": {
+            "description": "The account is deactivated"
+          },
+          "404": {
+            "description": "Not found for this user"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Follow",
         "tags": [
           "notifications"
         ]

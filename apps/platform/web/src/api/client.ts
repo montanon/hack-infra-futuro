@@ -135,3 +135,51 @@ export async function getProject(id: number): Promise<Project> {
   }
   return data;
 }
+
+// Notifications (HIF-117/119): the signed-in user's inbox, follows and profile.
+export type Notice = components["schemas"]["NotificationOut"];
+
+export async function syncProfile(): Promise<void> {
+  const { response } = await api.PUT("/api/me/profile");
+  if (!response.ok) throw new Error("Could not sync the profile");
+}
+
+export async function listNotices(limit = 30): Promise<Notice[]> {
+  const { data } = await api.GET("/api/notifications", { params: { query: { limit } } });
+  if (data === undefined) throw new Error("Could not load notifications");
+  return data;
+}
+
+export async function unreadCount(): Promise<number> {
+  const { data } = await api.GET("/api/notifications/unread-count");
+  if (data === undefined) throw new Error("Could not load the unread count");
+  return data.unread;
+}
+
+export async function markNoticeRead(id: number): Promise<void> {
+  const { response } = await api.POST("/api/notifications/{notice_id}/read", {
+    params: { path: { notice_id: id } },
+  });
+  if (!response.ok) throw new Error("Could not mark the notice read");
+}
+
+export async function markAllNoticesRead(): Promise<void> {
+  const { response } = await api.POST("/api/notifications/read-all");
+  if (!response.ok) throw new Error("Could not mark the notices read");
+}
+
+export async function isFollowingCase(caseId: number): Promise<boolean> {
+  const { data } = await api.GET("/api/cases/{case_id}/follow", {
+    params: { path: { case_id: caseId } },
+  });
+  if (data === undefined) throw new Error("Could not load the follow state");
+  return data.following;
+}
+
+export async function setFollowingCase(caseId: number, following: boolean): Promise<void> {
+  const params = { params: { path: { case_id: caseId } } };
+  const { response } = following
+    ? await api.PUT("/api/cases/{case_id}/follow", params)
+    : await api.DELETE("/api/cases/{case_id}/follow", params);
+  if (!response.ok) throw new Error("Could not change the follow state");
+}

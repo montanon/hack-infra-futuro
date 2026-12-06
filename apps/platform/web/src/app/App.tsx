@@ -2,7 +2,8 @@ import { QueryProvider } from "@hif/web/query";
 import { AppShell, Nav, Skeleton, ThemeToggle } from "@hif/web/ui";
 import { Suspense } from "react";
 
-import { AuthControl } from "@/features/auth";
+import { AuthControl, SignedIn } from "@/features/auth";
+import { NotificationBell } from "@/features/notifications";
 
 import { SCREENS, type Screen } from "./screens";
 import { useScreen } from "./useScreen";
@@ -25,6 +26,9 @@ export function App({ screens = SCREENS }: Props) {
         nav={<Nav label="Pantallas" items={items} current={current?.id ?? ""} onNavigate={go} />}
         actions={
           <>
+            <SignedIn>
+              <NotificationBell />
+            </SignedIn>
             <AuthControl />
             <ThemeToggle />
           </>

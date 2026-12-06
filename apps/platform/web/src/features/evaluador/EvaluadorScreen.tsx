@@ -1,5 +1,5 @@
 import { Button, Heading, Stack, Text, TextInput } from "@hif/web/ui";
-import { useState, type SyntheticEvent } from "react";
+import { type ReactNode, useState, type SyntheticEvent } from "react";
 
 import { CaseView } from "./CaseView";
 import { useEvaluatorActor } from "./role";
@@ -17,11 +17,21 @@ function caseNumber(raw: string): number | null {
  * with its article of law. The queue of cases waiting on me joins it once `GET /api/cases?actor=`
  * exists (HIF-139); until then a case opens by its number.
  */
-export function EvaluadorScreen() {
+interface Props {
+  /** Controls for the open case that other features own (the app passes a follow button). */
+  caseActions?: (caseId: number) => ReactNode;
+}
+
+/** The case a link opened: `?caso=<n>` (a notice's link lands here). */
+function linkedCase(): number | null {
+  return caseNumber(new URLSearchParams(window.location.search).get("caso") ?? "");
+}
+
+export function EvaluadorScreen({ caseActions }: Props = {}) {
   const actor = useEvaluatorActor();
   const [draft, setDraft] = useState("");
   const [invalid, setInvalid] = useState(false);
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useState<number | null>(linkedCase);
 
   const submit = (event: SyntheticEvent) => {
     event.preventDefault();
@@ -55,7 +65,9 @@ export function EvaluadorScreen() {
           </Button>
         </Stack>
       </form>
-      {open !== null && <CaseView key={open} caseId={open} actor={actor} />}
+      {open !== null && (
+        <CaseView key={open} caseId={open} actor={actor} actions={caseActions?.(open)} />
+      )}
     </Stack>
   );
 }

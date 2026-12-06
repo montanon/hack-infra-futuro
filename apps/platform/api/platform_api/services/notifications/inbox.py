@@ -58,6 +58,13 @@ def follow(session: Session, caller: Caller, case_id: int, *, on: bool) -> None:
         followers.unfollow(case_id, user.id)
 
 
+def is_following(session: Session, caller: Caller, case_id: int) -> bool:
+    if session.get(SeiaCase, case_id) is None:
+        raise NotFoundError(f"no case {case_id}")
+    user = sync_user(session, caller)
+    return CaseFollowerRepository(session).get_by_key(case_id=case_id, user_id=user.id) is not None
+
+
 def set_email_opt_out(session: Session, caller: Caller, *, opt_out: bool) -> AppUser:
     user = sync_user(session, caller)
     user.email_opt_out = opt_out

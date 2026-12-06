@@ -57,6 +57,10 @@ class ReadAllOut(BaseModel):
     marked: int
 
 
+class FollowOut(BaseModel):
+    following: bool
+
+
 class NotificationSettingsIn(BaseModel):
     email_opt_out: bool
 
@@ -113,6 +117,15 @@ def read_one(notice_id: int, db: DbDep, caller: CallerDep) -> Response:
     except inbox.NotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/cases/{case_id}/follow", operation_id="getCaseFollow", responses=_NOT_FOUND)
+def get_follow(case_id: int, db: DbDep, caller: CallerDep) -> FollowOut:
+    try:
+        with db.transaction() as session:
+            return FollowOut(following=inbox.is_following(session, caller, case_id))
+    except inbox.NotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
 
 
 @router.put(
