@@ -5,7 +5,28 @@ import { TIPOLOGIAS } from "./tipologias";
 describe("tipologias catalog", () => {
   it("covers the whole official catalog: every Article 10 letter family is present", () => {
     const families = new Set(TIPOLOGIAS.map((t) => t.letra.split(".")[0]));
-    for (const family of ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "ñ", "o", "p", "q", "r", "s"]) {
+    for (const family of [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h",
+      "i",
+      "j",
+      "k",
+      "l",
+      "m",
+      "n",
+      "ñ",
+      "o",
+      "p",
+      "q",
+      "r",
+      "s",
+    ]) {
       expect(families.has(family), `missing letter family ${family}`).toBe(true);
     }
   });

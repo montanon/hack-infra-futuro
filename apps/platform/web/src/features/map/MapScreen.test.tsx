@@ -67,9 +67,7 @@ function renderReady(): FakeMap {
 /** Chooses the data-center tipología through the combobox, as a user would. */
 function chooseDatacenter() {
   fireEvent.click(screen.getByRole("combobox", { name: "Tipología" }));
-  fireEvent.click(
-    screen.getByRole("option", { name: /x\.1 — Centro de almacenamiento de datos/ })
-  );
+  fireEvent.click(screen.getByRole("option", { name: /x\.1 — Centro de almacenamiento de datos/ }));
 }
 
 describe("MapScreen as the consulta's input", () => {

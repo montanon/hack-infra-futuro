@@ -97,8 +97,9 @@ describe("SimilaresConsulta", () => {
     // The whole official catalog is offered, not a few suggestions: dozens of entries,
     // each named in natural language with its letter.
     expect(options.length).toBeGreaterThan(50);
-    expect(screen.getByRole("option", { name: /x\.1 — Centro de almacenamiento de datos/ }))
-      .toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: /x\.1 — Centro de almacenamiento de datos/ })
+    ).toBeInTheDocument();
     expect(screen.getByRole("option", { name: /e\.1 — Aeropuertos/ })).toBeInTheDocument();
   });
 
@@ -110,8 +111,9 @@ describe("SimilaresConsulta", () => {
     fireEvent.click(combobox());
     fireEvent.change(combobox(), { target: { value: "almacenamiento" } });
 
-    expect(screen.getByRole("option", { name: /x\.1 — Centro de almacenamiento de datos/ }))
-      .toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: /x\.1 — Centro de almacenamiento de datos/ })
+    ).toBeInTheDocument();
     expect(screen.queryByRole("option", { name: /Aeropuertos/ })).not.toBeInTheDocument();
   });
 
@@ -121,14 +123,14 @@ describe("SimilaresConsulta", () => {
     renderConsulta(map, load);
 
     fireEvent.click(combobox());
-    // The first option of the full catalog is a.1 — Presas y embalses.
+    // The first option is pre-highlighted; one ArrowDown moves to the second (a.2).
     fireEvent.keyDown(combobox(), { key: "ArrowDown" });
     fireEvent.keyDown(combobox(), { key: "Enter" });
 
-    expect(combobox()).toHaveValue("a.1 — Presas y embalses");
+    expect(combobox()).toHaveValue("a.2 — Drenaje o desecación");
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     dblclick(map, -70.9, -33.1);
-    expect(load).toHaveBeenCalledWith({ lon: -70.9, lat: -33.1, letraTipologia: "a.1" });
+    expect(load).toHaveBeenCalledWith({ lon: -70.9, lat: -33.1, letraTipologia: "a.2" });
     expect(await screen.findByText("Informe de proyectos similares")).toBeInTheDocument();
   });
 
