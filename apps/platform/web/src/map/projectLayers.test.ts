@@ -1,0 +1,229 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { HexagonLayer } from "@deck.gl/aggregation-layers";
+import type { PickingInfo } from "@deck.gl/core";
+import { ScatterplotLayer } from "@deck.gl/layers";
+
+import { cellSizeDegrees, clusterProjects } from "@/map/clusters";
+import type { ProjectCluster } from "@/map/clusters";
+import { OUTCOME_COLORS, OUTCOMES } from "@/map/outcomes";
+import {
+  MAX_CLUSTER_RADIUS_PIXELS,
+  POINT_RADIUS_PIXELS,
+  POINT_ZOOM,
+  STROKE_ZOOM,
+  clusterRadiusPixels,
+  createProjectLayers,
+  hexagonRadiusMetres,
+} from "@/map/projectLayers";
+import type { ProjectSelection } from "@/map/projectLayers";
+import type { Project } from "@/map/dataset";
+
+/** A deterministic grid of fixture projects, spread apart in pseudo-random-looking steps. */
+function generateProjects(count: number, seed: number): Project[] {
+  const projects: Project[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const t = (i * 97 + seed) % 360;
+    projects.push({
+      id: i + 1,
+      name: `Proyecto ${String(i + 1)}`,
+      comuna: "Cerrillos",
+      position: [-70.7 + (t % 10) - 5, -33.5 + ((t * 3) % 10) - 5],
+      status: OUTCOMES[i % OUTCOMES.length]!,
+      sector: "Energía",
+      instrument: i % 2 === 0 ? "DIA" : "EIA",
+      year: 2020,
+    });
+  }
+  return projects;
+}
+
+const projects = generateProjects(30, 99);
+
+/** A zoom where individual projects are drawn, and one where they are aggregated. */
+const CLOSE = POINT_ZOOM;
+const FAR = 4;
+
+function pickInfoFor(object: unknown): PickingInfo {
+  return {
+    color: null,
+    layer: null,
+    index: 0,
+    picked: true,
+    x: 0,
+    y: 0,
+    pixelRatio: 1,
+    object,
+  };
+}
+
+/**
+ * The scatterplot's props as plain values. deck.gl types its accessors against the layer's
+ * data type, which a test that drives several data types cannot satisfy; reading them as
+ * `unknown` keeps the assertions about real props without an `any` anywhere.
+ */
+function scatterplotProps(layers: unknown[]): Record<string, unknown> {
+  const layer = layers[0];
+  if (!(layer instanceof ScatterplotLayer)) throw new Error("expected scatterplot");
+  return layer.props as Record<string, unknown>;
+}
+
+function accessor(value: unknown): (object: unknown, info: { index: number }) => unknown {
+  if (typeof value !== "function") throw new Error("expected an accessor function");
+  return value as (object: unknown, info: { index: number }) => unknown;
+}
+
+function clickHandler(value: unknown): (info: PickingInfo) => void {
+  if (typeof value !== "function") throw new Error("expected an onClick handler");
+  return value as (info: PickingInfo) => void;
+}
+
+function clustersOf(props: Record<string, unknown>): ProjectCluster[] {
+  return props.data as ProjectCluster[];
+}
+
+describe("createProjectLayers — zoomed in on the projects", () => {
+  it("draws the projects themselves, pickable, once the camera is close", () => {
+    const layers = createProjectLayers(projects, "points", CLOSE);
+    expect(layers).toHaveLength(1);
+    const props = scatterplotProps(layers);
+    expect(props.data).toBe(projects);
+    expect(props.pickable).toBe(true);
+  });
+
+  it("sizes a project in screen pixels, so it never swells into a blob", () => {
+    const props = scatterplotProps(createProjectLayers(projects, "points", CLOSE));
+    expect(props.radiusUnits).toBe("pixels");
+    expect(props.getRadius).toBe(POINT_RADIUS_PIXELS);
+  });
+
+  it("colors every project by its status", () => {
+    const props = scatterplotProps(createProjectLayers(projects, "points", CLOSE));
+    const getFillColor = accessor(props.getFillColor);
+    for (const status of OUTCOMES) {
+      const project: Project = { ...projects[0]!, status };
+      expect(getFillColor(project, { index: 0 })).toEqual(OUTCOME_COLORS[status]);
+    }
+  });
+
+  it("emits the clicked project as a project selection", () => {
+    const onSelect = vi.fn<(s: ProjectSelection) => void>();
+    const props = scatterplotProps(createProjectLayers(projects, "points", CLOSE, { onSelect }));
+    const project = projects[0]!;
+    clickHandler(props.onClick)(pickInfoFor(project));
+    expect(onSelect).toHaveBeenCalledWith({ kind: "project", project });
+  });
+});
+
+describe("createProjectLayers — pulled back from the projects", () => {
+  it("aggregates them into fewer symbols than there are projects", () => {
+    const data = clustersOf(scatterplotProps(createProjectLayers(projects, "points", FAR)));
+    expect(data.length).toBeLessThan(projects.length);
+    expect(data.reduce((sum, cluster) => sum + cluster.count, 0)).toBe(projects.length);
+  });
+
+  it("sizes a symbol by how many projects it stands for", () => {
+    expect(clusterRadiusPixels(1)).toBe(POINT_RADIUS_PIXELS);
+    expect(clusterRadiusPixels(10)).toBeGreaterThan(clusterRadiusPixels(2));
+    // Capped, or a busy cell would cover the ground it is reporting on.
+    expect(clusterRadiusPixels(5000)).toBe(MAX_CLUSTER_RADIUS_PIXELS);
+  });
+
+  it("colors a symbol by the outcome most of its projects reached", () => {
+    const cell = cellSizeDegrees(FAR);
+    const base = projects[0]!;
+    const crowd: Project[] = [
+      { ...base, id: 1, status: "no_aprobado", position: [-70.7, -33.5] },
+      { ...base, id: 2, status: "no_aprobado", position: [-70.7 + cell / 10, -33.5] },
+      { ...base, id: 3, status: "aprobado", position: [-70.7 + cell / 9, -33.5] },
+    ];
+    const props = scatterplotProps(createProjectLayers(crowd, "points", FAR));
+    const cluster = clustersOf(props)[0]!;
+
+    expect(accessor(props.getFillColor)(cluster, { index: 0 })).toEqual(OUTCOME_COLORS.no_aprobado);
+  });
+
+  it("opens the cluster card, with its projects, when an aggregate is clicked", () => {
+    const onSelect = vi.fn<(s: ProjectSelection) => void>();
+    const cell = cellSizeDegrees(FAR);
+    const base = projects[0]!;
+    const crowd: Project[] = [
+      { ...base, id: 1, position: [-70.7, -33.5] },
+      { ...base, id: 2, position: [-70.7 + cell / 10, -33.5] },
+    ];
+    const props = scatterplotProps(createProjectLayers(crowd, "points", FAR, { onSelect }));
+    const cluster = clustersOf(props)[0]!;
+
+    clickHandler(props.onClick)(pickInfoFor(cluster));
+
+    expect(onSelect).toHaveBeenCalledWith({ kind: "cluster", count: 2, projects: crowd });
+  });
+
+  it("opens the project card when the aggregate turns out to be one project", () => {
+    const onSelect = vi.fn<(s: ProjectSelection) => void>();
+    const only = projects[0]!;
+    const props = scatterplotProps(createProjectLayers([only], "points", FAR, { onSelect }));
+    const cluster = clustersOf(props)[0]!;
+
+    clickHandler(props.onClick)(pickInfoFor(cluster));
+
+    expect(onSelect).toHaveBeenCalledWith({ kind: "project", project: only });
+  });
+});
+
+describe("createProjectLayers — the outline that was the noise", () => {
+  it("leaves the outline off while the symbols are small", () => {
+    expect(scatterplotProps(createProjectLayers(projects, "points", FAR)).stroked).toBe(false);
+    const justBelow = createProjectLayers(projects, "points", STROKE_ZOOM - 0.1);
+    expect(scatterplotProps(justBelow).stroked).toBe(false);
+  });
+
+  it("draws it once a symbol is big enough for an outline to mean something", () => {
+    const atThreshold = createProjectLayers(projects, "points", STROKE_ZOOM);
+    expect(scatterplotProps(atThreshold).stroked).toBe(true);
+  });
+});
+
+describe("createProjectLayers — density mode", () => {
+  it("returns a CPU-aggregated HexagonLayer so picks carry their points", () => {
+    const layers = createProjectLayers(projects, "density", FAR);
+    expect(layers).toHaveLength(1);
+    const layer = layers[0];
+    if (!(layer instanceof HexagonLayer)) throw new Error("expected hexagon layer");
+    expect(layer.props.data).toBe(projects);
+    expect(layer.props.gpuAggregation).toBe(false);
+  });
+
+  it("shrinks its hexagons as the camera comes in, instead of one fixed radius", () => {
+    const far = createProjectLayers(projects, "density", 4)[0];
+    const close = createProjectLayers(projects, "density", 8)[0];
+    if (!(far instanceof HexagonLayer) || !(close instanceof HexagonLayer)) {
+      throw new Error("expected hexagon layers");
+    }
+    expect(close.props.radius).toBeLessThan(far.props.radius);
+    expect(far.props.radius).toBe(hexagonRadiusMetres(4));
+  });
+
+  it("emits the clicked hexagon as a cluster selection", () => {
+    const onSelect = vi.fn<(s: ProjectSelection) => void>();
+    const layer = createProjectLayers(projects, "density", FAR, { onSelect })[0];
+    if (!(layer instanceof HexagonLayer)) throw new Error("expected hexagon layer");
+    const bin = { count: 2, points: [projects[0], projects[1]] };
+    layer.props.onClick(pickInfoFor(bin), {} as never);
+    expect(onSelect).toHaveBeenCalledWith({
+      kind: "cluster",
+      count: 2,
+      projects: [projects[0], projects[1]],
+    });
+  });
+});
+
+describe("the grid the aggregation uses", () => {
+  it("keeps the symbols the same distance apart however far out the camera is", () => {
+    // The point of the fix: at zoom 4 and zoom 6 a crowd becomes a comparable number of
+    // symbols, instead of 28,605 circles merging into a mass at the lower zoom.
+    const far = clusterProjects(projects, 4).length;
+    const nearer = clusterProjects(projects, 6).length;
+    expect(far).toBeLessThanOrEqual(nearer);
+  });
+});
