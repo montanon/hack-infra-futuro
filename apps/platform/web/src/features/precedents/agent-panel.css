@@ -1,0 +1,152 @@
+/* The agent's side panel of the blind test (HIF-246): a calm white card on a lilac hairline. */
+.hif-agent-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text);
+}
+
+.hif-agent-panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.hif-agent-panel__chip {
+  align-self: flex-start;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+}
+
+.hif-agent-panel__chip[data-stub="true"] {
+  font-weight: var(--weight-semibold);
+}
+
+.hif-agent-panel__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.hif-agent-panel__stats {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.hif-agent-panel__note,
+.hif-agent-panel__meta,
+.hif-agent-panel__footer {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+}
+
+.hif-agent-panel__note {
+  margin-top: var(--space-1);
+}
+
+.hif-agent-panel__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.hif-agent-panel__funnel,
+.hif-agent-panel__precedents,
+.hif-agent-panel__log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hif-agent-panel__funnel li {
+  padding-inline-start: var(--space-3);
+  border-inline-start: var(--border-width) solid var(--color-border-strong);
+  font-size: var(--text-sm);
+}
+
+.hif-agent-panel__count {
+  color: var(--color-text-strong);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.hif-agent-panel__precedent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.hif-agent-panel__precedent-name {
+  color: var(--color-text-strong);
+  font-weight: var(--weight-medium);
+}
+
+.hif-agent-panel__log {
+  max-height: var(--size-panel);
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+}
+
+.hif-agent-panel__log li {
+  padding-inline-start: var(--space-3);
+  border-inline-start: var(--border-width) solid var(--color-border);
+}
+
+.hif-agent-panel__log li:last-child {
+  border-inline-start-color: var(--color-accent);
+  color: var(--color-text-strong);
+}
+
+/* New lines, steps and the verdict rise in with the kit's own keyframe and tokens. */
+.hif-agent-panel__rise {
+  animation: hif-rise var(--duration-slow) var(--ease-out) both;
+}
+
+.hif-agent-panel__verdict {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-brand-soft);
+  color: var(--color-text-strong);
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+}
+
+.hif-agent-panel__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.hif-agent-panel__footer {
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+/* ST5's own path (rounds, days to the RCA) is context for the hero number, a sentence not a figure. */
+.hif-agent-panel__impact .hif-stat__value {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-regular);
+  letter-spacing: normal;
+}
