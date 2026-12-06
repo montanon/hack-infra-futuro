@@ -33,7 +33,16 @@ def test_facts_naming_both_regimes_are_refused_before_any_row() -> None:
 @pytest.mark.parametrize("state", [S.ADMITTED, S.RCA_FAVOURABLE, S.RECLAMACION_ON_FAVOURABLE, S.RCA_FIRM_FAVOURABLE])
 @pytest.mark.parametrize("regime", [BEFORE, FROM])
 def test_invalidacion_and_reposicion_lie_in_both_regimes_and_never_move_the_case(state: fsm.State, regime: str) -> None:
-    party = frozenset({regime, "actor_has_standing", "within_invalidacion_period", "within_reposicion_period"})
+    party = frozenset(
+        {
+            regime,
+            "actor_has_standing",
+            "within_invalidacion_period",
+            "within_reposicion_period",
+            "invalidacion_pending",
+            "reposicion_pending",
+        }
+    )
     for event, actor in [
         (E.REQUEST_INVALIDACION, A.CITIZEN),
         (E.OPEN_INVALIDACION, A.SEA),

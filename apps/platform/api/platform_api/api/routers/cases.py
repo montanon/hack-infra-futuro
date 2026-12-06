@@ -19,7 +19,7 @@ from platform_api.api.schemas import (
     EnabledEventOut,
     StepRejectedOut,
 )
-from platform_api.services import cases, participation
+from platform_api.services import auth, cases, participation
 from platform_api.services.seia_fsm_gen import Actor, State
 
 router = APIRouter()
@@ -29,7 +29,8 @@ def _case_out(session: Session, case_id: int, actor: Actor | None) -> CaseOut:
     case = cases.get_case(session, case_id)
     state = State(case.state)
     history = cases.history(session, case_id)
-    known = cases.guard_facts(history, case.facts)  # stored facts plus the derived ones (HIF-168)
+    # Stored facts plus those derived for a step taken now (HIF-168, HIF-162).
+    known = cases.guard_facts(history, case.facts, on=cases.legal_day(None))
     enabled = cases.offered_events(state, actor, known) if actor is not None else []
     return CaseOut(
         id=case.id,
@@ -92,12 +93,23 @@ def get_case(case_id: int, session: ReadDep, actor: Actor | None = None) -> Case
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
 
+def _not_your_role(actor: Actor) -> str:
+    groups = auth.groups_for(actor)
+    ask = (
+        f" Pide a quien administra Territoria que te agregue al grupo «{'» o «'.join(groups)}»."
+        if groups
+        else " Ningún rol de Territoria actúa por este actor."
+    )
+    return f"Con tu rol no puedes actuar como «{actor}» en este caso.{ask}"
+
+
 @router.post(
     "/cases/{case_id}/events",
     operation_id="applyCaseEvent",
     response_model=CaseOut,  # the 409 body is StepRejectedOut, returned as a JSONResponse
     responses={
         **UNAUTHENTICATED,
+        403: {"description": "The caller's role group may not act as this actor"},
         404: {"description": "No such case"},
         409: {
             "model": StepRejectedOut,
@@ -107,7 +119,13 @@ def get_case(case_id: int, session: ReadDep, actor: Actor | None = None) -> Case
 )
 def apply_case_event(case_id: int, payload: CaseEventIn, db: DbDep, caller: CallerDep) -> CaseOut | JSONResponse:
     """Take one kernel step on the case; a retry with the same idempotency key returns the first
-    outcome. A system-only actor (the clock) fails validation (422)."""
+    outcome. A system-only actor (the clock) fails validation (422). The actor must be one the caller's
+    role group allows (403 otherwise; judge review J-08)."""
+    if not auth.may_act_as(caller, payload.actor):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=_not_your_role(payload.actor),
+        )
     try:
         with db.transaction() as session:
             cases.apply_event(
@@ -116,7 +134,6 @@ def apply_case_event(case_id: int, payload: CaseEventIn, db: DbDep, caller: Call
                 payload.event,
                 payload.actor,
                 idempotency_key=payload.idempotency_key,
-                facts=payload.facts,
                 triggered_by=caller.sub,
             )
             return _case_out(session, case_id, payload.actor)

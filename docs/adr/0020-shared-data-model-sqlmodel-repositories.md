@@ -1,5 +1,5 @@
 # 0020. Model the platform's data as SQLModel tables per scope, behind repositories and one sync DatabaseService
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 - Linear: HIF-55
 

@@ -21,9 +21,9 @@ function project(partial: Partial<Project> = {}): Project {
 const noop = () => undefined;
 
 describe("ProjectCard", () => {
-  it("shows a hint when nothing is selected", () => {
-    render(<ProjectCard selection={{ kind: "none" }} onClose={noop} />);
-    expect(screen.getByText("Selecciona un proyecto en el mapa.")).toBeInTheDocument();
+  it("renders no card when nothing is selected, so nothing covers the map's controls (J-19)", () => {
+    const { container } = render(<ProjectCard selection={{ kind: "none" }} onClose={noop} />);
+    expect(container).toBeEmptyDOMElement();
   });
 
   it("renders a project's name, comuna, status, sector, instrument and year", () => {

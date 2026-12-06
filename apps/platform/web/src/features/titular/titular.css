@@ -24,3 +24,10 @@
   text-align: start;
   cursor: pointer;
 }
+
+/* Moves that still wait on a condition: folded, a quiet summary line. */
+.titular-later > summary {
+  margin-block-end: var(--space-3);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}

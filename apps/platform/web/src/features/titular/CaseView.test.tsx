@@ -70,12 +70,52 @@ describe("CaseView", () => {
     });
     open();
 
-    const moves = await screen.findByRole("list", { name: "Lo que puedes hacer ahora" });
+    const moves = await screen.findByRole("list", { name: "Más adelante" });
     expect(within(moves).getByText("Publicar avisos radiales")).toBeInTheDocument();
     expect(
       within(moves).getByText("Antes falta: que venza el plazo para decidir")
     ).toBeInTheDocument();
     expect(moves).not.toHaveTextContent(/Publish|_/);
+  });
+
+  it("lists the moves the titular can take now first, and folds the later ones away", async () => {
+    const later = (event: "file_reposicion" | "sue_in_tribunal", guard: string) => ({
+      event,
+      to_state: "reposicion_pending" as const,
+      legal_source: "Ley 19.300 art. 20",
+      missing_guards: [guard],
+      inferred: false,
+    });
+    api.getCase.mockResolvedValue({
+      ...AWAITING,
+      enabled: [
+        later("file_reposicion", "within_reclamacion_period"),
+        AWAITING.enabled[0]!,
+        later("sue_in_tribunal", "within_court_period"),
+      ],
+    });
+    open();
+
+    const now = await screen.findByRole("list", { name: "Lo que puedes hacer ahora" });
+    expect(within(now).getAllByRole("listitem")).toHaveLength(1);
+    expect(within(now).getByText("Presentar la Adenda")).toBeInTheDocument();
+    expect(now).not.toHaveTextContent("Antes falta");
+    const disclosure = screen.getByText("Más adelante (2)").closest("details");
+    expect(disclosure).not.toHaveAttribute("open");
+    const folded = within(disclosure!).getByRole("list", { name: "Más adelante" });
+    expect(within(folded).getByText("Presentar recurso de reposición")).toBeInTheDocument();
+    expect(within(folded).getByText("Reclamar ante el Tribunal Ambiental")).toBeInTheDocument();
+  });
+
+  it("says it is not the titular's turn when every move still waits on something", async () => {
+    api.getCase.mockResolvedValue({
+      ...AWAITING,
+      enabled: [{ ...AWAITING.enabled[0]!, missing_guards: ["adenda_deadline_lapsed"] }],
+    });
+    open();
+
+    expect(await screen.findByText("Ahora no te toca actuar")).toBeInTheDocument();
+    expect(screen.getByText("Más adelante (1)")).toBeInTheDocument();
   });
 
   it("says when it is not the titular's turn instead of an empty list", async () => {

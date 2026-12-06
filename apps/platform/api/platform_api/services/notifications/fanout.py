@@ -6,7 +6,7 @@ in the new state gets ``action_required`` with those events; everyone else gets 
 One notice per user per step; the user who fired the step gets none; ``replay`` cases get none.
 """
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
@@ -79,7 +79,15 @@ def on_step(
         # One notice per user per step, whatever its kind.
         key = f"case:{case.id}:seq:{step.seq}"
         written += write_notice(
-            session, user_id, case.id, notice, key, email=not roles[0].email_opt_out, due=due, step_id=step.id
+            session,
+            user_id,
+            case.id,
+            notice,
+            key,
+            screen=reader_screen(m.role for m in roles),
+            email=not roles[0].email_opt_out,
+            due=due,
+            step_id=step.id,
         )
     return written
 
@@ -91,6 +99,7 @@ def write_notice(
     notice: Notice,
     dedup_key: str,
     *,
+    screen: str,
     email: bool,
     due: datetime,
     step_id: int | None = None,
@@ -104,7 +113,7 @@ def write_notice(
             kind=notice.kind,
             title=notice.title,
             body=notice.body,
-            action_url=f"/casos/{case_id}",
+            action_url=f"/?screen={screen}&caso={case_id}",  # the app's address; emails prefix the base URL
             dedup_key=dedup_key,
         )
     )
@@ -115,6 +124,15 @@ def write_notice(
             NotificationDelivery(notification_id=stored.id, channel="email", next_attempt_at=due)
         )
     return 1
+
+
+def reader_screen(roles: Iterable[str]) -> str:
+    """The web screen a reader opens a case on, by their case roles, in the web's role priority
+    (``app/roles.ts``): any official role is the evaluador's, then the titular's, else the vecino's."""
+    held = set(roles)
+    if held - {"titular", "citizen"}:
+        return "evaluador"
+    return "titular" if "titular" in held else "vecino"
 
 
 def compose(project: str, move: fsm.Transition, todo: Sequence[Action]) -> Notice:

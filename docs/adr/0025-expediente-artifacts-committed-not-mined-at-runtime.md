@@ -1,5 +1,5 @@
 # 0025. Commit mined expediente artifacts; never parse PDFs at runtime
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 - Linear: HIF-37
 

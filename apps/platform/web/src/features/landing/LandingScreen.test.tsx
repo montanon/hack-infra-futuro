@@ -38,6 +38,12 @@ describe("LandingScreen", () => {
     expect(screen.getByText("Los proyectos de tu comuna en un mapa.")).toBeInTheDocument();
   });
 
+  it("promises only what ships: the legal source of each step, no AI agent", () => {
+    render(<LandingScreen />);
+    expect(screen.getByText("Cada paso cita su ley")).toBeInTheDocument();
+    expect(screen.queryByText(/un agente que/i)).not.toBeInTheDocument();
+  });
+
   it("says it sends nothing to the SEIA", () => {
     render(<LandingScreen />);
     expect(screen.getByText(/No envía nada al SEIA/)).toBeInTheDocument();

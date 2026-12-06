@@ -1,5 +1,5 @@
 # 0021. Share one frontend foundation between the web apps, and keep each app's src/ in levels
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 - Linear: HIF-72
 

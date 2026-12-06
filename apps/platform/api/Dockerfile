@@ -6,6 +6,7 @@ WORKDIR /app
 COPY pyproject.toml uv.lock alembic.ini README.md ./
 COPY packages/db packages/db
 COPY packages/documents packages/documents
+COPY packages/similares packages/similares
 COPY apps/platform/api apps/platform/api
 RUN uv sync --frozen --no-dev --package platform-api
 ENV PATH="/app/.venv/bin:$PATH"

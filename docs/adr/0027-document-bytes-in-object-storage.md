@@ -1,5 +1,5 @@
 # 0027. Keep document bytes in content-addressed S3 storage and their text in Postgres
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 - Linear: HIF-104
 

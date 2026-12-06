@@ -24,7 +24,7 @@ def log(*events: str) -> list[CaseEvent]:
 
 
 def sea_may_close_pac(history: list[CaseEvent], facts: frozenset[str]) -> bool:
-    known = cases.guard_facts(history, facts)
+    known = cases.guard_facts(history, facts, on=cases.legal_day(None))
     rows = [e for e in cases.enabled_events(S.ADENDA_REVIEW, A.SEA, known) if e.event is E.CLOSE_PAC]
     return [r.missing_guards for r in rows] == [()]
 
@@ -48,7 +48,7 @@ def test_the_kernel_refuses_close_pac_without_an_open_pac() -> None:
 
 
 def test_a_caller_cannot_assert_pac_open() -> None:
-    assert "pac_open" not in cases.guard_facts(log("close_pac"), EIA | {"pac_open"})
+    assert "pac_open" not in cases.guard_facts(log("close_pac"), EIA | {"pac_open"}, on=cases.legal_day(None))
 
 
 ENGLISH = re.compile(
@@ -62,7 +62,7 @@ def test_every_legal_source_is_a_citation_with_no_english_note() -> None:
 
 
 def offered(history: list[CaseEvent], facts: frozenset[str]) -> list[fsm.Event]:
-    known = cases.guard_facts(history, facts)
+    known = cases.guard_facts(history, facts, on=cases.legal_day(None))
     return [e.event for e in cases.offered_events(S.ADENDA_REVIEW, A.SEA, known)]
 
 
@@ -107,13 +107,15 @@ def test_the_kernel_refuses_both_with_nothing_to_act_on() -> None:
 
 
 def test_a_caller_cannot_assert_the_new_derived_facts() -> None:
-    known = cases.guard_facts(log("close_pac", "close_pcpi"), EIA | {"pac_unopened", "pcpi_open"})
+    known = cases.guard_facts(
+        log("close_pac", "close_pcpi"), EIA | {"pac_unopened", "pcpi_open"}, on=cases.legal_day(None)
+    )
     assert not known & {"pac_unopened", "pcpi_open"}
 
 
 # Rehearsal 4 (#174's recursos): a decision needs a recurso waiting for one.
 def offered_in(state: fsm.State, history: list[CaseEvent], facts: frozenset[str]) -> list[fsm.Event]:
-    known = cases.guard_facts(history, facts)
+    known = cases.guard_facts(history, facts, on=cases.legal_day(None))
     return [e.event for e in cases.offered_events(state, A.SEA, known)]
 
 
@@ -134,7 +136,9 @@ def test_a_reposicion_filed_can_be_decided_once() -> None:
 
 
 def test_a_caller_cannot_assert_a_pending_recurso() -> None:
-    assert not cases.guard_facts(log(), EIA | {"invalidacion_pending", "reposicion_pending"}) & {
+    assert not cases.guard_facts(
+        log(), EIA | {"invalidacion_pending", "reposicion_pending"}, on=cases.legal_day(None)
+    ) & {
         "invalidacion_pending",
         "reposicion_pending",
     }

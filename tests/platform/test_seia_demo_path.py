@@ -22,7 +22,7 @@ def test_the_kimal_demo_path_from_admitted_is_unchanged() -> None:
 
 
 def _ice_guards_missing(session: Session, case: SeiaCase) -> list[tuple[str, ...]]:
-    known = cases.guard_facts(cases.history(session, case.id), case.facts)  # as the cases router does
+    known = cases.guard_facts(cases.history(session, case.id), case.facts, on=cases.legal_day(None))  # as the router
     return [e.missing_guards for e in cases.enabled_events(S(case.state), A.SEA, known) if e.event is E.ISSUE_ICE]
 
 
@@ -46,4 +46,4 @@ def test_after_the_evaluador_closes_the_pac_the_sea_may_issue_the_ice(session: S
 def test_every_demo_simulation_opens_with_its_pac_open() -> None:
     # The seed shows each simulation with an open PAC window: the ICE must wait for it to close.
     for name, demo in SIMULATIONS.items():
-        assert "participation_closed" not in cases.guard_facts([], demo.facts), name
+        assert "participation_closed" not in cases.guard_facts([], demo.facts, on=cases.legal_day(None)), name
