@@ -119,7 +119,7 @@ class ParticipationRepository:
         text: str,
         idempotency_key: str,
         submitted_at: datetime,
-        filer_key: str | None,
+        filer_key: str,
     ) -> FiledObservation:
         ref = PLATFORM_REF + idempotency_key
         party = Party(

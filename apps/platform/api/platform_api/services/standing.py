@@ -13,7 +13,6 @@ Standing for reposición and invalidación (an *interesado*, Ley 19.880 art. 21)
 
 import hashlib
 import hmac
-import logging
 from collections.abc import Mapping, Sequence
 
 from sqlalchemy.orm import Session
@@ -21,9 +20,11 @@ from sqlalchemy.orm import Session
 from hif_db.models import CaseEvent, SeiaCase
 from hif_db.repositories.participation import ParticipationRepository
 from platform_api.services import seia_fsm_gen as fsm
-from platform_api.settings import ObserverKeyNotConfiguredError, observer_key
 
-log = logging.getLogger(__name__)
+FILER_SALT = b"hif-territoria/citizen-observation-filer/v1"
+"""The fixed HMAC key of the filer hash (HIF-214). Public, like this repository: it keeps a filer's Cognito
+subject out of the table, so a database copy alone shows only opaque hashes; matching them to people takes
+the user pool's list too. Changing it orphans every stored hash."""
 
 STANDING = "actor_has_standing"
 
@@ -40,8 +41,8 @@ PAC_KINDS = frozenset({"pac"})
 
 
 def filer_key(sub: str) -> str:
-    """The keyed hash stored for an observation filed by ``sub``; raises when the server has no key."""
-    return hmac.new(observer_key(), sub.encode(), hashlib.sha256).hexdigest()
+    """The keyed hash stored for an observation filed by ``sub``, never the subject itself."""
+    return hmac.new(FILER_SALT, sub.encode(), hashlib.sha256).hexdigest()
 
 
 def own_steps(history: Sequence[CaseEvent], sub: str) -> frozenset[str]:
@@ -69,9 +70,4 @@ def attainable_for(event: fsm.Event) -> frozenset[str]:
 
 
 def _filed_in_pac(session: Session, expediente_id: int, sub: str) -> bool:
-    try:
-        key = filer_key(sub)
-    except ObserverKeyNotConfiguredError:
-        log.warning("no observer key: standing from observations cannot be read")
-        return False
-    return ParticipationRepository(session).filed_by(expediente_id, key, PAC_KINDS)
+    return ParticipationRepository(session).filed_by(expediente_id, filer_key(sub), PAC_KINDS)

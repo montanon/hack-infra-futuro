@@ -29,8 +29,6 @@ from platform_api.services import cases, participation, standing
 from platform_api.services import seia_fsm_gen as fsm
 from platform_api.services.auth import Caller
 
-KEY = "clave-de-prueba-solo-para-tests-0123456789"
-
 
 @dataclass(frozen=True)
 class RoleAuthenticator:
@@ -52,12 +50,6 @@ def as_user(client: TestClient) -> Callable[[str, str], TestClient]:
         return client
 
     return _as
-
-
-@pytest.fixture
-def observer_key(monkeypatch: pytest.MonkeyPatch) -> str:
-    monkeypatch.setenv("PLATFORM_OBSERVER_KEY", KEY)
-    return KEY
 
 
 @pytest.fixture
@@ -111,19 +103,19 @@ def test_a_step_records_who_took_it(
 
 
 def test_an_observation_keeps_a_keyed_hash_of_its_filer_never_the_subject(
-    as_user: Callable[[str, str], TestClient], session: Session, decided: tuple[SeiaCase, int], observer_key: str
+    as_user: Callable[[str, str], TestClient], session: Session, decided: tuple[SeiaCase, int]
 ) -> None:
     case, pac = decided
     assert _observe(as_user("vecino", "vecina-sub-1"), case.id, pac, "obs-1").status_code == 201
 
     stored = session.scalars(select(CitizenObservation)).one()
-    expected = hmac.new(observer_key.encode(), b"vecina-sub-1", hashlib.sha256).hexdigest()
+    expected = hmac.new(standing.FILER_SALT, b"vecina-sub-1", hashlib.sha256).hexdigest()
     assert stored.filer_key == expected
     assert "vecina-sub-1" not in str(stored.model_dump())
 
 
 def test_a_citizen_who_filed_in_the_pac_may_bring_the_reclamacion(
-    as_user: Callable[[str, str], TestClient], decided: tuple[SeiaCase, int], observer_key: str
+    as_user: Callable[[str, str], TestClient], decided: tuple[SeiaCase, int]
 ) -> None:
     case, pac = decided
     vecina = as_user("vecino", "vecina-sub-1")
@@ -136,7 +128,7 @@ def test_a_citizen_who_filed_in_the_pac_may_bring_the_reclamacion(
 
 
 def test_a_citizen_who_filed_nothing_has_no_standing(
-    as_user: Callable[[str, str], TestClient], decided: tuple[SeiaCase, int], observer_key: str
+    as_user: Callable[[str, str], TestClient], decided: tuple[SeiaCase, int]
 ) -> None:
     case, pac = decided
     assert _observe(as_user("vecino", "vecina-sub-1"), case.id, pac, "obs-1").status_code == 201
@@ -145,21 +137,6 @@ def test_a_citizen_who_filed_nothing_has_no_standing(
 
     assert refused.status_code == 409
     assert "actor_has_standing" in refused.text
-
-
-def test_without_the_key_observations_are_filed_and_give_no_standing(
-    as_user: Callable[[str, str], TestClient],
-    session: Session,
-    decided: tuple[SeiaCase, int],
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.delenv("PLATFORM_OBSERVER_KEY", raising=False)
-    case, pac = decided
-    vecina = as_user("vecino", "vecina-sub-1")
-    assert _observe(vecina, case.id, pac, "obs-1").status_code == 201
-    assert session.scalars(select(CitizenObservation)).one().filer_key is None
-
-    assert _step(vecina, case.id, "file_reclamacion", "citizen", "rec-1").status_code == 409
 
 
 def test_a_client_cannot_claim_standing(
