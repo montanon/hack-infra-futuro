@@ -1,111 +1,137 @@
-.project-overlay-controls {
+/* The project layer's panels: filters on the left, the selected project on the right.
+   Same look as the map's other panels (chile-map.css); tokens only (docs/design/style.md). */
+.project-overlay-controls,
+.project-card {
   position: absolute;
-  top: 12px;
-  left: 12px;
   z-index: 10;
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface-overlay);
+  color: var(--color-text);
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(var(--blur-overlay));
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+.project-overlay-controls {
+  top: var(--space-3);
+  left: var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: rgb(13 17 23 / 85%);
-  color: #e6edf3;
-  font-size: 13px;
-  font-family: system-ui, sans-serif;
-  max-width: 240px;
+  gap: var(--space-2);
+  max-width: 15rem;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
 }
 
 .project-overlay-controls .toggle-group {
   display: flex;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .project-overlay-controls button {
   flex: 1;
-  padding: 4px 10px;
-  border: 1px solid #30363d;
-  border-radius: 6px;
-  background: transparent;
-  color: inherit;
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  font-weight: var(--weight-medium);
   cursor: pointer;
+  transition: background-color var(--duration-base) var(--ease-out);
+}
+
+.project-overlay-controls button:hover {
+  background: var(--color-surface-sunken);
 }
 
 .project-overlay-controls button[aria-pressed="true"] {
-  background: #1f6feb;
-  border-color: #1f6feb;
-  color: #fff;
+  background: var(--color-brand);
+  border-color: transparent;
+  color: var(--color-on-brand);
 }
 
 .project-overlay-controls .year-filter {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .project-filters {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
+}
+
+.project-filters input[type="range"],
+.project-filters input[type="checkbox"] {
+  accent-color: var(--color-brand);
 }
 
 .project-filters .outcome-filter {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   margin: 0;
-  padding: 6px 8px;
-  border: 1px solid #30363d;
-  border-radius: 6px;
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
 }
 
+/* Section label: the uppercase badge type from the style guide. */
 .project-filters legend {
-  padding: 0 4px;
-  color: #8b949e;
-  font-size: 11px;
+  padding: 0 var(--space-1);
+  font-weight: var(--weight-medium);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
 }
 
 .project-filters .outcome-filter label {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   cursor: pointer;
 }
 
 .outcome-swatch {
   display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
+  width: var(--size-dot);
+  height: var(--size-dot);
+  border-radius: var(--radius-full);
   flex: none;
 }
 
 .project-filters .sector-filter {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .project-filters select {
   max-width: 100%;
-  padding: 3px 4px;
-  border: 1px solid #30363d;
-  border-radius: 6px;
-  background: #0d1117;
-  color: inherit;
-  font-size: 12px;
+  min-height: var(--size-control-sm);
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--color-border-input);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-xs);
 }
 
 /* An empty map must say why it is empty, not look broken (frontend rule 2). */
 .project-empty {
   margin: 0;
-  color: #f0b429;
+  color: var(--color-warning);
 }
 
 .outcome-breakdown {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin: 0 0 8px;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-2);
   padding: 0;
   list-style: none;
 }
@@ -113,7 +139,7 @@
 .outcome-breakdown li {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .outcome-breakdown strong {
@@ -121,30 +147,33 @@
 }
 
 .project-overlay-controls .project-count {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-strong);
 }
 
 .project-overlay-controls .hint {
-  color: #8b949e;
-  font-size: 11px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.project-overlay-controls .data-scope {
+  font-weight: var(--weight-medium);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-muted);
 }
 
 .project-card {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 10;
-  width: 290px;
-  padding: 12px 14px;
-  border-radius: 8px;
-  background: rgb(13 17 23 / 92%);
-  color: #e6edf3;
-  font-size: 13px;
-  font-family: system-ui, sans-serif;
+  top: var(--space-3);
+  right: var(--space-3);
+  width: 18rem;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
 }
 
 .project-card-empty {
-  color: #8b949e;
+  color: var(--color-text-muted);
   width: auto;
 }
 
@@ -152,75 +181,88 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .project-card h3 {
-  margin: 0 0 8px;
-  font-size: 15px;
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
 }
 
 .project-card button {
+  padding: 0 var(--space-1);
   border: none;
   background: transparent;
-  color: #8b949e;
-  font-size: 18px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xl);
   line-height: 1;
   cursor: pointer;
-  padding: 0 2px;
+}
+
+.project-card button:hover {
+  color: var(--color-text-strong);
 }
 
 .project-fields {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 4px 12px;
+  gap: var(--space-1) var(--space-3);
   margin: 0;
 }
 
 .project-fields dt {
-  color: #8b949e;
+  color: var(--color-text-muted);
 }
 
 .project-fields dd {
   margin: 0;
 }
 
+/* The fill is the outcome colour, set inline from outcomes.ts; the label is always written. */
 .status-badge {
   display: inline-block;
-  padding: 1px 8px;
-  border-radius: 10px;
-  color: #0d1117;
-  font-weight: 600;
-  font-size: 12px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  color: var(--color-on-swatch);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-xs);
 }
 
 .cluster-list {
   margin: 0;
-  padding-left: 18px;
+  padding-left: var(--space-4);
 }
 
 .cluster-list li {
-  margin-bottom: 3px;
+  margin-bottom: var(--space-1);
 }
 
 .cluster-more {
-  margin: 6px 0 0;
-  color: #8b949e;
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
 }
 
 .data-source {
   max-width: 22rem;
-  opacity: 0.7;
-  font-size: 0.7rem;
-  line-height: 1.3;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
 }
 
 /* Invented figures must never read as facts (AGENTS.md rule 10). */
 .data-source.is-simulated {
-  padding: 0.1rem 0.4rem;
-  border-radius: 0.25rem;
-  background: #7a2e2e;
-  color: #ffe9e9;
-  font-weight: 600;
-  opacity: 1;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-weight: var(--weight-semibold);
+}
+
+.project-overlay-status {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.project-overlay-status--error {
+  color: var(--color-danger);
 }

@@ -29,10 +29,7 @@ body {
   font-feature-settings: var(--font-features);
   line-height: var(--leading-normal);
   color: var(--color-text);
-  background:
-    radial-gradient(60% 50% at 10% -10%, var(--color-bg-glow), transparent 70%),
-    radial-gradient(50% 40% at 100% 0%, var(--color-bg-glow-2), transparent 70%), var(--color-bg);
-  background-attachment: fixed;
+  background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -62,6 +59,7 @@ h4 {
   text-wrap: balance;
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-tight);
+  color: var(--color-text-strong);
 }
 
 p {
