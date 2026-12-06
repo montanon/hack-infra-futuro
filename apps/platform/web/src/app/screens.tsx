@@ -40,6 +40,13 @@ export const SCREENS: Screen[] = [
     label: "Evaluación",
     view: lazy(() => import("@/features/evaluador").then((m) => ({ default: m.EvaluadorScreen }))),
   },
+  {
+    id: "vista-actores",
+    label: "Vista por actor",
+    view: lazy(() =>
+      import("@/features/evaluador").then((m) => ({ default: m.VistaActoresScreen }))
+    ),
+  },
   // The component kit, to build screens from (development builds only).
   ...(import.meta.env.DEV
     ? [
