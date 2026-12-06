@@ -3,8 +3,8 @@
 An archive member is a document_file with storage 'archive' under its root archive's file, keyed on
 member_key (sha256 of its path, a NUL and its content sha256). The unpack's manifest is kept on its parse_run.
 
-Revision ID: 0016
-Revises: 0015
+Revision ID: 0017
+Revises: 0016
 Create Date: 2026-12-06 03:17:17.254293
 """
 
@@ -15,8 +15,8 @@ import sqlmodel  # SQLModel tables render their strings as sqlmodel.sql.sqltypes
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision: str = "0016"
-down_revision: str | None = "0015"
+revision: str = "0017"
+down_revision: str | None = "0016"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
