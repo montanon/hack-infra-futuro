@@ -26,6 +26,8 @@ export const SCREENS: Screen[] = [
   {
     id: "similares",
     label: "Similares",
+    // The map is the consulta's input (HIF-46): it fills the screen edge to edge.
+    bleed: true,
     view: lazy(() =>
       import("@/features/similares").then((m) => ({ default: m.SimilaresScreen }))
     ),

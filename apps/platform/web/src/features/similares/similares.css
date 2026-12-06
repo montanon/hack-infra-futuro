@@ -1,0 +1,70 @@
+/* The similares consulta on the map (HIF-46): the map fills the screen, the tipología
+   selector floats top-left and the report slides over the right edge. */
+
+.similares-consulta {
+  position: absolute;
+  inset: 0;
+}
+
+.similares-consulta__controls {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 18rem;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-overlay);
+  backdrop-filter: blur(var(--blur-overlay)) saturate(1.4);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-sm);
+}
+
+.similares-consulta__controls label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-weight: var(--weight-medium);
+}
+
+.similares-consulta__controls input {
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: inherit;
+}
+
+.similares-consulta__hint,
+.similares-consulta__point {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.similares-consulta__controls [role="alert"] {
+  margin: 0;
+  color: var(--color-danger);
+  font-weight: var(--weight-medium);
+}
+
+.similares-consulta__controls [role="status"] {
+  margin: 0;
+}
+
+.similares-consulta__report {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 10;
+  width: min(var(--size-panel), 92%);
+  overflow-y: auto;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-overlay);
+  backdrop-filter: blur(var(--blur-overlay)) saturate(1.4);
+  box-shadow: var(--shadow-md);
+}

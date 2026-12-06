@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Marker, type Map as MaplibreMap } from "maplibre-gl";
 
 import type { SimilaresQuery, SimilaresResult } from "@/api/client";
+import { ChileMap } from "@/components/ChileMap";
 
 import { SimilaresReport } from "./SimilaresReport";
 
@@ -14,89 +16,81 @@ interface Props {
   load: (query: SimilaresQuery) => Promise<SimilaresResult>;
 }
 
-function parseNumber(raw: string): number | null {
-  const value = Number(raw);
-  return raw.trim() !== "" && Number.isFinite(value) ? value : null;
+interface Point {
+  lng: number;
+  lat: number;
+}
+
+function formatPoint(point: Point): string {
+  return `${point.lat.toFixed(4)}, ${point.lng.toFixed(4)}`;
 }
 
 /**
- * The consulta form: a point, a tipología, an optional comuna and an optional costo.
- * Submitting loads the report through the typed client; loading, error and empty are three
- * distinct screens.
+ * The consulta: the map is the input. A double-click on any point takes it as the consulta's
+ * location and fires the full prediction for it and the chosen tipología — there is no
+ * coordinate form. The point stays visibly marked, and another double-click redoes the
+ * consulta from the new point.
  */
 export function SimilaresConsulta({ load }: Props) {
-  const [lat, setLat] = useState("");
-  const [lon, setLon] = useState("");
+  const [map, setMap] = useState<MaplibreMap | null>(null);
   const [tipologia, setTipologia] = useState("");
-  const [comuna, setComuna] = useState("");
-  const [costo, setCosto] = useState("");
+  const [point, setPoint] = useState<Point | null>(null);
   const [state, setState] = useState<State>({ kind: "idle" });
 
-  const submit = (event: React.SyntheticEvent) => {
-    event.preventDefault();
-    const parsedLat = parseNumber(lat);
-    const parsedLon = parseNumber(lon);
-    if (parsedLat === null || parsedLon === null) {
-      setState({ kind: "error", message: "Latitud y longitud deben ser números." });
-      return;
-    }
-    if (tipologia.trim() === "") {
-      setState({ kind: "error", message: "La tipología es obligatoria." });
-      return;
-    }
-    const query: SimilaresQuery = {
-      lon: parsedLon,
-      lat: parsedLat,
-      letraTipologia: tipologia.trim(),
-    };
-    if (comuna.trim() !== "") query.comuna = comuna.trim();
-    const parsedCosto = parseNumber(costo);
-    if (parsedCosto !== null) query.inversionUs = parsedCosto;
-    setState({ kind: "loading" });
-    void load(query).then(
-      (report) => {
-        setState({ kind: "ready", report });
-      },
-      (err: unknown) => {
-        setState({
-          kind: "error",
-          message: err instanceof Error ? err.message : "Error al cargar el informe",
-        });
+  // The dblclick listener attaches once per map; it reads the live tipología and loader
+  // through refs so a keystroke never re-attaches it.
+  const tipologiaRef = useRef(tipologia);
+  const loadRef = useRef(load);
+  const markerRef = useRef<Marker | null>(null);
+  useEffect(() => {
+    tipologiaRef.current = tipologia;
+    loadRef.current = load;
+  });
+
+  useEffect(() => {
+    if (map === null) return;
+    // Here the double-click means consulta, not zoom.
+    map.doubleClickZoom.disable();
+    const onDblclick = (event: { lngLat: Point }) => {
+      const clicked = event.lngLat;
+      setPoint({ lng: clicked.lng, lat: clicked.lat });
+      const existing = markerRef.current;
+      if (existing === null) {
+        markerRef.current = new Marker().setLngLat(clicked).addTo(map);
+      } else {
+        existing.setLngLat(clicked);
       }
-    );
-  };
+      const letra = tipologiaRef.current.trim();
+      if (letra === "") {
+        setState({ kind: "error", message: "Elige una tipología antes de consultar un punto." });
+        return;
+      }
+      setState({ kind: "loading" });
+      void loadRef.current({ lon: clicked.lng, lat: clicked.lat, letraTipologia: letra }).then(
+        (report) => {
+          setState({ kind: "ready", report });
+        },
+        (err: unknown) => {
+          setState({
+            kind: "error",
+            message: err instanceof Error ? err.message : "Error al cargar el informe",
+          });
+        }
+      );
+    };
+    map.on("dblclick", onDblclick);
+    return () => {
+      map.off("dblclick", onDblclick);
+      map.doubleClickZoom.enable();
+      markerRef.current?.remove();
+      markerRef.current = null;
+    };
+  }, [map]);
 
   return (
     <div className="similares-consulta">
-      <form
-        onSubmit={submit}
-        aria-label="Consulta de proyectos similares"
-        className="similares-form"
-      >
-        <label>
-          Latitud
-          <input
-            name="lat"
-            inputMode="decimal"
-            value={lat}
-            onChange={(e) => {
-              setLat(e.target.value);
-            }}
-            placeholder="-33.44"
-          />
-        </label>
-        <label>
-          Longitud
-          <input
-            name="lon"
-            inputMode="decimal"
-            value={lon}
-            onChange={(e) => {
-              setLon(e.target.value);
-            }}
-            placeholder="-70.66"
-          />
-        </label>
+      <ChileMap onMapReady={setMap} />
+      <div className="similares-consulta__controls">
         <label>
           Tipología (letra)
           <input
@@ -108,35 +102,20 @@ export function SimilaresConsulta({ load }: Props) {
             placeholder="x.1"
           />
         </label>
-        <label>
-          Comuna (opcional)
-          <input
-            name="comuna"
-            value={comuna}
-            onChange={(e) => {
-              setComuna(e.target.value);
-            }}
-          />
-        </label>
-        <label>
-          Costo US$ (opcional)
-          <input
-            name="costo"
-            inputMode="decimal"
-            value={costo}
-            onChange={(e) => {
-              setCosto(e.target.value);
-            }}
-          />
-        </label>
-        <button type="submit" disabled={state.kind === "loading"}>
-          Consultar
-        </button>
-      </form>
-
-      {state.kind === "loading" && <p>Cargando informe…</p>}
-      {state.kind === "error" && <p role="alert">{state.message}</p>}
-      {state.kind === "ready" && <SimilaresReport report={state.report} />}
+        <p className="similares-consulta__hint">Doble clic en el mapa para consultar ese punto.</p>
+        {point !== null && (
+          <p className="similares-consulta__point" data-testid="punto-consulta">
+            Punto consultado: {formatPoint(point)}
+          </p>
+        )}
+        {state.kind === "loading" && <p role="status">Cargando informe…</p>}
+        {state.kind === "error" && <p role="alert">{state.message}</p>}
+      </div>
+      {state.kind === "ready" && (
+        <div className="similares-consulta__report">
+          <SimilaresReport report={state.report} />
+        </div>
+      )}
     </div>
   );
 }
