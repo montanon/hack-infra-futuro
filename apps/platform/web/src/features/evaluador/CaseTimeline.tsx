@@ -3,7 +3,14 @@ import { Badge, Card, EmptyState, Stack, Text } from "@hif/web/ui";
 import type { TimelineEntry } from "./data";
 import { actorLabel, eventLabel, stateLabel } from "./labels";
 
-const when = new Intl.DateTimeFormat("es-CL", { dateStyle: "medium", timeStyle: "short" });
+const recorded = new Intl.DateTimeFormat("es-CL", { dateStyle: "medium", timeStyle: "short" });
+const occurred = new Intl.DateTimeFormat("es-CL", { dateStyle: "medium" });
+
+/** When the step happened (a day, as e-SEIA dates it); when it was recorded if that is unknown. */
+const when = (entry: TimelineEntry) =>
+  entry.occurred_at === null
+    ? recorded.format(new Date(entry.recorded_at))
+    : occurred.format(new Date(entry.occurred_at));
 
 function title(entry: TimelineEntry) {
   switch (entry.kind) {
@@ -39,10 +46,7 @@ export function CaseTimeline({ entries }: { entries: readonly TimelineEntry[] })
                     {entry.inferred && <Badge tone="info">Inferido</Badge>}
                   </Stack>
                   <Text size="sm" tone="muted">
-                    {[
-                      entry.actor === null ? null : actorLabel(entry.actor),
-                      when.format(new Date(entry.recorded_at)),
-                    ]
+                    {[entry.actor === null ? null : actorLabel(entry.actor), when(entry)]
                       .filter(Boolean)
                       .join(" · ")}
                   </Text>

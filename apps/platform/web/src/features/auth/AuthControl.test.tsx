@@ -58,6 +58,15 @@ describe("AuthControl", () => {
     expect(tokenSource.set).toHaveBeenCalled();
   });
 
+  it("leaves the way in to the bar when the bar has its own (Ingresar)", async () => {
+    config.current = COGNITO;
+    vi.stubGlobal("fetch", vi.fn());
+    at("?code=abc&state=forged");
+    renderWithQuery(<AuthControl offerSignIn={false} />);
+    expect(await screen.findByText("No se pudo iniciar sesión")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Iniciar sesión" })).not.toBeInTheDocument();
+  });
+
   it("completes the sign-in on Cognito's redirect and shows who is signed in", async () => {
     config.current = COGNITO;
     // As if this tab had started the sign-in (the api module's storage format).
@@ -80,7 +89,7 @@ describe("AuthControl", () => {
     renderWithQuery(<AuthControl />);
 
     expect(await screen.findByText("operadora@example.com")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Cerrar sesión" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Salir" })).toBeInTheDocument();
     expect(window.location.search).toBe("?screen=mapa");
     expect(sessionStorage.getItem("hif.auth.tokens")).toContain('"accessToken":"a"');
   });

@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from hif_db.models import CaseEvent, SeiaCase
 from hif_db.repositories.cases import CaseListing, CaseRepository
+from platform_api.services import inbox
 from platform_api.services import seia_fsm_gen as fsm
 from platform_api.services.case_facts import KIND_FACTS, Window, guard_facts, legal_day, participation_closed
 from platform_api.services.notifications import fanout
@@ -158,10 +159,8 @@ def list_cases(
     project_id: int | None = None,
     mode: str | None = None,
 ) -> list[CaseListing]:
-    """Cases newest step first. With ``actor``, only those where the kernel gives that actor a rule
-    from the case's current state: the cases waiting on that role now. ``seia_id``, ``project_id``
-    and ``mode`` narrow to one expediente's cases, one project's and one kind of run."""
-    states = None if actor is None else {row.source.value for row in fsm.TABLE if row.actor is actor}
+    """Cases newest step first; with ``actor``, those waiting on it (``inbox``); the rest narrow."""
+    states = None if actor is None else {state.value for state in inbox.waiting_states(actor)}
     return CaseRepository(session).listing(
         states=states, limit=limit, seia_id=seia_id, project_id=project_id, mode=mode
     )

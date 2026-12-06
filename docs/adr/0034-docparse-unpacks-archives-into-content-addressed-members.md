@@ -3,6 +3,7 @@
 - Date: 2026-12-06
 - Linear: HIF-153
 
+- Accepted 2026-12-06 (HIF-186): implemented in `services/docparse/`, tested by `services/docparse/tests/test_unpack.py`.
 ## Context
 - **Archives are common and large.** e-SEIA expedientes in `data/seia` hold 28 ZIP and 11 RAR archives, about
   1.8 GB in all, with 1,027 entries (measured 2026-12-06). There are 309 PDFs, 266 JPEGs, 45 KMZ files,

@@ -27,14 +27,9 @@
 .demo-item .note { font-size: var(--text-sm); }
 .demo-tag { right: 110px; top: 78px; }
 /* Scene 8 */
-.close-line { top: 247px; height: 6px; border-radius: 3px; background: var(--c-yellow); box-shadow: 0 0 30px var(--c-yellow); opacity: 0; }
-.close-kicker { left: 110px; right: 110px; top: 300px; font-size: var(--text-md); color: var(--c-muted); text-align: center; }
+.close-kicker { left: 110px; right: 110px; top: 400px; font-size: var(--text-md); color: var(--c-muted); text-align: center; }
 .close-kicker b { color: var(--c-red); }
-.close-main { left: 160px; right: 160px; top: 390px; font-family: var(--font-display); font-weight: var(--weight-bold); font-size: 76px; line-height: 1.12; text-align: center; }
-.close-sub { left: 160px; right: 160px; top: 620px; font-size: var(--text-md); text-align: center; color: var(--c-muted); }
-.close-sub b { color: var(--c-green); }
-.close-ask { left: 360px; right: 360px; top: 770px; text-align: center; border-color: var(--c-yellow); padding: 22px 30px; }
-.close-ask-text { font-size: var(--text-lg); font-weight: var(--weight-bold); margin-top: 10px; line-height: 1.15; }
+.close-main { left: 160px; right: 160px; top: 490px; font-family: var(--font-display); font-weight: var(--weight-bold); font-size: 76px; line-height: 1.12; text-align: center; }
 
 /* benchmark */
 .bm-row { left: 110px; width: 1700px; height: 160px; }

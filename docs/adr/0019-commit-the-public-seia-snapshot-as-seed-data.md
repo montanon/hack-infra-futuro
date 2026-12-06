@@ -2,6 +2,7 @@
 - Status: Accepted
 - Date: 2026-12-06
 - Linear: HIF-26
+- Accepted 2026-12-06 (HIF-186): implemented in `data/seed/seia/`, documented in `docs/data/seia-seed.md`, checked by `tests/seed/test_seia_seed.py`.
 ## Context
 Both apps need the national SEIA project inventory (30,002 projects), one project's real polygons,
 the ArcGIS layer catalog and one expedition's timeline to build against. The files total about 75 MB
