@@ -147,6 +147,22 @@ describe("ChileMap", () => {
     expect(map.removed).toBe(false);
   });
 
+  it("never shows a debug camera readout, even after the camera moves", async () => {
+    render(<ChileMap />);
+    const map = lastMap();
+    act(() => {
+      map.emit("load");
+    });
+    act(() => {
+      map.emit("move");
+    });
+    // A frame for any coalesced listener to fire: the readout used to land on the next one.
+    await act(
+      () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    );
+    expect(screen.queryByTestId("camera-readout")).not.toBeInTheDocument();
+  });
+
   it("reads the camera back out after a move, so the invisible constrain can be seen", async () => {
     render(<ChileMap />);
     const map = lastMap();
