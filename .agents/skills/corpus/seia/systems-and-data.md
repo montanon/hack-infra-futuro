@@ -1,5 +1,5 @@
 # Systems, search and data
-- Sources: https://seia.sea.gob.cl/busqueda/buscarProyecto.php (form read in a browser, 2026-11-29), https://www.sea.gob.cl/soporte/preguntas-frecuentes-e-seia, https://www.sea.gob.cl/consulta-de-pertinencia, https://www.sea.gob.cl/documentacion/reportes, https://www.sea.gob.cl/documentacion/guias-y-criterios, https://www.sea.gob.cl/terminos-y-condiciones
+- Sources: https://seia.sea.gob.cl/busqueda/buscarProyecto.php (form read in a browser, 2026-11-29), https://www.sea.gob.cl/soporte/preguntas-frecuentes-e-seia, https://www.sea.gob.cl/consulta-de-pertinencia, https://www.sea.gob.cl/documentacion/reportes, https://www.sea.gob.cl/documentacion/guias-y-criterios, https://www.sea.gob.cl/terminos-y-condiciones, data/seed/seia/proyectos_seia.csv (SEA public inventory export 2026-12-02)
 - Last verified: 2026-12-06
 - Confidence: official
 
@@ -39,6 +39,23 @@ Form `POST https://seia.sea.gob.cl/busqueda/buscarProyectoResumen.php` with:
 | `sectores_economicos[]` | Sector | Agropecuario, Energía, Equipamiento, Forestal, Infraestructura de Transporte, Infraestructura Hidráulica, Infraestructura Portuaria, Inmobiliarios, Instalaciones fabriles varias, Minería, Pesca y Acuicultura, Planificación Territorial e Inmobiliarios en Zonas, Saneamiento Ambiental, Otros |
 | `razoningreso[]` | Route into the SEIA | SMA-approved compliance programme; court ruling; SMA requirement to enter; typology (DS 40 art. 3); voluntary; modification by cambios de consideración |
 | `id_tipoexpediente[]` | Typology (RSEIA art. 3 letters and legacy DS 95 types) | 209 options |
+
+**"No calificado" most likely means early termination** (second-hand: inferred from the
+SEA's public project inventory, `data/seed/seia/proyectos_seia.csv`, export of 2026-12-02,
+measured 2026-12-06; the SEA's pages give no definition):
+- **Counts:** 681 projects carry the status, 627 DIAs and 54 EIAs.
+- **Filing years:** none was filed before 2010 except one in 1999. Early termination
+  exists only since Ley 19.300 arts. 18 bis (DIA) and 15 bis (EIA), so the 1999 row predates
+  the mechanism: a legacy status or a data anomaly. The inference covers the other 680.
+- **Time from filing to the status date** (`FECHA_CALIFICACION`, from filing; the windows run
+  from admission, about 5 días hábiles later):
+  - DIAs: median 43 calendar days (p10 39, p90 49), about 30 días hábiles.
+  - EIAs: median 58 (p10 56, p90 85), about 40.
+  - The median cases sit at the early-termination windows, DIA 30 días and EIA 40
+    (`procedure.md`). The EIA tail (p90 85) runs past it, probably because of suspensions.
+- **What the model does with it** (second-hand): the case importer proposed in HIF-139 maps the
+  status to the kernel's `early_terminated`. Treat that as inferred until an SEA resolution on
+  one of these expedientes confirms it.
 
 **Not verified:** the results' columns and the expediente URL pattern (commonly
 `https://seia.sea.gob.cl/expediente/expediente.php?id_expediente=<id>`; confirm before
