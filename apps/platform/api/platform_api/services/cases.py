@@ -1,0 +1,173 @@
+"""The case service: the only code that changes a case's state, and only through the generated kernel
+(ADR-0018). Its protocol is the one HIF-96 model-checks (``specs/case_writer``):
+
+1. read the case (state, version) and take the kernel step on its facts plus the request's;
+2. in a savepoint, append the event with ``seq = version + 1``, then compare-and-set the case on the
+   version read; if another writer moved it first, nothing is kept and the caller gets a conflict;
+3. an idempotency key already recorded returns the first outcome instead of a second step.
+
+A rejected step changes nothing and is reported with the kernel's reason and legal source. The
+``clock`` actor is system-only: no request may fire it.
+"""
+
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
+
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from hif_db.models import CaseEvent, SeiaCase
+from hif_db.repositories.cases import CaseRepository
+from platform_api.services import seia_fsm_gen as fsm
+
+SYSTEM_ACTORS = frozenset({fsm.Actor.CLOCK})
+
+
+class CaseNotFoundError(LookupError):
+    """No case has this id; the API maps it to 404."""
+
+
+class SystemActorError(ValueError):
+    """A request named a system-only actor; the API maps it to 422."""
+
+
+class StaleCaseError(RuntimeError):
+    """Another writer moved the case first; the API maps it to 409 and the client reloads."""
+
+
+class StepRejectedError(Exception):
+    """The kernel rejects the step; the API maps it to 409 with the reason and the legal source."""
+
+    def __init__(self, rejection: fsm.Rejection) -> None:
+        super().__init__(rejection.reason)
+        self.rejection = rejection
+
+
+@dataclass(frozen=True)
+class EnabledEvent:
+    """An event the actor may fire from the case's state, and the facts still missing for it."""
+
+    event: fsm.Event
+    to_state: fsm.State
+    legal_source: str
+    missing_guards: tuple[str, ...]
+    inferred: bool
+
+
+def open_case(
+    session: Session,
+    *,
+    mode: str,
+    state: fsm.State = fsm.State.IDEA,
+    expediente_id: int | None = None,
+    project_id: int | None = None,
+    facts: Iterable[str] = (),
+) -> SeiaCase:
+    case = SeiaCase(
+        expediente_id=expediente_id,
+        project_id=project_id,
+        mode=mode,
+        state=state.value,
+        facts=sorted(set(facts)),
+        kernel_sha256=fsm.KERNEL_SHA256,
+    )
+    return CaseRepository(session).add_case(case)
+
+
+def get_case(session: Session, case_id: int) -> SeiaCase:
+    case = CaseRepository(session).get(case_id)
+    if case is None:
+        raise CaseNotFoundError(f"no case {case_id}")
+    return case
+
+
+def history(session: Session, case_id: int) -> Sequence[CaseEvent]:
+    return CaseRepository(session).history(case_id)
+
+
+def apply_event(
+    session: Session,
+    case_id: int,
+    event: fsm.Event,
+    actor: fsm.Actor,
+    *,
+    idempotency_key: str,
+    facts: Iterable[str] = (),
+    system: bool = False,
+    before_commit: Callable[[], None] | None = None,
+) -> SeiaCase:
+    """Take one kernel step on the case. ``system`` is set only by the app's own timers (the clock);
+    ``before_commit`` lets a test run a competing writer between the insert and the compare-and-set."""
+    if actor in SYSTEM_ACTORS and not system:
+        raise SystemActorError(f"{actor.value} is system-only and cannot be sent in a request")
+    repo = CaseRepository(session)
+    case = get_case(session, case_id)
+    if repo.by_key(case_id, idempotency_key) is not None:
+        return case
+    state = fsm.State(case.state)
+    result = fsm.step(state, event, actor, frozenset(case.facts) | frozenset(facts))
+    if isinstance(result, fsm.Rejection):
+        raise StepRejectedError(result)
+    version = case.version
+    try:
+        with session.begin_nested():
+            repo.append_event(
+                CaseEvent(
+                    case_id=case_id,
+                    seq=version + 1,
+                    kind="step",
+                    event=result.event.value,
+                    actor=result.actor.value,
+                    from_state=result.source.value,
+                    to_state=result.target.value,
+                    guards=list(result.guards),
+                    inferred=result.inferred,
+                    legal_source=result.legal_source,
+                    kernel_sha256=fsm.KERNEL_SHA256,
+                    idempotency_key=idempotency_key,
+                )
+            )
+            if before_commit is not None:
+                before_commit()
+            if not repo.compare_and_set(
+                case_id, expected_version=version, state=result.target.value, kernel_sha256=fsm.KERNEL_SHA256
+            ):
+                raise StaleCaseError(f"case {case_id} changed since version {version}; reload and retry")
+    except IntegrityError as exc:
+        # A concurrent writer took this seq or this key first (the unique keys of case_event).
+        if repo.by_key(case_id, idempotency_key) is not None:
+            return get_case(session, case_id)
+        raise StaleCaseError(f"case {case_id} changed since version {version}; reload and retry") from exc
+    session.commit()
+    session.refresh(case)
+    return case
+
+
+def enabled_events(state: fsm.State, actor: fsm.Actor, facts: Iterable[str] = ()) -> list[EnabledEvent]:
+    """The events ``actor`` has a rule for in ``state``, with the guard facts not yet among ``facts``."""
+    known = frozenset(facts)
+    return [
+        EnabledEvent(
+            event=row.event,
+            to_state=row.target,
+            legal_source=row.legal_source,
+            missing_guards=tuple(g for g in row.guards if g not in known),
+            inferred=row.inferred,
+        )
+        for row in fsm.TABLE
+        if row.source is state and row.actor is actor
+    ]
+
+
+def unknown_kernel_values(session: Session) -> list[str]:
+    """Stored states, events and actors the generated enums lack: the platform must not serve a case
+    whose history it cannot read (design §5.5)."""
+    members = {
+        "state": {s.value for s in fsm.State},
+        "event": {e.value for e in fsm.Event},
+        "actor": {a.value for a in fsm.Actor},
+    }
+    stored = CaseRepository(session).stored_kernel_values()
+    return [
+        f"{kind} {value!r}" for kind in ("state", "event", "actor") for value in sorted(stored[kind] - members[kind])
+    ]

@@ -20,3 +20,33 @@ export async function createItem(name: string): Promise<Item> {
   if (error) throw new Error("Could not create the item");
   return data;
 }
+
+export type Case = components["schemas"]["CaseOut"];
+export type CaseEventRequest = components["schemas"]["CaseEventIn"];
+export type StepRejected = components["schemas"]["StepRejectedOut"];
+
+/** A case's state, its history, and (with `actor`) the events that actor may fire now. */
+export async function getCase(caseId: number, actor?: CaseEventRequest["actor"]): Promise<Case> {
+  const { data, error } = await api.GET("/api/cases/{case_id}", {
+    params: { path: { case_id: caseId }, query: actor ? { actor } : {} },
+  });
+  if (error !== undefined || data === undefined)
+    throw new Error(`Could not load case ${String(caseId)}`);
+  return data;
+}
+
+/** One kernel step. A 409 resolves to the kernel's reason and legal source instead of throwing. */
+export async function applyCaseEvent(
+  caseId: number,
+  request: CaseEventRequest
+): Promise<{ ok: true; case: Case } | { ok: false; rejected: StepRejected }> {
+  const { data, error, response } = await api.POST("/api/cases/{case_id}/events", {
+    params: { path: { case_id: caseId } },
+    body: request,
+  });
+  if (response.status === 409) return { ok: false, rejected: error as StepRejected };
+  if (data === undefined)
+    throw new Error(`Could not apply ${request.event} to case ${String(caseId)}`);
+  return { ok: true, case: data };
+  throw new Error(`Could not apply ${request.event} to case ${String(caseId)}`);
+}

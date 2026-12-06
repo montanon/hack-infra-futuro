@@ -5,6 +5,8 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from platform_api.services.seia_fsm_gen import Actor, Event, State
+
 
 class ItemCreate(BaseModel):
     # Trim before the length check, so what is validated is what is stored.
@@ -82,3 +84,53 @@ class ProjectOut(BaseModel):
     expedientes: list[ExpedienteOut] = Field(description="Newest filing first.")
     comunas: list[ComunaOut] = Field(description="The comunas its expedientes list, by CUT.")
     regions: list[RegionOut] = Field(description="The regions of those comunas, by code.")
+class CaseEventIn(BaseModel):
+    """One step requested on a case. ``facts`` add to the case's standing guard facts for this step."""
+
+    event: Event
+    actor: Actor
+    idempotency_key: str = Field(min_length=1, max_length=200)
+    facts: list[str] = Field(default_factory=list, max_length=50)
+
+
+class CaseEventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    seq: int
+    kind: str
+    event: str | None
+    actor: str | None
+    from_state: str
+    to_state: str | None
+    legal_source: str | None
+    guards: list[str]
+    inferred: bool
+    kernel_sha256: str
+    recorded_at: datetime
+
+
+class EnabledEventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    event: Event
+    to_state: State
+    legal_source: str
+    missing_guards: list[str]
+    inferred: bool
+
+
+class CaseOut(BaseModel):
+    id: int
+    state: State
+    version: int
+    facts: list[str]
+    kernel_sha256: str
+    history: list[CaseEventOut]
+    enabled: list[EnabledEventOut]
+
+
+class StepRejectedOut(BaseModel):
+    """Why the kernel refuses the step, and the rule that says so (null: no rule has this event here)."""
+
+    reason: str
+    legal_source: str | None
