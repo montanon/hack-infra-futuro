@@ -1,0 +1,23 @@
+/*
+ * The one layout breakpoint, 900 px (56.25rem). A media query cannot read a custom property,
+ * so, like tokens.css, this file holds a literal; every other stylesheet stays tokens only.
+ */
+@media (width < 56.25rem) {
+  .hif-two-column[data-rail="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Hidden from sight only: screen readers keep the full list, the compact line is aria-hidden. */
+  .hif-stepper__list {
+    position: absolute;
+    width: var(--border-width);
+    height: var(--border-width);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .hif-stepper__compact {
+    display: block;
+  }
+}

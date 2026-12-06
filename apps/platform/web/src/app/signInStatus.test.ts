@@ -15,9 +15,18 @@ const config: CognitoConfig = {
 const signedIn: Session = { kind: "signedIn", config, email: "persona@example.org" };
 
 describe("signInStatus", () => {
-  it("is signed in once a role is known, whatever the session says", () => {
+  it("is signed in once a role is known, with the email to greet them by", () => {
     expect(signInStatus(signedIn, { status: "known", groups: ["vecino"] }, "vecino")).toEqual({
       kind: "signedIn",
+      email: "persona@example.org",
+    });
+  });
+
+  it("greets a demo role by the dev user's email", () => {
+    const dev: Session = { kind: "dev", email: "dev@example.org" };
+    expect(signInStatus(dev, { status: "known", groups: [] }, "titular")).toEqual({
+      kind: "signedIn",
+      email: "dev@example.org",
     });
   });
 
