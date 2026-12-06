@@ -256,6 +256,30 @@ class StepRejectedOut(BaseModel):
     legal_source: str | None
 
 
+class SimulationIn(BaseModel):
+    """Fork a real expediente (a replay case) after one of its steps into a new simulation."""
+
+    replay_case_id: int = Field(ge=1, le=2**63 - 1)
+    upto_seq: int = Field(ge=1, le=2**31 - 1, description="The replay's last step the simulation takes.")
+
+
+class SimulationOut(BaseModel):
+    """The new simulation case, at the replay's state after ``upto_seq``."""
+
+    id: int
+    state: State
+    replay_case_id: int
+    upto_seq: int
+
+
+class SimulationRejectedOut(BaseModel):
+    """The replay's step the kernel refuses on the fork, why (in Spanish) and the rule that says so."""
+
+    step: int
+    reason: str
+    legal_source: str | None
+
+
 class SpeechIn(BaseModel):
     """Text to read aloud. The character cap (``ELEVENLABS_MAX_CHARS``) is checked by the service."""
 
