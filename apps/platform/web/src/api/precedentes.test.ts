@@ -41,6 +41,39 @@ describe("reviewField", () => {
     expect(await request.json()).toEqual({ theme: "normativa", text: "Mi texto" });
   });
 
+  it("forwards optional project metadata and omits blank fields", async () => {
+    answer(200, { findings: [], model: null, reason: "sin_precedentes" });
+
+    await reviewField("normativa", "Mi texto", {
+      tipologia: " c ",
+      comuna: "Antofagasta",
+      instrumento: "EIA",
+    });
+    const first = fetch.mock.lastCall?.[0];
+    if (first === undefined) throw new Error("the client sent no request");
+    expect(await first.json()).toEqual({
+      theme: "normativa",
+      text: "Mi texto",
+      tipologia: "c",
+      comuna: "Antofagasta",
+      instrumento: "EIA",
+    });
+
+    answer(200, { findings: [], model: null, reason: "sin_precedentes" });
+    await reviewField("normativa", "Mi texto", {
+      tipologia: "   ",
+      comuna: "",
+      instrumento: "DIA",
+    });
+    const second = fetch.mock.lastCall?.[0];
+    if (second === undefined) throw new Error("the client sent no request");
+    expect(await second.json()).toEqual({
+      theme: "normativa",
+      text: "Mi texto",
+      instrumento: "DIA",
+    });
+  });
+
   it("throws instead of returning an empty review when the agent returns nothing usable", async () => {
     answer(502, { detail: "El agente no devolvió observaciones utilizables" });
 

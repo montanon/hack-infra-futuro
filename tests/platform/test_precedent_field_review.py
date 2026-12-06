@@ -13,7 +13,9 @@ import httpx2
 import pytest
 from fastapi.testclient import TestClient
 from pydantic_ai.models import create_async_httpx2_client
+from sqlalchemy.orm import Session
 
+from hif_db.service import read_session
 from hif_similares.themes import Theme
 from platform_api.api.auth import get_authenticator
 from platform_api.api.llm import get_velum_client
@@ -57,12 +59,15 @@ def post(
     handler: Handler | Callable[[httpx2.Request], Coroutine[None, None, httpx2.Response]],
     body: dict[str, object],
     authenticator: object | None = None,
+    *,
+    session: Session | None = None,
 ) -> httpx2.Response:
     app = create_app(worker=False)
     app.dependency_overrides[get_velum_client] = lambda: create_async_httpx2_client(
         transport=httpx2.MockTransport(handler)
     )
     app.dependency_overrides[get_authenticator] = lambda: authenticator or DevAuthenticator(email="dev@localhost")
+    app.dependency_overrides[read_session] = lambda: session
     with TestClient(app) as http:
         return http.post(PATH, json=body)
 
