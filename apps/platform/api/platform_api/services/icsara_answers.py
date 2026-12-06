@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from hif_db.repositories.icsara_answers import IcsaraAnswers
 from hif_db.repositories.icsara_reads import IcsaraWithObservations
 from platform_api.services import cases, icsara
+from platform_api.services import seia_fsm_gen as fsm
 
 MAX_ANSWER = 20_000  # characters; an Adenda answer is a few paragraphs, its annexes go in the PDF
 READ_ONLY_MODE = "replay"
@@ -23,6 +24,14 @@ class IcsaraNotOnCaseError(LookupError):
 
 class CaseReadOnlyError(Exception):
     """A real expediente's replay: nobody answers on it."""
+
+
+ANSWERING = frozenset({fsm.State.AWAITING_ADENDA})
+"""The states the titular answers in: an ICSARA (or a complementario, the same state) awaits the Adenda."""
+
+
+class AnswersClosedError(Exception):
+    """The case does not await an Adenda (no ICSARA yet, the Adenda filed, or past it): answers are history."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,6 +61,8 @@ def save(
     """Save the answer (``None`` when blank text cleared it)."""
     if cases.get_case(session, case_id).mode == READ_ONLY_MODE:
         raise CaseReadOnlyError("El expediente real es de solo lectura")
+    if cases.lock_case(session, case_id).state not in ANSWERING:  # no file_adenda commits before this save
+        raise AnswersClosedError("El caso no está esperando la Adenda: el ICSARA ya no recibe respuestas")
     found = _round(session, case_id, icsara_id)
     if observation_id not in {o.id for o in found.observations}:
         raise IcsaraNotOnCaseError(f"La observación {observation_id} no es del ICSARA {icsara_id}")
