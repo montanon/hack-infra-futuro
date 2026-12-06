@@ -10,7 +10,6 @@ from sqlmodel import col
 
 from hif_db import spatial
 from hif_db.models import Expediente, ParticipationProcess, Project
-from hif_db.models.project import LOCATION_QUALITIES
 from platform_api.services import cases
 from platform_api.services.seia_fsm_gen import State
 from scripts.demo_check import counts
@@ -45,12 +44,6 @@ def _import_case(session: Session, expediente: Expediente) -> None:
     )
 
 
-# Until HIF-144 (#135) is in this branch's base, the database has no offshore grade to store.
-NEEDS_OFFSHORE = pytest.mark.skipif(
-    "offshore" not in LOCATION_QUALITIES, reason="needs the offshore location grade of HIF-144 (#135)"
-)
-
-
 @pytest.fixture
 def built(session: Session, tmp_path: Path) -> Session:
     """A demo database as ``make demo-up`` leaves it, at the test's size, but with no point at sea."""
@@ -64,7 +57,6 @@ def _wrong(session: Session, today: date = TODAY) -> list[str]:
     return [c.what for c in counts(session, today) if not c.ok]
 
 
-@NEEDS_OFFSHORE
 def test_a_built_demo_database_passes(built: Session) -> None:
     _expediente(built, 2, "offshore")
 
@@ -76,8 +68,11 @@ def test_a_built_demo_database_passes(built: Session) -> None:
     assert by_what["imported cases"] == 1  # the demos' replay cases have steps, so they are not counted
 
 
-def test_an_empty_database_fails_on_every_count(session: Session) -> None:
-    assert len(_wrong(session)) == len(counts(session, TODAY)) == 3 + 3 * 4
+def test_an_empty_database_fails_on_every_count_but_the_missing_cases(session: Session) -> None:
+    # 16 counts: the map 2, imported cases 2, each demo 3. An empty database is missing no case.
+    assert len(counts(session, TODAY)) == 2 + 2 + 3 * 4
+    assert "expedientes in an end state with no case" not in _wrong(session)
+    assert len(_wrong(session)) == 15
 
 
 def test_no_offshore_points_means_the_snapshot_came_before_the_territory(built: Session) -> None:
@@ -102,3 +97,11 @@ def test_a_window_that_has_not_opened_yet_is_not_open(built: Session) -> None:
     )
 
     assert "kimal: open PAC windows on the simulation" in _wrong(built)
+
+
+def test_an_end_state_expediente_left_without_a_case_fails(built: Session) -> None:
+    left = _expediente(built, 3, "surveyed")
+    left.listing_status = "Aprobado"
+    built.flush()
+
+    assert _wrong(built) == ["points left off the map as offshore", "expedientes in an end state with no case"]

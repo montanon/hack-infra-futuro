@@ -9,7 +9,7 @@ It reads the database and changes nothing.
   offshore. Zero offshore means the snapshot was imported before the territory, so the map is drawing points
   that lie at sea (HIF-144).
 - **Imported cases:** replay cases opened from the snapshot's status, with no kernel step, outside the
-  benchmark expedientes (``make import-cases``).
+  benchmark expedientes, and none missing: every expediente in a kernel end state has a case (``make import-cases``).
 - **Each demo:** its replay case, its current simulation, and an open PAC window on that simulation today
   (``make seed-demos``; ``make demo-reset`` when a simulation has moved on).
 """
@@ -29,6 +29,7 @@ from hif_db.repositories.project import SURVEYED
 from hif_db.service import DatabaseService
 from platform_api.services import cases
 from scripts.seia_replay.demos import DEMOS, current_simulation
+from scripts.seia_replay.import_cases import END_STATES, RESERVED
 from scripts.seia_replay.seed import MODE
 
 SANTIAGO = ZoneInfo("America/Santiago")
@@ -47,7 +48,7 @@ class Count:
 
 def counts(session: Session, today: date) -> list[Count]:
     """Every count the demo needs, in the order ``demo-up`` builds them."""
-    return [*_map(session), _imported(session), *(c for slug in DEMOS for c in _demo(session, slug, today))]
+    return [*_map(session), *_imported(session), *(c for slug in DEMOS for c in _demo(session, slug, today))]
 
 
 def _map(session: Session) -> Iterator[Count]:
@@ -70,16 +71,27 @@ def _map(session: Session) -> Iterator[Count]:
     )
 
 
-def _imported(session: Session) -> Count:
-    benchmarks = [int(seia_id) for seia_id in DEMOS.values()]
+def _imported(session: Session) -> Iterator[Count]:
     stepped = exists().where(col(CaseEvent.case_id) == col(SeiaCase.id), col(CaseEvent.kind) == "step")
     found = session.scalar(
         select(func.count())
         .select_from(SeiaCase)
         .join(Expediente, col(Expediente.id) == col(SeiaCase.expediente_id))
-        .where(col(SeiaCase.mode) == MODE, ~stepped, col(Expediente.seia_id).not_in(benchmarks))
+        .where(col(SeiaCase.mode) == MODE, ~stepped, col(Expediente.seia_id).not_in(RESERVED))
     )
-    return Count("imported cases", found or 0, bool(found), "make import-cases")
+    yield Count("imported cases", found or 0, bool(found), "make import-cases")
+    # Exact, not a floor: a run cut short after some batches leaves expedientes in an end state with no case.
+    missing = session.scalar(
+        select(func.count())
+        .select_from(Expediente)
+        .where(
+            col(Expediente.origin) == "seia",
+            col(Expediente.listing_status).in_(list(END_STATES)),
+            col(Expediente.seia_id).not_in(RESERVED),
+            ~exists().where(col(SeiaCase.expediente_id) == col(Expediente.id)),
+        )
+    )
+    yield Count("expedientes in an end state with no case", missing or 0, not missing, "make import-cases")
 
 
 def _demo(session: Session, slug: str, today: date) -> Iterator[Count]:
