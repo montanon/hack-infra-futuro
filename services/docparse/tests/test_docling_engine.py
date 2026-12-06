@@ -115,3 +115,26 @@ def test_damaged_pdf_is_unparseable(engine, tmp_path: Path) -> None:  # type: ig
     path.write_bytes(b"%PDF-1.4\n garbage without objects")
     with pytest.raises(UnparseableError):
         engine.parse(path, ParseOptions(max_pages=10, include_document=False))
+
+
+def test_a_paragraph_across_a_page_break_is_split_by_page(engine, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+    """docling merges a paragraph that continues on the next page into one item on its first page; each page
+    must still carry its own words, or a citation to page 2 points at text stored under page 1."""
+    path = tmp_path / "para.pdf"
+    path.write_bytes(
+        text_pdf(
+            [
+                ["El titular presenta la DIA", "del proyecto en la comuna"],
+                ["de Antofagasta, region de", "Antofagasta, y declara"],
+                ["que cumple la normativa."],
+            ]
+        )
+    )
+    pages = engine.parse(path, ParseOptions())["pages"]
+    assert [p["text"] for p in pages] == [
+        "El titular presenta la DIA del proyecto en la comuna",
+        "de Antofagasta, region de Antofagasta, y declara",
+        "que cumple la normativa.",
+    ]
+    assert "de Antofagasta" in pages[1]["markdown"]
+    assert "Antofagasta" not in pages[0]["markdown"]

@@ -50,6 +50,8 @@ A failure is never an empty 200. Every error body is `{"error": code, "detail": 
 
 Each page carries `text`, `markdown`, `ocr` (some of its text came from OCR) and `ocr_confidence` (the mean, 0-1, or
 `null`). `page_count` is the whole file's, whatever window was parsed; `truncated` says pages follow the window.
+A paragraph that runs across a page break is split, so each page carries only its own words. Blank pages
+are kept, with empty text.
 
 A `ParseResult` is identified by `(source.sha256, engine, config_sha256)`. Store it; do not expect byte-identical
 text from another machine or engine version.

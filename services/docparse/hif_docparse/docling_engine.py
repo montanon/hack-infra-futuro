@@ -111,6 +111,7 @@ class DoclingEngine:
         if result.status not in {ConversionStatus.SUCCESS, ConversionStatus.PARTIAL_SUCCESS}:
             raise UnparseableError(f"docling could not convert the document ({result.status.value})")
         document = result.document
+        _split_across_pages(document)
         numbers = sorted(document.pages)
         if numbers:
             ocr = _ocr_by_page(result.pages)
@@ -165,6 +166,30 @@ def _pdf_page_count(path: Path) -> int:
         return len(pdf)
     finally:
         pdf.close()
+
+
+def _split_across_pages(document: Any) -> None:
+    """Give each page its own words. docling's reading order merges a paragraph that continues on the next page
+    into one item, exported under its first page; its provenance keeps one character span per page. Split such
+    an item into one item per span, in place and in reading order. Spans that are out of order or outside the
+    text are left as docling made them."""
+    for item in [text for text in document.texts if len(text.prov) > 1]:
+        whole: str = item.text
+        provs = list(item.prov)
+        spans = [prov.charspan for prov in provs]
+        ends = [0, *(end for _, end in spans)]
+        if any(start < ends[i] or end < start or end > len(whole) for i, (start, end) in enumerate(spans)):
+            continue
+        item.text = item.orig = whole[spans[0][0] : spans[0][1]]
+        item.prov = [provs[0]]
+        previous = item
+        for prov, (start, end) in zip(provs[1:], spans[1:], strict=True):
+            piece = item.model_copy(deep=True)
+            piece.text = piece.orig = whole[start:end]
+            piece.prov = [prov]
+            piece.children = []
+            document.insert_item_after_sibling(new_item=piece, sibling=previous)
+            previous = piece
 
 
 def _ocr_by_page(pages: list[Any]) -> dict[int, float]:
