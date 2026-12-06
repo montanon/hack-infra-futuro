@@ -41,6 +41,7 @@ function dataset(partial: Partial<ProjectDataset> = {}): ProjectDataset {
     scope: "Proyectos con información de localización validada",
     attribution: "Servicio de Evaluación Ambiental, e-SEIA · Superintendencia del Medio Ambiente",
     captured: "2026-12-05",
+    locationSuspectCount: 0,
     ...partial,
   };
 }
@@ -111,6 +112,23 @@ describe("ProjectOverlay — the three states", () => {
     expect(source).toHaveTextContent("Servicio de Evaluación Ambiental");
     expect(source).toHaveTextContent("2026-12-05");
     expect(screen.getByText(/información de localización validada/)).toBeInTheDocument();
+  });
+
+  it("discloses how many projects are hidden pending location verification", async () => {
+    loadProjectDataset.mockResolvedValue(dataset({ locationSuspectCount: 27 }));
+    render(<ProjectOverlay map={makeMap() as never} onSelect={vi.fn()} />);
+
+    expect(
+      await screen.findByText(/27 proyectos con ubicación por verificar no se muestran/)
+    ).toBeInTheDocument();
+  });
+
+  it("says nothing about verification when every location is trusted", async () => {
+    loadProjectDataset.mockResolvedValue(dataset());
+    render(<ProjectOverlay map={makeMap() as never} onSelect={vi.fn()} />);
+
+    await screen.findByTestId("data-source");
+    expect(screen.queryByText(/ubicación por verificar/)).not.toBeInTheDocument();
   });
 
   it("lands the year range on the span of whatever loaded", async () => {
