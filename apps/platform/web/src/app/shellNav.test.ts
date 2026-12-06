@@ -74,8 +74,8 @@ describe("the application bar", () => {
     [
       "titular",
       "titular",
-      ["Mis proyectos", "Nuevo ingreso", "Prueba ciega", "Mapa"],
-      ["titular", "nuevo-ingreso", "prueba-ciega", "mapa"],
+      ["Mis proyectos", "Nuevo ingreso", "Mapa"],
+      ["titular", "nuevo-ingreso", "mapa"],
     ],
     [
       "evaluador",
@@ -92,6 +92,12 @@ describe("the application bar", () => {
       expect(b.home).toBe(home);
       expect(b.link).toEqual({ id: "inicio", label: "Sitio público", leavesRole: true });
     }
+  });
+
+  it("frames prueba-ciega, reached by address, in the titular's application without a tab", () => {
+    const b = bar("titular", "prueba-ciega");
+    expect(b.kind).toBe("app");
+    expect(ids(b)).not.toContain("prueba-ciega");
   });
 
   it("frames vista-actores as the evaluador's application", () => {

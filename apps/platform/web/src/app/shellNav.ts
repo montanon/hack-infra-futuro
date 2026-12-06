@@ -41,7 +41,7 @@ export function shellBar(
   const current = visible.find((s) => s.id === currentId);
   const item = (s: Screen) => ({ id: s.id, label: s.label });
   if (role !== null && current !== undefined && inApp(current)) {
-    const own = visible.filter((s) => s.roles?.includes(role) === true);
+    const own = visible.filter((s) => s.roles?.includes(role) === true && s.bar !== "none");
     const shared = visible.filter((s) => s.roles === undefined && s.bar === "both");
     return {
       kind: "app",
