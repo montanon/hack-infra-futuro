@@ -21,7 +21,7 @@ from platform_api.services.seia_fsm_gen import Actor, Event, State
 from scripts.seia_replay import demos
 from scripts.seia_replay.demos import DEMOS, current_simulation, seed_demo
 from scripts.seia_replay.replay import CASES, Outcome
-from scripts.seia_replay.seed import GOLD, SIMULATION_DAYS, SIMULATIONS, SeedError, gold_key, is_icsara
+from scripts.seia_replay.seed import GOLD, SIMULATION_DAYS, SIMULATIONS, SeedError, SeedReport, gold_key, is_icsara
 from tests.seia_replay.test_replay import DIA_HAPPY, EIA_TO_RCA, row, write_manifest
 
 TODAY = date(2026, 12, 6)
@@ -265,3 +265,32 @@ def test_a_missing_record_fails_its_demo_and_the_others_still_seed(
     out, err = capsys.readouterr()
     assert err.startswith("cerrillos: ")
     assert [line.split(":")[0] for line in out.splitlines()] == ["kimal", "st5", "edcscl11"]
+
+
+def test_a_case_the_kernel_cannot_replay_fails_its_demo_and_the_others_still_seed(
+    session: Session,
+    data: Path,
+    stored: dict[str, Expediente],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    seed = demos.seed_demo
+
+    def stale_st5(s: Session, d: Path, slug: str, *, reset: bool = False) -> SeedReport:
+        if slug == "st5":
+            raise cases.StaleCaseError("case moved under the seed")
+        return seed(s, d, slug, reset=reset)
+
+    class OneSession:
+        @contextmanager
+        def transaction(self) -> Iterator[Session]:
+            with session.begin_nested():
+                yield session
+
+    monkeypatch.setattr(demos, "DatabaseService", OneSession)
+    monkeypatch.setattr(demos, "seed_demo", stale_st5)
+
+    assert demos.main(["--data", str(data)]) == 2
+    out, err = capsys.readouterr()
+    assert err.startswith("st5: the stored replay case cannot take this record")
+    assert [line.split(":")[0] for line in out.splitlines()] == ["kimal", "cerrillos", "edcscl11"]
