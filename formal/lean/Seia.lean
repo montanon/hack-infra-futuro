@@ -7,3 +7,5 @@ import Seia.Phase4
 import Seia.Phase5
 import Seia.Table
 import Seia.Proofs
+import Seia.Calendar
+import Seia.ClockProofs

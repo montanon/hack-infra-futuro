@@ -3,7 +3,7 @@
 // breaks the contract fails `npm run typecheck` instead of failing at runtime.
 import createClient from "openapi-fetch";
 
-import type { components, paths } from "./schema.gen";
+import type { components, operations, paths } from "./schema.gen";
 
 export type Item = components["schemas"]["ItemOut"];
 export type Me = components["schemas"]["MeOut"];
@@ -98,27 +98,24 @@ export async function applyCaseEvent(
   return { ok: true, case: data };
 }
 
-export type NearbyProject = components["schemas"]["NearbyProjectOut"];
 export type Project = components["schemas"]["ProjectOut"];
+export type MapProjects = components["schemas"]["MapProjectsOut"];
+export type MapProject = components["schemas"]["MapProjectOut"];
 
-/** A point on the map, in degrees (WGS84). */
-export interface Point {
-  lon: number;
-  lat: number;
+/** A box on the map, in degrees (WGS84): west < east, south < north. */
+export interface Box {
+  west: number;
+  south: number;
+  east: number;
+  north: number;
 }
 
-/** Projects within `radiusM` metres of the point, nearest first (HIF-81). */
-export async function listProjectsNear(
-  here: Point,
-  radiusM: number,
-  limit: number
-): Promise<NearbyProject[]> {
-  const { data } = await api.GET("/api/projects", {
-    params: { query: { lon: here.lon, lat: here.lat, radius_m: radiusM, limit } },
-  });
+/** The projects inside the box, one point each, and whether the API's limit cut the list (HIF-131). */
+export async function listMapProjects(box: Box): Promise<MapProjects> {
+  const { data } = await api.GET("/api/map/projects", { params: { query: { ...box } } });
   // Test data, not error: a failure with an empty body (a proxy with no API behind it) has an
   // empty, falsy error.
-  if (data === undefined) throw new Error("No se pudieron cargar los proyectos cercanos.");
+  if (data === undefined) throw new Error("No se pudieron cargar los proyectos del mapa.");
   return data;
 }
 
@@ -134,4 +131,117 @@ export async function getProject(id: number): Promise<Project> {
     );
   }
   return data;
+}
+
+export type Icsara = components["schemas"]["IcsaraOut"];
+export type CaseDocument = components["schemas"]["CaseDocumentOut"];
+export type CaseDocumentKind = CaseDocument["kind"];
+
+/** Every ICSARA of the case, newest first, each with its observations (HIF-142). */
+export async function listCaseIcsaras(caseId: number): Promise<Icsara[]> {
+  const { data } = await api.GET("/api/cases/{case_id}/icsara", {
+    params: { path: { case_id: caseId } },
+  });
+  if (data === undefined) throw new Error("No se pudieron cargar las observaciones del ICSARA.");
+  return data;
+}
+
+/** The documents uploaded to the case through the platform, newest first (HIF-142). */
+export async function listCaseDocuments(caseId: number): Promise<CaseDocument[]> {
+  const { data } = await api.GET("/api/cases/{case_id}/documents", {
+    params: { path: { case_id: caseId } },
+  });
+  if (data === undefined) throw new Error("No se pudieron cargar los documentos del caso.");
+  return data;
+}
+
+const UPLOAD_ERRORS: Record<number, string> = {
+  404: "Este caso ya no existe.",
+  413: "El archivo pesa más de 200 MB.",
+  415: "El archivo no es un PDF.",
+  422: "El archivo está vacío.",
+  503: "El almacenamiento de documentos no está disponible.",
+};
+
+/** Upload one PDF to the case; the body is the file itself. It never moves the case (HIF-142). */
+export async function uploadCaseDocument(
+  caseId: number,
+  file: Blob,
+  name: string,
+  kind: CaseDocumentKind
+): Promise<CaseDocument> {
+  const { data, response } = await api.POST("/api/cases/{case_id}/documents", {
+    params: { path: { case_id: caseId }, query: { name, kind } },
+    // The schema types a binary body as a string; the file itself is what is sent.
+    body: "",
+    bodySerializer: () => file,
+    headers: { "Content-Type": "application/pdf" },
+  });
+  if (data === undefined) {
+    throw new Error(UPLOAD_ERRORS[response.status] ?? "No se pudo subir el documento.");
+  }
+  return data;
+}
+
+export type CaseSummary = components["schemas"]["CaseSummaryOut"];
+
+export type CaseFilters = NonNullable<operations["listCases"]["parameters"]["query"]>;
+
+/**
+ * Cases, newest step first (HIF-139). `actor`: only those where that actor has a move from the
+ * current state, what is waiting on them; `seia_id`, `project_id` and `mode` narrow to one
+ * expediente, one project or one kind of run. `limit` defaults to 50.
+ */
+export async function listCases(filters: CaseFilters): Promise<CaseSummary[]> {
+  const { data } = await api.GET("/api/cases", { params: { query: { limit: 50, ...filters } } });
+  if (data === undefined) throw new Error("No se pudieron cargar los casos.");
+  return data;
+}
+
+// Notifications (HIF-117/119): the signed-in user's inbox, follows and profile.
+export type Notice = components["schemas"]["NotificationOut"];
+
+export async function syncProfile(): Promise<void> {
+  const { response } = await api.PUT("/api/me/profile");
+  if (!response.ok) throw new Error("Could not sync the profile");
+}
+
+export async function listNotices(limit = 30): Promise<Notice[]> {
+  const { data } = await api.GET("/api/notifications", { params: { query: { limit } } });
+  if (data === undefined) throw new Error("Could not load notifications");
+  return data;
+}
+
+export async function unreadCount(): Promise<number> {
+  const { data } = await api.GET("/api/notifications/unread-count");
+  if (data === undefined) throw new Error("Could not load the unread count");
+  return data.unread;
+}
+
+export async function markNoticeRead(id: number): Promise<void> {
+  const { response } = await api.POST("/api/notifications/{notice_id}/read", {
+    params: { path: { notice_id: id } },
+  });
+  if (!response.ok) throw new Error("Could not mark the notice read");
+}
+
+export async function markAllNoticesRead(): Promise<void> {
+  const { response } = await api.POST("/api/notifications/read-all");
+  if (!response.ok) throw new Error("Could not mark the notices read");
+}
+
+export async function isFollowingCase(caseId: number): Promise<boolean> {
+  const { data } = await api.GET("/api/cases/{case_id}/follow", {
+    params: { path: { case_id: caseId } },
+  });
+  if (data === undefined) throw new Error("Could not load the follow state");
+  return data.following;
+}
+
+export async function setFollowingCase(caseId: number, following: boolean): Promise<void> {
+  const params = { params: { path: { case_id: caseId } } };
+  const { response } = following
+    ? await api.PUT("/api/cases/{case_id}/follow", params)
+    : await api.DELETE("/api/cases/{case_id}/follow", params);
+  if (!response.ok) throw new Error("Could not change the follow state");
 }

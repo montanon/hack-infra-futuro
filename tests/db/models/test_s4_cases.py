@@ -147,6 +147,9 @@ def test_a_stale_write_updates_no_row(session: Session, case: SeiaCase) -> None:
         return int(result.rowcount)  # type: ignore[attr-defined]  # CursorResult of an UPDATE has rowcount
 
     target = next(s for s in State if s != State.IDEA)
+    # The event row comes first: Postgres refuses a state change without it (HIF-106).
+    session.add(event(case, 1, to_state=target))
+    session.flush()
     assert compare_and_set(0, State.IDEA, target) == 1
     assert compare_and_set(0, State.IDEA, target) == 0  # same expected version: stale
     assert compare_and_set(1, State.IDEA, target) == 0  # right version, wrong state: stale

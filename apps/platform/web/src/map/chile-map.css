@@ -1,6 +1,6 @@
-/* Fullscreen flyable Chile map (ICK-13). The canvas fills the viewport; status
-   overlays and the "Fly Chile" control float above it. */
-
+/* Fullscreen flyable Chile map (ICK-13). The canvas fills the viewport; the panels around it
+   float above it. The basemap stays dark; the panels use the shared light surface and read only
+   tokens from @hif/web/styles.css (docs/design/style.md, HIF-97). */
 /* Fills its screen: the app shell's main area (HIF-84), below the top bar. */
 .chile-map {
   position: absolute;
@@ -12,19 +12,32 @@
   inset: 0;
 }
 
+/* One look for every floating panel: surface, hairline, float shadow. */
+.chile-map__overlay,
+.chile-map__fly,
+.chile-map__relief,
+.chile-map__camera,
+.chile-map__zones,
+.chile-map__zone-card,
+.chile-map__degraded {
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface-overlay);
+  color: var(--color-text);
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(var(--blur-overlay));
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
 .chile-map__overlay {
   position: absolute;
-  top: 1rem;
+  top: var(--space-4);
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
-  background: rgb(0 0 0 / 60%);
-  color: #fff;
-  font:
-    0.875rem/1.4 system-ui,
-    sans-serif;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
 }
 
 .chile-map__overlay--error {
@@ -34,9 +47,12 @@
   inset: 0;
   display: grid;
   place-content: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   text-align: center;
-  background: #1c2530;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-surface-sunken);
+  box-shadow: none;
 }
 
 .chile-map__overlay--error p {
@@ -44,18 +60,23 @@
 }
 
 .chile-map__fly {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  padding: 0.5rem 1rem;
-  border: 0;
-  border-radius: 0.5rem;
-  background: #1f8bf2;
-  color: #fff;
-  font:
-    0.875rem/1.4 system-ui,
-    sans-serif;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--color-brand);
+  border-color: transparent;
+  color: var(--color-on-brand);
+  font-weight: var(--weight-medium);
   cursor: pointer;
+}
+
+.chile-map__fly {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+}
+
+.chile-map__fly:hover:not(:disabled) {
+  background: var(--color-brand-hover);
 }
 
 .chile-map__fly:disabled {
@@ -63,66 +84,77 @@
   cursor: default;
 }
 
-.chile-map__relief {
+/* Section label: the uppercase badge type from the style guide. */
+.chile-map__relief legend,
+.chile-map__zones legend {
+  padding: 0 var(--space-1);
+  font-weight: var(--weight-medium);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.chile-map__relief,
+.chile-map__zones {
   position: absolute;
-  top: 4rem;
-  right: 1rem;
+  right: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: var(--space-2);
   margin: 0;
-  padding: 0.5rem 0.75rem 0.65rem;
-  border: 0;
-  border-radius: 0.5rem;
-  background: rgb(14 20 30 / 78%);
-  color: #f0f6ff;
-  font:
-    0.75rem/1.4 system-ui,
-    sans-serif;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-radius: var(--radius-md);
 }
 
-.chile-map__relief legend {
-  padding: 0 0.25rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+.chile-map__relief {
+  top: 4rem;
 }
 
-.chile-map__relief label {
+.chile-map__zones {
+  top: 13rem;
+}
+
+.chile-map__relief label,
+.chile-map__zones label {
   display: flex;
-  gap: 0.4rem;
+  gap: var(--space-2);
   align-items: center;
   white-space: nowrap;
 }
 
 .chile-map__relief input[type="range"] {
   width: 6.5rem;
+  accent-color: var(--color-brand);
+}
+
+.chile-map__zones .swatch {
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: var(--radius-sm);
 }
 
 .chile-map__camera {
   position: absolute;
-  bottom: 1rem;
-  left: 1rem;
+  bottom: var(--space-4);
+  left: var(--space-4);
   display: grid;
-  gap: 0.15rem;
+  gap: var(--space-1);
   margin: 0;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
-  background: rgb(14 20 30 / 78%);
-  color: #f0f6ff;
-  font:
-    0.7rem/1.4 ui-monospace,
-    monospace;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
 }
 
 .chile-map__camera div {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .chile-map__camera dt {
   min-width: 6.5rem;
-  opacity: 0.65;
+  color: var(--color-text-muted);
 }
 
 .chile-map__camera dd {
@@ -130,99 +162,55 @@
 }
 
 .chile-map__camera .is-clamped {
-  color: #ffd166;
-  font-weight: 600;
+  color: var(--color-warning);
+  font-weight: var(--weight-semibold);
 }
 
 .chile-map__degraded {
   position: absolute;
-  bottom: 1rem;
+  bottom: var(--space-4);
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
-  padding: 0.4rem 0.8rem;
-  border-radius: 0.5rem;
-  background: rgb(180 120 0 / 85%);
-  color: #fff;
-  font:
-    0.75rem/1.4 system-ui,
-    sans-serif;
-}
-
-.chile-map__zones {
-  position: absolute;
-  top: 13rem;
-  right: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  margin: 0;
-  padding: 0.5rem 0.75rem 0.65rem;
-  border: 0;
-  border-radius: 0.5rem;
-  background: rgb(14 20 30 / 78%);
-  color: #f0f6ff;
-  font:
-    0.75rem/1.4 system-ui,
-    sans-serif;
-}
-
-.chile-map__zones legend {
-  padding: 0 0.25rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.chile-map__zones label {
-  display: flex;
-  gap: 0.4rem;
-  align-items: center;
-  white-space: nowrap;
-}
-
-.chile-map__zones .swatch {
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 0.2rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+  font-size: var(--text-xs);
 }
 
 .chile-map__zone-card {
   position: absolute;
-  bottom: 1rem;
-  right: 1rem;
+  bottom: var(--space-4);
+  right: var(--space-4);
   max-width: 20rem;
-  padding: 0.75rem 1rem 0.85rem;
-  border-radius: 0.5rem;
-  background: rgb(14 20 30 / 92%);
-  color: #f0f6ff;
-  font:
-    0.8rem/1.45 system-ui,
-    sans-serif;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-radius: var(--radius-md);
 }
 
 .chile-map__zone-card h2 {
-  margin: 0.1rem 0 0.5rem;
-  font-size: 0.95rem;
+  margin: var(--space-1) 0 var(--space-2);
+  font-size: var(--text-lg);
 }
 
 .chile-map__zone-kind {
   margin: 0;
-  color: #ff9f7a;
-  font-size: 0.7rem;
-  letter-spacing: 0.04em;
+  font-weight: var(--weight-medium);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
+  color: var(--color-text-muted);
 }
 
 .chile-map__zone-card dl {
   display: grid;
-  gap: 0.2rem;
+  gap: var(--space-1);
   margin: 0;
 }
 
 .chile-map__zone-card dt {
-  opacity: 0.6;
-  font-size: 0.7rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
   text-transform: uppercase;
 }
 
@@ -232,20 +220,20 @@
 
 .chile-map__zone-close {
   position: absolute;
-  top: 0.35rem;
-  right: 0.5rem;
+  top: var(--space-2);
+  right: var(--space-2);
   padding: 0;
   border: 0;
   background: none;
-  color: inherit;
-  font-size: 1rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
   line-height: 1;
   cursor: pointer;
 }
 
 .chile-map__zone-source {
-  margin: 0.5rem 0 0;
-  opacity: 0.6;
-  font-size: 0.65rem;
-  line-height: 1.3;
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
 }

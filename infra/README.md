@@ -38,11 +38,19 @@ terraform output -raw backend_hcl > ../backend.hcl
 ```
 
 The bucket is named `hif-tfstate-<account id>`; the account id comes from your credentials, it is not in the repo.
-Bootstrap keeps its state in `infra/bootstrap/terraform.tfstate` (git-ignored). Keep that file safe: if it is lost,
-run `terraform init` again and import the bucket and its companion resources (`terraform import
-aws_s3_bucket.state hif-tfstate-<account id>`, and the same for each `aws_s3_bucket_*` resource in `main.tf`). The
-bucket has `prevent_destroy`.
-
+The first apply keeps its state locally (`infra/bootstrap/terraform.tfstate`, git-ignored). Right after it, move that
+state into the bucket so no laptop or worktree holds the only copy (a removed worktree lost it once):
+```sh
+cp backend.tf.example backend.tf   # git-ignored
+terraform init -migrate-state -backend-config="bucket=hif-tfstate-<account id>"
+```
+Later runs: `cp backend.tf.example backend.tf`, then `terraform init -backend-config="bucket=hif-tfstate-<account id>"`.
+The state lives at `bootstrap/terraform.tfstate` in the bucket, next to the stack's `hif/terraform.tfstate`. The bucket
+has `prevent_destroy`.
+## Tags
+Every resource carries `Project = hackathon-infra-futuro` and `ManagedBy = terraform` (provider `default_tags`, variable
+`project_tag`). ECS services propagate them to the tasks they run. Filter by `Project` in the AWS console, Resource
+Groups or Cost Explorer (activate it as a cost allocation tag once). Resource names keep the `hif-` prefix.
 ## 2. Initialise the stack
 
 ```sh
@@ -84,13 +92,24 @@ The apply succeeds with no images in ECR. The services start failing to pull ima
 ## Sign-in (Cognito, ADR-0029)
 
 `cognito.tf` creates a user pool where people sign in with their e-mail, a public app client (authorization code +
-PKCE, no secret) and the managed login pages at `terraform output cognito_domain`. The api task gets
+PKCE, no secret) and the managed login pages on our own domain, `auth.<domain_name>` (variable `auth_subdomain`; a Cognito custom domain served from CloudFront, using the wildcard ACM certificate; creating it takes 10 to 20 minutes). The forgot-password link is on that page. The api task gets
 `PLATFORM_AUTH_MODE=cognito` and the pool's `PLATFORM_COGNITO_*` values; `scripts/deploy.sh` rolls the services onto
 the latest task definition revision so they reach the running tasks. Nothing needs setting by hand and CI needs no new
 secret. Reads stay public; writes need a signed-in user.
 
 - **Invite a person** (self sign-up is off, `cognito_self_signup`): `terraform output -raw cognito_invite_command`,
   replace both e-mails, run it. Cognito e-mails a temporary password; the first sign-in asks for a new one.
+- **App secrets** (`app_secrets`, `app_secrets.tf`): the env vars the app reads from `.env` that must not live in the
+  repository. Today `RESEND_API_KEY` (`hif/resend-api-key`, set) and `PLATFORM_VELUM_API_KEY` (secret `hif/velum-labs-api-key`, for the deployed agents only: production, not in `.env` or Compose; set it once, then roll the api). Terraform creates each secret with a placeholder,
+  ECS injects it into the api container under the same env var name, and the execution role may read it; Terraform never
+  overwrites the value. Set it once, then roll the api:
+  `aws secretsmanager put-secret-value --secret-id hif/resend-api-key --secret-string '<key>'` and
+  `scripts/deploy.sh --skip-terraform`. Another one (for example `ELEVENLABS_API_KEY`): add `ELEVENLABS_API_KEY =
+  "elevenlabs-api-key"` to `app_secrets`, apply, set the value. Docker Compose reads the same names from `.env`.
+- **Resend sending domain**: put the records Resend shows (SPF, DKIM, MX) in `extra_dns_records.auto.tfvars` (committed
+  on purpose: they are public DNS data, and CI applies with no local tfvars), as `{ name = "<host>", type = "<TXT, MX or
+  CNAME>", records = ["<value>"] }`, then apply. Cognito only does OAuth; its own mails (invitation, verification, forgot
+  password) still use Cognito's default sender until a Cognito mail trigger sends them through Resend (not built).
 - **E-mail quota**: Cognito's default sender has a small daily limit. To invite many people at once, configure SES as
   the pool's sender first.
 - **Sign in from the dev server against the real pool**: `http://localhost:5173/` is an allowed redirect

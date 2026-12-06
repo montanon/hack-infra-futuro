@@ -16,7 +16,7 @@ import {
 import { useCase, useParticipation, type CaseEvent, type CaseParticipation } from "./data";
 import { Participation } from "./Participation";
 import { nextDeadline } from "./deadlines";
-import { ACTOR, PHASE_LABEL, STAGE, stageLabel } from "./words";
+import { ACTOR, eventLabel, moment, PHASE_LABEL, STAGE, stageLabel } from "./words";
 
 /** One case for a neighbour: where it stands, what comes next, what happened, and how to take part. */
 export function CasePage({ caseId, onBack }: { caseId: number; onBack: () => void }) {
@@ -46,7 +46,12 @@ export function CasePage({ caseId, onBack }: { caseId: number; onBack: () => voi
           <Stack gap={8}>
             <Card
               title="¿En qué etapa está?"
-              actions={<Badge tone="brand">{PHASE_LABEL[STAGE[c.state].phase]}</Badge>}
+              actions={
+                <Stack direction="row" gap={2}>
+                  {c.mode === "simulation" && <Badge tone="warning">Simulación</Badge>}
+                  <Badge tone="brand">{PHASE_LABEL[STAGE[c.state].phase]}</Badge>
+                </Stack>
+              }
             >
               <Stack gap={4}>
                 <Heading level={2} size="lg">
@@ -117,7 +122,12 @@ function Follow() {
 function describe(event: CaseEvent): string {
   switch (event.kind) {
     case "step":
-      return event.to_state === null ? "Avanzó de etapa" : stageLabel(event.to_state);
+      // By the event, not the target state: a step that stays in its state (closing a
+      // participation round) would otherwise read as a repeat of the row before it.
+      return (
+        (event.event === null ? null : eventLabel(event.event)) ??
+        (event.to_state === null ? "Avanzó de etapa" : stageLabel(event.to_state))
+      );
     case "rejection":
       return "Se intentó un paso que la ley no permite en esta etapa";
     default:
@@ -139,6 +149,11 @@ function Timeline({ events }: { events: CaseEvent[] }) {
       {events.map((e) => (
         <div role="listitem" key={e.seq}>
           <Stack gap={1}>
+            {e.occurred_at !== null && (
+              <Text tone="muted" size="sm">
+                {moment(e.occurred_at)}
+              </Text>
+            )}
             <Text>{describe(e)}</Text>
             <Text tone="muted" size="sm">
               {[e.actor === null ? null : (ACTOR[e.actor] ?? e.actor), e.legal_source]

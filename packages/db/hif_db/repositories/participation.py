@@ -45,6 +45,9 @@ class ParticipationRepository:
         ).first()
         return None if row is None else (row[0], row[1])
 
+    def project(self, project_id: int) -> Project | None:
+        return self.session.get(Project, project_id)
+
     def windows(self, expediente_id: int) -> Sequence[Window]:
         """The expediente's participation rounds, earliest opening first (unscheduled last), each with
         how many observations it holds."""

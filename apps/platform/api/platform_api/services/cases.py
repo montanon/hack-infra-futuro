@@ -13,18 +13,83 @@ transaction (``DatabaseService.transaction()``). A rejected step changes nothing
 ``clock`` actor is system-only: no request may fire it.
 """
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
+from datetime import datetime
+from enum import StrEnum
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from hif_db.models import CaseEvent, SeiaCase
-from hif_db.repositories.cases import CaseRepository
+from hif_db.repositories.cases import CaseListing, CaseRepository
 from platform_api.services import seia_fsm_gen as fsm
+from platform_api.services.notifications import fanout
 
 SYSTEM_ACTORS = frozenset({fsm.Actor.CLOCK})
+MAX_PAGE = 100
 UNIQUE_VIOLATION = "23505"
+KERNEL_ROLES = frozenset(a.value for a in fsm.Actor if a not in SYSTEM_ACTORS)
+
+
+class Window(StrEnum):
+    """A participation window of a case: the PAC, the indigenous consultation, a new round."""
+
+    PAC = "pac"
+    PCPI = "pcpi"
+    NEW_ROUND = "new_participation_round"
+
+
+_OPENS: dict[Window, frozenset[str]] = {
+    Window.PAC: frozenset({fsm.Event.OPEN_PAC}),
+    Window.PCPI: frozenset({fsm.Event.OPEN_PCPI}),
+    Window.NEW_ROUND: frozenset({fsm.Event.OPEN_NEW_PARTICIPATION_ROUND}),
+}
+_CLOSES: dict[Window, frozenset[str]] = {
+    Window.PAC: frozenset({fsm.Event.CLOSE_PAC, fsm.Event.PAC_PERIOD_ENDS}),
+    Window.PCPI: frozenset({fsm.Event.CLOSE_PCPI}),
+    Window.NEW_ROUND: frozenset({fsm.Event.CLOSE_NEW_PARTICIPATION_ROUND}),
+}
+DERIVED_FACTS = frozenset({"participation_closed"})
+"""Guard facts computed from the history at each step, never stored nor taken from a caller."""
+
+
+def participation_closed(
+    history: Sequence[CaseEvent],
+    facts: Iterable[str],
+    kind: Window | None = None,
+    opened_on: datetime | None = None,
+) -> bool:
+    """No participation window of ``kind`` (any kind when None) is open, from the case's steps.
+
+    An EIA's PAC is open from admission until it closes (Ley 19.300 art. 29); a DIA's only once the
+    SEA orders it (art. 30 bis). A PCPI and a new round are open from their opening step to their
+    closing one (RSEIA arts. 85, 92, 96). With ``opened_on``, the window opened on that date: only
+    steps from then on count, so a close before it does not close it. One derivation for the case
+    service and the participation windows (HIF-168; docs/design/data-model.md, derived facts).
+    """
+    kinds = list(Window) if kind is None else [kind]
+    return not any(_window_open(history, frozenset(facts), k, opened_on) for k in kinds)
+
+
+def _window_open(history: Sequence[CaseEvent], facts: frozenset[str], kind: Window, opened_on: datetime | None) -> bool:
+    is_open = opened_on is not None or (kind is Window.PAC and "is_eia" in facts)
+    for event in history:
+        if event.kind != "step" or event.event is None:
+            continue
+        if opened_on is not None and (event.occurred_at or event.recorded_at) < opened_on:
+            continue
+        if event.event in _OPENS[kind]:
+            is_open = True
+        elif event.event in _CLOSES[kind]:
+            is_open = False
+    return is_open
+
+
+def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str]) -> frozenset[str]:
+    """The facts a step is judged on: ``facts`` without the derived ones, plus those derived now."""
+    given = frozenset(facts) - DERIVED_FACTS
+    return given | ({"participation_closed"} if participation_closed(history, given) else frozenset())
 
 
 class CaseNotFoundError(LookupError):
@@ -62,6 +127,15 @@ class EnabledEvent:
     inferred: bool
 
 
+@dataclass(frozen=True)
+class Assumption:
+    """Why a case starts at a state it was not stepped into (a snapshot, a demo), recorded as its
+    first history row: kind ``assumption``, no event or actor, ``reason`` as its legal source."""
+
+    reason: str
+    idempotency_key: str
+
+
 def open_case(
     session: Session,
     *,
@@ -70,16 +144,64 @@ def open_case(
     expediente_id: int | None = None,
     project_id: int | None = None,
     facts: Iterable[str] = (),
+    assumption: Assumption | None = None,
 ) -> SeiaCase:
-    case = SeiaCase(
-        expediente_id=expediente_id,
-        project_id=project_id,
-        mode=mode,
-        state=state.value,
-        facts=sorted(set(facts)),
-        kernel_sha256=fsm.KERNEL_SHA256,
+    """Open a case at ``state``. With ``assumption``, the case and its seq-1 assumption row are
+    written together, the case already at version 1, so the first kernel step takes seq 2."""
+    repo = CaseRepository(session)
+    case = repo.add_case(
+        SeiaCase(
+            expediente_id=expediente_id,
+            project_id=project_id,
+            mode=mode,
+            state=state.value,
+            facts=sorted(set(facts)),
+            version=0 if assumption is None else 1,
+            kernel_sha256=fsm.KERNEL_SHA256,
+        )
     )
-    return CaseRepository(session).add_case(case)
+    if assumption is not None:
+        repo.append_event(
+            CaseEvent(
+                case_id=case.id,
+                seq=1,
+                kind="assumption",
+                from_state=state.value,
+                to_state=state.value,
+                legal_source=assumption.reason,
+                kernel_sha256=fsm.KERNEL_SHA256,
+                idempotency_key=assumption.idempotency_key,
+            )
+        )
+    return case
+
+
+def list_cases(
+    session: Session,
+    *,
+    actor: fsm.Actor | None,
+    limit: int,
+    seia_id: int | None = None,
+    project_id: int | None = None,
+    mode: str | None = None,
+) -> list[CaseListing]:
+    """Cases newest step first. With ``actor``, only those where the kernel gives that actor a rule
+    from the case's current state: the cases waiting on that role now. ``seia_id``, ``project_id``
+    and ``mode`` narrow to one expediente's cases, one project's and one kind of run."""
+    states = None if actor is None else {row.source.value for row in fsm.TABLE if row.actor is actor}
+    return CaseRepository(session).listing(
+        states=states, limit=limit, seia_id=seia_id, project_id=project_id, mode=mode
+    )
+
+
+def is_imported(listing: CaseListing) -> bool:
+    """A replay case opened at its state (from the SEIA snapshot) with no kernel step of its own."""
+    return listing.case.mode == "replay" and not listing.has_steps
+
+
+def find_case(session: Session, *, expediente_id: int, mode: str) -> SeiaCase | None:
+    """The expediente's earliest case of ``mode``, if it has one: how a seed finds what it opened."""
+    return CaseRepository(session).first_for_expediente(expediente_id, mode)
 
 
 def get_case(session: Session, case_id: int) -> SeiaCase:
@@ -102,9 +224,14 @@ def apply_event(
     idempotency_key: str,
     facts: Iterable[str] = (),
     system: bool = False,
+    triggered_by: str | None = None,
+    occurred_at: datetime | None = None,
 ) -> SeiaCase:
     """Take one kernel step on the case, inside the caller's transaction. ``system`` is set only by
-    the app's own timers (the clock)."""
+    the app's own timers (the clock) and seeds. ``triggered_by`` is the Cognito ``sub`` of the person
+    who fired the step: everyone else on the case is told, in this transaction (ADR-0028).
+    ``occurred_at`` is the step's legal time, when a record gives it (a replayed document's date);
+    a live step has none."""
     if actor in SYSTEM_ACTORS and not system:
         raise SystemActorError(f"{actor.value} is system-only and cannot be sent in a request")
     repo = CaseRepository(session)
@@ -112,32 +239,34 @@ def apply_event(
     if (earlier := repo.by_key(case_id, idempotency_key)) is not None:
         return _first_outcome(case, earlier, event, actor)
     state = fsm.State(case.state)
-    result = fsm.step(state, event, actor, frozenset(case.facts) | frozenset(facts))
+    known = guard_facts(repo.history(case_id), frozenset(case.facts) | frozenset(facts))
+    result = fsm.step(state, event, actor, known)
     if isinstance(result, fsm.Rejection):
         raise StepRejectedError(result)
     version = case.version
     try:
         with session.begin_nested():
-            repo.append_event(
-                CaseEvent(
-                    case_id=case_id,
-                    seq=version + 1,
-                    kind="step",
-                    event=result.event.value,
-                    actor=result.actor.value,
-                    from_state=result.source.value,
-                    to_state=result.target.value,
-                    guards=list(result.guards),
-                    inferred=result.inferred,
-                    legal_source=result.legal_source,
-                    kernel_sha256=fsm.KERNEL_SHA256,
-                    idempotency_key=idempotency_key,
-                )
+            step = CaseEvent(
+                case_id=case_id,
+                seq=version + 1,
+                kind="step",
+                event=result.event.value,
+                actor=result.actor.value,
+                from_state=result.source.value,
+                to_state=result.target.value,
+                guards=list(result.guards),
+                inferred=result.inferred,
+                legal_source=result.legal_source,
+                kernel_sha256=fsm.KERNEL_SHA256,
+                idempotency_key=idempotency_key,
+                occurred_at=occurred_at,
             )
+            repo.append_event(step)
             if not repo.compare_and_set(
                 case_id, expected_version=version, state=result.target.value, kernel_sha256=fsm.KERNEL_SHA256
             ):
                 raise StaleCaseError(f"case {case_id} changed since version {version}; reload and retry")
+            fanout.on_step(session, case, step, result, actions=_moves_from(result.target), triggered_by=triggered_by)
     except IntegrityError as exc:
         # Only the unique keys of case_event mean another writer got there first; any other
         # violation is a bug, not a conflict.
@@ -147,6 +276,18 @@ def apply_event(
             return _first_outcome(get_case(session, case_id), earlier, event, actor)
         raise StaleCaseError(f"case {case_id} changed since version {version}; reload and retry") from exc
     return get_case(session, case_id)
+
+
+def _moves_from(state: fsm.State) -> Callable[[str], list[fanout.Action]]:
+    """What a kernel role may fire from ``state``, for the fan-out's "what to do next". A role the
+    kernel does not know, or a system role, has nothing to do."""
+
+    def moves(role: str) -> list[fanout.Action]:
+        if role not in KERNEL_ROLES:
+            return []
+        return [fanout.Action(e.event, e.legal_source) for e in enabled_events(state, fsm.Actor(role))]
+
+    return moves
 
 
 def _first_outcome(case: SeiaCase, earlier: CaseEvent, event: fsm.Event, actor: fsm.Actor) -> SeiaCase:

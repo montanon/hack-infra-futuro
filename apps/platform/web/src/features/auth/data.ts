@@ -3,7 +3,7 @@
 import { queryOptions, useQuery, useQueryClient } from "@hif/web/query";
 import { useEffect } from "react";
 
-import { getAuthConfig, setAccessTokenSource } from "@/api/client";
+import { getAuthConfig, getMe, setAccessTokenSource } from "@/api/client";
 import {
   authorizeUrl,
   type CognitoConfig,
@@ -83,4 +83,28 @@ export async function signIn(config: CognitoConfig): Promise<void> {
 
 export function signOut(config: CognitoConfig): void {
   window.location.assign(signOutUrl(config, window.location.origin));
+}
+
+/** The signed-in user's groups, as far as the app knows them. */
+export type Groups =
+  | { status: "signedOut" } // signed out, sign-in disabled, or the session not read yet
+  | { status: "loading" } // signed in, `GET /api/me` not answered yet
+  | { status: "failed" } // signed in, but `GET /api/me` failed: the role is unknown
+  | { status: "known"; groups: readonly string[] };
+
+/** The signed-in user's Cognito groups (`GET /api/me`), for the app's role gating. */
+export function useGroups(): Groups {
+  const { data: session } = useSession();
+  const signedIn = session?.kind === "signedIn" || session?.kind === "dev";
+  const me = useQuery({
+    queryKey: ["auth", "me", session?.kind],
+    queryFn: getMe,
+    enabled: signedIn,
+    staleTime: Infinity,
+    retry: false,
+  });
+  if (!signedIn) return { status: "signedOut" };
+  if (me.isError) return { status: "failed" };
+  if (me.data === undefined) return { status: "loading" };
+  return { status: "known", groups: me.data.groups };
 }

@@ -1,0 +1,33 @@
+name: docparse
+
+# The standalone parsing service (ADR-0032): its own lock, so its own job. The engine extra (torch, docling,
+# models) is not installed here: the tests run on a scripted engine. The real-engine tests skip.
+on:
+  push:
+    branches: [main, dev]
+    paths: ["services/docparse/**", ".github/workflows/docparse.yml"]
+  pull_request:
+    paths: ["services/docparse/**", ".github/workflows/docparse.yml"]
+
+concurrency:
+  group: docparse-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  docparse:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/docparse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: sudo apt-get update -q && sudo apt-get install -y --no-install-recommends libarchive-tools  # bsdtar, for RAR and 7z (ADR-0034)
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest

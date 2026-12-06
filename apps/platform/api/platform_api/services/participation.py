@@ -2,37 +2,38 @@
 
 A window's status is read from its dates against today's date in Chile: ``open`` from its opening day
 to its closing day inclusive, ``upcoming`` before, ``closed`` after, ``unscheduled`` when no opening day
-is known. An open window is ``closed`` once the SEA closed its kind of participation: the case's history
-holds ``close_pac`` (for PAC windows) or ``close_pcpi`` (for PCPI windows) dated on or after the window
-opened (HIF-168). The close is read from the recorded steps, not from a stored fact: ``participation_closed``
-is a derived guard (data-model.md), and a later round opened after the close is open again. An
-observation is accepted only while its window is open. A retry with the same idempotency
+is known. An open window is ``closed`` once the SEA closed its kind of participation on the case: the
+case's history closes that window (``cases.participation_closed``, the kernel's own derivation) with a
+step on or after the window opened (HIF-168). A later round, opened after the close, is open again.
+An observation is accepted only while its window is open. A retry with the same idempotency
 key returns the first observation; the same key with other text is a conflict. The service only
 flushes: the caller owns the transaction.
 """
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, time
 from typing import Literal
 from zoneinfo import ZoneInfo
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from hif_db.models import ParticipationProcess
+from hif_db.models import CaseEvent, ParticipationProcess
 from hif_db.repositories.participation import FiledObservation, ParticipationRepository
 from platform_api.services import cases
-from platform_api.services import seia_fsm_gen as fsm
 
 CHILE = ZoneInfo("America/Santiago")
 UNIQUE_VIOLATION = "23505"
-# The kernel step that closes each kind of window. Indigenous meetings have no close step.
-CLOSED_BY = {
-    "pac": fsm.Event.CLOSE_PAC,
-    "pac_new_round": fsm.Event.CLOSE_PAC,
-    "pcpi": fsm.Event.CLOSE_PCPI,
-    "pcpi_new_round": fsm.Event.CLOSE_PCPI,
+# The rounds where anyone may file an observation (corpus: seia/participation.md); a PCPI is a consultation
+# with indigenous groups through their institutions, not an open call.
+CITIZEN_KINDS = frozenset({"pac", "pac_new_round"})
+# The kernel window each kind of process is; a new round of either kind is the kernel's new round.
+WINDOW_OF = {
+    "pac": cases.Window.PAC,
+    "pcpi": cases.Window.PCPI,
+    "pac_new_round": cases.Window.NEW_ROUND,
+    "pcpi_new_round": cases.Window.NEW_ROUND,
 }
 
 WindowStatus = Literal["open", "upcoming", "closed", "unscheduled"]
@@ -44,6 +45,10 @@ class ProcessNotFoundError(LookupError):
 
 class WindowNotOpenError(ValueError):
     """The window is not open today; the API maps it to 409."""
+
+
+class NotCitizenWindowError(ValueError):
+    """The window is an indigenous consultation or meeting round, not a PAC; the API maps it to 409."""
 
 
 class ObservationKeyReusedError(ValueError):
@@ -70,51 +75,41 @@ def today_in_chile() -> date:
     return datetime.now(CHILE).date()
 
 
-def status_on(process: ParticipationProcess, today: date, closes: Sequence[date] = ()) -> WindowStatus:
-    """``closes``: the days the SEA closed this kind of participation on the case."""
+def status_on(process: ParticipationProcess, today: date, *, closed_by_sea: bool = False) -> WindowStatus:
+    """``closed_by_sea``: the case's history closed this window since it opened (``closed_by_sea``)."""
     if process.opens_on is None:
         return "unscheduled"
     if today < process.opens_on:
         return "upcoming"
-    if process.closes_on is not None and today > process.closes_on:
-        return "closed"
-    if _closed_by_sea(process, closes):
+    if (process.closes_on is not None and today > process.closes_on) or closed_by_sea:
         return "closed"
     return "open"
 
 
-def _closed_by_sea(process: ParticipationProcess, closes: Sequence[date]) -> bool:
-    return process.opens_on is not None and any(day >= process.opens_on for day in closes)
-
-
-def sea_closes(session: Session, case_id: int) -> dict[fsm.Event, list[date]]:
-    """The days, in Chile, the case's history closed participation, per closing event."""
-    found: dict[fsm.Event, list[date]] = {}
-    for step in cases.history(session, case_id):
-        if step.kind == "step" and step.event in (fsm.Event.CLOSE_PAC.value, fsm.Event.CLOSE_PCPI.value):
-            when = step.occurred_at or step.recorded_at
-            found.setdefault(fsm.Event(step.event), []).append(when.astimezone(CHILE).date())
-    return found
-
-
-def _closes_of(process: ParticipationProcess, closes: dict[fsm.Event, list[date]]) -> list[date]:
-    event = CLOSED_BY.get(process.kind)
-    return closes.get(event, []) if event is not None else []
+def closed_by_sea(process: ParticipationProcess, history: Sequence[CaseEvent], facts: Iterable[str]) -> bool:
+    """The case's steps closed this window on or after its opening day, in Chile."""
+    window = WINDOW_OF.get(process.kind)
+    if window is None or process.opens_on is None:
+        return False
+    opened = datetime.combine(process.opens_on, time.min, tzinfo=CHILE)
+    return cases.participation_closed(history, facts, window, opened)
 
 
 def for_case(session: Session, case_id: int, today: date) -> CaseParticipation:
-    """The case's project and its participation windows; a simulation has no expediente, so none."""
+    """The case's project and its participation windows. A case owned by a project alone (a simulation
+    with no expediente) has no windows: they belong to an expediente."""
     case = cases.get_case(session, case_id)
-    if case.expediente_id is None:
-        return CaseParticipation(case.id, None, None, None, [])
     repo = ParticipationRepository(session)
+    if case.expediente_id is None:
+        owner = repo.project(case.project_id) if case.project_id is not None else None
+        return CaseParticipation(case.id, case.project_id, owner.name if owner is not None else None, None, [])
     found = repo.expediente_with_project(case.expediente_id)
     expediente, project = found if found is not None else (None, None)
-    closes = sea_closes(session, case.id)
+    history = cases.history(session, case.id)
     windows = [
         WindowView(
             process=w.process,
-            status=status_on(w.process, today, _closes_of(w.process, closes)),
+            status=status_on(w.process, today, closed_by_sea=closed_by_sea(w.process, history, case.facts)),
             observations=w.observations,
         )
         for w in repo.windows(case.expediente_id)
@@ -145,10 +140,12 @@ def submit(
     earlier = repo.by_key(process.expediente_id, idempotency_key)
     if earlier is not None:
         return _same_or_conflict(earlier, process, text)
-    closes = _closes_of(process, sea_closes(session, case.id))
-    status = status_on(process, now.astimezone(CHILE).date(), closes)
+    if process.kind not in CITIZEN_KINDS:
+        raise NotCitizenWindowError(f"a {process.kind} round takes no citizen observations")
+    closed = closed_by_sea(process, cases.history(session, case.id), case.facts)
+    status = status_on(process, now.astimezone(CHILE).date(), closed_by_sea=closed)
     if status != "open":
-        raise WindowNotOpenError(_not_open_reason(process, status, closed_by_sea=_closed_by_sea(process, closes)))
+        raise WindowNotOpenError(_not_open_reason(process, status, closed_by_sea=closed))
     try:
         # A savepoint: a concurrent retry with the same key that commits first makes this insert hit
         # the document's unique key; only the savepoint rolls back and the first observation answers.

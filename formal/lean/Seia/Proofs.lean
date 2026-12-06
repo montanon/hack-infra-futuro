@@ -33,6 +33,30 @@ theorem dia_needs_no_art_11_effect :
     step table .toBeFiled .fileDia .titular [] = none ∧
     step table .toBeFiled .fileDia .titular ["no_art_11_effect"] = some .filed := by decide +kernel
 
+/-- An agency report never moves a case: every `agency_report` row is a self-loop (HIF-114). -/
+theorem agency_reports_never_move_a_case :
+    table.all (fun t => t.event != .agencyReport || t.target == t.source) = true := by decide +kernel
+
+/-- The ICE visación (RSEIA art. 44) is an agency's, for an EIA only, before the vote, and it
+never moves the case, so it can never block or decide the vote (HIF-116). -/
+theorem ice_visacion_is_an_eia_only_self_loop_before_the_vote :
+    table.all (fun t => t.event != .visaIce ||
+      (t.target == t.source && t.actor == .oaeca && t.guards.contains "is_eia" &&
+       [State.iceIssued, .awaitingPermit, .delayDenounced].contains t.source)) = true ∧
+    (table.filter (·.event == .visaIce)).length = 3 := by decide +kernel
+
+/-- A DIA's PAC ends when its 20 días run out (Ley 19.300 art. 30 bis): only the clock records it,
+only for a DIA, only once the period has lapsed, and it never moves the case (HIF-118). -/
+theorem a_dias_pac_ends_by_the_clock :
+    table.all (fun t => t.event != .pacPeriodEnds ||
+      (t.actor == .clock && t.target == t.source && t.guards.contains "is_dia" &&
+       t.guards.contains "pac_period_lapsed")) = true := by decide +kernel
+
+/-- Participation opens only during the evaluation: never once the ICE is out (HIF-118). -/
+theorem participation_opens_before_the_ice :
+    table.all (fun t => !([Event.requestPac, .openPac, .openPcpi].contains t.event) ||
+      [State.admitted, .awaitingAdenda, .adendaReview].contains t.source) = true := by decide +kernel
+
 /-- Every row cites a legal source. -/
 theorem every_row_cites_a_source : table.all (fun t => t.legalSource != "") = true := by decide +kernel
 
@@ -129,8 +153,8 @@ theorem actors_phases_3_4 :
 clock row names the period whose lapse it records. -/
 theorem clock_fires_only_on_a_lapse :
     table.all (fun t => t.actor != .clock ||
-      ([Event.becomesFirm, .deemedRejection, .permitDeemedGranted].contains t.event &&
-        t.guards.any (fun g => ["permit_period_lapsed", "decision_period_lapsed",
+      ([Event.becomesFirm, .deemedRejection, .permitDeemedGranted, .pacPeriodEnds].contains t.event &&
+        t.guards.any (fun g => ["permit_period_lapsed", "decision_period_lapsed", "pac_period_lapsed",
           "reclamacion_period_lapsed", "court_period_lapsed", "casacion_period_lapsed"].contains g))) = true := by
   decide +kernel
 
@@ -223,12 +247,12 @@ the return to execution after a sanction, and what follows a rejected compliance
 a consulta the Tribunal does not approve. -/
 theorem inferred_rows :
     ((table.filter (·.inferred)).map (·.event)).eraseDups =
-      [.complianceProgrammeSendsIn, .courtOrdersEntry, .terminationFirm, .publishDiaList,
-       .becomesFirm, .supremeCourtRejectsCasacion, .reopenAfterAnnulment,
+      [.complianceProgrammeSendsIn, .courtOrdersEntry, .terminationFirm, .publishDiaList, .agencyReport,
+       .openPac, .pacPeriodEnds, .openPcpi, .becomesFirm, .supremeCourtRejectsCasacion, .reopenAfterAnnulment,
        .supremeCourtUpholdsCasacion, .orderProvisionalSuspension, .liftProvisionalSuspension,
        .rejectComplianceProgramme, .consultaRejects, .payFineWithDiscount,
        .tribunalUpholdsSanction, .tribunalAnnulsSanction] ∧
-    (table.filter (·.inferred)).length = 34 ∧
+    (table.filter (·.inferred)).length = 40 ∧
     -- in phases 3-4, only rows out of the court states are inferred
     (phase3 ++ phase4).all (fun t => !t.inferred || needsInferredRows.contains t.source) = true := by
   decide +kernel
