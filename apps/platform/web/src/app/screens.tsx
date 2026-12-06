@@ -1,9 +1,13 @@
 // The screen list: one entry per screen, in the order of the top bar (HIF-84). The bar is the public
 // site's (ungated screens) or a role's application (its gated screens): see shellNav.ts.
-// To add a screen: `npm run new:feature <name>`, then add one entry here.
+// To add a screen: `npm run new:feature <name>`, then add one entry here (a role's screen: in its
+// file under wiring/).
 import { lazy, type ComponentType } from "react";
 
 import type { Role } from "./roles";
+import { EVALUADOR_SCREENS } from "./wiring/evaluador";
+import { TITULAR_SCREENS } from "./wiring/titular";
+import { VECINO_SCREENS } from "./wiring/vecino";
 
 export interface Screen {
   /** Its address: `?screen=<id>`. Lowercase, no spaces. */
@@ -49,52 +53,10 @@ export const SCREENS: Screen[] = [
     view: lazy(() => import("@/features/map").then((m) => ({ default: m.MapScreen }))),
   },
   // No similares screen: the report lives inside the map view (HIF-46).
-  {
-    id: "evaluador",
-    label: "Casos",
-    roles: ["evaluador"],
-    view: lazy(async () => {
-      const [{ EvaluadorScreen }, { FollowButton }] = await Promise.all([
-        import("@/features/evaluador"),
-        import("@/features/notifications"),
-      ]);
-      return {
-        default: () => <EvaluadorScreen caseActions={(id) => <FollowButton caseId={id} />} />,
-      };
-    }),
-  },
-  {
-    id: "vista-actores",
-    label: "Vista por actor",
-    roles: ["evaluador"],
-    view: lazy(() =>
-      import("@/features/evaluador").then((m) => ({ default: m.VistaActoresScreen }))
-    ),
-  },
-  {
-    id: "vecino",
-    label: "Mis proyectos",
-    roles: ["vecino"],
-    view: lazy(async () => {
-      const [{ VecinoScreen }, { FollowButton }] = await Promise.all([
-        import("@/features/vecino"),
-        import("@/features/notifications"),
-      ]);
-      return {
-        default: () => (
-          <VecinoScreen
-            caseActions={(id) => <FollowButton caseId={id} label="Seguir este proyecto" />}
-          />
-        ),
-      };
-    }),
-  },
-  {
-    id: "titular",
-    label: "Mis proyectos",
-    roles: ["titular"],
-    view: lazy(() => import("@/features/titular").then((m) => ({ default: m.TitularScreen }))),
-  },
+  // Each role's screens live in its own wiring file, so each role's work edits one file.
+  ...EVALUADOR_SCREENS,
+  ...VECINO_SCREENS,
+  ...TITULAR_SCREENS,
   {
     id: "ingresar",
     label: "Ingresar",
