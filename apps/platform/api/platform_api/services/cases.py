@@ -204,6 +204,15 @@ def get_case(session: Session, case_id: int) -> SeiaCase:
     return case
 
 
+def lock_case(session: Session, case_id: int) -> SeiaCase:
+    """The case, share-locked until the caller's transaction ends: no kernel step on it commits in
+    between, so a check on its state or history still holds when the caller writes."""
+    case = CaseRepository(session).get_for_share(case_id)
+    if case is None:
+        raise CaseNotFoundError(f"no case {case_id}")
+    return case
+
+
 def history(session: Session, case_id: int) -> Sequence[CaseEvent]:
     return CaseRepository(session).history(case_id)
 

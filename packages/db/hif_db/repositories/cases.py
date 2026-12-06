@@ -36,6 +36,11 @@ class CaseRepository:
         """The case as last committed: an object already in the session is reloaded, not reused."""
         return self.session.get(SeiaCase, case_id, populate_existing=True)
 
+    def get_for_share(self, case_id: int) -> SeiaCase | None:
+        """The case, share-locked (``FOR SHARE``) until the caller's transaction ends: a step's
+        compare-and-set (an UPDATE of this row) waits for it, and it waits for a step in flight."""
+        return self.session.get(SeiaCase, case_id, populate_existing=True, with_for_update={"read": True})
+
     def history(self, case_id: int) -> Sequence[CaseEvent]:
         return self.session.scalars(
             select(CaseEvent).where(col(CaseEvent.case_id) == case_id).order_by(col(CaseEvent.seq))
