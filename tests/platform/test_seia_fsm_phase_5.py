@@ -8,8 +8,8 @@ A, E, S = fsm.Actor, fsm.Event, fsm.State
 def test_caducidad_needs_the_sma_to_verify_before_the_sea_declares() -> None:
     lapsed = frozenset({"five_anos_without_execution"})
 
-    early = fsm.transition(S.LAPSE_VERIFIED, E.DECLARE_LAPSE, A.SEA)
-    assert early is S.RCA_LAPSED
+    declared = fsm.transition(S.LAPSE_VERIFIED, E.DECLARE_LAPSE, A.SEA)
+    assert declared is S.RCA_LAPSED
     assert isinstance(fsm.transition(S.RCA_FIRM_FAVOURABLE, E.DECLARE_LAPSE, A.SEA), fsm.Rejection)
     verified = fsm.transition(S.RCA_FIRM_FAVOURABLE, E.REQUIRE_LAPSE_DECLARATION, A.SMA, lapsed)
     assert verified is S.LAPSE_VERIFIED
@@ -74,7 +74,19 @@ def test_a_met_compliance_programme_ends_the_procedure() -> None:
         A.TITULAR,
         frozenset({"within_10_dias_of_charges", "programme_not_barred"}),
     )
+    assert filed is S.PROGRAMME_FILED
     running = fsm.transition(filed, E.APPROVE_COMPLIANCE_PROGRAMME, A.SMA)
+    assert isinstance(running, fsm.State)
     assert running is S.PROGRAMME_RUNNING
     assert fsm.transition(running, E.DECLARE_PROGRAMME_MET, A.SMA) is S.EXECUTING
     assert fsm.transition(running, E.DECLARE_PROGRAMME_BREACHED, A.SMA) is S.SANCTION_PROCEDURE
+
+
+def test_the_payment_discount_applies_to_a_fine_only() -> None:
+    in_time = frozenset({"within_5_dias_habiles_of_sanction"})
+
+    closure = fsm.transition(S.SANCTION_IMPOSED, E.PAY_FINE_WITH_DISCOUNT, A.TITULAR, in_time)
+    assert isinstance(closure, fsm.Rejection)
+    assert "sanction_is_fine" in closure.reason
+    paid = fsm.transition(S.SANCTION_IMPOSED, E.PAY_FINE_WITH_DISCOUNT, A.TITULAR, in_time | {"sanction_is_fine"})
+    assert paid is S.EXECUTING

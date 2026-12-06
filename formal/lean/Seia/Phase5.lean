@@ -16,13 +16,21 @@ act of execution to the SMA. Facts the app passes:
 - `infringement_found`, `within_3_anos_of_offence` (LOSMA art. 37);
 - `within_10_dias_of_charges` and `programme_not_barred` (LOSMA art. 42);
 - `class_grave_or_gravisima` (LOSMA arts. 36, 39);
-- `within_15_dias_habiles_of_sanction`, `within_5_dias_habiles_of_sanction` and
-  `court_period_lapsed` (LOSMA art. 56).
+- `within_15_dias_habiles_of_sanction`, `within_5_dias_habiles_of_sanction`, `sanction_is_fine`
+  (the 25% discount applies to a fine only) and `court_period_lapsed` (LOSMA art. 56).
+
+Inferred, because the corpus is silent:
+- that the SMA's provisional measure is a suspension of the RCA, and when it ends;
+- that the case returns to execution once a sanction is paid, firm or ruled on;
+- what follows a rejected compliance programme or a consulta not approved.
 
 Not modelled here:
 - execution while an appeal is pending;
 - a modification, which re-enters at phase 0 as a new filing;
-- the art. 20 appeal of a revisión decision.
+- the art. 20 appeal of a revisión decision;
+- the reposición against a sanction (LOSMA art. 55);
+- contesting a verified lapse: once the SMA verifies it, the SEA's declaration is the only way on;
+- charges against a project not yet executing.
 -/
 namespace Seia
 
@@ -55,7 +63,7 @@ def phase5 : List Transition :=
    -- inspection and provisional suspension
    row .executing .inspect .sma .executing "LOSMA arts. 24-26",
    row .executing .orderProvisionalSuspension .sma .provisionallySuspended "Ley 20.600 art. 17 N° 4"
-     ["tribunal_authorised"],
+     ["tribunal_authorised"] (inferred := true),
    row .provisionallySuspended .liftProvisionalSuspension .sma .executing "Ley 20.600 art. 17 N° 4"
      (inferred := true),
    -- the sanction procedure
@@ -84,9 +92,12 @@ def phase5 : List Transition :=
    row .sanctionImposed .claimAgainstSma .titular .sanctionChallenged "LOSMA art. 56"
      ["within_15_dias_habiles_of_sanction"],
    row .sanctionImposed .payFineWithDiscount .titular .executing "LOSMA art. 56"
-     ["within_5_dias_habiles_of_sanction"],
-   row .sanctionImposed .becomesFirm .clock .executing "LOSMA art. 56" ["court_period_lapsed"],
-   row .sanctionChallenged .tribunalUpholdsSanction .court .executing "LOSMA art. 56",
-   row .sanctionChallenged .tribunalAnnulsSanction .court .executing "LOSMA art. 56"]
+     ["within_5_dias_habiles_of_sanction", "sanction_is_fine"] (inferred := true),
+   row .sanctionImposed .becomesFirm .clock .executing "LOSMA art. 56" ["court_period_lapsed"]
+     (inferred := true),
+   row .sanctionChallenged .tribunalUpholdsSanction .court .executing "LOSMA art. 56"
+     (inferred := true),
+   row .sanctionChallenged .tribunalAnnulsSanction .court .executing "LOSMA art. 56"
+     (inferred := true)]
 
 end Seia

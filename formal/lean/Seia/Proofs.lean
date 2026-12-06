@@ -218,15 +218,17 @@ theorem clock_stops_only_by_the_sea :
 
 /-- The rows resting on inferred facts: the compliance-programme and court routes in, who
 records that an early termination is firm, who publishes the monthly DIA list, what follows
-an annulment or a quashed sentence, and in phase 5 the end of a provisional suspension and
-what follows a rejected compliance programme or a consulta the Tribunal does not approve. -/
+an annulment or a quashed sentence, and in phase 5 the provisional suspension and its end,
+the return to execution after a sanction, and what follows a rejected compliance programme or
+a consulta the Tribunal does not approve. -/
 theorem inferred_rows :
     ((table.filter (·.inferred)).map (·.event)).eraseDups =
       [.complianceProgrammeSendsIn, .courtOrdersEntry, .terminationFirm, .publishDiaList,
        .becomesFirm, .supremeCourtRejectsCasacion, .reopenAfterAnnulment,
-       .supremeCourtUpholdsCasacion, .liftProvisionalSuspension, .rejectComplianceProgramme,
-       .consultaRejects] ∧
-    (table.filter (·.inferred)).length = 29 ∧
+       .supremeCourtUpholdsCasacion, .orderProvisionalSuspension, .liftProvisionalSuspension,
+       .rejectComplianceProgramme, .consultaRejects, .payFineWithDiscount,
+       .tribunalUpholdsSanction, .tribunalAnnulsSanction] ∧
+    (table.filter (·.inferred)).length = 34 ∧
     -- in phases 3-4, only rows out of the court states are inferred
     (phase3 ++ phase4).all (fun t => !t.inferred || needsInferredRows.contains t.source) = true := by
   decide +kernel
@@ -279,11 +281,13 @@ theorem actors_phase_5 :
     table.all (fun t => t.target != .rcaRevoked ||
       (t.source == .revocationInConsulta && t.actor == .court)) = true := by decide +kernel
 
-/-- Progress, phase 5: every open state has a certain way out, except a provisional
-suspension, whose end the corpus does not state (its row is inferred). -/
+/-- Progress, phase 5: every open state has a certain way out, except a provisional suspension
+and a sanction before the Tribunal, whose outcomes the corpus does not state (their rows are
+inferred); with the inferred rows, every one has a way out. -/
 theorem progress_phase_5 :
     (State.all.filter (fun s => s.phase == 5 && !s.terminal &&
-      !certain.any (fun t => t.source == s && t.target != s))) = [.provisionallySuspended] ∧
+      !certain.any (fun t => t.source == s && t.target != s))) =
+      [.provisionallySuspended, .sanctionChallenged] ∧
     (State.all.filter (fun s => s.phase == 5 && !s.terminal)).all
       (fun s => table.any (fun t => t.source == s && t.target != s)) = true := by decide +kernel
 

@@ -1,4 +1,4 @@
-# GENERATED from formal/lean (sha256 d5f3381fb3229238a7197eb620fed88f749e4d64c7393ce97a161ba302c6d489) by scripts/gen_fsm.py.
+# GENERATED from formal/lean (sha256 8d57eba79a973b173da576a0f90acafbda1ac35cee2443e93e39431cc15f32a0) by scripts/gen_fsm.py.
 # Do not edit: change the Lean table and run `make gen-fsm` (ADR-0018).
 """The SEIA workflow kernel, generated from the Lean transition table (ADR-0018)."""
 
@@ -201,7 +201,7 @@ TERMINAL: frozenset[State] = frozenset(
 CLOCK_STOPPED: frozenset[State] = frozenset({State.AWAITING_ADENDA, State.NEW_PARTICIPATION_ROUND})
 """States in which the legal clock does not run."""
 
-KERNEL_SHA256: str = "d5f3381fb3229238a7197eb620fed88f749e4d64c7393ce97a161ba302c6d489"
+KERNEL_SHA256: str = "8d57eba79a973b173da576a0f90acafbda1ac35cee2443e93e39431cc15f32a0"
 """The sha256 of the Lean sources this file was generated from; filled in by scripts/gen_fsm.py."""
 
 TABLE: tuple[Transition, ...] = (
@@ -1772,7 +1772,7 @@ TABLE: tuple[Transition, ...] = (
         State.PROVISIONALLY_SUSPENDED,
         "Ley 20.600 art. 17 N° 4",
         ("tribunal_authorised",),
-        False,
+        True,
     ),
     Transition(
         State.PROVISIONALLY_SUSPENDED,
@@ -1909,8 +1909,8 @@ TABLE: tuple[Transition, ...] = (
         Actor.TITULAR,
         State.EXECUTING,
         "LOSMA art. 56",
-        ("within_5_dias_habiles_of_sanction",),
-        False,
+        ("within_5_dias_habiles_of_sanction", "sanction_is_fine"),
+        True,
     ),
     Transition(
         State.SANCTION_IMPOSED,
@@ -1919,7 +1919,7 @@ TABLE: tuple[Transition, ...] = (
         State.EXECUTING,
         "LOSMA art. 56",
         ("court_period_lapsed",),
-        False,
+        True,
     ),
     Transition(
         State.SANCTION_CHALLENGED,
@@ -1928,7 +1928,7 @@ TABLE: tuple[Transition, ...] = (
         State.EXECUTING,
         "LOSMA art. 56",
         (),
-        False,
+        True,
     ),
     Transition(
         State.SANCTION_CHALLENGED,
@@ -1937,7 +1937,7 @@ TABLE: tuple[Transition, ...] = (
         State.EXECUTING,
         "LOSMA art. 56",
         (),
-        False,
+        True,
     ),
 )
 
