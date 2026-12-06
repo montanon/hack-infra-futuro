@@ -44,6 +44,9 @@ describe("hif/structure", () => {
     ["src/features/map/Map.tsx"],
     ["src/api/client.ts"],
     ["src/lib/clamp.ts"],
+    ["src/app/ExplicitIndex.tsx"],
+    ["src/features/projects/types.ts"],
+    ["src/api/errors.ts"],
   ])("accepts %s", async (file) => {
     expect(await problems(appLint, path.join(APP, file))).toEqual([]);
   });
@@ -55,6 +58,7 @@ describe("hif/structure", () => {
     ["src/features/projects/ValueFromApi.tsx", "Only a feature's data code"],
     ["src/features/map/UsesApp.tsx", "features/ must not import app/"],
     ["src/lib/UsesFeature.ts", "lib/ must not import features/"],
+    ["src/lib/UsesApi.ts", "lib/ must not import api/"],
     ["src/widgets/Widget.tsx", "src/widgets is not a level"],
   ])("refuses %s", async (file, expected) => {
     const found = await problems(appLint, path.join(APP, file));

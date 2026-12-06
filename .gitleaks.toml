@@ -5,7 +5,7 @@ useDefault = true
 [allowlist]
 description = "Lockfiles and the env template"
 paths = [
-  '''(^|/)package-lock\.json''',
+  '''(^|/)package-lock\.json$''',
   '''uv\.lock''',
   '''\.env\.sample''',
 ]

@@ -101,6 +101,27 @@ def changed_files(base: str, head: str) -> list[str]:
     return [line for line in out.splitlines() if line]
 
 
+def link_node_modules(repo: Path, tree: Path) -> None:
+    """Give ``tree`` the installed packages of ``repo`` without its workspace code.
+
+    Third-party packages are linked from ``repo/node_modules``. A workspace package (an npm link
+    pointing back into ``repo``, such as ``@hif/web``) is linked to the same path in ``tree``
+    instead, so the base run tests the old ``packages/web``, not the branch's (ADR-0021).
+    """
+    repo, tree = repo.absolute(), tree.absolute()
+    source, target = repo / "node_modules", tree / "node_modules"
+    target.mkdir()
+    root = repo.resolve()
+    for entry in sorted(source.iterdir()):
+        scoped = entry.name.startswith("@") and entry.is_dir() and not entry.is_symlink()
+        for item in sorted(entry.iterdir()) if scoped else [entry]:
+            link = target / item.relative_to(source)
+            link.parent.mkdir(exist_ok=True)
+            real = item.resolve()
+            inside = item.is_symlink() and real.is_relative_to(root) and not real.is_relative_to(source.resolve())
+            link.symlink_to(tree / real.relative_to(root) if inside else item)
+
+
 def run_on_base(base: str, head: str, s: Split) -> list[tuple[str, Verdict]]:
     merge_base = _git("merge-base", base, head).strip()
     # Resolve the head here: inside the worktree, `HEAD` names the merge base, not the branch.
@@ -117,9 +138,8 @@ def run_on_base(base: str, head: str, s: Split) -> list[tuple[str, Verdict]]:
                 [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *s.py_tests], cwd=tree, check=False
             )
             results.append(("python", pytest_verdict(proc.returncode)))
-        modules = ROOT / "node_modules"
-        if s.web_tests and modules.exists():
-            (tree / "node_modules").symlink_to(modules)
+        if s.web_tests and (ROOT / "node_modules").exists():
+            link_node_modules(ROOT, tree)
         by_root: dict[str, list[str]] = {}
         for p in s.web_tests:
             by_root.setdefault(web_root(p) or "", []).append(p)

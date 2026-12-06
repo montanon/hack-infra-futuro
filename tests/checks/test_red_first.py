@@ -115,3 +115,22 @@ def test_test_that_passes_on_base_is_rejected(tmp_path: Path, monkeypatch: pytes
     code, msgs = _run(_repo(tmp_path, TOO_WEAK), monkeypatch)
     assert code == 1
     assert "PASS on the base" in msgs[0]
+
+
+def test_base_tree_loads_its_own_workspace_packages(tmp_path: Path) -> None:
+    # The base run must load the OLD packages/web, not the branch's: third-party packages come from
+    # the main checkout, workspace links point into the base tree (ADR-0021).
+    repo, tree = tmp_path / "repo", tmp_path / "tree"
+    (repo / "node_modules" / "react").mkdir(parents=True)
+    (repo / "node_modules" / "@types" / "react").mkdir(parents=True)
+    (repo / "node_modules" / "@hif").mkdir(parents=True)
+    (repo / "packages" / "web").mkdir(parents=True)
+    (repo / "node_modules" / "@hif" / "web").symlink_to(Path("../../packages/web"))
+    (tree / "packages" / "web").mkdir(parents=True)
+
+    red_first.link_node_modules(repo, tree)
+
+    modules = tree / "node_modules"
+    assert (modules / "@hif" / "web").resolve() == (tree / "packages" / "web").resolve()
+    assert (modules / "react").resolve() == (repo / "node_modules" / "react").resolve()
+    assert (modules / "@types" / "react").resolve() == (repo / "node_modules" / "@types" / "react").resolve()

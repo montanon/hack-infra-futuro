@@ -8,9 +8,14 @@ import { Badge, Button, Card, EmptyState, Notice, Skeleton } from ".";
 
 const STYLES = path.join(import.meta.dirname, "../styles");
 
-// A colour, length or duration written as a literal instead of a token.
-const LITERAL =
-  /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\(|\b\d*\.?\d+(?:px|rem|em|ms|s|vh|vw)\b/i;
+// A colour, length or duration written as a literal instead of a token. Angles, `fr` and
+// percentages are geometry (a gradient's direction, a grid track), not design values.
+const COLOUR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color)\(/i;
+const NAMED =
+  /:\s*[^;]*\b(?:white|black|red|green|blue|gray|grey|orange|yellow|purple|pink|brown)\b/i;
+const LENGTH =
+  /\b\d*\.?\d+(?:px|r?em|ex|ch|pt|pc|cm|mm|in|q|[dsl]?v[hwib]|vmin|vmax|cq[whib]|ms|s)\b/i;
+const LITERAL = new RegExp([COLOUR, NAMED, LENGTH].map((r) => r.source).join("|"), "i");
 
 function literalsIn(file: string) {
   const css = readFileSync(path.join(STYLES, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
@@ -21,7 +26,7 @@ function literalsIn(file: string) {
 }
 
 describe("styles", () => {
-  it.each([["ui.css"], ["base.css"]])("%s uses tokens only", (file) => {
+  it.each([["ui.css"], ["base.css"], ["index.css"]])("%s uses tokens only", (file) => {
     expect(literalsIn(file)).toEqual([]);
   });
 
@@ -39,7 +44,13 @@ describe("styles", () => {
   it("the literal check catches a raw colour and a raw size", () => {
     expect(LITERAL.test("color: #ff0000;")).toBe(true);
     expect(LITERAL.test("padding: 12px;")).toBe(true);
+    expect(LITERAL.test("min-height: 100dvh;")).toBe(true);
+    expect(LITERAL.test("width: 60ch;")).toBe(true);
+    expect(LITERAL.test("color: white;")).toBe(true);
+    expect(LITERAL.test("transition: opacity 200ms;")).toBe(true);
     expect(LITERAL.test("padding: var(--space-3);")).toBe(false);
+    expect(LITERAL.test("grid-template-columns: repeat(2, 1fr);")).toBe(false);
+    expect(LITERAL.test("background: linear-gradient(90deg, transparent, var(--x));")).toBe(false);
   });
 });
 

@@ -1,6 +1,6 @@
 # 0021. Share one frontend foundation between the web apps, and keep each app's src/ in levels
 - Status: Proposed
-- Date: 2026-12-06
+- Date: 2026-12-05
 - Linear: HIF-72
 
 ## Context
@@ -20,8 +20,9 @@ one lockfile at the root:
 - **Look:** `tokens.css` is the only place a colour, size, shadow or duration is written as a
   literal (OKLCH colours, light and dark through `light-dark()`, a fluid type scale, motion that
   respects reduced motion). `ui/` holds domain-free components (props only, no data). A test
-  fails on a literal in any other stylesheet; a lint rule keeps `ui/` importing only react and
-  its own files.
+  fails on a literal colour, length or duration in the package's other stylesheets (angles,
+  `fr` and percentages are geometry and allowed); a lint rule keeps `ui/` importing only react
+  and its own files. App stylesheets and inline styles are held by review, not by the test.
 - **Data:** TanStack Query, with one client setup. `QueryView` renders a query's loading, error
   (with a retry), empty and data states, each distinct, so a failure never renders as empty.
 - **Tooling:** the ESLint preset, the Vite and Vitest config, the base `tsconfig` and the test
@@ -35,6 +36,8 @@ main.tsx → app/ → features/<name>/ → @hif/web/ui      side: api/ (generate
 ```
 
 - `app/` holds providers, routing and layout, and composes features. It does not fetch.
+- `api/` may use `lib/` helpers; `lib/` imports nothing but itself.
+- A feature is entered through `index.ts` (with or without the extension in the import).
 - A feature is a folder that others reach only through its `index.ts`. Features do not import
   each other; when two must appear together, `app/` places them side by side.
 - Only a feature's data code (`data.ts`, `data.*.ts` or `data/`) imports values from `api/`;

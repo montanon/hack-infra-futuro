@@ -9,7 +9,7 @@ Both web apps build on the shared package `packages/web` (`@hif/web`), in one np
 root (ADR-0021). Run `npm ci` once, at the root.
 
 1. **Levels in `src/`, imports go down only:** `main.tsx` → `app/` → `features/<name>/` →
-   `@hif/web/ui`; `api/` and `lib/` to the side. A new screen is a folder in `features/` and one
+   `@hif/web/ui`; `api/` and `lib/` to the side (`api/` may use `lib/`). A new screen is a folder in `features/` and one
    line in `app/`. No other top-level folder. ESLint (`hif/structure`) refuses a break and names
    the rule.
 2. **A feature is reached only through its `index.ts`**, and features do not import each other:

@@ -4,6 +4,7 @@
 //
 // - Every file lives in a level: app/, features/<name>/, api/ or lib/ (plus main.tsx and *.d.ts).
 // - Imports go down only: lib/ and api/ import no app code; features/ never import app/.
+//   api/ may use lib/ helpers; lib/ is the bottom and imports only itself.
 // - Features do not import each other; app/ composes them.
 // - Code outside a feature reaches it only through its index.ts.
 // - Only a feature's data code (data.ts, data.*.ts or data/) imports values from api/.
@@ -39,7 +40,7 @@ export function place(src, file) {
 
 /** @param {string[]} rest the path inside a feature */
 function isEntry(rest) {
-  return rest.length === 1 && /^index\.tsx?$/.test(rest[0] ?? "");
+  return rest.length === 1 && /^index(\.tsx?)?$/.test(rest[0] ?? "");
 }
 
 /** @param {string[]} rest the path inside a feature */
@@ -75,7 +76,7 @@ const DOWN = {
   main: new Set(["app"]),
   app: new Set(["app", "features", "lib", "api"]),
   features: new Set(["features", "lib", "api"]),
-  api: new Set(["api"]),
+  api: new Set(["api", "lib"]),
   lib: new Set(["lib"]),
 };
 
@@ -170,7 +171,12 @@ export const structureRule = {
       },
       ExportNamedDeclaration(node) {
         if (node.source) {
-          const typeOnly = /** @type {{ exportKind?: string }} */ (node).exportKind === "type";
+          const typeOnly =
+            /** @type {{ exportKind?: string }} */ (node).exportKind === "type" ||
+            (node.specifiers.length > 0 &&
+              node.specifiers.every(
+                (s) => /** @type {{ exportKind?: string }} */ (s).exportKind === "type"
+              ));
           visit(node, node.source.value, typeOnly);
         }
       },

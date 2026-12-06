@@ -36,8 +36,8 @@ export function Stack({
 
 interface GridProps extends HTMLAttributes<HTMLDivElement> {
   gap?: Space;
-  /** The narrowest a column may get before the grid wraps, as a CSS length token. */
-  min?: string;
+  /** The narrowest a column may get before the grid wraps: a size token, `var(--size-…)`. */
+  min?: `var(--${string})`;
 }
 
 /** Responsive columns that wrap on their own: no breakpoints to maintain. */

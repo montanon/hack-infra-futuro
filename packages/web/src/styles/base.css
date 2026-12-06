@@ -22,7 +22,7 @@ html {
 }
 
 body {
-  min-height: 100dvh;
+  min-height: var(--size-viewport);
   font-family: var(--font-sans);
   font-size: var(--text-md);
   font-weight: var(--weight-regular);
