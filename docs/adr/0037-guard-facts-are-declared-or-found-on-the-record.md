@@ -53,7 +53,8 @@ We will keep facts out of step requests (J-25), and add two sources the server o
    - the SEA finds `indigenous_directly_affected` with `open_pcpi`, and `indigenous_land_nearby` with
      `hold_indigenous_meetings` (RSEIA arts. 85 and 86).
 
-   `new_round_due` is derived instead: an EIA, or a DIA that had its PAC (RSEIA arts. 92 and 96). A case
+   `new_round_due` is derived instead: an EIA, or a DIA that had its PAC (RSEIA arts. 92 and 96). No
+   request may state it; the replay of a real expediente, whose PAC may predate its history, still does. A case
    view lists, with each move, what the actor may state with it (`declarable`), so the screen can ask.
 
 One table maps each fact, and for `actor_has_standing` each recurso, to its source and its legal

@@ -40,7 +40,6 @@ DERIVED_FACTS = frozenset(
         "invalidacion_pending",
         "reposicion_pending",
         "icsara_rounds_left",
-        "new_round_due",
         fsm.LAW_BEFORE_21850,
         fsm.LAW_FROM_21850,
     }
@@ -201,7 +200,9 @@ def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str], *, on: date)
         # Ordinary rounds: the ICSARA and one complementario (RSEIA arts. 41, 43, 53; judge review J-25).
         "icsara_rounds_left": sum(e.kind == "step" and e.event == fsm.Event.ISSUE_ICSARA for e in history)
         < ICSARA_ROUNDS,
-        # A new round is due for an EIA, and for a DIA only if it had its PAC (RSEIA arts. 92, 96).
+        # A new round is due for an EIA, and for a DIA only if it had its PAC (RSEIA arts. 92, 96). Derived
+        # when it holds; a replay of a real expediente, whose PAC may predate its history, still states it
+        # (scripts/seia_replay). A request cannot: its facts are ignored and it may not declare it (J-25).
         "new_round_due": "is_eia" in given
         or ("is_dia" in given and ("pac_due" in given or _has_step(history, fsm.Event.OPEN_PAC))),
     }

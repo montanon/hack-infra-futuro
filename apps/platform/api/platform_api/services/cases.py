@@ -252,14 +252,15 @@ def apply_event(
         raise SystemActorError(f"{actor.value} is system-only and cannot be sent in a request")
     repo = CaseRepository(session)
     case = get_case(session, case_id)
-    if refused := undeclarable(event, actor, declares, repo.history(case_id)):
-        raise DeclarationNotAllowedError(_refusal(event, actor, refused))
     if (earlier := repo.by_key(case_id, idempotency_key)) is not None:
         return _first_outcome(case, earlier, event, actor)
+    history = repo.history(case_id)
+    if refused := undeclarable(event, actor, declares, history):
+        raise DeclarationNotAllowedError(_refusal(event, actor, refused))
     state = fsm.State(case.state)
     # The caller's facts never set the case's kind: the filing step or the stored facts do (HIF-162).
     requested = (frozenset(facts) - frozenset(KIND_FACTS.values())) | frozenset(declares)
-    known = guard_facts(repo.history(case_id), frozenset(case.facts) | requested, on=legal_day(occurred_at))
+    known = guard_facts(history, frozenset(case.facts) | requested, on=legal_day(occurred_at))
     result = fsm.step(state, event, actor, known)
     if isinstance(result, fsm.Rejection):
         raise StepRejectedError(result)

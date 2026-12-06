@@ -13,8 +13,9 @@ import itertools
 from typing import Any
 
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
-from hif_db.models import CaseEvent
+from hif_db.models import CaseEvent, SeiaCase
 from platform_api.services import case_facts
 
 _KEYS = (f"found-{n}" for n in itertools.count())
@@ -117,6 +118,36 @@ def test_a_dia_that_had_its_pac_gets_a_new_round() -> None:
     assert "new_round_due" in case_facts.guard_facts(log("request_pac", "open_pac", "close_pac"), dia, on=on)
     assert "new_round_due" not in case_facts.guard_facts(log("issue_icsara", "file_adenda"), dia, on=on)
     assert "new_round_due" in case_facts.guard_facts(log("issue_icsara"), frozenset({"is_eia"}), on=on)
+    # A DIA imported with its PAC already ordered (its order predates the history).
+    assert "new_round_due" in case_facts.guard_facts(log("issue_icsara"), dia | {"pac_due"}, on=on)
+
+
+def test_a_dia_through_its_pac_to_a_new_round(client: TestClient) -> None:
+    case_id = _case(client, "DIA")
+    assert _step(client, case_id, "request_pac", "citizen").status_code == 200
+    assert _step(client, case_id, "open_pac", "sea", declarations=["pac_due"]).status_code == 200
+    assert _step(client, case_id, "close_pac", "sea").status_code == 200
+    _to_adenda_review(client, case_id)
+
+    opened = _step(client, case_id, "open_new_participation_round", "sea", declarations=["adenda_substantive"])
+
+    assert opened.status_code == 200, opened.text
+    assert opened.json()["state"] == "new_participation_round"
+
+
+def test_a_retried_order_returns_the_first_outcome_and_stores_no_fact(client: TestClient, session: Session) -> None:
+    case_id = _case(client, "DIA")
+    assert _step(client, case_id, "request_pac", "citizen").status_code == 200
+    body = {"event": "open_pac", "actor": "sea", "idempotency_key": "orden-pac", "declarations": ["pac_due"]}
+    first = client.post(f"/api/cases/{case_id}/events", json=body)
+    again = client.post(f"/api/cases/{case_id}/events", json=body)
+
+    assert (first.status_code, again.status_code) == (200, 200)
+    assert len(again.json()["history"]) == len(first.json()["history"])
+    case = session.get(SeiaCase, case_id)
+    assert case is not None
+    session.refresh(case)
+    assert "pac_due" not in case.facts
 
 
 def test_a_caller_cannot_assert_new_round_due(client: TestClient) -> None:
@@ -138,6 +169,8 @@ def test_the_titular_cannot_find_its_own_adenda_substantive(client: TestClient) 
 def test_the_case_view_says_what_the_actor_may_state_with_a_move(client: TestClient) -> None:
     case_id = _case(client, "DIA")
     assert _offered(client, case_id, "sea", "hold_indigenous_meetings")["declarable"] == ["indigenous_land_nearby"]
+    # No order before a request: the SEA may not yet state the PAC due.
+    assert _offered(client, case_id, "sea", "open_pac")["declarable"] == []
 
     assert _step(client, case_id, "request_pac", "citizen").status_code == 200
 
