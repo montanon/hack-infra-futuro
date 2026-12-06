@@ -34,10 +34,10 @@ export function Home({ onOpen }: { onOpen: (caseId: number) => void }) {
           f !== null && (
             <Card
               title={f.projectName}
-              description="Una línea de alta tensión que cruza cinco regiones, de Antofagasta a la Metropolitana. En esta simulación su participación ciudadana está abierta: puedes enviar una observación."
+              description="Una línea de alta tensión que cruza cinco regiones, de Antofagasta a la Metropolitana. Mira en qué etapa está y cuándo puedes participar."
               actions={
                 <Stack direction="row" gap={2}>
-                  <Badge tone="warning">Simulación</Badge>
+                  {f.mode === "simulation" && <Badge tone="warning">Simulación</Badge>}
                   <Badge tone="brand">Caso destacado</Badge>
                 </Stack>
               }

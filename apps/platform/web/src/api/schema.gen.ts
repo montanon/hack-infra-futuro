@@ -1111,7 +1111,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description The window is not open, or the key filed another observation */
+      /** @description The window is not open or not a PAC round, or the key filed another observation */
       409: {
         headers: {
           [name: string]: unknown;

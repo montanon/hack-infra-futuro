@@ -49,8 +49,10 @@ def case(session: Session, expediente: Expediente) -> SeiaCase:
     return cases.open_case(session, expediente_id=expediente.id, mode="live", state=fsm.State.ADMITTED)
 
 
-def window(session: Session, expediente: Expediente, opens: date | None, closes: date | None, rnd: int) -> int:
-    process = ParticipationProcess(expediente_id=expediente.id, kind="pac", round=rnd, opens_on=opens, closes_on=closes)
+def window(
+    session: Session, expediente: Expediente, opens: date | None, closes: date | None, rnd: int, *, kind: str = "pac"
+) -> int:
+    process = ParticipationProcess(expediente_id=expediente.id, kind=kind, round=rnd, opens_on=opens, closes_on=closes)
     session.add(process)
     session.flush()
     return process.id
@@ -232,3 +234,51 @@ def test_filing_an_observation_needs_a_signed_in_caller(
     with TestClient(app) as anonymous:
         assert observe(anonymous, case.id, process_id).status_code == 401
     assert session.scalars(select(CitizenObservation)).all() == []
+
+
+def test_an_open_indigenous_consultation_takes_no_citizen_observation(
+    pinned: TestClient, session: Session, expediente: Expediente, case: SeiaCase
+) -> None:
+    process_id = window(session, expediente, date(2026, 11, 20), date(2026, 12, 20), 1, kind="pcpi")
+
+    assert observe(pinned, case.id, process_id).status_code == 409
+    assert session.scalars(select(CitizenObservation)).all() == []
+
+
+def test_a_simulation_on_its_own_platform_expediente_lists_and_takes_observations(
+    pinned: TestClient, session: Session, expediente: Expediente
+) -> None:
+    demo = Expediente(project_id=expediente.project_id, origin="platform", name="Línea Sintética (simulación)")
+    session.add(demo)
+    session.flush()
+    simulation = cases.open_case(session, expediente_id=demo.id, mode="simulation", state=fsm.State.ADMITTED)
+    process_id = window(session, demo, date(2026, 12, 1), date(2026, 12, 31), 1)
+
+    listed = pinned.get(f"/api/cases/{simulation.id}/participation").json()
+    filed = observe(pinned, simulation.id, process_id)
+
+    assert (listed["project_name"], [w["status"] for w in listed["windows"]]) == ("Línea Sintética", ["open"])
+    assert filed.status_code == 201
+    observation = session.get(CitizenObservation, filed.json()["id"])
+    assert observation is not None
+    document = session.get(Document, observation.document_id)
+    assert document is not None
+    assert document.expediente_id == demo.id
+
+
+def test_a_case_owned_by_a_project_alone_names_it_and_has_no_windows(
+    pinned: TestClient, session: Session, expediente: Expediente
+) -> None:
+    project_only = SeiaCase(
+        project_id=expediente.project_id, mode="simulation", state=fsm.State.IDEA, kernel_sha256=fsm.KERNEL_SHA256
+    )
+    session.add(project_only)
+    session.flush()
+
+    body = pinned.get(f"/api/cases/{project_only.id}/participation").json()
+
+    assert (body["project_id"], body["project_name"], body["windows"]) == (
+        expediente.project_id,
+        "Línea Sintética",
+        [],
+    )

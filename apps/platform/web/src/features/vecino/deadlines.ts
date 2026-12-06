@@ -1,12 +1,15 @@
 // When things happen, in sentences: pure, so the screens and their tests share them.
-import type { ParticipationWindow } from "./data";
+import { takesObservations, type ParticipationWindow } from "./data";
 import { day } from "./words";
 
 /** The next date a neighbour should know: an open window's close, else the next opening. */
-export function nextDeadline(windows: ParticipationWindow[]): string | null {
-  const open = windows.find((w) => w.status === "open" && w.closes_on !== null);
-  if (open?.closes_on !== undefined && open.closes_on !== null)
-    return `La participación ciudadana cierra el ${day(open.closes_on)}`;
+export function nextDeadline(all: ParticipationWindow[]): string | null {
+  const windows = all.filter((w) => takesObservations(w.kind));
+  const open = windows.find((w) => w.status === "open");
+  if (open !== undefined)
+    return open.closes_on === null
+      ? "La participación ciudadana está abierta, sin fecha de cierre informada"
+      : `La participación ciudadana cierra el ${day(open.closes_on)}`;
   const upcoming = windows.find((w) => w.status === "upcoming" && w.opens_on !== null);
   if (upcoming?.opens_on !== undefined && upcoming.opens_on !== null)
     return `La participación ciudadana abre el ${day(upcoming.opens_on)}`;

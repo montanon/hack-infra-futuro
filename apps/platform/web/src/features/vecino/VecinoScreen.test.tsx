@@ -268,6 +268,31 @@ describe("a case for a neighbour", () => {
     );
   });
 
+  it("takes no observation in an open indigenous consultation", async () => {
+    participation.getCaseParticipation.mockResolvedValue(
+      withWindows([{ ...OPEN, kind: "pcpi", round: null }])
+    );
+    openCase();
+    renderWithQuery(<VecinoScreen />);
+    expect(await screen.findByText(/no recibe observaciones del público/)).toBeInTheDocument();
+    expect(screen.queryByRole("form")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Ahora no hay un plazo abierto para enviar observaciones")
+    ).toBeInTheDocument();
+  });
+
+  it("says an open window with no closing day is open", async () => {
+    participation.getCaseParticipation.mockResolvedValue(
+      withWindows([{ ...OPEN, closes_on: null }])
+    );
+    openCase();
+    renderWithQuery(<VecinoScreen />);
+    expect(await screen.findByRole("group", { name: "Próximo plazo" })).toHaveTextContent(
+      "La participación ciudadana está abierta, sin fecha de cierre informada"
+    );
+    expect(screen.getByRole("form", { name: /Observación para/ })).toBeInTheDocument();
+  });
+
   it("says when participation opens when no window is open, with no form", async () => {
     participation.getCaseParticipation.mockResolvedValue(withWindows([CLOSED, UPCOMING]));
     openCase();

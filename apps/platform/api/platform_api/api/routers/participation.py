@@ -99,7 +99,7 @@ def get_case_participation(case_id: CaseId, session: ReadDep, now: NowDep) -> Ca
     responses={
         **UNAUTHENTICATED,
         404: {"description": "No such case, or the window is not the case's"},
-        409: {"description": "The window is not open, or the key filed another observation"},
+        409: {"description": "The window is not open or not a PAC round, or the key filed another observation"},
     },
 )
 def submit_observation(
@@ -119,5 +119,9 @@ def submit_observation(
             )
     except (cases.CaseNotFoundError, participation.ProcessNotFoundError) as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    except (participation.WindowNotOpenError, participation.ObservationKeyReusedError) as exc:
+    except (
+        participation.WindowNotOpenError,
+        participation.NotCitizenWindowError,
+        participation.ObservationKeyReusedError,
+    ) as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc

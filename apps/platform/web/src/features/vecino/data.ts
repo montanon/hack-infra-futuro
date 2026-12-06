@@ -25,6 +25,9 @@ const KINDS = {
   indigenous_meetings: true,
 } as const;
 
+/** The rounds where anyone may file an observation; a PCPI is a consultation with indigenous groups. */
+export const takesObservations = (kind: string) => kind === "pac" || kind === "pac_new_round";
+
 export const isWindowKind = (kind: string): kind is WindowKind => Object.hasOwn(KINDS, kind);
 
 /** Kimal – Lo Aguirre's expediente in e-SEIA (corpus: seia/benchmark-kimal-lo-aguirre.md). */
@@ -33,6 +36,7 @@ export const KIMAL_SEIA_ID = 2160211381;
 export interface Featured {
   caseId: number;
   projectName: string;
+  mode: string;
 }
 
 /**
@@ -43,6 +47,7 @@ export interface Featured {
 export async function loadFeatured(): Promise<Featured | null> {
   const [replay] = await findCases({ seia_id: KIMAL_SEIA_ID, mode: "replay", limit: 1 });
   if (replay === undefined) return null;
+  // Kimal has a handful of simulations; the newest id among the first 100 is the current one.
   const simulations = await findCases({
     project_id: replay.project.id,
     mode: "simulation",
@@ -52,7 +57,9 @@ export async function loadFeatured(): Promise<Featured | null> {
     (best, c) => (best === null || c.id > best.id ? c : best),
     null
   );
-  return current === null ? null : { caseId: current.id, projectName: current.project.name };
+  return current === null
+    ? null
+    : { caseId: current.id, projectName: current.project.name, mode: current.mode };
 }
 
 export const featuredQuery = queryOptions({

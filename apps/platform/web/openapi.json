@@ -1828,7 +1828,7 @@
             "description": "No such case, or the window is not the case's"
           },
           "409": {
-            "description": "The window is not open, or the key filed another observation"
+            "description": "The window is not open or not a PAC round, or the key filed another observation"
           },
           "422": {
             "content": {
