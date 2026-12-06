@@ -74,27 +74,33 @@ export function SimilaresConsulta({ map, load }: Props) {
       }
       const token = ++requestRef.current;
       setState({ kind: "loading" });
-      void loadRef
-        .current({ lon: clicked.lng, lat: clicked.lat, letraTipologia: elegida.letra })
-        .then(
-          (report) => {
-            if (token !== requestRef.current) return;
-            // The map tells the same story as the panel: markers for the similars, lines
-            // back to the consulted point, and one frame for the whole set. A re-run
-            // rewrites the same source — nothing accumulates.
-            drawSimilaresResult(map, { lng: clicked.lng, lat: clicked.lat }, report.similars);
-            setState({ kind: "ready", report });
-          },
-          (err: unknown) => {
-            if (token !== requestRef.current) return;
-            // A failed re-run leaves no stale result on the map, like the panel shows none.
-            clearSimilaresResult(map);
-            setState({
-              kind: "error",
-              message: err instanceof Error ? err.message : "Error al cargar el informe",
-            });
-          }
-        );
+      // try/catch around everything, never `.then(ok, err)`: a throw inside the success path
+      // (e.g. MapLibre rejecting a frame, HIF-159) rejects the promise `.then` returns —
+      // unobserved — and the error handler never runs. Every failure must end the loading
+      // state with a visible message; the spinner never spins forever.
+      void (async () => {
+        try {
+          const report = await loadRef.current({
+            lon: clicked.lng,
+            lat: clicked.lat,
+            letraTipologia: elegida.letra,
+          });
+          if (token !== requestRef.current) return;
+          // The map tells the same story as the panel: markers for the similars, lines
+          // back to the consulted point, and one frame for the whole set. A re-run
+          // rewrites the same source — nothing accumulates.
+          drawSimilaresResult(map, { lng: clicked.lng, lat: clicked.lat }, report.similars);
+          setState({ kind: "ready", report });
+        } catch (err: unknown) {
+          if (token !== requestRef.current) return;
+          // A failed re-run leaves no stale result on the map, like the panel shows none.
+          clearSimilaresResult(map);
+          setState({
+            kind: "error",
+            message: err instanceof Error ? err.message : "Error al cargar el informe",
+          });
+        }
+      })();
     };
     map.on("dblclick", onDblclick);
     return () => {
