@@ -19,8 +19,8 @@ REGION="${AWS_REGION:-us-east-1}"
 PROJECT="${PROJECT:-hif}"
 CLUSTER="${CLUSTER:-$PROJECT}"
 APP_SERVICES=(platform-api platform-web)
-# The e-SEIA fetcher worker (HIF-252, ADR-0036): built by compose, pushed and rolled with the app services.
-WORKER_SERVICES=(seia-fetcher)
+# The e-SEIA fetcher worker is never built, pushed or rolled here (HIF-275): a redeploy takes about an hour. Terraform
+# still declares it (infra/seia_fetcher.tf, ADR-0036), so no deploy deletes it; infra/guards denies deleting it (ADR-0038).
 RUN_TERRAFORM=1
 RUN_IMAGES=1
 RUN_DB=0
@@ -76,7 +76,7 @@ if [[ "$RUN_IMAGES" == 1 ]]; then
   # the build would then tag other names and the push below would send the previous deploy's image (HIF-221).
   export COMPOSE_PROJECT_NAME="$PROJECT"
   # compose.yaml demands DB_PASSWORD even to build; the build never reads it.
-  DB_PASSWORD="${DB_PASSWORD:-build-only}" docker compose build "${APP_SERVICES[@]}" "${WORKER_SERVICES[@]}"
+  DB_PASSWORD="${DB_PASSWORD:-build-only}" docker compose build "${APP_SERVICES[@]}"
   aws ecr get-login-password | docker login --username AWS --password-stdin "$REGISTRY" >/dev/null
   push() { # <local image> <ecr repository>
     docker tag "$1" "${REGISTRY}/${2}:${TAG}"
@@ -84,7 +84,7 @@ if [[ "$RUN_IMAGES" == 1 ]]; then
     docker push --quiet "${REGISTRY}/${2}:${TAG}"
     docker push --quiet "${REGISTRY}/${2}:latest"
   }
-  for service in "${APP_SERVICES[@]}" "${WORKER_SERVICES[@]}"; do push "${PROJECT}-${service}" "${PROJECT}-${service}"; done
+  for service in "${APP_SERVICES[@]}"; do push "${PROJECT}-${service}" "${PROJECT}-${service}"; done
   # docparse (ADR-0032, HIF-244): rebuilt only when services/docparse changed. The image is large (torch, models) and a
   # roll restarts every parse in flight, so it is tagged with the directory's git tree hash and skipped when ECR has it.
   DOCPARSE_TAG="docparse-$(git rev-parse HEAD:services/docparse)"
@@ -109,7 +109,7 @@ if [[ "$RUN_IMAGES" == 1 ]]; then
   log "Roll the services (they pull :latest; the API migrates on start)"
   # --task-definition <family> picks the family's latest revision, the one Terraform registered last, so a change to a
   # container's environment (e.g. the Cognito settings, ADR-0029) reaches the running tasks.
-  for service in "${APP_SERVICES[@]}" "${WORKER_SERVICES[@]}"; do
+  for service in "${APP_SERVICES[@]}"; do
     # The family name (no revision) means the latest ACTIVE revision, so env and secret changes made by
     # `terraform apply` reach the service; the services ignore task_definition in Terraform.
     aws ecs update-service --cluster "$CLUSTER" --service "$service" \
@@ -119,7 +119,7 @@ if [[ "$RUN_IMAGES" == 1 ]]; then
     aws ecs update-service --cluster "$CLUSTER" --service db --force-new-deployment >/dev/null
   fi
   [[ "$ROLL_DOCPARSE" == 0 ]] || aws ecs update-service --cluster "$CLUSTER" --service docparse --task-definition "${PROJECT}-docparse" --force-new-deployment >/dev/null
-  aws ecs wait services-stable --cluster "$CLUSTER" --services "${APP_SERVICES[@]}" "${WORKER_SERVICES[@]}"
+  aws ecs wait services-stable --cluster "$CLUSTER" --services "${APP_SERVICES[@]}"
   [[ "$RUN_DB" == 0 ]] || aws ecs wait services-stable --cluster "$CLUSTER" --services db
   [[ "$ROLL_DOCPARSE" == 0 ]] || aws ecs wait services-stable --cluster "$CLUSTER" --services docparse
 fi
