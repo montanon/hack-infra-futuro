@@ -46,11 +46,19 @@ def _compose_built_services() -> set[str]:
 def test_every_service_compose_builds_is_deployed() -> None:
     """A worker only in compose.yaml never ran in production and its queue stayed pending forever (HIF-252)."""
     text = SCRIPT.read_text()
-    listed = set(" ".join(re.findall(r"^(?:APP|WORKER)_SERVICES=\(([^)]*)\)", text, re.MULTILINE)).split())
-    missing = _compose_built_services() - listed - {"db", "docparse"}  # each has its own build and roll step
+    listed = set(" ".join(re.findall(r"^APP_SERVICES=\(([^)]*)\)", text, re.MULTILINE)).split())
+    # db and docparse have their own build and roll step; seia-fetcher is never deployed by this script (HIF-275).
+    missing = _compose_built_services() - listed - {"db", "docparse", "seia-fetcher"}
     assert not missing, f"deploy.sh builds and rolls no image for {sorted(missing)}"
 
 
 def test_push_is_called_as_a_command() -> None:
     """`push"$x"` is one word, not a call to push: under `set -e` it aborts the deploy before any image is pushed."""
     assert not re.search(r"\bpush\"", SCRIPT.read_text()), 'call push with a space: push "<image>" "<repo>"'
+
+
+def test_the_seia_fetcher_is_never_built_pushed_or_rolled() -> None:
+    """Redeploying the seia-fetcher takes about an hour and restarts the queue: deploys leave it as it runs (HIF-275).
+    Terraform still declares it (infra/seia_fetcher.tf), so no deploy deletes it."""
+    code = [line for line in SCRIPT.read_text().splitlines() if not line.lstrip().startswith("#")]
+    assert not [line for line in code if "seia-fetcher" in line or "WORKER_SERVICES" in line]
