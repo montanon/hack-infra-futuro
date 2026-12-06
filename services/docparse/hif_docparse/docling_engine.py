@@ -30,6 +30,7 @@ from docling.document_converter import (
     PowerpointFormatOption,
     WordFormatOption,
 )
+from docling_core.types.doc.labels import DocItemLabel
 
 from hif_docparse.engine import (
     EncryptedError,
@@ -173,27 +174,45 @@ def _pdf_page_count(path: Path) -> int:
 
 
 def _split_across_pages(document: Any) -> None:
-    """Give each page its own words. docling's reading order merges a paragraph that continues on the next page
-    into one item, exported under its first page; its provenance keeps one character span per page. Split such
-    an item into one item per span, in place and in reading order. Spans that are out of order or outside the
-    text are left as docling made them."""
+    """Give each page its own words.
+
+    docling's reading order merges a paragraph that continues on the next page into one item, exported under its
+    first page, with one provenance entry per page. Each later entry's span has the exact length of the text that
+    page added, which docling appends whole; only the join before it varies (a space, a dropped hyphen, or none),
+    so its offsets can be off by a character or two. The pieces are therefore cut from the end by length. The first
+    piece keeps the item (a list item keeps its marker, a heading its level); each later piece becomes a plain
+    paragraph after it, or inside it for a list entry, so a continuation never shows up as a new list entry or a
+    new heading.
+    """
     for item in [text for text in document.texts if len(text.prov) > 1]:
         whole: str = item.text
         provs = list(item.prov)
-        spans = [prov.charspan for prov in provs]
-        ends = [0, *(end for _, end in spans)]
-        if any(start < ends[i] or end < start or end > len(whole) for i, (start, end) in enumerate(spans)):
-            continue
-        item.text = item.orig = whole[spans[0][0] : spans[0][1]]
-        item.prov = [provs[0]]
+        pieces: list[str] = []
+        cut = len(whole)
+        for prov in reversed(provs[1:]):
+            start = cut - (prov.charspan[1] - prov.charspan[0])
+            if start < 0:
+                break
+            pieces.append(whole[start:cut])
+            cut = start - 1 if whole[start - 1 : start] == " " else start
+        if len(pieces) != len(provs) - 1 or cut <= 0:
+            continue  # spans that do not fit the text: leave docling's item as it is
+        tail = whole[cut:]
+        item.text = whole[:cut]
+        item.orig = item.orig[: len(item.orig) - len(tail)] if item.orig.endswith(tail) else item.text
+        item.prov = [_spanning(provs[0], item.text)]
         previous = item
-        for prov, (start, end) in zip(provs[1:], spans[1:], strict=True):
-            piece = item.model_copy(deep=True)
-            piece.text = piece.orig = whole[start:end]
-            piece.prov = [prov]
-            piece.children = []
-            document.insert_item_after_sibling(new_item=piece, sibling=previous)
-            previous = piece
+        for prov, text in zip(provs[1:], reversed(pieces), strict=True):
+            fields = {"label": DocItemLabel.TEXT, "text": text, "orig": text, "prov": _spanning(prov, text)}
+            if item.label == DocItemLabel.LIST_ITEM:  # inside the entry, so the list's numbering is unchanged
+                document.add_text(parent=item, **fields)
+            else:
+                previous = document.insert_text(sibling=previous, **fields)
+
+
+def _spanning(prov: Any, text: str) -> Any:
+    """The provenance entry with its span over the item's own text, as docling's serializers read it."""
+    return prov.model_copy(update={"charspan": (0, len(text))})
 
 
 def _ocr_by_page(pages: list[Any]) -> dict[int, float]:
