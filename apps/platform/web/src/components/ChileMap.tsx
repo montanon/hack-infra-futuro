@@ -20,6 +20,8 @@ import { ensureMaplibreWorker } from "@/map/worker";
 const RELIEF_LAYER_IDS = [COLOR_RELIEF_LAYER_ID, HILLSHADE_LAYER_ID] as const;
 
 export interface ChileMapProps {
+  /** Called once the MapLibre instance exists, before its basemap finishes loading. */
+  onMapInit?: (map: maplibregl.Map) => void;
   onMapReady?: (map: maplibregl.Map) => void;
 }
 
@@ -75,17 +77,19 @@ function flyLeg(map: maplibregl.Map, waypoint: FlyWaypoint): Promise<void> {
  * Mapterhorn terrain at a 65-degree pitch, with a scripted "Fly Chile" tour.
  * Spike for ICK-13.
  */
-export function ChileMap({ onMapReady }: ChileMapProps) {
+export function ChileMap({ onMapInit, onMapReady }: ChileMapProps) {
   const spec = useMemo(() => buildChileMapStyle(), []);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
-  // The callback can change identity every render; the map must not be rebuilt for it.
+  // The callbacks can change identity every render; the map must not be rebuilt for them.
+  const onMapInitRef = useRef(onMapInit);
   const onMapReadyRef = useRef(onMapReady);
   const cancelledRef = useRef(false);
   const [status, setStatus] = useState<MapStatus>({ kind: "loading" });
   const [flying, setFlying] = useState(false);
 
   useEffect(() => {
+    onMapInitRef.current = onMapInit;
     onMapReadyRef.current = onMapReady;
   });
 
@@ -147,6 +151,7 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
       return;
     }
     mapRef.current = map;
+    onMapInitRef.current?.(map);
 
     // No zoom/compass control: it overlapped "Volar por Chile" in the top-right corner, and the
     // wheel, pinch and right-drag already zoom, tilt and rotate (HIF-236).

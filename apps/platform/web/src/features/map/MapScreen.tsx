@@ -26,21 +26,23 @@ interface Props {
   signedIn?: boolean;
 }
 
+function toProjectsState(query: ReturnType<typeof useMapProjects>): ProjectsState {
+  if (query.status === "pending") return { kind: "loading" };
+  if (query.status === "error") return { kind: "error", message: query.error.message };
+  return { kind: "loaded", ...query.data };
+}
+
 export function MapScreen({ onOpenProject, signedIn = false }: Props = {}) {
   // "Ver el proyecto" on the panel and the ficha, when app/ supplies where to open it.
   const open = onOpenProject === undefined ? {} : { onOpenProject };
-  const [map, setMap] = useState<MaplibreMap | null>(null);
+  const [initMap, setInitMap] = useState<MaplibreMap | null>(null);
+  const [readyMap, setReadyMap] = useState<MaplibreMap | null>(null);
+  const consultaMap = readyMap ?? initMap;
   const [selection, setSelection] = useState<ProjectSelection>({ kind: "none" });
   // The ficha opened from a similar's "Ver ficha"; a map pick replaces it.
   const [similarFicha, setSimilarFicha] = useState<number | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
-  const query = useMapProjects();
-  const projects: ProjectsState =
-    query.status === "pending"
-      ? { kind: "loading" }
-      : query.status === "error"
-        ? { kind: "error", message: query.error.message }
-        : { kind: "loaded", ...query.data };
+  const projects = toProjectsState(useMapProjects());
   const close = () => {
     setSimilarFicha(null);
     setSelection({ kind: "none" });
@@ -49,10 +51,10 @@ export function MapScreen({ onOpenProject, signedIn = false }: Props = {}) {
   return (
     // display: contents keeps the children laid out against the map's own container.
     <div className={reportOpen ? "map-screen map-screen--report-open" : "map-screen"}>
-      <ChileMap onMapReady={setMap} />
-      {map !== null ? (
+      <ChileMap onMapInit={setInitMap} onMapReady={setReadyMap} />
+      {readyMap !== null ? (
         <ProjectOverlay
-          map={map}
+          map={readyMap}
           projects={projects}
           onSelect={(next) => {
             setSimilarFicha(null);
@@ -60,9 +62,10 @@ export function MapScreen({ onOpenProject, signedIn = false }: Props = {}) {
           }}
         />
       ) : null}
-      {map !== null ? (
+      {consultaMap !== null ? (
         <SimilaresConsulta
-          map={map}
+          map={consultaMap}
+          mapReady={readyMap !== null}
           load={loadSimilares}
           onConsulta={close}
           onOpenFicha={(seiaId) => {
