@@ -3,7 +3,7 @@ import { Badge, Button, Heading, Stack, Tabs, Text } from "@hif/web/ui";
 
 import { Moves, Timeline } from "./CaseParts";
 import { Documents } from "./Documents";
-import { IcsaraAnswer } from "./IcsaraAnswer";
+import { IcsaraWorkspace } from "./icsara/IcsaraWorkspace";
 import { useCase } from "./data";
 import { stateLabel } from "./labels";
 import "./titular.css";
@@ -57,7 +57,7 @@ export function CaseView({ caseId, title, onBack }: Props) {
                   {
                     id: "icsara",
                     label: "Responder ICSARA",
-                    content: <IcsaraAnswer caseId={caseId} filing={filing} />,
+                    content: <IcsaraWorkspace current={c} />,
                   },
                   { id: "documentos", label: "Documentos", content: <Documents caseId={caseId} /> },
                 ]}
