@@ -2,7 +2,8 @@
 
 The layer is CC BY-SA 4.0 and is read at run time from the private data submodule
 (``data/seia/geodata/layers/ine/ine-comunas-2024.geojson``); none of its rows or shapes are committed.
-Provinces come from the same layer (each comuna names its own). It holds 345 comunas: Chile's 346th, Antártica (12202), has no outline in it and is added here without
+Provinces come from the same layer (each comuna names its own). It holds 345 comunas: Chile's 346th,
+Antártica (12202), has no outline in it and is added here without
 one, so that foreign keys to it never fail.
 """
 

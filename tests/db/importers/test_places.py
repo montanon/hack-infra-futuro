@@ -11,13 +11,28 @@ from sqlmodel import col
 from hif_db.importers import comuna_alias, seia_snapshot, territory
 from hif_db.importers.__main__ import parse, run
 from hif_db.importing import TableCounts, run_import
-from hif_db.models import ComunaAlias, Expediente, ExpedienteComuna, ImportRun, Provincia, SourceRecord
+from hif_db.models import (
+    ComunaAlias,
+    Expediente,
+    ExpedienteComuna,
+    ImportRun,
+    Provincia,
+    SourceRecord,
+    SourceRecordEntity,
+)
 from hif_db.service import DatabaseService
 from tests.db.importers.layers import ANGOL, PAIHUANO, SANTIAGO, write_layer
 from tests.db.importers.snapshot_rows import row, write_csv
 
-ALIASES = (
-    "alias_key,comuna_name_key,note\npaiguano,paihuano,SEA spelling of Paihuano\natlantida,atlantida,no such comuna\n"
+ALIASES = "\n".join(
+    [
+        "alias_key,comuna_name_key,note",
+        "paiguano,paihuano,first note",
+        "atlantida,atlantida,no such comuna",
+        ",paihuano,no alias",
+        "paiguano,paihuano,SEA spelling of Paihuano",  # repeated: the last row wins, counted once
+        "",
+    ]
 )
 
 
@@ -49,7 +64,9 @@ def test_an_alias_points_at_its_comuna_and_one_without_a_comuna_is_rejected(
 
     again = run_import(places, comuna_alias.ComunaAliasAdapter(aliases), comuna_alias.TABLES, out=io.StringIO())
 
-    assert again.tables["comuna_alias"] == TableCounts(unchanged=1, rejected=1)
+    assert again.tables["comuna_alias"] == TableCounts(unchanged=1, rejected=2)  # no such comuna, no alias
+    with places.read() as s:
+        assert s.scalars(select(col(ComunaAlias.note))).one() == "SEA spelling of Paihuano"
 
 
 def test_the_snapshot_links_aliases_leaves_provinces_unlinked_and_names_what_is_left(
@@ -69,10 +86,10 @@ def test_the_snapshot_links_aliases_leaves_provinces_unlinked_and_names_what_is_
         assert list(cuts) == ["04105", "13101"]
         assert s.scalars(select(col(Expediente.comunas_text))).one() == "Malleco-Atlantida-Malleco"
     assert report.notes == [
-        "2 province-level names left unlinked: malleco (2)",
-        "1 names matched no comuna or alias: atlantida (1)",
+        "province-level names left unlinked, 2 mentions: malleco (2)",
+        "names that matched no comuna or alias, 1 mentions: atlantida (1)",
     ]
-    assert "note: 2 province-level names left unlinked: malleco (2)" in out.getvalue()
+    assert "note: province-level names left unlinked, 2 mentions: malleco (2)" in out.getvalue()
 
 
 def test_the_command_line_records_each_run_and_its_records(db: DatabaseService, tmp_path: Path) -> None:
@@ -84,3 +101,20 @@ def test_the_command_line_records_each_run_and_its_records(db: DatabaseService, 
         statuses = s.scalars(select(col(ImportRun.status))).all()
         records = s.scalar(select(func.count()).select_from(SourceRecord))
     assert (list(statuses), records) == (["ok"], 3)  # two comunas and Antártica
+
+
+def test_the_command_line_records_derived_rows_with_their_records(db: DatabaseService, tmp_path: Path) -> None:
+    layer = write_layer(tmp_path / "comunas.geojson", PAIHUANO)
+    aliases = tmp_path / "aliases.csv"
+    aliases.write_text(ALIASES, encoding="utf-8")
+    assert run(parse(["territory", str(layer)]), db) == 0
+
+    assert run(parse(["comuna-alias", str(aliases)]), db) == 0
+
+    with db.read() as s:
+        linked = s.execute(
+            select(col(SourceRecord.source_ref), col(SourceRecordEntity.entity_key))
+            .join(SourceRecordEntity, col(SourceRecordEntity.source_record_id) == col(SourceRecord.id))
+            .where(col(SourceRecordEntity.entity_type) == "comuna_alias")
+        ).all()
+    assert [tuple(r) for r in linked] == [("paiguano", '["paiguano"]')]  # entity keys are JSON arrays

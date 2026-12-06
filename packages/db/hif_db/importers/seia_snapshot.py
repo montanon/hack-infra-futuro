@@ -170,11 +170,11 @@ class NameTally:
     def notes(self) -> list[str]:
         lines = []
         if self.province_level:
-            lines.append(
-                f"{self.province_level.total()} province-level names left unlinked: {_listed(self.province_level)}"
-            )
+            total = self.province_level.total()
+            lines.append(f"province-level names left unlinked, {total} mentions: {_listed(self.province_level)}")
         if self.unresolved:
-            lines.append(f"{self.unresolved.total()} names matched no comuna or alias: {_listed(self.unresolved)}")
+            total = self.unresolved.total()
+            lines.append(f"names that matched no comuna or alias, {total} mentions: {_listed(self.unresolved)}")
         return lines
 
 
