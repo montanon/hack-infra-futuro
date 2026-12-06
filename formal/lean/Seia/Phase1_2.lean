@@ -9,7 +9,7 @@ requested and ordered, Ley art. 30 bis), `indigenous_directly_affected`,
 `icsara_rounds_left` (ordinary: ICSARA + complementario; EIA one more if justified; 25
 septies: D one, E two), `adenda_substantive`, `adenda_deadline_lapsed`, `participation_closed`,
 `reposicion_period_lapsed`, `new_round_due` (EIA; DIA only if it had PAC, RSEIA arts. 92, 96),
-`pas_requested` (the filing includes a PAS, RSEIA art. 107). Days are the legal clock's (HIF-10).
+`pas_requested` (the filing includes a PAS, RSEIA art. 107). Days are the legal clock's (HIF-18).
 `is_dia` and `is_eia` must come from the filing event in the case's log, not from the caller.
 -/
 namespace Seia

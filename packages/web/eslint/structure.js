@@ -9,6 +9,8 @@
 // - Code outside a feature reaches it only through its index.ts.
 // - Only a feature's data code (data.ts, data.*.ts or data/) imports values from api/.
 //   Type-only imports from api/ are allowed everywhere.
+// - Folders listed in the `legacy` option are tolerated and not checked, until they move into
+//   the levels; new code may import them meanwhile.
 import path from "node:path";
 
 const LEVELS = new Set(["app", "features", "api", "lib"]);
@@ -114,7 +116,10 @@ export const structureRule = {
     schema: [
       {
         type: "object",
-        properties: { src: { type: "string" } },
+        properties: {
+          src: { type: "string" },
+          legacy: { type: "array", items: { type: "string" } },
+        },
         required: ["src"],
         additionalProperties: false,
       },
@@ -128,9 +133,17 @@ export const structureRule = {
     },
   },
   create(context) {
-    const src = /** @type {{ src: string }} */ (context.options[0]).src;
+    const { src, legacy = [] } = /** @type {{ src: string, legacy?: string[] }} */ (
+      context.options[0]
+    );
+    // A legacy entry may only name an old folder: declaring a level legacy would switch it off.
+    for (const folder of legacy) {
+      if (LEVELS.has(folder) || folder === "main" || folder === "root") {
+        throw new Error(`hif/structure: "${folder}" is a level and cannot be legacy ${ADR}.`);
+      }
+    }
     const from = place(src, context.filename);
-    if (from === null) return {};
+    if (from === null || legacy.includes(from.level)) return {};
     const name = from.rest[0] ?? "";
 
     /** @param {import("estree").Node} node @param {unknown} source @param {boolean} typeOnly */
