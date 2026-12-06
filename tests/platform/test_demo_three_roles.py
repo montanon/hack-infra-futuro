@@ -6,11 +6,17 @@ On a fresh simulation case (an EIA at ``admitted``, its PAC open today, opened t
 1. the vecino files an observation in the open window;
 2. the evaluador (``sea``) issues the ICSARA (admitted -> awaiting_adenda);
 3. the titular files the Adenda (-> adenda_review);
-4. the evaluador closes the PAC.
+4. the evaluador records ``close_pac``.
 
-After every step each role's ``GET /api/cases/{id}?actor=`` gives the same state and history, and
+After every step each role's ``GET /api/cases/{id}?actor=`` gives the same state, history and facts, and
 ``enabled[]`` exactly the generated kernel's rows for that role (``fsm.TABLE``, not a hand list).
-A step the law does not allow yet (the ICE before participation closes) is refused with its legal source.
+A step the law does not allow yet (the ICE before participation closes) is refused with its legal source,
+read from the same table.
+
+A role here is the ``actor`` the request claims: every call is made as the dev user, so this tests the
+kernel's gating by actor, not who may claim which role (that is the role gating of HIF-139, ADR-0029).
+``close_pac`` is a recorded step that changes neither the state nor the window: nothing sets the
+``participation_closed`` fact yet, so the ICE stays refused after it (asserted below, so the gap stays visible).
 """
 
 from datetime import UTC, date, datetime, timedelta
@@ -29,6 +35,7 @@ from platform_api.services import seia_fsm_gen as fsm
 # 15:00 UTC on 2026-12-06 is noon in Santiago: the same date on both sides.
 NOW = datetime(2026, 12, 6, 15, 0, tzinfo=UTC)
 TODAY = date(2026, 12, 6)
+FACTS = ["is_eia"]  # the simulation's standing fact, the only one
 ROLES = {"vecino": fsm.Actor.CITIZEN, "evaluador": fsm.Actor.SEA, "titular": fsm.Actor.TITULAR}
 
 
@@ -92,10 +99,10 @@ def _views_agree(client: TestClient, case_id: int, state: str) -> list[dict[str,
         views[role] = response.json()
     history = views["vecino"]["history"]
     for role, view in views.items():
-        assert view["state"] == state, role
+        assert (view["state"], view["facts"]) == (state, FACTS), role
         assert view["history"] == history, role
         enabled = sorted(view["enabled"], key=lambda move: (move["event"], move["to_state"]))
-        assert enabled == _kernel_moves(state, ROLES[role], view["facts"]), role
+        assert enabled == _kernel_moves(state, ROLES[role], FACTS), role
     return list(history)
 
 
@@ -103,6 +110,11 @@ def _step(client: TestClient, case_id: int, event: fsm.Event, actor: fsm.Actor, 
     return client.post(
         f"/api/cases/{case_id}/events", json={"event": event.value, "actor": actor.value, "idempotency_key": key}
     )
+
+
+def _rule(source: fsm.State, event: fsm.Event, actor: fsm.Actor) -> fsm.Transition:
+    [row] = [r for r in fsm.TABLE if (r.source, r.event, r.actor) == (source, event, actor)]
+    return row
 
 
 def _steps(history: list[dict[str, Any]]) -> list[tuple[str, str, str]]:
@@ -132,9 +144,12 @@ def test_the_demo_path_across_the_three_roles(pinned: TestClient, session: Sessi
     assert (pac["id"], pac["status"], pac["observations"]) == (window_id, "open", 1)
 
     # A step the law does not allow yet: the ICE needs participation closed.
+    ice = _rule(fsm.State.ADMITTED, fsm.Event.ISSUE_ICE, fsm.Actor.SEA)
+    assert ice.guards == ("participation_closed",)
     refused = _step(pinned, case_id, fsm.Event.ISSUE_ICE, fsm.Actor.SEA, "demo-ice-early")
     assert refused.status_code == 409
-    assert refused.json()["legal_source"] == "RSEIA arts. 44, 56"
+    assert refused.json()["legal_source"] == ice.legal_source
+    assert "participation_closed" in refused.json()["reason"]
     assert _views_agree(pinned, case_id, "admitted") == start  # nothing recorded
 
     # 2. The evaluador issues the ICSARA.
@@ -146,9 +161,12 @@ def test_the_demo_path_across_the_three_roles(pinned: TestClient, session: Sessi
     # 3. The titular files the Adenda.
     assert _step(pinned, case_id, fsm.Event.FILE_ADENDA, fsm.Actor.TITULAR, "demo-adenda").status_code == 200
     history = _views_agree(pinned, case_id, "adenda_review")
-    assert _steps(history)[-1] == ("file_adenda", "titular", "adenda_review")
+    assert _steps(history) == [
+        ("issue_icsara", "sea", "awaiting_adenda"),
+        ("file_adenda", "titular", "adenda_review"),
+    ]
 
-    # 4. The evaluador closes the PAC: the state stays, the step is recorded with its source.
+    # 4. The evaluador records close_pac: the state stays, the step is recorded with its source.
     closed = _step(pinned, case_id, fsm.Event.CLOSE_PAC, fsm.Actor.SEA, "demo-close-pac")
     assert closed.status_code == 200, closed.text
     history = _views_agree(pinned, case_id, "adenda_review")
@@ -159,6 +177,10 @@ def test_the_demo_path_across_the_three_roles(pinned: TestClient, session: Sessi
     ]
     assert all(row["legal_source"] for row in history if row["kind"] == "step")
     assert [row["seq"] for row in history] == list(range(1, len(history) + 1))
+    # Known gap: close_pac sets no participation_closed fact, so the ICE is still refused and the window open.
+    assert _step(pinned, case_id, fsm.Event.ISSUE_ICE, fsm.Actor.SEA, "demo-ice-after").status_code == 409
+    [pac] = pinned.get(f"/api/cases/{case_id}/participation").json()["windows"]
+    assert pac["status"] == "open"
 
 
 def test_a_retried_step_is_recorded_once(pinned: TestClient, session: Session) -> None:
@@ -174,5 +196,8 @@ def test_the_wrong_role_cannot_take_another_roles_step(pinned: TestClient, sessi
     case_id, _ = open_simulation(session)
     refused = _step(pinned, case_id, fsm.Event.ISSUE_ICSARA, fsm.Actor.TITULAR, "titular-icsara")
     assert refused.status_code == 409
-    assert refused.json()["legal_source"] == "RSEIA arts. 38, 50"  # the rule that gives the step to the SEA
+    # The rule that gives the step to the SEA.
+    assert (
+        refused.json()["legal_source"] == _rule(fsm.State.ADMITTED, fsm.Event.ISSUE_ICSARA, fsm.Actor.SEA).legal_source
+    )
     _views_agree(pinned, case_id, "admitted")
