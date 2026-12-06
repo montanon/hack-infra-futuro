@@ -70,7 +70,9 @@ def test_a_window_opened_on_a_date_ignores_closes_before_it() -> None:
 
 
 def test_a_caller_cannot_assert_participation_closed() -> None:
-    assert "participation_closed" not in cases.guard_facts(log("issue_icsara"), EIA | {"participation_closed"})
+    assert "participation_closed" not in cases.guard_facts(
+        log("issue_icsara"), EIA | {"participation_closed"}, on=cases.legal_day(None)
+    )
 
 
 def test_a_pcpi_that_is_due_blocks_the_ice_until_it_closes() -> None:

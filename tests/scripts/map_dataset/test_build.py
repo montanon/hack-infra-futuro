@@ -84,6 +84,7 @@ def test_main_writes_the_dataset_and_manifest_from_a_complete_data_dir(
     out_dir = tmp_path / "out"
     monkeypatch.setenv("SEIA_DATA_DIR", str(data_dir))
     monkeypatch.setattr(build, "OUT_DIR", out_dir)
+    monkeypatch.setattr(build, "KERNEL_CSV", FIXTURES / "sample_kernel_seia.csv")
 
     exit_code = build.main()
 
@@ -91,10 +92,19 @@ def test_main_writes_the_dataset_and_manifest_from_a_complete_data_dir(
     dataset = json.loads((out_dir / "projects.json").read_text(encoding="utf-8"))
     manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
 
-    assert len(dataset["rows"]) == 7
-    assert manifest["counts"]["total"] == 7
-    assert manifest["counts"]["unknown_status"] == 1
+    # 7 export rows plus the kernel-only projects (105 is already in the export; 9004 has no
+    # coordinates and never enters): 9001, 9002, 9003, 9005, 9006.
+    assert len(dataset["rows"]) == 12
+    assert manifest["counts"]["total"] == 12
+    assert manifest["counts"]["unknown_status"] == 2
+    assert manifest["counts"]["location_unvalidated"] == 5
+    unvalidated_idx = dataset["columns"].index("location_unvalidated")
+    row_by_id = {row[0]: row for row in dataset["rows"]}
+    assert row_by_id[9001][unvalidated_idx] is True
+    assert row_by_id[105][unvalidated_idx] is False
+    assert 9004 not in row_by_id
     assert "validada" in manifest["scope"]
+    assert manifest["kernel_snapshot_date"] == "2026-12-02"
 
 
 def test_main_flags_the_planted_offshore_project_and_counts_it(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -103,6 +113,7 @@ def test_main_flags_the_planted_offshore_project_and_counts_it(monkeypatch: pyte
     out_dir = tmp_path / "out"
     monkeypatch.setenv("SEIA_DATA_DIR", str(data_dir))
     monkeypatch.setattr(build, "OUT_DIR", out_dir)
+    monkeypatch.setattr(build, "KERNEL_CSV", FIXTURES / "sample_kernel_seia.csv")
 
     exit_code = build.main()
 
@@ -133,11 +144,13 @@ def test_main_matches_the_audited_counts_on_the_real_pipeline_data(
     assert exit_code == 0
     manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
     counts = manifest["counts"]
-    assert counts["total"] == 29368
+    # HIF-167: the export's 29,368 plus the 657 kernel-only projects of the 2026-12-02 snapshot.
+    assert counts["total"] == 30025
     assert counts["with_comuna"] == 18062
     assert counts["with_sector"] == 17646
-    assert counts["with_year"] == 17930
-    assert counts["unknown_status"] == 23
+    assert counts["with_year"] == 18587  # every kernel-only row carries a filing year
+    assert counts["unknown_status"] == 25  # 23 export rows + 2 kernel rows outside the legend
+    assert counts["location_unvalidated"] == 657
 
     # HIF-70: expediente 2149274883 (Mirador Santa Sofía) sits 500 km into the open Pacific.
     payload = json.loads((out_dir / "projects.json").read_text(encoding="utf-8"))

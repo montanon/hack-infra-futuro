@@ -86,8 +86,8 @@ def _kernel_moves(state: str, actor: fsm.Actor, facts: list[str]) -> list[dict[s
             for row in fsm.TABLE
             if row.source.value == state
             and row.actor is actor
-            # The view offers no move with nothing to act on (closing a PAC that is not open).
-            and not cases.NOTHING_TO_ACT_ON & {g for g in row.guards if g not in facts}
+            # The view offers no move with nothing to act on, nor one whose outcome holds (HIF-168).
+            and cases.is_offered(row.event, [g for g in row.guards if g not in facts], frozenset(facts))
         ),
         key=lambda move: (move["event"], move["to_state"]),
     )
@@ -97,7 +97,7 @@ def _views_agree(client: TestClient, session: Session, case_id: int, state: str)
     """Every role sees ``state`` and one history; each its own kernel moves, judged on the facts the kernel
     judges on now: the standing ones plus those derived from the history (``cases.guard_facts``: pac_open,
     participation_closed), which the view lists too. The shared history."""
-    judged = sorted(cases.guard_facts(cases.history(session, case_id), FACTS))
+    judged = sorted(cases.guard_facts(cases.history(session, case_id), FACTS, on=cases.legal_day(None)))
     views = {}
     for role, actor in ROLES.items():
         response = client.get(f"/api/cases/{case_id}", params={"actor": actor.value})

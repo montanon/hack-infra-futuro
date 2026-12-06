@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from platform_api.api.deps import SessionDep
-from platform_api.api.schemas import SimilaresResultOut
+from platform_api.api.similares_schemas import SimilaresResultOut
 from platform_api.services import similares
 
 router = APIRouter()

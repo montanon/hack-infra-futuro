@@ -22,14 +22,15 @@ vi.mock("maplibre-gl", async () => {
   };
 });
 
-const { listSimilares, listMapProjects, getProject, overlays } = vi.hoisted(() => ({
+const { listSimilares, listMapProjects, getProject, getExpediente, overlays } = vi.hoisted(() => ({
   listSimilares: vi.fn(),
   listMapProjects: vi.fn(() => Promise.resolve({ projects: [], truncated: false, offshore: 0 })),
   getProject: vi.fn(),
+  getExpediente: vi.fn(),
   overlays: [] as object[],
 }));
 // The data edge reads the typed client; the HTTP boundary is what these tests stub.
-vi.mock("@/api/client", () => ({ listSimilares, listMapProjects, getProject }));
+vi.mock("@/api/client", () => ({ listSimilares, listMapProjects, getProject, getExpediente }));
 // deck.gl needs WebGL; what matters here is that the overlay control reaches the map.
 vi.mock("@deck.gl/maplibre", () => ({
   MapLibreOverlay: class {
@@ -41,7 +42,21 @@ vi.mock("@deck.gl/maplibre", () => ({
     }
   },
 }));
-vi.mock("@/map/projectLayers", () => ({ createProjectLayers: vi.fn(() => []) }));
+// The real module pulls in deck.gl's layers, too heavy for these tests; the overlay also
+// reads its picking radius and hover key, and the similares rings read the point radius.
+vi.mock("@/map/projectLayers", () => ({
+  createProjectLayers: vi.fn(() => []),
+  PICKING_RADIUS_PIXELS: 8,
+  hoverKeyOf: () => null,
+  POINT_RADIUS_PIXELS: 4,
+  MAX_POINT_RADIUS_PIXELS: 9,
+}));
+// The similares rings are deck.gl layers; the real package is slow to load and the rings are
+// not what these tests are about.
+vi.mock("@deck.gl/layers", () => ({
+  LineLayer: vi.fn(),
+  ScatterplotLayer: vi.fn(),
+}));
 
 function lastMap(): FakeMap {
   const map = instances[instances.length - 1];
@@ -50,13 +65,8 @@ function lastMap(): FakeMap {
 }
 
 describe("the screen list", () => {
-  it("lists the landing page and the three tabs in order, with unique ids", () => {
-    expect(SCREENS.map((s) => s.label).slice(0, 4)).toEqual([
-      "Inicio",
-      "Ciudadanos",
-      "Titulares de proyectos",
-      "Mapa de proyectos",
-    ]);
+  it("lists the landing page and the map first, in order, with unique ids", () => {
+    expect(SCREENS.map((s) => s.label).slice(0, 2)).toEqual(["Inicio", "Mapa"]);
     const ids = SCREENS.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
@@ -101,7 +111,12 @@ describe("the mapa tab", () => {
     expect(overlays).toHaveLength(1);
     expect(map.controls).toContain(overlays[0]);
 
-    // The double-click similares consulta renders inside the tab, over the same map.
+    // The similares consulta renders inside the tab, over the same map — and its tipología
+    // selector is not permanent (HIF-169): it appears only once a point is double-clicked.
+    expect(screen.queryByRole("combobox", { name: "Tipología" })).not.toBeInTheDocument();
+    act(() => {
+      map.emit("dblclick", { lngLat: { lng: -70.9, lat: -33.1 } });
+    });
     expect(await screen.findByRole("combobox", { name: "Tipología" })).toBeInTheDocument();
   });
 });

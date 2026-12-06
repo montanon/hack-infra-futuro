@@ -5,8 +5,20 @@ import pytest
 from platform_api.services import seia_fsm_gen as fsm
 
 A, E, S = fsm.Actor, fsm.Event, fsm.State
-DIA = frozenset({"is_dia", "no_art_11_effect", "pac_due", "pac_open", "icsara_rounds_left", "participation_closed"})
-EIA = frozenset({"is_eia", "pac_due", "pac_open", "indigenous_directly_affected", "within_early_termination_window"})
+DIA = frozenset(
+    {"is_dia", "no_art_11_effect", "pac_due", "pac_open", "pac_unopened", "icsara_rounds_left", "participation_closed"}
+)
+EIA = frozenset(
+    {
+        "is_eia",
+        "pac_due",
+        "pac_open",
+        "pac_unopened",
+        "pcpi_open",
+        "indigenous_directly_affected",
+        "within_early_termination_window",
+    }
+)
 
 
 def run(start: fsm.State, steps: list[tuple[fsm.Event, fsm.Actor]], facts: frozenset[str]) -> fsm.State:

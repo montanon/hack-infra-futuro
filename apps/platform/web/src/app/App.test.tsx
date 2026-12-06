@@ -80,9 +80,10 @@ describe("App", () => {
         .getAllByRole("link")
         .map((l) => l.textContent);
 
-    it("tells a signed-in user with no role group that the account has no role yet", () => {
+    it("shows a signed-in user with no role group the public site, with no notice", () => {
+      // ingresar explains the missing role; the public site does not nag about it.
       render(<App screens={GATED} me={known(["dev"])} />);
-      expect(screen.getByText("Tu cuenta aún no tiene un rol")).toBeInTheDocument();
+      expect(screen.queryByText("Tu cuenta aún no tiene un rol")).not.toBeInTheDocument();
       expect(navLabels()).toEqual(["Uno", "Dos"]);
     });
 
@@ -99,16 +100,18 @@ describe("App", () => {
       expect(navLabels()).toEqual(["Uno", "Dos"]);
     });
 
-    it("shows a role's screens to a user in its Cognito group (MeOut.groups)", () => {
+    it("opens a user in a role's Cognito group (MeOut.groups) on that role's screens", () => {
       render(<App screens={GATED} me={known(["operators", "evaluador"])} />);
-      expect(navLabels()).toEqual(["Uno", "Dos", "Evaluador"]);
+      expect(navLabels()).toEqual(["Evaluador"]);
     });
 
-    it("does not open another role's screen by its address", async () => {
-      at("?screen=evaluador");
+    it("opens another role's screen link on the user's own home, keeping the case", async () => {
+      // A notice link names the screen the server guessed; the reader's group decides.
+      at("?screen=evaluador&caso=7");
       render(<App screens={GATED} me={known(["vecino"])} />);
-      expect(await screen.findByText("pantalla uno")).toBeInTheDocument();
+      expect(await screen.findByText("pantalla vecino")).toBeInTheDocument();
       expect(screen.queryByText("pantalla evaluador")).not.toBeInTheDocument();
+      expect(new URLSearchParams(window.location.search).get("caso")).toBe("7");
     });
 
     it("leaves a screen the user lost access to when the groups change", async () => {
@@ -144,7 +147,7 @@ describe("App", () => {
     it("takes ?rol= as a role in development builds", () => {
       at("?rol=evaluador");
       render(<App screens={GATED} />);
-      expect(navLabels()).toEqual(["Uno", "Dos", "Evaluador"]);
+      expect(navLabels()).toEqual(["Evaluador"]);
     });
 
     it("ignores ?rol= in production builds", () => {
@@ -152,7 +155,7 @@ describe("App", () => {
       try {
         at("?rol=evaluador");
         render(<App screens={GATED} me={known(["vecino"])} />);
-        expect(navLabels()).toEqual(["Uno", "Dos", "Vecino"]);
+        expect(navLabels()).toEqual(["Vecino"]);
       } finally {
         vi.unstubAllEnvs();
       }

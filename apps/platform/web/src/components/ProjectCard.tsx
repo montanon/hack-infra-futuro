@@ -78,11 +78,8 @@ const CLUSTER_SAMPLE_SIZE = 6;
 export function ProjectCard({ selection, onClose }: Props) {
   switch (selection.kind) {
     case "none":
-      return (
-        <aside className="project-card project-card-empty">
-          <p>Selecciona un proyecto en el mapa.</p>
-        </aside>
-      );
+      // No empty card: it covered "Volar por Chile" and the zoom controls (J-19).
+      return null;
     case "project":
       return (
         <article className="project-card" aria-label="Detalle del proyecto">

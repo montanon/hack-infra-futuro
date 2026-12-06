@@ -91,6 +91,20 @@ class ProjectGroupQueries:
             for project, expediente, d, x, y in self.session.execute(stmt)
         ]
 
+    def locate(self, seia_id: int) -> Located | None:
+        """The expediente with that e-SEIA id, with its point when surveyed; None when absent."""
+        point = cast(col(Expediente.location), Geometry)
+        row = self.session.execute(
+            select(Expediente, func.ST_X(point), func.ST_Y(point)).where(col(Expediente.seia_id) == seia_id)
+        ).first()
+        if row is None:
+            return None
+        expediente, x, y = row
+        return Located(
+            expediente,
+            (float(x), float(y)) if expediente.location_quality == "surveyed" else None,
+        )
+
     def in_box(self, west: float, south: float, east: float, north: float, *, limit: int) -> list[MapPoint]:
         """Groups with a surveyed expediente inside the box (HIF-67's ``in_bbox``), one point each, in group
         order: a map view. Like ``in_bbox`` it stops at ``limit`` silently; ask for one more to know."""

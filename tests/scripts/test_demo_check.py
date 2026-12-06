@@ -11,8 +11,9 @@ from sqlmodel import col
 from hif_db import spatial
 from hif_db.models import Expediente, ParticipationProcess, Project
 from platform_api.services import cases
-from platform_api.services.seia_fsm_gen import State
+from platform_api.services.seia_fsm_gen import Actor, Event, State
 from scripts.demo_check import counts
+from scripts.seia_replay.demos import current_simulation
 from scripts.seia_replay.seed import SIMULATION_DAYS
 from tests.seia_replay.test_demos import TODAY, seed_all, store_demo_expedientes, write_demo_records
 
@@ -105,3 +106,13 @@ def test_an_end_state_expediente_left_without_a_case_fails(built: Session) -> No
     built.flush()
 
     assert _wrong(built) == ["points left off the map as offshore", "expedientes in an end state with no case"]
+
+
+def test_a_simulation_window_the_sea_closed_fails_though_its_dates_are_open(built: Session) -> None:
+    # J-03: the app reads a window as closed once the case's steps closed it (participation.for_case);
+    # demo-check must agree, or it reports ok on a demo whose citizen sees a closed PAC.
+    simulation = current_simulation(built, "kimal")
+    assert simulation is not None
+    cases.apply_event(built, simulation, Event.CLOSE_PAC, Actor.SEA, idempotency_key="test:close-pac")
+
+    assert _wrong(built) == ["points left off the map as offshore", "kimal: open PAC windows on the simulation"]

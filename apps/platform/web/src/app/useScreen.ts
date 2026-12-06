@@ -12,9 +12,9 @@ function addressId(): string | null {
  *
  * The requested id is kept, not the screen: the list can change after the first render (a role
  * arrives from `/api/me`, or is lost), and the screen is looked up in the list each time, falling
- * back to the first while the requested one is not in it.
+ * back to `home` (a role's home), or else the first, while the requested one is not in it.
  */
-export function useScreen(screens: Screen[]) {
+export function useScreen(screens: Screen[], home?: string) {
   const [requested, setRequested] = useState(addressId);
 
   useEffect(() => {
@@ -27,7 +27,8 @@ export function useScreen(screens: Screen[]) {
     };
   }, []);
 
-  const current = screens.find((s) => s.id === requested) ?? screens[0];
+  const current =
+    screens.find((s) => s.id === requested) ?? screens.find((s) => s.id === home) ?? screens[0];
 
   const go = useCallback(
     (id: string) => {
