@@ -51,9 +51,11 @@
 
     function loop(now) {
       if (!playing) return;
-      var next = t + Math.min(100, now - last) * Pitch.speed;
-      last = now;
-      var stop = beats.filter(function (b) { return b > t + 0.5 && b <= next; })[0];
+      /* The rAF timestamp can be earlier than the performance.now() taken in play(): a negative step
+         moved t back below the beat it had just paused on, so every resume paused on it again. */
+      var next = t + Math.max(0, Math.min(100, now - last)) * Pitch.speed;
+      last = Math.max(last, now);
+      var stop = beats.filter(function (b) { return b > t + 0.5 && b <= next + 0.5; })[0];  // +0.5: a frame ending a hair before the beat must still stop on it
       if (stop !== undefined) {
         tl.seek(stop);
         tl.pause();
