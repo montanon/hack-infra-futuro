@@ -171,6 +171,7 @@ export function IngresoForm({ fixture = FIXTURE, liveReview, map = true }: Ingre
   const startBlank = () => {
     setDatos(EMPTY_DATOS);
     setTexts({});
+    setSearched(false);
   };
   const written = chapters.filter((c) => normalise(texts[c.id] ?? "") !== "").length;
   const draftName = datos.nombre.trim();
@@ -245,6 +246,7 @@ export function IngresoForm({ fixture = FIXTURE, liveReview, map = true }: Ingre
         <IngresoDatos
           fixture={fixture}
           datos={datos}
+          key={searched ? "searched" : "idle"}
           searched={searched}
           map={map}
           fieldId={fieldDomId}

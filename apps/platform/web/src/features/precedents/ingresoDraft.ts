@@ -46,12 +46,12 @@ export const OTHER_COMUNA = "Mapa disponible para la comuna del borrador de ejem
 
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
 
-/** "Buscando proyectos comparables cerca: 1 con primer ICSARA (Data Center SCL02-SCL03, Colina)". */
+/** "Proyectos comparables cerca: 1 con primer ICSARA (Data Center SCL02-SCL03, Colina)". */
 export function comparablesCaption({ precedents }: PrecedentsFixture): string {
   const used = precedents.filter((p) => p.used);
-  if (used.length === 0) return "Buscando proyectos comparables cerca: ninguno con primer ICSARA.";
+  if (used.length === 0) return "Proyectos comparables cerca: ninguno con primer ICSARA.";
   const names = used.map((p) => `${p.name}, ${p.comuna}`).join("; ");
-  return `Buscando proyectos comparables cerca: ${String(used.length)} con primer ICSARA (${names})`;
+  return `Proyectos comparables cerca: ${String(used.length)} con primer ICSARA (${names})`;
 }
 
 /** The same comuna, whatever the case, accents or spaces the titular typed. */
