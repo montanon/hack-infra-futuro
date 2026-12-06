@@ -1,4 +1,5 @@
 """scripts/deploy.sh must push the image it just built (HIF-221)."""
+
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "deploy.sh"
