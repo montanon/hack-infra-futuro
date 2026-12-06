@@ -215,4 +215,37 @@ verbatim gold text, no personal names), and what was changed to fix them.
   - *Summary.* Names the agent's own findings as main themes and omits the main review themes
     (emission, noise and traffic methods, water supply and sanitary feasibility, stormwater,
     heritage and paleontology, agency voluntary commitments).
-- **Changes:** pending (next commits).
+- **Changes** (evaluated in iteration 3):
+  - `95d4287` (definition and guide). Section 6: categories chosen in a fixed order
+    (`dato_faltante` for a required content that is absent, `inconsistencia` for two passages
+    or phases that disagree, `informacion_erronea` for wrong data and annex defects,
+    `aclaracion_o_estudio` for everything that needs technical judgement), and a table of which
+    ICSARA chapter owns each kind of request (traffic and access use per phase go to art. 11,
+    permit applicability to sectoral permits, the summary sheet only gets one "update it"
+    request). Rule 12 lists comparisons that are not contradictions (apparent vs active power,
+    totals with reserve units, lots of a subdivision vs lots used, per-component areas of
+    influence). Rule 13 extends extraction artefacts to schedules, coordinate and surface tables
+    and blank-by-design forms. Rule 14: check the annex index before calling an annex missing.
+    Rule 15: the summary names the evaluator-pass themes. New rules 16 (no duplicates; one
+    request in its owning chapter), 17 (no typos or editorial slips), 18 (a detectable defect
+    quotes the text; never cite a value that is not written) and 19 (evaluator requests
+    outweigh the formal pass). Section 11: the evaluator pass per chapter expanded with generic
+    requests (green and impervious areas, routes, climate risk method, water balance and
+    efficiency, sanitary units, stormwater infiltration, spill containment design, waste by
+    type, landscaping, closure soil; aviation-zone consultation, traffic mitigation
+    applicability; emission and noise method rework, traffic delays, social fieldwork, heritage
+    and paleontological survey, flora abundance, protected species and tree replacement;
+    emergency contacts and municipal risk coordination; legible zoning figures; argued regional
+    analysis; risk areas and property history; voluntary commitments one per observation from a
+    list of common kinds; sectoral reminders one per observation), each to be used only when
+    the filing triggers it.
+  - `89d8db3` (code). `ROUND_ONE_CLOSING_REMINDER` restates rules 16 to 19, the category order
+    and the chapter-ownership table after the filing.
+  - Verification: `uv run pytest tests/platform/test_seia_evaluator_agent.py -q` (24 passed);
+    `make check-fast` with the push environment (exit 0).
+- **Anti-overfitting check:** `grep -rniF -f <terms> --include='*.py' --include='*.md'
+  apps/platform/api/platform_api/services/seia_evaluator/`, where `<terms>` is the case id, the
+  evaluator's `caseSpecificTerms` and a few distinctive gold phrases (90 terms): 14 hits, all
+  pre-existing (the case label in the developer guide's split-decision text, which the task
+  requires, and one corpus gold file path in a code comment); 0 hits in the definition; 0 hits
+  in the lines added this iteration (`git diff -U0 | grep '^+' | grep -ciF -f <terms>`).
