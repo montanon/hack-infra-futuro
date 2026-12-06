@@ -268,11 +268,11 @@ Ley 21.850 (`Recursos`), whose reach over an RCA is unverified. -/
 theorem inferred_rows :
     ((table.filter (·.inferred)).map (·.event)).eraseDups =
       [.complianceProgrammeSendsIn, .courtOrdersEntry, .terminationFirm, .publishDiaList, .agencyReport,
-       .openPcpi, .becomesFirm, .supremeCourtRejectsCasacion, .reopenAfterAnnulment,
+       .openPac, .pacPeriodEnds, .openPcpi, .becomesFirm, .supremeCourtRejectsCasacion, .reopenAfterAnnulment,
        .supremeCourtUpholdsCasacion, .orderProvisionalSuspension, .liftProvisionalSuspension,
        .rejectComplianceProgramme, .consultaRejects, .payFineWithDiscount,
-       .tribunalUpholdsSanction, .tribunalAnnulsSanction, .sueOnInvalidacion] ∧
-    (table.filter (·.inferred)).length = 116 ∧
+        .tribunalUpholdsSanction, .tribunalAnnulsSanction, .sueOnInvalidacion] ∧
+    (table.filter (·.inferred)).length = 118 ∧
     -- in phases 3-4, only rows out of the court states are inferred
     (phase3 ++ phase4).all (fun t => !t.inferred || needsInferredRows.contains t.source) = true := by
   decide +kernel

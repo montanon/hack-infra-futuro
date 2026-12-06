@@ -44,9 +44,9 @@ def test_detects_supported_types(head: bytes, media_type: str) -> None:
     [
         b"",
         b"plain text, no markup",
-        b"<?xml version='1.0' encoding='ISO-8859-1'?><Documento/>",  # signed XML acts: a follow-up
+        b"<?xml version='1.0' encoding='ISO-8859-1'?><Documento/>",  # XML that is not an e-SEIA act or KML
         b"Rar!\x1a\x07\x00",
-        ooxml("doc.kml"),  # a zip that is not Office (KMZ, archives)
+        ooxml("shapes/layer.shp"),  # a zip that is neither Office nor KMZ (archives: /unpack, HIF-153)
         b"PK\x03\x04 truncated zip",
     ],
     ids=["empty", "text", "xml", "rar", "zip", "bad-zip"],

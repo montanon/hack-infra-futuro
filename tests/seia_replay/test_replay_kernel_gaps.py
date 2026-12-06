@@ -29,3 +29,13 @@ def test_an_agencys_visacion_of_an_eias_ice_is_recorded_before_the_rca(tmp_path:
 
     assert report.rejections == []
     assert report.final_state is State.ICE_ISSUED
+
+
+def test_a_dias_pac_ordered_after_the_first_icsara_is_accepted(tmp_path: Path) -> None:
+    # HIF-118: RSEIA art. 53; ST5's PAC opened a month after its ICSARA.
+    late_open = row(6, "Resolución que Resuelve Solicitud de Inicio de PAC", "20/05/2024 10:00:00")
+    docs = [*DIA_HAPPY[:6], late_open, *DIA_HAPPY[6:]]
+    data = write_manifest(tmp_path, "100.txt", docs)
+    report = replay("100", read_case(data, "100"), kind="dia", rca=Outcome.FAVOURABLE)
+
+    assert not [r for r in report.rejections if "open_pac" in r.reason]
