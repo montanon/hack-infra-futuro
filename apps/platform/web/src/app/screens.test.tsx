@@ -29,8 +29,17 @@ const { listSimilares, listMapProjects, getProject, getExpediente, overlays } = 
   getExpediente: vi.fn(),
   overlays: [] as object[],
 }));
-// The data edge reads the typed client; the HTTP boundary is what these tests stub.
-vi.mock("@/api/client", () => ({ listSimilares, listMapProjects, getProject, getExpediente }));
+// The data edge reads the typed client; the HTTP boundary is what these tests stub. The map's
+// wiring reads the session (signed out here) to know where "Ver el proyecto" leads.
+vi.mock("@/api/client", () => ({
+  listSimilares,
+  listMapProjects,
+  getProject,
+  getExpediente,
+  getAuthConfig: () => Promise.reject(new Error("no API in this test")),
+  getMe: vi.fn(),
+  setAccessTokenSource: vi.fn(),
+}));
 // deck.gl needs WebGL; what matters here is that the overlay control reaches the map.
 vi.mock("@deck.gl/maplibre", () => ({
   MapLibreOverlay: class {

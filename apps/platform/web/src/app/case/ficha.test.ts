@@ -7,6 +7,7 @@ import {
   investmentLabel,
   legalTerm,
   placeLabel,
+  placeName,
   seiaExpediente,
   typologyLabel,
 } from "./ficha";
@@ -92,5 +93,28 @@ describe("the ficha's facts", () => {
         step(4, { event: "issue_icsara" }),
       ])
     ).toBe(2);
+  });
+});
+
+describe("a place's name", () => {
+  it("reads the API's uppercase names in Spanish title case, particles lowercase, accents kept", () => {
+    expect(placeName("ANTOFAGASTA")).toBe("Antofagasta");
+    expect(placeName("METROPOLITANA DE SANTIAGO")).toBe("Metropolitana de Santiago");
+    expect(placeName("PEDRO AGUIRRE CERDA")).toBe("Pedro Aguirre Cerda");
+    expect(placeName("AISÉN DEL GRAL. CARLOS IBÁÑEZ DEL CAMPO")).toBe(
+      "Aisén del Gral. Carlos Ibáñez del Campo"
+    );
+    expect(placeName("LIBERTADOR GENERAL BERNARDO O'HIGGINS")).toBe(
+      "Libertador General Bernardo O'Higgins"
+    );
+    expect(placeName("LOS ÁNGELES")).toBe("Los Ángeles");
+    expect(placeName("ARICA Y PARINACOTA")).toBe("Arica y Parinacota");
+    expect(placeName("LA FLORIDA")).toBe("La Florida");
+    expect(placeName("TIL-TIL")).toBe("Til-Til");
+  });
+
+  it("leaves a name already in title case as it is", () => {
+    expect(placeName("Metropolitana de Santiago")).toBe("Metropolitana de Santiago");
+    expect(placeName("Lo Barnechea")).toBe("Lo Barnechea");
   });
 });

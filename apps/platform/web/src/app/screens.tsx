@@ -50,7 +50,7 @@ export const SCREENS: Screen[] = [
     label: "Mapa",
     bar: "both",
     bleed: true,
-    view: lazy(() => import("@/features/map").then((m) => ({ default: m.MapScreen }))),
+    view: lazy(() => import("./wiring/mapa").then((m) => ({ default: m.MapaScreen }))),
   },
   // No similares screen: the report lives inside the map view (HIF-46).
   // Each role's screens live in its own wiring file, so each role's work edits one file.
