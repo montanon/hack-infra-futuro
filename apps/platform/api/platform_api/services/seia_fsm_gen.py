@@ -1,4 +1,4 @@
-# GENERATED from formal/lean (sha256 8c1e4d30f70641ccce929b2432b8729f8c71c5a49fce6036ab44728f8a4c7301) by scripts/gen_fsm.py.
+# GENERATED from formal/lean (sha256 0938d8a768f3b270c2ed57fa15a9f7c00b1e2ac9ae6f1b31c44478283e40409d) by scripts/gen_fsm.py.
 # Do not edit: change the Lean table and run `make gen-fsm` (ADR-0018).
 """The SEIA workflow kernel, generated from the Lean transition table (ADR-0018)."""
 
@@ -102,6 +102,7 @@ class Event(StrEnum):
     AGENCY_REPORT = "agency_report"
     NOTIFY_SMA_OF_PAS = "notify_sma_of_pas"
     VISA_ICE = "visa_ice"
+    PAC_PERIOD_ENDS = "pac_period_ends"
     REQUEST_PAC = "request_pac"
     OPEN_PAC = "open_pac"
     CLOSE_PAC = "close_pac"
@@ -203,7 +204,7 @@ TERMINAL: frozenset[State] = frozenset(
 CLOCK_STOPPED: frozenset[State] = frozenset({State.AWAITING_ADENDA, State.NEW_PARTICIPATION_ROUND})
 """States in which the legal clock does not run."""
 
-KERNEL_SHA256: str = "8c1e4d30f70641ccce929b2432b8729f8c71c5a49fce6036ab44728f8a4c7301"
+KERNEL_SHA256: str = "0938d8a768f3b270c2ed57fa15a9f7c00b1e2ac9ae6f1b31c44478283e40409d"
 """The sha256 of the Lean sources this file was generated from; filled in by scripts/gen_fsm.py."""
 
 TABLE: tuple[Transition, ...] = (
@@ -712,6 +713,87 @@ TABLE: tuple[Transition, ...] = (
         "RSEIA art. 85",
         ("is_eia", "indigenous_directly_affected"),
         False,
+    ),
+    Transition(
+        State.AWAITING_ADENDA,
+        Event.REQUEST_PAC,
+        Actor.CITIZEN,
+        State.AWAITING_ADENDA,
+        "Ley 19.300 art. 30 bis; RSEIA arts. 53, 93, 94",
+        ("is_dia",),
+        False,
+    ),
+    Transition(
+        State.ADENDA_REVIEW,
+        Event.REQUEST_PAC,
+        Actor.CITIZEN,
+        State.ADENDA_REVIEW,
+        "Ley 19.300 art. 30 bis; RSEIA arts. 53, 93, 94",
+        ("is_dia",),
+        False,
+    ),
+    Transition(
+        State.ADENDA_REVIEW,
+        Event.OPEN_PAC,
+        Actor.SEA,
+        State.ADENDA_REVIEW,
+        "Ley 19.300 art. 30 bis; RSEIA arts. 53, 94",
+        ("is_dia", "pac_due"),
+        False,
+    ),
+    Transition(
+        State.ADMITTED,
+        Event.PAC_PERIOD_ENDS,
+        Actor.CLOCK,
+        State.ADMITTED,
+        "Ley 19.300 art. 30 bis; RSEIA art. 94",
+        ("is_dia", "pac_period_lapsed"),
+        False,
+    ),
+    Transition(
+        State.ADENDA_REVIEW,
+        Event.PAC_PERIOD_ENDS,
+        Actor.CLOCK,
+        State.ADENDA_REVIEW,
+        "Ley 19.300 art. 30 bis; RSEIA art. 94",
+        ("is_dia", "pac_period_lapsed"),
+        False,
+    ),
+    Transition(
+        State.AWAITING_ADENDA,
+        Event.OPEN_PAC,
+        Actor.SEA,
+        State.AWAITING_ADENDA,
+        "Ley 19.300 art. 30 bis; RSEIA arts. 53, 94 (the norms are silent on this state)",
+        ("is_dia", "pac_due"),
+        True,
+    ),
+    Transition(
+        State.AWAITING_ADENDA,
+        Event.PAC_PERIOD_ENDS,
+        Actor.CLOCK,
+        State.AWAITING_ADENDA,
+        "Ley 19.300 art. 30 bis; RSEIA art. 94 (the norms are silent on this state)",
+        ("is_dia", "pac_period_lapsed"),
+        True,
+    ),
+    Transition(
+        State.AWAITING_ADENDA,
+        Event.OPEN_PCPI,
+        Actor.SEA,
+        State.AWAITING_ADENDA,
+        "RSEIA art. 85 (the norms fix no start); SEA PCPI instructivo 2025-12-24, §§ 1.4, 4.1.1",
+        ("is_eia", "indigenous_directly_affected"),
+        True,
+    ),
+    Transition(
+        State.ADENDA_REVIEW,
+        Event.OPEN_PCPI,
+        Actor.SEA,
+        State.ADENDA_REVIEW,
+        "RSEIA art. 85 (the norms fix no start); SEA PCPI instructivo 2025-12-24, §§ 1.4, 4.1.1",
+        ("is_eia", "indigenous_directly_affected"),
+        True,
     ),
     Transition(State.ADMITTED, Event.CLOSE_PCPI, Actor.SEA, State.ADMITTED, "RSEIA art. 85", (), False),
     Transition(State.AWAITING_ADENDA, Event.CLOSE_PCPI, Actor.SEA, State.AWAITING_ADENDA, "RSEIA art. 85", (), False),
