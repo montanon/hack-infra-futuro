@@ -22,12 +22,26 @@ ICSARA itself.
   template (about 39,000 characters), so a size filter can drop it.
 - **Chapters are contiguous number ranges**, under roman-numeral headings (I to XVII). The
   ICSARA complementario uses arabic headings instead (1 to 16).
-- **Most evidence is in annexes that are not available.** The EIA has 139 attachments, about
-  7.4 GB. The private `data/seia` holds the 13 chapter PDFs that e-SEIA serves as PDFs. It
-  lacks chapters 2, 7, 9, 13, 14 and 15 (served only as zips) and every annex, including the
-  line base and the permit (PAS) annexes. Of the 45 detectable rows, 13 cite an available chapter
-  (some show only one side of the defect there). The other 32 rest on the observation's own description of an annex,
-  and carry `not-available:<annex>` and at most `medium` confidence.
+- **e-SEIA does not publish everything the evaluators read.** The EIA's own indexes list
+  annexes that are not among its 139 published attachments. The ICSARA nevertheless comments
+  on them in detail:
+  - **Apéndice 11-8C, the PAS 150 forestry expert reports.** The PAS 150 annex lists it and
+    cites it five times, but its zip holds only appendices A, B and D. A signed request from
+    the titular for delivery of large files, dated 2023-10-20 and carrying a receiving office's
+    stamp of the same day (oficina de partes), names it. It went on physical media.
+  - **Anexo 7-1, the biodiversity offset plan.** Chapter 7 and the EIA's general index list
+    it, but the chapter 7 zip holds only annexes 7-2 to 7-5. No large-file request names it,
+    though one names two chapter 7 appendices on the compensation sites (0.2 and 2.2 GB) *(our
+    reading: 7-1 probably went with them)*.
+
+  Three such requests, from 2023-10-19 and 20, list 33 files in all, from 103 MB to 334 GB,
+  mostly line-base cartography and models. A reviewer working from e-SEIA alone cannot see
+  them.
+- **Most evidence is in annexes.** The EIA's 139 attachments total about 7.4 GB. The private
+  `data/seia` holds the chapters served as PDFs, plus three files fetched for the annex check
+  below (Anexo 1-07, Anexo 11-08 and the chapter 7 zip). Rows that rest only on the
+  observation's description of an annex carry `not-available:<annex>`, at most `medium`
+  confidence.
 
 ## How it was labelled (2026-12-05)
 
@@ -73,13 +87,15 @@ reviewed the labels.
 
 ## Results
 
-**45 of the 346 sampled observations are detectable. Weighted by chapter, 13.1% ± 3.1
-(95%, stratified estimate with finite-population correction), about 220 of 1,697.** ST5:
+**44 of the 346 sampled observations are detectable. Weighted by chapter, 12.8% ± 3.1
+(95%, stratified estimate with finite-population correction), about 217 of 1,697.** These
+figures are after the annex check below, which moved one row to judgement; before it, they
+were 45 and 13.1%. ST5:
 21% (26 of 125).
 
 | ICSARA chapter | Numbers | Observations | Sampled | Detectable |
 |---|---|---|---|---|
-| I Descripción del proyecto | 1-182 | 181 | 37 | 5 |
+| I Descripción del proyecto | 1-182 | 181 | 37 | 4 |
 | II Área de influencia | 183-212 | 30 | 6 | 1 |
 | III Línea de base | 213-500 | 288 | 58 | 6 |
 | IV Normativa ambiental aplicable | 501-526 | 26 | 6 | 1 |
@@ -103,7 +119,7 @@ large blocks a DIA lacks or keeps small:
   mostly CONAF field findings and disputes over the forestry sampling.
 - **Line-base observations (III)** are 10% in the sample.
 
-Without those two chapters, Kimal is **18.8% ± 5.5**, which is statistically the same as
+Without those two chapters, Kimal is **18.1% ± 5.4**, which is statistically the same as
 ST5's 21%. The chapters both cases share agree in direction: voluntary commitments 0 of 12
 (ST5: 0 of 20) and contingencies 2 of 7 (ST5: 3 of 9).
 
@@ -111,7 +127,7 @@ ST5's 21%. The chapters both cases share agree in direction: voluntary commitmen
 |---|---|---|
 | `other` | 18 | 9 |
 | `missing_mandatory` | 13 | 6 |
-| `cross_chapter_mismatch` | 9 | 6 |
+| `cross_chapter_mismatch` | 8 | 6 |
 | `internal_contradiction` | 5 | 5 |
 
 `other` is largest mostly because of one family: in the PAS 150 expert reports, in-text
@@ -122,13 +138,27 @@ judgement line *(our reading)*.
 
 What the detectable rows that cite an available chapter look like, in our words:
 - **Chapter 1:** the permanent and temporary surfaces do not add up to the table's total;
-  blasting, a 500 kVA generator and helicopter trips are declared but absent from the
-  emission summaries.
+  helicopter trips and Lo Aguirre's 500 kVA assembly generator are declared but absent from
+  the emissions estimate (confirmed in Anexo 1-07).
 - **Chapter 10:** a lighting standard is cited without its number.
 - **Chapter 12:** an expired communal plan is analysed; a regional plan listed as in force
   is never analysed.
 - **EIA chapter 8 (ICSARA chapter IX):** the plan omits the environmental regulator's reporting resolutions, and
   one plan reports outside the regulator's platform.
+
+## Annex check (2026-12-05)
+
+Three annexes were fetched for the 16 detectable rows that cite them: Anexo 1-07 (emissions
+estimate, six files), Anexo 11-08 (PAS 150) and the chapter 7 zip.
+
+| `annex_check` | Rows | What was found |
+|---|---|---|
+| `confirmed` | 3 | 134: no helicopter emissions in any of the six files. 132: the Kimal station's 500 kVA assembly generator is in the Antofagasta inventory, Lo Aguirre's is in none. 1498: five of the 19 species in Anexo 7-2's threatened-species table never appear in chapter 7, and one of them is listed as least concern |
+| `not_found` | 1 | 133: the inventories already estimate blasting at tower foundations and roads (150 blasts each in Atacama and Coquimbo). The observation asked for something the annex had, so the row is now judgement |
+| `not_published` | 12 | 8 cite the PAS 150 expert reports (Apéndice 11-8C), 4 cite Anexo 7-1; see the trap above |
+
+So a pre-filing check from e-SEIA's copy could reach 4 of these 16 rows. The other 12 can be
+checked only with the files delivered on physical media.
 
 ## Columns
 
@@ -136,7 +166,11 @@ What the detectable rows that cite an available chapter look like, in our words:
 - `obs_id`: `K1-<roman chapter>-<NNNN>`, with the ICSARA's own number.
 - `chapter`.
 - `label`, `detect_kind`: final; `detect_kind` is blank exactly on judgement rows.
-- `evidence_ref`: `eia-cap<N>#<section or table>`, or `not-available:<annex>`. No text.
+- `evidence_ref`: `eia-cap<N>#<section or table>`, `annex-<N>#<locator>` for a checked annex,
+  or `not-available:<annex>`. No text.
+- `annex_check`: `confirmed`, `not_found` or `not_published` for the 16 rows checked against
+  an annex; blank otherwise. A `not_found` row keeps its two passes' labels and gets a final
+  `expert_judgement`.
 - `first_label`, `first_kind`, `blind_label`, `blind_kind`: the two passes before
   adjudication.
 - `first_confidence`, `blind_confidence`: each pass's own confidence.
