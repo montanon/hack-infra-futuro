@@ -14,7 +14,7 @@ LABELS = Path(__file__).parents[2] / "apps/platform/web/src/features/titular/lab
 
 def test_every_kernel_guard_has_a_titular_label() -> None:
     guards = {g for row in fsm.TABLE for g in row.guards}
-    block = re.search(r"const GUARDS = \{(.*?)\n\}", LABELS.read_text(), re.S)
+    block = re.search(r"const GUARDS = \{(.*?)\n\}", LABELS.read_text(), re.DOTALL)
     assert block, "labels.ts has no GUARDS table"
-    labelled = set(re.findall(r"^\s+(\w+):", block.group(1), re.M))
+    labelled = set(re.findall(r"^\s+(\w+):", block.group(1), re.MULTILINE))
     assert sorted(guards - labelled) == []
