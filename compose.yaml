@@ -30,6 +30,14 @@ services:
       DB_NAME: ${DB_NAME:-hif}
       DB_USER: ${DB_USER:-hif}
       DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env (cp .env.sample .env)}
+      # ADR-0029: locally, every request is the dev user, with no sign-in. Set PLATFORM_AUTH_MODE=cognito
+      # and the four PLATFORM_COGNITO_* values to sign in against a real user pool instead.
+      PLATFORM_AUTH_MODE: ${PLATFORM_AUTH_MODE:-dev}
+      PLATFORM_DEV_USER_EMAIL: ${PLATFORM_DEV_USER_EMAIL:-dev@localhost}
+      PLATFORM_COGNITO_REGION: ${PLATFORM_COGNITO_REGION:-}
+      PLATFORM_COGNITO_USER_POOL_ID: ${PLATFORM_COGNITO_USER_POOL_ID:-}
+      PLATFORM_COGNITO_CLIENT_ID: ${PLATFORM_COGNITO_CLIENT_ID:-}
+      PLATFORM_COGNITO_DOMAIN: ${PLATFORM_COGNITO_DOMAIN:-}
       # Object store (HIF-104): the dev container below. On AWS, S3_ENDPOINT_URL stays unset and the
       # task role supplies the credentials; only these values change.
       OBJECT_STORE_KIND: s3-compatible

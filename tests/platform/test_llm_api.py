@@ -23,7 +23,7 @@ PATH = "/api/test-footprint"
 
 def footprint_app(fallback: Handler | None = None) -> FastAPI:
     """A route running a real agent; ``fallback``, when given, answers for a second Velum-like model."""
-    app = create_app()
+    app = create_app(worker=False)
 
     async def footprint(settings: VelumSettingsDep, client: VelumClientDep) -> Footprint:
         fallbacks = [] if fallback is None else [velum_model(settings, client_for(fallback))]
@@ -60,7 +60,7 @@ def tool_call_answer(request: httpx2.Request) -> httpx2.Response:
 
 def test_the_app_opens_one_client_for_its_lifetime_and_closes_it(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("PLATFORM_VELUM_API_KEY", raising=False)  # starting needs no key
-    app = create_app()
+    app = create_app(worker=False)
     with TestClient(app):
         client = app.state.velum_client
         assert isinstance(client, httpx2.AsyncClient)
