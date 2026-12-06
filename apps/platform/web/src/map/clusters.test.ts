@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  CELL_PIXELS,
-  cellSizeDegrees,
-  clusterProjects,
-  toPixels,
-} from "@/map/clusters";
+import { CELL_PIXELS, cellSizeDegrees, clusterProjects, toPixels } from "@/map/clusters";
 import type { Project } from "@/map/project";
 import type { Outcome } from "@/map/outcomes";
 
