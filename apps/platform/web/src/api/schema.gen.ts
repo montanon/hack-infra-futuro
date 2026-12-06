@@ -1060,7 +1060,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description ElevenLabs or our account failed (key, credits, server error) */
+      /** @description ElevenLabs or our account failed (key, credits, configuration, server error) */
       502: {
         headers: {
           [name: string]: unknown;

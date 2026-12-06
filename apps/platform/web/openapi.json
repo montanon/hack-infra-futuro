@@ -904,6 +904,7 @@
         "description": "Text to read aloud. The character cap (``ELEVENLABS_MAX_CHARS``) is checked by the service.",
         "properties": {
           "text": {
+            "maxLength": 100000,
             "minLength": 1,
             "title": "Text",
             "type": "string"
@@ -1539,7 +1540,7 @@
             "description": "Empty or too long text, or a voice ElevenLabs refuses"
           },
           "502": {
-            "description": "ElevenLabs or our account failed (key, credits, server error)"
+            "description": "ElevenLabs or our account failed (key, credits, configuration, server error)"
           },
           "503": {
             "description": "Voice not configured, or busy: try again shortly"

@@ -55,6 +55,8 @@ def create_app(*, worker: bool) -> FastAPI:
         allow_origins=settings.cors_origins,
         allow_methods=["*"],
         allow_headers=["*"],
+        # The voice route reports ElevenLabs' request id and the characters billed in headers.
+        expose_headers=["X-Voice-Request-Id", "X-Voice-Character-Cost"],
     )
     app.include_router(router, prefix="/api")
     app.include_router(voice_router, prefix="/api")
