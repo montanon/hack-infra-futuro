@@ -12,6 +12,9 @@ COPY apps/platform/api apps/platform/api
 COPY scripts scripts
 COPY data/seed data/seed
 COPY .agents/skills/corpus/seia/gold .agents/skills/corpus/seia/gold
+# The SEA's ICSARA observation texts, when the deploy exported them (git-ignored): the directory, whose README is
+# always there, so the build works without the export (CI, a public clone).
+COPY data/private data/private
 RUN uv sync --frozen --no-dev --package platform-api
 ENV PATH="/app/.venv/bin:$PATH"
 RUN useradd --system --uid 10001 app
