@@ -1,71 +1,79 @@
-import { QueryView } from "@hif/web/query";
-import { Badge, Button, Heading, Stack, Tabs, Text } from "@hif/web/ui";
+import { Tabs } from "@hif/web/ui";
+import { useState, type ReactNode } from "react";
 
-import { Moves, Timeline } from "./CaseParts";
+import { Timeline } from "./CaseParts";
 import { Documents } from "./Documents";
 import { IcsaraWorkspace } from "./icsara/IcsaraWorkspace";
-import { useCase } from "./data";
-import { stateLabel } from "./labels";
+import { useExpedienteUrl, type Case } from "./data";
+import { NowTab } from "./NowTab";
 import "./titular.css";
+
+/** What the shared case page (app/case's LoadedCaseFrame) is given by this feature. */
+export interface FrameSlotProps {
+  caseId: number;
+  breadcrumb: { label: string; onClick: () => void }[];
+  /** The role's content, given the loaded case. */
+  children: (current: Case) => ReactNode;
+}
+
+/** The shared case page, composed in by app/wiring: features never import app/ (ADR-0021). */
+export type FrameSlot = (props: FrameSlotProps) => ReactNode;
+
+/** The case's history as every role shows it (app/case's CaseTimeline), composed in by app/wiring. */
+export type HistorySlot = (current: Case) => ReactNode;
 
 interface Props {
   caseId: number;
-  /** The project's name, from the list the case was opened from. */
-  title: string;
+  frame: FrameSlot;
+  /** Leave out for the feature's own plain list of steps. */
+  history?: HistorySlot | undefined;
   onBack: () => void;
 }
 
-/** One case as its titular sees it: where it is, what they may do now, its history and documents. */
-export function CaseView({ caseId, title, onBack }: Props) {
-  const found = useCase(caseId);
-  return (
-    <Stack gap={6}>
-      <Stack gap={2}>
-        <div>
-          <Button variant="ghost" size="sm" onClick={onBack}>
-            ← Mis proyectos
-          </Button>
-        </div>
-        <Heading level={1}>{title}</Heading>
-      </Stack>
-      <QueryView query={found} errorTitle="No se pudo cargar el caso">
-        {(c) => {
-          const filing = c.enabled.find((move) => move.event === "file_adenda");
-          return (
-            <Stack gap={6}>
-              <Stack direction="row" gap={2} align="center">
-                <Text tone="muted">Estado:</Text>
-                <Badge tone={filing ? "warning" : "info"} dot={filing ? "pulse" : true}>
-                  {stateLabel(c.state)}
-                </Badge>
-                {c.mode === "simulation" && <Badge tone="warning">Simulación</Badge>}
-              </Stack>
-              <Tabs
-                label="Secciones del caso"
-                tabs={[
-                  {
-                    id: "ahora",
-                    label: "Qué hacer ahora",
-                    content: (
-                      <Stack gap={6}>
-                        <Moves caseId={caseId} moves={c.enabled} />
-                        <Heading level={2}>Historia del caso</Heading>
-                        <Timeline steps={c.history} />
-                      </Stack>
-                    ),
-                  },
-                  {
-                    id: "icsara",
-                    label: "Responder ICSARA",
-                    content: <IcsaraWorkspace current={c} />,
-                  },
-                  { id: "documentos", label: "Documentos", content: <Documents caseId={caseId} /> },
-                ]}
+const ICSARA_TAB = "icsara";
+
+/**
+ * One case as its titular sees it, inside the shared case page: Ahora te toca · Preguntas del SEA
+ * (ICSARA) · Historia · Documentos (critique 2).
+ */
+export function CaseView({ caseId, frame, history, onBack }: Props) {
+  const [tab, setTab] = useState("ahora");
+  const expedienteUrl = useExpedienteUrl(caseId);
+  return frame({
+    caseId,
+    breadcrumb: [{ label: "Mis proyectos", onClick: onBack }],
+    children: (current) => (
+      <Tabs
+        label="Secciones del caso"
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          {
+            id: "ahora",
+            label: "Ahora te toca",
+            content: (
+              <NowTab
+                current={current}
+                expedienteUrl={expedienteUrl}
+                onAnswer={() => {
+                  setTab(ICSARA_TAB);
+                }}
               />
-            </Stack>
-          );
-        }}
-      </QueryView>
-    </Stack>
-  );
+            ),
+          },
+          {
+            id: ICSARA_TAB,
+            label: "Preguntas del SEA (ICSARA)",
+            content: <IcsaraWorkspace current={current} expedienteUrl={expedienteUrl} />,
+          },
+          {
+            id: "historia",
+            label: "Historia",
+            content: history ? history(current) : <Timeline steps={current.history} />,
+          },
+          { id: "documentos", label: "Documentos", content: <Documents caseId={caseId} /> },
+        ]}
+      />
+    ),
+  });
 }
