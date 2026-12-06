@@ -236,6 +236,7 @@ def test_the_service_omits_unset_optional_fields(session: Session, monkeypatch: 
     monkeypatch.setattr(similares_service, "similar_projects", fake_similar_projects)
     similares_service.similares_report(session, lon=-70.66, lat=-33.44, letra_tipologia="x.1")
     subject = captured["subject"]
+    # No comuna covers the point in an empty territory layer: geography stays unset.
     assert subject.comuna is None
     assert subject.region is None
     assert subject.via is None

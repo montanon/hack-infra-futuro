@@ -8,10 +8,27 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from hif_db.models import Region
+from hif_db.repositories import ComunaRepository
 from hif_similares.expediente import Expediente
 from hif_similares.matching import subject_from_query
 from hif_similares.service import SimilaresResult, similar_projects
 from hif_similares.unify import CatalogEntry, Citation, UnifiedHito
+
+
+def _resolve_geography(session: Session, lon: float, lat: float) -> tuple[str | None, str | None]:
+    """The comuna and region the point falls in, from the INE comuna polygon layer (HIF-170).
+
+    The region label is ``Region.roman`` — the same labels the SEIA snapshot's REGION column
+    uses, so it joins exactly with the inventory rows. A point outside every comuna outline
+    (the sea, a border gap) or a territory layer not loaded resolves to ``(None, None)``:
+    honest, and the matcher falls back to distance bands.
+    """
+    comuna = ComunaRepository(session).containing(lon, lat)
+    if comuna is None:
+        return None, None
+    region = session.get(Region, comuna.region_code)
+    return comuna.name, (region.roman if region is not None else None)
 
 
 def similares_report(
@@ -27,10 +44,15 @@ def similares_report(
 ) -> SimilaresResult:
     """The similar-projects report for a query subject: a point plus a tipología.
 
-    No reverse geocoding here: the caller supplies the comuna (or leaves it out and the
-    matcher falls back to geographic proximity). A subject with no comparable projects is
-    not an error: the result is empty and its coverage says why.
+    The map's double-click query sends no geography: whatever of comuna/region the caller
+    leaves out is resolved from the point against the comuna polygon layer, so the comuna
+    and region stages can fire (HIF-170). A subject with no comparable projects is not an
+    error: the result is empty and its coverage says why.
     """
+    if comuna is None or region is None:
+        resolved_comuna, resolved_region = _resolve_geography(session, lon, lat)
+        comuna = comuna if comuna is not None else resolved_comuna
+        region = region if region is not None else resolved_region
     subject = subject_from_query(
         lon=lon,
         lat=lat,

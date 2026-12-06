@@ -190,6 +190,118 @@ def test_a_query_subject_matches_without_any_expediente_row(
     assert subject.id_expediente is None
 
 
+def test_a_query_scores_near_candidates_above_far_ones(
+    session: Session, make_project: Callable[..., Expediente]
+) -> None:
+    """HIF-170: the flat-35 bug — before the fix every query candidate scores only TIPOLOGY_EXACT."""
+    subject = subject_from_query(lon=-70.0, lat=-30.0, letra_tipologia="c.1")
+    near = make_project(letra_tipologia="c.1", lon=-70.02, lat=-30.0)  # ~2 km
+    mid = make_project(letra_tipologia="c.1", lon=-70.3, lat=-30.0)  # ~29 km
+    far = make_project(letra_tipologia="c.1", lon=-70.66, lat=-33.44)  # hundreds of km
+    near_score = score_candidate(subject, near)
+    mid_score = score_candidate(subject, mid)
+    far_score = score_candidate(subject, far)
+    assert near_score.score > mid_score.score > far_score.score
+    assert far_score.score == weights.TIPOLOGY_EXACT
+    assert any("10 km" in reason for reason in near_score.reasons)
+    assert any("50 km" in reason for reason in mid_score.reasons)
+
+
+def test_the_distance_bands_edges(session: Session, make_project: Callable[..., Expediente]) -> None:
+    """A candidate past the near band but inside the mid band scores the mid weight, not the near one."""
+    subject = subject_from_query(lon=-70.0, lat=-30.0, letra_tipologia="c.1")
+    in_near = make_project(letra_tipologia="c.1", lon=-70.05, lat=-30.0)  # ~5 km
+    in_mid = make_project(letra_tipologia="c.1", lon=-70.4, lat=-30.0)  # ~39 km
+    assert score_candidate(subject, in_near).score == weights.TIPOLOGY_EXACT + weights.PROXIMITY_NEAR
+    assert score_candidate(subject, in_mid).score == weights.TIPOLOGY_EXACT + weights.PROXIMITY_MID
+
+
+def test_tied_query_scores_break_by_distance_before_id(
+    session: Session, make_project: Callable[..., Expediente]
+) -> None:
+    """HIF-170: before the fix a tie fell to id_expediente ascending — the oldest nationwide, never the nearest."""
+    subject = subject_from_query(lon=-70.0, lat=-30.0, letra_tipologia="c.1")
+    nearer = make_project(id_expediente="9000000050", letra_tipologia="c.1", lon=-70.02, lat=-30.0)  # ~2 km
+    farther = make_project(id_expediente="9000000040", letra_tipologia="c.1", lon=-70.08, lat=-30.0)  # ~8 km
+    similars, _coverage = find_similars(session, subject)
+    assert nearer.seia_id != farther.seia_id
+    assert [s.id_expediente for s in similars] == ["9000000050", "9000000040"]
+
+
+def test_a_query_in_a_dense_area_returns_the_nearest_candidates_first(
+    session: Session, make_project: Callable[..., Expediente]
+) -> None:
+    """HIF-170 acceptance: a query in a solar-dense area (Iquique-ish) ranks by closeness, not by id."""
+    subject = subject_from_query(lon=-69.5, lat=-20.2, letra_tipologia="c.3")
+    make_project(id_expediente="9000000001", letra_tipologia="c.3", lon=-70.66, lat=-33.44)  # far, lowest id
+    make_project(id_expediente="9000000002", letra_tipologia="c.3", lon=-72.0, lat=-37.0)  # farther
+    make_project(id_expediente="9000000084", letra_tipologia="c.3", lon=-69.9, lat=-20.2)  # ~42 km
+    make_project(id_expediente="9000000083", letra_tipologia="c.3", lon=-69.56, lat=-20.2)  # ~6 km
+    make_project(id_expediente="9000000082", letra_tipologia="c.3", lon=-69.52, lat=-20.2)  # ~2 km
+    similars, coverage = find_similars(session, subject, limit=5)
+    assert [s.id_expediente for s in similars] == [
+        "9000000082",
+        "9000000083",
+        "9000000084",
+        "9000000001",
+        "9000000002",
+    ]
+    scores = [s.score for s in similars]
+    assert scores == sorted(scores, reverse=True)
+    assert len(set(scores)) > 1  # not the flat 35 of the bug
+    assert coverage.considered == 5
+
+
+def test_an_expediente_subject_never_scores_the_distance_bands(
+    session: Session, make_project: Callable[..., Expediente]
+) -> None:
+    """HIF-170 review: bands are for query subjects only. An expediente subject keeps the textual
+    geography it always had — a different comuna 5 km away scores the region at most, never proximity."""
+    subject_row = make_project(letra_tipologia="e.1", comunas="Pudahuel", lon=-70.0, lat=-30.0)
+    same_region = make_project(
+        letra_tipologia="e.1",
+        comunas="Lampa",
+        via="EIA",
+        estado="Rechazado",
+        fecha_presentacion=date(2015, 1, 1),
+        inversion_us=Decimal(900000000),
+        lon=-70.05,
+        lat=-30.0,
+    )  # ~5 km away, another comuna, same region
+    other_region = make_project(
+        letra_tipologia="e.1",
+        comunas="Taltal",
+        region="II",
+        via="EIA",
+        estado="Rechazado",
+        fecha_presentacion=date(2015, 1, 1),
+        inversion_us=Decimal(900000000),
+        lon=-70.05,
+        lat=-30.0,
+    )  # ~5 km away, another comuna and another region
+    subject = subject_from_expediente(session, str(subject_row.seia_id))
+    near_scored = score_candidate(subject, same_region)
+    assert near_scored.score == weights.TIPOLOGY_EXACT + weights.SAME_REGION
+    assert "misma región" in near_scored.reasons
+    far_scored = score_candidate(subject, other_region)
+    assert far_scored.score == weights.TIPOLOGY_EXACT
+    for scored in (near_scored, far_scored):
+        assert all("km" not in reason for reason in scored.reasons)
+
+
+def test_a_query_coverage_never_claims_geography_the_subject_lacks(
+    session: Session, make_project: Callable[..., Expediente]
+) -> None:
+    """HIF-170: widened must not list comuna/region as relaxed when the query never had them."""
+    subject = subject_from_query(lon=-70.0, lat=-30.0, letra_tipologia="c.1")
+    for _ in range(3):
+        make_project(letra_tipologia="c.1", lon=-70.02, lat=-30.0)
+    _similars, coverage = find_similars(session, subject)
+    assert "comuna" not in coverage.widened
+    assert "region" not in coverage.widened
+    assert "distance" in coverage.note
+
+
 def test_missing_dimensions_score_zero_not_a_crash(session: Session, make_project: Callable[..., Expediente]) -> None:
     subject = subject_from_query(lon=-70.66, lat=-33.44, letra_tipologia="x.1")
     candidate = make_project()
