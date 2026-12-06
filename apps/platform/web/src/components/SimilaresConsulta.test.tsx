@@ -124,6 +124,28 @@ describe("SimilaresConsulta", () => {
     expect(FakeMarker.instances).toHaveLength(0);
   });
 
+  it("keeps the open selector glued to its point while the map pans and zooms", () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    const map = makeMap();
+    renderConsulta(map, load);
+    dblclick(map, -70.9, -33.1);
+
+    const picker = screen.getByRole("dialog", { name: "Selector de tipología" });
+    const anchored = map.project({ lng: -70.9, lat: -33.1 });
+    expect(picker.style.left).toBe(`${String(anchored.x)}px`);
+    expect(picker.style.top).toBe(`${String(anchored.y)}px`);
+
+    act(() => {
+      map.jumpTo({ center: { lng: -71.2, lat: -33.8 }, zoom: 9 });
+    });
+
+    // The card re-projected with the camera: it still sits at its point.
+    const moved = map.project({ lng: -70.9, lat: -33.1 });
+    expect(picker.style.left).toBe(`${String(moved.x)}px`);
+    expect(picker.style.top).toBe(`${String(moved.y)}px`);
+    expect(moved).not.toEqual(anchored);
+  });
+
   it("fires the consulta for the double-clicked point once the tipología is chosen", async () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();

@@ -43,16 +43,32 @@ export function SimilaresConsulta({ map, load }: Props) {
   // prepared. Transient by design — outside the double-click the combobox takes no space.
   const [picker, setPicker] = useState<Point | null>(null);
   const [consulta, setConsulta] = useState<Consulta>({ kind: "idle" });
+  // Bumped on every map move while the selector is open, so it re-projects and stays glued
+  // to its point — the picker's position is computed at render, never cached stale.
+  const [, setFrame] = useState(0);
 
-  // The loader is read through a ref so a re-render never re-attaches the listener.
+  // The loader and the live picker are read through refs so neither re-attaches a listener.
   const loadRef = useRef(load);
+  const pickerRef = useRef<Point | null>(null);
   const markerRef = useRef<Marker | null>(null);
   // Token of the latest consulta: a slow earlier response never overwrites a newer point,
   // and a cancelled or reopened consulta never comes back to life.
   const requestRef = useRef(0);
   useEffect(() => {
     loadRef.current = load;
+    pickerRef.current = picker;
   });
+
+  // Track the camera: a pan or zoom re-renders the open picker at the point's new pixel.
+  useEffect(() => {
+    const onMove = () => {
+      if (pickerRef.current !== null) setFrame((frame) => frame + 1);
+    };
+    map.on("move", onMove);
+    return () => {
+      map.off("move", onMove);
+    };
+  }, [map]);
 
   const clearConsulta = () => {
     requestRef.current += 1;
@@ -130,6 +146,8 @@ export function SimilaresConsulta({ map, load }: Props) {
       {picker !== null ? (
         <div
           className="similares-consulta__picker"
+          role="dialog"
+          aria-label="Selector de tipología"
           style={{
             // Anchored at the double-clicked point: the selector IS the consulta's context.
             left: map.project({ lng: picker.lng, lat: picker.lat }).x,
