@@ -29,11 +29,12 @@ import hashlib
 import sys
 import time
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
 
 from pydantic import ValidationError
+from sqlalchemy.orm import Session
 
 from hif_db.models import Expediente
 from hif_db.service import DatabaseService
@@ -70,6 +71,7 @@ class PlayReport:
     uploaded: int = 0  # files recorded on the case by this run (a file already there is not counted)
     not_pdf: int = 0  # files named .pdf whose bytes are not a PDF (an error page saved by the download)
     too_large: int = 0
+    without_files: list[int] = field(default_factory=list)  # the record numbers of documents with no PDF to upload
 
 
 def _files(data: Path, expediente: str, doc: Doc) -> tuple[Path, ...]:
@@ -198,6 +200,15 @@ def _step(db: DatabaseService, case_id: int, expediente: str, beat: Beat) -> int
         return cases.get_case(session, case_id).version - before
 
 
+def _check_owned(session: Session, case_id: int, expediente: str) -> None:
+    """``case_id`` must be a case ``open_live`` opened for this expediente: its seq-1 row is that assumption.
+    Checked before any upload, so a wrong ``--case`` attaches nothing to another case."""
+    case = cases.get_case(session, case_id)
+    rows = cases.history(session, case_id)
+    if case.mode != MODE or not rows or not rows[0].idempotency_key.startswith(f"live:{expediente}:"):
+        raise SeedError(f"case {case_id} is not a live play of {expediente}: open one with no --case")
+
+
 def play(
     db: DatabaseService,
     store: ObjectStore,
@@ -217,21 +228,23 @@ def play(
     docs = read_case(data, expediente)
     plan = beats(data, expediente, docs, replay(expediente, docs, meta.kind, meta.rca))
     with db.read() as session:
-        if cases.get_case(session, case_id).mode != MODE:
-            raise SeedError(f"case {case_id} is not a simulation: a live play never writes on a real case")
+        _check_owned(session, case_id, expediente)
     report = PlayReport(case_id, fsm.State.TO_BE_FILED)
     say(f"case {case_id}: {meta.name}, {len(plan)} documents")
     for n, beat in enumerate(plan, start=1):
         if beat.doc.date.astimezone(SANTIAGO).date() > until:
             break
         report.documents += 1
+        if not beat.files:
+            report.without_files.append(beat.doc.no)
         if files:
             _upload(db, store, case_id, beat, report)
         taken = _step(db, case_id, expediente, beat)
         report.steps += taken
         if taken or (files and beat.files):
             events = ", ".join(s.event.value for s in beat.steps) or "no step"
-            say(f"[{n}/{len(plan)}] {beat.doc.date:%Y-%m-%d} #{beat.doc.no}: {events}; {len(beat.files)} files")
+            files_note = f"{len(beat.files)} files" if beat.files else "no file in data/seia"
+            say(f"[{n}/{len(plan)}] {beat.doc.date:%Y-%m-%d} #{beat.doc.no}: {events}; {files_note}")
             time.sleep(pace)
     with db.read() as session:
         report.final = fsm.State(cases.get_case(session, case_id).state)
@@ -280,7 +293,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     print(
         f"case {report.case_id} in {report.final.value}: {report.documents} documents, {report.steps} steps, "
-        f"{report.uploaded} files uploaded ({report.not_pdf} not a PDF, {report.too_large} too large), "
+        f"{report.uploaded} files uploaded ({report.not_pdf} not a PDF, {report.too_large} too large, "
+        f"{len(report.without_files)} documents with no file), "
         f"{(datetime.now(SANTIAGO) - started).seconds} s"
     )
     return 0

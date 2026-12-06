@@ -34,6 +34,7 @@ from platform_api.services.seia_fsm_gen import Event, State
 from scripts.seia_replay import live
 from scripts.seia_replay.manifest import read_case
 from scripts.seia_replay.replay import CASES, Case, CaseReport, Outcome, replay
+from scripts.seia_replay.seed import SeedError
 from tests.seia_replay.manifests import DIA_HAPPY, write_manifest
 
 SEIA_ID = "100"
@@ -102,7 +103,9 @@ def db(engine: Engine) -> Iterator[DatabaseService]:
             s.execute(delete(CaseEvent).where(col(CaseEvent.case_id).in_(case_ids)))
         with service.transaction() as s:
             documents = select(col(Document.id)).where(col(Document.expediente_id).in_(expedientes))
-            blob_ids = list(s.scalars(select(col(DocumentFile.blob_id)).where(col(DocumentFile.document_id).in_(documents))))
+            blob_ids = list(
+                s.scalars(select(col(DocumentFile.blob_id)).where(col(DocumentFile.document_id).in_(documents)))
+            )
             s.execute(delete(Icsara).where(col(Icsara.expediente_id).in_(expedientes)))
             s.execute(delete(ParseRun).where(col(ParseRun.blob_id).in_(blob_ids)))
             s.execute(delete(DocumentFile).where(col(DocumentFile.document_id).in_(documents)))
@@ -185,3 +188,44 @@ def test_the_play_refuses_aws_s3(
 
 def test_the_play_refuses_a_checkout_without_the_record(tmp_path: Path) -> None:
     assert live.main(["--data", str(tmp_path), "kimal"]) == 2
+
+
+def test_documents_with_no_file_are_listed_and_each_beat_that_acts_waits_the_pace(
+    monkeypatch: pytest.MonkeyPatch, db: DatabaseService, data: Path
+) -> None:
+    waits: list[float] = []
+    monkeypatch.setattr("time.sleep", waits.append)
+    said: list[str] = []
+
+    report = live.play(db, MemoryObjectStore(), data, SEIA_ID, live.open_live(db, SEIA_ID), pace=1.5, say=said.append)
+
+    assert report.without_files == [3, 4, 5, 7, 8, 9]
+    assert waits == [1.5] * 8  # every document but #5, a notice with no step and no file
+    assert any("#3: " in line and "no file in data/seia" in line for line in said)
+
+
+def test_a_case_not_opened_for_this_play_gets_nothing(db: DatabaseService, data: Path) -> None:
+    with db.transaction() as s:
+        real = s.scalars(select(Expediente).where(col(Expediente.seia_id) == int(SEIA_ID))).one()
+        other = cases.open_case(s, mode="simulation", state=State.TO_BE_FILED, expediente_id=real.id).id
+
+    with pytest.raises(SeedError, match="not a live play"):
+        live.play(db, MemoryObjectStore(), data, SEIA_ID, other, pace=0)
+
+    with db.read() as s:
+        assert case_documents.list_for_case(s, other) == []
+        assert cases.history(s, other) == []
+
+
+def test_the_command_line_plays_steps_only_up_to_the_day_given(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], db: DatabaseService, data: Path
+) -> None:
+    monkeypatch.setenv("OBJECT_STORE_KIND", "memory")
+    monkeypatch.setattr(live, "DatabaseService", lambda: db)
+
+    status = live.main(["--data", str(data), "--no-files", "--pace", "0", "--until", "2024-03-10", SEIA_ID])
+
+    out = capsys.readouterr().out
+    assert status == 0
+    assert "in awaiting_adenda" in out
+    assert "0 files uploaded" in out
