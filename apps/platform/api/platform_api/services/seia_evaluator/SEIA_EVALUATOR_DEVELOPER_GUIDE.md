@@ -31,7 +31,7 @@ but its evaluation starts only after round 1 passes its bar.
 | `seia_evaluator_agent.py` | Module docstring (glossary, example workflow, expediente URLs, knowledge paths), the two agents, validators and `evaluate_round_one` / `evaluate_round_two` |
 | `filing_dedupe.py` | Deterministic removal of repeated filing text (input variant `dedupe`) and the input size for logs |
 | `run_record.py` | `RunRecord`: usage, each request's time, finish reason and tokens, filled while a run goes |
-| `run_round_one.py` | Command line: runs `evaluate_round_one` live on a `RoundOneRequest` JSON file, writes the `RoundOneEvaluation` JSON and `run-meta.json`; also the endpoint probe |
+| `run_round_one.py` | Command line: runs `evaluate_round_one` live on a `RoundOneRequest` JSON file, writes the `RoundOneEvaluation` JSON and its `<output>.run-meta.json`; also the endpoint probe |
 
 Data flow:
 
@@ -127,14 +127,16 @@ PLATFORM_LLM_PROVIDER=openai uv run python -m platform_api.services.seia_evaluat
 ```
 
 `REQUEST.json` is a `RoundOneRequest`; `OUTPUT.json` receives the `RoundOneEvaluation`, and
-`run-meta.json` beside it the commit (and whether the tree was dirty), the request's sha256, the
-endpoint (provider, API, model, reasoning effort), the limits, the input variant and its size
-before and after dedupe, and per attempt the outcome, error type, usage (requests, input, cached,
+`OUTPUT.run-meta.json` beside it (`runs/a.json` gets `runs/a.run-meta.json`, so runs sharing a
+folder keep their own) the commit (and whether the tree was dirty), the request's sha256, the
+endpoint (provider, API, model, reasoning effort), the limits, the input variant, its size
+before and after dedupe and the header/footer and repeated lines the dedupe removed, and per attempt the outcome, error type, usage (requests, input, cached,
 output and reasoning tokens), Pydantic AI's cost estimate and each request's time and finish
 reason. It holds no filing or output text, and it is written when the run fails too. Run it from
 the repository root, where the settings read `.env`. Endpoint errors (bad key, quota, outage)
 propagate unchanged. `--probe-tokens N` is the endpoint probe of ADR-0035: the filing is cut to
-about N tokens and the run tried up to 3 times; `run-meta.json` says `passed`. Keep request and
+about N tokens and the run tried up to 3 times, again only after invalid output (a usage limit,
+timeout or HTTP error ends it at once); the run metadata says `passed`. Keep request and
 output files of real cases outside the repository (`data/seia` content is private).
 
 A test asserts that the definition contains no marker of a held-out test case (its id, name,

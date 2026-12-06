@@ -69,7 +69,8 @@ it is not retried.
   `infra/app_env.tf` sets `PLATFORM_LLM_PROVIDER=velum`, while ADR-0026 notes the Velum key expires
   after the event.
 - The token cap is checked after each response, so a single request can overshoot it by its own
-  size; the per-request input limit and one transport retry bound that. A response that omits usage
+  size. The server's 922k input limit and one transport retry bound that; the 900k per-request
+  input limit is also checked after the response, so it stops the run after such a request. A response that omits usage
   makes the cap unenforceable, so the evaluator's entry point turns
   `UsageLimitUnavailableWarning` into an error.
 - Long silent requests need a runner outside the HTTP path and keepalive or streaming behind the

@@ -5,14 +5,16 @@
 
 It calls the endpoint ``PLATFORM_LLM_PROVIDER`` selects (``velum`` or ``openai``) live, with its key
 from the environment or from ``.env`` in the working directory, within ``SeiaEvaluatorSettings``.
-Next to ``OUTPUT.json`` it writes ``run-meta.json``: the commit, endpoint, input variant and size,
-limits, and per attempt the usage, cost, each request's time and finish reason, and the outcome.
+Next to ``OUTPUT.json`` it writes ``OUTPUT.run-meta.json`` (``runs/a.json`` gets ``runs/a.run-meta.json``,
+so runs sharing a folder keep their own): the commit, endpoint, input variant and size, the lines the
+dedupe removed, limits, and per attempt the usage, cost, each request's time and finish reason, and the outcome.
 It holds no filing or output text, and it is written when the run fails too; the failure is then
 raised as is, so a caller sees an auth, quota, limit or outage error as such.
 
 ``--probe-tokens N`` is the endpoint probe (ADR-0035): the filing is cut to about N tokens and the
-run is tried up to ``PROBE_TRIES`` times, stopping at the first that returns valid output.
-``run-meta.json`` then says ``passed``. A probe is a pass/fail check, not a scored run.
+run is tried up to ``PROBE_TRIES`` times, stopping at the first that returns valid output. Only
+invalid output (``UnexpectedModelBehavior``) is tried again; a usage limit, a timeout or an HTTP
+error ends the probe at once (ADR-0035). The run metadata then says ``passed``. A probe is a pass/fail check, not a scored run.
 """
 
 import argparse
@@ -26,7 +28,7 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
-from pydantic_ai.exceptions import ModelHTTPError, UsageLimitUnavailableWarning
+from pydantic_ai.exceptions import ModelHTTPError, UnexpectedModelBehavior, UsageLimitUnavailableWarning
 
 from platform_api.services.llm import model_http_client
 from platform_api.services.seia_evaluator.evaluation_contracts import RoundOneEvaluation, RoundOneRequest
@@ -40,8 +42,20 @@ from platform_api.settings import (
     get_seia_evaluator_settings,
 )
 
-META_FILE = "run-meta.json"
+META_SUFFIX = ".run-meta.json"
 PROBE_TRIES = 3
+
+
+def meta_path(output: Path) -> Path:
+    """Where the run metadata of ``output`` goes: beside it, named after it."""
+    return output.with_name(output.stem + META_SUFFIX)
+
+
+def positive_int(value: str) -> int:
+    number = int(value)
+    if number <= 0:
+        raise argparse.ArgumentTypeError(f"must be a positive number of tokens, got {value}")
+    return number
 
 
 def truncated(request: RoundOneRequest, tokens: int) -> RoundOneRequest:
@@ -112,7 +126,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("request", type=Path, help="RoundOneRequest as JSON")
     parser.add_argument("output", type=Path, help="where to write the RoundOneEvaluation as JSON")
     parser.add_argument("--input", type=InputVariant, choices=list(InputVariant), default=InputVariant.FULL)
-    parser.add_argument("--probe-tokens", type=int, help="probe: cut the filing to about N tokens, up to 3 tries")
+    parser.add_argument(
+        "--probe-tokens", type=positive_int, help="probe: cut the filing to about N tokens, up to 3 tries"
+    )
     args = parser.parse_args(argv)
     raw = args.request.read_bytes()
     request = RoundOneRequest.model_validate_json(raw)
@@ -147,10 +163,12 @@ def main(argv: Sequence[str] | None = None) -> None:
                 # A response without usage would leave the token cap unenforced: fail instead (ADR-0035).
                 warnings.simplefilter("error", UsageLimitUnavailableWarning)
                 evaluation = asyncio.run(_evaluate(request, settings, limits, args.input, record))
-        except Exception as exc:  # noqa: BLE001 - recorded in run-meta.json, raised once no try is left
+        except Exception as exc:  # noqa: BLE001 - recorded in the run metadata, raised once no try is left
             error = exc
             attempts.append(attempt_meta(record, time.monotonic() - started, None, exc))
-            continue
+            if isinstance(exc, UnexpectedModelBehavior):
+                continue
+            break
         error = None
         attempts.append(attempt_meta(record, time.monotonic() - started, evaluation, None))
         args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -160,11 +178,12 @@ def main(argv: Sequence[str] | None = None) -> None:
         "finished_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "input_before": None if record.input_before is None else vars(record.input_before),
         "input_after": None if record.input_after is None else vars(record.input_after),
+        "dedupe_removed": None if record.dedupe_removed is None else vars(record.dedupe_removed),
         "passed": error is None,
         "attempts": attempts,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    (args.output.parent / META_FILE).write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    meta_path(args.output).write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     if error is not None:
         raise error
 

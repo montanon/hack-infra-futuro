@@ -12,7 +12,7 @@ from pydantic_ai.messages import ModelResponse
 from pydantic_ai.models import Model
 from pydantic_ai.usage import RunUsage, UsageLimits
 
-from platform_api.services.seia_evaluator.filing_dedupe import InputSize
+from platform_api.services.seia_evaluator.filing_dedupe import DedupeCounts, InputSize
 
 
 @dataclass(frozen=True)
@@ -39,12 +39,14 @@ class RequestRecord:
 
 @dataclass
 class RunRecord:
-    """The run's usage (shared with Pydantic AI, so it counts as it goes), its requests and its input size."""
+    """The run's usage (shared with Pydantic AI, so it counts as it goes), its requests, its input size
+    and, for the dedupe variant, how many lines the dedupe removed."""
 
     usage: RunUsage = field(default_factory=RunUsage)
     requests: list[RequestRecord] = field(default_factory=list)
     input_before: InputSize | None = None
     input_after: InputSize | None = None
+    dedupe_removed: DedupeCounts | None = None
 
 
 async def run_recorded[DepsT, OutputT](
@@ -57,16 +59,25 @@ async def run_recorded[DepsT, OutputT](
     retries: AgentRetries,
     usage_limits: UsageLimits,
 ) -> OutputT:
-    """``agent.run``, recording each model request in ``record`` as it completes."""
+    """``agent.run``, recording each model request in ``record`` as it completes.
+
+    A usage limit is raised inside the request's node, before any node follows it, so the ``finally``
+    records the responses no node reported, the one that tripped the limit included.
+    """
     started = time.monotonic()
     async with agent.iter(
         prompt, model=model, deps=deps, retries=retries, usage_limits=usage_limits, usage=record.usage
     ) as run:
-        async for node in run:
-            if Agent.is_model_request_node(node):
-                started = time.monotonic()
-            elif Agent.is_call_tools_node(node):
-                record.requests.append(RequestRecord.of(node.model_response, time.monotonic() - started))
+        try:
+            async for node in run:
+                if Agent.is_model_request_node(node):
+                    started = time.monotonic()
+                elif Agent.is_call_tools_node(node):
+                    record.requests.append(RequestRecord.of(node.model_response, time.monotonic() - started))
+        finally:
+            responses = [message for message in run.all_messages() if isinstance(message, ModelResponse)]
+            for response in responses[len(record.requests) :]:
+                record.requests.append(RequestRecord.of(response, time.monotonic() - started))
     if run.result is None:  # pragma: no cover - iter only ends at End, which sets the result
         raise RuntimeError("the agent run ended without a result")
     return run.result.output

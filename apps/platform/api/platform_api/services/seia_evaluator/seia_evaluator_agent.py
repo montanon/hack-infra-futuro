@@ -287,7 +287,9 @@ async def evaluate_round_one(
     """
     limits = limits or get_seia_evaluator_settings()
     record = record if record is not None else RunRecord()
-    prepared, record.input_before, record.input_after = prepare_round_one_request(request, input_variant)
+    prepared, record.input_before, record.input_after, record.dedupe_removed = prepare_round_one_request(
+        request, input_variant
+    )
     deps = _deps(
         prepared.project,
         SeiaPhase.P2A_ICSARA_ROUND_ONE,

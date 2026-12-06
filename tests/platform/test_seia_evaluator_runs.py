@@ -108,6 +108,27 @@ async def test_the_run_stops_with_a_typed_error_once_retries_pass_the_total_toke
     assert len(script.turns) == 3
 
 
+async def test_the_request_that_trips_a_usage_limit_is_recorded() -> None:
+    invalid = costly(round_one_args(2), input_tokens=850_000, output_tokens=200_000)
+    record = RunRecord()
+
+    with pytest.raises(UsageLimitExceeded):
+        await run_round_one(Script(invalid, invalid, invalid, invalid), record=record)
+
+    assert len(record.requests) == record.usage.requests == 3
+    assert record.requests[-1].input_tokens == 850_000
+
+
+async def test_a_single_request_over_the_input_limit_is_recorded() -> None:
+    record = RunRecord()
+
+    with pytest.raises(UsageLimitExceeded):
+        await run_round_one(Script(costly(round_one_args(1), input_tokens=900_001, output_tokens=10)), record=record)
+
+    ((request),) = record.requests
+    assert request.input_tokens == 900_001
+
+
 async def test_one_request_over_the_input_limit_ends_the_run() -> None:
     script = Script(costly(round_one_args(1), input_tokens=900_001, output_tokens=10))
 
@@ -230,7 +251,7 @@ def run_cli(script: Script, *args: str) -> None:
 
 
 def read_meta(output: Path) -> dict[str, Any]:  # Any: parsed JSON, nested values of any shape
-    meta: dict[str, Any] = json.loads((output.parent / round_one_cli.META_FILE).read_text(encoding="utf-8"))
+    meta: dict[str, Any] = json.loads(round_one_cli.meta_path(output).read_text(encoding="utf-8"))
     return meta
 
 
@@ -256,6 +277,7 @@ def test_the_command_line_writes_the_evaluation_and_a_run_meta_without_content(c
     assert attempt["usage"]["input_tokens"] == 1_000
     assert attempt["requests"][0]["finish_reason"] == "tool_call"
     assert attempt["observations"] == 2
+    assert set(meta["dedupe_removed"]) == {"header_lines", "repeated_lines"}
     text = json.dumps(meta)
     assert round_one_request().filing[1].text not in text
     assert written.observations[0].summary not in text
@@ -321,3 +343,37 @@ def test_the_probe_stops_after_three_failed_tries(cli: tuple[Path, Path]) -> Non
     meta = read_meta(output)
     assert meta["passed"] is False
     assert len(meta["attempts"]) == round_one_cli.PROBE_TRIES
+
+
+def test_the_probe_does_not_retry_a_usage_limit(cli: tuple[Path, Path]) -> None:
+    request_path, output = cli
+    oversized = costly(round_one_args(1), input_tokens=900_001, output_tokens=10)
+    script = Script(oversized, oversized, oversized)
+
+    with pytest.raises(UsageLimitExceeded):
+        run_cli(script, str(request_path), str(output), "--probe-tokens", "3")
+
+    (attempt,) = read_meta(output)["attempts"]
+    assert attempt["error_type"] == "UsageLimitExceeded"
+    assert len(script.turns) == 1
+
+
+def test_runs_sharing_a_folder_keep_their_own_run_meta(cli: tuple[Path, Path]) -> None:
+    request_path, output = cli
+    second = output.with_name("second.json")
+
+    run_cli(Script(call(ROUND_ONE_OUTPUT_TOOL, round_one_args(1))), str(request_path), str(output))
+    with pytest.raises(UnexpectedModelBehavior):
+        run_cli(Script(call(ROUND_ONE_OUTPUT_TOOL, round_one_args(2))), str(request_path), str(second))
+
+    assert read_meta(output)["passed"] is True
+    assert read_meta(second)["passed"] is False
+
+
+@pytest.mark.parametrize("tokens", ["0", "-5"])
+def test_the_probe_needs_a_positive_token_count(cli: tuple[Path, Path], tokens: str) -> None:
+    request_path, output = cli
+    script = Script(call(ROUND_ONE_OUTPUT_TOOL, round_one_args(1)))
+
+    with pytest.raises(SystemExit):
+        run_cli(script, str(request_path), str(output), "--probe-tokens", tokens)
