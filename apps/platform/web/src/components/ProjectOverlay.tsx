@@ -7,7 +7,7 @@ import { ProjectFilters } from "@/components/ProjectFilters";
 import { quantiseZoom } from "@/map/clusters";
 import { loadProjectDataset, yearRange } from "@/map/dataset";
 import type { Project, ProjectDataset } from "@/map/dataset";
-import { createProjectLayers } from "@/map/projectLayers";
+import { PICKING_RADIUS_PIXELS, createProjectLayers, hoverKeyOf } from "@/map/projectLayers";
 import type { LayerMode, ProjectSelection } from "@/map/projectLayers";
 import { ALL_OUTCOMES_FILTER, filterProjects, sectorsByFrequency } from "@/map/projectFilters";
 import type { Outcome } from "@/map/outcomes";
@@ -130,12 +130,27 @@ export function ProjectOverlay({ map, onSelect }: Props) {
     });
   };
 
+  // The symbol under the cursor, drawn a little bigger (HIF-183).
+  const [hovered, setHovered] = useState<string | null>(null);
+
   useEffect(() => {
-    const control = new MapLibreOverlay({ layers: [] });
+    const canvas = map.getCanvas();
+    const control = new MapLibreOverlay({
+      layers: [],
+      // A near miss still lands: picks reach past the edge of the drawn dot (HIF-183).
+      pickingRadius: PICKING_RADIUS_PIXELS,
+      onHover: (info) => {
+        setHovered(hoverKeyOf(info.object));
+        // In overlaid mode deck.gl's canvas ignores the pointer, so its own getCursor never
+        // shows; the cursor goes on the map's canvas, and "" hands it back to MapLibre.
+        canvas.style.cursor = info.picked && info.object !== undefined ? "pointer" : "";
+      },
+    });
     map.addControl(control);
     overlayRef.current = control;
     return () => {
       overlayRef.current = null;
+      canvas.style.cursor = "";
       map.removeControl(control);
     };
   }, [map]);
@@ -144,9 +159,9 @@ export function ProjectOverlay({ map, onSelect }: Props) {
   // a `map` change the control exists by the time this runs.
   useEffect(() => {
     overlayRef.current?.setProps({
-      layers: createProjectLayers(visible, mode, zoom, { onSelect }),
+      layers: createProjectLayers(visible, mode, zoom, { onSelect, hovered }),
     });
-  }, [map, visible, mode, zoom, onSelect]);
+  }, [map, visible, mode, zoom, onSelect, hovered]);
 
   return (
     <div className="project-overlay-controls">

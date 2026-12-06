@@ -1,26 +1,35 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ProjectOverlay } from "@/components/ProjectOverlay";
 import { OUTCOME_LABELS } from "@/map/outcomes";
 import type { Project, ProjectDataset } from "@/map/dataset";
 import type * as DatasetModule from "@/map/dataset";
+import { PICKING_RADIUS_PIXELS, pointRadiusPixels } from "@/map/projectLayers";
+import type * as LayersModule from "@/map/projectLayers";
 
 const { loadProjectDataset } = vi.hoisted(() => ({ loadProjectDataset: vi.fn() }));
 vi.mock("@/map/dataset", async () => {
   const actual = await vi.importActual<typeof DatasetModule>("@/map/dataset");
   return { ...actual, loadProjectDataset };
 });
-// deck.gl needs WebGL; the overlay's own calls are not what these tests are about.
+// deck.gl needs WebGL; the stub only records the props the overlay was built with.
+const { overlayProps } = vi.hoisted(() => ({ overlayProps: [] as Record<string, unknown>[] }));
 vi.mock("@deck.gl/maplibre", () => ({
   MapLibreOverlay: class {
+    constructor(props: Record<string, unknown>) {
+      overlayProps.push(props);
+    }
     setProps(): void {
-      // the overlay's deck.gl calls are not what these tests are about
+      // the layers it is handed are asserted through createProjectLayers
     }
   },
 }));
 const { createProjectLayers } = vi.hoisted(() => ({ createProjectLayers: vi.fn(() => []) }));
-vi.mock("@/map/projectLayers", () => ({ createProjectLayers }));
+vi.mock("@/map/projectLayers", async () => {
+  const actual = await vi.importActual<typeof LayersModule>("@/map/projectLayers");
+  return { ...actual, createProjectLayers };
+});
 
 function project(year: number | null, id = 1, status: Project["status"] = "aprobado"): Project {
   return {
@@ -51,8 +60,10 @@ function dataset(partial: Partial<ProjectDataset> = {}): ProjectDataset {
 /** Just enough map for the overlay: a control to attach, and a zoom to follow. */
 function makeMap(zoom = 6.2345) {
   const handlers = new Map<string, ((event: unknown) => void)[]>();
+  const canvas = document.createElement("canvas");
   return {
     zoom,
+    getCanvas: () => canvas,
     addControl: vi.fn(),
     removeControl: vi.fn(),
     getZoom(): number {
@@ -172,6 +183,73 @@ describe("ProjectOverlay — the three states", () => {
       expect(screen.getByRole("slider", { name: /desde/i })).toHaveValue("1993");
     });
     expect(screen.getByRole("slider", { name: /hasta/i })).toHaveValue("2024");
+  });
+});
+
+/** The hover handler the overlay gave deck.gl, as deck.gl would call it. */
+function lastOnHover(): (info: { object?: unknown; picked: boolean }) => void {
+  const hover = overlayProps.at(-1)?.onHover;
+  if (typeof hover !== "function") throw new Error("the overlay was built without onHover");
+  return hover as (info: { object?: unknown; picked: boolean }) => void;
+}
+
+function lastHoveredAsked(): unknown {
+  const call = createProjectLayers.mock.calls.at(-1);
+  return (call as unknown as [unknown, unknown, unknown, { hovered?: unknown }])[3].hovered;
+}
+
+describe("ProjectOverlay — easy to hit (HIF-183)", () => {
+  beforeEach(() => {
+    loadProjectDataset.mockReset();
+    loadProjectDataset.mockResolvedValue(dataset());
+    createProjectLayers.mockClear();
+    overlayProps.length = 0;
+  });
+
+  it("picks within a tolerance wider than the drawn dot", () => {
+    render(<ProjectOverlay map={makeMap() as never} onSelect={vi.fn()} />);
+
+    const radius = overlayProps.at(-1)?.pickingRadius;
+    expect(radius).toBeGreaterThanOrEqual(6);
+    expect(radius).toBe(PICKING_RADIUS_PIXELS);
+    // The click area reaches past the edge of the dot at the zoom points first appear.
+    expect(PICKING_RADIUS_PIXELS).toBeGreaterThan(pointRadiusPixels(11));
+  });
+
+  it("shows a pointer over a clickable symbol and gives the map its cursor back after", async () => {
+    const map = makeMap(11);
+    render(<ProjectOverlay map={map as never} onSelect={vi.fn()} />);
+    await screen.findByTestId("data-source");
+
+    act(() => {
+      lastOnHover()({ object: project(2000, 7), picked: true });
+    });
+    expect(map.getCanvas().style.cursor).toBe("pointer");
+
+    act(() => {
+      lastOnHover()({ object: undefined, picked: false });
+    });
+    expect(map.getCanvas().style.cursor).toBe("");
+  });
+
+  it("asks for the hovered symbol to be drawn bigger, and lets it go on leave", async () => {
+    const map = makeMap(11);
+    render(<ProjectOverlay map={map as never} onSelect={vi.fn()} />);
+    await screen.findByTestId("data-source");
+
+    act(() => {
+      lastOnHover()({ object: project(2000, 7), picked: true });
+    });
+    await waitFor(() => {
+      expect(lastHoveredAsked()).toBe("project:7");
+    });
+
+    act(() => {
+      lastOnHover()({ object: undefined, picked: false });
+    });
+    await waitFor(() => {
+      expect(lastHoveredAsked()).toBeNull();
+    });
   });
 });
 

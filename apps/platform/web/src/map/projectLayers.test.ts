@@ -8,6 +8,7 @@ import { cellSizeDegrees, clusterProjects } from "@/map/clusters";
 import type { ProjectCluster } from "@/map/clusters";
 import { OUTCOME_COLORS, OUTCOMES } from "@/map/outcomes";
 import {
+  HOVER_GROW_PIXELS,
   MAX_CLUSTER_RADIUS_PIXELS,
   POINT_RADIUS_PIXELS,
   POINT_ZOOM,
@@ -15,6 +16,8 @@ import {
   clusterRadiusPixels,
   createProjectLayers,
   hexagonRadiusMetres,
+  hoverKeyOf,
+  pointRadiusPixels,
 } from "@/map/projectLayers";
 import type { ProjectSelection } from "@/map/projectLayers";
 import type { Project } from "@/map/dataset";
@@ -95,7 +98,46 @@ describe("createProjectLayers — zoomed in on the projects", () => {
   it("sizes a project in screen pixels, so it never swells into a blob", () => {
     const props = scatterplotProps(createProjectLayers(projects, "points", CLOSE));
     expect(props.radiusUnits).toBe("pixels");
-    expect(props.getRadius).toBe(POINT_RADIUS_PIXELS);
+    expect(accessor(props.getRadius)(projects[0], { index: 0 })).toBe(pointRadiusPixels(CLOSE));
+  });
+
+  it("draws a project bigger at city zoom than where points first appear, capped (HIF-183)", () => {
+    expect(pointRadiusPixels(POINT_ZOOM)).toBeGreaterThan(POINT_RADIUS_PIXELS);
+    const city = scatterplotProps(createProjectLayers(projects, "points", 14));
+    expect(accessor(city.getRadius)(projects[0], { index: 0 })).toBeGreaterThan(
+      pointRadiusPixels(POINT_ZOOM)
+    );
+    // Capped: at street zoom a dot must not swallow its neighbours.
+    expect(pointRadiusPixels(22)).toBe(pointRadiusPixels(16));
+  });
+
+  it("grows the hovered project, and only that one, with a transition (HIF-183)", () => {
+    const [first, second] = [projects[0]!, projects[1]!];
+    const hovered = hoverKeyOf(first);
+    const props = scatterplotProps(createProjectLayers(projects, "points", CLOSE, { hovered }));
+    const radius = accessor(props.getRadius);
+    expect(radius(first, { index: 0 })).toBe(pointRadiusPixels(CLOSE) + HOVER_GROW_PIXELS);
+    expect(radius(second, { index: 1 })).toBe(pointRadiusPixels(CLOSE));
+    // deck.gl recomputes the radius only when a trigger changes, and animates the change.
+    expect(props.updateTriggers).toMatchObject({ getRadius: [CLOSE, hovered] });
+    expect(props.transitions).toHaveProperty("getRadius");
+  });
+
+  it("gives every pickable symbol a stable hover key, and nothing else one", () => {
+    const project = projects[0]!;
+    expect(hoverKeyOf(project)).toBe(`project:${String(project.id)}`);
+    const neighbour: Project = {
+      ...project,
+      id: 2,
+      position: [project.position[0] + 0.001, project.position[1]],
+    };
+    const [cluster] = clusterProjects([project, neighbour], FAR);
+    expect(hoverKeyOf(cluster)).toMatch(/^cluster:/);
+    // A cell holding one project is that project, so hovering it grows the same symbol.
+    const [single] = clusterProjects([project], FAR);
+    expect(hoverKeyOf(single)).toBe(hoverKeyOf(project));
+    expect(hoverKeyOf(null)).toBeNull();
+    expect(hoverKeyOf({ count: 3, points: [] })).toBeNull();
   });
 
   it("colors every project by its status", () => {
@@ -158,6 +200,16 @@ describe("createProjectLayers — pulled back from the projects", () => {
     clickHandler(props.onClick)(pickInfoFor(cluster));
 
     expect(onSelect).toHaveBeenCalledWith({ kind: "cluster", count: 2, projects: crowd });
+  });
+
+  it("grows the hovered aggregate (HIF-183)", () => {
+    const props = scatterplotProps(createProjectLayers(projects, "points", FAR));
+    const cluster = clustersOf(props)[0]!;
+    const plain = accessor(props.getRadius)(cluster, { index: 0 }) as number;
+    const hovered = scatterplotProps(
+      createProjectLayers(projects, "points", FAR, { hovered: hoverKeyOf(cluster) })
+    );
+    expect(accessor(hovered.getRadius)(cluster, { index: 0 })).toBe(plain + HOVER_GROW_PIXELS);
   });
 
   it("opens the project card when the aggregate turns out to be one project", () => {
@@ -248,8 +300,12 @@ describe("createProjectLayers — unvalidated projects, never the same visual we
   });
 
   it("attenuates them: smaller, translucent, while validated projects keep full ink", () => {
-    const muted = layerById(createProjectLayers(mixed, "points", CLOSE), "projects-unvalidated");
-    expect(muted.getRadius).toBeLessThan(POINT_RADIUS_PIXELS);
+    const layers = createProjectLayers(mixed, "points", CLOSE);
+    const muted = layerById(layers, "projects-unvalidated");
+    const main = layerById(layers, "projects-points");
+    expect(accessor(muted.getRadius)(unvalidated, { index: 0 })).toBeLessThan(
+      accessor(main.getRadius)(validated, { index: 0 }) as number
+    );
     const alpha = (accessor(muted.getFillColor)(unvalidated, { index: 0 }) as number[])[3];
     expect(alpha).toBeLessThan(255 / 2);
   });
