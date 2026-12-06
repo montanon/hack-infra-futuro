@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import type { Project } from "@/api/client";
 
-import { fichaOf, instrumentName, seiaExpediente, type Ficha } from "./ficha";
+import { fichaOf, instrumentName, placeNames, seiaExpediente, type Ficha } from "./ficha";
 import type { HistoryRow } from "./seiaStages";
 
 export interface ProjectFactsProps {
@@ -73,15 +73,13 @@ function WhereItPasses({
   return (
     <Section level={level} title="¿Dónde pasa?">
       {place !== null && <Text size="sm">{place}</Text>}
-      {project.regions.length > 0 && (
-        <Text size="sm">{project.regions.map((r) => r.name).join(", ")}</Text>
-      )}
+      {project.regions.length > 0 && <Text size="sm">{placeNames(project.regions)}</Text>}
       {comunas > 0 && (
         <details>
           <summary>
             {comunas === 1 ? "Ver la comuna" : `Ver las ${String(comunas)} comunas`}
           </summary>
-          <Text size="sm">{project.comunas.map((c) => c.name).join(", ")}</Text>
+          <Text size="sm">{placeNames(project.comunas)}</Text>
         </details>
       )}
       <Text size="sm">
@@ -125,14 +123,14 @@ interface ProjectRailProps extends Omit<ProjectFactsProps, "level" | "rca"> {
   documents?: number | undefined;
 }
 
-/** The rail's "El proyecto" card: the facts, the documents on the platform and the source. */
+/** The rail's "El proyecto" card: the facts, the documents on the platform (none: no line) and the source. */
 export function ProjectRail({ documents, ...facts }: ProjectRailProps) {
   const url = seiaExpediente(facts.project, facts.expedienteName)?.url ?? null;
   return (
     <Card title="El proyecto">
       <Stack gap={3}>
         <ProjectFacts {...facts} level={4} />
-        {documents !== undefined && (
+        {documents !== undefined && documents > 0 && (
           <Text size="sm">
             {documents === 1 ? "1 documento" : `${String(documents)} documentos`}
           </Text>

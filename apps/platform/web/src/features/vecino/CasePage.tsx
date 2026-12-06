@@ -14,6 +14,11 @@ import { moment } from "./words";
 export type CaseFrameSlot = (args: {
   caseId: number;
   onBack: () => void;
+  /**
+   * Always false: Resumen already says what the project is and where it passes, so the frame's rail
+   * keeps only the next deadline and "Ver fuente" (CaseFrame's prop of the same name).
+   */
+  projectInRail: false;
   children: (caseData: Case) => ReactNode;
 }) => ReactNode;
 
@@ -35,6 +40,7 @@ export function CasePage({
   return frame({
     caseId,
     onBack,
+    projectInRail: false,
     children: (c) => <CaseTabs caseData={c} timeline={timeline} />,
   });
 }

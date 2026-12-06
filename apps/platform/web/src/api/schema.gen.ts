@@ -154,6 +154,48 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/cases/{case_id}/icsara/{icsara_id}/answers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Icsara Answers
+     * @description The titular's answers to one of the case's ICSARAs (HIF-213): the titular's draft, and what the
+     *     evaluador reads.
+     */
+    get: operations["listIcsaraAnswers"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/cases/{case_id}/icsara/{icsara_id}/answers/{observation_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Save Icsara Answer
+     * @description Save the titular's answer to one observation, replacing any earlier one; blank text clears it.
+     *     Returns all the case's answers to the ICSARA, as the GET would.
+     */
+    put: operations["saveIcsaraAnswer"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/cases/{case_id}/participation": {
     parameters: {
       query?: never;
@@ -407,7 +449,13 @@ export interface paths {
      */
     get: operations["listProjectsNear"];
     put?: never;
-    post?: never;
+    /**
+     * Register Project
+     * @description Register a project on the platform (HIF-40): a live case at the kernel's start, IDEA. The titular then
+     *     moves it only through kernel steps (``assess_listed``, then ``file_dia`` or ``file_eia``) and uploads the
+     *     DIA or EIA to the case. A retry with the same key returns the same project.
+     */
+    post: operations["registerProject"];
     delete?: never;
     options?: never;
     head?: never;
@@ -519,6 +567,26 @@ export interface components {
       numero_oficial: string | null;
       /** Row */
       row: number;
+    };
+    /** AnswerIn */
+    AnswerIn: {
+      /**
+       * Text
+       * @description Blank text clears the answer.
+       */
+      text: string;
+    };
+    /** AnswerOut */
+    AnswerOut: {
+      /** Observation Id */
+      observation_id: number;
+      /** Text */
+      text: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
     };
     /** CaseDocumentOut */
     CaseDocumentOut: {
@@ -1017,6 +1085,14 @@ export interface components {
       /** Expediente */
       expediente: string;
     };
+    /** IcsaraAnswersOut */
+    IcsaraAnswersOut: {
+      /**
+       * Answers
+       * @description The case's answers, in the observations' order; unanswered ones are absent.
+       */
+      answers: components["schemas"]["AnswerOut"][];
+    };
     /** IcsaraOut */
     IcsaraOut: {
       /** Answer Due On */
@@ -1336,6 +1412,43 @@ export interface components {
        * @description The regions of those comunas, by code.
        */
       regions: components["schemas"]["RegionOut"][];
+    };
+    /** ProjectRegistrationIn */
+    ProjectRegistrationIn: {
+      /**
+       * Idempotency Key
+       * @description A retry with the same key returns the same project.
+       */
+      idempotency_key: string;
+      /**
+       * Instrument
+       * @description The instrument the titular will file.
+       * @enum {string}
+       */
+      instrument: "DIA" | "EIA";
+      /**
+       * Name
+       * @description The project's name, as the titular gives it.
+       */
+      name: string;
+    };
+    /** ProjectRegistrationOut */
+    ProjectRegistrationOut: {
+      /** Case Id */
+      case_id: number;
+      /** Expediente Id */
+      expediente_id: number;
+      /**
+       * Instrument
+       * @description DIA or EIA, as registered (a retry returns the first registration's).
+       */
+      instrument: string;
+      /** Name */
+      name: string;
+      /** Project Id */
+      project_id: number;
+      /** @description The case's kernel state: IDEA, until the titular moves it. */
+      state: components["schemas"]["State"];
     };
     /** ReadAllOut */
     ReadAllOut: {
@@ -2012,6 +2125,138 @@ export interface operations {
       };
     };
   };
+  listIcsaraAnswers: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: number;
+        icsara_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IcsaraAnswersOut"];
+        };
+      };
+      /** @description No valid Cognito access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Only the titular writes the answers; the titular and the evaluador read them */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No such case, or the ICSARA or observation is not the case's */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Authentication is not configured, or Cognito is unreachable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  saveIcsaraAnswer: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: number;
+        icsara_id: number;
+        observation_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AnswerIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IcsaraAnswersOut"];
+        };
+      };
+      /** @description No valid Cognito access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Only the titular writes the answers; the titular and the evaluador read them */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No such case, or the ICSARA or observation is not the case's */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The case is a real expediente (replay), which is read-only */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Authentication is not configured, or Cognito is unreachable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   getCaseParticipation: {
     parameters: {
       query?: never;
@@ -2623,6 +2868,60 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
+      };
+    };
+  };
+  registerProject: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ProjectRegistrationIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProjectRegistrationOut"];
+        };
+      };
+      /** @description No valid Cognito access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Only the titular (or a dev session) registers a project */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Authentication is not configured, or Cognito is unreachable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };
