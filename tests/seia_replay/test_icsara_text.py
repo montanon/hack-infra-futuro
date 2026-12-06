@@ -84,5 +84,34 @@ def test_a_text_without_observations_gives_nothing() -> None:
 
 
 def test_a_heading_right_after_a_page_break_is_not_observation_text() -> None:
-    doc = f"1. Uno que sigue\n   en otra línea.\n{FF}Tema sin línea en blanco que lo separe.\n2. Dos.\n"
+    doc = f"1. Uno que sigue\n   en otra línea.\n{FF}Tema sin línea en blanco que lo separe\n2. Dos.\n"
     assert parse_observations(doc) == {1: "Uno que sigue en otra línea.", 2: "Dos."}
+
+
+def test_a_closing_sentence_at_column_0_after_a_table_is_observation_text() -> None:
+    doc = (
+        "1. Se pide revisar la tabla:\n"
+        "\n"
+        "      Columna A      Columna B\n"
+        "      valor uno      valor dos\n"
+        "\n"
+        "Se pide al titular corregir la tabla, según lo indicado.\n"
+        "2. Dos.\n"
+    )
+    assert parse_observations(doc)[1] == (
+        "Se pide revisar la tabla:\n\nColumna A Columna B valor uno valor dos\n\n"
+        "Se pide al titular corregir la tabla, según lo indicado."
+    )
+
+
+def test_a_closing_sentence_wrapped_over_two_column_0_lines_is_observation_text() -> None:
+    doc = (
+        "1. Se pide revisar:\n"
+        "      a) un punto\n"
+        "Se pide al titular aclarar y ampliar, según corresponda,\n"
+        "considerando lo planteado.\n"
+        "2. Dos.\n"
+    )
+    assert parse_observations(doc)[1] == (
+        "Se pide revisar: a) un punto Se pide al titular aclarar y ampliar, según corresponda, considerando lo planteado."
+    )

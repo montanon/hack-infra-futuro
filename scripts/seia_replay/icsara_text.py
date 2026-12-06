@@ -9,8 +9,9 @@ cannot be told apart by numbering alone; the SEA indents its sub-lists.
 
 Page furniture goes: page numbers (``12``, ``Página 3 de 9``) and lines repeated at the top or bottom of
 at least half the pages. Chapter headings (``II. Área de influencia``) and a topic heading closing an
-observation are not observation text: one short line with no closing punctuation set apart by a blank
-line, or one or two lines at column 0 after indented ones (a heading right after a page break). Layout whitespace collapses: lines join into paragraphs, paragraphs are split by a blank line, and
+observation are not observation text: one short capitalised line with no closing punctuation, set apart
+by a blank line or printed at column 0 after indented lines (a heading right after a page break). A line
+ending in a period is a sentence and always stays. Layout whitespace collapses: lines join into paragraphs, paragraphs are split by a blank line, and
 a page break does not split one. The words are otherwise kept as printed.
 """
 
@@ -65,23 +66,33 @@ def _paragraphs(lines: list[str]) -> list[list[str]]:
     return [p for p in paragraphs if p]
 
 
+def _is_heading_line(line: str) -> bool:
+    """A chapter heading, or a topic title: short, capitalised, with no closing punctuation. A line
+    ending in a period is a sentence, never dropped."""
+    line = line.strip()
+    if CHAPTER_HEADING.match(line):
+        return True
+    return len(line) <= HEADING_MAX and line[:1].isupper() and not line.endswith(tuple(CLOSING))
+
+
 def _is_heading(paragraph: list[str]) -> bool:
-    if len(paragraph) != 1:
-        return False
-    line = paragraph[0]
-    return bool(CHAPTER_HEADING.match(line)) or (len(line) <= HEADING_MAX and not line.endswith(tuple(CLOSING)))
+    return len(paragraph) == 1 and _is_heading_line(paragraph[0])
 
 
 def _without_trailing_heading(lines: list[str]) -> list[str]:
-    """Drop up to ``HEADING_LINES`` lines at column 0 closing an observation whose other lines are
-    indented: a topic heading printed right after a page break, with no blank line to set it apart."""
+    """Drop up to ``HEADING_LINES`` heading lines at column 0 closing an observation whose other lines
+    are indented: a topic heading printed right after a page break, with no blank line to set it apart.
+    A column-0 sentence closing the observation (after a table, say) is kept."""
     filled = [i for i, line in enumerate(lines) if line.strip()]
-    suffix = 0
-    while suffix < len(filled) - 1 and not lines[filled[-1 - suffix]][0].isspace():
-        suffix += 1
-    if 0 < suffix <= HEADING_LINES and suffix < len(filled) - 1:
-        return lines[: filled[-suffix]]
-    return lines
+    column_0 = 0
+    while column_0 < len(filled) - 1 and not lines[filled[-1 - column_0]][0].isspace():
+        column_0 += 1
+    if column_0 > HEADING_LINES or column_0 == len(filled) - 1:
+        return lines
+    heading = 0
+    while heading < column_0 and _is_heading_line(lines[filled[-1 - heading]]):
+        heading += 1
+    return lines[: filled[-heading]] if heading else lines
 
 
 def _text(lines: list[str]) -> str:
