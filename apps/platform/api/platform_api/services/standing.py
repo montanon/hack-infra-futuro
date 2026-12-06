@@ -1,7 +1,8 @@
 """Standing read from the caller's own record (HIF-214, ADR-0037), never from the client (J-25).
 
-- Each step records the Cognito subject that took it (``case_event.taken_by``).
-- Each observation keeps a keyed hash of its filer (``citizen_observation.filer_key``), never the subject.
+- Each step records who took it (``case_event.taken_by``) and each observation who filed it
+  (``citizen_observation.filer_key``), both as the same keyed hash of the Cognito subject, never the subject:
+  the database alone shows only opaque hashes; matching them to people takes the user pool's list too.
 - A citizen who filed an observation in the case's PAC may bring the reclamación for observations not
   considered (Ley 19.300 arts. 20, 29 inc. 4, 30 bis inc. 5; corpus ``seia/appeals-and-rca.md``). Whether
   they were considered is for the deciding body.
@@ -22,9 +23,9 @@ from hif_db.repositories.participation import ParticipationRepository
 from platform_api.services import seia_fsm_gen as fsm
 
 FILER_SALT = b"hif-territoria/citizen-observation-filer/v1"
-"""The fixed HMAC key of the filer hash (HIF-214). Public, like this repository: it keeps a filer's Cognito
-subject out of the table, so a database copy alone shows only opaque hashes; matching them to people takes
-the user pool's list too. Changing it orphans every stored hash."""
+"""The fixed HMAC key of the actor hash (HIF-214). Public, like this repository, by the owner's choice: it
+keeps Cognito subjects out of the tables, so matching a hash to a person takes the user pool's list. Changing
+it orphans every stored hash."""
 
 STANDING = "actor_has_standing"
 
@@ -37,11 +38,12 @@ OWN_STEPS: Mapping[fsm.Event, str] = {
 FROM_OBSERVATION = frozenset({fsm.Event.FILE_RECLAMACION})
 """The steps whose standing an observation in the case's PAC gives (arts. 20, 29, 30 bis)."""
 
-PAC_KINDS = frozenset({"pac"})
+PAC_KINDS = frozenset({"pac", "pac_new_round"})
+"""The PAC and its new round after a substantive Adenda (Ley 19.300 arts. 29, 30 bis): both are its observations."""
 
 
 def filer_key(sub: str) -> str:
-    """The keyed hash stored for an observation filed by ``sub``, never the subject itself."""
+    """The keyed hash stored for ``sub``: who took a step, who filed an observation. Never the subject."""
     return hmac.new(FILER_SALT, sub.encode(), hashlib.sha256).hexdigest()
 
 
@@ -50,16 +52,21 @@ def own_steps(history: Sequence[CaseEvent], sub: str) -> frozenset[str]:
     return frozenset(
         OWN_STEPS[fsm.Event(e.event)]
         for e in history
-        if e.kind == "step" and e.taken_by == sub and e.event is not None and e.event in OWN_STEPS
+        if e.kind == "step" and e.taken_by == filer_key(sub) and e.event is not None and e.event in OWN_STEPS
     )
 
 
 def caller_facts(
-    session: Session, case: SeiaCase, history: Sequence[CaseEvent], event: fsm.Event, sub: str
+    session: Session, case: SeiaCase, history: Sequence[CaseEvent], event: fsm.Event, *, actor: fsm.Actor, sub: str
 ) -> frozenset[str]:
-    """The facts the caller's own record gives for taking ``event`` now."""
+    """The facts the caller's own record gives for taking ``event`` as ``actor`` now."""
     facts = set(own_steps(history, sub))
-    if event in FROM_OBSERVATION and case.expediente_id is not None and _filed_in_pac(session, case.expediente_id, sub):
+    if (
+        actor is fsm.Actor.CITIZEN
+        and event in FROM_OBSERVATION
+        and case.expediente_id is not None
+        and _filed_in_pac(session, case.expediente_id, sub)
+    ):
         facts.add(STANDING)
     return frozenset(facts)
 

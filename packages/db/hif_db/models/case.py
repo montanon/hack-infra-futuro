@@ -112,7 +112,8 @@ class CaseEvent(Timestamped, table=True):
     inferred: bool = Field(default=False, sa_type=Boolean, sa_column_kwargs={"server_default": "false"})
     legal_source: str | None = None  # the rule; for an assumption, why the entry state is assumed
     rejection_reason: str | None = None
-    # The Cognito subject of the login that took the step (ADR-0037); none for a seed, a replay or the clock.
+    # Who took the step: the keyed hash of the login's Cognito subject, never the subject (ADR-0037,
+    # HIF-214); none for a seed, a replay or the clock.
     taken_by: str | None = Field(default=None, sa_type=Text)
     kernel_sha256: str = Field(max_length=64)
     party_id: int | None = fk_field("party.id", nullable=True)

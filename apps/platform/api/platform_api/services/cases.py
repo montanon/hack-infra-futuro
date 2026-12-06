@@ -303,7 +303,7 @@ def apply_event(
                 kernel_sha256=fsm.KERNEL_SHA256,
                 idempotency_key=idempotency_key,
                 occurred_at=occurred_at,
-                taken_by=triggered_by,
+                taken_by=None if triggered_by is None else standing.filer_key(triggered_by),
             )
             repo.append_event(step)
             if not repo.compare_and_set(
@@ -340,7 +340,7 @@ def _step_facts(
     known = guard_facts(history, frozenset(case.facts) | requested, on=legal_day(occurred_at))
     if caller is not None:
         # Standing from the caller's own steps and observations, never from the request (HIF-214).
-        known |= standing.caller_facts(session, case, history, event, caller)
+        known |= standing.caller_facts(session, case, history, event, actor=actor, sub=caller)
     if occurred_at is not None and actor is fsm.Actor.CITIZEN:
         # A citizen's recurso replayed from its record: the SEA admitted it, so it was in time. A PAC
         # observer's 30 días run from their own notification of the RCA (Ley 19.300 arts. 20, 29), a date

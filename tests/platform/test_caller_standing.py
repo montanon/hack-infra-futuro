@@ -1,8 +1,7 @@
 """HIF-214, ADR-0037: standing comes from the caller's own record, never from the client.
 
-- Each step records the Cognito subject of the login that took it (ADR-0037, decided 2026-12-06).
-- Each observation keeps a keyed hash of its filer's subject, never the subject itself, so the server can
-  tell whether this caller filed one and the table alone says nobody's name.
+- Each step records who took it and each observation who filed it, as one keyed hash of the login's Cognito
+  subject, never the subject (ADR-0037, decided 2026-12-06), so the tables alone name nobody.
 - A citizen who filed an observation in the case's PAC may bring the reclamación for observations not
   considered (Ley 19.300 arts. 20, 29 inc. 4, 30 bis inc. 5; corpus `seia/appeals-and-rca.md`).
 - Whoever brought a reclamación or asked for an invalidación is the one who may sue on it (Ley 20.600 arts.
@@ -99,7 +98,8 @@ def test_a_step_records_who_took_it(
     step = session.scalars(
         select(CaseEvent).where(col(CaseEvent.case_id) == case.id, col(CaseEvent.kind) == "step")
     ).one()
-    assert step.taken_by == "titular-sub-1"
+    assert step.taken_by == standing.filer_key("titular-sub-1")
+    assert "titular-sub-1" not in str(step.model_dump())
 
 
 def test_an_observation_keeps_a_keyed_hash_of_its_filer_never_the_subject(
@@ -166,7 +166,7 @@ def _steps(*taken: tuple[str, str]) -> list[CaseEvent]:
             from_state="rca_favourable",
             kernel_sha256="k",
             idempotency_key=f"k{n}",
-            taken_by=sub,
+            taken_by=standing.filer_key(sub),
         )
         for n, (e, sub) in enumerate(taken, start=1)
     ]
@@ -183,3 +183,30 @@ def test_who_brought_a_recurso_is_read_from_the_steps() -> None:
 def test_only_the_reclamacion_takes_standing_from_an_observation() -> None:
     """Reposición and invalidación need an interesado (Ley 19.880 art. 21): not decided (ADR-0037)."""
     assert frozenset({fsm.Event.FILE_RECLAMACION}) == standing.FROM_OBSERVATION
+
+
+def test_a_titular_who_filed_an_observation_gets_no_citizen_standing(
+    as_user: Callable[[str, str], TestClient], decided: tuple[SeiaCase, int]
+) -> None:
+    case, pac = decided
+    assert _observe(as_user("titular", "titular-sub-1"), case.id, pac, "obs-t").status_code == 201
+
+    filed = _step(as_user("titular", "titular-sub-1"), case.id, "file_reclamacion", "titular", "rec-t")
+
+    assert filed.status_code == 200, filed.text
+    assert "actor_has_standing" not in filed.json()["history"][-1]["guards"]
+
+
+def test_an_observation_in_a_new_round_gives_standing(
+    as_user: Callable[[str, str], TestClient], session: Session, decided: tuple[SeiaCase, int]
+) -> None:
+    """A new round after a substantive Adenda is the PAC's too (Ley 19.300 arts. 29, 30 bis)."""
+    case, pac = decided
+    process = session.get(ParticipationProcess, pac)
+    assert process is not None
+    process.kind = "pac_new_round"
+    session.flush()
+    vecina = as_user("vecino", "vecina-sub-1")
+    assert _observe(vecina, case.id, pac, "obs-r").status_code == 201
+
+    assert _step(vecina, case.id, "file_reclamacion", "citizen", "rec-r").status_code == 200
