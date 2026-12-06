@@ -8,7 +8,19 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from platform_api.api.llm import add_llm_error_handlers
-from platform_api.api.routers import auth, cases, documents, health, icsara, items, llm, notifications, participation, projects, voice
+from platform_api.api.routers import (
+    auth,
+    cases,
+    documents,
+    health,
+    icsara,
+    items,
+    llm,
+    notifications,
+    participation,
+    projects,
+    voice,
+)
 from platform_api.api.voice import add_voice_error_handlers
 from platform_api.services.auth import load_authenticator
 from platform_api.services.llm import velum_http_client
