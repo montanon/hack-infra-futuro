@@ -1,4 +1,4 @@
-# GENERATED from formal/lean (sha256 8093b502e9334a2541b6218c38badb17bdc2fde813d8ce082b1dd2ef216bcf5f) by scripts/gen_fsm.py.
+# GENERATED from formal/lean (sha256 fae6af002b2da6dc590d01159f8336bffa7cc6239d89531c8e069728a50d15d4) by scripts/gen_fsm.py.
 # Do not edit: change the Lean table and run `make gen-fsm` (ADR-0018).
 """The SEIA workflow kernel, generated from the Lean transition table (ADR-0018)."""
 
