@@ -36,7 +36,7 @@ Pitch.demos = {
       "clip": "clips/revision",
       "title_es": "Revisión con el agente",
       "caption_es": "Revisa tu DIA con precedentes del SEA.",
-      "seconds": 17.8
+      "seconds": 18.1
     }
   ]
 };
