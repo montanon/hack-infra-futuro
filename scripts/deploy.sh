@@ -60,6 +60,9 @@ if [[ "$RUN_IMAGES" == 1 ]]; then
   log "Build (linux/arm64) and push to ECR"
   # The ECS tasks are ARM64: build for it everywhere (native on Apple Silicon and on GitHub's ARM runners).
   export DOCKER_DEFAULT_PLATFORM=linux/arm64
+  # Compose names images <project>-<service>, and COMPOSE_PROJECT_NAME in the caller's shell would change <project>:
+  # the build would then tag other names and the push below would send the previous deploy's image (HIF-221).
+  export COMPOSE_PROJECT_NAME="$PROJECT"
   # compose.yaml demands DB_PASSWORD even to build; the build never reads it.
   DB_PASSWORD="${DB_PASSWORD:-build-only}" docker compose build "${APP_SERVICES[@]}"
   aws ecr get-login-password | docker login --username AWS --password-stdin "$REGISTRY" >/dev/null
