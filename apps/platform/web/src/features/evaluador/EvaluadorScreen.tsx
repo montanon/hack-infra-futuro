@@ -1,53 +1,67 @@
-import { QueryView } from "@hif/web/query";
-import { Heading, Skeleton, Stack, Text } from "@hif/web/ui";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { caseInAddress } from "./address";
-import { CaseQueue } from "./CaseQueue";
-import { CaseView } from "./CaseView";
-import { useQueue } from "./data";
+import { CaseTabs, type TimelineParts } from "./CaseView";
+import type { Case } from "./data";
 import { OpenCaseForm } from "./OpenCaseForm";
 import { useEvaluatorActor } from "./role";
 
-/**
- * The evaluator's desk: the cases waiting on me (`GET /api/cases?actor=`), or any case by its
- * number; open one to see where it stands and take the steps the kernel allows, each with its
- * article of law.
- */
-interface Props {
-  /** Controls for the open case that other features own (the app passes a follow button). */
-  caseActions?: (caseId: number) => ReactNode;
+/** What app/ composes into the screen (ADR-0021: a feature never imports app/). */
+export interface EvaluadorSlots {
+  /** The case list (app/workspace's CaseWorkspace); `actions` go in its header. */
+  workspace: (parts: { onOpen: (caseId: number) => void; actions: ReactNode }) => ReactNode;
+  /** The case page (app/case's LoadedCaseFrame) around the role's content. */
+  caseFrame: (parts: {
+    caseId: number;
+    onBack: () => void;
+    children: (caseData: Case) => ReactNode;
+  }) => ReactNode;
+  /** The history in the evaluador's words (app/case's CaseTimeline). */
+  timeline: (parts: TimelineParts) => ReactNode;
 }
 
-export function EvaluadorScreen({ caseActions }: Props = {}) {
-  const actor = useEvaluatorActor();
-  // The case a link opened: `?caso=<n>` (a notice's link lands here).
+/** The case on show, kept in the address (`?caso=`) so back, a reload or a link opens it again. */
+function useOpenCase() {
   const [open, setOpen] = useState<number | null>(caseInAddress);
-  const queue = useQueue(actor);
+  useEffect(() => {
+    const follow = () => {
+      setOpen(caseInAddress());
+    };
+    window.addEventListener("popstate", follow);
+    return () => {
+      window.removeEventListener("popstate", follow);
+    };
+  }, []);
+  const go = (caseId: number | null) => {
+    const url = new URL(window.location.href);
+    if (caseId === null) url.searchParams.delete("caso");
+    else url.searchParams.set("caso", String(caseId));
+    window.history.pushState(null, "", url);
+    setOpen(caseId);
+  };
+  return [open, go] as const;
+}
 
+/**
+ * The evaluador's desk: the cases, "Te toca" first, or any case by its number; an open case shows
+ * what the kernel lets me decide now, the ICSARA observations, its history and its documents.
+ */
+export function EvaluadorScreen({ workspace, caseFrame, timeline }: EvaluadorSlots) {
+  const actor = useEvaluatorActor();
+  const [open, go] = useOpenCase();
+
+  if (open === null) {
+    return <>{workspace({ onOpen: go, actions: <OpenCaseForm onOpen={go} /> })}</>;
+  }
   return (
-    <Stack gap={6}>
-      <Stack gap={2}>
-        <Heading level={1}>Evaluación</Heading>
-        <Text tone="muted">
-          Cada paso que tomas pasa por el kernel del SEIA: solo verás los que la ley te permite en
-          esta etapa, con el artículo que los respalda.
-        </Text>
-      </Stack>
-      <QueryView
-        query={queue}
-        loading={<Skeleton label="Cargando casos" />}
-        errorTitle="No se pudo cargar la lista de casos"
-      >
-        {(cases) => <CaseQueue cases={cases} onOpen={setOpen} />}
-      </QueryView>
-      <Stack gap={2}>
-        <Heading level={2}>Abrir por número</Heading>
-        <OpenCaseForm onOpen={setOpen} />
-      </Stack>
-      {open !== null && (
-        <CaseView key={open} caseId={open} actor={actor} actions={caseActions?.(open)} />
-      )}
-    </Stack>
+    <div key={open}>
+      {caseFrame({
+        caseId: open,
+        onBack: () => {
+          go(null);
+        },
+        children: (caseData) => <CaseTabs caseData={caseData} actor={actor} timeline={timeline} />,
+      })}
+    </div>
   );
 }
