@@ -18,13 +18,12 @@
 ## Open PRs and issues
 | PR / issue | State | What is left |
 |---|---|---|
-| #309, HIF-216 | Draft into seba. ADR-0037 (Proposed); the titular declares `no_art_11_effect` with `file_dia`; review lens answered; tests green | A person accepts ADR-0037, then it is merged. The rest of ADR-0037 (SEA findings, the caller recorded on each step, which needs a migration) comes after |
+| #309, HIF-216 | Draft into seba, CI green, merged with #322. ADR-0037 (Proposed). The titular declares `no_art_11_effect` with `file_dia`. The SEA states `pac_due` (after a `request_pac`), `adenda_substantive`, `indigenous_directly_affected` and `indigenous_land_nearby` with the step that rests on each. `new_round_due` is derived. Offered moves list `declarable` | A person accepts ADR-0037; then it is merged. Left for later: standing for the recursos and the caller recorded on each step (needs a migration) |
 | HIF-228 (Ricky) | Released | The fetch worker (ADR-0036) runs only under Compose and was never deployed. In production every ficha without a loaded expediente says "Trayendo el expediente desde el e-SEIA..." indefinitely. Comment on the issue |
 | Observation text (#313) | In main | Actions deploys build without it. Alonso runs `scripts/deploy.sh --skip-terraform --seed` from a checkout with `data/seia`, with no Deploy run in progress |
 | HIF-214, the rest of HIF-215, HIF-224 | Not started | Rule changes, frozen until 13:00 |
 | HIF-218 | Not started | Needs Cognito role groups (shared infrastructure) |
 | HIF-245 | Canceled | Not a bug; see the comment on the issue |
-| #322 (another session) | Open | "Offer only moves that can succeed": it overlaps the moves the enabled lists offer although their guard facts cannot be recorded yet (ADR-0037) |
 
 ## Decisions made
 - ADR-0037 (Proposed, #309) is the split of who records the guard facts the server cannot derive:
@@ -37,7 +36,8 @@
 
 ## Next steps
 1. `gh pr view 309`: if ADR-0037 is accepted, set its status to Accepted, run `make adr-index`, take the PR out of draft, then `bash .agents/scripts/pr.sh ready 309`.
-2. After 13:00: HIF-216's SEA findings (a finding table plus "Registrar antecedente"), then HIF-214's standing, then HIF-215 and HIF-224.
+2. refine-UI: on a move whose `declarable` list is not empty, ask the actor to confirm the statement and send it in `declarations`.
+3. After 13:00: HIF-214's standing, then HIF-215 and HIF-224.
 
 ## Traps
 - The public seed has no replay case for Kimal: the demo simulation hangs off its own platform expediente, with no `seia_id`. Look a simulation up by `project_id`, not by `seia_id`.
