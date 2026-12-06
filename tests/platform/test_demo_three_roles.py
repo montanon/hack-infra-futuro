@@ -21,18 +21,21 @@ kernel's gating by actor, not who may claim which role (that is the role gating 
 #170's (tests/platform/test_participation.py).
 """
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime
 from typing import Any
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from sqlalchemy.orm import Session
+from sqlmodel import col
 
 from hif_db.models import Expediente, ParticipationProcess, Project
 from platform_api.api.routers.participation import utc_now
 from platform_api.services import cases
 from platform_api.services import seia_fsm_gen as fsm
+from scripts.seia_replay import seed
 from scripts.seia_replay.seed import KIMAL, SIMULATION_REASON, SIMULATIONS
 
 # 15:00 UTC on 2026-12-06 is noon in Santiago: the same date on both sides.
@@ -44,30 +47,22 @@ ROLES = {"vecino": fsm.Actor.CITIZEN, "evaluador": fsm.Actor.SEA, "titular": fsm
 
 
 def open_simulation(session: Session) -> tuple[int, int]:
-    """A demo simulation as the seed opens one (``seed._simulation``): its own platform expediente beside the
-    real one, the case at the seed's state and facts with the seed's assumption row, a PAC window open from
-    today."""
+    """A demo simulation opened by the seed's own code (``seed._simulation``) beside a synthetic real
+    expediente: its platform expediente, the case at the seed's state and facts with its assumption row, and
+    the PAC window the seed opens from today. The case id and the window id."""
     project = Project(key="seia:9155", name="Línea Sintética")
     session.add(project)
     session.flush()
-    session.add(Expediente(project_id=project.id, seia_id=9155, name="Línea Sintética EIA", instrument="EIA"))
-    sim = Expediente(project_id=project.id, origin="platform", name="Línea Sintética (simulación)", instrument="EIA")
-    session.add(sim)
+    real = Expediente(project_id=project.id, seia_id=9155, name="Línea Sintética EIA", instrument="EIA")
+    session.add(real)
     session.flush()
-    window = ParticipationProcess(
-        expediente_id=sim.id, kind="pac", round=None, opens_on=TODAY, closes_on=TODAY + timedelta(days=30)
-    )
-    session.add(window)
-    case = cases.open_case(
-        session,
-        mode="simulation",
-        state=DEMO.state,
-        expediente_id=sim.id,
-        facts=DEMO.facts,
-        assumption=cases.Assumption(SIMULATION_REASON, f"seed:simulation:9155:{sim.id}"),
+    case_id = seed._simulation(session, real, DEMO, TODAY)  # the seed's own opening, on purpose
+    case = cases.get_case(session, case_id)
+    [window] = session.scalars(
+        select(ParticipationProcess).where(col(ParticipationProcess.expediente_id) == case.expediente_id)
     )
     session.flush()
-    return case.id, window.id
+    return case_id, window.id
 
 
 @pytest.fixture
@@ -127,19 +122,22 @@ def _steps(history: list[dict[str, Any]]) -> list[tuple[str, str, str]]:
     return [(row["event"], row["actor"], row["to_state"]) for row in history if row["kind"] == "step"]
 
 
-def _enabled_events(client: TestClient, case_id: int, actor: fsm.Actor) -> set[str]:
+def _missing(client: TestClient, case_id: int, actor: fsm.Actor, event: fsm.Event) -> list[str] | None:
+    """What ``actor``'s move ``event`` still lacks, from the API's ``enabled[]``; None when it is not listed."""
     view = client.get(f"/api/cases/{case_id}", params={"actor": actor.value}).json()
-    return {move["event"] for move in view["enabled"]}
+    moves = [m for m in view["enabled"] if m["event"] == event.value]
+    return None if not moves else list(moves[0]["missing_guards"])
 
 
 def test_the_demo_path_across_the_three_roles(pinned: TestClient, session: Session) -> None:
     case_id, window_id = open_simulation(session)
     start = _views_agree(pinned, case_id, "admitted")
     assert _steps(start) == []
-    [assumed] = start  # the seed's assumption row, seq 1: why the case starts at admitted
-    assert (assumed["kind"], assumed["seq"], assumed["legal_source"]) == ("assumption", 1, SIMULATION_REASON)
-    assert "issue_icsara" in _enabled_events(pinned, case_id, fsm.Actor.SEA)
-    assert "file_adenda" not in _enabled_events(pinned, case_id, fsm.Actor.TITULAR)
+    first = start[0]  # the seed's assumption row: why the case starts at admitted
+    assert (first["kind"], first["seq"], first["legal_source"]) == ("assumption", 1, SIMULATION_REASON)
+    assert _missing(pinned, case_id, fsm.Actor.SEA, fsm.Event.ISSUE_ICSARA) == []
+    assert _missing(pinned, case_id, fsm.Actor.SEA, fsm.Event.ISSUE_ICE) == ["participation_closed"]
+    assert _missing(pinned, case_id, fsm.Actor.TITULAR, fsm.Event.FILE_ADENDA) is None
 
     # 1. The vecino files an observation in the open PAC: no kernel step, the window counts it.
     filed = pinned.post(
@@ -164,7 +162,7 @@ def test_the_demo_path_across_the_three_roles(pinned: TestClient, session: Sessi
     assert _step(pinned, case_id, fsm.Event.ISSUE_ICSARA, fsm.Actor.SEA, "demo-icsara").status_code == 200
     history = _views_agree(pinned, case_id, "awaiting_adenda")
     assert _steps(history) == [("issue_icsara", "sea", "awaiting_adenda")]
-    assert "file_adenda" in _enabled_events(pinned, case_id, fsm.Actor.TITULAR)
+    assert _missing(pinned, case_id, fsm.Actor.TITULAR, fsm.Event.FILE_ADENDA) == []
 
     # 3. The titular files the Adenda.
     assert _step(pinned, case_id, fsm.Event.FILE_ADENDA, fsm.Actor.TITULAR, "demo-adenda").status_code == 200
@@ -185,7 +183,7 @@ def test_the_demo_path_across_the_three_roles(pinned: TestClient, session: Sessi
     ]
     assert all(row["legal_source"] for row in history if row["kind"] == "step")
     assert [row["seq"] for row in history] == list(range(1, len(history) + 1))
-    assert "issue_ice" in _enabled_events(pinned, case_id, fsm.Actor.SEA)
+    assert _missing(pinned, case_id, fsm.Actor.SEA, fsm.Event.ISSUE_ICE) == []
 
     # 5. The ICE the law refused before is now taken, with its legal source.
     ice_after = _rule(fsm.State.ADENDA_REVIEW, fsm.Event.ISSUE_ICE, fsm.Actor.SEA)
