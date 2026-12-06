@@ -227,6 +227,10 @@ export class FakeMap {
   fitBoundsCalls: FakeFitBoundsCall[] = [];
 
   fitBounds(bounds?: unknown, options?: unknown): this {
+    // Real MapLibre converts the corners through `LngLat.convert` and throws on garbage —
+    // `Invalid LngLat object: (NaN, NaN)` killed a consulta in production (HIF-159) while
+    // jsdom stayed green. The fake validates the same way or drawing bugs stay invisible.
+    assertValidBounds(bounds);
     this.callOrder.push("fitBounds");
     this.fitBoundsCalls.push({ bounds, options });
     this.emit("moveend");
@@ -254,6 +258,28 @@ export class FakeLngLat {
     readonly lng: number,
     readonly lat: number
   ) {}
+}
+
+/**
+ * The corners of a `fitBounds` call, checked the way real MapLibre's `LngLat` constructor
+ * checks them: finite numbers, latitude within ±90 (longitude wraps, so it is unbounded).
+ * Messages mirror MapLibre's own so failures read like the real thing.
+ */
+function assertValidLngLat(lng: unknown, lat: unknown): void {
+  if (typeof lng !== "number" || typeof lat !== "number" || Number.isNaN(lng) || Number.isNaN(lat)) {
+    throw new Error(`Invalid LngLat object: (${String(lng)}, ${String(lat)})`);
+  }
+  if (lat > 90 || lat < -90) {
+    throw new Error("Invalid LngLat latitude value: must be between -90 and 90");
+  }
+}
+
+function assertValidBounds(bounds: unknown): void {
+  if (!Array.isArray(bounds)) throw new Error("Invalid LngLatBounds object");
+  for (const corner of bounds) {
+    if (!Array.isArray(corner) || corner.length !== 2) throw new Error("Invalid LngLatBounds object");
+    assertValidLngLat(corner[0], corner[1]);
+  }
 }
 
 /** The map's built-in double-click zoom handler; a screen can disable it to reown the gesture. */
