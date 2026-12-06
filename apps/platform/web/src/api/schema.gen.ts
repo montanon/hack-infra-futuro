@@ -123,6 +123,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/map/projects": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Map Projects
+     * @description Projects with a surveyed expediente inside the box (degrees, west < east, south < north), one point
+     *     per project at its newest expediente there, for a map view; ``truncated`` says the limit cut it.
+     */
+    get: operations["listMapProjects"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/me": {
     parameters: {
       query?: never;
@@ -529,6 +550,49 @@ export interface components {
       id: number;
       /** Name */
       name: string;
+    };
+    /**
+     * MapProjectOut
+     * @description One project group on the map, at its newest surveyed expediente inside the box.
+     */
+    MapProjectOut: {
+      /**
+       * Comunas Text
+       * @description The comunas as e-SEIA lists them.
+       */
+      comunas_text: string | null;
+      /** Filed On */
+      filed_on: string | null;
+      /**
+       * Id
+       * @description The group's id, as GET /api/projects/{project_id} takes it.
+       */
+      id: number;
+      /** Instrument */
+      instrument: string | null;
+      /** Lat */
+      lat: number;
+      /**
+       * Listing Status
+       * @description As e-SEIA states it; never inferred.
+       */
+      listing_status: string | null;
+      /** Lon */
+      lon: number;
+      /** Name */
+      name: string;
+      /** Typology Name */
+      typology_name: string | null;
+    };
+    /** MapProjectsOut */
+    MapProjectsOut: {
+      /** Projects */
+      projects: components["schemas"]["MapProjectOut"][];
+      /**
+       * Truncated
+       * @description True when more projects are in the box than the limit returned.
+       */
+      truncated: boolean;
     };
     /**
      * MeOut
@@ -965,6 +1029,39 @@ export interface operations {
       };
       /** @description Authentication is not configured, or Cognito is unreachable */
       503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  listMapProjects: {
+    parameters: {
+      query: {
+        west: number;
+        south: number;
+        east: number;
+        north: number;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MapProjectsOut"];
+        };
+      };
+      /** @description A malformed box */
+      422: {
         headers: {
           [name: string]: unknown;
         };

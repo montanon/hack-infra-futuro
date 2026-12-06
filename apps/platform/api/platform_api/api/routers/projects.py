@@ -10,6 +10,8 @@ from platform_api.api.schemas import (
     ComunaOut,
     ExpedienteOut,
     ExpedienteSummary,
+    MapProjectOut,
+    MapProjectsOut,
     NearbyProjectOut,
     ProjectOut,
     RegionOut,
@@ -41,6 +43,41 @@ def list_projects_near(
         )
         for n in found
     ]
+
+
+@router.get("/map/projects", operation_id="listMapProjects", responses={422: {"description": "A malformed box"}})
+def list_map_projects(
+    session: SessionDep,
+    *,
+    west: Annotated[float, Query(ge=-180, le=180)],
+    south: Annotated[float, Query(ge=-90, le=90)],
+    east: Annotated[float, Query(ge=-180, le=180)],
+    north: Annotated[float, Query(ge=-90, le=90)],
+    limit: Annotated[int, Query(ge=1, le=projects.MAX_MAP_POINTS)] = projects.MAX_MAP_POINTS,
+) -> MapProjectsOut:
+    """Projects with a surveyed expediente inside the box (degrees, west < east, south < north), one point
+    per project at its newest expediente there, for a map view; ``truncated`` says the limit cut it."""
+    try:
+        found, truncated = projects.in_box(session, west=west, south=south, east=east, north=north, limit=limit)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+    return MapProjectsOut(
+        projects=[
+            MapProjectOut(
+                id=p.project_id,
+                name=p.expediente.name,
+                lon=p.lon,
+                lat=p.lat,
+                instrument=p.expediente.instrument,
+                listing_status=p.expediente.listing_status,
+                typology_name=p.expediente.typology_name,
+                comunas_text=p.expediente.comunas_text,
+                filed_on=p.expediente.filed_on,
+            )
+            for p in found
+        ],
+        truncated=truncated,
+    )
 
 
 @router.get("/projects/{project_id}", operation_id="getProject", responses={404: {"description": "No such project"}})
