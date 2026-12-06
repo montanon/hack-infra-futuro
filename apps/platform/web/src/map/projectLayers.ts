@@ -1,7 +1,7 @@
 import { HexagonLayer } from "@deck.gl/aggregation-layers";
 import { ScatterplotLayer } from "@deck.gl/layers";
 
-import { CELL_PIXELS, POINT_ZOOM, clusterProjects, metresPerPixel } from "@/map/clusters";
+import { CELL_PIXELS, POINT_ZOOM, clustersFor, metresPerPixel } from "@/map/clusters";
 import type { ProjectCluster } from "@/map/clusters";
 import { OUTCOME_COLORS } from "@/map/outcomes";
 import type { Project } from "@/map/project";
@@ -71,6 +71,15 @@ function grown(radius: number, key: string, hovered: string | null): number {
 }
 
 const RADIUS_TRANSITION = { getRadius: HOVER_TRANSITION_MS };
+
+// Accessors that do not read the hover are module-level, so a rebuilt layer hands deck.gl the
+// same functions and nothing about them looks changed.
+const LINE_COLOR: [number, number, number, number] = [15, 23, 32, 180];
+const clusterPosition = (cluster: ProjectCluster): [number, number] => cluster.position;
+const clusterColor = (cluster: ProjectCluster): [number, number, number] =>
+  OUTCOME_COLORS[cluster.dominant];
+const projectPosition = (project: Project): [number, number] => project.position;
+const projectColor = (project: Project): [number, number, number] => OUTCOME_COLORS[project.status];
 
 /** Area, not radius, carries the count: doubling the projects doubles the ink. */
 export function clusterRadiusPixels(count: number): number {
@@ -151,24 +160,6 @@ export function hoverKeyOf(object: unknown): string | null {
   return null;
 }
 
-/**
- * The layers are rebuilt on every hover change (HIF-183). deck.gl regenerates every attribute
- * when a layer gets a new `data` array, so the same input must yield the same arrays: the
- * clustering is cached per input instead of recomputed per hover.
- */
-let lastClusters: {
-  projects: readonly Project[];
-  band: number;
-  clusters: ProjectCluster[];
-} | null = null;
-
-function clustersFor(projects: readonly Project[], band: number): ProjectCluster[] {
-  if (lastClusters?.projects !== projects || lastClusters.band !== band) {
-    lastClusters = { projects, band, clusters: clusterProjects(projects, band) };
-  }
-  return lastClusters.clusters;
-}
-
 /** A cell holding one project is that project, so the reader gets the project card. */
 function selectCluster(cluster: ProjectCluster): ProjectSelection {
   if (cluster.project) return { kind: "project", project: cluster.project };
@@ -192,12 +183,12 @@ function clusterLayer(
     lineWidthUnits: "pixels",
     getLineWidth: 1,
     opacity: 0.8,
-    getPosition: (cluster) => cluster.position,
+    getPosition: clusterPosition,
     getRadius: (cluster) => grown(clusterRadiusPixels(cluster.count), clusterKey(cluster), hovered),
-    updateTriggers: { getRadius: [band, hovered] },
+    updateTriggers: { getRadius: [hovered] },
     transitions: RADIUS_TRANSITION,
-    getFillColor: (cluster) => OUTCOME_COLORS[cluster.dominant],
-    getLineColor: [15, 23, 32, 180],
+    getFillColor: clusterColor,
+    getLineColor: LINE_COLOR,
     onClick: (info) => {
       const object: unknown = info.object;
       if (isCluster(object)) onSelect?.(selectCluster(object));
@@ -226,9 +217,9 @@ function pointLayer(
     lineWidthUnits: "pixels",
     getLineWidth: 1,
     opacity: 0.8,
-    getPosition: (p) => p.position,
-    getFillColor: (p) => OUTCOME_COLORS[p.status],
-    getLineColor: [15, 23, 32, 180],
+    getPosition: projectPosition,
+    getFillColor: projectColor,
+    getLineColor: LINE_COLOR,
     onClick: (info) => {
       const object: unknown = info.object;
       if (isProject(object)) onSelect?.({ kind: "project", project: object });
@@ -267,7 +258,7 @@ export function createProjectLayers(
         radius: hexagonRadiusMetres(band),
         coverage: 0.9,
         extruded: false,
-        getPosition: (p) => p.position,
+        getPosition: projectPosition,
         colorRange: HEXAGON_COLOR_RANGE,
         onClick: (info) => {
           const bin = readHexBin(info.object);
