@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -65,6 +66,15 @@ class ExpedientePackOut(BaseModel):
     problems_coverage: ProblemsCoverageOut
 
 
+class SimilarDocumentOut(BaseModel):
+    """One document of a similar's stored e-SEIA index (HIF-243)."""
+
+    date: date | None
+    kind: str
+    title: str
+    url: str | None
+
+
 class SimilarOut(BaseModel):
     id_expediente: str
     # Inventory identity, null when the inventory row is missing or lacks the field.
@@ -83,6 +93,10 @@ class SimilarOut(BaseModel):
     lon: float | None
     lat: float | None
     expediente: ExpedientePackOut | None
+    # The stored e-SEIA index documents by date, undated last; empty when none were downloaded.
+    documents: list[SimilarDocumentOut]
+    # The status of its on-demand index download; null when it was never requested.
+    fetch_status: Literal["pending", "running", "done", "failed", "blocked"] | None
 
 
 class CitationOut(BaseModel):

@@ -8,7 +8,7 @@ from datetime import date
 
 from sqlalchemy.orm import Session
 
-from hif_db.models import INDEX_PROCEEDING_REF, ExpedienteFetch
+from hif_db.models import INDEX_PROCEEDING_REF, Document, ExpedienteFetch
 from hif_db.repositories import ExpedienteFetchRepository, Located, ProjectGroupQueries
 from hif_db.repositories.documents import DocumentRepository
 from hif_db.service import DatabaseService
@@ -35,6 +35,21 @@ class Record:
     url: str | None
 
 
+def document_record(doc: Document, type_name: str | None, file_url: str | None) -> Record:
+    """One stored e-SEIA document as a dated record: the ficha and the similares report share it."""
+    when = doc.generated_at.date() if doc.generated_at else None
+    kind = type_name or "Documento"
+    # A document without a direct file still links to its e-SEIA page.
+    page = doc.attributes.get("url") if doc.attributes else None
+    url = file_url or (page if isinstance(page, str) else None)
+    return Record(when, kind, doc.official_number or doc.folio or kind, url)
+
+
+def sort_records(records: list[Record]) -> list[Record]:
+    """By date, undated last."""
+    return sorted(records, key=lambda r: (r.date is None, r.date or date.min))
+
+
 def _records(session: Session, expediente_id: int) -> list[Record]:
     found = DocumentRepository(session).proceeding_records(expediente_id)
     records = [
@@ -43,15 +58,8 @@ def _records(session: Session, expediente_id: int) -> list[Record]:
         # The fetched index's container proceeding is not an event of its own (ADR-0036).
         if p.source_ref != INDEX_PROCEEDING_REF
     ]
-    for row in found.documents:
-        doc = row.document
-        when = doc.generated_at.date() if doc.generated_at else None
-        kind = row.type_name or "Documento"
-        # A document without a direct file still links to its e-SEIA page.
-        page = doc.attributes.get("url") if doc.attributes else None
-        url = row.url or (page if isinstance(page, str) else None)
-        records.append(Record(when, kind, doc.official_number or doc.folio or kind, url))
-    return sorted(records, key=lambda r: (r.date is None, r.date or date.min))
+    records.extend(document_record(row.document, row.type_name, row.url) for row in found.documents)
+    return sort_records(records)
 
 
 def ficha(session: Session, seia_id: int) -> ExpedienteFicha:

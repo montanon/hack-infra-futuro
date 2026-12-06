@@ -1542,13 +1542,31 @@ export interface components {
       /** Roman */
       roman: string;
     };
+    /**
+     * SimilarDocumentOut
+     * @description One document of a similar's stored e-SEIA index (HIF-243).
+     */
+    SimilarDocumentOut: {
+      /** Date */
+      date: string | null;
+      /** Kind */
+      kind: string;
+      /** Title */
+      title: string;
+      /** Url */
+      url: string | null;
+    };
     /** SimilarOut */
     SimilarOut: {
+      /** Documents */
+      documents: components["schemas"]["SimilarDocumentOut"][];
       /** Estado */
       estado: string | null;
       expediente: components["schemas"]["ExpedientePackOut"] | null;
       /** Expediente Coverage */
       expediente_coverage: string;
+      /** Fetch Status */
+      fetch_status: ("pending" | "running" | "done" | "failed" | "blocked") | null;
       /** Id Expediente */
       id_expediente: string;
       /**

@@ -13,14 +13,14 @@ from sqlmodel import col
 
 from hif_db.models import Document, DocumentType, ExpedienteFetch, Region
 from hif_db.models import Expediente as InventoryRow
-from hif_db.repositories import ComunaRepository, ExpedienteFetchRepository
+from hif_db.repositories import ComunaRepository, DocumentRepository, ExpedienteFetchRepository
 from hif_db.service import DatabaseService
 from hif_similares.expediente import Expediente
 from hif_similares.matching import subject_from_query
 from hif_similares.predict import CitedNumber, outcome_label_es
 from hif_similares.service import IndexInfo, SimilaresResult, apply_index, similar_projects
 from hif_similares.unify import CatalogEntry, Citation, SourceCitation, UnifiedHito
-from platform_api.services.expedientes import request_if_room
+from platform_api.services.expedientes import document_record, request_if_room, sort_records
 
 _ICSARA_MARKERS = ("icsara", "solicitud de aclaraciones")
 
@@ -242,12 +242,45 @@ def _inventory_by_id(session: Session, result: SimilaresResult) -> dict[str, Inv
     return {str(row.seia_id): row for row in rows}
 
 
+def _documents_by_id(session: Session, inventory: Mapping[str, InventoryRow]) -> dict[str, list[dict[str, Any]]]:
+    """Each similar's stored index documents as dated records, in one query for all of them (HIF-243)."""
+    by_expediente = {row.id: seia for seia, row in inventory.items() if row.id is not None}
+    grouped = DocumentRepository(session).for_expedientes(list(by_expediente))
+    return {
+        by_expediente[expediente_id]: [
+            {"date": r.date, "kind": r.kind, "title": r.title, "url": r.url}
+            for r in sort_records([document_record(row.document, row.type_name, row.url) for row in rows])
+        ]
+        for expediente_id, rows in grouped.items()
+    }
+
+
+def _fetch_status_by_id(session: Session, inventory: Mapping[str, InventoryRow]) -> dict[str, str]:
+    """The on-demand fetch status of each similar that was ever requested, in one query."""
+    seia_ids = [row.seia_id for row in inventory.values() if row.seia_id is not None]
+    if not seia_ids:
+        return {}
+    rows = session.execute(
+        select(col(ExpedienteFetch.seia_id), col(ExpedienteFetch.status)).where(
+            col(ExpedienteFetch.seia_id).in_(seia_ids)
+        )
+    )
+    return {str(seia_id): status for seia_id, status in rows}
+
+
 def similares_payload(session: Session, result: SimilaresResult) -> dict[str, Any]:
-    """``to_payload`` plus each similar's inventory identity (name, titular, tipología, year)."""
-    return to_payload(result, _inventory_by_id(session, result))
+    """``to_payload`` plus each similar's inventory identity (name, titular, tipología, year),
+    its stored e-SEIA documents and the status of its index download."""
+    inventory = _inventory_by_id(session, result)
+    return to_payload(result, inventory, _documents_by_id(session, inventory), _fetch_status_by_id(session, inventory))
 
 
-def to_payload(result: SimilaresResult, inventory: Mapping[str, InventoryRow] | None = None) -> dict[str, Any]:
+def to_payload(
+    result: SimilaresResult,
+    inventory: Mapping[str, InventoryRow] | None = None,
+    documents: Mapping[str, list[dict[str, Any]]] | None = None,
+    fetch_status: Mapping[str, str] | None = None,
+) -> dict[str, Any]:
     """The report as plain data shaped like ``SimilaresResultOut``.
 
     The API layer never imports ``hif_similares`` (ADR 0003), so the frozen dataclasses are
@@ -257,6 +290,8 @@ def to_payload(result: SimilaresResult, inventory: Mapping[str, InventoryRow] | 
     prediction = result.prediction
     coverage = result.coverage
     inventory = inventory or {}
+    documents = documents or {}
+    fetch_status = fetch_status or {}
     # Stable: among equal scores, similars with a mined expediente come first.
     ordered = sorted(result.similars, key=lambda s: (-s.scored.score, s.expediente_coverage == "sin_expediente"))
     return {
@@ -275,6 +310,8 @@ def to_payload(result: SimilaresResult, inventory: Mapping[str, InventoryRow] | 
                 "lon": s.lon,
                 "lat": s.lat,
                 "expediente": expediente_payload(s.expediente) if s.expediente is not None else None,
+                "documents": documents.get(s.scored.id_expediente, []),
+                "fetch_status": fetch_status.get(s.scored.id_expediente),
             }
             for s in ordered
         ],
