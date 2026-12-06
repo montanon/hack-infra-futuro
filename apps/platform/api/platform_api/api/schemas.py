@@ -91,6 +91,9 @@ class SimilarOut(BaseModel):
     expediente_coverage: str
     # None only when the inventory row itself carries no listing status.
     estado: str | None
+    # The inventory row's surveyed point; null when the row has no surveyed location.
+    lon: float | None
+    lat: float | None
     expediente: ExpedienteOut | None
 
 

@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { Marker, type Map as MaplibreMap } from "maplibre-gl";
 
 import type { SimilaresQuery, SimilaresResult } from "@/api/client";
+import { clearSimilaresResult, drawSimilaresResult } from "@/map/similaresLayers";
+import type { Tipologia } from "@/map/tipologias";
 
 import { SimilaresReport } from "./SimilaresReport";
+import { TipologiaCombobox } from "./TipologiaCombobox";
 
 type State =
   | { kind: "idle" }
@@ -34,7 +37,7 @@ function formatPoint(point: Point): string {
  * map the user double-clicked.
  */
 export function SimilaresConsulta({ map, load }: Props) {
-  const [tipologia, setTipologia] = useState("");
+  const [tipologia, setTipologia] = useState<Tipologia | null>(null);
   const [point, setPoint] = useState<Point | null>(null);
   const [state, setState] = useState<State>({ kind: "idle" });
 
@@ -55,8 +58,9 @@ export function SimilaresConsulta({ map, load }: Props) {
     map.doubleClickZoom.disable();
     const onDblclick = (event: { lngLat: Point }) => {
       const clicked = event.lngLat;
-      const letra = tipologiaRef.current.trim();
-      if (letra === "") {
+      // Only a combobox choice counts — typed text that was never selected is not a tipología.
+      const elegida = tipologiaRef.current;
+      if (elegida === null) {
         setState({ kind: "error", message: "Elige una tipología antes de consultar un punto." });
         return;
       }
@@ -70,19 +74,27 @@ export function SimilaresConsulta({ map, load }: Props) {
       }
       const token = ++requestRef.current;
       setState({ kind: "loading" });
-      void loadRef.current({ lon: clicked.lng, lat: clicked.lat, letraTipologia: letra }).then(
-        (report) => {
-          if (token !== requestRef.current) return;
-          setState({ kind: "ready", report });
-        },
-        (err: unknown) => {
-          if (token !== requestRef.current) return;
-          setState({
-            kind: "error",
-            message: err instanceof Error ? err.message : "Error al cargar el informe",
-          });
-        }
-      );
+      void loadRef
+        .current({ lon: clicked.lng, lat: clicked.lat, letraTipologia: elegida.letra })
+        .then(
+          (report) => {
+            if (token !== requestRef.current) return;
+            // The map tells the same story as the panel: markers for the similars, lines
+            // back to the consulted point, and one frame for the whole set. A re-run
+            // rewrites the same source — nothing accumulates.
+            drawSimilaresResult(map, { lng: clicked.lng, lat: clicked.lat }, report.similars);
+            setState({ kind: "ready", report });
+          },
+          (err: unknown) => {
+            if (token !== requestRef.current) return;
+            // A failed re-run leaves no stale result on the map, like the panel shows none.
+            clearSimilaresResult(map);
+            setState({
+              kind: "error",
+              message: err instanceof Error ? err.message : "Error al cargar el informe",
+            });
+          }
+        );
     };
     map.on("dblclick", onDblclick);
     return () => {
@@ -90,28 +102,32 @@ export function SimilaresConsulta({ map, load }: Props) {
       map.doubleClickZoom.enable();
       markerRef.current?.remove();
       markerRef.current = null;
+      clearSimilaresResult(map);
     };
   }, [map]);
+
+  const clearConsulta = () => {
+    setPoint(null);
+    setState({ kind: "idle" });
+    markerRef.current?.remove();
+    markerRef.current = null;
+    clearSimilaresResult(map);
+  };
 
   return (
     <>
       <div className="similares-consulta__controls">
-        <label>
-          Tipología (letra)
-          <input
-            name="tipologia"
-            value={tipologia}
-            onChange={(e) => {
-              setTipologia(e.target.value);
-            }}
-            placeholder="x.1"
-          />
-        </label>
+        <TipologiaCombobox value={tipologia} onChange={setTipologia} />
         <p className="similares-consulta__hint">Doble clic en el mapa para consultar ese punto.</p>
         {point !== null && (
           <p className="similares-consulta__point" data-testid="punto-consulta">
             Punto consultado: {formatPoint(point)}
           </p>
+        )}
+        {point !== null && (
+          <button type="button" className="similares-consulta__clear" onClick={clearConsulta}>
+            Limpiar consulta
+          </button>
         )}
         {state.kind === "loading" && <p role="status">Cargando informe…</p>}
         {state.kind === "error" && <p role="alert">{state.message}</p>}

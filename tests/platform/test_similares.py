@@ -108,12 +108,16 @@ def _contract_result() -> SimilaresResult:
                 expediente=expediente,
                 expediente_coverage="full",
                 estado="Aprobado",
+                lon=-70.7,
+                lat=-33.5,
             ),
             Similar(
                 scored=ScoredSimilar(id_expediente="9999999999", score=7, reasons=("misma región",)),
                 expediente=None,
                 expediente_coverage="sin_expediente",
                 estado="No calificado",
+                lon=-71.1,
+                lat=-34.2,
             ),
         ),
         timeline=(
@@ -253,6 +257,9 @@ def test_the_response_schema_mirrors_the_contract() -> None:
     assert without["expediente"] is None
     assert without["expediente_coverage"] == "sin_expediente"
     assert without["estado"] == "No calificado"
+    # The map draws each similar where it is: coordinates ride the contract (HIF-150).
+    assert (full["lon"], full["lat"]) == (-70.7, -33.5)
+    assert (without["lon"], without["lat"]) == (-71.1, -34.2)
 
     expediente = full["expediente"]
     assert expediente["id"] == "2161802015"
@@ -379,3 +386,14 @@ def test_coverage_lists_similars_whose_expediente_is_not_available(
     make_project(id_expediente="9999999999", letra_tipologia="x.1", comunas="Pudahuel")
     body = client.get("/api/similares", params=QUERY).json()
     assert body["coverage"]["sin_expediente"] == ["9999999999"]
+
+
+def test_each_similar_in_the_response_carries_its_inventory_coordinates(
+    client: TestClient, make_project: Callable[..., SeiaProject]
+) -> None:
+    make_project(id_expediente="2143763121", letra_tipologia="x.1", comunas="Pudahuel", lon=-70.7, lat=-33.5)
+    make_project(id_expediente="2152236746", letra_tipologia="x.1", comunas="Pudahuel", lon=-71.1, lat=-34.2)
+    body = client.get("/api/similares", params=QUERY).json()
+    coords = {s["id_expediente"]: (s["lon"], s["lat"]) for s in body["similars"]}
+    assert coords["2143763121"] == (-70.7, -33.5)
+    assert coords["2152236746"] == (-71.1, -34.2)

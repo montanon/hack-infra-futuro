@@ -144,6 +144,8 @@ def to_payload(result: SimilaresResult) -> dict[str, Any]:
                 "reasons": list(s.scored.reasons),
                 "expediente_coverage": s.expediente_coverage,
                 "estado": s.estado,
+                "lon": s.lon,
+                "lat": s.lat,
                 "expediente": _expediente_payload(s.expediente) if s.expediente is not None else None,
             }
             for s in result.similars
