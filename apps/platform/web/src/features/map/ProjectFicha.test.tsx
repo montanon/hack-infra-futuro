@@ -371,17 +371,53 @@ describe("ProjectFicha", () => {
         }
       );
 
-      it("gives up polling after about three minutes of pending", async () => {
+      async function advance(ms: number) {
+        await act(() => vi.advanceTimersByTimeAsync(ms));
+      }
+
+      it("keeps polling a pending fetch: the API says when nobody takes the queue", async () => {
         vi.useFakeTimers({ shouldAdvanceTime: true });
         try {
           getExpediente.mockClear();
           getExpediente.mockResolvedValue(withFetch({ status: "pending" }));
           renderFicha();
           expect(await screen.findByText("Trayendo el expediente desde el e-SEIA…")).toBeVisible();
-          await act(() => vi.advanceTimersByTimeAsync(3 * 60_000 + 5_000));
+          await advance(5 * 60_000);
+          expect(screen.queryByText(STALLED_TEXT)).toBeNull();
+          const calls = getExpediente.mock.calls.length;
+          await advance(30_000);
+          expect(getExpediente.mock.calls.length).toBeGreaterThan(calls);
+        } finally {
+          vi.useRealTimers();
+        }
+      });
+
+      it("keeps polling a running fetch that makes progress", async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        try {
+          let done = 0;
+          getExpediente.mockImplementation(() =>
+            Promise.resolve(withFetch({ status: "running", documents_total: 500, documents_done: done++ }))
+          );
+          renderFicha();
+          await advance(5 * 60_000);
+          expect(screen.queryByText(STALLED_TEXT)).toBeNull();
+        } finally {
+          getExpediente.mockReset();
+          vi.useRealTimers();
+        }
+      });
+
+      it("gives up after about three minutes of a running fetch with no progress", async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        try {
+          getExpediente.mockClear();
+          getExpediente.mockResolvedValue(withFetch({ status: "running", documents_total: 10, documents_done: 2 }));
+          renderFicha();
+          await advance(3 * 60_000 + 5_000);
           expect(await screen.findByText(STALLED_TEXT)).toBeVisible();
           const calls = getExpediente.mock.calls.length;
-          await act(() => vi.advanceTimersByTimeAsync(30_000));
+          await advance(30_000);
           expect(getExpediente.mock.calls.length).toBe(calls);
         } finally {
           vi.useRealTimers();
