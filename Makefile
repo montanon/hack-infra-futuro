@@ -123,8 +123,8 @@ lint: ## Lint + types, backend and web
 	$(WEB_PKG) npm run -s lint && npm run -s format:check && npm run -s typecheck
 	$(PLATFORM_WEB) npm run -s lint && npm run -s format:check && npm run -s typecheck
 
-test: ## All tests, backend and web
-	uv run pytest
+test: ## All tests, backend and web (pytest-xdist: one database per worker, tests/conftest.py)
+	uv run pytest -n auto
 	$(WEB_PKG) npm test
 	$(PLATFORM_WEB) npm test
 
@@ -134,6 +134,9 @@ gen-api: ## Regenerate the platform's web/openapi.json and frontend API types fr
 
 map-data: ## Rebuild packages/map-data from the SEIA pipeline (skips cleanly without data, ADR-0014)
 	uv run python -m scripts.build_map_dataset
+
+map-data-enrich: ## Merge kernel-only projects into the committed map dataset (fallback without the pipeline, HIF-167)
+	uv run python -m scripts.enrich_map_dataset_kernel
 
 check-map-data: ## Fail if the committed map dataset drifted from the code that writes/reads it
 	uv run python -m scripts.checks.map_data_check
@@ -204,11 +207,24 @@ secrets: ## Scan git history and the working tree for secrets
 
 check: lint test contracts ## Everything CI runs, except red-first and tla
 
+# Runs on the pre-push hook (.githooks/pre-push). Same coverage as `make check`'s pytest run —
+# xdist parallelises it against one database per worker — but -x stops at the first failure and
+# web tests are skipped (CI runs them on every PR). mypy and the two web lint+typecheck jobs run in
+# the background while pytest occupies the cores; each job's output prints after pytest, labelled,
+# and a failure in any job fails the target. The hook stamps the tree it passed, so re-pushing an
+# already-green tree (merge syncs, retries) skips the whole loop.
 check-fast: ## Quick pre-push loop
 	uv run ruff check .
-	uv run mypy
-	uv run pytest -x -q
-	$(WEB_PKG) npm run -s lint && npm run -s typecheck
-	$(PLATFORM_WEB) npm run -s lint && npm run -s typecheck
+	@logs=$$(mktemp -d); trap 'rm -rf "$$logs"' EXIT; \
+	uv run mypy >"$$logs/mypy.log" 2>&1 & mypy_pid=$$!; \
+	( $(WEB_PKG) npm run -s lint && npm run -s typecheck ) >"$$logs/web.log" 2>&1 & web_pid=$$!; \
+	( $(PLATFORM_WEB) npm run -s lint && npm run -s typecheck ) >"$$logs/platform.log" 2>&1 & platform_pid=$$!; \
+	uv run pytest -x -q -n auto; status=$$?; \
+	for job in mypy:$$mypy_pid web:$$web_pid platform:$$platform_pid; do \
+		name=$${job%%:*}; pid=$${job##*:}; \
+		wait "$$pid" || status=1; \
+		if [ -s "$$logs/$$name.log" ]; then echo "--- $$name ---"; cat "$$logs/$$name.log"; fi; \
+	done; \
+	exit $$status
 
-.PHONY: who sync-status help setup link-agents sync-agents db up down migrate import-seed seed-kimal import-cases dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla tla-behaviours secrets check check-fast expediente-pack check-expediente-data demo-up demo-up-private demo-up-public import-seed-public demo-check seed-demos seed-demo demo-reset object-store-check
+.PHONY: who sync-status help setup link-agents sync-agents db up down migrate import-seed seed-kimal import-cases dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data map-data-enrich check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla tla-behaviours secrets check check-fast expediente-pack check-expediente-data demo-up demo-up-private demo-up-public import-seed-public demo-check seed-demos seed-demo demo-reset object-store-check

@@ -1,28 +1,29 @@
 /**
- * The similares consulta's result on the map (HIF-150): one GeoJSON source carries one marker
- * per located similar and one line back to the consulted point, drawn as a circle layer styled
- * by expediente coverage (`full` highlighted, `sin_expediente` muted) over a dashed line layer.
+ * The similares consulta's result on the map (HIF-150): one ring per located similar around its
+ * inventory point, and one line back to the consulted point, ringed by expediente coverage
+ * (`full` highlighted, `sin_expediente` muted).
  *
- * One fixed source id, rewritten through `setData` on every consulta: a re-run replaces the
- * result, it never accumulates. `clearSimilaresResult` takes the layers and the source off the
- * map. A result with located similars frames the whole set (consulted point included); an empty
- * or coordinate-less result draws nothing and never forces the camera.
+ * Drawn by deck.gl, like the inventory, never by MapLibre layers (HIF-188). MapLibre drapes its
+ * own circle layers on the 3D terrain, while the inventory is a deck.gl scatterplot on the
+ * overlay's plane: with the default pitch and any relief the two drift apart by pixels, mostly
+ * upwards, and one project reads as two. A deck.gl scatterplot with the inventory's alignment
+ * (pixel units, flat on the map, the same 2D position) lands on the very same point.
  *
- * Pure factories (`similaresFeatureCollection`, `similaresBounds`) stay free of map instances so
- * they are unit-testable; `drawSimilaresResult`/`clearSimilaresResult` are the only map-touching
- * edge and are tested through the FakeMap harness.
+ * One overlay per map, its layers rewritten on every consulta: a re-run replaces the result, it
+ * never accumulates. `clearSimilaresResult` takes the overlay off the map. A result with located
+ * similars frames the whole set (consulted point included); an empty or coordinate-less result
+ * draws nothing and never forces the camera.
+ *
+ * Pure factories (`createSimilaresLayers`, `similaresBounds`) stay free of map instances so they
+ * are unit-testable; `drawSimilaresResult`/`clearSimilaresResult` are the only map-touching edge.
  */
-import type { Feature, FeatureCollection } from "geojson";
-import type {
-  CircleLayerSpecification,
-  GeoJSONSource,
-  LineLayerSpecification,
-  Map as MaplibreMap,
-} from "maplibre-gl";
+import { LineLayer, ScatterplotLayer } from "@deck.gl/layers";
+import { MapLibreOverlay } from "@deck.gl/maplibre";
+import type { Map as MaplibreMap } from "maplibre-gl";
 
 import type { Similar } from "@/api/client";
+import { MAX_POINT_RADIUS_PIXELS } from "@/map/projectLayers";
 
-export const SIMILARES_SOURCE_ID = "similares-consulta";
 export const SIMILARES_LINES_LAYER_ID = "similares-consulta-lines";
 export const SIMILARES_MARKERS_LAYER_ID = "similares-consulta-markers";
 
@@ -38,54 +39,102 @@ export type SimilaresBounds = [[number, number], [number, number]];
 /** A gentle eased frame: padding for the floating panels, a cap so close points stay readable. */
 export const FIT_OPTIONS = { padding: 80, maxZoom: 12, duration: 600 };
 
-/** Coverage is the honest signal of the report: `full` carries the ink, the rest is muted. */
-const FULL_COLOR = "#e8590c";
-const MUTED_COLOR = "#8c96a0";
-const LINE_COLOR = "#7c8794";
-const STROKE_COLOR = "#14181d";
+/** Space between the inventory point and its ring, so the point's own colour stays visible. */
+export const RING_GAP_PIXELS = 4;
 
-interface LocatedSimilar {
-  id: string;
-  lon: number;
-  lat: number;
+type Rgba = [number, number, number, number];
+
+/** Coverage is the honest signal of the report: `full` carries the ink, the rest is muted. */
+const FULL_COLOR: Rgba = [232, 89, 12, 255];
+const MUTED_COLOR: Rgba = [140, 150, 160, 200];
+const LINE_COLOR: Rgba = [124, 135, 148, 200];
+const FULL_RING_WIDTH = 2.5;
+const MUTED_RING_WIDTH = 1.5;
+
+/** One located similar: where its inventory point is, and how much of its expediente we hold. */
+export interface SimilarMarker {
+  id_expediente: string;
   coverage: string;
+  /** 2D, exactly as the inventory positions its points: the same plane, the same pixel. */
+  position: [number, number];
 }
 
-/** Only a surveyed point counts as a location: a similar without one cannot be drawn. */
-function located(similars: readonly Similar[]): LocatedSimilar[] {
-  const out: LocatedSimilar[] = [];
+/** A line from the consulted point (at its terrain height) to one similar's ring. */
+export interface SimilarLine {
+  id_expediente: string;
+  source: [number, number, number];
+  target: [number, number];
+}
+
+/**
+ * Only a surveyed point counts as a location: a similar without one cannot be drawn. The API
+ * omits the coordinate keys entirely for unsurveyed rows, so at runtime they are `undefined`,
+ * not `null` — and anything non-finite would become a NaN corner that MapLibre's `fitBounds`
+ * rejects with a throw (HIF-159). Only finite numbers pass.
+ */
+function located(similars: readonly Similar[]): SimilarMarker[] {
+  const out: SimilarMarker[] = [];
   for (const s of similars) {
-    if (s.lon === null || s.lat === null) continue;
-    out.push({ id: s.id_expediente, lon: s.lon, lat: s.lat, coverage: s.expediente_coverage });
+    const { lon, lat } = s;
+    if (typeof lon !== "number" || typeof lat !== "number") continue;
+    if (!Number.isFinite(lon) || !Number.isFinite(lat)) continue;
+    out.push({
+      id_expediente: s.id_expediente,
+      coverage: s.expediente_coverage,
+      position: [lon, lat],
+    });
   }
   return out;
 }
 
-/** Lines and markers for one consulta. Empty when no similar has coordinates. */
-export function similaresFeatureCollection(
+function isFull(marker: SimilarMarker): boolean {
+  return marker.coverage === "full";
+}
+
+/**
+ * The deck.gl layers for one consulta: lines under rings. `consultedElevation` lifts the lines'
+ * start to the terrain height under the consulted point's pin (a MapLibre marker, which stands
+ * on the terrain); the rings stay on the inventory's plane.
+ */
+export function createSimilaresLayers(
   point: ConsultaPoint,
-  similars: readonly Similar[]
-): FeatureCollection {
-  const features: Feature[] = [];
-  for (const s of located(similars)) {
-    features.push({
-      type: "Feature",
-      geometry: {
-        type: "LineString",
-        coordinates: [
-          [point.lng, point.lat],
-          [s.lon, s.lat],
-        ],
-      },
-      properties: { kind: "line", id_expediente: s.id },
-    });
-    features.push({
-      type: "Feature",
-      geometry: { type: "Point", coordinates: [s.lon, s.lat] },
-      properties: { kind: "marker", id_expediente: s.id, coverage: s.coverage },
-    });
-  }
-  return { type: "FeatureCollection", features };
+  similars: readonly Similar[],
+  consultedElevation = 0
+): [LineLayer<SimilarLine>, ScatterplotLayer<SimilarMarker>] {
+  const markers = located(similars);
+  const lines: SimilarLine[] = markers.map((m) => ({
+    id_expediente: m.id_expediente,
+    source: [point.lng, point.lat, consultedElevation],
+    target: m.position,
+  }));
+  return [
+    new LineLayer<SimilarLine>({
+      id: SIMILARES_LINES_LAYER_ID,
+      data: lines,
+      pickable: false,
+      widthUnits: "pixels",
+      getWidth: 1.5,
+      getColor: LINE_COLOR,
+      getSourcePosition: (l) => l.source,
+      getTargetPosition: (l) => l.target,
+    }),
+    // The alignment props below are the inventory point layer's (`projectLayers.ts`); the test
+    // pins them together, so the ring cannot drift off its point again.
+    new ScatterplotLayer<SimilarMarker>({
+      id: SIMILARES_MARKERS_LAYER_ID,
+      data: markers,
+      // A click on the ring falls through to the inventory point it surrounds.
+      pickable: false,
+      radiusUnits: "pixels",
+      lineWidthUnits: "pixels",
+      filled: false,
+      stroked: true,
+      getPosition: (m) => m.position,
+      getRadius: MAX_POINT_RADIUS_PIXELS + RING_GAP_PIXELS,
+      getLineWidth: (m) => (isFull(m) ? FULL_RING_WIDTH : MUTED_RING_WIDTH),
+      getLineColor: (m) => (isFull(m) ? FULL_COLOR : MUTED_COLOR),
+    }),
+  ];
 }
 
 /**
@@ -98,89 +147,50 @@ export function similaresBounds(
 ): SimilaresBounds | null {
   const similarsLocated = located(similars);
   if (similarsLocated.length === 0) return null;
-  const lngs = [point.lng, ...similarsLocated.map((s) => s.lon)];
-  const lats = [point.lat, ...similarsLocated.map((s) => s.lat)];
+  const lngs = [point.lng, ...similarsLocated.map((s) => s.position[0])];
+  const lats = [point.lat, ...similarsLocated.map((s) => s.position[1])];
   return [
     [Math.min(...lngs), Math.min(...lats)],
     [Math.max(...lngs), Math.max(...lats)],
   ];
 }
 
-/** A `match` on the feature's coverage: `full` gets one value, everything else the muted one. */
-type CoverageExpression<T extends string | number> = [
-  "match",
-  ["get", "coverage"],
-  "full",
-  T,
-  "sin_expediente",
-  T,
-  T,
-];
+/** The overlay each map's consulta draws on; absent until the first located result. */
+const overlays = new WeakMap<MaplibreMap, MapLibreOverlay>();
 
-function coverageMatch<T extends string | number>(full: T, muted: T): CoverageExpression<T> {
-  return ["match", ["get", "coverage"], "full", full, "sin_expediente", muted, muted];
-}
-
-function linesLayer(): LineLayerSpecification {
-  return {
-    id: SIMILARES_LINES_LAYER_ID,
-    type: "line",
-    source: SIMILARES_SOURCE_ID,
-    filter: ["==", ["get", "kind"], "line"],
-    paint: {
-      "line-color": LINE_COLOR,
-      "line-width": 1.5,
-      "line-opacity": 0.8,
-      "line-dasharray": [2, 2],
-    },
-  };
-}
-
-function markersLayer(): CircleLayerSpecification {
-  return {
-    id: SIMILARES_MARKERS_LAYER_ID,
-    type: "circle",
-    source: SIMILARES_SOURCE_ID,
-    filter: ["==", ["get", "kind"], "marker"],
-    paint: {
-      "circle-color": coverageMatch(FULL_COLOR, MUTED_COLOR),
-      "circle-opacity": coverageMatch(0.95, 0.55),
-      "circle-radius": coverageMatch(7, 5),
-      "circle-stroke-width": 1.5,
-      "circle-stroke-color": STROKE_COLOR,
-    },
-  };
+/** Terrain height under the consulted point, exaggeration included; 0 with no terrain yet. */
+function terrainElevation(map: MaplibreMap, point: ConsultaPoint): number {
+  const elevation = map.queryTerrainElevation(point);
+  return elevation !== null && Number.isFinite(elevation) ? elevation : 0;
 }
 
 /**
- * Draws (or redraws) the consulta's result. The first non-empty result adds the source and the
- * two layers; every later result rewrites the same source, so markers never accumulate. When at
- * least one similar has coordinates the camera frames the whole set.
+ * Draws (or redraws) the consulta's result. The first located result adds the overlay; every
+ * later result rewrites its layers, so rings never accumulate. When at least one similar has
+ * coordinates the camera frames the whole set.
  */
 export function drawSimilaresResult(
   map: MaplibreMap,
   point: ConsultaPoint,
   similars: readonly Similar[]
 ): void {
-  const data = similaresFeatureCollection(point, similars);
-  const existing = map.getSource<GeoJSONSource>(SIMILARES_SOURCE_ID);
-  if (existing !== undefined) {
-    // Async in maplibre v6: the rewrite is queued in the worker; ordering is kept per source.
-    void existing.setData(data);
-  } else if (data.features.length > 0) {
-    map.addSource(SIMILARES_SOURCE_ID, { type: "geojson", data });
-    map.addLayer(linesLayer());
-    map.addLayer(markersLayer());
-  }
   const bounds = similaresBounds(point, similars);
+  let overlay = overlays.get(map);
+  if (overlay === undefined && bounds !== null) {
+    overlay = new MapLibreOverlay({ layers: [] });
+    map.addControl(overlay);
+    overlays.set(map, overlay);
+  }
+  overlay?.setProps({
+    layers: createSimilaresLayers(point, similars, terrainElevation(map, point)),
+  });
   if (bounds !== null) map.fitBounds(bounds, FIT_OPTIONS);
 }
 
-/** Takes the result off the map: both layers, then the source. A no-op when nothing was drawn. */
+/** Takes the result off the map. A no-op when nothing was drawn. */
 export function clearSimilaresResult(map: MaplibreMap): void {
-  if (map.getLayer(SIMILARES_MARKERS_LAYER_ID) !== undefined)
-    map.removeLayer(SIMILARES_MARKERS_LAYER_ID);
-  if (map.getLayer(SIMILARES_LINES_LAYER_ID) !== undefined)
-    map.removeLayer(SIMILARES_LINES_LAYER_ID);
-  if (map.getSource(SIMILARES_SOURCE_ID) !== undefined) map.removeSource(SIMILARES_SOURCE_ID);
+  const overlay = overlays.get(map);
+  if (overlay === undefined) return;
+  map.removeControl(overlay);
+  overlays.delete(map);
 }

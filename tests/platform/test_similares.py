@@ -34,7 +34,7 @@ from hif_similares.predict import CitedNumber, Prediction
 from hif_similares.service import ResultCoverage, Similar, SimilaresResult
 from hif_similares.themes import Theme
 from hif_similares.unify import CatalogEntry, Citation, UnifiedHito
-from platform_api.api.schemas import SimilaresResultOut
+from platform_api.api.similares_schemas import SimilaresResultOut
 from platform_api.services import similares as similares_service
 
 QUERY = {"lon": "-70.66", "lat": "-33.44", "letra_tipologia": "x.1", "comuna": "Pudahuel"}
@@ -236,6 +236,7 @@ def test_the_service_omits_unset_optional_fields(session: Session, monkeypatch: 
     monkeypatch.setattr(similares_service, "similar_projects", fake_similar_projects)
     similares_service.similares_report(session, lon=-70.66, lat=-33.44, letra_tipologia="x.1")
     subject = captured["subject"]
+    # No comuna covers the point in an empty territory layer: geography stays unset.
     assert subject.comuna is None
     assert subject.region is None
     assert subject.via is None

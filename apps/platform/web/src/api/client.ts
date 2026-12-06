@@ -281,3 +281,35 @@ export async function listSimilares(query: SimilaresQuery): Promise<SimilaresRes
   if (data === undefined) throw new Error("No se pudo cargar el informe de proyectos similares");
   return data;
 }
+
+export type ExpedienteFicha = components["schemas"]["ExpedienteFichaOut"];
+
+/**
+ * One expediente's ficha (HIF-51): what the inventory carries, plus the mined pack — full
+ * actuaciones and observaciones — only for the expedientes we have actually mined. `pack`
+ * is `null` for the rest, never an invented history.
+ */
+export async function getExpediente(seiaId: number): Promise<ExpedienteFicha> {
+  let answer;
+  try {
+    answer = await api.GET("/api/expedientes/{seia_id}", {
+      params: { path: { seia_id: seiaId } },
+    });
+  } catch (error: unknown) {
+    // fetch rejects with a TypeError only when no answer came back at all: never call that a
+    // missing expediente. Anything else (an unreadable body, an abort) keeps its own error.
+    if (!(error instanceof TypeError)) throw error;
+    throw new Error("No pudimos conectar con la plataforma. Revisa tu conexión y reintenta.", {
+      cause: error,
+    });
+  }
+  const { data, response } = answer;
+  if (data === undefined) {
+    throw new Error(
+      response.status === 404
+        ? "Este expediente no está cargado en la plataforma."
+        : "No se pudo cargar el expediente."
+    );
+  }
+  return data;
+}

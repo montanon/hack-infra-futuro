@@ -109,6 +109,13 @@ export class FakeMap {
     return this;
   }
 
+  /** The canvas the cursor goes on; a real element so its style can be read back. */
+  readonly canvas = document.createElement("canvas");
+
+  getCanvas(): HTMLCanvasElement {
+    return this.canvas;
+  }
+
   removedLayers: string[] = [];
   removedSources: string[] = [];
 
@@ -197,6 +204,16 @@ export class FakeMap {
     return this.camera.zoom;
   }
 
+  /**
+   * What `queryTerrainElevation` answers, in metres (exaggeration included, like MapLibre).
+   * `null` is MapLibre's answer with no terrain; set it per test.
+   */
+  terrainElevation: number | null = null;
+
+  queryTerrainElevation(): number | null {
+    return this.terrainElevation;
+  }
+
   getPitch(): number {
     return this.camera.pitch;
   }
@@ -220,9 +237,37 @@ export class FakeMap {
     return this;
   }
 
+  /**
+   * Deterministic stand-in for the real projection: a web-mercator-shaped formula against
+   * the fake's camera, so a test that moves the map sees a projected element move too.
+   */
+  project(lngLat: { lng: number; lat: number }): { x: number; y: number } {
+    const scale = 100 * 2 ** (this.camera.zoom - 7);
+    return {
+      x: Math.round((lngLat.lng - this.camera.lng) * scale + 512),
+      y: Math.round((this.camera.lat - lngLat.lat) * scale + 384),
+    };
+  }
+
+  /** Immediate camera move, like the real method: it fires "move", then "moveend". */
+  jumpTo(options: { center?: { lng: number; lat: number }; zoom?: number }): this {
+    if (options.center !== undefined) {
+      this.camera.lng = options.center.lng;
+      this.camera.lat = options.center.lat;
+    }
+    if (options.zoom !== undefined) this.camera.zoom = options.zoom;
+    this.emit("move");
+    this.emit("moveend");
+    return this;
+  }
+
   fitBoundsCalls: FakeFitBoundsCall[] = [];
 
   fitBounds(bounds?: unknown, options?: unknown): this {
+    // Real MapLibre converts the corners through `LngLat.convert` and throws on garbage —
+    // `Invalid LngLat object: (NaN, NaN)` killed a consulta in production (HIF-159) while
+    // jsdom stayed green. The fake validates the same way or drawing bugs stay invisible.
+    assertValidBounds(bounds);
     this.callOrder.push("fitBounds");
     this.fitBoundsCalls.push({ bounds, options });
     this.emit("moveend");
@@ -250,6 +295,34 @@ export class FakeLngLat {
     readonly lng: number,
     readonly lat: number
   ) {}
+}
+
+/**
+ * The corners of a `fitBounds` call, checked the way real MapLibre's `LngLat` constructor
+ * checks them: finite numbers, latitude within ±90 (longitude wraps, so it is unbounded).
+ * Messages mirror MapLibre's own so failures read like the real thing.
+ */
+function assertValidLngLat(lng: unknown, lat: unknown): void {
+  if (
+    typeof lng !== "number" ||
+    typeof lat !== "number" ||
+    Number.isNaN(lng) ||
+    Number.isNaN(lat)
+  ) {
+    throw new Error(`Invalid LngLat object: (${String(lng)}, ${String(lat)})`);
+  }
+  if (lat > 90 || lat < -90) {
+    throw new Error("Invalid LngLat latitude value: must be between -90 and 90");
+  }
+}
+
+function assertValidBounds(bounds: unknown): void {
+  if (!Array.isArray(bounds)) throw new Error("Invalid LngLatBounds object");
+  for (const corner of bounds) {
+    if (!Array.isArray(corner) || corner.length !== 2)
+      throw new Error("Invalid LngLatBounds object");
+    assertValidLngLat(corner[0], corner[1]);
+  }
 }
 
 /** The map's built-in double-click zoom handler; a screen can disable it to reown the gesture. */
@@ -298,3 +371,30 @@ export class FakeNavigationControl {
 
 /** Every map the component has built, newest last. Reset it in `beforeEach`. */
 export const instances = FakeMap.instances;
+
+/**
+ * deck.gl's `MapLibreOverlay` without WebGL: it keeps the props it is handed, so a test reads
+ * the deck.gl layers an overlay would draw. Mock `@deck.gl/maplibre` with it.
+ */
+export class FakeMapLibreOverlay {
+  static instances: FakeMapLibreOverlay[] = [];
+
+  props: Record<string, unknown>;
+  setPropsCalls = 0;
+
+  constructor(props: Record<string, unknown> = {}) {
+    this.props = { ...props };
+    FakeMapLibreOverlay.instances.push(this);
+  }
+
+  setProps(props: Record<string, unknown>): void {
+    this.props = { ...this.props, ...props };
+    this.setPropsCalls += 1;
+  }
+
+  /** The deck.gl layers the overlay currently draws. */
+  get layers(): unknown[] {
+    const layers = this.props.layers;
+    return Array.isArray(layers) ? (layers as unknown[]) : [];
+  }
+}

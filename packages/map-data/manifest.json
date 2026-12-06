@@ -1,6 +1,7 @@
 {
   "capture_date": "2026-12-05",
-  "scope": "Projects with a validated location only (the SEA's generarKMZ.php?validado=1 export, labelled 'Proyectos con información de localización validada' on the SEA's map search page), not every SEIA project. Every coordinate is re-checked against Chile's comuna polygons plus a 100 km marine buffer; rows that fail stay in the dataset flagged location_suspect (HIF-70).",
+  "kernel_snapshot_date": "2026-12-02",
+  "scope": "Every project of the SEIA snapshot the similares kernel uses (capture 2026-12-02): those the SEA's generarKMZ.php?validado=1 export labels 'Proyectos con información de localización validada' (capture 2026-12-05), plus the kernel-only projects whose declared coordinates never passed the SEA's validation, flagged location_unvalidated and drawn muted — 'ubicación declarada no validada por el SEA' (HIF-167). Every validated coordinate is re-checked against Chile's comuna polygons plus a 100 km marine buffer; rows that fail stay in the dataset flagged location_suspect (HIF-70). Unvalidated rows are not territorially re-checked.",
   "sources": [
     {
       "file": "geodata/layers/sea/seia_proyectos.geojson",
@@ -25,14 +26,21 @@
       "publisher": "Instituto Nacional de Estadísticas",
       "licence": "CC BY-SA 4.0, commercial use allowed; derived data stays CC BY-SA.",
       "attribution": "Fuente: INE, Censo de Población y Vivienda 2024"
+    },
+    {
+      "file": "data/seed/seia/proyectos_seia.csv",
+      "publisher": "Servicio de Evaluación Ambiental",
+      "licence": "No licence stated.",
+      "attribution": "Servicio de Evaluación Ambiental, e-SEIA"
     }
   ],
   "counts": {
-    "total": 29368,
+    "total": 30025,
     "with_comuna": 18062,
     "with_sector": 17646,
-    "with_year": 17930,
-    "unknown_status": 23,
-    "location_suspect": 19
+    "with_year": 18587,
+    "unknown_status": 25,
+    "location_suspect": 19,
+    "location_unvalidated": 657
   }
 }
