@@ -15,7 +15,7 @@ vi.mock("@/api/client", () => api);
 const KIMAL = {
   id: 42,
   state: "awaiting_adenda",
-  mode: "replay",
+  mode: "live",
   version: 9,
   project: { id: 5, name: "Línea Kimal – Lo Aguirre" },
   seia_id: 2147000000,
@@ -31,7 +31,7 @@ describe("TitularScreen", () => {
   it("lists the cases waiting on the titular with their state, and opens one", async () => {
     api.listCases.mockResolvedValue([
       KIMAL,
-      { ...KIMAL, id: 43, project: { id: 6, name: "Parque Solar Norte" }, imported: true },
+      { ...KIMAL, id: 43, project: { id: 6, name: "Parque Solar Norte" } },
       { ...KIMAL, id: 44, mode: "simulation" },
     ]);
     api.getCase.mockResolvedValue(AWAITING);
@@ -42,7 +42,7 @@ describe("TitularScreen", () => {
     const [kimal, solar, simulated] = within(list).getAllByRole("listitem");
     expect(kimal).toHaveTextContent("ICSARA emitido: debes presentar la Adenda");
     expect(kimal).toHaveTextContent("Último paso: 20 de noviembre de 2026");
-    expect(solar).toHaveTextContent("Importado del SEIA");
+    expect(solar).toHaveTextContent("Parque Solar Norte");
     expect(kimal).not.toHaveTextContent("Simulación");
     expect(simulated).toHaveTextContent("Simulación");
 

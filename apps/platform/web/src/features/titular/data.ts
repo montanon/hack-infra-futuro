@@ -66,7 +66,10 @@ function toRow(summary: WithClock): CaseRow {
 
 export const myCasesQuery = queryOptions({
   queryKey: ["titular", "cases"],
-  queryFn: async () => (await listCases(ACTOR)).map(toRow),
+  // No ownership model yet: imported SEIA projects are strangers' and a replay is read-only
+  // history, so the titular's own cases are the live and simulated ones.
+  queryFn: async () =>
+    (await listCases(ACTOR)).filter((c) => !c.imported && c.mode !== "replay").map(toRow),
 });
 
 export function useMyCases() {
