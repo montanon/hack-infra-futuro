@@ -191,4 +191,9 @@ describe("ProjectFilters — year range (J-26)", () => {
 
     expect(onYears).toHaveBeenLastCalledWith([2000, 2000]);
   });
+
+  it("offers no unknown-year checkbox when every project has a year", () => {
+    render(<ProjectFilters {...props({ unknownYearCount: 0 })} />);
+    expect(screen.queryByRole("checkbox", { name: /sin año conocido/i })).not.toBeInTheDocument();
+  });
 });
