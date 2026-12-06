@@ -1,4 +1,5 @@
-"""ASGI entry point: ``uv run uvicorn platform_api.main:app --reload --port 8000``."""
+"""ASGI entry point; run it with ``make dev-platform-api`` (dev sign-in). A bare ``uvicorn`` start
+leaves ``PLATFORM_AUTH_MODE`` unset, which refuses every write (ADR-0029)."""
 
 import asyncio
 from collections.abc import AsyncGenerator
