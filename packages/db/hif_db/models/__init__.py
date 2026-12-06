@@ -6,6 +6,7 @@ declarative ``Base`` until it is retired.
 """
 
 from hif_db.models import _base  # noqa: F401  # sets the naming convention before any table exists
+from hif_db.models.document import Document, DocumentFile, DocumentRecipient, DocumentType, Party
 from hif_db.models.items import Base, Item
 from hif_db.models.parties import Organization, OrganizationAlias
 from hif_db.models.project import Expediente, ExpedienteComuna, ExpedienteLink, Project, Typology
@@ -16,6 +17,10 @@ __all__ = [
     "Base",
     "Comuna",
     "DataSource",
+    "Document",
+    "DocumentFile",
+    "DocumentRecipient",
+    "DocumentType",
     "Expediente",
     "ExpedienteComuna",
     "ExpedienteLink",
@@ -24,6 +29,7 @@ __all__ = [
     "Item",
     "Organization",
     "OrganizationAlias",
+    "Party",
     "Project",
     "Region",
     "SourceRecord",
