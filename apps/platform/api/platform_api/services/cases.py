@@ -311,8 +311,11 @@ def apply_event(
             ):
                 raise StaleCaseError(f"case {case_id} changed since version {version}; reload and retry")
             # The record the step stands for (a participation window, an ICSARA), in this savepoint (HIF-217).
-            step_records.on_step(session, case, result.event, known, legal_day(occurred_at))
-            fanout.on_step(session, case, step, result, actions=moves_from(result.target), triggered_by=triggered_by)
+            day = legal_day(occurred_at)
+            step_records.on_step(session, case, result.event, known, day)
+            after = (*history, step)
+            next_moves = moves_from(result.target, guard_facts(after, case.facts, on=day), after)
+            fanout.on_step(session, case, step, result, actions=next_moves, triggered_by=triggered_by)
     except IntegrityError as exc:
         # Only the unique keys of case_event mean another writer got there first; any other
         # violation is a bug, not a conflict.
@@ -358,14 +361,16 @@ def _refusal(event: fsm.Event, actor: fsm.Actor, refused: frozenset[str]) -> str
     return message
 
 
-def moves_from(state: fsm.State) -> Callable[[str], list[fanout.Action]]:
-    """What a kernel role may fire from ``state``, for the fan-out's "what to do next". A role the
-    kernel does not know, or a system role, has nothing to do."""
+def moves_from(
+    state: fsm.State, facts: Iterable[str], history: Sequence[CaseEvent] = ()
+) -> Callable[[str], list[fanout.Action]]:
+    """The moves a kernel role is offered from ``state`` (shared with the case screen, HIF-271)."""
+    known = frozenset(facts)
 
     def moves(role: str) -> list[fanout.Action]:
         if role not in KERNEL_ROLES:
             return []
-        return [fanout.Action(e.event, e.legal_source) for e in enabled_events(state, fsm.Actor(role))]
+        return [fanout.Action(e.event, e.legal_source) for e in offered_events(state, fsm.Actor(role), known, history)]
 
     return moves
 
