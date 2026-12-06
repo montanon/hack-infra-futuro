@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 
+import { Button } from "@hif/web/ui";
+
 import type { ExpedienteFicha } from "./data";
+import { TimelineLegend } from "./TimelineLegend";
+import { CATEGORY_LABEL, categorize } from "./timelineCategories";
+import type { TimelineCategory } from "./timelineCategories";
 import "./expediente-timeline.css";
 
 type TimelineRecord = ExpedienteFicha["records"][number];
@@ -10,6 +15,7 @@ interface DatedRecord {
   record: TimelineRecord;
   key: string;
   time: number;
+  category: TimelineCategory;
 }
 
 const MARKER_SLOT_PX = 28;
@@ -45,7 +51,12 @@ function splitRecords(records: TimelineRecord[]) {
     if (record.date === null || Number.isNaN(parseIso(record.date))) {
       undated.push(record);
     } else {
-      dated.push({ record, key: recordKey(record), time: parseIso(record.date) });
+      dated.push({
+        record,
+        key: recordKey(record),
+        time: parseIso(record.date),
+        category: categorize(record.kind),
+      });
     }
   });
   dated.sort((a, b) => a.time - b.time);
@@ -124,9 +135,24 @@ function UndatedList({ records }: { records: TimelineRecord[] }) {
 }
 
 export function ExpedienteTimeline({ records }: { records: TimelineRecord[] }) {
-  const { dated, undated } = useMemo(() => splitRecords(records), [records]);
+  const { dated: allDated, undated } = useMemo(() => splitRecords(records), [records]);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [hiddenState, setHiddenState] = useState<ReadonlySet<TimelineCategory>>(new Set());
   const markerRefs = useRef(new Map<string, HTMLButtonElement>());
+
+  const counts = useMemo(() => {
+    const c: Partial<Record<TimelineCategory, number>> = {};
+    allDated.forEach((d) => {
+      c[d.category] = (c[d.category] ?? 0) + 1;
+    });
+    return c;
+  }, [allDated]);
+  // Never hide everything: if the data changed so that all present categories are hidden, show all.
+  const hidden = useMemo(() => {
+    const active = new Set([...hiddenState].filter((c) => (counts[c] ?? 0) > 0));
+    return active.size >= Object.keys(counts).length ? new Set<TimelineCategory>() : active;
+  }, [hiddenState, counts]);
+  const dated = useMemo(() => allDated.filter((d) => !hidden.has(d.category)), [allDated, hidden]);
 
   // Selection is tracked by a stable key: records grow while a fetch runs.
   const found = dated.findIndex((d) => d.key === selectedKey);
@@ -146,11 +172,31 @@ export function ExpedienteTimeline({ records }: { records: TimelineRecord[] }) {
     return <UndatedList records={undated} />;
   }
 
-  const min = dated[0]?.time ?? selected.time;
-  const max = dated[dated.length - 1]?.time ?? selected.time;
+  const toggleCategory = (category: TimelineCategory) => {
+    const next = new Set(hidden);
+    if (next.has(category)) next.delete(category);
+    else next.add(category);
+    setHiddenState(next);
+    // If the selected event is hidden now, jump to the nearest visible one in time.
+    if (!next.has(selected.category)) return;
+    let nearest: DatedRecord | undefined;
+    allDated.forEach((d) => {
+      if (next.has(d.category)) return;
+      if (
+        nearest === undefined ||
+        Math.abs(d.time - selected.time) < Math.abs(nearest.time - selected.time)
+      ) {
+        nearest = d;
+      }
+    });
+    if (nearest !== undefined) setSelectedKey(nearest.key);
+  };
+
+  const min = allDated[0]?.time ?? selected.time;
+  const max = allDated[allDated.length - 1]?.time ?? selected.time;
   const span = max - min;
   const fractions = dated.map((d) => (span === 0 ? 0.5 : (d.time - min) / span));
-  const trackPx = Math.max(MIN_TRACK_PX, dated.length * MARKER_SLOT_PX);
+  const trackPx = Math.max(MIN_TRACK_PX, allDated.length * MARKER_SLOT_PX);
   const rows = assignRows(fractions, trackPx);
   const ticks = buildTicks(min, max);
 
@@ -183,38 +229,43 @@ export function ExpedienteTimeline({ records }: { records: TimelineRecord[] }) {
           {" · "}
           <span>{record.kind}</span>
         </p>
-        <p className="expediente-timeline__title">{record.title}</p>
-        <div className="expediente-timeline__actions">
-          {record.url !== null ? (
-            <a href={record.url} target="_blank" rel="noreferrer">
-              Ver documento
-            </a>
-          ) : (
-            <span />
-          )}
-          <span className="expediente-timeline__position">
-            {String(index + 1)} de {String(dated.length)}
+        <p className="expediente-timeline__badge-row">
+          <span className="expediente-timeline__badge" data-category={selected.category}>
+            {CATEGORY_LABEL[selected.category]}
           </span>
-        </div>
+        </p>
+        <p className="expediente-timeline__title">{record.title}</p>
+        {record.url !== null ? (
+          <a href={record.url} target="_blank" rel="noreferrer">
+            Ver documento
+          </a>
+        ) : null}
         <div className="expediente-timeline__nav">
-          <button
-            type="button"
+          <Button
+            size="sm"
+            variant="secondary"
             disabled={index === 0}
+            leading={<span aria-hidden="true">‹</span>}
             onClick={() => {
               select(index - 1);
             }}
           >
             Anterior
-          </button>
-          <button
-            type="button"
+          </Button>
+          <span className="expediente-timeline__position">
+            {String(index + 1)} de {String(dated.length)}
+          </span>
+          <Button
+            size="sm"
+            variant="secondary"
             disabled={index === dated.length - 1}
+            trailing={<span aria-hidden="true">›</span>}
             onClick={() => {
               select(index + 1);
             }}
           >
             Siguiente
-          </button>
+          </Button>
         </div>
       </article>
       <div className="expediente-timeline__scroller">
@@ -236,7 +287,8 @@ export function ExpedienteTimeline({ records }: { records: TimelineRecord[] }) {
                 <button
                   type="button"
                   className="expediente-timeline__marker"
-                  aria-label={`${formatDate(d.time)} · ${d.record.kind}`}
+                  data-category={d.category}
+                  aria-label={`${formatDate(d.time)} · ${d.record.kind} · ${CATEGORY_LABEL[d.category]}`}
                   aria-current={i === index ? "true" : undefined}
                   ref={(el) => {
                     if (el === null) markerRefs.current.delete(d.key);
@@ -264,6 +316,7 @@ export function ExpedienteTimeline({ records }: { records: TimelineRecord[] }) {
           </div>
         </div>
       </div>
+      <TimelineLegend counts={counts} hidden={hidden} onToggle={toggleCategory} />
       <UndatedList records={undated} />
     </div>
   );
