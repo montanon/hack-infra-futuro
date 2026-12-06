@@ -292,13 +292,7 @@ interface ReportPanelProps {
   onOpenFicha: ((seiaId: number) => void) | undefined;
 }
 
-function ConsultaReportPanel({
-  consulta,
-  map,
-  onClear,
-  onRetry,
-  onOpenFicha,
-}: ReportPanelProps) {
+function ConsultaReportPanel({ consulta, map, onClear, onRetry, onOpenFicha }: ReportPanelProps) {
   return (
     <div className="similares-consulta__report">
       {consulta.kind !== "ready" && (
