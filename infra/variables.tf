@@ -225,6 +225,18 @@ variable "documents_memory" {
   default     = 1024
 }
 
+variable "seia_fetcher_cpu" {
+  description = "Fargate CPU units for the seia-fetcher worker (HIF-252, ADR-0036): a headless Firefox plus the fetch loop."
+  type        = number
+  default     = 1024
+}
+
+variable "seia_fetcher_memory" {
+  description = "Fargate memory (MiB) for the seia-fetcher worker: Firefox needs the room."
+  type        = number
+  default     = 2048
+}
+
 variable "ecr_keep_images" {
   description = "Images kept per ECR repository by the lifecycle policy."
   type        = number
