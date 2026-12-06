@@ -15,13 +15,16 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
-POSTGIS_TABLES = {"spatial_ref_sys"}  # created by the postgis extension, not by our models
+# Tables the PostGIS extensions create (postgis, and postgis_topology, which the postgis/postgis image
+# installs in POSTGRES_DB and puts on the search_path), not our models. Skipped only when the database has
+# them and no model does, so a future model named `layer` or `topology` is still compared.
+POSTGIS_TABLES = {"spatial_ref_sys", "layer", "topology"}
 # Key of the transaction-level advisory lock that serialises concurrent `alembic upgrade` runs.
 MIGRATION_LOCK_ID = 4815162342
 
 
-def include_name(name: str | None, type_: str, _parent_names: object) -> bool:
-    return not (type_ == "table" and name in POSTGIS_TABLES)
+def include_object(_obj: object, name: str | None, type_: str, reflected: bool, compare_to: object) -> bool:
+    return not (type_ == "table" and reflected and compare_to is None and name in POSTGIS_TABLES)
 
 
 def run_migrations_offline() -> None:
@@ -29,14 +32,14 @@ def run_migrations_offline() -> None:
         url=get_database_settings().url(),
         target_metadata=target_metadata,
         literal_binds=True,
-        include_name=include_name,
+        include_object=include_object,
     )
     with context.begin_transaction():
         context.run_migrations()
 
 
 def _run(connection: Connection) -> None:
-    context.configure(connection=connection, target_metadata=target_metadata, include_name=include_name)
+    context.configure(connection=connection, target_metadata=target_metadata, include_object=include_object)
     with context.begin_transaction():
         # Both APIs migrate at start-up: the second waits here, then finds head already applied.
         connection.execute(select(func.pg_advisory_xact_lock(MIGRATION_LOCK_ID)))
