@@ -184,6 +184,34 @@ def test_ready_stack_stops_at_the_personal_branch(tmp_path: Path) -> None:
     assert "layer #40" not in result.stdout
 
 
+# HIF-76: a `dev -> seba` sync PR keeps the personal branch current with the trunk. Its own
+# unreleased commits always count as "behind", so the behind check is skipped; the rest of the
+# gate (state, draft, conflicts, threads, checks) still applies.
+DEV_TO_SEBA = _pr(60, "dev", "seba", behind=5)
+
+
+def test_ready_skips_the_behind_check_on_a_trunk_to_personal_sync_pr(tmp_path: Path) -> None:
+    result, _ = _run(tmp_path, [DEV_TO_SEBA], "ready", "60", default="dev")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "behind base: skipped" in result.stdout
+    assert "READY #60" in result.stdout
+
+
+def test_a_trunk_to_personal_sync_pr_is_not_ready_with_a_failing_check(tmp_path: Path) -> None:
+    red_sync = {**DEV_TO_SEBA, "checks": [{"name": "python", "bucket": "fail"}]}
+    result, _ = _run(tmp_path, [red_sync], "ready", "60", default="dev")
+    assert result.returncode != 0
+    assert "READY #60" not in result.stdout
+
+
+def test_a_feature_pr_on_a_personal_branch_still_checks_behind(tmp_path: Path) -> None:
+    behind = _pr(61, "feat/s-3-x", "seba", behind=2)
+    result, _ = _run(tmp_path, [behind], "ready", "61", default="dev")
+    assert result.returncode != 0
+    assert "behind base: 2" in result.stdout
+    assert "READY #61" not in result.stdout
+
+
 def test_a_draft_pr_is_not_ready(tmp_path: Path) -> None:
     # ADR-0015: work starts as a draft PR; hand-over means `gh pr ready` first.
     draft = {**_pr(50, "feat/hif-50-x", "seba"), "isDraft": True}

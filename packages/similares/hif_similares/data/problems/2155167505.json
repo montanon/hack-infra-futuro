@@ -1,0 +1,1624 @@
+{
+  "problems": [
+    {
+      "id": "R1-C1-1.1",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.9.9.1"
+      ],
+      "outcome": null,
+      "summary": "Se solicita al Titular aclarar la relación del proyecto en evaluación con el proyecto “Data Center SCL01”, señalado en el punto 1.9.9.1 de la DIA, que se encuentra contiguo (Bloque E) a éste, y el actual proceso de evaluación de impacto ambiental.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.2",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.5.1",
+        "dia-cap1#Figura 1-3"
+      ],
+      "outcome": null,
+      "summary": "Con fecha 17 de marzo de 2022, se realiza visita a terreno a las dependencias de Megaflex, donde se ubicará el proyecto, constatándose que el Galpón G asociado al Data Center SCL02 se encuentra construido, no así su urbanización la que se encuentra en construcción. Por otro lado, el Galpón I y su…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.3",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.5.1"
+      ],
+      "outcome": null,
+      "summary": "Se solicita incorporar un esquema con la distribución de los estacionamientos al interior del proyecto detallando aquellos asociados al Data Center SCL02 y SCL03, diferenciado aquellos estacionamientos para camiones, señalados en la descripción del proyecto, punto 1.5.1 de la DIA.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.4",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.5.1"
+      ],
+      "outcome": null,
+      "summary": "Según lo señalado en el punto 1.5.1 de la DIA, se solicita al Titular adjuntar tabla resumen con el número de estacionamientos requeridos y proyectados, tanto para estacionamientos vehiculares, de camiones, para personas con discapacidad, según corresponda, de acuerdo a la normativa vigente.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.5",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.7.1.1",
+        "dia-cap1#Tabla 1-11"
+      ],
+      "outcome": null,
+      "summary": "En el punto 1.7.1.1 de la DIA, Tabla 1-11, el Titular señala “Se colocará un cierre perimetral con malla rachel para evitar la dispersión de polvo” al respecto, se solicita aclarar de donde provendría el polvo y la altura de la malla.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.6",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.6.4.1"
+      ],
+      "outcome": null,
+      "summary": "Sobre los caminos de acceso señalados en el punto 1.6.4.1 de la DIA, se solicita al titular señalar el horario de transporte de material de carga, y cantidad de vueltas diarias, ya que la vía de acceso corresponde a una vía principal de circulación, la cual tiene una carga ocupacional alta, en…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.7",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "El Titular señala que el suministro de agua y alcantarillado será a través de empresa sanitaria Aguas Maquehue S.A., sin embargo, el certificado de factibilidad presentado en Anexo 1.2 de la DIA, ha perdido su vigencia (12 meses). Al respecto, se solicita al Titular acreditar con documento vigente,…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.8",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.9.1.4"
+      ],
+      "outcome": null,
+      "summary": "Con relación al punto 1.9.1.4 de la DIA, se solicita al Titular declarar si existirán entidades especialistas encargadas de certificar los elementos asociados al almacenamiento de combustible, en el proyecto en evaluación. De acuerdo con lo anterior, se solicita al titular ampliar la presentación…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.9",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.9.1.4"
+      ],
+      "outcome": null,
+      "summary": "Según lo señalado en el punto 1.9.1.4, se solicita al Titular describir la impermeabilización de la zona de descarga y almacenamiento de combustible en el área de proyecto. Además, deberá indicar en plano y claramente, las zonas de recepción y descarga de sustancias peligrosas y combustible, en…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.10",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.9.1.4"
+      ],
+      "outcome": null,
+      "summary": "En complemento al punto 1.9.1.4 de la DIA, donde el titular señala “Los equipos electrógenos se encuentran sobre pavimento radier afinado, e: 15 cm (Hormigón) y por tanto no se verá afectado el recurso hídrico por derrame de hidrocarburos y/o los canales cercanos” se solicita al Titular declarar…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.11",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.9.1.9"
+      ],
+      "outcome": null,
+      "summary": "En complemento a lo señalado en el punto 1.9.1.9 de la DIA, se solicita al Titular aclarar en una Tabla Resumen, cuál es la cantidad (l/s), origen y periodo en que el recurso hídrico es requerido para materializar su proyecto, en todas sus Fases, para los usos: doméstico, industrial (refrigeración,…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.12",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.9.1"
+      ],
+      "outcome": null,
+      "summary": "En complemento al punto 1.9.1 de la DIA, se solicita describir la solución de aguas lluvias que considera el proyecto, la que se debe hacer cargo de los efectos generados por la construcción de superficies impermeables y que producirían una afectación del escurrimiento superficial y la recarga…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.13",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.8.9.1"
+      ],
+      "outcome": null,
+      "summary": "En complemento al punto 1.8.9.1 se solicita al Titular aclarar si existirá lavado de ruedas y canoas de camiones mixer. En caso de existir, se solicita describir dicho sistema de lavado y las medidas que aseguren que la calidad de las aguas no provoque un detrimento del suelo y las posibles napas,…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.14",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.8.9.2",
+        "dia-cap1#1.9.10.2"
+      ],
+      "outcome": null,
+      "summary": "A objeto de acreditar que se encuentran debidamente identificados los residuos generados por el proyecto, su transporte y destino, en especial su disposición o eliminación conforme lo establece la normativa aplicable a esta materia, se solicita: 1.14.1. Ampliar la presentación respecto de la…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.15",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.9.10.3",
+        "dia-cap1#1.10.7.2"
+      ],
+      "outcome": null,
+      "summary": "Considerando lo anterior y debido a la cantidad generada de residuos peligrosos en etapa de operación, punto 1.9.10.3 de la DIA y cierre, punto 1.10.7.2 de la DIA, se solicita al titular evaluar si existe capacidad técnica para el retiro diario de estos residuos o la posibilidad de contar con una…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.16",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Ampliar la presentación de los puntos 1.8.9.2 y 1.10.7.2 de la DIA, implementando un registro que dé cuenta de los residuos generados en la fase de construcción y cierre, indicando cantidades mensuales generadas que son enviadas a destino autorizado, conforme al listado de “Actividades Autorizadas…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.17",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita al titular precisar las actividades de mantención de las maquinarias o vehículos que se realizarán indicadas en la sección 1.8.5. de la DIA, singularizando aquellas acciones que se realizarán con carácter mensual de aquellas que se realizarán anualmente.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.18",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.9.5"
+      ],
+      "outcome": null,
+      "summary": "Respecto de las actividades de Mantenimiento, punto 1.9.5 de la DIA, se solicita al Titular declarar el manejo y destino de las aguas residuales y residuos sólidos provenientes de éstos, a fin de asegurar que no se ocasionará un detrimento del recurso hídrico del área del proyecto. Sistema de…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.19",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.9.1.8"
+      ],
+      "outcome": null,
+      "summary": "En específico, dada la tipología de proyecto y el almacenamiento de combustible, se solicita al Titular aclarar cuál será el origen del agua de uso en el sistema de extinción de incendios, punto 1.9.1.8 de la DIA, declarando si confirma o descarta el uso del recurso hídrico mediante su extracción…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.20",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Para cada Estructura/Salas, Estanques de Combustible y Equipos (Electrógenos incluidos), Bodegas de Sustancias Peligrosas y respecto del recurso hídrico subterráneo y superficial del área de influencia del proyecto, se solicita al Titular presentar: a) Plano de planta y elevación en escala 1:1000 y…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.21",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.6.4.1",
+        "dia-cap1#Tabla 1-7"
+      ],
+      "outcome": null,
+      "summary": "En punto 1.6.4.1 de la DIA, Caminos de Acceso, específicamente en tabla 1-7 “Estimación del número de viajes (ida y vuelta) según tipo de transporte”, se define la cantidad de viajes, pero, no se determina la cantidad de viajes generados por día y hora en específico, se solicita presentar los…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.22",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.6.4.1"
+      ],
+      "outcome": null,
+      "summary": "Se solicita mencionar de quién es la tuición de la ruta de acceso mencionada y graficada en la figura l-3 del punto 1.6.4.1 de la DIA. Fase de cierre",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.23",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.10"
+      ],
+      "outcome": null,
+      "summary": "Respecto de la Fase de Cierre, punto 1.10 de la DIA, se solicita al Titular referirse al desmantelamiento de estaques de combustibles, la gestión de suelos contaminados con hidrocarburos y las medidas de gestión ambiental para evitar un detrimento del recurso hídrico subterráneo y superficial del…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.24",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.10.8"
+      ],
+      "outcome": null,
+      "summary": "Ampliar con información sobre la restauración que se efectuará en la fase de cierre del proyecto, dado que el titular señala que \"El Proyecto no realizará actividades que generen un impacto al suelo, considerando que se mantendrá la estructura del bloque y pavimentos que utiliza el Proyecto. Las…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.25",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "El acuífero del área de proyecto corresponde a un acuífero somero con potencial afloramiento de agua subterránea (artículo 8.2.1.1 letra a.2) del PRMS) por lo que teniendo en consideración el principio preventivo de la evaluación ambiental de proyectos, se solicita al Titular incorporar en un Plan…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.26",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita al Titular incorporar en el Plan de Prevención de Contingencia y Emergencia, la siguiente medida a ser aplicada en caso de accidente/derrame que comprometa los recursos hídricos subterráneos y/o superficiales del área de proyecto, en atención a que esta medida resulta relevante para la…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.27",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "De acuerdo con el artículo 8.2.1.1 lera a.2) del PRMS y de Acuífero Somero, se solicita al Titular presentar antecedentes y medidas que se hagan cargo de esta situación.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.28",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita al Titular presentar el Plan de Prevención de Contingencias y Emergencias en que se acojan las medidas señaladas en materias de recursos hídricos.",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.29",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap2#2.8"
+      ],
+      "outcome": null,
+      "summary": "Respecto de las medidas de prevención de contingencias y emergencias descrito en el punto2.8 de la DIA, el titular deberá tener presente lo establecido en la Resolución N° 885/2016 que establece “Normas de carácter general sobre deberes de reporte de avisos, contingencias e incidentes a través del…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.30",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Dada la proximidad de la ruta 57 (Los Libertadores); incluir en el Plan de Contingencias y Emergencias a la Inspección Fiscal de la Dirección General de Concesiones de la Ruta, a la Sociedad Concesionaria de la vía, y, a la Dirección Regional de Vialidad del MOP RMS (Jefatura Provincial de Vialidad…",
+      "agency": null
+    },
+    {
+      "id": "R1-C1-1.31",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita al titular actualizar la información y entregar para cada situación de riesgo/contingencia y situación de emergencia la información de acuerdo a la tabla 6.8 del presente ICSARA.",
+      "agency": null
+    },
+    {
+      "id": "R1-C2-2.1",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.2"
+      ],
+      "outcome": null,
+      "summary": "En base a lo señalado en el punto 1.2 de este ICSARA, se solicita al titular que incorpore todas las actividades asociadas a la fase de construcción que no fueron contempladas en las estimación de emisiones atmosféricas, asociado a la construcción de las bodegas y urbanización de proyecto,…",
+      "agency": null
+    },
+    {
+      "id": "R1-C2-2.2",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap4#4.3"
+      ],
+      "outcome": null,
+      "summary": "A objeto de acreditar que se encuentren debidamente identificadas las actividades asociadas al proyecto y la cuantificación de sus emisiones, Anexo 1.4 de la DIA, en función de determinar si corresponde compensar emisiones conforme lo establece la normativa aplicable a esta materia, se solicita:…",
+      "agency": null
+    },
+    {
+      "id": "R1-C2-2.3",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Ampliar el informe de estimación de emisiones atmosféricas con la ficha técnica de los grupos electrógenos a utilizar en el proyecto, en donde se especifiquen los parámetros utilizados para determinar sus factores de emisión. Además, explicitar en el informe de estimación de emisiones atmosféricas,…",
+      "agency": null
+    },
+    {
+      "id": "R1-C2-2.4",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Rectificar el porcentaje de carga utilizado en el Anexo 1.4 de la DIA, para la estimación de las emisiones de los grupos electrógenos, de un 70%. Para contemplar el peor escenario en la evaluación ambiental, considerar un 100% de carga.",
+      "agency": null
+    },
+    {
+      "id": "R1-C2-2.5",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "Ampliar el informe de estimación de emisiones atmosféricas indicando cómo asegurarán que la emisión de los grupos electrógenos no superará lo indicado en la Tabla VI-17 del DS 31/2016 del MMA (PPDA RM), ya que estos valores son los límites máximos para grupos electrógenos nuevos a partir del año…",
+      "agency": null
+    },
+    {
+      "id": "R1-C2-2.6",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Adjuntar un nuevo Anexo de Emisiones de partículas y gases, que incorpore las observaciones antes señaladas, más un análisis actualizado de las emisiones de MP2,5 y MP10, así como sus equivalentes y precursores, conforme a lo estipulado en los artículos 63 y 64 del citado Decreto, de manera de…",
+      "agency": null
+    },
+    {
+      "id": "R1-C2-2.7",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.2"
+      ],
+      "outcome": null,
+      "summary": "En base a lo señalado en el punto 1.2 de este ICSARA, se solicita al titular que incorpore todas las actividades asociadas a la fase de construcción que no fueron contempladas en las estimación de emisiones de ruido y vibraciones, asociado a la construcción de las bodegas y urbanización de…",
+      "agency": null
+    },
+    {
+      "id": "R1-C2-2.8",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "En caso de efectuarse un hallazgo arqueológico o paleontológico durante las excavaciones del proyecto, y a fin de evitar incurrir en el delito de daño en Monumento Nacional establecido en el artículo 38° de la Ley N° 17.288, se deberá proceder según lo establecido en los artículos 26° y 27° del…",
+      "agency": null
+    },
+    {
+      "id": "R1-C2-2.9",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "En relación a la normativa aplicable y presentada en el capítulo 6 de la DIA, se solicita actualizar la información conforme a la tabla 6.10 del presente ICSARA.",
+      "agency": null
+    },
+    {
+      "id": "R1-C3-3.1",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "pas",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.15"
+      ],
+      "outcome": null,
+      "summary": "Considerando lo señalado en el punto 1.15 del presente ICSARA, se solicita al titular evaluar si existe capacidad técnica para el retiro diario de los residuos peligrosos o la posibilidad de contar con una bodega de Respel. En caso de contar con bodega para estos residuos, deberá presentar los…",
+      "agency": null
+    },
+    {
+      "id": "R1-C3-3.2",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "pas",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap3#Figura 3-5"
+      ],
+      "outcome": "complement",
+      "summary": "Respecto de los cauces presentados en la Figura 3-5 de la DIA, se observa y se solicita: a) Declarar el distanciamiento del “Canal Regadío Menor S/N Límite Norte Predio Proyecto” (Figura 3-5) respecto del predio en que se localizará el Data Center SCL02-SCL03, pues este se presenta inmediatamente…",
+      "agency": null
+    },
+    {
+      "id": "R1-C3-3.3",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "pas",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap6#6.4.2",
+        "dia-cap1#1.9.1.7",
+        "dia-cap6#Tabla 6-4"
+      ],
+      "outcome": null,
+      "summary": "En relación al pronunciamiento contenido en el artículo 161 del Reglamento del SEIA, presentado en el punto 6.4.2 del Capítulo 6 de la DIA, relacionado con la Calificación de los establecimientos industriales o de bodegaje a que se refiere el art. 4.14.2 del D.S. 47/92 del MINVU, Ordenanza General…",
+      "agency": null
+    },
+    {
+      "id": "R1-C4-4.1",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.9.9.1",
+        "dia-cap3#3.3.3",
+        "dia-cap5#5.1",
+        "dia-cap5#5.2",
+        "dia-cap1#1.5.1",
+        "dia-cap3#3.5.1",
+        "dia-cap1#1.8.4",
+        "dia-cap1#Tabla 1-7"
+      ],
+      "outcome": null,
+      "summary": "Se solicita al titular, presentar actualización de la fecha estimada de inicio de la fase de construcción, lo anterior, considerando las observaciones asociadas a considerar en dicha fase las actividades de construcción de bodegas y urbanización asociada al proyecto. En base a lo anterior, se…",
+      "agency": null
+    },
+    {
+      "id": "R1-C6-6.1",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Antecedentes IDENTIFICACIÓN DEL TITULAR Y REPRESENTANTE LEGAL Titular RUT Representante Legal RUT Domicilio Correo Electrónico ANTECEDENTES GENERALES DEL PROYECTO Nombre del Proyecto Descripción Breve Objetivo Tipología principal y secundaria Monto de la Inversión Gestión, acto o faena mínima que…",
+      "agency": null
+    },
+    {
+      "id": "R1-C6-6.2",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Partes, Obras y Acciones. Partes y obras del proyecto/ Fase de [Construcción/Operación/Cierre]. Nombre Descripción Carácter Fase [Parte/obra de carácter temporal, es aquella que sirve únicamente a la fase de construcción del proyecto y permanente son aquellas que sirven a la fase de operación o…",
+      "agency": null
+    },
+    {
+      "id": "R1-C6-6.3",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Cronología y Mano de obra Cronología de las fases del proyecto o actividad. Fase de [Construcción/Operación/Cierre]. Fecha estimada de inicio. Parte, obra o acción que establece el inicio. Fecha estimada de término. Parte, obra o acción que establece el término. Mano de obra Fases Número máximo de…",
+      "agency": null
+    },
+    {
+      "id": "R1-C6-6.4",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Suministros Suministros básicos/ Fase de [Construcción/Operación/Cierre]. Nombre Descripción [Suministro básico 1, por ejemplo energía, [Descripción de cómo se proveerá el suministro agua, u otros semejantes] básico 1, descripción breve] [Descripción de cómo se proveerá el suministro [Suministro…",
+      "agency": null
+    },
+    {
+      "id": "R1-C6-6.5",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Recursos naturales a extraer, explotar o utilizar Recursos naturales a extraer, explotar o utilizar/ Fase de [Construcción/Operación/Cierre]. Nombre Descripción [Texto descriptivo señalando si se contempla extracción, [Nombre del recurso 1] explotación o utilización del recurso natural renovable,…",
+      "agency": null
+    },
+    {
+      "id": "R1-C6-6.6",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Emisiones y Residuos Emisiones a la atmósfera/ Fase de [Construcción/Operación/Cierre]. Nombre Descripción [Emisión 1, por ejemplo [Emisión 1, indicar tasa de emisión, periodo de tiempo en que se MP10, CO2, NH3, etc.] generan las emisiones, relacionándola con la acción que la genera y con la parte…",
+      "agency": null
+    },
+    {
+      "id": "R1-C6-6.7",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Productos Generados y Actividades Mantención Productos generados/ Fase(s) que corresponda Nombre Descripción [Describir y cuantificar el producto 1. Describir su forma de [Nombre del producto 1] manejo incluyendo el transporte considerado para su entrega y despacho.] [Describir y cuantificar el…",
+      "agency": null
+    },
+    {
+      "id": "R1-C6-6.8",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Planes Contingencia y Emergencias. Riesgo [Nombre de la situación de riesgo o contingencia 1/ Fase de [Construcción/Operación/Cierre]. Riesgo o contingencia [Nombre de la situación de riesgo o contingencia 1 y breve descripción.] Fase del proyecto a la que aplica [Fase de construcción, operación o…",
+      "agency": null
+    },
+    {
+      "id": "R1-C6-6.9",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Artículo 11 de la Ley 19.300 y Artículos del 5 al 10 del D.S. N° 40/2012 del MMA. Artículo 11 letra a) de la Ley 19.300 y Art. N° 5 del D.S. N° 40/2012 del MMA. Sobre la inexistencia de riesgo para la salud de la población, debido a la cantidad y calidad de efluentes, emisiones y residuos Impacto…",
+      "agency": null
+    },
+    {
+      "id": "R1-C6-6.10",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Normativas COMPONENTE/MATERIA: Norma Fase del Proyecto a la que aplica o en la que se dará cumplimiento Otros cuerpos legales [Identificación de otros cuerpos normativos asociados a la norma identificada.] Parte, obra, acción, emisión, residuo o sustancias a la que aplica Forma de cumplimiento…",
+      "agency": null
+    },
+    {
+      "id": "R1-C6-6.11",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Permisos Ambientales Sectoriales. Permiso [nombre del permiso 1] según se establece en el artículo [XXX] del Reglamento del SEIA Fase del proyecto a [Fase de construcción, operación y/o cierre.] la cual corresponde Parte, obra o acción […] a la que aplica Condiciones o [Incluir en caso de que…",
+      "agency": null
+    },
+    {
+      "id": "R1-C6-6.12",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Compromisos voluntarios Compromiso ambiental voluntario - [Nombre del compromiso voluntario 1] [Según letra d) del art. 19 del Reglamento del SEIA se podrá considerar los Impacto asociado [si que se hacen cargo de los impactos no significativos y los asociados a aplica] verificar que no se generan…",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-7.1",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Téngase presente que el titular deberá obtener la calificación de instalaciones industriales a que se refiere el art. 4.14.2 de la OGUC (art. 161 del Título VII del Decreto Supremo Nº 40/12 MMA) durante el proceso de evaluación del proyecto en cuestión, la cual deberá corresponder a industria…",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-7.2",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap4#4.3.1"
+      ],
+      "outcome": null,
+      "summary": "Según información aportada por el titular en el punto 4.3.1 de la DIA, sólo el Data Center SCL 02 (Bloque G) cuenta con permiso de edificación, pero no indica si el Data Center SCL 03 (Bloque I) tiene algún permiso otorgado por la DOM de Colina. Al respecto, se solicita aclara si el Bloque I ha…",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-7.3",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Debido a que el área de proyecto corresponde a un Área de Restricción para nuevas extracciones de aguas subterráneas, Sector Colina Sur (Acuífero Maipo), de acuerdo con la Resolución D.G.A N° 286, del 01 de septiembre de 2005 modificada por Resolución D.G.A N° 231, del 11 de octubre de 2011, el…",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-7.4",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita al Titular un pronunciamiento respecto de que los residuos sólidos de la construcción provenientes de excavaciones y los catalogados como escombros, generados en la Fase de Construcción y Cierre del proyecto que sean enviados a un sitio autorizado para su disposición final, no podrán…",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-7.5",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "En relación a los residuos generados durante la fase de construcción, se hace presente al titular que: Los residuos sólidos asimilables a domiciliarios, deberán ser dispuestos en rellenos sanitarios autorizados por esta Secretaría Ministerial de Salud. Los residuos sólidos inertes generados,…",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-7.6",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "El titular señala que no se contempla almacenamiento de residuos peligrosos en ninguna de las fases del proyecto, indicando que en caso de generarse este tipo de residuos los contratistas que realicen mantenciones deberán retirar los RESPEL que estos generen. Al respecto se informa que el titular…",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-7.7",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se debe tener presente que se encuentra vigente la Ley 20.879 del Ministerio de Transporte y Telecomunicaciones, que “SANCIONA EL TRANSPORTE DE DESECHOS HACIA VERTEDEROS CLANDESTINOS”, cuyo objetivo es sancionar a quien encargue o realice, el transporte, traslado o depósito de basuras, desechos o…",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-7.8",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Para efectos de posibilitar evaluar más adecuadamente la pertinencia de la aplicación del artículo 53 del DFL MOP 850/97, vinculado a aspectos del transporte y de residuos sólidos de la construcción, se solicita ampliar la información del material que ingresará y que saldrá del predio, con motivo…",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-7.9",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "El titular deberá declarar las emisiones, residuos y transferencias de contaminantes generados por su proyecto, además de dar cumplimiento a todas aquellas exigencias contenidas en el Decreto N°1/2013 “Reglamento del Registro de Emisiones y Transferencias de Contaminantes (RETC)”, a través del…",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-7.10",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Dado que al inicio de la fase de construcción será necesario utilizar baños químicos, se hace presente que será responsabilidad del titular la instalación, mantención, limpieza y transporte de estos servicios higiénicos provisorios, considerando además que: 7.10.1. · El número mínimo de artefactos,…",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-7.11",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se estima conveniente que todas las temáticas relacionadas a la Accesibilidad y Conectividad Vial descritas en la DIA, deben desarrollarse teniendo siempre en consideración, entre otros antecedentes concernientes, el Manual de Carreteras Volumen 9 de la Dirección de Vialidad del MOP, sobre Estudios…",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-7.12",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Tener presente que cualquier iniciativa o acción que producto del presente proyecto pudiere eventualmente implicar algún tipo de intervención en vialidad de tuición del MOP, debe ser previamente presentada y aprobada por los Servicios competentes del MOP.",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-7.13",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Restaurar a su estado original (o reponer en caso de que resultasen destruidas) cualquier vía, espacio público, u otra infraestructura que resultasen afectadas por faenas de construcción del proyecto",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-7.14",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "El Titular deberá ingresar el proyecto al SEIM del Ministerio de Transporte y Telecomunicaciones, para consultar qué tipo de IMIV deberá desarrollar, en base los requerimientos de la Ley N°20.958.",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-7.15",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "En la fase de construcción se debe considerar: a) El ingreso y permanencia de vehículos al interior del proyecto, tanto para vehículos mayores como para menores. No se considera utilizar el Bien Nacional de Uso Público para efectuar esta labor. b) Se realizará una planificación de la carga y…",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-7.16",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "En relación a las obras que se realicen en la vía pública, se solicita considerar lo dispuesto en Capítulo Nº 5 \"Señalización Transitoria y Medidas de Seguridad para Trabajos en la Vía\" del Manual de Señalización de Tránsito y sus Anexos.",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-7.17",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.8.6.6",
+        "dia-cap1#Tabla 1-16"
+      ],
+      "outcome": null,
+      "summary": "En punto 1.8.6.6 de la DIA, Maquinaria y transporte (página 1-36) se señala que en Anexo 3.1 se presenta Informe Vial. dado que dicho documento se presenta en el Anexo 3.2 de la DIA. Por otro lado, en el punto 1.8.6.6 de la DIA, Maquinaria y transporte (página 1-36) se señala que en Tabla 1-16.…",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-7.18",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.6.4.1"
+      ],
+      "outcome": null,
+      "summary": "En el numeral 1.6.4.1 de la DIA, Caminos de acceso el titular indica que la conexión vial durante la fase de construcción, operación y cierre será a la caletera General San Martín Nueva (EN9) N°8400, comuna de Colina, caletera que es de tuición del MOP, se solicita al titular presentar el permiso…",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-7.19",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "El titular debe tener en cuenta que todo acceso, paralelismo y atravieso que se verifique en la faja vial de rutas MOP, debe ser revisado, aprobado y autorizado, -en este caso-, por la Dirección Regional de Vialidad MOP RMS, bajo las condiciones que ella establezca, de acuerdo a los Arts 40 y 41…",
+      "agency": null
+    },
+    {
+      "id": "R1-C7-7.20",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap2#2.8"
+      ],
+      "outcome": null,
+      "summary": "Respecto de las medidas de prevención de contingencias y emergencias descrito en el punto2.8 de la DIA, el titular deberá tener presente lo establecido en la Resolución N° 885/2016 que establece “Normas de carácter general sobre deberes de reporte de avisos, contingencias e incidentes a través del…",
+      "agency": null
+    },
+    {
+      "id": "R1-C8-8.1",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "compatibilidad_territorial",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita revisar y actualizar Certificado de Informaciones Previas, en caso de que sea necesario, ya que según lo indicado por la I. Municipalidad de Colina en oficio Ord. N° N°207/2022 del 16 marzo de 2022, la ubicación del proyecto no representa la ubicación presentada en el CIP. En caso…",
+      "agency": null
+    },
+    {
+      "id": "R1-C8-8.2",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "compatibilidad_territorial",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita al titular presentar plano que relaciones el proyecto con el IPT y sus restricciones.",
+      "agency": null
+    },
+    {
+      "id": "R1-C9-9.1",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "planes_regionales",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "En el Capítulo 4 de la DIA, se descarta las relaciones del proyecto con Objetivos Estratégicos de la ERD señalando “De acuerdo a la tipología del Proyecto, no se evidencia una relación con el objetivo planteado”, sin argumentar tales aseveraciones. Al respecto se solicita ampliar la presentación…",
+      "agency": null
+    },
+    {
+      "id": "R1-C9-9.2",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "planes_regionales",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "En relación con el Compromiso Ambiental Voluntario 3 del capítulo 7 de la DIA - Plan de difusión a la comunidad de las actividades de la fase de construcción y cierre, se solicita completar lo indicado por Titular con la entrega de cartillas o folletos a los menos en los cuadrantes que rodean el…",
+      "agency": null
+    },
+    {
+      "id": "R1-C9-9.3",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "planes_regionales",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "En vista del Compromiso Ambiental Voluntario N°2 del Capítulo 7 de la DIA, sobre Contratación de mano de obra local, se le solicita al Titular especificar aproximadamente a cuantos puestos de trabajo son equivalentes un “mínimo de un 20% sobre el promedio de trabajadores” para cada una de sus…",
+      "agency": null
+    },
+    {
+      "id": "R1-C9-9.4",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "planes_regionales",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita al Titular suscribir como Compromiso Ambiental Voluntario, sostener con bomberos reuniones de coordinación a fin de evaluar potenciales riesgos, rutas de acceso, costos posibles, consecuencias y efectos de emergencias, a fin de incluir dichas recomendaciones en el “Plan de Emergencia y…",
+      "agency": null
+    },
+    {
+      "id": "R1-C9-9.5",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "planes_regionales",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita al titular que suscriba un Compromiso Ambiental Voluntario con bomberos al inicio de cada fase del proyecto, con el objetivo de coordinar posibles emergencias, establecer los puntos de accesos, puntos de evacuación del personal. Dicha coordinación se deberá certificar a través de un…",
+      "agency": null
+    },
+    {
+      "id": "R1-C9-9.6",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "planes_regionales",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Atendiendo a la modificación de la Ordenanza General de Urbanismo y Construcciones que fomenta la construcción de techos verdes que contemplen especies vegetales y/o paneles fotovoltaicos, se solicita al Titular evaluar la incorporación de este tipo de tratamiento, considerando que las macro…",
+      "agency": null
+    },
+    {
+      "id": "R1-C9-9.7",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "planes_regionales",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita al Titular suscribir como Compromiso Ambiental Voluntario un Proyecto Paisajístico aplicado en cierres, espacios comunes, accesos y estacionamientos incluyendo especies nativas en las zonas de áreas verdes, como por ejemplo Peumo (Cryptocarya alba), Quillay (Quillaja saponaria) y…",
+      "agency": null
+    },
+    {
+      "id": "R1-C9-9.8",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "planes_regionales",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Sobre el uso de agua durante la fase de operación se solicita aportar información de los siguientes puntos a fin de contar con antecedentes para definir el tipo de relación que se establece con el Objetivo Estratégico en cuestión: a. Se solicita al Titular aclarar que el sistema de enfriamiento del…",
+      "agency": null
+    },
+    {
+      "id": "R1-C9-9.9",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "planes_regionales",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita al Titular adoptar un Compromiso Ambiental Voluntario orientado a la acumulación de aguas lluvias, a través de la instalación de estanques y canales adecuados, para uso de riego de áreas verdes al interior del Proyecto. Objetivo Estratégico: Incentivar el uso de energías limpias",
+      "agency": null
+    },
+    {
+      "id": "R1-C9-9.10",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "planes_regionales",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se sugiere al Titular suscribir un Compromiso Ambiental Voluntario de Certificación de energía limpias, en el cual certificará que toda la energía consumida en su operación será suministrada 100% proveniente de energías renovables de acuerdo al Protocolo de Gases de Efecto Invernadero…",
+      "agency": null
+    },
+    {
+      "id": "R1-C9-9.11",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "planes_regionales",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "En relación a los compromisos voluntarios sugeridos en el presente ICSARA y que el titular decida acoger, se solicita consolidar y complementar la información referente a cada uno de ellos en el formato de la tabla 6.12 del presente ICSARA, con la finalidad de poder contar con un compromiso…",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-10.1",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.9.1.4"
+      ],
+      "outcome": null,
+      "summary": "En atención al almacenamiento de combustible, punto 1.9.1.4 de la DIA, se solicita al Titular un pronunciamiento respecto de implementar el monitoreo de niveles y calidad de las aguas subterráneas en Fase de Operación. Ello, a fin de conocer cómo evolucionan estas variables en el tiempo,…",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-10.2",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.10.3"
+      ],
+      "outcome": null,
+      "summary": "En atención a las actividades de desarme de la Fase de Cierre, punto 1.10.3 de la DIA, y en consideración a que se planifica un proyecto con almacenamiento de combustible en un área con acuífero somero, se solicita al Titular proponer compromiso voluntario, que al momento de efectuar el…",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-10.3",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita al titular, incluir como compromiso voluntario la utilización de maquinaria fuera de ruta Tier 4/Stage V, como se puede observar en la Tabla 10 Anexo 1.4 de la DIA. Además, presentar a la Superintendencia del Medio Ambiente, con copia a la Secretaría Regional del Medio Ambiente Región…",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-10.4",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita al titular considerar un compromiso voluntario que considere que el tránsito de camiones desde y hacia la obras se realice fuera del horario de mayor cogestión en la comuna.",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-10.5",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita al titular considerar un compromiso voluntario que considere que en sus instalaciones se implemente iluminación tipo led con el objetivo de disminuir el consumo energético.",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-10.6",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita al titular implementar compromiso voluntario asociado a las emisiones atmosféricas, que considere un plan de mediciones, monitoreos y homologación de mediciones que permitan corroborar las estimaciones presentadas en esta DIA. En caso de que las emisiones medidas sobrepasen las…",
+      "agency": null
+    },
+    {
+      "id": "R1-C10-10.7",
+      "round": 1,
+      "actuacion_row": 31,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "En relación a los compromisos voluntarios propuestos en la DIA y sugeridos en el presente ICSARA, se solicita consolidar y complementar la información referente a cada uno de ellos en el formato de la tabla 6.12 del presente ICSARA, con la finalidad de poder contar con un compromiso ambiental…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-1.1",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "De acuerdo a lo señalado en el punto 1.4 de la Adenda, no queda clara la cantidad de estacionamientos asociada al proyecto, por lo tanto, se solicita al titular presentar tabla con la cantidad de estacionamientos diferenciados por cada Data Center (estacionamientos Data Center SCL02 y…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-1.2",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "De acuerdo a señalado en la respuesta al punto 1.5 de la Adenda, con respecto a que el “cierre perimetral con malla raschel para evitar la dispersión de polvo”, se rectifica ya que el Titular se estaría refiriendo al “cierre perimetral para el área de acopio residuos industriales no peligrosos…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-1.3",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1#Anexo A-01"
+      ],
+      "outcome": "complement",
+      "summary": "En la Respuesta 1.7 de la Adenda el Titular declara: “Se aclara que la conexión de agua potable y alcantarillado de aguas servidas para las fases del Proyecto será suministrada por el propietario del centro de bodegaje Megaflex a través del contrato y acuerdo con la empresa sanitaria Aguas…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-1.4",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.1"
+      ],
+      "outcome": null,
+      "summary": "Con relación al punto 1.12 de la Adenda, el titular no da respuesta a lo consultado en la letra d) respecto al saneamiento de aguas lluvia, por lo tanto, se solicita al Titular adjuntar los antecedentes técnicos que se hagan cargo del contacto de aguas lluvias con combustible y el manejo que se…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-1.5",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.1"
+      ],
+      "outcome": null,
+      "summary": "De acuerdo con lo señalado en el punto 1.15 de la Adenda, se solicita al titular indicar la cantidad generada de residuos peligrosos en las fases de construcción y cierre del proyecto, en caso que anualmente se generen más de 12 toneladas de residuos tóxicos agudos o más de 12 toneladas de residuos…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-1.6",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.1",
+        "dia-cap1#Tabla 1-28"
+      ],
+      "outcome": null,
+      "summary": "De acuerdo con la respuesta al punto 1.18 de la Adenda, el titular sólo se refiere a los equipos de clima, y residuos peligrosos, estos últimos sin asociarlos a alguna actividad en específico. Al respecto, en la tabla 1-28 de la DIA el titular menciona por lo menos 9 actividades de mantención, a…",
+      "agency": null
+    },
+    {
+      "id": "R2-C2-2.1",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "En relación a la respuesta 2.5 de la Adenda, aclarar de qué año serán los grupos electrógenos (indicando cómo se asegurará esto), pues de esto depende que se cumplan los límites de emisión descritos en la Tabla VI-17 del DS 31/2016 del MMA (PPDA RM).",
+      "agency": null
+    },
+    {
+      "id": "R2-C2-2.2",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1#Anexo A-03"
+      ],
+      "outcome": null,
+      "summary": "Aclarar si las emisiones atmosféricas correspondientes al año 4 del proyecto, presentadas en la Tabla 33 del Informe de Emisiones Atmosféricas del Anexo A-03 de la Adenda, corresponden o no a las de toda la operación del proyecto, es decir, las del año 4 al 27.",
+      "agency": null
+    },
+    {
+      "id": "R2-C2-2.3",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Ampliar la presentación, adjuntando un nuevo Anexo de Emisiones de partículas y gases, que incorpore las observaciones antes señaladas, más un análisis actualizado de las emisiones de MP2,5 y MP10, así como sus equivalentes y precursores, conforme a lo estipulado en los artículos 63 y 64 del citado…",
+      "agency": null
+    },
+    {
+      "id": "R2-C2-2.4",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "En relación a la normativa aplicable se solicita actualizar la información conforme a la tabla 4.10 del presente ICSARA.",
+      "agency": null
+    },
+    {
+      "id": "R2-C3-3.1",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "pas",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.9",
+        "adenda1#Anexo A-01"
+      ],
+      "outcome": null,
+      "summary": "El certificado de factibilidad de los servicios sanitarios adjunto en el Anexo A-01 de la Adenda, señala que el terreno se encuentra parcialmente dentro del área de concesión de Aguas Manquehue, graficando en un croquis el límite de concesión, sin embargo, no queda claro si el sector donde se…",
+      "agency": null
+    },
+    {
+      "id": "R2-C3-3.2",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "pas",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#Figura 1-3",
+        "dia-cap3#Figura 3-5"
+      ],
+      "outcome": "complement",
+      "summary": "En la respuesta 3.2 de la Adenda, el Titular señala: “Se acoge observación. En la Figura 1-3 de la Adenda se presenta la red hidrográfica (canales cercanos al predio en que se localizará el Data Center SCL02-SCL03”. Al respecto, el Titular no declara los distanciamientos de los cauces respecto de…",
+      "agency": null
+    },
+    {
+      "id": "R2-C3-3.3",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "pas",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap3#3.3.3",
+        "dia-cap3#Figura 3-5",
+        "adenda1#Anexo A-05"
+      ],
+      "outcome": "complement",
+      "summary": "En la Respuesta 5.3 de la Adenda el Titular señala: “Se acoge observación. Se incorpora en la versión corregida de la Ficha Resumen adjunto en el Anexo A-05 de la Adenda, numeral Plan de prevención de contingencias y emergencias las medidas en caso de accidente/derrame que comprometa los recursos…",
+      "agency": null
+    },
+    {
+      "id": "R2-C3-3.4",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "pas",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "De acuerdo con la respuesta 5.14 de la Adenda, el titular señala “Según los resultados obtenidos de las modelaciones de tráfico y que se muestran en punto N°5.3 y 5.4, el aporte del proyecto tanto en la fase de operación como construcción es marginal en realización a los niveles de servicio…",
+      "agency": null
+    },
+    {
+      "id": "R2-C3-3.5",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "pas",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Finalmente, en relación a la información solicitada en este documento referido al área de influencia y a los antecedentes para complementar el descarte del art. 11 de la Ley 19.300, se solicita al titular actualizar los antecedentes de acuerdo al formato de la tabla 4.9 del presente ICSARA de…",
+      "agency": null
+    },
+    {
+      "id": "R2-C4-4.1",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Antecedentes IDENTIFICACIÓN DEL TITULAR Y REPRESENTANTE LEGAL Titular RUT Representante Legal RUT Domicilio Correo Electrónico ANTECEDENTES GENERALES DEL PROYECTO Nombre del Proyecto Descripción Breve Objetivo Tipología principal y secundaria Monto de la Inversión Gestión, acto o faena mínima que…",
+      "agency": null
+    },
+    {
+      "id": "R2-C4-4.2",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Partes, Obras y Acciones. Partes y obras del proyecto/ Fase de [Construcción/Operación/Cierre]. Nombre Descripción Carácter Fase [Parte/obra de carácter temporal, es aquella que sirve únicamente a la fase de construcción del proyecto y permanente son aquellas que sirven a la fase de operación o…",
+      "agency": null
+    },
+    {
+      "id": "R2-C4-4.3",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Cronología y Mano de obra Cronología de las fases del proyecto o actividad. Fase de [Construcción/Operación/Cierre]. Fecha estimada de inicio. Parte, obra o acción que establece el inicio. Fecha estimada de término. Parte, obra o acción que establece el término. Mano de obra Fases Número máximo de…",
+      "agency": null
+    },
+    {
+      "id": "R2-C4-4.4",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Suministros Suministros básicos/ Fase de [Construcción/Operación/Cierre]. Nombre Descripción [Suministro básico 1, por ejemplo energía, [Descripción de cómo se proveerá el suministro agua, u otros semejantes] básico 1, descripción breve] [Descripción de cómo se proveerá el suministro [Suministro…",
+      "agency": null
+    },
+    {
+      "id": "R2-C4-4.5",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Recursos naturales a extraer, explotar o utilizar Recursos naturales a extraer, explotar o utilizar/ Fase de [Construcción/Operación/Cierre]. Nombre Descripción [Texto descriptivo señalando si se contempla extracción, [Nombre del recurso 1] explotación o utilización del recurso natural renovable,…",
+      "agency": null
+    },
+    {
+      "id": "R2-C4-4.6",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Emisiones y Residuos Emisiones a la atmósfera/ Fase de [Construcción/Operación/Cierre]. Nombre Descripción [Emisión 1, indicar tasa de emisión, periodo de tiempo en que se [Emisión 1, por ejemplo generan las emisiones, relacionándola con la acción que la MP10, CO2, NH3, etc.] genera y con la parte…",
+      "agency": null
+    },
+    {
+      "id": "R2-C4-4.7",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Productos Generados y Actividades Mantención. Productos generados/ Fase(s) que corresponda Nombre Descripción [Describir y cuantificar el producto 1. Describir su forma de [Nombre del producto 1] manejo incluyendo el transporte considerado para su entrega y despacho.] [Describir y cuantificar el…",
+      "agency": null
+    },
+    {
+      "id": "R2-C4-4.8",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Planes Contingencia y Emergencias. Riesgo [Nombre de la situación de riesgo o contingencia 1/ Fase de [Construcción/Operación/Cierre]. Riesgo o contingencia [Nombre de la situación de riesgo o contingencia 1 y breve descripción.] Fase del proyecto a la que aplica [Fase de construcción, operación o…",
+      "agency": null
+    },
+    {
+      "id": "R2-C4-4.9",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Artículo 11 de la Ley 19.300 y Artículos del 5 al 10 del D.S. N° 40/2012 del MMA. Artículo 11 letra a) de la Ley 19.300 y Art. N° 5 del D.S. N° 40/2012 del MMA. Sobre la inexistencia de riesgo para la salud de la población, debido a la cantidad y calidad de efluentes, emisiones y residuos Impacto…",
+      "agency": null
+    },
+    {
+      "id": "R2-C4-4.10",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Normativas COMPONENTE/MATERIA: Norma Fase del Proyecto a la que aplica o en la que se dará cumplimiento Otros cuerpos legales [Identificación de otros cuerpos normativos asociados a la norma identificada.] Parte, obra, acción, emisión, residuo o sustancias a la que aplica Forma de cumplimiento…",
+      "agency": null
+    },
+    {
+      "id": "R2-C4-4.11",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Permisos Ambientales Sectoriales. Permiso [nombre del permiso 1] según se establece en el artículo [XXX] del Reglamento del SEIA Fase del proyecto a [Fase de construcción, operación y/o cierre.] la cual corresponde Parte, obra o acción […] a la que aplica Condiciones o [Incluir en caso de que…",
+      "agency": null
+    },
+    {
+      "id": "R2-C4-4.12",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Compromisos voluntarios Compromiso ambiental voluntario - [Nombre del compromiso voluntario 1] [Según letra d) del art. 19 del Reglamento del SEIA se podrá considerar los Impacto asociado [si que se hacen cargo de los impactos no significativos y los asociados a aplica] verificar que no se generan…",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-5.1",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap10#10.12"
+      ],
+      "outcome": null,
+      "summary": "Se solicita al titular, dado que acogió el compromiso en los puntos 10.5 y 10.6 de la Adenda, presentarlos en formato de la tabla 4.12 del presente ICSARA, pues este no se encontró en el punto 10.12 del Anexo 05 de la Adenda.",
+      "agency": null
+    },
+    {
+      "id": "R2-C6-6.1",
+      "round": 2,
+      "actuacion_row": 59,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap7#7.1",
+        "adenda1#Anexo A-01"
+      ],
+      "outcome": null,
+      "summary": "Sobre la respuesta a la consulta del punto 7.17 de la Adenda sobre el permiso de acceso a caletera San Martin, se informa al Titular que si bien menciona la existencia de permiso de acceso, el cual estaría en el Anexo A-01 de la Adenda, al revisar los antecedentes este no se encuentra adjunto. De…",
+      "agency": null
+    }
+  ],
+  "problems_coverage": {
+    "mined_rows": [
+      31,
+      59
+    ],
+    "not_mined_rows": [],
+    "level": "full",
+    "note": "Mined offline from the expediente's ICSARA PDFs (scripts/icsara_miner, HIF-85). detectable is always false: pre-filing detectability needs the filed DIA, which the miner does not read. kind is a keyword heuristic over each observation's own text; null when the text does not state it. agency attribution cross-references the expediente's pronouncement oficios; unattributable observations keep null. Known limitation: summaries strip e-mails but do not redact person names appearing mid-sentence in an observation's body; artifact review is required before any mined artifact is committed (ADR-0025).",
+    "unattributed": 125,
+    "unmined_reasons": {}
+  }
+}

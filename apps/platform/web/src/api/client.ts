@@ -135,3 +135,38 @@ export async function getProject(id: number): Promise<Project> {
   }
   return data;
 }
+
+export type SimilaresResult = components["schemas"]["SimilaresResultOut"];
+export type Similar = components["schemas"]["SimilarOut"];
+export type Expediente = components["schemas"]["ExpedientePackOut"];
+export type UnifiedHito = components["schemas"]["UnifiedHitoOut"];
+export type CatalogEntry = components["schemas"]["CatalogEntryOut"];
+export type Citation = components["schemas"]["CitationOut"];
+export type CitedNumber = components["schemas"]["CitedNumberOut"];
+export type Prediction = components["schemas"]["PredictionOut"];
+export type Coverage = components["schemas"]["CoverageOut"];
+
+// What the consulta form collects. Optional fields are absent from the query when empty.
+export interface SimilaresQuery {
+  lon: number;
+  lat: number;
+  letraTipologia: string;
+  comuna?: string;
+  inversionUs?: number;
+}
+
+export async function listSimilares(query: SimilaresQuery): Promise<SimilaresResult> {
+  const { data, error } = await api.GET("/api/similares", {
+    params: {
+      query: {
+        lon: query.lon,
+        lat: query.lat,
+        letra_tipologia: query.letraTipologia,
+        comuna: query.comuna ?? null,
+        inversion_us: query.inversionUs ?? null,
+      },
+    },
+  });
+  if (error) throw new Error("No se pudo cargar el informe de proyectos similares");
+  return data;
+}

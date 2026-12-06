@@ -7,6 +7,11 @@ variable "region" {
   default     = "us-east-1"
 }
 
+variable "project_tag" {
+  description = "Value of the Project tag on every resource this stack creates (provider default_tags). Filter by it in the AWS console and Cost Explorer."
+  type        = string
+  default     = "hackathon-infra-futuro"
+}
 variable "project" {
   description = "Prefix of every resource name (hif-...)."
   type        = string
@@ -248,4 +253,37 @@ variable "cognito_deletion_protection" {
   description = "Refuse to delete the user pool (deleting it deletes every account)."
   type        = bool
   default     = true
+}
+
+variable "auth_subdomain" {
+  description = "Cognito's sign-in domain is <auth_subdomain>.<domain_name> (Cognito custom domain, served from CloudFront)."
+  type        = string
+  default     = "auth"
+}
+
+variable "app_secrets" {
+  description = "Secrets the api containers read as env vars: env var name => secret name under the project prefix (hif/<name>). Each becomes a Secrets Manager secret created with a placeholder; set the value by hand (infra/app_secrets.tf). Names are the ones in .env.sample."
+  type        = map(string)
+  default = {
+    RESEND_API_KEY = "resend-api-key"
+    # Production only: the agents that run in the deployed code. Not in .env or Compose (development).
+    PLATFORM_VELUM_API_KEY = "velum-labs-api-key" # the name the code reads (HIF-109, platform_api.settings)
+  }
+}
+
+variable "extra_dns_records" {
+  description = "Extra records in the Route 53 zone, for example the SPF/DKIM/MX records Resend asks for to verify the sending domain. name is relative to domain_name (empty = the apex)."
+  type = list(object({
+    name    = string
+    type    = string
+    ttl     = optional(number, 300)
+    records = list(string)
+  }))
+  default = []
+}
+
+variable "notify_from_local_part" {
+  description = "Local part of the From address of notification e-mails: <notify_from_local_part>@<domain_name>. domain_name must be verified in Resend."
+  type        = string
+  default     = "notificaciones"
 }
