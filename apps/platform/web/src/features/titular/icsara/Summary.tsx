@@ -1,8 +1,8 @@
 import { QueryView } from "@hif/web/query";
 import { Button, Card, Skeleton, Stack, Text } from "@hif/web/ui";
 
-import { useIcsaras, type Case } from "../data";
-import { answeredCount, localAnswerStore } from "../draft";
+import { useIcsaras, useSavedAnswers, type Case, type Icsara } from "../data";
+import { answeredCount } from "../draft";
 import { LoadFailed, NotLoaded } from "./NotLoaded";
 import { issuedRounds, latestRoundFiled, pickRound } from "./rounds";
 
@@ -44,29 +44,34 @@ export function IcsaraSummary({ current, expedienteUrl = null, onAnswer }: Props
         if (icsara === undefined || icsara.observations.length === 0) {
           return <NotLoaded current={current} expedienteUrl={expedienteUrl} />;
         }
-        const ids = icsara.observations.map((o) => o.id);
-        const answered = answeredCount(localAnswerStore(current.id, icsara.id).load(), ids);
-        const filed = latestRoundFiled(current);
-        return (
-          <Card title={`Preguntas del SEA (ICSARA N° ${String(icsara.sequence)})`}>
-            <Stack gap={2}>
-              <Text>
-                {ids.length} observaciones cargadas · {answered} respondidas
-              </Text>
-              {icsara.answer_due_on && !filed && (
-                <Text tone="muted">Adenda vence el {day(icsara.answer_due_on)}</Text>
-              )}
-              <div>
-                <Button variant={filed ? "secondary" : "primary"} onClick={onAnswer}>
-                  {filed || current.mode === "replay"
-                    ? "Ver las preguntas del SEA"
-                    : "Ir a responder el ICSARA"}
-                </Button>
-              </div>
-            </Stack>
-          </Card>
-        );
+        return <Loaded current={current} icsara={icsara} onAnswer={onAnswer} />;
       }}
     </QueryView>
+  );
+}
+
+function Loaded({ current, icsara, onAnswer }: Omit<Props, "expedienteUrl"> & { icsara: Icsara }) {
+  const saved = useSavedAnswers(current.id, icsara.id);
+  const ids = icsara.observations.map((o) => o.id);
+  const filed = latestRoundFiled(current);
+  // The count waits for the server; a failed read leaves it out rather than say 0.
+  const answered =
+    saved.data === undefined ? "" : ` · ${String(answeredCount(saved.data, ids))} respondidas`;
+  return (
+    <Card title={`Preguntas del SEA (ICSARA N° ${String(icsara.sequence)})`}>
+      <Stack gap={2}>
+        <Text>{`${String(ids.length)} observaciones cargadas${answered}`}</Text>
+        {icsara.answer_due_on && !filed && (
+          <Text tone="muted">Adenda vence el {day(icsara.answer_due_on)}</Text>
+        )}
+        <div>
+          <Button variant={filed ? "secondary" : "primary"} onClick={onAnswer}>
+            {filed || current.mode === "replay"
+              ? "Ver las preguntas del SEA"
+              : "Ir a responder el ICSARA"}
+          </Button>
+        </div>
+      </Stack>
+    </Card>
   );
 }

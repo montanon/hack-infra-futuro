@@ -1,11 +1,12 @@
-import { Notice, Stack, Text, TextInput } from "@hif/web/ui";
+import { Button, Notice, Skeleton, Stack, Text, TextInput } from "@hif/web/ui";
 import { useMemo, useState } from "react";
 
-import { useFileAdenda, type Case, type Icsara } from "../data";
-import { answeredCount, localAnswerStore, useAnswers, type Answers } from "../draft";
+import { useFileAdenda, useIcsaraAnswers, type Case, type Icsara } from "../data";
+import { answeredCount, type Answers } from "../draft";
 import { ChapterNav } from "./ChapterNav";
 import { FilingBar } from "./FilingBar";
 import { ObservationList } from "./ObservationList";
+import { SaveStatus } from "./SaveStatus";
 import { PAGE_SIZE, chaptersOf, latestRoundFiled, select, type Filter, type View } from "./rounds";
 
 interface Props {
@@ -29,8 +30,12 @@ const FILTERS: { id: Filter; label: (pending: number, answered: number) => strin
 
 /** One ICSARA's observations to answer: chapters, filter, search, 25 a page, and the filing bar. */
 export function Workspace({ current, icsara, expedienteUrl }: Props) {
-  const store = useMemo(() => localAnswerStore(current.id, icsara.id), [current.id, icsara.id]);
-  const { answers, setAnswer } = useAnswers(store);
+  const replay = current.mode === "replay";
+  const { answers, setAnswer, state, retry, saved } = useIcsaraAnswers(
+    current.id,
+    icsara.id,
+    !replay
+  );
   const fileAdenda = useFileAdenda(current.id);
   const [view, setView] = useState<View>({ chapter: null, filter: "all", query: "" });
   const [page, setPage] = useState(1);
@@ -42,9 +47,9 @@ export function Workspace({ current, icsara, expedienteUrl }: Props) {
   const chapters = useMemo(() => chaptersOf(observations), [observations]);
   const allIds = useMemo(() => observations.map((o) => o.id), [observations]);
   const answered = answeredCount(answers, allIds);
-  const replay = current.mode === "replay";
   const filed = fileAdenda.data?.ok === true || latestRoundFiled(current);
-  const readOnly = replay || filed;
+  // Until the saved answers are read, typing could overwrite them unseen.
+  const readOnly = replay || filed || saved.data === undefined;
 
   const scope =
     view.chapter === null ? allIds : (chapters.find((c) => c.no === view.chapter)?.ids ?? []);
@@ -52,6 +57,8 @@ export function Workspace({ current, icsara, expedienteUrl }: Props) {
   const shown = useMemo(() => select(observations, view, seen), [observations, view, seen]);
   const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
   const onPage = Math.min(page, pages);
+
+  if (saved.isPending) return <Skeleton lines={3} label="Cargando tus respuestas" />;
 
   const change = (next: Partial<View>) => {
     setView({ ...view, ...next });
@@ -78,11 +85,30 @@ export function Workspace({ current, icsara, expedienteUrl }: Props) {
           <Text aria-live="polite">
             Respondiste {answered} de {allIds.length}
           </Text>
-          <Text tone="muted" size="sm">
-            Guardado en este navegador: tus respuestas siguen aquí si recargas la página.
-          </Text>
+          {!replay && (
+            <SaveStatus
+              state={state}
+              onRetry={() => {
+                void retry();
+              }}
+            />
+          )}
         </Stack>
       </Stack>
+      {saved.isError && (
+        <Notice tone="danger" title="No se pudieron cargar tus respuestas">
+          <p>Para no perder lo que ya guardaste, las respuestas quedan en solo lectura.</p>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              void saved.refetch();
+            }}
+          >
+            Reintentar
+          </Button>
+        </Notice>
+      )}
       {replay && (
         <Notice tone="info" title="Expediente real: solo lectura">
           <p>Puedes leer las observaciones que el SEA hizo en este caso, no responderlas.</p>

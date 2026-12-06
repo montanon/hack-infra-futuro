@@ -1,7 +1,7 @@
-// The titular's answers to an ICSARA, one per observation. No table stores them yet (HIF-142), so
-// the only AnswerStore today keeps them in this browser; a remote one can take its place later
-// behind the same interface. Filing the Adenda does not clear them: they are the record of what
-// was answered, and a new ICSARA is a new store (keyed by its id).
+// The titular's answers to an ICSARA, one per observation. They are saved on the server (HIF-213,
+// data.ts's useIcsaraAnswers); before that this browser kept them, and an old draft found here is
+// moved to the server once (then forgotten). Filing the Adenda does not clear them: they are the
+// record of what was answered, and a new ICSARA has its own (keyed by its id).
 import { useCallback, useMemo, useState } from "react";
 
 /** Answer text by observation id. */
@@ -16,7 +16,7 @@ export interface AnswerStore {
 const keyOf = (caseId: number, icsaraId: number) =>
   `hif.titular.adenda.${String(caseId)}.${String(icsaraId)}`;
 
-/** The answers to one case's ICSARA, kept in this browser's localStorage. */
+/** The answers to one case's ICSARA as this browser kept them before HIF-213 (localStorage). */
 export function localAnswerStore(caseId: number, icsaraId: number): AnswerStore {
   const key = keyOf(caseId, icsaraId);
   return {
@@ -43,6 +43,15 @@ export function localAnswerStore(caseId: number, icsaraId: number): AnswerStore 
       }
     },
   };
+}
+
+/** Forget the answers this browser kept for one case's ICSARA, once the server has them. */
+export function forgetLocalAnswers(caseId: number, icsaraId: number): void {
+  try {
+    window.localStorage.removeItem(keyOf(caseId, icsaraId));
+  } catch {
+    // storage blocked: nothing was kept there either
+  }
 }
 
 /** The answers in `store`, and a setter that saves each change there. */

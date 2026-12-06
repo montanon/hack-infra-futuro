@@ -1,6 +1,6 @@
 // The feature's data: the only file here that may call @/api (ADR-0021).
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@hif/web/query";
-import { useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   applyCaseEvent,
@@ -10,15 +10,20 @@ import {
   listCases,
   listCaseDocuments,
   listCaseIcsaras,
+  listIcsaraAnswers,
   newIdempotencyKey,
+  saveIcsaraAnswer,
   setFollowingCase,
   uploadCaseDocument,
   type Case,
   type CaseDocumentKind,
   type CaseSummary,
+  type IcsaraAnswer,
   type StepRejected,
 } from "@/api/client";
 import { getCaseParticipation } from "@/api/participation";
+
+import { forgetLocalAnswers, localAnswerStore, type Answers } from "./draft";
 
 export type { Case, CaseDocument, Icsara } from "@/api/client";
 
@@ -199,4 +204,117 @@ export function useTakeMove(caseId: number) {
       ]);
     },
   });
+}
+
+export const answersQuery = (caseId: number, icsaraId: number) =>
+  queryOptions({
+    queryKey: ["titular", "answers", caseId, icsaraId],
+    queryFn: () => listIcsaraAnswers(caseId, icsaraId),
+  });
+
+const byObservation = (list: IcsaraAnswer[]): Answers =>
+  Object.fromEntries(list.map((a) => [String(a.observation_id), a.text]));
+
+/** The answers saved on the server for one ICSARA, by observation id. */
+export function useSavedAnswers(caseId: number, icsaraId: number) {
+  return useQuery({ ...answersQuery(caseId, icsaraId), select: byObservation });
+}
+
+/** How long typing must pause before an answer is saved: one request per pause, not per key. */
+export const SAVE_DELAY_MS = 600;
+
+/** Where the typed answers stand: nothing typed yet, waiting or sending, all saved, or a failed save. */
+export type SaveState = "idle" | "saving" | "saved" | "error";
+
+/**
+ * One ICSARA's answers, saved on the server (HIF-213). Typing shows at once; each changed
+ * observation is sent a pause later. A failed save keeps the typed text, and the next change or
+ * `retry` sends it again; what is still unsent when the workspace closes is sent then. With
+ * `writable` false (a real expediente) nothing is sent. An answer this browser kept before
+ * HIF-213 that the server lacks is sent once, then the browser copy is forgotten.
+ */
+export function useIcsaraAnswers(caseId: number, icsaraId: number, writable: boolean) {
+  const client = useQueryClient();
+  const saved = useQuery(answersQuery(caseId, icsaraId));
+  const [typed, setTyped] = useState<Answers>({});
+  const [state, setState] = useState<SaveState>("idle");
+  const unsent = useRef(new Map<number, string>());
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const sending = useRef(false);
+  const oldDraft = useRef<"unread" | "sending" | "done">("unread");
+
+  const flush = useCallback(async () => {
+    clearTimeout(timer.current);
+    if (sending.current || unsent.current.size === 0) return;
+    sending.current = true;
+    setState("saving");
+    let failed = false;
+    for (const [id, text] of [...unsent.current]) {
+      try {
+        const list = await saveIcsaraAnswer(caseId, icsaraId, id, text);
+        // Typed again while this was on its way: the newer text stays to be sent.
+        if (unsent.current.get(id) === text) unsent.current.delete(id);
+        client.setQueryData(answersQuery(caseId, icsaraId).queryKey, list);
+      } catch {
+        failed = true;
+        break;
+      }
+    }
+    sending.current = false;
+    if (failed) {
+      setState("error");
+    } else if (unsent.current.size > 0) {
+      timer.current = setTimeout(() => void flush(), SAVE_DELAY_MS);
+    } else {
+      setState("saved");
+      if (oldDraft.current === "sending") {
+        forgetLocalAnswers(caseId, icsaraId);
+        oldDraft.current = "done";
+      }
+    }
+  }, [client, caseId, icsaraId]);
+
+  const setAnswer = useCallback(
+    (observationId: number, text: string) => {
+      setTyped((current) => ({ ...current, [String(observationId)]: text }));
+      if (!writable) return;
+      unsent.current.set(observationId, text);
+      setState("saving");
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => void flush(), SAVE_DELAY_MS);
+    },
+    [flush, writable]
+  );
+
+  // An answer the browser kept before HIF-213 and the server lacks: send it, once.
+  useEffect(() => {
+    if (!writable || saved.data === undefined || oldDraft.current !== "unread") return;
+    const onServer = new Set(saved.data.map((a) => String(a.observation_id)));
+    const missing = Object.entries(localAnswerStore(caseId, icsaraId).load()).filter(
+      ([id, text]) => text.trim() !== "" && !onServer.has(id)
+    );
+    if (missing.length === 0) {
+      forgetLocalAnswers(caseId, icsaraId);
+      oldDraft.current = "done";
+      return;
+    }
+    oldDraft.current = "sending";
+    setTyped((current) => ({ ...Object.fromEntries(missing), ...current }));
+    for (const [id, text] of missing) unsent.current.set(Number(id), text);
+    void flush();
+  }, [writable, saved.data, caseId, icsaraId, flush]);
+
+  // Closing the workspace mid-pause still sends what was typed.
+  useEffect(() => {
+    const pending = unsent.current;
+    return () => {
+      if (pending.size > 0) void flush();
+    };
+  }, [flush]);
+
+  const answers = useMemo(
+    () => ({ ...byObservation(saved.data ?? []), ...typed }),
+    [saved.data, typed]
+  );
+  return { answers, setAnswer, state, retry: flush, saved };
 }
