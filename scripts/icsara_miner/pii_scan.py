@@ -142,14 +142,6 @@ def redact_names(text: str, kinds: Collection[str] = HIGH_CONFIDENCE_KINDS) -> s
     return text
 
 
-def scan_file(path: Path) -> list[ArtifactFinding]:
-    """Findings of one committed-format ``problems/<id>.json`` artifact."""
-    artifact = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(artifact, dict):
-        raise TypeError(f"{path} does not contain a JSON object")
-    return scan_artifact(artifact)
-
-
 def main(argv: Sequence[str] | None = None) -> int:
     """Scan each artifact file; print masked findings per expediente; 1 if any exist."""
     parser = argparse.ArgumentParser(description="PII scan of mined problems artifacts (HIF-129)")
