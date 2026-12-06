@@ -42,7 +42,10 @@ services:
       start_period: 60s
 
   platform-web:
-    build: apps/platform/web
+    build:
+      # Context is the repo root: the build needs packages/map-data, outside the app's directory.
+      context: .
+      dockerfile: apps/platform/web/Dockerfile
     environment:
       API_UPSTREAM: platform-api:8000
     ports: ["127.0.0.1:${PLATFORM_WEB_PORT:-5173}:8080"]
