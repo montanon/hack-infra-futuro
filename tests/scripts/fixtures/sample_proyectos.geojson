@@ -30,6 +30,11 @@
       "type": "Feature",
       "geometry": { "type": "Point", "coordinates": [-75.6, -38.6] },
       "properties": { "id_expediente": 106, "nombre": "", "estilo": "" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-76.547776, -33.361024] },
+      "properties": { "id_expediente": 107, "nombre": "", "estilo": "diaApDot" }
     }
   ]
 }
