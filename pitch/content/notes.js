@@ -146,7 +146,7 @@ Pitch.data.notes = {
       "copy_es": {
         "subtitle_es": "El problema que resolvemos y cómo",
         "tag_es": "propuesta",
-        "before_es": "Hoy",
+        "before_es": "Sin Territoria",
         "after_es": "Con Territoria",
         "before_cap_es": "Cada uno con su versión. El expediente va y viene.",
         "shared_es": "Un solo expediente, tres miradas",
@@ -239,7 +239,7 @@ Pitch.data.notes = {
       "section_es": "Lo innovador",
       "copy_es": {
         "subtitle_es": "Lo que cambia para quien presenta un proyecto",
-        "before_es": "Hoy",
+        "before_es": "Sin Territoria",
         "after_es": "Con Territoria",
         "rows_es": [
           [

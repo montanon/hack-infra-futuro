@@ -18,8 +18,7 @@
       var ag1 = Pitch.fig("AG1");
       var title = U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.subtitle_es + "</small>" }, root);
       var hBefore = U.el("div", { class: "cmp-h", text: C.before_es, style: "left:620px;opacity:0" }, root);
-      var hAfter = U.el("div", { class: "cmp-h green", style: "left:1220px;opacity:0" }, root);
-      Pitch.brand(hAfter);
+      var hAfter = U.el("div", { class: "cmp-h green", text: C.after_es, style: "left:1220px;opacity:0" }, root);
       var rows = C.rows_es.map(function (r, i) {
         var top = Y0 + i * RH;
         return {

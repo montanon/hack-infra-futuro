@@ -1085,7 +1085,7 @@ Pitch.data.notes = {
       "copy_es": {
         "subtitle_es": "El problema que resolvemos y cómo",
         "tag_es": "propuesta",
-        "before_es": "Hoy",
+        "before_es": "Sin Territoria",
         "after_es": "Con Territoria",
         "before_cap_es": "Cada uno con su versión. El expediente va y viene.",
         "shared_es": "Un solo expediente, tres miradas",
@@ -1178,7 +1178,7 @@ Pitch.data.notes = {
       "section_es": "Lo innovador",
       "copy_es": {
         "subtitle_es": "Lo que cambia para quien presenta un proyecto",
-        "before_es": "Hoy",
+        "before_es": "Sin Territoria",
         "after_es": "Con Territoria",
         "rows_es": [
           [
@@ -2559,8 +2559,7 @@ Pitch.demos = {"version": 1, "scenes": []};
       var ag1 = Pitch.fig("AG1");
       var title = U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.subtitle_es + "</small>" }, root);
       var hBefore = U.el("div", { class: "cmp-h", text: C.before_es, style: "left:620px;opacity:0" }, root);
-      var hAfter = U.el("div", { class: "cmp-h green", style: "left:1220px;opacity:0" }, root);
-      Pitch.brand(hAfter);
+      var hAfter = U.el("div", { class: "cmp-h green", text: C.after_es, style: "left:1220px;opacity:0" }, root);
       var rows = C.rows_es.map(function (r, i) {
         var top = Y0 + i * RH;
         return {

@@ -27,7 +27,7 @@ Si el público se ríe con ella, ¡bien! Espera un segundo antes de seguir.
 
 ## En qué nos diferenciamos
 
-| | Hoy (el SEIA y su plataforma, el e-SEIA) | Territoria |
+| | Sin Territoria (hoy, con el SEIA y el e-SEIA) | Con Territoria |
 |---|---|---|
 | ¿Cuándo sabes qué corregir? | Después de ingresar, cuando llegan las observaciones: 53 días en el caso que medimos | Antes de ingresar, en menos de un minuto |
 | ¿Quién ve el expediente? | Cada actor, su propia versión | Todos, hasta la señora Juanita: el mismo expediente |
