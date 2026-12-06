@@ -198,10 +198,18 @@
         "type": "object"
       },
       "CaseEventIn": {
-        "description": "One step requested on a case. The guard facts are the server's: derived from the case and its\nhistory, never sent by the client (judge review J-25).",
+        "description": "One step requested on a case. The guard facts are the server's: derived from the case and its\nhistory, never sent by the client (judge review J-25). The one exception is ``declarations``: what\nthe actor states with this step when the law makes that statement the fact, such as the titular's\nsworn absence of art. 11 effects with ``file_dia`` (ADR-0037); anything else declared is a 422.",
         "properties": {
           "actor": {
             "$ref": "#/components/schemas/Actor"
+          },
+          "declarations": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Declarations",
+            "type": "array"
           },
           "event": {
             "$ref": "#/components/schemas/Event"
@@ -841,6 +849,13 @@
       },
       "EnabledEventOut": {
         "properties": {
+          "declarable": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Declarable",
+            "type": "array"
+          },
           "event": {
             "$ref": "#/components/schemas/Event"
           },
