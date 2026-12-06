@@ -7,7 +7,7 @@ It carries the provenance columns every imported table has: source, source_ref, 
 from datetime import UTC, datetime
 from typing import Any, ClassVar
 
-from geoalchemy2 import Geometry
+from geoalchemy2 import Geography, Geometry
 from sqlalchemy import Column, DateTime, MetaData, UniqueConstraint
 from sqlmodel import Field, SQLModel
 
@@ -69,3 +69,19 @@ class NaturalPkProbe(ProbeBase, table=True):
 class NaturalPkProbeRepository(BaseRepository[NaturalPkProbe]):
     model = NaturalPkProbe
     natural_key: ClassVar[tuple[str, ...]] = ("code",)
+
+
+class GeoProbe(ProbeBase, table=True):
+    """A geography point with a plain GiST index, the shape of expediente.location."""
+
+    __tablename__ = "geo_probe"
+
+    id: int | None = Field(default=None, primary_key=True)
+    name: str
+    quality: str = "surveyed"
+    location: Any = Field(default=None, sa_column=Column(Geography("POINT", srid=4326), nullable=False))
+
+
+class GeoProbeRepository(BaseRepository[GeoProbe]):
+    model = GeoProbe
+    geo_column: ClassVar[str | None] = "location"
