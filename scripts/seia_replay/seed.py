@@ -9,7 +9,7 @@ directly, under an idempotency key derived from the document, so a second run ta
 
 It also records the case's ICSARA rounds (from the dated record) and, where the corpus gold covers a round,
 its observations by key, chapter and number (titled where ``chapters.py`` has the round's table), with the
-SEA's text where the private submodule holds the round's document (``observation_text.py``).
+SEA's text where the private submodule holds the round's document, or its export does (``observation_text.py``).
 
 Kimal's two citizen-participation (PAC) windows, both closed, come from the corpus (``.agents/skills/corpus/
 seia/benchmark-kimal-lo-aguirre.md``, second-hand): sent to PAC on 2023-11-13, with no closing date in the
@@ -38,7 +38,7 @@ from platform_api.services import cases
 from platform_api.services import seia_fsm_gen as fsm
 from scripts.seia_replay.chapters import CHAPTER_TITLES
 from scripts.seia_replay.manifest import SANTIAGO, Doc, read_case
-from scripts.seia_replay.observation_text import OBSERVATION_TEXTS, fill_texts
+from scripts.seia_replay.observation_text import OBSERVATION_TEXTS, PRIVATE_TEXTS, fill_texts
 from scripts.seia_replay.replay import CASES, replay
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -316,6 +316,7 @@ def seed_case(
     fresh_simulation: bool = False,
     chapter_titles: Mapping[tuple[str, int], Mapping[str, str]] = CHAPTER_TITLES,
     observation_texts: Mapping[tuple[str, int], str] = OBSERVATION_TEXTS,
+    private_texts: Path = PRIVATE_TEXTS,
 ) -> SeedReport:
     """Replay ``expediente`` onto its stored replay case, inside the caller's transaction."""
     if expediente not in CASES:
@@ -345,7 +346,7 @@ def seed_case(
         icsara = _icsara(session, stored.id, sequence, doc)
         if (path := gold.get((expediente, sequence))) is not None:
             observations += _observations(session, icsara, path, chapter_titles.get((expediente, sequence), {}))
-        texts += fill_texts(session, icsara, data, observation_texts.get((expediente, sequence)))
+        texts += fill_texts(session, icsara, expediente, data=data, private=private_texts, sources=observation_texts)
     for window in windows.get(expediente, ()):
         _window(session, stored.id, window)
     demo = simulations.get(expediente)

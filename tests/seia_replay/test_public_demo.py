@@ -1,8 +1,11 @@
 """J-03: a public clone, with no data/seia, seeds Kimal and ST5 from the corpus alone, and demo-check passes it."""
 
 import csv
+import json
 from datetime import datetime, timedelta
+from pathlib import Path
 
+import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from sqlmodel import col
@@ -13,7 +16,7 @@ from platform_api.services.seia_fsm_gen import State
 from scripts.demo_check import counts
 from scripts.seia_replay.demos import DEMOS, PUBLIC_DEMOS, current_simulation, seed_public_demo
 from scripts.seia_replay.manifest import SANTIAGO
-from scripts.seia_replay.public import PUBLIC_ICSARAS
+from scripts.seia_replay.public import PUBLIC_ICSARAS, seed_public
 from scripts.seia_replay.seed import GOLD, KIMAL, MODE, SIMULATION_DAYS
 from tests.scripts.test_demo_check import _expediente as expediente
 from tests.scripts.test_demo_check import _import_case as import_case
@@ -97,3 +100,54 @@ def test_demo_check_passes_a_public_demo_with_no_territory(session: Session) -> 
     assert [c.what for c in found if not c.ok] == []
     assert not any(slug in c.what for c in found for slug in set(DEMOS) - set(PUBLIC_DEMOS))
     assert not any("replay case" in c.what for c in found)
+
+
+def _kimal_texts(session: Session, expediente_id: int) -> dict[str, str | None]:
+    [icsara] = session.scalars(select(Icsara).where(col(Icsara.expediente_id) == expediente_id)).all()
+    rows = session.scalars(select(Observation).where(col(Observation.icsara_id) == icsara.id)).all()
+    return {row.obs_key: row.text for row in rows}
+
+
+def _export(session: Session, path: Path, keys: set[str]) -> dict[str, str]:
+    """A synthetic export of Kimal's round 1, by number as the export writes it; obs_key -> number."""
+    query = select(col(Observation.obs_key), col(Observation.number)).where(col(Observation.obs_key).in_(keys))
+    numbers: dict[str, str] = dict(session.execute(query).all())
+    texts = {number: f"Texto sintético {number}" for number in numbers.values()}
+    path.write_text(json.dumps({"rounds": [{"seia_id": KIMAL, "sequence": 1, "key": "number", "texts": texts}]}))
+    return numbers
+
+
+def test_the_public_seed_fills_null_texts_from_the_private_export_on_an_already_seeded_database(
+    session: Session, tmp_path: Path
+) -> None:
+    real = store_demo_expedientes(session)["kimal"]
+    export = tmp_path / "icsara_text.json"
+    assert seed_public(session, KIMAL, today=TODAY, private_texts=export).texts == 0  # no export: a no-op
+    before = _kimal_texts(session, real.id)
+    assert set(before.values()) == {None}
+    kept = min(before)
+    session.scalars(select(Observation).where(col(Observation.obs_key) == kept)).one().text = "Ya cargado"
+    session.flush()
+    numbers = _export(session, export, set(before))
+
+    report = seed_public(session, KIMAL, today=TODAY, private_texts=export)
+    after = _kimal_texts(session, real.id)
+    assert set(after) == set(before)  # no row added
+    assert report.texts == len(before) - 1
+    assert after[kept] == "Ya cargado"
+    assert all(after[key] == f"Texto sintético {numbers[key]}" for key in after if key != kept)
+    assert seed_public(session, KIMAL, today=TODAY, private_texts=export).texts == 0
+
+
+def test_the_public_demos_command_fills_from_the_export_by_default(
+    session: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # seed_public.sh runs `demos --public`, which seeds each demo with seed_public_demo and the default export.
+    real = store_demo_expedientes(session)["kimal"]
+    export = tmp_path / "icsara_text.json"
+    monkeypatch.setattr(seed_public, "__kwdefaults__", {**(seed_public.__kwdefaults__ or {}), "private_texts": export})
+    seed_public_demo(session, "kimal", today=TODAY)
+    keys = set(_kimal_texts(session, real.id))
+    _export(session, export, keys)
+    assert seed_public_demo(session, "kimal", today=TODAY).texts == len(keys)
+    assert None not in _kimal_texts(session, real.id).values()
