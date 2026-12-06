@@ -24,6 +24,7 @@ from sqlmodel import col
 from hif_db.models import CaseEvent, Expediente, SeiaCase
 from hif_db.repositories import CaseAudienceQueries, CaseMember
 from platform_api.services import seia_fsm_gen as fsm
+from platform_api.services.case_facts import guard_facts
 from platform_api.services.cases import moves_from
 from platform_api.services.notifications.fanout import Action, Notice, project_name, reader_screen, write_notice
 from platform_api.services.notifications.labels import event_label, state_label
@@ -136,7 +137,8 @@ def _remind(session: Session, case: SeiaCase, expediente: Expediente, today: dat
     if left is None or threshold is None:
         return 0
     state = fsm.State(case.state)
-    moves = moves_from(state)
+    known = guard_facts(history, case.facts, on=today)
+    moves = moves_from(state, known, history)
     by_user: dict[int, list[CaseMember]] = {}
     for member in CaseAudienceQueries(session).members(case.id):
         by_user.setdefault(member.user_id, []).append(member)
