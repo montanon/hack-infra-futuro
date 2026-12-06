@@ -397,7 +397,9 @@ describe("ProjectFicha", () => {
         try {
           let done = 0;
           getExpediente.mockImplementation(() =>
-            Promise.resolve(withFetch({ status: "running", documents_total: 500, documents_done: done++ }))
+            Promise.resolve(
+              withFetch({ status: "running", documents_total: 500, documents_done: done++ })
+            )
           );
           renderFicha();
           await advance(5 * 60_000);
@@ -412,7 +414,9 @@ describe("ProjectFicha", () => {
         vi.useFakeTimers({ shouldAdvanceTime: true });
         try {
           getExpediente.mockClear();
-          getExpediente.mockResolvedValue(withFetch({ status: "running", documents_total: 10, documents_done: 2 }));
+          getExpediente.mockResolvedValue(
+            withFetch({ status: "running", documents_total: 10, documents_done: 2 })
+          );
           renderFicha();
           await advance(3 * 60_000 + 5_000);
           expect(await screen.findByText(STALLED_TEXT)).toBeVisible();
