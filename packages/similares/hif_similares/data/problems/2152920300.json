@@ -1,0 +1,654 @@
+{
+  "problems": [
+    {
+      "id": "R2-C1-001",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1#Anexo A-02"
+      ],
+      "outcome": "complement",
+      "summary": "En atención a la Respuesta 3 y 5.1 de la Adenda, se solicita al Titular actualizar la cartografía digital, en formato KMZ, del lugar de emplazamiento del Proyecto y de las partes y obras del Proyecto. Lo anterior, en atención a la incorporación de nuevas obras (como la planta de tratamiento de…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-002",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap10#10.3",
+        "adenda1#Anexo A-03"
+      ],
+      "outcome": "complement",
+      "summary": "Se solicita al Titular actualizar el cronograma que se presenta en el punto 10.3 del Anexo A-03 de la Adenda, considerando las observaciones del presente ICSARA, e incorporar las partes, obras y acciones relacionadas con la Planta de tratamiento de aguas servidas (PTAS) que se declara en la…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-003",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "En la Respuesta 5.1, 5.2, entre otras de la Adenda, el Titular declara que en la fase de construcción y cierre se utilizarán baños químicos, y la disposición de las aguas servidas se realizará por medio de camiones limpia fosas. Al respecto, se solicita al Titular aclarar el uso de camiones limpia…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-004",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "En la Respuesta 5.1, 5.2, entre otras de la Adenda, el Titular declara que en la fase de operación se implementará una planta de tratamiento de aguas servidas. Al respecto, se solicita al Titular considerar la citada planta de tratamiento como parte de las obras del Proyecto en la fase de operación…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-005",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap10#10.2",
+        "adenda1#Anexo A-03"
+      ],
+      "outcome": "complement",
+      "summary": "En el punto 10.2 del Anexo A-03 de la Adenda, en la descripción de la instalación de faenas, se indica que contará con “Doble fosa séptica”. Al respecto, se solicita al Titular aclarar y rectificar, según corresponda, lo anterior, en atención que en la Respuesta 5.1 de la Adenda, el Titular declara…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-006",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap1#1.9.6.1",
+        "adenda1#Anexo A-01"
+      ],
+      "outcome": "complement",
+      "summary": "En la Respuesta 5.1 de la Adenda, el Titular declara: “Se informa que, conforme a los requerimientos de consumo de agua para la fase de operación descritos más adelante, se rectifica la solución de suministro de agua potable y alcantarillado de aguas servidas presentado en el numeral 1.9.6.1 de la…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-007",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "En la Respuesta 7 de la Adenda, el Titular declara que: “Se rectifica lo declarado en la DIA del proyecto en relación con el suministro de energía, en el sentido de que la empresa concesionaria que otorgará dicho suministro será la empresa concesionaria Eléctrica Santa Teresa, en la medida que…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-008",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap10#10.11",
+        "adenda1#Anexo A-03"
+      ],
+      "outcome": null,
+      "summary": "En los contenidos técnicos y formales del PAS del artículo 138 del D.S. Nº40/2012, del MMA que se presenta en el punto 10.11 del Anexo A-03 de la Adenda, el Titular declara el uso de hipoclorito de sodio al 10% para la desinfección del efluente de la planta de tratamiento de aguas servidas. Al…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-009",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1#Anexo A-01",
+        "adenda1#Anexo A-04"
+      ],
+      "outcome": "complement",
+      "summary": "En los C.I.P adjuntos en el Anexo A-01 se establece que el área del Proyecto corresponde a un Área de Riesgo por Napa Freática (artículo 8.2.1.1 letra a.2 del PRMS), lo que implica un potencial afloramiento de napas (napas colgadas u otras), en la fase de construcción, fase de operación o en fase…",
+      "agency": null
+    },
+    {
+      "id": "R2-C1-010",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1#Anexo A-04"
+      ],
+      "outcome": "complement",
+      "summary": "En atención a lo declarado en la Respuesta 5.1 de la Adenda, se solicita al Titular actualizar el Plan de prevención de contingencias y de emergencias adjunto en el Anexo A- 03 y Anexo A-04 de la Adenda, eliminando los eventos asociadas al uso de fosa séptica en la fase de construcción y…",
+      "agency": null
+    },
+    {
+      "id": "R2-C2-011",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap10#10.10",
+        "adenda1#Anexo A-03"
+      ],
+      "outcome": "complement",
+      "summary": "En el punto 10.10 “Normativas” del Anexo A-03 de la Adenda, se hace mención al uso de una fosa séptica en la fase de construcción y el uso del sistema de alcantarillado público en la fase de operación y cierre (por ejemplo, el DFL Nº725/1968, del MINSAL, D.S. Nº50/2003 del MOP, D.S. Nº236/1926 del…",
+      "agency": null
+    },
+    {
+      "id": "R2-C2-012",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita al Titular actualizar o rectificar, según corresponda, el cumplimiento del D.F.L. Nº1.122 del Ministerio de Justicia, considerando las observaciones del presente ICSARA sobre el uso de agua subterránea. Emisiones atmosféricas",
+      "agency": null
+    },
+    {
+      "id": "R2-C2-013",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap4#4.3.8",
+        "dia-cap4#4.3.10",
+        "adenda1#Anexo A-05"
+      ],
+      "outcome": "complement",
+      "summary": "Respecto del informe de emisiones atmosféricas que se adjunta en el Anexo A-05 de la Adenda, y a objeto de acreditar que se encuentren debidamente identificadas las actividades asociadas al Proyecto y la cuantificación de sus emisiones, en función de determinar si corresponde compensar emisiones…",
+      "agency": null
+    },
+    {
+      "id": "R2-C2-014",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "En atención a que el Proyecto contempla una planta de tratamiento de aguas servidas en la fase de operación, se solicita al Titular actualizar, en caso que corresponda, la forma de cumplimiento del D.S. Nº144/1961, del MINSAL, por la emisión de olor de la citada planta, como la presentación de un…",
+      "agency": null
+    },
+    {
+      "id": "R2-C2-015",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "normativa",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap4#4.1",
+        "dia-cap6#6.2.3",
+        "adenda1#Anexo A-05"
+      ],
+      "outcome": "reiterated",
+      "summary": "En relación al informe de ruido y vibraciones adjunto en el Anexo A-05 de la Adenda, se tienen las siguientes observaciones: 15.1. En la Respuesta 35.2 de la Adenda, relacionada con la necesidad de incluir los sectores más cercanos al Proyecto, especialmente los ubicados en el sector oeste del…",
+      "agency": null
+    },
+    {
+      "id": "R2-C3-016",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "pas",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita al Titular evaluar la aplicabilidad del PAS del artículo 132 del D.S. Nº40/2012, del MMA, considerando las observaciones del presente ICSARA sobre la inspección arqueológica. En caso que corresponda, se deberá considerar la guía trámite del SEA del respectivo PAS y adjuntar la carta de…",
+      "agency": null
+    },
+    {
+      "id": "R2-C3-017",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "pas",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1#Anexo A-03"
+      ],
+      "outcome": null,
+      "summary": "En relación a la información referida a los sitios de almacenamiento de residuos peligrosos de la instalación de faena (fase de construcción) y operación del PAS 142 que se presentan en el Anexo A-03 e la Adenda, se hace presente al Titular que las citadas bodegas deberán estar construidas de…",
+      "agency": null
+    },
+    {
+      "id": "R2-C4-018",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "descripcion_proyecto",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap10#10.2",
+        "adenda1#Anexo A-03"
+      ],
+      "outcome": null,
+      "summary": "Se solicita actualizar la información de la fecha estimada e indicación de la parte, obra o acción que establezca el inicio y término de la fase de construcción y operación del Proyecto de la Ficha Resumen, acorde al formato presentado en el presente documento. Tabla Cronología de las fases del…",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-019",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "En atención a la Respuesta 5.1 de la Adenda, en que el Titular declara la modificación de la conexión al alcantarillado de aguas servidas en la fase de operación por una solución particular de planta de tratamiento de aguas servidas (PTAS) con drenes de infiltración, se solicita al Titular…",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-020",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "art11",
+      "kind": "missing_mandatory",
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap5#5.1.3",
+        "dia-cap10#10.3",
+        "dia-cap5#5.2.3",
+        "dia-cap6#6.1.2.1",
+        "adenda1#Anexo A-02",
+        "adenda1#Anexo A-03"
+      ],
+      "outcome": "complement",
+      "summary": "Respecto del informe de movilidad que se adjunta en el Anexo A-02 de la Adenda, se tienen las siguientes observaciones: 20.1. Se solicita al Titular adjuntar la versión definitiva del informe de movilidad adjunto en el Anexo A-02 de la Adenda, en atención que no contiene toda la información que se…",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-021",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1#Anexo A-05"
+      ],
+      "outcome": "complement",
+      "summary": "Si bien el Titular declara en la Respuesta 57 de la Adenda que realizó una nueva inspección visual, en el informe arqueológico adjunto en el Anexo A-05 de la Adenda se remite el informe de la prospección realizada en octubre de 2021, por lo que se desconoce el estado del sector sureste del área del…",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-022",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap10#10.9",
+        "adenda1#Anexo A-03"
+      ],
+      "outcome": null,
+      "summary": "Se solicita actualizar el análisis del artículo 5 del D.S. Nº 40/2012, del MMA, que se presenta en el punto 10.9 del Anexo A-03 de la Adenda, considerando las observaciones del presente ICSARA sobre las emisiones atmosféricas, ruido y vibraciones. Para lo anterior, se deberá considerar lo señalado…",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-023",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita al Titular presentar los antecedentes que justifiquen que el Proyecto no genera o presenta riesgo para la salud de la población, de acuerdo a lo establecido en el artículo 5 del D.S. Nº40/2012, del MMA, por la emisión de olor durante la operación de la planta de tratamiento de aguas…",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-024",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap3#3.1"
+      ],
+      "outcome": "complement",
+      "summary": "En la Respuesta 61 de la Adenda, el Titular declara que: “La componente suelo no se relaciona con el Proyecto, de todos modos, se realiza un análisis y caracterización para su comprobación.”. Al respecto, se solicita al Titular aclarar lo anterior, y presentar los antecedentes que permitan…",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-025",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "Se solicita al Titular actualizar el análisis del literal b) del artículo 6 del D.S. Nº40/2012, del MMA, que se presenta en la Respuesta 62 de la Adenda, considerando que el plan de rescate y relocalización no le es aplicable, por lo tanto presentar los antecedentes para descartar afectación del…",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-026",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "adenda1#Anexo A-02"
+      ],
+      "outcome": "complement",
+      "summary": "En la Respuesta 52.3 de la Adenda, el Titular declara: “Se declara que el recurso hídrico subterráneo proviene de derechos de aprovechamiento de aguas, otorgados mediante Res. DGA N°294, del 5 de octubre de 2006, con un caudal aprobado de 15 L/s, de los cuales sólo 2,05 L/s están actualmente en…",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-027",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "En atención a las consultas del presente ICSARA sobre el recurso hídrico, se solicita al Titular profundizar la justificación de si el Proyecto genera o presenta los efectos adversos significativos sobre la cantidad y calidad del recurso agua, según lo establecido en el artículo 6° del D.S.…",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-028",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "Se solicita al Titular actualizar el análisis de la letra b) del artículo 7 del D.S. Nº40/2012, del MMA, que se presentan en la Respuesta 66 y 67 de la Adenda, considerando las observaciones del presente ICSARA sobre el informe de movilidad adjunto en el Anexo A- 05 de la Adenda.",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-029",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap10#10.9",
+        "adenda1#Anexo A-03"
+      ],
+      "outcome": null,
+      "summary": "Se solicita al Titular actualizar el análisis de la letra d) del artículo 7 del D.S. Nº40/2012, del MMA, que se presenta en el punto 10.9 del Anexo A-03 de la Adenda, considerando las observaciones del presente ICSARA sobre la emisión de olor. Para lo anterior se deberá considerar la “Guía para la…",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-030",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap4#4.2",
+        "adenda1#Anexo A-05"
+      ],
+      "outcome": null,
+      "summary": "En la Tabla V-14 de la Adenda, el Titular declara que “No existe en el área de influencia atributos de valor paisajístico”, sin embargo, en el punto 4.2 del informe de la calidad de paisaje adjunto en el Anexo A-05 de la Adenda, el Titular declara que: “Por lo tanto, ya que al menos uno de los…",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-031",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita al Titular ampliar y rectificar el análisis de la letra b) del artículo 9 del D.S. Nº40/2012, del MMA, que se presenta en la Tabla V-14 de la Adenda, considerando la duración o la magnitud en que se alteren atributos de una zona con valor paisajístico.",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-032",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita al Titular ampliar la Tabla V-14 “Análisis de los eventuales efectos, características y circunstancias del artículo 11 de la Ley y del artículo 9 del RSEIA” de la Adenda, y justificar que el Proyecto no generará una alteración significativa del valor turístico de una zona. Artículo 10…",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-033",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita al Titular actualizar el análisis del artículo 10 del D.S. Nº40/2012, del MMA que se presenta presentado en la Tabla V-15 de la Adenda, considerando los resultados de la nueva inspección visual solicitado en el presente ICSARA.",
+      "agency": null
+    },
+    {
+      "id": "R2-C5-034",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "art11",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Se solicita al Titular rectificar el análisis de la letra b) del artículo 10 del D.S. Nº40/2012, del MMA, considerando la magnitud en que se modifique o deteriore en forma permanente construcciones, lugares o sitios que, por sus características constructivas, por su antigüedad, por su valor…",
+      "agency": null
+    },
+    {
+      "id": "R2-C6-035",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "ficha_resumen",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "En consideración a lo declarado en la DIA y la Adenda, “Ficha Resumen” y a lo establecido en el artículo 19, letra f) del D.S. N° 40/2012, del MMA, el Titular deberá actualizar los antecedentes presentados en virtud de las observaciones del presente ICSARA para todas las fases del Proyecto,…",
+      "agency": null
+    },
+    {
+      "id": "R2-C7-036",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Téngase presente que el Titular no podrá hacer uso de aguas afloradas sin contar con los derechos de aprovechamiento respectivos autorizados por la DGA.",
+      "agency": null
+    },
+    {
+      "id": "R2-C7-037",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "En atención al contenido de la Respuesta 52.8 a) y 81 de la Adenda, se aclara al Titular que lo observado no corresponde a una consulta, sino que se refiere a una puesta en conocimiento de una condición del acuífero a ser considerada. Lo informado cumple con el objetivo además, de aplicar el…",
+      "agency": null
+    },
+    {
+      "id": "R2-C7-038",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "En relación a la Respuesta 83 de la Adenda, téngase presente lo señalado por el SAG, RMS, en su oficio ORD. Nº335/2022, de fecha 14 de marzo de 2022: “Con respecto al Permiso Ambiental Sectorial 146 solicitado por el Titular, este Servicio indica que en este caso no corresponde, toda vez que la…",
+      "agency": null
+    },
+    {
+      "id": "R2-C7-039",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "De acuerdo a lo informado por el Titular en la Respuesta 39 de la Adenda, la planta de tratamiento de aguas servidas en la fase de operación generará 2,83 Kg/día de lodos, por lo cual, no le aplica el permiso ambiental sectorial del artículo 126 del D.S. Nº40/2012, del MMA. Sin embargo, téngase…",
+      "agency": null
+    },
+    {
+      "id": "R2-C7-040",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "En la Respuesta 85 de la Adenda, se solicita al Titular ampliar e indicar la dimensión de los elementos que se utilizarán en el Proyecto. Lo anterior, para verificar la eventual aplicación de la Resolución Nº1/95, del MTT y el DFL Nº1/09, del MTT, las cuales establecen en su contenido disposiciones…",
+      "agency": null
+    },
+    {
+      "id": "R2-C8-041",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "planes_regionales",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "Respecto del análisis de la relación del Proyecto con la Estrategia Regional de Desarrollo 2012 — 2021, de la Región Metropolitana de Santiago (en adelante “ERD”), que se presenta en la Respuesta 95 de la Adenda, se tienen las siguientes observaciones: 41.1. Se reitera observación 95.3 del ICSARA,…",
+      "agency": null
+    },
+    {
+      "id": "R2-C9-042",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "otras",
+      "kind": "missing_mandatory",
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "En la Respuesta 96.1 de la Adenda, el Titular declara que: “En la presente adenda se detalló en la Tabla I-3 de la Adenda. Identificación de las partes y obras del Proyecto de la epata 1 y 2 del Proyecto, a su vez en la descripción de proyecto de la DIA. Respecto a la superficie del proyecto, la…",
+      "agency": null
+    },
+    {
+      "id": "R2-C9-043",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "otras",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "En relación a la Respuesta 96.2 y 96.4 de la Adenda, téngase presente que el Titular deberá ingresar al SEIA la Etapa 2 del Proyecto antes de empezar la fase de construcción de dicha etapa.",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-044",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "En relación al compromiso ambiental voluntario “Plan de difusión a la comunidad de las actividades de la construcción y cierre”, se solicita al Titular ampliar el objetivo del citado compromiso, incluyendo la fase de cierre del Proyecto.",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-045",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Respecto del compromiso ambiental voluntario “Monitoreo de aguas subterráneas” que se presenta en la Tabla XI-4 de la Adenda, en la oportunidad de implementación, el Titular declara que: “Calidad de aguas subterráneas, durante la fase de operación del proyecto. La que será realizad en solo un año…",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-046",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": null,
+      "summary": "Respecto a la Tabla VII-3 “CAV Monitoreo arqueológico y/o paleontológico” de la Adenda, se aclara al Titular que el monitoreo solicitado es sobre el componente arqueológico y no paleontológico, por lo que debe ser realizado por un arqueólogo/a o licenciado/a en arqueología. Además, se aclara al…",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-047",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [],
+      "outcome": "complement",
+      "summary": "En la Respuesta 83 de la Adenda, el Titular declara que: “Se indica a la autoridad, que se realizó una nueva campaña en terreno en época de primavera, donde aumentó la riqueza de reptiles en el área de influencia del Proyecto, todas ellas en categoría de conservación “Preocupación Menor (LC)” y…",
+      "agency": null
+    },
+    {
+      "id": "R2-C10-048",
+      "round": 2,
+      "actuacion_row": 56,
+      "theme": "compromisos_voluntarios",
+      "kind": null,
+      "detectable": false,
+      "evidence_refs": [
+        "dia-cap10#10.12",
+        "adenda1#Anexo A-03"
+      ],
+      "outcome": "reiterated",
+      "summary": "Se reitera la observación 100 del ICSARA, y se solicita al Titular considerar como parte de los indicadores de cumplimiento de los compromisos ambientales voluntarios que se presentan en el punto 10.12 del Anexo A-03 de la Adenda, y para los nuevos compromisos ambientales voluntarios, en caso que…",
+      "agency": null
+    }
+  ],
+  "problems_coverage": {
+    "mined_rows": [
+      56
+    ],
+    "not_mined_rows": [
+      33
+    ],
+    "level": "partial",
+    "note": "Mined offline from the expediente's ICSARA PDFs (scripts/icsara_miner, HIF-85). detectable is always false: pre-filing detectability needs the filed DIA, which the miner does not read. kind is a keyword heuristic over each observation's own text; null when the text does not state it. agency attribution cross-references the expediente's pronouncement oficios; unattributable observations keep null. Known limitation: summaries strip e-mails but do not redact person names appearing mid-sentence in an observation's body; artifact review is required before any mined artifact is committed (ADR-0025).",
+    "unattributed": 48,
+    "unmined_reasons": {
+      "33": "no PDF downloaded for this actuación"
+    }
+  }
+}
