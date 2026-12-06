@@ -1,6 +1,6 @@
 # Procedure and deadlines (with diagrams)
-- Sources: https://www.sea.gob.cl/evaluacion-de-impacto-ambiental/cual-es-el-proceso-de-evaluacion-de-impacto-ambiental (diagrams https://www.sea.gob.cl/sites/default/files/imce/3.1.png and https://www.sea.gob.cl/sites/default/files/imce/3.1v2.png), Ley 19.300 arts. 9 bis-19 bis and 25 septies via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (BCN version 2026-10-17, in force 2026-11-01), DS 40/2012 arts. 12-19, 23, 31-70 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21)
-- Last verified: 2026-12-05
+- Sources: https://www.sea.gob.cl/evaluacion-de-impacto-ambiental/cual-es-el-proceso-de-evaluacion-de-impacto-ambiental (diagrams https://www.sea.gob.cl/sites/default/files/imce/3.1.png and https://www.sea.gob.cl/sites/default/files/imce/3.1v2.png), Ley 19.300 arts. 9 bis-19 bis and 25 septies via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (BCN version 2026-10-17, in force 2026-11-01), DS 40/2012 arts. 12-19, 23, 31-70 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21), pointer to agency-reports.md (RSEIA arts. 24, 38, 44, 50; Ley 19.300 art. 81 a; Ley 19.880 art. 38), read 2026-12-06
+- Last verified: 2026-12-06
 - Confidence: official
 
 All Reglamento deadlines are **días hábiles** (RSEIA art. 23). The deadlines in both SEA
@@ -99,6 +99,10 @@ flowchart TD
 | Agencies sign off (visación) on the ICE | — | 4 días (art. 44) |
 | Decision blocked by a missing sectoral permit: agency required to issue it | 10 días, else deemed granted (Ley art. 18; RSEIA art. 58) | 15 días, else deemed granted (Ley art. 15; RSEIA art. 46) |
 | RCA issued after the qualification vote | 10 días (art. 59) | 10 días (art. 59) |
+
+An agency that misses its term is **not** deemed to have reported favourably: the SEA goes on
+without the report and does not consider a late one; the visación is not a veto. Details and
+articles: `agency-reports.md`.
 
 **Not in docs:** a fixed number of days for the proponent's Adenda. The SEA sets it, and the
 evaluation clock is suspended meanwhile (RSEIA arts. 38, 41, 50, 53).

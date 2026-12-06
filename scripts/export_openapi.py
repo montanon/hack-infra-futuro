@@ -14,7 +14,7 @@ from fastapi import FastAPI
 from platform_api.main import create_app as create_platform_app
 
 ROOT = Path(__file__).resolve().parents[1]
-APPS: dict[str, Callable[[], FastAPI]] = {"platform": create_platform_app}
+APPS: dict[str, Callable[[], FastAPI]] = {"platform": lambda: create_platform_app(worker=False)}
 
 
 def main() -> int:

@@ -9,7 +9,9 @@ from sqlalchemy.orm import Session
 
 from hif_db.service import DatabaseService, get_db, read_session
 from hif_db.session import get_session
+from platform_api.api.auth import get_authenticator
 from platform_api.main import create_app
+from platform_api.services.auth import DevAuthenticator
 
 
 class SessionBoundService(DatabaseService):
@@ -27,8 +29,10 @@ class SessionBoundService(DatabaseService):
 
 @pytest.fixture
 def client(session: Session) -> Iterator[TestClient]:
-    app = create_app()
+    app = create_app(worker=False)
     app.dependency_overrides[get_session] = lambda: session
+    # Route tests are not about authentication: they run as the dev user (ADR-0029; test_auth.py covers it).
+    app.dependency_overrides[get_authenticator] = lambda: DevAuthenticator(email="dev@localhost")
     app.dependency_overrides[read_session] = lambda: session
     app.dependency_overrides[get_db] = lambda: SessionBoundService(session)
     with TestClient(app) as c:
