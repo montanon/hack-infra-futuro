@@ -4,7 +4,8 @@ A gold label never overwrites a fact, and a finding never overwrites a gold labe
 chapters, labels and locators only: SEA's observation text stays in the private submodule. Nothing here is
 updated in place once written: a re-annotation is a new ``gold_set`` version and a re-score a new
 ``run_score``. ``checker_run`` is a run's result; the work of producing it (leases, retries, checkpoints)
-is ``checker_run_attempt``. Composite foreign keys make the joins provable: a match ties a finding of the
+is ``checker_run_attempt``, and each model response an attempt requests is a ``model_response`` stored under
+its ``response_id`` (HIF-233). Composite foreign keys make the joins provable: a match ties a finding of the
 scored run to an item of the scored gold set, and a run's input ties a file to the blob its parse read.
 """
 
@@ -27,7 +28,7 @@ from sqlalchemy import (
     column,
     func,
 )
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlmodel import Field
 
 from hif_db.models._base import Timestamped, fk_field, hex_sha256, id_field, jsonb_field, one_of
@@ -42,7 +43,23 @@ PASSES = ("agreed", "adjudicated")
 LINK_RELATIONS = ("attributed_to", "parent_observation", "answered_by", "matches_observation")
 LINK_TARGETS = ("organization", "observation", "document", "gold_item")
 LINK_STRENGTHS = ("exact", "partial")
-RUN_STATUSES = ("queued", "running", "succeeded", "failed")
+RUN_STATUSES = ("queued", "running", "succeeded", "failed", "cancelled")
+ATTEMPT_ERRORS = (
+    "budget_exceeded",
+    "run_timeout",
+    "invalid_output",
+    "model_unavailable",
+    "lease_expired",
+    "input_unavailable",
+    "internal_error",
+    "released",
+    "cancelled",
+)
+"""Why an attempt ended without success: the evaluator's error codes, then two end reasons that are not errors
+(``released``: a deploy handed the run back without spending an attempt; ``cancelled``: its run was cancelled)."""
+RESPONSE_STATUSES = ("queued", "in_progress", "completed", "failed", "cancelled", "incomplete")
+"""A Responses API response's ``status``, as OpenAI reports it."""
+DEFAULT_TOKEN_BUDGET = 3_000_000  # per run, summed over every response of every attempt (HIF-219)
 MAX_REFS = 5  # scripts/benchmark/findings.py
 
 
@@ -51,8 +68,10 @@ def _bigint(*, index: bool = True) -> Any:
     return Field(sa_type=BigInteger, index=index)
 
 
-def _leading_fk(target: str) -> Any:
+def _leading_fk(target: str, *, nullable: bool = False) -> Any:
     """A foreign key that leads a unique key or composite index, which serves as its index."""
+    if nullable:
+        return Field(default=None, foreign_key=target, ondelete="RESTRICT", sa_type=BigInteger, nullable=True)
     return Field(foreign_key=target, ondelete="RESTRICT", sa_type=BigInteger)
 
 
@@ -179,20 +198,26 @@ class Checker(Timestamped, table=True):
 
 
 class CheckerRun(Timestamped, table=True):
-    """One run of a checker on an expediente: its result, status and final totals. Its attempts do the work."""
+    """One run of a checker on an expediente, or on a project not yet filed: its result, status and final totals.
+    It belongs to exactly one of the two; a filed project's run names the expediente, which names the project.
+    Its attempts do the work, within ``token_budget`` tokens in all."""
 
     __tablename__ = "checker_run"
     __table_args__ = (
         one_of("status", RUN_STATUSES, "status"),
         hex_sha256("findings_sha256"),
         CheckConstraint("(status = 'succeeded') = (findings_sha256 IS NOT NULL)", name="findings_iff_succeeded"),
+        CheckConstraint("num_nonnulls(project_id, expediente_id) = 1", name="one_owner"),
+        CheckConstraint("token_budget > 0", name="token_budget_positive"),
         *_non_negative("cost_usd", "tokens_in", "tokens_out"),
         Index(None, "expediente_id", "created_at"),
+        Index(None, "project_id", "created_at"),
     )
 
     id: int = id_field()  # set by the database at flush; never read before
     checker_id: int = fk_field("checker.id")
-    expediente_id: int = _leading_fk("expediente.id")
+    expediente_id: int | None = _leading_fk("expediente.id", nullable=True)
+    project_id: int | None = _leading_fk("project.id", nullable=True)  # a project evaluated before filing
     case_id: int | None = fk_field("seia_case.id", nullable=True)  # the kernel case it ran inside, if any
     model: str = Field(max_length=100)
     params: dict[str, Any] = jsonb_field()
@@ -203,6 +228,12 @@ class CheckerRun(Timestamped, table=True):
     )
     tokens_in: int = _counter(BigInteger)
     tokens_out: int = _counter(BigInteger)
+    token_budget: int = Field(
+        default=DEFAULT_TOKEN_BUDGET,
+        sa_type=BigInteger,
+        sa_column_kwargs={"server_default": str(DEFAULT_TOKEN_BUDGET), "nullable": False},
+    )
+    summary: str | None = Field(default=None, sa_type=Text, nullable=True)  # the evaluation's 2-3 sentence synthesis
 
 
 class CheckerRunAttempt(Timestamped, table=True):
@@ -215,6 +246,8 @@ class CheckerRunAttempt(Timestamped, table=True):
         CheckConstraint("lease_until > started_at", name="lease_after_start"),
         CheckConstraint("finished_at IS NULL OR finished_at >= started_at", name="finished_after_start"),
         CheckConstraint("error IS NULL OR finished_at IS NOT NULL", name="error_only_when_finished"),
+        one_of("error", ATTEMPT_ERRORS, "error"),
+        CheckConstraint("lease_owner <> ''", name="lease_owner_non_empty"),
         *_non_negative("tokens_in", "tokens_out"),
         Index(
             "uq_checker_run_attempt_unfinished",
@@ -228,12 +261,41 @@ class CheckerRunAttempt(Timestamped, table=True):
     checker_run_id: int = _leading_fk("checker_run.id")
     attempt_no: int = Field(sa_type=SmallInteger)
     lease_until: datetime = Field(sa_type=DateTime(timezone=True))
+    lease_owner: str = Field(max_length=100)  # the worker holding the lease (hostname-pid)
     tokens_in: int = _counter(BigInteger)
     tokens_out: int = _counter(BigInteger)
     checkpoint: dict[str, Any] = jsonb_field()  # where a retry resumes
     started_at: datetime = _timestamptz(nullable=False)
     finished_at: datetime | None = _timestamptz(nullable=True)  # null while it runs
-    error: str | None = Field(default=None, sa_type=Text, nullable=True)  # exception class, never document text
+    error: str | None = Field(default=None, sa_type=Text, nullable=True)  # one of ATTEMPT_ERRORS
+
+
+class ModelResponse(Timestamped, table=True):
+    """One Responses API response (background mode), stored under its ``response_id`` and tied to the attempt
+    that requested it. ``history`` resumes the poll after a restart; ``response`` is the model's answer, set
+    exactly when it completed. A ``response_id`` is stored once, so its tokens count once in the run's budget."""
+
+    __tablename__ = "model_response"
+    __table_args__ = (
+        UniqueConstraint("response_id"),
+        CheckConstraint("response_id <> ''", name="response_id_non_empty"),
+        one_of("status", RESPONSE_STATUSES, "status"),
+        CheckConstraint("(status = 'completed') = (response IS NOT NULL)", name="response_iff_completed"),
+        *_non_negative("tokens_in", "tokens_out"),
+    )
+
+    id: int = id_field()  # set by the database at flush; never read before
+    checker_run_attempt_id: int = fk_field("checker_run_attempt.id")
+    response_id: str = Field(max_length=100)  # OpenAI's id: resp_...
+    status: str = Field(default="queued", max_length=12, sa_column_kwargs={"server_default": "queued"})
+    tokens_in: int = _counter(BigInteger)
+    tokens_out: int = _counter(BigInteger)
+    history: list[Any] | None = Field(
+        default=None, sa_type=JSONB(none_as_null=True), nullable=True
+    )  # messages that resume the poll
+    response: list[Any] | None = Field(
+        default=None, sa_type=JSONB(none_as_null=True), nullable=True
+    )  # the model's response messages
 
 
 class CheckerRunInput(Timestamped, table=True):

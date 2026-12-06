@@ -24,6 +24,7 @@ from hif_db.models import (
     GoldItem,
     GoldLink,
     GoldSet,
+    ModelResponse,
     Project,
     RunScore,
 )
@@ -176,22 +177,81 @@ def test_checker_run_status_needs_findings_hash_only_when_succeeded(
     rejects(session, Checker(slug="seia-evaluator", version="1", description="Dup"))
 
 
+def _attempt(run: CheckerRun, no: int, **kw: Any) -> CheckerRunAttempt:
+    values: dict[str, Any] = {
+        "checker_run_id": run.id,
+        "attempt_no": no,
+        "started_at": NOW,
+        "lease_until": NOW + timedelta(minutes=5),
+        "lease_owner": "worker-1",
+    } | kw
+    return CheckerRunAttempt(**values)
+
+
 def test_one_unfinished_attempt_holds_the_lease(session: Session, checker_run: CheckerRun) -> None:
     def attempt(no: int, **kw: Any) -> CheckerRunAttempt:
-        return CheckerRunAttempt(
-            checker_run_id=checker_run.id, attempt_no=no, started_at=NOW, lease_until=NOW + timedelta(minutes=5), **kw
-        )
+        return _attempt(checker_run, no, **kw)
 
     first = saved(session, attempt(1))
     rejects(session, attempt(2))  # the first still holds the lease
     first.finished_at = NOW + timedelta(minutes=1)
-    first.error = "TimeoutError"
+    first.error = "run_timeout"
     session.flush()
     saved(session, attempt(2))
     rejects(session, attempt(2))  # NK (checker_run_id, attempt_no)
     rejects(session, attempt(0))
     rejects(session, attempt(3, finished_at=NOW - timedelta(minutes=1)))
     rejects(session, attempt(4, error="unfinished but failed"))
+
+
+def test_checker_run_belongs_to_one_owner(session: Session, checker_run: CheckerRun, expediente: Expediente) -> None:
+    pre_filing = saved(
+        session, CheckerRun(checker_id=checker_run.checker_id, project_id=expediente.project_id, model="m")
+    )
+    assert pre_filing.expediente_id is None
+    both: dict[str, Any] = {"project_id": expediente.project_id, "expediente_id": expediente.id}
+    rejects(session, CheckerRun(checker_id=checker_run.checker_id, model="m", **both))
+    rejects(session, CheckerRun(checker_id=checker_run.checker_id, model="m"))  # no owner
+
+
+def test_checker_run_cancelled_budget_and_summary(session: Session, checker_run: CheckerRun) -> None:
+    session.refresh(checker_run)
+    assert checker_run.token_budget == 3_000_000  # the server default
+    checker_run.status = "cancelled"
+    checker_run.summary = "Synthetic two-sentence synthesis."
+    session.flush()
+    base: dict[str, Any] = {"checker_id": checker_run.checker_id, "expediente_id": checker_run.expediente_id}
+    rejects(session, CheckerRun(**base, model="m", token_budget=-1))
+    rejects(session, CheckerRun(**base, model="m", token_budget=0))
+
+
+def test_attempt_records_its_lease_owner_and_a_known_error(session: Session, checker_run: CheckerRun) -> None:
+    done = {"finished_at": NOW + timedelta(minutes=1)}
+    saved(session, _attempt(checker_run, 1, error="budget_exceeded", **done))
+    saved(session, _attempt(checker_run, 2, error="released", **done))
+    rejects(session, _attempt(checker_run, 3, error="TimeoutError", **done))  # not an evaluator code
+    rejects(session, _attempt(checker_run, 3, lease_owner=""))
+    rejects(session, _attempt(checker_run, 3, lease_owner=None))
+
+
+def test_model_response_is_stored_once_under_its_response_id(session: Session, checker_run: CheckerRun) -> None:
+    owner = saved(session, _attempt(checker_run, 1))
+
+    def response(response_id: str = "resp_1", **kw: Any) -> ModelResponse:
+        return ModelResponse(checker_run_attempt_id=owner.id, response_id=response_id, **kw)
+
+    pending = saved(session, response(history=[{"kind": "request"}]))
+    assert pending.status == "queued"
+    pending.status, pending.response = "completed", [{"kind": "response"}]
+    pending.tokens_in, pending.tokens_out = 251_000, 16_400
+    session.flush()
+    rejects(session, response())  # response_id duplicated
+    rejects(session, response(""))
+    rejects(session, response("resp_2", status="done"))
+    rejects(session, response("resp_3", status="completed"))  # completed with no response
+    rejects(session, response("resp_4", response=[{"kind": "response"}]))  # a response before it completed
+    rejects(session, response("resp_5", tokens_in=-1))
+    rejects(session, ModelResponse(checker_run_attempt_id=owner.id + 1000, response_id="resp_6"))  # no attempt
 
 
 def test_finding_refs_one_to_five_and_kind(session: Session, checker_run: CheckerRun) -> None:
