@@ -40,7 +40,9 @@ export function MapScreen() {
       {map !== null ? (
         <ProjectOverlay map={map} projects={projects} onSelect={setSelection} />
       ) : null}
-      {map !== null ? <SimilaresConsulta map={map} load={loadSimilares} /> : null}
+      {map !== null ? (
+        <SimilaresConsulta map={map} load={loadSimilares} onConsulta={close} />
+      ) : null}
       {/* One project opens its e-SEIA ficha; a project from another origin has none and opens its
           detail; a hexagon of many keeps the card. */}
       {selection.kind === "project" && selection.project.seiaId !== null ? (

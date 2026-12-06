@@ -104,7 +104,8 @@ export interface paths {
     /**
      * Apply Case Event
      * @description Take one kernel step on the case; a retry with the same idempotency key returns the first
-     *     outcome. A system-only actor (the clock) fails validation (422).
+     *     outcome. A system-only actor (the clock) fails validation (422). The actor must be one the caller's
+     *     role group allows (403 otherwise; judge review J-08).
      */
     post: operations["applyCaseEvent"];
     delete?: never;
@@ -529,13 +530,12 @@ export interface components {
     };
     /**
      * CaseEventIn
-     * @description One step requested on a case. ``facts`` add to the case's standing guard facts for this step.
+     * @description One step requested on a case. The guard facts are the server's: derived from the case and its
+     *     history, never sent by the client (judge review J-25).
      */
     CaseEventIn: {
       actor: components["schemas"]["Actor"];
       event: components["schemas"]["Event"];
-      /** Facts */
-      facts?: string[];
       /** Idempotency Key */
       idempotency_key: string;
     };
@@ -1715,7 +1715,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description The account has no verified e-mail */
+      /** @description The caller's role group may not act as this actor */
       403: {
         headers: {
           [name: string]: unknown;

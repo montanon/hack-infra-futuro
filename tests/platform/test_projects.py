@@ -249,3 +249,25 @@ def test_an_offshore_point_is_left_off_the_map_and_counted(
 )
 def test_a_malformed_box_is_422(client: TestClient, params: dict[str, float]) -> None:
     assert client.get("/api/map/projects", params={**BOX, **params}).status_code == 422
+
+
+def test_the_map_is_gzipped_when_the_client_accepts_it(client: TestClient, session: Session) -> None:
+    projects = [Project(key=f"seia:{n}", name=f"Proyecto comprimible {n}") for n in range(100, 160)]
+    session.add_all(projects)
+    session.flush()
+    for n, project in enumerate(projects):
+        _expediente(session, project, 100 + n, dlat=n * 0.001, filed=date(2022, 1, 1))
+
+    plain = client.get("/api/map/projects", params=BOX, headers={"Accept-Encoding": "identity"})
+    gzipped = client.get("/api/map/projects", params=BOX, headers={"Accept-Encoding": "gzip"})
+
+    assert "content-encoding" not in plain.headers
+    assert gzipped.headers["content-encoding"] == "gzip"
+    assert gzipped.json() == plain.json()  # the client decodes it to the same body
+    assert len(plain.json()["projects"]) == len(projects)
+    assert gzipped.num_bytes_downloaded * 3 < plain.num_bytes_downloaded
+
+
+def test_a_small_response_is_not_gzipped(client: TestClient) -> None:
+    response = client.get("/api/health", headers={"Accept-Encoding": "gzip"})
+    assert "content-encoding" not in response.headers

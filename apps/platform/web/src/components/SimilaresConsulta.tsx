@@ -23,6 +23,8 @@ interface Props {
   /** The map view's own map: the consulta listens on it, it never builds one. */
   map: MaplibreMap;
   load: (query: SimilaresQuery) => Promise<SimilaresResult>;
+  /** Called when a consulta starts, so the screen can clear what would cover the report. */
+  onConsulta?: () => void;
 }
 
 function formatPoint(point: Point): string {
@@ -38,7 +40,7 @@ function formatPoint(point: Point): string {
  * selector there; choosing again redoes the consulta. The report renders beside the point,
  * over the same map the user double-clicked.
  */
-export function SimilaresConsulta({ map, load }: Props) {
+export function SimilaresConsulta({ map, load, onConsulta }: Props) {
   // The open selector: the point the user double-clicked, or null when no consulta is being
   // prepared. Transient by design — outside the double-click the combobox takes no space.
   const [picker, setPicker] = useState<Point | null>(null);
@@ -49,6 +51,9 @@ export function SimilaresConsulta({ map, load }: Props) {
 
   // The loader and the live picker are read through refs so neither re-attaches a listener.
   const loadRef = useRef(load);
+  const onConsultaRef = useRef(onConsulta);
+  // The last consulta run, so "Reintentar" repeats it after a failure (J-21).
+  const lastRef = useRef<{ point: Point; tipologia: Tipologia } | null>(null);
   const pickerRef = useRef<Point | null>(null);
   const markerRef = useRef<Marker | null>(null);
   // Token of the latest consulta: a slow earlier response never overwrites a newer point,
@@ -56,6 +61,7 @@ export function SimilaresConsulta({ map, load }: Props) {
   const requestRef = useRef(0);
   useEffect(() => {
     loadRef.current = load;
+    onConsultaRef.current = onConsulta;
     pickerRef.current = picker;
   });
 
@@ -74,6 +80,7 @@ export function SimilaresConsulta({ map, load }: Props) {
     requestRef.current += 1;
     setPicker(null);
     setConsulta({ kind: "idle" });
+    lastRef.current = null;
     markerRef.current?.remove();
     markerRef.current = null;
     clearSimilaresResult(map);
@@ -102,6 +109,8 @@ export function SimilaresConsulta({ map, load }: Props) {
     if (picker === null) return;
     const point = picker;
     setPicker(null);
+    // The report takes the right edge: whatever else sits there gives way (release review).
+    onConsultaRef.current?.();
     // Only a validated consulta marks the map: the marked point is always the queried one.
     const existing = markerRef.current;
     if (existing === null) {
@@ -109,6 +118,12 @@ export function SimilaresConsulta({ map, load }: Props) {
     } else {
       existing.setLngLat(point);
     }
+    run(point, tipologia);
+  };
+
+  // Runs the consulta for a point; also what "Reintentar" calls after a failure (J-21).
+  const run = (point: Point, tipologia: Tipologia) => {
+    lastRef.current = { point, tipologia };
     const token = ++requestRef.current;
     setConsulta({ kind: "loading", point });
     // try/catch around everything, never `.then(ok, err)`: a throw inside the success path
@@ -186,6 +201,16 @@ export function SimilaresConsulta({ map, load }: Props) {
           {consulta.kind === "error" && (
             <>
               <p role="alert">{consulta.message}</p>
+              <button
+                type="button"
+                className="similares-consulta__clear"
+                onClick={() => {
+                  const last = lastRef.current;
+                  if (last !== null) run(last.point, last.tipologia);
+                }}
+              >
+                Reintentar
+              </button>
               <p className="similares-consulta__hint">
                 Doble clic en el mapa para reintentar en otro punto.
               </p>

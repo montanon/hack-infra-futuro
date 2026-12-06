@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getExpediente, getProject, listCases, listMapProjects } from "./client";
+import { getExpediente, getProject, listCases, listMapProjects, listSimilares } from "./client";
 
 // openapi-fetch keeps the fetch it finds when the client is created, so the stub goes in first.
 const fetch = vi.hoisted(() => {
@@ -126,6 +126,16 @@ describe("listCases", () => {
     answer(500, {});
     await expect(listCases({ actor: "titular" })).rejects.toThrow(
       "No se pudieron cargar los casos."
+    );
+  });
+});
+
+describe("listSimilares", () => {
+  it("turns a failure with an empty body into an error, not an empty report (J-21)", async () => {
+    fetch.mockImplementationOnce(() => Promise.resolve(new Response("", { status: 502 })));
+
+    await expect(listSimilares({ lon: -70.6, lat: -33.4, letraTipologia: "x.1" })).rejects.toThrow(
+      "No se pudo cargar el informe de proyectos similares"
     );
   });
 });

@@ -141,7 +141,12 @@ def test_a_step_tells_each_role_what_to_do_and_everyone_else_what_happened(sessi
     sma = got[world.sma.id]
     assert sma.title == "Parque Eólico Sur: admitido a trámite"
     assert "Lo que puedes hacer" not in sma.body
-    assert {n.action_url for n in got.values()} == {f"/casos/{world.case.id}"}
+    # Each link opens the case on the reader's own screen, in the app and from the email.
+    case = world.case.id
+    assert got[world.titular.id].action_url == f"/?screen=titular&caso={case}"
+    assert got[world.follower.id].action_url == f"/?screen=vecino&caso={case}"
+    assert got[world.agency.id].action_url == f"/?screen=evaluador&caso={case}"
+    assert got[world.sma.id].action_url == f"/?screen=evaluador&caso={case}"
     assert all(n.case_event_id is not None for n in got.values())
 
 

@@ -122,6 +122,25 @@ describe("MapScreen as the consulta's input", () => {
     expect(marker?.lngLat).toEqual({ lng: -70.9, lat: -33.1 });
     expect(map.doubleClickZoom.disabled).toBe(true);
   });
+
+  it("closes the project selection when a consulta starts, so the card never covers the report", async () => {
+    const map = renderReady();
+    const handlers = vi.mocked(createProjectLayers).mock.lastCall?.[3];
+    if (handlers?.onSelect === undefined) throw new Error("expected the overlay to pass onSelect");
+    const { onSelect } = handlers;
+    act(() => {
+      onSelect({ kind: "cluster", count: 2, projects: [] });
+    });
+    expect(screen.getByRole("article", { name: "Zona con varios proyectos" })).toBeInTheDocument();
+
+    act(() => {
+      map.emit("dblclick", { lngLat: { lng: -70.9, lat: -33.1 } });
+    });
+    chooseDatacenter();
+
+    expect(await screen.findByText("Proyectos similares")).toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: "Zona con varios proyectos" })).toBeNull();
+  });
 });
 
 const PROJECT: Project = {
@@ -194,7 +213,7 @@ describe("MapScreen picking a project", () => {
     expect(screen.queryByLabelText("Detalle del proyecto")).toBeNull();
   });
 
-  it("closes the ficha back to the empty hint", async () => {
+  it("closes the ficha, leaving no empty card over the map's controls (J-19)", async () => {
     renderWithQuery(<MapScreen />);
     const map = lastMap();
     act(() => {
@@ -208,9 +227,7 @@ describe("MapScreen picking a project", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
 
     expect(screen.queryByRole("region", { name: "Ficha del proyecto" })).toBeNull();
-    expect(
-      screen.getByText(/Selecciona un proyecto en el mapa para ver su ficha/)
-    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cerrar" })).toBeNull();
   });
 
   it("a hexagon bin still opens its outcome breakdown, never a ficha", () => {

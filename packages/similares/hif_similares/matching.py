@@ -320,12 +320,12 @@ def _effective_widened(subject: Subject, widened: tuple[str, ...]) -> tuple[str,
 
 
 def _coverage_note(subject: Subject, stage: int, matched: int) -> str:
-    note = f"matched {matched} candidate(s) at stage {stage}"
+    note = f"{matched} proyecto(s) comparable(s) en la etapa {stage}"
     if subject.id_expediente is None:  # a query subject: declare the geography in use (HIF-170)
         if subject.comuna is not None or subject.region is not None:
-            note += "; geography: comuna/region of the queried point, distance breaks score ties"
+            note += "; geografía: comuna/región del punto consultado, la distancia desempata el puntaje"
         elif subject.lon is not None and subject.lat is not None:
-            note += "; geography: distance bands around the queried point (no comuna/region to filter on)"
+            note += "; geografía: bandas de distancia alrededor del punto consultado (sin comuna/región para filtrar)"
     return note
 
 
@@ -349,7 +349,7 @@ def find_similars(
             stage=best_stage,
             widened=_effective_widened(subject, best_widened),
             considered=len(candidates),
-            note="no comparable project in the inventory",
+            note="ningún proyecto comparable en el inventario",
         )
 
     scored = [score_candidate(subject, candidate) for candidate in best_matches]

@@ -65,7 +65,7 @@ export function SimilaresTable({ similars, onHoverSimilar, onSelectSimilar }: Pr
               >
                 {similar.estado ?? OUTCOME_LABELS.unknown}
               </span>
-              <span className="similar-score" style={chip} title="Score">
+              <span className="similar-score" style={chip} title="Puntaje">
                 {similar.score}
               </span>
             </div>

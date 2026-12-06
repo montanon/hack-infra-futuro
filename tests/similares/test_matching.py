@@ -176,7 +176,7 @@ def test_a_subject_with_no_comparable_project_comes_back_empty_with_a_reason(
     subject_row = make_project(letra_tipologia="zz.9", via="EIA", comunas="Taltal", region="II")
     similars, coverage = find_similars(session, subject_from_expediente(session, str(subject_row.seia_id)))
     assert similars == ()
-    assert coverage.note == "no comparable project in the inventory"
+    assert coverage.note == "ningún proyecto comparable en el inventario"
 
 
 def test_a_query_subject_matches_without_any_expediente_row(
@@ -299,7 +299,7 @@ def test_a_query_coverage_never_claims_geography_the_subject_lacks(
     _similars, coverage = find_similars(session, subject)
     assert "comuna" not in coverage.widened
     assert "region" not in coverage.widened
-    assert "distance" in coverage.note
+    assert "distancia" in coverage.note
 
 
 def test_missing_dimensions_score_zero_not_a_crash(session: Session, make_project: Callable[..., Expediente]) -> None:

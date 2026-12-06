@@ -159,21 +159,13 @@
         "type": "object"
       },
       "CaseEventIn": {
-        "description": "One step requested on a case. ``facts`` add to the case's standing guard facts for this step.",
+        "description": "One step requested on a case. The guard facts are the server's: derived from the case and its\nhistory, never sent by the client (judge review J-25).",
         "properties": {
           "actor": {
             "$ref": "#/components/schemas/Actor"
           },
           "event": {
             "$ref": "#/components/schemas/Event"
-          },
-          "facts": {
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 50,
-            "title": "Facts",
-            "type": "array"
           },
           "idempotency_key": {
             "maxLength": 200,
@@ -2904,7 +2896,7 @@
     },
     "/api/cases/{case_id}/events": {
       "post": {
-        "description": "Take one kernel step on the case; a retry with the same idempotency key returns the first\noutcome. A system-only actor (the clock) fails validation (422).",
+        "description": "Take one kernel step on the case; a retry with the same idempotency key returns the first\noutcome. A system-only actor (the clock) fails validation (422). The actor must be one the caller's\nrole group allows (403 otherwise; judge review J-08).",
         "operationId": "applyCaseEvent",
         "parameters": [
           {
@@ -2942,7 +2934,7 @@
             "description": "No valid Cognito access token"
           },
           "403": {
-            "description": "The account has no verified e-mail"
+            "description": "The caller's role group may not act as this actor"
           },
           "404": {
             "description": "No such case"

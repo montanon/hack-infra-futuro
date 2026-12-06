@@ -24,7 +24,7 @@ def log(*events: str) -> list[CaseEvent]:
 
 
 def sea_may_close_pac(history: list[CaseEvent], facts: frozenset[str]) -> bool:
-    known = cases.guard_facts(history, facts)
+    known = cases.guard_facts(history, facts, on=cases.legal_day(None))
     rows = [e for e in cases.enabled_events(S.ADENDA_REVIEW, A.SEA, known) if e.event is E.CLOSE_PAC]
     return [r.missing_guards for r in rows] == [()]
 
@@ -48,7 +48,7 @@ def test_the_kernel_refuses_close_pac_without_an_open_pac() -> None:
 
 
 def test_a_caller_cannot_assert_pac_open() -> None:
-    assert "pac_open" not in cases.guard_facts(log("close_pac"), EIA | {"pac_open"})
+    assert "pac_open" not in cases.guard_facts(log("close_pac"), EIA | {"pac_open"}, on=cases.legal_day(None))
 
 
 ENGLISH = re.compile(r"\b(the|norms|silent|state|fix|start|court|ruling|compliance|programme|phase)\b")
@@ -60,7 +60,7 @@ def test_every_legal_source_is_a_citation_with_no_english_note() -> None:
 
 
 def offered(history: list[CaseEvent], facts: frozenset[str]) -> list[fsm.Event]:
-    known = cases.guard_facts(history, facts)
+    known = cases.guard_facts(history, facts, on=cases.legal_day(None))
     return [e.event for e in cases.offered_events(S.ADENDA_REVIEW, A.SEA, known)]
 
 

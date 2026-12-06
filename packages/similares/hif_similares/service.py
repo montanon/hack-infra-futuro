@@ -57,7 +57,7 @@ def _empty_prediction(reason: str) -> Prediction:
         icsara_rounds=None,
         problemas_esperados=(),
         outcome_prevalence=(),
-        note=f"no prediction: {reason}",
+        note=f"sin predicción: {reason}",
     )
 
 
@@ -70,7 +70,7 @@ def _empty_result(match_coverage: MatchCoverage | None = None) -> SimilaresResul
         sin_problemas=(),
         nota=match_coverage.note if match_coverage is not None else "",
     )
-    reason = coverage.nota or "no similar projects found for the subject"
+    reason = coverage.nota or "no se encontraron proyectos similares"
     return SimilaresResult(
         similars=(), timeline=(), catalog=(), prediction=_empty_prediction(reason), coverage=coverage
     )

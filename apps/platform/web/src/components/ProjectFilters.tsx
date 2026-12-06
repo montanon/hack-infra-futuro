@@ -139,7 +139,8 @@ export function ProjectFilters({
               step={1}
               value={from}
               onChange={(event) => {
-                onYears([Number(event.target.value), to]);
+                // Clamped: the ends never cross, so the range never empties the map (J-26).
+                onYears([Math.min(Number(event.target.value), to), to]);
               }}
             />
           </label>
@@ -152,7 +153,7 @@ export function ProjectFilters({
               step={1}
               value={to}
               onChange={(event) => {
-                onYears([from, Number(event.target.value)]);
+                onYears([from, Math.max(Number(event.target.value), from)]);
               }}
             />
           </label>

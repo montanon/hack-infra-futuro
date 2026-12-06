@@ -172,3 +172,23 @@ describe("ProjectFilters — collapse", () => {
     window.sessionStorage.clear();
   });
 });
+
+describe("ProjectFilters — year range (J-26)", () => {
+  it("never lets 'Desde' pass 'Hasta': the range is clamped, so it cannot cross", () => {
+    const onYears = vi.fn();
+    render(<ProjectFilters {...props({ years: [2000, 2010], onYears })} />);
+
+    fireEvent.change(screen.getByRole("slider", { name: /Desde/ }), { target: { value: "2020" } });
+
+    expect(onYears).toHaveBeenLastCalledWith([2010, 2010]);
+  });
+
+  it("never lets 'Hasta' fall below 'Desde'", () => {
+    const onYears = vi.fn();
+    render(<ProjectFilters {...props({ years: [2000, 2010], onYears })} />);
+
+    fireEvent.change(screen.getByRole("slider", { name: /Hasta/ }), { target: { value: "1995" } });
+
+    expect(onYears).toHaveBeenLastCalledWith([2000, 2000]);
+  });
+});

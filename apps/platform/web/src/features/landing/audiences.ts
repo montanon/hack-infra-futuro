@@ -33,10 +33,10 @@ export const AUDIENCES: Audience[] = [
     name: "Agentes de gobierno",
     role: "Evaluadores y servicios",
     moment: "Durante la evaluación",
-    summary: "Revisa el expediente con un agente que no se salta nada.",
+    summary: "Avanza el expediente solo por los pasos que la ley permite.",
     points: [
-      "Inconsistencias y faltas de información señaladas en el expediente.",
-      "Borradores de observaciones, cada uno con su fuente.",
+      "Los pasos posibles en cada etapa, cada uno con su artículo.",
+      "El ICSARA y la Adenda del titular en un mismo caso.",
       "La misma vista que el titular: una sola versión de los hechos.",
     ],
   },
@@ -49,8 +49,8 @@ export const AUDIENCES: Audience[] = [
     summary: "Entiende qué se quiere construir cerca de ti, y opina con base.",
     points: [
       "Los proyectos de tu comuna en un mapa.",
-      "El expediente explicado en lenguaje simple.",
-      "Observaciones con fundamento técnico, dentro del plazo de participación.",
+      "En qué etapa está el proyecto y qué ya pasó.",
+      "Observaciones, mientras la participación ciudadana está abierta.",
     ],
   },
 ];

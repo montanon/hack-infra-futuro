@@ -171,12 +171,12 @@ AuthConfigOut = Annotated[CognitoAuthConfig | DevAuthConfig | DisabledAuthConfig
 
 
 class CaseEventIn(BaseModel):
-    """One step requested on a case. ``facts`` add to the case's standing guard facts for this step."""
+    """One step requested on a case. The guard facts are the server's: derived from the case and its
+    history, never sent by the client (judge review J-25)."""
 
     event: Event
     actor: Actor
     idempotency_key: str = Field(min_length=1, max_length=200)
-    facts: list[str] = Field(default_factory=list, max_length=50)
 
     @field_validator("actor")
     @classmethod

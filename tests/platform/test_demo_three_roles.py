@@ -97,7 +97,7 @@ def _views_agree(client: TestClient, session: Session, case_id: int, state: str)
     """Every role sees ``state`` and one history; each its own kernel moves, judged on the facts the kernel
     judges on now: the standing ones plus those derived from the history (``cases.guard_facts``: pac_open,
     participation_closed), which the view lists too. The shared history."""
-    judged = sorted(cases.guard_facts(cases.history(session, case_id), FACTS))
+    judged = sorted(cases.guard_facts(cases.history(session, case_id), FACTS, on=cases.legal_day(None)))
     views = {}
     for role, actor in ROLES.items():
         response = client.get(f"/api/cases/{case_id}", params={"actor": actor.value})
