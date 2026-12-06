@@ -50,7 +50,7 @@ _CLOSES: dict[Window, frozenset[str]] = {
     Window.PCPI: frozenset({fsm.Event.CLOSE_PCPI}),
     Window.NEW_ROUND: frozenset({fsm.Event.CLOSE_NEW_PARTICIPATION_ROUND}),
 }
-DERIVED_FACTS = frozenset({"participation_closed", "pac_open"})
+DERIVED_FACTS = frozenset({"participation_closed", "pac_open", "pac_unopened", "pcpi_open"})
 """Guard facts computed from the history at each step, never stored nor taken from a caller."""
 
 
@@ -112,6 +112,12 @@ def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str]) -> frozenset
         "participation_closed": participation_closed(history, given),
         # close_pac needs an open PAC (HIF-168, rehearsal): the PAC window is not closed.
         "pac_open": not participation_closed(history, given, Window.PAC),
+        # open_pac needs a PAC not yet opened nor closed by a step (the spec's OpenPac: pac = "due").
+        "pac_unopened": not any(
+            e.kind == "step" and e.event in _OPENS[Window.PAC] | _CLOSES[Window.PAC] for e in history
+        ),
+        # close_pcpi needs an open (or due) PCPI.
+        "pcpi_open": not participation_closed(history, given, Window.PCPI),
     }
     return given | {fact for fact, holds in derived.items() if holds}
 
@@ -322,8 +328,12 @@ def _first_outcome(case: SeiaCase, earlier: CaseEvent, event: fsm.Event, actor: 
     return case
 
 
-NOTHING_TO_ACT_ON = frozenset({"pac_open"})
-"""Guards whose absence means the move has nothing to act on (no open PAC to close): not offered."""
+NOTHING_TO_ACT_ON = frozenset({"pac_open", "pac_unopened", "pcpi_open"})
+"""Guards whose absence means the move has nothing to act on (no open PAC or PCPI to close, a PAC
+already opened or closed): not offered."""
+
+ALREADY_HOLDS: dict[fsm.Event, str] = {fsm.Event.OPEN_PAC: "pac_open"}
+"""Moves whose outcome already holds: an ordered DIA PAC and an EIA's count as open (HIF-168)."""
 
 
 def offered_events(state: fsm.State, actor: fsm.Actor, facts: Iterable[str]) -> list[EnabledEvent]:
@@ -332,7 +342,13 @@ def offered_events(state: fsm.State, actor: fsm.Actor, facts: Iterable[str]) -> 
     A move refused for another reason (the ICE before participation closes) is still offered, with
     what is missing, so the kernel's refusal and its source are shown (HIF-168, rehearsal).
     """
-    return [e for e in enabled_events(state, actor, facts) if not NOTHING_TO_ACT_ON & set(e.missing_guards)]
+    known = frozenset(facts)
+    return [e for e in enabled_events(state, actor, known) if is_offered(e.event, e.missing_guards, known)]
+
+
+def is_offered(event: fsm.Event, missing_guards: Iterable[str], facts: frozenset[str]) -> bool:
+    """A case view offers a move unless it has nothing to act on, or its outcome already holds."""
+    return not NOTHING_TO_ACT_ON & set(missing_guards) and ALREADY_HOLDS.get(event) not in facts
 
 
 def enabled_events(state: fsm.State, actor: fsm.Actor, facts: Iterable[str] = ()) -> list[EnabledEvent]:

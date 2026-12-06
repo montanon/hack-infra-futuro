@@ -11,7 +11,7 @@ import pytest
 from platform_api.services import seia_fsm_gen as fsm
 
 A, E, S = fsm.Actor, fsm.Event, fsm.State
-DIA = frozenset({"is_dia", "pac_due"})
+DIA = frozenset({"is_dia", "pac_due", "pac_unopened"})
 EIA = frozenset({"is_eia", "indigenous_directly_affected"})
 AFTER_ICSARA = [S.AWAITING_ADENDA, S.ADENDA_REVIEW]
 

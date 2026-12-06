@@ -126,6 +126,7 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
     state = State.TO_BE_FILED
     base = frozenset({"is_dia" if kind == "dia" else "is_eia"})
     open_participation: Counter[str] = Counter()
+    pac_started = False
     admitted = {(d.part, d.group) for d in docs if d.part == "recursos" and ADMITS.match(d.doc_type)}
     for n, doc in enumerate(docs, start=1):
         mapping = classify(doc, kind)
@@ -146,7 +147,12 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
         asserts = mapping.asserts | (mapping.if_admitted if (doc.part, doc.group) in admitted else frozenset())
         # close_pac needs an open PAC; the check above refused a close of a PAC that is not open.
         pac_open = {"pac_open"} if mapping.closes == "pac" else set()
-        facts = frozenset(base | asserts | closed | pac_open)
+        pcpi_open = {"pcpi_open"} if mapping.closes == "pcpi" else set()
+        # open_pac needs a PAC not opened nor closed before: the record's first PAC opening.
+        pac_unopened = {"pac_unopened"} if mapping.opens == "pac" and not pac_started else set()
+        facts = frozenset(base | asserts | closed | pac_open | pcpi_open | pac_unopened)
+        if "pac" in (mapping.opens, mapping.closes):
+            pac_started = True
         if mapping.opens:
             open_participation[mapping.opens] += 1
         results = [step(state, event, mapping.actor, facts) for event in _events(mapping, rca, expediente)]

@@ -7,7 +7,7 @@ Facts the app passes for the guards: `is_dia`, `is_eia`, `pac_due` (EIA always; 
 requested and ordered, Ley art. 30 bis), `indigenous_directly_affected`,
 `indigenous_land_nearby`, `within_early_termination_window` (E 40 / D 30 días from admission),
 `icsara_rounds_left` (ordinary: ICSARA + complementario; EIA one more if justified; 25
-septies: D one, E two), `adenda_substantive`, `adenda_deadline_lapsed`, `participation_closed`, `pac_open` (the PAC window is open; both derived from the history), `pac_period_lapsed` (a DIA's 20 días of PAC have run out),
+septies: D one, E two), `adenda_substantive`, `adenda_deadline_lapsed`, `participation_closed`, `pac_open` (the PAC window is open), `pac_unopened` (no PAC opening or closing step yet), `pcpi_open` (the PCPI window is open; all four derived from the history), `pac_period_lapsed` (a DIA's 20 días of PAC have run out),
 `reposicion_period_lapsed`, `new_round_due` (EIA; DIA only if it had PAC, RSEIA arts. 92, 96),
 `pas_requested` (the filing includes a PAS, RSEIA art. 107). Days are the legal clock's (HIF-18).
 `is_dia` and `is_eia` must come from the filing event in the case's log, not from the caller.
@@ -85,7 +85,9 @@ def phase1_2 : List Transition := [
   stays ([.filed] ++ evaluating) .notifySmaOfPas .oaeca "RSEIA art. 109; Ley 19.300 art. 24" ["pas_requested"] ++
   -- participation, first rounds (new rounds above)
   stays [.admitted] .requestPac .citizen "Ley 19.300 art. 30 bis; RSEIA art. 94" ["is_dia"] ++
-  stays [.admitted] .openPac .sea "Ley 19.300 arts. 29, 30 bis; RSEIA arts. 90, 94" ["pac_due"] ++
+  -- HIF-168 (rehearsal 3): a PAC opens once: `pac_unopened` (no PAC opening or closing step yet) is
+  -- derived from the case's history (the TLA spec's OpenPac needs pac = "due").
+  stays [.admitted] .openPac .sea "Ley 19.300 arts. 29, 30 bis; RSEIA arts. 90, 94" ["pac_due", "pac_unopened"] ++
   -- HIF-168: only an open PAC can be closed; `pac_open` is derived from the case's history, as
   -- `participation_closed` is (the TLA spec's ClosePac needs pac = "open"). The spec reopens the
   -- PAC for a new round; the app keeps the round as its own window, closed by its own step.
@@ -97,7 +99,7 @@ def phase1_2 : List Transition := [
   stays [.awaitingAdenda, .adendaReview] .requestPac .citizen
     "Ley 19.300 art. 30 bis; RSEIA arts. 53, 93, 94" ["is_dia"] ++
   stays [.adendaReview] .openPac .sea
-    "Ley 19.300 art. 30 bis; RSEIA arts. 53, 94" ["is_dia", "pac_due"] ++
+    "Ley 19.300 art. 30 bis; RSEIA arts. 53, 94" ["is_dia", "pac_due", "pac_unopened"] ++
   -- A DIA's PAC lasts 20 días and ends with them; no act closes it (Ley 19.300 art. 30 bis).
   stays [.admitted, .adendaReview] .pacPeriodEnds .clock
     "Ley 19.300 art. 30 bis; RSEIA art. 94" ["is_dia", "pac_period_lapsed"] ++
@@ -106,7 +108,7 @@ def phase1_2 : List Transition := [
   -- the norms are silent on this state.
   stays [.awaitingAdenda] .openPac .sea
     "Ley 19.300 art. 30 bis; RSEIA arts. 53, 94"
-    ["is_dia", "pac_due"] (inferred := true) ++
+    ["is_dia", "pac_due", "pac_unopened"] (inferred := true) ++
   stays [.awaitingAdenda] .pacPeriodEnds .clock
     "Ley 19.300 art. 30 bis; RSEIA art. 94"
     ["is_dia", "pac_period_lapsed"] (inferred := true) ++
@@ -115,7 +117,8 @@ def phase1_2 : List Transition := [
   stays [.awaitingAdenda, .adendaReview] .openPcpi .sea
     "RSEIA art. 85; instructivo PCPI del SEA, 2025-12-24, §§ 1.4, 4.1.1"
     ["is_eia", "indigenous_directly_affected"] (inferred := true) ++
-  stays evaluating .closePcpi .sea "RSEIA art. 85" ++
+  -- Only an open (or due) PCPI can be closed: `pcpi_open` is derived like `pac_open`.
+  stays evaluating .closePcpi .sea "RSEIA art. 85" ["pcpi_open"] ++
   stays [.admitted] .holdIndigenousMeetings .sea "RSEIA art. 86" ["indigenous_land_nearby"]
 
 end Seia

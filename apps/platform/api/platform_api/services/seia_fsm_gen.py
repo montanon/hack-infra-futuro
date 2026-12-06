@@ -1,4 +1,4 @@
-# GENERATED from formal/lean (sha256 702196563781b7e980ca769d209377cfaf7927204bfe9af03e7b753d9f30f757) by scripts/gen_fsm.py.
+# GENERATED from formal/lean (sha256 33b1484fdb9dfffa9cae4c26a0d121d43120eac11048c18be27fd161f8e65031) by scripts/gen_fsm.py.
 # Do not edit: change the Lean table and run `make gen-fsm` (ADR-0018).
 """The SEIA workflow kernel, generated from the Lean transition table (ADR-0018)."""
 
@@ -204,7 +204,7 @@ TERMINAL: frozenset[State] = frozenset(
 CLOCK_STOPPED: frozenset[State] = frozenset({State.AWAITING_ADENDA, State.NEW_PARTICIPATION_ROUND})
 """States in which the legal clock does not run."""
 
-KERNEL_SHA256: str = "702196563781b7e980ca769d209377cfaf7927204bfe9af03e7b753d9f30f757"
+KERNEL_SHA256: str = "33b1484fdb9dfffa9cae4c26a0d121d43120eac11048c18be27fd161f8e65031"
 """The sha256 of the Lean sources this file was generated from; filled in by scripts/gen_fsm.py."""
 
 TABLE: tuple[Transition, ...] = (
@@ -642,7 +642,7 @@ TABLE: tuple[Transition, ...] = (
         Actor.SEA,
         State.ADMITTED,
         "Ley 19.300 arts. 29, 30 bis; RSEIA arts. 90, 94",
-        ("pac_due",),
+        ("pac_due", "pac_unopened"),
         False,
     ),
     Transition(
@@ -708,7 +708,7 @@ TABLE: tuple[Transition, ...] = (
         Actor.SEA,
         State.ADENDA_REVIEW,
         "Ley 19.300 art. 30 bis; RSEIA arts. 53, 94",
-        ("is_dia", "pac_due"),
+        ("is_dia", "pac_due", "pac_unopened"),
         False,
     ),
     Transition(
@@ -735,7 +735,7 @@ TABLE: tuple[Transition, ...] = (
         Actor.SEA,
         State.AWAITING_ADENDA,
         "Ley 19.300 art. 30 bis; RSEIA arts. 53, 94",
-        ("is_dia", "pac_due"),
+        ("is_dia", "pac_due", "pac_unopened"),
         True,
     ),
     Transition(
@@ -765,16 +765,26 @@ TABLE: tuple[Transition, ...] = (
         ("is_eia", "indigenous_directly_affected"),
         True,
     ),
-    Transition(State.ADMITTED, Event.CLOSE_PCPI, Actor.SEA, State.ADMITTED, "RSEIA art. 85", (), False),
-    Transition(State.AWAITING_ADENDA, Event.CLOSE_PCPI, Actor.SEA, State.AWAITING_ADENDA, "RSEIA art. 85", (), False),
-    Transition(State.ADENDA_REVIEW, Event.CLOSE_PCPI, Actor.SEA, State.ADENDA_REVIEW, "RSEIA art. 85", (), False),
+    Transition(State.ADMITTED, Event.CLOSE_PCPI, Actor.SEA, State.ADMITTED, "RSEIA art. 85", ("pcpi_open",), False),
+    Transition(
+        State.AWAITING_ADENDA,
+        Event.CLOSE_PCPI,
+        Actor.SEA,
+        State.AWAITING_ADENDA,
+        "RSEIA art. 85",
+        ("pcpi_open",),
+        False,
+    ),
+    Transition(
+        State.ADENDA_REVIEW, Event.CLOSE_PCPI, Actor.SEA, State.ADENDA_REVIEW, "RSEIA art. 85", ("pcpi_open",), False
+    ),
     Transition(
         State.NEW_PARTICIPATION_ROUND,
         Event.CLOSE_PCPI,
         Actor.SEA,
         State.NEW_PARTICIPATION_ROUND,
         "RSEIA art. 85",
-        (),
+        ("pcpi_open",),
         False,
     ),
     Transition(

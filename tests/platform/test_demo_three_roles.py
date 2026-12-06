@@ -86,8 +86,8 @@ def _kernel_moves(state: str, actor: fsm.Actor, facts: list[str]) -> list[dict[s
             for row in fsm.TABLE
             if row.source.value == state
             and row.actor is actor
-            # The view offers no move with nothing to act on (closing a PAC that is not open).
-            and not cases.NOTHING_TO_ACT_ON & {g for g in row.guards if g not in facts}
+            # The view offers no move with nothing to act on, nor one whose outcome holds (HIF-168).
+            and cases.is_offered(row.event, [g for g in row.guards if g not in facts], frozenset(facts))
         ),
         key=lambda move: (move["event"], move["to_state"]),
     )
