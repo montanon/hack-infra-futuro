@@ -1,11 +1,10 @@
 import { AppShell, Button, Nav, ThemeToggle } from "@hif/web/ui";
 import { type MouseEvent, type ReactNode, useRef } from "react";
 
-import { AuthControl, SignedIn } from "@/features/auth";
-import { NotificationBell } from "@/features/notifications";
+import { AuthControl } from "@/features/auth";
 
 import "./shell.css";
-import { noticeHome, type Role, SIGN_IN_SCREEN } from "./roles";
+import { type Role, SIGN_IN_SCREEN } from "./roles";
 import type { Screen } from "./screens";
 import { type BarLink, ROLE_LABEL, roleSwitchAddress, shellBar } from "./shellNav";
 import { leaveDemo, setDemoRole, useDemoRole } from "./useRole";
@@ -55,20 +54,17 @@ export function Shell({ visible, role, current, go, children }: Props) {
       nav={<Nav label="Pantallas" items={items} current={current?.id ?? ""} onNavigate={go} />}
       actions={
         <>
-          {bar.kind === "app" && (
-            <SignedIn>
-              <NotificationBell home={noticeHome(role)} />
-            </SignedIn>
+          {bar.link !== null && (
+            <a
+              className="hif-button"
+              data-variant="primary"
+              data-size="sm"
+              href={`?screen=${bar.link.id}`}
+              onClick={open(bar.link)}
+            >
+              {bar.link.label}
+            </a>
           )}
-          <a
-            className="hif-button"
-            data-variant={bar.kind === "app" ? "ghost" : "primary"}
-            data-size="sm"
-            href={`?screen=${bar.link.id}`}
-            onClick={open(bar.link)}
-          >
-            {bar.link.label}
-          </a>
           {demoRole !== null && <DemoRoleSwitch role={demoRole} />}
           {demoRole !== null && (
             <Button size="sm" variant="ghost" onClick={exitDemo}>
