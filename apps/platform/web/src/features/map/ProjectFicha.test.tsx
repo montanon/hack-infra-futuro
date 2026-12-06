@@ -54,8 +54,10 @@ function mined(): ExpedienteFicha {
   };
 }
 
-function renderFicha() {
-  return renderWithQuery(<ProjectFicha seiaId={999} onClose={() => undefined} />);
+function renderFicha({ canRetryFetch = false }: { canRetryFetch?: boolean } = {}) {
+  return renderWithQuery(
+    <ProjectFicha seiaId={999} onClose={() => undefined} canRetryFetch={canRetryFetch} />
+  );
 }
 
 describe("ProjectFicha", () => {
@@ -309,7 +311,7 @@ describe("ProjectFicha", () => {
       getExpediente.mockClear();
       retryExpedienteFetch.mockResolvedValue({});
       getExpediente.mockResolvedValue(withFetch({ status, error: "boom" }));
-      renderFicha();
+      renderFicha({ canRetryFetch: true });
       expect(await screen.findByText(text)).toBeVisible();
       screen.getByRole("button", { name: "Reintentar" }).click();
       await waitFor(() => {
@@ -318,6 +320,14 @@ describe("ProjectFicha", () => {
       await waitFor(() => {
         expect(getExpediente.mock.calls.length).toBeGreaterThan(1);
       });
+    });
+
+    it("a visitor who is not signed in sees no Reintentar, and is told to sign in", async () => {
+      getExpediente.mockResolvedValue(withFetch({ status: "failed", error: "boom" }));
+      renderFicha();
+      expect(await screen.findByText("No pudimos traer el expediente desde el e-SEIA.")).toBeVisible();
+      expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
+      expect(screen.getByText("Inicia sesión para pedirlo de nuevo.")).toBeVisible();
     });
 
     it("polls while pending or running and stops otherwise", () => {
