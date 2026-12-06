@@ -31,6 +31,7 @@
 | [0026](0026-pydantic-ai-agents-on-velum-inkling.md) | Build agents with Pydantic AI, on Velum's Inkling through one model layer | Proposed |
 | [0027](0027-document-bytes-in-object-storage.md) | Keep document bytes in content-addressed S3 storage and their text in Postgres | Proposed |
 | [0028](0028-notifications-outbox-in-the-step-transaction.md) | Write notifications in the case step's transaction and deliver them from a Postgres outbox | Proposed |
+| [0029](0029-authenticate-with-a-cognito-user-pool.md) | Authenticate people with an Amazon Cognito user pool; the API checks access tokens | Proposed |
 | [0029](0029-parse-documents-with-docling-in-a-standalone-service.md) | Parse documents with docling, in a standalone service with its own lock and image | Proposed |
 <!-- adr-index:end -->
 
