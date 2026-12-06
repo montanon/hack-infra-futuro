@@ -6,12 +6,16 @@ Short, hard-won notes every agent reads at session start (Claude Code and Devin 
 handoff; a human approves them in a PR. One line each: the trap, then what to do.
 
 ## Generated files
-- `web/openapi.json` and `web/src/api/schema.gen.ts` conflict on almost every parallel merge:
+- `apps/<app>/web/openapi.json` and `apps/<app>/web/src/api/schema.gen.ts` conflict on almost every parallel merge:
   never resolve them by hand; take either side, then `make gen-api` and commit.
 - Two PRs that each add an Alembic migration leave two heads: the second to merge
-  regenerates its migration on top of `dev` (`make migration m="..."`), then `make check-migrations`.
+  regenerates its migration on top of its base branch (`make migration m="..."`), then `make check-migrations`.
+- `apps/platform/api/platform_api/services/seia_fsm_gen.py` is generated from `formal/lean/`: on a conflict or a rule change,
+  edit the Lean table, then `make gen-fsm` (needs elan); never set a case's state outside it (ADR-0018).
 
 ## Running things
+- After any `<person> -> dev` release, every other personal branch is behind `dev`: run
+  `make sync-status` (Claude Code and Devin get it at session start) and follow its command.
 - `ModuleNotFoundError: No module named 'app'` from a script: run it as a module,
   `uv run python -m scripts.<name>`.
 - A new worktree has no `.env` and no `node_modules`: Claude Code copies what
@@ -19,12 +23,12 @@ handoff; a human approves them in a PR. One line each: the trap, then what to do
 - Inside a worktree, `HEAD` is that worktree's checkout: resolve refs to SHAs before entering it.
 
 ## Swarm
-- Workers branch from the commit that holds their task's failing acceptance tests, not from `dev`.
+- Workers branch from the commit that holds their task's failing acceptance tests, not from the personal branch.
 - A subagent worktree can start at an old commit: hand workers a full SHA, and they check
   `git rev-parse HEAD` against it before editing.
 - A worker that relaxes a gate (mypy override, ESLint rule, `noqa`) to reach green: undo it
   and fix the code; write acceptance tests that already pass `make lint`.
-- A stack needs linear history: never `pr.sh sync` or `git merge origin/dev` into a layer;
+- A stack needs linear history: never `pr.sh sync` or `git merge origin/<base>` into a layer;
   `gh stack rebase`, then `make gen-api` and `make check-migrations` on every layer it touched.
 - A file over 400 lines fails `scripts/checks/megafile_check.py`: split it into modules
   instead of adding it to the allowlist.

@@ -1,17 +1,11 @@
 [project]
-name = "agentic-infra"
+name = "hack-infra-futuro"
 version = "0.1.0"
-description = "Python backend + TypeScript frontend starter with an agentic development setup."
+description = "Two-app monorepo (operator and citizen platforms) on a shared PostgreSQL + PostGIS database, with an agentic development setup."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
-dependencies = [
-    "alembic>=1.14",
-    "fastapi>=0.115",
-    "pydantic-settings>=2.6",
-    "sqlalchemy>=2.0.36",
-    "uvicorn[standard]>=0.32",
-]
+dependencies = ["hif-db", "platform-api", "citizen-api"]
 
 [dependency-groups]
 dev = [
@@ -25,13 +19,22 @@ dev = [
 [tool.uv]
 package = false
 
+[tool.uv.workspace]
+members = ["packages/db", "apps/platform/api", "apps/citizen/api"]
+
+[tool.uv.sources]
+hif-db = { workspace = true }
+platform-api = { workspace = true }
+citizen-api = { workspace = true }
+
 # ── Ruff ────────────────────────────────────────────────────────────────────────
 # A broad rule set from day one: it is cheap to hold a line you never crossed and
 # expensive to win it back. Each ignore carries its reason.
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-extend-exclude = ["web"]
+src = [".", "packages/db", "apps/platform/api", "apps/citizen/api"]
+extend-exclude = ["apps/*/web", "data"]  # data/: private submodule (ADR-0014)
 force-exclude = true
 
 [tool.ruff.lint]
@@ -88,7 +91,7 @@ ban-relative-imports = "all"
 "tests/**/*.py" = ["S101", "PLR2004", "ARG001", "S603", "S607", "PLC0415"]
 # The hook tests drive stdlib scripts loaded by path; their helpers stay close to the originals.
 "tests/repo/*.py" = ["PT018", "S105"]
-"alembic/**/*.py" = ["TID251", "ERA001"]
+"packages/db/migrations/**/*.py" = ["TID251", "ERA001"]
 "scripts/**/*.py" = ["T201", "S603", "S607"]
 # Hooks and the PR helper are stdlib-only scripts that shell out to git/gh by design.
 ".agents/hooks/*.py" = ["S603", "S607", "T201", "C901", "PLR0911", "PLR0912", "PLR2004", "BLE001", "UP045", "FURB110", "RET505", "SIM102", "PERF401", "PLW2901", "PLR0915", "RUF001", "RUF002", "RUF003", "N818", "PLR1714"]
@@ -98,7 +101,7 @@ ban-relative-imports = "all"
 python_version = "3.12"
 strict = true
 warn_unreachable = true
-files = ["app", "scripts", "tests"]
+files = ["packages/db/hif_db", "apps/platform/api/platform_api", "apps/citizen/api/citizen_api", "scripts", "tests"]
 plugins = []
 
 [[tool.mypy.overrides]]
@@ -121,12 +124,28 @@ filterwarnings = [
     "ignore:Using `httpx` with `starlette.testclient` is deprecated",
 ]
 
-# ── import-linter: the layer contract ───────────────────────────────────────────
-# api → services → db. A lower layer never imports a higher one.
+# ── import-linter: the layer contracts ──────────────────────────────────────────
+# api → services → db, per app; the apps share only `hif_db`. A lower layer never imports a higher one.
 [tool.importlinter]
-root_package = "app"
+root_packages = ["platform_api", "citizen_api", "hif_db"]
 
 [[tool.importlinter.contracts]]
-name = "Layers: api -> services -> db"
+name = "Platform layers: api -> services -> db"
 type = "layers"
-layers = ["app.api", "app.services", "app.db"]
+layers = ["platform_api.api", "platform_api.services", "hif_db"]
+
+[[tool.importlinter.contracts]]
+name = "Citizen layers: api -> services -> db"
+type = "layers"
+layers = ["citizen_api.api", "citizen_api.services", "hif_db"]
+
+[[tool.importlinter.contracts]]
+name = "The apps never import each other"
+type = "independence"
+modules = ["platform_api", "citizen_api"]
+
+[[tool.importlinter.contracts]]
+name = "The shared db package never imports an app"
+type = "forbidden"
+source_modules = ["hif_db"]
+forbidden_modules = ["platform_api", "citizen_api"]

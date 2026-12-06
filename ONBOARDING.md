@@ -17,12 +17,12 @@ From nothing to your first merged pull request, in about 30 minutes. Agents: rea
 |---|---|---|
 | git | any recent | `git --version` |
 | uv | recent | `uv --version` ([install](https://docs.astral.sh/uv/getting-started/installation/)) |
-| Node.js | 22 (see `web/.node-version`) | `node --version` |
+| Node.js | 22 (see `apps/platform/web/.node-version`) | `node --version` |
 | GitHub CLI | 2.90+, signed in (Ubuntu's package is older: use GitHub's apt repository) | `gh --version`, `gh auth status` |
 | jq | any | `jq --version` (used by `.agents/scripts/pr.sh`) |
 | gh-stack | latest; needs `gh` 2.90+ and Git 2.36+ | `gh extension install github/gh-stack`, then `gh stack --help` (the swarm ships stacks) |
 | make, bash | any | `make --version` |
-| Docker | optional, for `make tla` | `docker info` |
+| Docker with Compose | required: the database (`make db`), the full stack (`make up`) and `make tla` | `docker info`, `docker compose version` |
 
 ### Per operating system
 
@@ -36,9 +36,11 @@ From nothing to your first merged pull request, in about 30 minutes. Agents: rea
 ## 3. Clone and set up
 
 ```bash
-gh repo clone montanon/agentic-infra
-cd agentic-infra
+gh repo clone montanon/hack-infra-futuro
+cd hack-infra-futuro
+git config hif.person <your-name>   # ricky, seba, alonso or trini (ADR 0013)
 make setup        # Python + web deps, the pre-push hook, the .claude/ links, a local .env
+make db           # PostgreSQL 18 + PostGIS in Docker; the tests need it
 make check        # every gate CI runs; it must pass on a fresh clone
 ```
 
@@ -47,8 +49,12 @@ Confirm the pre-push hook: `git config core.hooksPath` prints `.githooks`.
 Run the app:
 
 ```bash
-make dev-api      # http://localhost:8000/docs
-make dev-web      # http://localhost:5173 (in a second terminal)
+make db                # the database (Docker), if it is not running yet
+make migrate           # apply the migrations to the dev database
+make dev-platform-api  # http://localhost:8000/docs
+make dev-platform-web  # http://localhost:5173 (in a second terminal)
+make dev-citizen-api   # http://localhost:8001/docs
+make dev-citizen-web   # http://localhost:5174
 ```
 
 ## 4. Connect your agent
@@ -67,6 +73,12 @@ make dev-web      # http://localhost:5173 (in a second terminal)
 for trusted projects). Then `/hooks` to approve the project hooks (the push and merge guard and
 the Python formatter), and `/skills` to check the skills are listed. Sign in to the Linear MCP
 server declared in `.codex/config.toml`.
+
+**Codex code review (once per repository, by an admin).** In Codex, connect the GitHub
+repository, then at chatgpt.com/settings/code-review turn on **Automatic review** for it.
+Codex then reviews every PR against the `Code Review Rules` section of `AGENTS.md`; comment
+`@codex review` on a PR to ask for one by hand. It only flags P0 and P1 issues and never
+replaces the `review-diff` lens (ADR-0012).
 
 **Devin.** It reads `AGENTS.md`, the skills in `.agents/skills/` and, in the CLI, the
 subagents in `.agents/agents/`, the hooks in `.claude/settings.json` and `.devin/hooks.v1.json`,
@@ -92,15 +104,18 @@ issue L ────swarm──▶ planner (Opus) + 2-3 workers (Sonnet) + revie
 bug  ──red-test-fix──▶ failing test first, then the fix (fix/<issue-id>-slug)
 ```
 
-- **One issue, one branch, one PR.** Branch names carry the Linear id: `feat/asi-42-short-slug`,
-  `fix/asi-43-short-slug`. Linear links the PR automatically. Do not use Linear's suggested
-  `user/asi-42-...` name as is: the `fix/` prefix is what makes CI run the red-first check.
-- **PR body** starts with `Fixes ASI-42` and follows the template.
+- **One issue, one branch, one PR.** Branch names carry the Linear id: `feat/hif-42-short-slug`,
+  `fix/hif-43-short-slug`. Linear links the PR automatically. Do not use Linear's suggested
+  `user/hif-42-...` name as is: the `fix/` prefix is what makes CI run the red-first check.
+- **PR body** starts with `Fixes HIF-42` and follows the template.
 - **Ready** means `bash .agents/scripts/pr.sh ready <PR>` prints `READY #<PR>`: open, current with
   its base, every check green, every review thread resolved.
-- **Branches** (ADR 0011): every branch starts from `origin/dev` and its PR targets `dev`.
-  `main` only changes through a `dev → main` PR that a person opens and merges when `dev` is
-  green and the demo works.
+- **Branches** (ADR 0013, ADR 0011): each person has a branch (`ricky`, `seba`, `alonso`, `trini`).
+  Every feature or fix branch starts from `origin/<person>` and its PR targets `<person>`.
+  You release your slices to `dev` with a `<person> → dev` PR, and `main` only changes through a
+  `dev → main` PR that a person opens when `dev` is green and the demo works. Both release PRs
+  are merged with a **merge commit**; after each one, merge `dev` back into every personal
+  branch (`git merge origin/dev`).
 - **Merging** is done by a person, never by an agent. At the hackathon the author merges their
   own PR once `pr.sh ready` prints `READY` (CI green, review lenses done); ask someone for a
   look when the change touches shared files or the demo path.
@@ -110,25 +125,24 @@ bug  ──red-test-fix──▶ failing test first, then the fix (fix/<issue-id
   `gh stack merge <top PR>`): one merge lands the whole stack. Merging a lower layer first is
   optional; it lands that layer and the ones below, and the layers above are rebased and
   retargeted. Only people merge stacks; the hooks block agents from it.
+- **Work in the open** (ADR 0015): agents announce their work with a `Started:` comment on
+  the Linear issue and a draft PR after the first commit. `make who` shows the open PRs
+  grouped by person; every new agent session sees the same list.
 - **Size decides the tool**: S and M issues with one agent (`implement-issue`), L with `swarm`.
 - **Decisions** that are expensive to reverse get an ADR (`docs/adr/`, skill `adr`).
 - **Facts** about the event, sponsors or the SEIA come from the `corpus` skill; add new ones with
   `corpus-ingest`.
 
-A complete worked example, from Linear project to ready PR: Linear project "agentic-infra dry
-run: robust item names", issue ASI-23 and its pull request (#4 on GitHub). It shows the
-red-first check rejecting a weak test, then passing on a test that reproduces the bug.
-
 ## 6. Your first PR
 
 1. In Linear, pick an issue assigned to you (or ask for one) and move it to In Progress.
-2. Ask your agent: "Implement ASI-NN" (it loads `implement-issue`), or do it yourself:
+2. Ask your agent: "Implement HIF-NN" (it loads `implement-issue`), or do it yourself:
    ```bash
-   git fetch origin && git switch -c feat/asi-nn-short-slug origin/dev
+   git fetch origin && git switch -c feat/hif-nn-short-slug origin/<person>
    # write the test, see it fail, make it pass
    make check
    git push -u origin HEAD
-   gh pr create --base dev --fill
+   gh pr create --base <person> --fill
    ```
 3. Run `bash .agents/scripts/pr.sh ready <PR>` until it prints `READY`, and ask for a review.
 

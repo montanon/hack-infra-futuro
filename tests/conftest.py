@@ -1,17 +1,22 @@
-"""Shared fixtures: an in-memory database per test and an HTTP client wired to it. No network."""
+"""Shared fixtures: the Postgres test database `hif_test`, migrated once, one rolled-back transaction per test."""
 
 import os
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
+from alembic import command
+from alembic.config import Config
 from sqlalchemy import create_engine
-from sqlalchemy.orm import Session, sessionmaker
-from sqlalchemy.pool import StaticPool
+from sqlalchemy.engine import URL, Engine
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import Session
 
-from app.db.models import Base
-from app.db.session import get_session
-from app.main import create_app
+from hif_db.session import make_engine
+from hif_db.settings import DatabaseSettings
+
+ROOT = Path(__file__).resolve().parents[1]
+TEST_DB_NAME = "hif_test"
 
 
 @pytest.fixture(autouse=True)
@@ -22,19 +27,38 @@ def _clean_git_env(monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delenv(name, raising=False)
 
 
+@pytest.fixture(scope="session")
+def engine() -> Iterator[Engine]:
+    eng = make_engine(DatabaseSettings(name=TEST_DB_NAME).url())
+    config = Config(str(ROOT / "alembic.ini"))
+    try:
+        with eng.begin() as connection:
+            config.attributes["connection"] = connection
+            command.upgrade(config, "head")
+    except OperationalError as exc:
+        pytest.fail(f"Postgres is not reachable for {TEST_DB_NAME}: start it with `make db` ({exc.orig})")
+    yield eng
+    eng.dispose()
+
+
 @pytest.fixture
-def session() -> Iterator[Session]:
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
-    Base.metadata.create_all(engine)
-    factory = sessionmaker(bind=engine, expire_on_commit=False)
-    with factory() as s:
+def session(engine: Engine) -> Iterator[Session]:
+    with engine.connect() as connection:
+        transaction = connection.begin()
+        s = Session(bind=connection, join_transaction_mode="create_savepoint", expire_on_commit=False)
+        try:
+            yield s
+        finally:
+            s.close()
+            transaction.rollback()
+
+
+@pytest.fixture
+def unreachable_session() -> Iterator[Session]:
+    eng = create_engine(
+        URL.create("postgresql+psycopg", username="nobody", host="127.0.0.1", port=1, database="nowhere"),
+        connect_args={"connect_timeout": 2},
+    )
+    with Session(eng) as s:
         yield s
-    engine.dispose()
-
-
-@pytest.fixture
-def client(session: Session) -> Iterator[TestClient]:
-    app = create_app()
-    app.dependency_overrides[get_session] = lambda: session
-    with TestClient(app) as c:
-        yield c
+    eng.dispose()

@@ -1,6 +1,6 @@
 # Overview, actors, legal framework, glossary
-- Sources: https://www.sea.gob.cl/que-es-el-seia-0, https://www.sea.gob.cl/normativa-ambiental-aplicable, https://www.sea.gob.cl/modificacion-reglamento-seia, Ley 19.300 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (consolidated version 2026-10-17), DS 40/2012 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (consolidated version 2026-01-21)
-- Last verified: 2026-11-29
+- Sources: https://www.sea.gob.cl/que-es-el-seia-0, https://www.sea.gob.cl/normativa-ambiental-aplicable, https://www.sea.gob.cl/modificacion-reglamento-seia, Ley 19.300 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (BCN version 2026-10-17, in force 2026-11-01, checked 2026-12-05), Ley 20.600 and Ley 21.600 (BCN versions 2026-11-01), Diario Oficial 2026-01-21 (DS 17/2025 MMA), DS 40/2012 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (consolidated version 2026-01-21)
+- Last verified: 2026-12-05
 - Confidence: official
 
 The **SEIA** (Sistema de Evaluación de Impacto Ambiental) is Chile's preventive environmental
@@ -9,6 +9,9 @@ be built or modified without a favourable **RCA** (Resolución de Calificación 
 all their environmental permits are issued through the SEIA (Ley 19.300 art. 8).
 
 ## Who does what
+
+The main actors. The full register, with every body that can take part and an id per entity,
+is `actors.md`.
 
 | Actor | Role |
 |---|---|
@@ -24,15 +27,19 @@ all their environmental permits are issued through the SEIA (Ley 19.300 art. 8).
 
 | Norm | What it is | Version used here |
 |---|---|---|
-| Ley 19.300 | Bases Generales del Medio Ambiente; SEIA in Título II, párrafo 2 (arts. 8-31 bis) | Consolidated 2026-10-17: arts. 10, 18 quáter, 19, 20, 24 bis, 25 septies, 29 and 30 bis changed on that date (see `reforms.md`) |
-| DS 40/2012 (MMA) | Reglamento del SEIA (**RSEIA**): procedure, contents, thresholds | Consolidated 2026-01-21; modified by DS 30/2023 (Diario Oficial 2024-02-01) |
-| Ley 20.417 | Creates the Ministry of Environment, the SEA and the SMA | — |
-| Ley 20.600 | Creates the Tribunales Ambientales | — |
-| Ley 19.880 | General administrative procedure (notification, interested parties, silence) | — |
+| Ley 19.300 | Bases Generales del Medio Ambiente; SEIA in Título II, párrafo 2 (arts. 8-31 bis) | Version in force 2026-11-01: Ley 21.850 (published 2026-10-17) changed arts. 10, 18 quáter, 19, 20, 24 bis, 25 septies, 29, 30 bis and 81 (see `reforms.md`) |
+| DS 40/2012 (MMA) | Reglamento del SEIA (**RSEIA**): procedure, contents, thresholds | Version 2026-01-21, produced by DS 17/2025 (thresholds of art. 3); earlier DS 30/2023 (Diario Oficial 2024-02-01). Not yet adapted to Ley 21.850 |
+| Ley 20.417 | Creates the Ministry of Environment, the SEA and the SMA (art. 2: LOSMA) | LOSMA version 2023-09-06 |
+| Ley 20.600 | Creates the Tribunales Ambientales | Version in force 2026-11-01 (amended by Ley 21.850 art. 14) |
+| Ley 19.880 | General administrative procedure (notification, interested parties, silence, invalidación) | Invalidación period one year since Ley 21.850 art. 4 |
+| Ley 21.850 | Amends Ley 19.300, Ley 20.600, Ley 19.880 and Ley 21.600; in force 2026-11-01 | DO 2026-10-17 (`reforms.md`) |
+| Ley 21.770 | Ley Marco de Autorizaciones Sectoriales: how SEIA-linked permits are issued | DO 2025-09-29 (`pas-permits.md`) |
+| Ley 21.600 | Creates the SBAP (biodiversity and protected areas service) | Version 2026-11-01 |
 
-**Days**: every plazo in the Reglamento is in **días hábiles** (Monday to Friday, holidays
-excluded), counted from the day after notification (RSEIA art. 23). The law's evaluation
-periods are applied by the SEA in the same way.
+**Days**: every plazo in Ley 19.300 is in **días hábiles** ("Todos los plazos establecidos en
+esta ley serán de días hábiles", Ley art. 88), and so is every plazo in the Reglamento (Monday
+to Friday, holidays excluded, counted from the day after notification; RSEIA art. 23). One
+exception: court injunctions suspending an RCA run in **días corridos** (Ley 20.600 art. 24).
 
 ## Glossary
 

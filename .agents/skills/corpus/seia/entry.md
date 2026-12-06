@@ -1,6 +1,6 @@
 # Entry and instrument (with diagram)
-- Sources: https://www.sea.gob.cl/evaluacion-de-impacto-ambiental/cual-es-el-proceso-de-evaluacion-de-impacto-ambiental (diagram https://www.sea.gob.cl/sites/default/files/imce/2.2.png), https://www.sea.gob.cl/consulta-de-pertinencia, Ley 19.300 arts. 8-11 ter via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (version 2026-10-17), DS 40/2012 arts. 2-14 and 26 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21)
-- Last verified: 2026-11-29
+- Sources: https://www.sea.gob.cl/evaluacion-de-impacto-ambiental/cual-es-el-proceso-de-evaluacion-de-impacto-ambiental (diagram https://www.sea.gob.cl/sites/default/files/imce/2.2.png), https://www.sea.gob.cl/consulta-de-pertinencia, Ley 19.300 arts. 8-11 ter via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (BCN version 2026-10-17, in force 2026-11-01), Ley 21.850 art. 11, noveno and décimo tercero transitorios, DS 40/2012 arts. 2-14 and 26 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21)
+- Last verified: 2026-12-05
 - Confidence: official
 
 ## The decision (SEA diagram, redrawn)
@@ -28,9 +28,9 @@ flowchart TD
 |---|---|
 | a | Aqueducts, reservoirs, dams, drainage, dredging, defence or alteration of water bodies (if significant) |
 | b | High-voltage transmission lines and substations (RSEIA: lines > 23 kV and > 2 km) |
-| c | Power plants **> 3 MW** |
+| c | Power plants **> 3 MW**. Ley 21.850 rewrote this letter to "Centrales generadoras de energía" with no threshold, but that change takes effect only with the new RSEIA, which may not go below 3 MW (`reforms.md`) |
 | d | Nuclear reactors and establishments |
-| e | Airports, bus/truck/rail terminals, railways, service stations, motorways, public roads that may affect protected areas (RSEIA: terminals of 50+ bays; service stations of 850,000 L) |
+| e | Airports, bus/truck/rail terminals, railways, service stations, motorways, public roads that may affect protected areas (RSEIA: bus or truck terminals of 50+ bays; service-station threshold changed by DS 17/2025, see RSEIA art. 3 e.6) |
 | f | Ports, navigation channels, shipyards, maritime terminals |
 | g | Urban or tourist development outside evaluated plans (RSEIA: 80 dwellings, or 160 social housing) |
 | h | Industrial or real-estate projects in zones declared **latente or saturada** (RSEIA h.1: 7 ha or 300 dwellings, own water/sewage systems, a trunk road, buildings for 5,000 people or 1,000 parking spaces; h.2: industrial subdivisions of 20 ha, or 5% of the zone's daily emissions) |
@@ -40,12 +40,13 @@ flowchart TD
 | l | Agro-industry, slaughterhouses, livestock, dairy of industrial size |
 | m | Forestry on fragile soils or native forest, pulp and paper, sawmills (RSEIA: 20 to 1,000 ha/year by region) |
 | n | Intensive aquaculture and hydrobiological processing |
-| ñ | Habitual production, storage, transport or disposal of toxic, explosive, radioactive, flammable, corrosive or reactive substances |
+| ñ | Habitual production, storage, transport or disposal of toxic, explosive, radioactive, flammable, corrosive or reactive substances (RSEIA ñ.3: flammable storage **≥ 1,000 t** since DS 17/2025; was 80,000 kg) |
 | o | Environmental sanitation: sewerage, drinking water, treatment plants, landfills, outfalls, industrial waste treatment |
 | p | Works in protected areas and urban wetlands, where the law allows |
 | q | Massive application of chemicals near population centres, wetlands or water bodies |
 | r | Genetically modified organisms in non-confined areas |
 | s | Works in urban wetlands that alter them physically or chemically |
+| t | **From 2027-11-13:** industrial desalination plants and intensive seawater extraction (Ley 21.813 art. 44) |
 
 RSEIA art. 3 also lists hunting estates and subsoil concessions. Projects outside the list may
 enter **voluntarily** (Ley art. 9).
@@ -55,8 +56,11 @@ the new works are a listed type themselves (g.1); the sum of unqualified works i
 type (g.2); they substantially change the extent, magnitude or duration of impacts (g.3); or
 they substantially change the mitigation, repair or compensation measures (g.4). Successive
 changes add up. The RCA covers the modification, but impacts are assessed together with the
-existing project (Ley art. 11 ter). Technological improvements alone do not need a new
-assessment (Ley art. 10).
+existing project (Ley art. 11 ter). **New, in force 2026-11-01** (Ley 21.850): a
+modification of a project with a favourable RCA, carried out in the same evaluated area, needs
+a new evaluation only if the magnitude or extent of its impacts changes substantively, and
+modifications that are only technological improvements need none (Ley art. 10, last inciso);
+the new RSEIA will detail it.
 
 **Splitting** a project to avoid the SEIA or change instrument is prohibited; the SMA decides,
 after a report from the SEA. Genuine staged execution is allowed if proven (Ley art. 11 bis;

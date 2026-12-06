@@ -136,7 +136,8 @@ observations; information asymmetry (OECD) → agent Q&A over the expediente; mo
 communication weakest (44%/20%, T&F 2022) → post-RCA view vs SNIFA/SMA enforcement data;
 political influence in Comité de Ministros (OECD/Chile Transparente) → reclamación layer;
 PCPI overloaded (LyD 2017) → indigenous consultation layer; fragmented no-API data → the
-agent-ready interface itself (track fit: "datos públicos que nadie puede consultar").
+agent-ready interface itself (track fit, pre-kickoff wording: "datos públicos que nadie puede consultar"; since the
+kickoff this fits Track 01 "Datos desconectados", see `tracks.md`).
 
 **Three personas = the "complete" project:** citizen (radar + LLM-assisted observations
 inside the legal window), industry (pertinencia/instrument pre-check before spending

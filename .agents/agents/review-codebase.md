@@ -17,8 +17,8 @@ Look for what a diff review misses:
 3. **Assumed APIs**: calls to functions, endpoints or fields that do not exist or have a
    different signature.
 4. **Growing hotspots**: files that are becoming the place everyone appends to.
-5. Layering (ADR 0003): `app/api` → `app/services` → `app/db`; frontend HTTP only in
-   `web/src/api/`.
+5. Layering (ADR 0003): per app, `apps/<app>/api`: api → services → `packages/db`; the apps
+   never import each other; frontend HTTP only in `apps/<app>/web/src/api/`.
 
 Ignore style and formatting. Report each finding as:
 `file:line` · what is wrong · a concrete failure scenario · a fix. If you find nothing real,

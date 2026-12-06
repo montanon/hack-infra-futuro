@@ -110,6 +110,14 @@ def test_force_push_with_no_refspec_is_judged_by_the_current_branch() -> None:
     assert _refusal(f"{PUSH} --force", branch="feat/main-menu") is None
 
 
+@pytest.mark.parametrize("person", ["ricky", "seba", "alonso", "trini"])
+def test_destructive_push_to_a_personal_branch_is_blocked(person: str) -> None:
+    # ADR-0013: a personal branch is the trunk of that person's stacks.
+    assert _refusal(f"{PUSH} --force origin {person}")
+    assert _refusal(f"{PUSH} origin --delete {person}")
+    assert _refusal(f"{PUSH} -f", branch=person)
+
+
 def test_unknown_current_branch_fails_closed_for_an_implicit_force_push() -> None:
     assert guard.refusal(f"{PUSH} --force", current_branch=lambda _cwd: None, pr_base=lambda _a: "dev")
 
@@ -351,3 +359,9 @@ def test_guard_runs_under_the_system_python3() -> None:
         ["/usr/bin/python3", str(GUARD)], input=payload, text=True, capture_output=True, check=False, timeout=60
     )
     assert result.returncode == 2, result.stderr
+
+
+def test_bash_guard_and_pr_sh_agree_on_the_personal_branches() -> None:
+    text = (HOOKS.parents[0] / "scripts" / "pr.sh").read_text(encoding="utf-8")
+    default = text.split("PR_SH_PERSONAL_BRANCHES:-", 1)[1].split("}", 1)[0]
+    assert tuple(default.split()) == guard.PERSONAL

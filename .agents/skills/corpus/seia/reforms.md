@@ -1,32 +1,39 @@
 # Reforms and recent changes
-- Sources: Ley 19.300 article version dates via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667, https://www.sea.gob.cl/modificacion-reglamento-seia, https://www.sea.gob.cl/ (home page), attempts at https://tramitacion.senado.cl and https://www.camara.cl (2026-11-29)
-- Last verified: 2026-11-29
-- Confidence: unverified
+- Sources: Ley 19.300 article version dates via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667, https://www.sea.gob.cl/modificacion-reglamento-seia, https://www.sea.gob.cl/ (home page), Portal Legislativo bill records for boletines 18216-05, 16552-12, 16553-12, 16566-03, 11608-09, 16204-12, 18683-12, 18832-12, 18774-12, 18755-12, 18756-12 and 18487-12, Diario Oficial 2026-01-21 (DS 17/2025 MMA) and 2026-07-31 (MMA Res. Ex. 4.157), the texts of Ley 21.850 (arts. 11-15, transitorios) and Ley 21.770 (arts. 4, 76), and the version table of Ley 19.300 (BCN idNorma 30667), as of 2026-12-05; audited claim by claim by an independent review on 2026-12-05
+- Last verified: 2026-12-05
+- Confidence: official
 
-What is established (official) and what is not. Treat anything recalled from before 2026 about
-SEIA deadlines and appeals as possibly stale until checked against this file.
+What changed, which law did it, when it took effect, and what is still pending. Treat anything
+recalled from before November 2026 about SEIA deadlines and appeals as possibly stale.
 
-## Established
+## Enacted
 
-| Change | Evidence |
-|---|---|
-| Ley 19.300 has a consolidated version dated **2026-10-17**; arts. **10, 18 quáter, 19, 20, 24 bis, 25 septies, 29 and 30 bis** carry that date | LeyChile XML, per-article version dates (official) |
-| In that version, art. 25 septies creates an opt-in **special regime** (one round of clarifications for a DIA, up to two for an EIA) and art. 20 gives **20 días** for judicial review | LeyChile XML text (official) |
-| The Reglamento (DS 40/2012) was modified by **DS 30/2023**, published 2024-02-01; consolidated version 2026-01-21 | SEA page and LeyChile XML (official) |
-| The SEA runs a "Plan de Eficiencia y Excelencia Técnica para la Evaluación Ambiental 2026-2030" aiming to cut evaluation times by **30%**. It is an administrative plan, not a law | SEA home page (official) |
+| Law | What it changed in the SEIA | Evidence |
+|---|---|---|
+| **Ley 21.850** "Para la reconstrucción nacional y el desarrollo económico y social" (boletín 18216-05). Published in the Diario Oficial **2026-10-17**; **in force 2026-11-01** (noveno transitorio: changes without a special date take effect the first day of the next month; none of the special dates touch the SEIA) | Art. 11 amends Ley 19.300: art. 10 c ("Centrales generadoras de energía", deferred, see below) and a new last inciso of art. 10 on modifications and technological improvements; "resolución fundada" required to reject a DIA for needing an EIA (arts. 18 quáter, 19); **art. 20 replaced** (30 días to file a reclamación, 30/60 días to decide, deemed rejection by certificate, 20 días to the Tribunal Ambiental, standing limited to the reclamación's arguments); **art. 24 bis**; **art. 25 septies** (opt-in special regime, no end date); decision periods for PAC observers' claims (arts. 29, 30 bis: 60 and 30 días); art. 81 a (SEA's "rectoría técnica"). Art. 4 amends Ley 19.880 art. 53: invalidación within **one year** (was two). Art. 14 amends Ley 20.600 (competent tribunal; standing only for those who filed the reclamación; invalidation claims 30 días; injunctions against an RCA capped at 6 months; appealable rulings). Art. 15 amends Ley 21.600 (SBAP) deadlines. The 13º transitorio also orders a new regulation for Evaluación Ambiental Estratégica | Bill record (Portal Legislativo); law text arts. 11, 14, 15, transitorios (official) |
+| Ley 21.850, Tribunal Constitucional | Three rulings before publication; two touch the SEIA: rol 17.828-26 et al. (2026-08-26) struck the phrase "que no hayan sido evaluados y" from the new art. 20 and the bill's then arts. 12 and 13; rol 17.917-26 (2026-10-02, preventive control) found the Ley 20.600 amendments constitutional. The **published** arts. 12-13 (amount and payment of compensation after an annulled RCA) and the 14º transitorio refer to the struck provisions: treat them as orphaned, not as an operative procedure | Bill record, TC rulings; law text arts. 12, 13 (official) |
+| **Ley 21.770**, Ley Marco de Autorizaciones Sectoriales (boletín 16566-03, Diario Oficial **2025-09-29**) | Does **not** amend Ley 19.300; permits processed entirely within the SEIA stay under Ley 19.300 and the RSEIA. But for permits tied to the SEIA it requires the agency to issue the permit within the evaluation, conditioned on a favourable RCA; a permit still missing at the RCA is deemed granted; agencies may not re-ask, deny on, or add conditions to environmental requirements already in the RCA (art. 4). Art. 76: with a favourable RCA, the sectoral authorisations of a project that had to enter the SEIA may opt into **regulatory stability**: they are granted under the rules in force when the DIA/EIA was filed, for up to 8 años from that date; the request must be filed in the Sistema de Información Unificado de Permisos Sectoriales within 5 años of the RCA | Bill record; law text arts. 4, 76 (official) |
+| DS 30/2023 | Modified the RSEIA (DS 40/2012), published 2024-02-01 | SEA page (official; not re-checked 2026-12-05) |
+| **DS 17/2025 (MMA)** | Produces the current RSEIA version, **2026-01-21** (Diario Oficial that day, CVE 2753383). Changed art. 2 and about twenty thresholds in art. 3 (among them b.1: lines > 23 kV **and > 2 km**; ñ.3: flammable storage **≥ 1,000 t**, was 80,000 kg; e.6, g, i, n, ñ.1-ñ.5, o) and added art. 60 d.7. No transitional article: applies to filings from 2026-01-21 | Diario Oficial 2026-01-21; BCN idNorma 1053563 marginal notes (official). The SEA page above still mentions only DS 30/2023 |
+| **Ley 21.813**, uso de agua de mar para desalinización (boletín 11608-09, Diario Oficial **2026-05-12**) | Art. 44 adds **art. 10 t)** to Ley 19.300: "Plantas de desalinización de dimensiones industriales y proyectos de extracción intensiva de agua de mar". Deferred 18 months (art. primero transitorio): in force **2027-11-13** | Bill record (Portal Legislativo); BCN idNorma 30667 version 2027-11-13, note "Ley 21813 Art. 44 D.O. 12.05.2026" (official) |
+| SEA evaluation criteria | On **2026-12-04** the SEA left without effect two "Criterios de Evaluación en el SEIA": "Alcances y principios metodológicos para la evaluación de los impactos ambientales" and "Objetos de protección" (Res. Ex. 202699101972 and 202699101965). Do not cite them as current guidance | Diario Oficial 2026-12-04; SEA news of the same date (official) |
+
+## Deferred or pending
+
+| Item | Status | Evidence |
+|---|---|---|
+| New RSEIA adapted to Ley 21.850 | Due **within one year** of 2026-10-17. Until then the RSEIA (version 2026-01-21) contradicts the law in at least four places (`process-map.md`, traps); the law prevails | Ley 21.850, 13º transitorio |
+| Art. 10 c "Centrales generadoras de energía" (no 3 MW threshold) | Takes effect **only once the new RSEIA is published**; that RSEIA may not set a threshold below 3 MW and must distinguish generation types. Today: power plants **> 3 MW** | Ley 21.850, 13º transitorio; Ley 19.300 art. 10 (text in force 2026-11-01) |
+| SEIA institutional reform, **boletín 16552-12** | **Not law.** Second constitutional stage, Cámara de Diputados; commission report 2026-12-01 sent it to Hacienda; urgencia **suma** filed 2026-11-30, expires 2026-12-15 (as of 2026-12-05). The Comité de Ministros remains | Portal Legislativo bill record |
+| Bills exempting road and bridge works from the SEIA (boletines 18774-12, 18755-12, 18756-12) and removing mining exploration (18487-12) | First stage, Cámara, Comisión de Medio Ambiente, no urgency (as of 2026-12-05); 18774-12 also sent to the Comisión de Obras Públicas (2026-10-26) | Portal Legislativo bill records |
+| Ley 19.300 version from **2027-11-13** | Adds art. 10 t) (desalination), from Ley 21.813 (above) | BCN idNorma 30667, version table (2026-12-05) |
+| Ley 21.562 changes to Ley 19.300 arts. 11, 16, 43, 46 ("vigencia diferida por evento") | Take effect when the regulations of its art. primero transitorio are published: a new EIA trigger, a mandatory rejection and emission offsets in zones declared latente or saturada without a plan. Bears on DIA vs EIA once in force | BCN idNorma 30667, deferred-by-event version (official) |
+| Draft amendment of RSEIA art. 3 (MMA Res. Ex. 4.157, 2026-07-27, Diario Oficial 2026-07-31, CVE 2848236) | **Not enacted.** Public consultation, 30 días hábiles. Rewrites h.1.3 (real estate: 7 ha or 300 dwellings, exempt below 14 ha or 700 dwellings in zones with a plan and an offset programme) and raises mining thresholds (i.1 5,000 → 40,000 t/month; i.2 40/20 → 160/40). Separate from the new RSEIA that Ley 21.850 orders. Current state of the consultation not verified | Diario Oficial 2026-07-31 (official) |
+| SMA reform, **boletín 16553-12** (amends the LOSMA) | Second stage, Senado, second report of the Comisión de Medio Ambiente; urgencia suma filed 2026-12-01, expires 2026-12-16 (as of 2026-12-05) | Portal Legislativo bill record |
+| Other bills (no urgency, as of 2026-12-05) | **16204-12** (Ley 20.600: appeal and casación), third stage, Senado, Comisión de Constitución since 2026-03-03; **18832-12** (pollutant exposure in schools in health-risk assessment), first stage, Senado; **18683-12** (minimum siting distance for generation projects), first stage, Cámara | Portal Legislativo bill records |
 
 ## Not established
 
-- **Which law** produced the 2026-10-17 version of Ley 19.300 (law number and Diario Oficial
-  date). The XML read did not name it.
-- Whether the SEIA reform bill (**boletín 16552-12**) was enacted and whether it is the source
-  of the 2026-10-17 changes; whether the Comité de Ministros was replaced (the 2026-10-17 text
-  of art. 20 still names it).
-- The **Ley Marco de Autorizaciones Sectoriales** ("permisología" reform): law number, date
-  and the office or system it creates.
-- Whether the Reglamento has been updated to match the 2026-10-17 law (for example, RSEIA art.
-  81 still says 30 días for judicial review).
-
-To settle these, read the "Historia de la ley" / modifications on BCN for idNorma 30667 in a
-browser, or the bill's page on senado.cl or camara.cl, and update this file with confidence
-`official` for each settled fact.
+- How reclamaciones, evaluations and court cases pending on 2026-11-01 are treated. Ley 21.850
+  has **no transitional rule** for them: all 24 transitorios read (the 14º is prospective and
+  limited to arts. 12-13); general rules on the law's effect in time apply. Ask a lawyer.

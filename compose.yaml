@@ -1,0 +1,96 @@
+name: hif
+
+services:
+  db:
+    image: postgis/postgis:18-3.7
+    platform: linux/amd64 # the image is published for amd64 only; Apple Silicon emulates it
+    environment:
+      POSTGRES_DB: ${DB_NAME:-hif}
+      POSTGRES_USER: ${DB_USER:-hif}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env (cp .env.sample .env)}
+    ports: ["127.0.0.1:${DB_PORT:-5432}:5432"]
+    volumes:
+      - db-data:/var/lib/postgresql # PG 18 images: mount here, not .../data
+      - ./packages/db/initdb/20-create-test-db.sql:/docker-entrypoint-initdb.d/20-create-test-db.sql:ro
+    healthcheck:
+      # TCP on purpose: during first init the server listens only on the socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  platform-api:
+    build:
+      context: .
+      dockerfile: apps/platform/api/Dockerfile
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432" # inside the Compose network; the host-side DB_PORT does not apply
+      DB_NAME: ${DB_NAME:-hif}
+      DB_USER: ${DB_USER:-hif}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env (cp .env.sample .env)}
+    ports: ["127.0.0.1:${PLATFORM_API_PORT:-8000}:8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  platform-web:
+    build: apps/platform/web
+    environment:
+      API_UPSTREAM: platform-api:8000
+    ports: ["127.0.0.1:${PLATFORM_WEB_PORT:-5173}:8080"]
+    depends_on:
+      platform-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  citizen-api:
+    build:
+      context: .
+      dockerfile: apps/citizen/api/Dockerfile
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432" # inside the Compose network; the host-side DB_PORT does not apply
+      DB_NAME: ${DB_NAME:-hif}
+      DB_USER: ${DB_USER:-hif}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env (cp .env.sample .env)}
+    ports: ["127.0.0.1:${CITIZEN_API_PORT:-8001}:8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  citizen-web:
+    build: apps/citizen/web
+    environment:
+      API_UPSTREAM: citizen-api:8000
+    ports: ["127.0.0.1:${CITIZEN_WEB_PORT:-5174}:8080"]
+    depends_on:
+      citizen-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+volumes:
+  db-data:

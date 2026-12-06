@@ -12,7 +12,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ["README.md", "ONBOARDING.md", "AGENTS.md"]
 MAKE_TARGET = re.compile(r"`make ([a-z][a-z-]*)")
-PATH = re.compile(r"`((?:\.agents|\.claude|\.codex|app|web|tests|scripts|specs|docs|alembic)/[^`\s*<>]*)`")
+PATH = re.compile(r"`((?:\.agents|\.claude|\.codex|apps|packages|tests|scripts|specs|docs)/[^`\s*<>]*)`")
 TABLE_SKILL = re.compile(r"^\|[^|\n]*\| `([a-z][a-z-]*)` \|", re.MULTILINE)
 
 
