@@ -26,23 +26,9 @@ calendar cannot count (before 2021-01-01) is not guessed: the replay reports it.
 from dataclasses import dataclass, field
 from datetime import date
 
-from platform_api.services.seia_fsm_gen import (
-    LAW_BEFORE_21850,
-    CalendarRangeError,
-    Event,
-    State,
-    Transition,
-    add_dias_habiles,
-    regime_fact,
-)
+from platform_api.services.case_periods import period_started
+from platform_api.services.seia_fsm_gen import CalendarRangeError, Event, Transition, add_dias_habiles
 
-RCA = {State.RCA_FAVOURABLE, State.RCA_UNFAVOURABLE}
-DECIDED = {
-    State.DECIDED_ON_FAVOURABLE,
-    State.DECIDED_ON_UNFAVOURABLE,
-    State.REVERSED_TO_FAVOURABLE,  # a reversal also opens the court period (art. 20 e)
-    State.REVERSED_TO_UNFAVOURABLE,
-}
 OUTSIDE_CALENDAR = "a period the holiday calendar (2021-2027) cannot count: its clock event is not fired"
 
 
@@ -57,15 +43,10 @@ class Deadline:
 
 
 def _period(accepted: Transition, day: date, kind: str) -> tuple[int, Event, str, bool] | None:
-    """The period an accepted step starts: its length in días, clock event, fact, and whether it is a PAC."""
-    if accepted.event is Event.OPEN_PAC and kind == "dia":
-        return 20, Event.PAC_PERIOD_ENDS, "pac_period_lapsed", True
-    if accepted.target in RCA and accepted.source not in RCA:
-        return 30, Event.BECOMES_FIRM, "reclamacion_period_lapsed", False
-    if accepted.target in DECIDED and accepted.source not in DECIDED:
-        dias = 30 if regime_fact(day) == LAW_BEFORE_21850 else 20
-        return dias, Event.BECOMES_FIRM, "court_period_lapsed", False
-    return None
+    """The period an accepted step starts: its length in días, clock event, fact, and whether it is a PAC
+    (the table is shared with the live clock: ``case_periods``)."""
+    period = period_started(accepted.event, accepted.source, accepted.target, day, is_dia=kind == "dia")
+    return None if period is None else (period.dias, period.event, period.lapsed, period.pac)
 
 
 def deadline_after(accepted: Transition, day: date, kind: str, opening: int = 0) -> Deadline | str | None:

@@ -77,8 +77,9 @@ export function useSession() {
   return useQuery(sessionQuery);
 }
 
-export async function signIn(config: CognitoConfig): Promise<void> {
-  window.location.assign(await authorizeUrl(config, window.location.origin));
+/** Sends the browser to the managed login; `email`, if given, is offered there as the login. */
+export async function signIn(config: CognitoConfig, email = ""): Promise<void> {
+  window.location.assign(await authorizeUrl(config, window.location.origin, email));
 }
 
 export function signOut(config: CognitoConfig): void {

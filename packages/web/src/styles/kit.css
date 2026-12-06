@@ -1,0 +1,329 @@
+/*
+ * The redesign's page pieces: PageHeader, TwoColumn, Stepper, ActivityTimeline and FilterChips
+ * (ConfirmDialog and Toast are in overlay.css). Tokens only, like ui.css; the narrow-screen
+ * rules are in breakpoints.css.
+ */
+
+/* ---------- Page header ---------- */
+.hif-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block-end: var(--space-4);
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
+.hif-page-header__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.hif-page-header__trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.hif-page-header__trail li + li::before {
+  content: "/";
+  margin-inline-end: var(--space-2);
+  color: var(--color-text-subtle);
+}
+
+.hif-page-header__trail li:first-child .hif-page-header__crumb::before {
+  content: "‹ ";
+}
+
+.hif-page-header__crumb {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hif-page-header__crumb:is(a, button):hover {
+  color: var(--color-text-strong);
+  text-decoration: underline;
+  text-underline-offset: var(--underline-offset);
+}
+
+.hif-page-header__title {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-text-strong);
+}
+
+.hif-page-header__context {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.hif-page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* ---------- Two columns ---------- */
+.hif-two-column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.hif-two-column[data-rail="true"] {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.hif-two-column__main,
+.hif-two-column__rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* ---------- Stepper ---------- */
+.hif-stepper__list {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  padding: 0;
+  list-style: none;
+}
+
+.hif-stepper__step {
+  --step-color: var(--color-border-strong);
+  position: relative;
+}
+
+.hif-stepper__step[data-status="done"] {
+  --step-color: var(--color-success);
+}
+
+.hif-stepper__step[data-status="current"] {
+  --step-color: var(--color-brand);
+}
+
+.hif-stepper__step[data-status="stopped"] {
+  --step-color: var(--color-danger);
+}
+
+/* The rail between marks, drawn by each step toward the next. */
+.hif-stepper__step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(var(--space-3) - var(--border-width));
+  inset-inline: calc(50% + var(--space-3)) calc(-50% + var(--space-3));
+  border-block-start: calc(2 * var(--border-width)) solid var(--color-border);
+}
+
+.hif-stepper__step[data-status="done"]:not(:last-child)::after {
+  border-color: var(--color-success);
+}
+
+.hif-stepper__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+button.hif-stepper__body {
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+button.hif-stepper__body:hover {
+  background: var(--color-brand-soft);
+}
+
+.hif-stepper__mark {
+  inline-size: var(--space-6);
+  block-size: var(--space-6);
+  border: calc(2 * var(--border-width)) solid var(--step-color);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+}
+
+.hif-stepper__step[data-status="done"] .hif-stepper__mark {
+  background: var(--step-color);
+}
+
+.hif-stepper__step[data-status="current"] .hif-stepper__mark {
+  box-shadow: 0 0 0 var(--space-1) var(--color-brand-soft);
+}
+
+.hif-stepper__step[data-status="stopped"] .hif-stepper__mark {
+  background: var(--color-danger-soft);
+}
+
+.hif-stepper__label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+}
+
+.hif-stepper__step:is([data-status="current"], [data-status="stopped"]) .hif-stepper__label {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-strong);
+}
+
+.hif-stepper__date {
+  font-variant-numeric: tabular-nums;
+}
+
+.hif-stepper__sublabel {
+  color: var(--step-color);
+}
+
+.hif-stepper__compact {
+  display: none;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-strong);
+}
+
+/* ---------- Activity timeline ---------- */
+.hif-activity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.hif-activity__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.hif-activity__heading {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.hif-activity__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-self: stretch;
+  padding: 0;
+  padding-inline-start: var(--space-1);
+  border-inline-start: var(--border-width) solid var(--color-border);
+  list-style: none;
+}
+
+.hif-activity__entry {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  margin-inline-start: calc(-1 * var(--space-2));
+}
+
+.hif-activity__dot {
+  flex: none;
+  inline-size: var(--size-dot);
+  block-size: var(--size-dot);
+  margin-block-start: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-brand);
+}
+
+.hif-activity__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.hif-activity__title {
+  color: var(--color-text-strong);
+}
+
+.hif-activity__date,
+.hif-activity__meta {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.hif-activity__date {
+  font-variant-numeric: tabular-nums;
+}
+
+.hif-activity__more {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-brand-text);
+  text-decoration: underline;
+  text-underline-offset: var(--underline-offset);
+  cursor: pointer;
+}
+
+/* ---------- Filter chips ---------- */
+.hif-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.hif-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--size-control-sm);
+  padding-inline: var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.hif-chip:hover {
+  background: var(--color-brand-soft);
+}
+
+.hif-chip[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+.hif-chip__count {
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-text);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
