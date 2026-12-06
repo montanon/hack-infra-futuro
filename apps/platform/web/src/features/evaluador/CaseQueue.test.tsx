@@ -41,7 +41,7 @@ describe("CaseQueue", () => {
   it("says when nothing waits on me, instead of an empty table", () => {
     render(<CaseQueue cases={[]} onOpen={vi.fn()} />);
 
-    expect(screen.getByText("No tienes casos pendientes")).toBeInTheDocument();
+    expect(screen.getByText("No hay casos esperando tu revisión")).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 });

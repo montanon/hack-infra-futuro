@@ -52,7 +52,7 @@ export function CaseQueue({ cases, onOpen }: Props) {
       onRowClick={(c) => {
         onOpen(c.id);
       }}
-      empty={<EmptyState title="No tienes casos pendientes" />}
+      empty={<EmptyState title="No hay casos esperando tu revisión" />}
     />
   );
 }

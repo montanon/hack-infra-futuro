@@ -1,12 +1,15 @@
 import { renderWithQuery } from "@hif/web/testing";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { CaseSummary } from "@/api/client";
 
 import { EvaluadorScreen } from "./EvaluadorScreen";
 import { ADMITTED, FILED } from "./fixtures";
 
 const api = vi.hoisted(() => ({
   getCase: vi.fn(),
+  listCases: vi.fn(),
   applyCaseEvent: vi.fn(),
   newIdempotencyKey: vi.fn(() => "key-1"),
 }));
@@ -14,6 +17,20 @@ vi.mock("@/api/client", () => api);
 
 const role = vi.hoisted(() => ({ useEvaluatorActor: vi.fn(() => "sea") }));
 vi.mock("./role", () => role);
+
+/** A case summary as `GET /api/cases?actor=` answers it. Synthetic. */
+const summary = (id: number, name: string, daysLeft: number | null): CaseSummary => ({
+  id,
+  state: "filed",
+  mode: "live",
+  version: 1,
+  project: { id: id * 10, name },
+  seia_id: null,
+  last_step_at: "2026-12-05T12:00:00Z",
+  imported: false,
+  next_deadline: null,
+  business_days_left: daysLeft,
+});
 
 function openCase(n: string) {
   fireEvent.change(screen.getByLabelText("Número de caso"), { target: { value: n } });
@@ -23,9 +40,102 @@ function openCase(n: string) {
 describe("EvaluadorScreen", () => {
   beforeEach(() => {
     api.getCase.mockReset();
+    api.listCases.mockReset().mockResolvedValue([]);
     api.applyCaseEvent.mockReset();
     api.newIdempotencyKey.mockReset().mockReturnValue("key-1");
     role.useEvaluatorActor.mockReturnValue("sea");
+  });
+
+  afterEach(() => {
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("lists the cases waiting on the SEA, nearest deadline first", async () => {
+    api.listCases.mockResolvedValue([
+      summary(7, "Proyecto lejano", 30),
+      summary(4, "Proyecto urgente", 2),
+    ]);
+    renderWithQuery(<EvaluadorScreen />);
+
+    const queue = await screen.findByRole("table", { name: "Casos que esperan tu decisión" });
+    const rows = within(queue).getAllByRole("row").slice(1);
+    expect(rows.map((row) => within(row).getAllByRole("cell")[0]?.textContent)).toEqual([
+      "Proyecto urgente",
+      "Proyecto lejano",
+    ]);
+    expect(within(queue).getByText("2 d.h.")).toBeInTheDocument();
+    expect(api.listCases).toHaveBeenCalledWith({ actor: "sea" });
+  });
+
+  it("opens a case from its row in the queue", async () => {
+    api.listCases.mockResolvedValue([summary(4, "Proyecto urgente", 2)]);
+    api.getCase.mockResolvedValue(FILED);
+    renderWithQuery(<EvaluadorScreen />);
+
+    fireEvent.click(await screen.findByText("Proyecto urgente"));
+
+    expect(await screen.findByRole("heading", { name: "Caso 4" })).toBeInTheDocument();
+    expect(api.getCase).toHaveBeenCalledWith(4, "sea");
+  });
+
+  it("says when no case waits on the evaluator", async () => {
+    renderWithQuery(<EvaluadorScreen />);
+
+    expect(await screen.findByText("No hay casos esperando tu revisión")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
+  it("shows a queue that fails to load as an error with a retry, and still opens by number", async () => {
+    api.listCases.mockRejectedValue(new Error("HTTP 500"));
+    api.getCase.mockResolvedValue(FILED);
+    renderWithQuery(<EvaluadorScreen />);
+
+    expect(await screen.findByText("No se pudo cargar la lista de casos")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
+    openCase("4");
+    expect(await screen.findByRole("heading", { name: "Caso 4" })).toBeInTheDocument();
+  });
+
+  it("shows the queue loading while it loads", () => {
+    api.listCases.mockReturnValue(new Promise(() => undefined));
+    renderWithQuery(<EvaluadorScreen />);
+
+    expect(screen.getByRole("status", { name: "Cargando casos" })).toHaveAttribute(
+      "aria-busy",
+      "true"
+    );
+  });
+
+  it("reads the queue again after a step, since the case may no longer wait on the SEA", async () => {
+    api.listCases.mockResolvedValue([summary(4, "Proyecto urgente", 2)]);
+    api.getCase.mockResolvedValueOnce(FILED).mockResolvedValue(ADMITTED);
+    api.applyCaseEvent.mockResolvedValue({ ok: true, case: ADMITTED });
+    renderWithQuery(<EvaluadorScreen />);
+
+    fireEvent.click(await screen.findByText("Proyecto urgente"));
+    fireEvent.click(await screen.findByRole("button", { name: "Admitir a trámite" }));
+
+    await waitFor(() => {
+      expect(api.listCases).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it("opens the case a link names (?caso=)", async () => {
+    window.history.replaceState(null, "", "/?caso=4");
+    api.getCase.mockResolvedValue(FILED);
+    renderWithQuery(<EvaluadorScreen />);
+
+    expect(await screen.findByRole("heading", { name: "Caso 4" })).toBeInTheDocument();
+    expect(api.getCase).toHaveBeenCalledWith(4, "sea");
+  });
+
+  it("keeps opening a case by its number, under its own heading", async () => {
+    api.getCase.mockResolvedValue(FILED);
+    renderWithQuery(<EvaluadorScreen />);
+
+    expect(screen.getByRole("heading", { name: "Abrir por número" })).toBeInTheDocument();
+    openCase("4");
+    expect(await screen.findByRole("heading", { name: "Caso 4" })).toBeInTheDocument();
   });
 
   it("opens a case as the signed-in actor: state, timeline and moves with their legal source", async () => {
@@ -168,7 +278,7 @@ describe("EvaluadorScreen", () => {
     renderWithQuery(<EvaluadorScreen />);
     openCase("4");
 
-    expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("status", { name: "Cargando" })).toHaveAttribute("aria-busy", "true");
     expect(screen.queryByRole("heading", { name: "Caso 4" })).not.toBeInTheDocument();
     expect(screen.queryByText("No se pudo cargar el caso 4")).not.toBeInTheDocument();
   });
