@@ -90,9 +90,11 @@ def _kernel_moves(state: str, actor: fsm.Actor, facts: list[str]) -> list[dict[s
     )
 
 
-def _views_agree(client: TestClient, case_id: int, state: str, derived: tuple[str, ...] = ()) -> list[dict[str, Any]]:
-    """Every role sees ``state`` and one history; each its own kernel moves, judged on the standing facts
-    plus ``derived`` (computed from the history, never stored; the view lists them). The shared history."""
+def _views_agree(client: TestClient, session: Session, case_id: int, state: str) -> list[dict[str, Any]]:
+    """Every role sees ``state`` and one history; each its own kernel moves, judged on the facts the kernel
+    judges on now: the standing ones plus those derived from the history (``cases.guard_facts``: pac_open,
+    participation_closed), which the view lists too. The shared history."""
+    judged = sorted(cases.guard_facts(cases.history(session, case_id), FACTS))
     views = {}
     for role, actor in ROLES.items():
         response = client.get(f"/api/cases/{case_id}", params={"actor": actor.value})
@@ -100,10 +102,10 @@ def _views_agree(client: TestClient, case_id: int, state: str, derived: tuple[st
         views[role] = response.json()
     history = views["vecino"]["history"]
     for role, view in views.items():
-        assert (view["state"], view["facts"]) == (state, sorted([*FACTS, *derived])), role
+        assert (view["state"], view["facts"]) == (state, judged), role
         assert view["history"] == history, role
         enabled = sorted(view["enabled"], key=lambda move: (move["event"], move["to_state"]))
-        assert enabled == _kernel_moves(state, ROLES[role], [*FACTS, *derived]), role
+        assert enabled == _kernel_moves(state, ROLES[role], judged), role
     return list(history)
 
 
@@ -131,7 +133,7 @@ def _missing(client: TestClient, case_id: int, actor: fsm.Actor, event: fsm.Even
 
 def test_the_demo_path_across_the_three_roles(pinned: TestClient, session: Session) -> None:
     case_id, window_id = open_simulation(session)
-    start = _views_agree(pinned, case_id, "admitted")
+    start = _views_agree(pinned, session, case_id, "admitted")
     assert _steps(start) == []
     first = start[0]  # the seed's assumption row: why the case starts at admitted
     assert (first["kind"], first["seq"], first["legal_source"]) == ("assumption", 1, SIMULATION_REASON)
@@ -145,7 +147,7 @@ def test_the_demo_path_across_the_three_roles(pinned: TestClient, session: Sessi
         json={"text": "Me preocupa el agua del estero.", "idempotency_key": "demo-obs-1"},
     )
     assert filed.status_code == 201, filed.text
-    assert _views_agree(pinned, case_id, "admitted") == start
+    assert _views_agree(pinned, session, case_id, "admitted") == start
     [pac] = pinned.get(f"/api/cases/{case_id}/participation").json()["windows"]
     assert (pac["id"], pac["status"], pac["observations"]) == (window_id, "open", 1)
 
@@ -156,17 +158,17 @@ def test_the_demo_path_across_the_three_roles(pinned: TestClient, session: Sessi
     assert refused.status_code == 409
     assert refused.json()["legal_source"] == ice.legal_source
     assert "participation_closed" in refused.json()["reason"]
-    assert _views_agree(pinned, case_id, "admitted") == start  # nothing recorded
+    assert _views_agree(pinned, session, case_id, "admitted") == start  # nothing recorded
 
     # 2. The evaluador issues the ICSARA.
     assert _step(pinned, case_id, fsm.Event.ISSUE_ICSARA, fsm.Actor.SEA, "demo-icsara").status_code == 200
-    history = _views_agree(pinned, case_id, "awaiting_adenda")
+    history = _views_agree(pinned, session, case_id, "awaiting_adenda")
     assert _steps(history) == [("issue_icsara", "sea", "awaiting_adenda")]
     assert _missing(pinned, case_id, fsm.Actor.TITULAR, fsm.Event.FILE_ADENDA) == []
 
     # 3. The titular files the Adenda.
     assert _step(pinned, case_id, fsm.Event.FILE_ADENDA, fsm.Actor.TITULAR, "demo-adenda").status_code == 200
-    history = _views_agree(pinned, case_id, "adenda_review")
+    history = _views_agree(pinned, session, case_id, "adenda_review")
     assert _steps(history) == [
         ("issue_icsara", "sea", "awaiting_adenda"),
         ("file_adenda", "titular", "adenda_review"),
@@ -175,7 +177,7 @@ def test_the_demo_path_across_the_three_roles(pinned: TestClient, session: Sessi
     # 4. The evaluador records close_pac: the state stays, participation is closed from now on.
     closed = _step(pinned, case_id, fsm.Event.CLOSE_PAC, fsm.Actor.SEA, "demo-close-pac")
     assert closed.status_code == 200, closed.text
-    history = _views_agree(pinned, case_id, "adenda_review", derived=("participation_closed",))
+    history = _views_agree(pinned, session, case_id, "adenda_review")
     assert _steps(history) == [
         ("issue_icsara", "sea", "awaiting_adenda"),
         ("file_adenda", "titular", "adenda_review"),
@@ -189,7 +191,7 @@ def test_the_demo_path_across_the_three_roles(pinned: TestClient, session: Sessi
     ice_after = _rule(fsm.State.ADENDA_REVIEW, fsm.Event.ISSUE_ICE, fsm.Actor.SEA)
     issued = _step(pinned, case_id, fsm.Event.ISSUE_ICE, fsm.Actor.SEA, "demo-ice")
     assert issued.status_code == 200, issued.text
-    history = _views_agree(pinned, case_id, "ice_issued", derived=("participation_closed",))
+    history = _views_agree(pinned, session, case_id, "ice_issued")
     assert _steps(history)[-1] == ("issue_ice", "sea", "ice_issued")
     assert history[-1]["legal_source"] == ice_after.legal_source
 
@@ -200,7 +202,7 @@ def test_a_retried_step_is_recorded_once(pinned: TestClient, session: Session) -
     again = _step(pinned, case_id, fsm.Event.ISSUE_ICSARA, fsm.Actor.SEA, "demo-icsara")
     assert (first.status_code, again.status_code) == (200, 200)
     assert again.json()["version"] == first.json()["version"]
-    assert len(_steps(_views_agree(pinned, case_id, "awaiting_adenda"))) == 1
+    assert len(_steps(_views_agree(pinned, session, case_id, "awaiting_adenda"))) == 1
 
 
 def test_the_wrong_role_cannot_take_another_roles_step(pinned: TestClient, session: Session) -> None:
@@ -211,4 +213,4 @@ def test_the_wrong_role_cannot_take_another_roles_step(pinned: TestClient, sessi
     assert (
         refused.json()["legal_source"] == _rule(fsm.State.ADMITTED, fsm.Event.ISSUE_ICSARA, fsm.Actor.SEA).legal_source
     )
-    _views_agree(pinned, case_id, "admitted")
+    _views_agree(pinned, session, case_id, "admitted")
