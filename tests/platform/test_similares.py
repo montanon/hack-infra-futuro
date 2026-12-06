@@ -252,7 +252,7 @@ def test_the_response_schema_mirrors_the_contract() -> None:
     hito = body["timeline"][0]
     assert hito["hito"] == "icsara_1"
     assert hito["n"] == 1
-    assert hito["dates"] == [["2161802015", "2024-05-24"]]
+    assert hito["dates"] == [{"expediente": "2161802015", "date": "2024-05-24"}]
     assert hito["mediana_dias_desde_presentacion"] == 43
 
     entry = body["catalog"][0]
@@ -267,7 +267,7 @@ def test_the_response_schema_mirrors_the_contract() -> None:
     assert len(prediction["dias_hasta_rca"]["citations"]) == 2
     assert prediction["icsara_rounds"]["value"] == 2.0
     assert prediction["problemas_esperados"][0]["theme"] == "pas"
-    assert prediction["outcome_prevalence"] == [["approved", 1.0]]
+    assert prediction["outcome_prevalence"] == [{"outcome": "approved", "share": 1.0}]
 
     coverage = body["coverage"]
     assert coverage["stage"] == 1

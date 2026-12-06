@@ -158,10 +158,17 @@ class CitationOut(BaseModel):
         )
 
 
+class HitoDateOut(BaseModel):
+    """One expediente's date for a hito. An object, not a pair: JSON array tuples confuse clients."""
+
+    expediente: str
+    date: date
+
+
 class UnifiedHitoOut(BaseModel):
     hito: str
     n: int
-    dates: list[tuple[str, date]]
+    dates: list[HitoDateOut]
     mediana_dias_desde_presentacion: int | None
     nota: str
 
@@ -170,7 +177,7 @@ class UnifiedHitoOut(BaseModel):
         return cls(
             hito=str(entry.hito),
             n=entry.n,
-            dates=[(expediente_id, day) for expediente_id, day in entry.dates],
+            dates=[HitoDateOut(expediente=expediente_id, date=day) for expediente_id, day in entry.dates],
             mediana_dias_desde_presentacion=entry.mediana_dias_desde_presentacion,
             nota=entry.nota,
         )
@@ -199,11 +206,18 @@ class CitedNumberOut(BaseModel):
     citations: list[CitationOut]
 
 
+class OutcomePrevalenceOut(BaseModel):
+    """How often the similars reached an outcome class. An object, not a pair, for the same reason."""
+
+    outcome: str
+    share: float
+
+
 class PredictionOut(BaseModel):
     dias_hasta_rca: CitedNumberOut | None
     icsara_rounds: CitedNumberOut | None
     problemas_esperados: list[CatalogEntryOut]
-    outcome_prevalence: list[tuple[str, float]]
+    outcome_prevalence: list[OutcomePrevalenceOut]
     note: str
 
 
@@ -258,7 +272,10 @@ class SimilaresResultOut(BaseModel):
                     else None
                 ),
                 problemas_esperados=[CatalogEntryOut.from_catalog_entry(e) for e in prediction.problemas_esperados],
-                outcome_prevalence=[(outcome, share) for outcome, share in prediction.outcome_prevalence],
+                outcome_prevalence=[
+                    OutcomePrevalenceOut(outcome=outcome, share=share)
+                    for outcome, share in prediction.outcome_prevalence
+                ],
                 note=prediction.note,
             ),
             coverage=CoverageOut(

@@ -348,6 +348,26 @@
         "title": "Health",
         "type": "object"
       },
+      "HitoDateOut": {
+        "description": "One expediente's date for a hito. An object, not a pair: JSON array tuples confuse clients.",
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "expediente": {
+            "title": "Expediente",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expediente",
+          "date"
+        ],
+        "title": "HitoDateOut",
+        "type": "object"
+      },
       "ItemCreate": {
         "properties": {
           "name": {
@@ -387,6 +407,25 @@
         "title": "ItemOut",
         "type": "object"
       },
+      "OutcomePrevalenceOut": {
+        "description": "How often the similars reached an outcome class. An object, not a pair, for the same reason.",
+        "properties": {
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "outcome",
+          "share"
+        ],
+        "title": "OutcomePrevalenceOut",
+        "type": "object"
+      },
       "PredictionOut": {
         "properties": {
           "dias_hasta_rca": {
@@ -415,17 +454,7 @@
           },
           "outcome_prevalence": {
             "items": {
-              "maxItems": 2,
-              "minItems": 2,
-              "prefixItems": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "number"
-                }
-              ],
-              "type": "array"
+              "$ref": "#/components/schemas/OutcomePrevalenceOut"
             },
             "title": "Outcome Prevalence",
             "type": "array"
@@ -650,18 +679,7 @@
         "properties": {
           "dates": {
             "items": {
-              "maxItems": 2,
-              "minItems": 2,
-              "prefixItems": [
-                {
-                  "type": "string"
-                },
-                {
-                  "format": "date",
-                  "type": "string"
-                }
-              ],
-              "type": "array"
+              "$ref": "#/components/schemas/HitoDateOut"
             },
             "title": "Dates",
             "type": "array"

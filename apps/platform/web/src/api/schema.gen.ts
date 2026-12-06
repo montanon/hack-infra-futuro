@@ -167,6 +167,19 @@ export interface components {
       /** Status */
       status: string;
     };
+    /**
+     * HitoDateOut
+     * @description One expediente's date for a hito. An object, not a pair: JSON array tuples confuse clients.
+     */
+    HitoDateOut: {
+      /**
+       * Date
+       * Format: date
+       */
+      date: string;
+      /** Expediente */
+      expediente: string;
+    };
     /** ItemCreate */
     ItemCreate: {
       /** Name */
@@ -184,6 +197,16 @@ export interface components {
       /** Name */
       name: string;
     };
+    /**
+     * OutcomePrevalenceOut
+     * @description How often the similars reached an outcome class. An object, not a pair, for the same reason.
+     */
+    OutcomePrevalenceOut: {
+      /** Outcome */
+      outcome: string;
+      /** Share */
+      share: number;
+    };
     /** PredictionOut */
     PredictionOut: {
       dias_hasta_rca: components["schemas"]["CitedNumberOut"] | null;
@@ -191,7 +214,7 @@ export interface components {
       /** Note */
       note: string;
       /** Outcome Prevalence */
-      outcome_prevalence: [string, number][];
+      outcome_prevalence: components["schemas"]["OutcomePrevalenceOut"][];
       /** Problemas Esperados */
       problemas_esperados: components["schemas"]["CatalogEntryOut"][];
     };
@@ -255,7 +278,7 @@ export interface components {
     /** UnifiedHitoOut */
     UnifiedHitoOut: {
       /** Dates */
-      dates: [string, string][];
+      dates: components["schemas"]["HitoDateOut"][];
       /** Hito */
       hito: string;
       /** Mediana Dias Desde Presentacion */
