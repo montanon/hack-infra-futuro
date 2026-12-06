@@ -179,6 +179,15 @@ export function ProjectOverlay({ map, onSelect }: Props) {
             </p>
           )}
           <span className="data-scope">{state.dataset.scope}</span>
+          {/* The export claims validated locations; the pipeline re-checks them and the rows
+              that fail stay out of the map. Hiding them silently would misstate the data. */}
+          {state.dataset.locationSuspectCount > 0 && (
+            <span className="data-scope">
+              {`${String(state.dataset.locationSuspectCount)} ${
+                state.dataset.locationSuspectCount === 1 ? "proyecto" : "proyectos"
+              } con ubicación por verificar no se muestran.`}
+            </span>
+          )}
           <span className="data-source" data-testid="data-source">
             {`${state.dataset.attribution} · capturado ${state.dataset.captured}`}
           </span>

@@ -5,12 +5,14 @@ description = "Operator platform monorepo (API and web) on a PostgreSQL + PostGI
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
-dependencies = ["hif-db", "platform-api"]
+dependencies = ["hif-db", "hif-documents", "hif-similares", "platform-api"]
 
 [dependency-groups]
 dev = [
+    "boto3-stubs[s3]>=1.44",  # boto3 ships no types; mypy strict needs them for hif_documents
     "httpx>=0.28",
     "import-linter>=2.1",
+    "moto[s3]>=5.2",
     "mypy>=1.13",
     "pytest>=8.3",
     "ruff>=0.8",
@@ -20,10 +22,12 @@ dev = [
 package = false
 
 [tool.uv.workspace]
-members = ["packages/db", "apps/platform/api"]
+members = ["packages/db", "packages/documents", "packages/similares", "apps/platform/api"]
 
 [tool.uv.sources]
 hif-db = { workspace = true }
+hif-documents = { workspace = true }
+hif-similares = { workspace = true }
 platform-api = { workspace = true }
 
 # ── Ruff ────────────────────────────────────────────────────────────────────────
@@ -32,7 +36,7 @@ platform-api = { workspace = true }
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-src = [".", "packages/db", "apps/platform/api"]
+src = [".", "packages/db", "packages/documents", "packages/similares", "apps/platform/api"]
 extend-exclude = ["apps/*/web", "data", "archive"]  # data/: private submodule (ADR-0014); archive/: parked citizen app (ADR-0022)
 force-exclude = true
 
@@ -100,7 +104,7 @@ ban-relative-imports = "all"
 python_version = "3.12"
 strict = true
 warn_unreachable = true
-files = ["packages/db/hif_db", "apps/platform/api/platform_api", "scripts", "tests"]
+files = ["packages/db/hif_db", "packages/documents/hif_documents", "packages/similares/hif_similares", "apps/platform/api/platform_api", "scripts", "tests"]
 plugins = []
 
 [[tool.mypy.overrides]]
@@ -126,17 +130,23 @@ filterwarnings = [
 # ── import-linter: the layer contracts ──────────────────────────────────────────
 # api → services → db. A lower layer never imports a higher one.
 [tool.importlinter]
-root_packages = ["platform_api", "hif_db"]
+root_packages = ["platform_api", "hif_db", "hif_similares", "hif_documents"]
 
 [[tool.importlinter.contracts]]
-name = "Platform layers: api -> services -> db"
+name = "Platform layers: api -> services -> similares -> db"
 type = "layers"
-layers = ["platform_api.api", "platform_api.services", "hif_db"]
+layers = ["platform_api.api", "platform_api.services", "hif_similares", "hif_db"]
 
 [[tool.importlinter.contracts]]
 name = "The shared db package never imports an app"
 type = "forbidden"
 source_modules = ["hif_db"]
+forbidden_modules = ["platform_api", "hif_similares"]
+
+[[tool.importlinter.contracts]]
+name = "The similares package never imports an app"
+type = "forbidden"
+source_modules = ["hif_similares"]
 forbidden_modules = ["platform_api"]
 
 [[tool.importlinter.contracts]]
@@ -149,3 +159,15 @@ protected_modules = ["hif_db.repositories.cases"]
 allowed_importers = ["platform_api.services.cases"]
 as_packages = false
 broken_contract_guidance = "Call platform_api.services.cases.apply_event instead: it takes the kernel step and logs it."
+
+[[tool.importlinter.contracts]]
+name = "hif_db never imports hif_documents"
+type = "forbidden"
+source_modules = ["hif_db"]
+forbidden_modules = ["hif_documents"]
+
+[[tool.importlinter.contracts]]
+name = "hif_documents.storage never imports hif_db"
+type = "forbidden"
+source_modules = ["hif_documents.storage"]
+forbidden_modules = ["hif_db"]

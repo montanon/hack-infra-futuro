@@ -2,7 +2,8 @@
 
 The layer is CC BY-SA 4.0 and is read at run time from the private data submodule
 (``data/seia/geodata/layers/ine/ine-comunas-2024.geojson``); none of its rows or shapes are committed.
-It holds 345 comunas: Chile's 346th, Antártica (12202), has no outline in it and is added here without
+Provinces come from the same layer (each comuna names its own). It holds 345 comunas: Chile's 346th,
+Antártica (12202), has no outline in it and is added here without
 one, so that foreign keys to it never fail.
 """
 
@@ -16,8 +17,8 @@ from sqlalchemy import func
 
 from hif_db.importers._hash import content_sha256
 from hif_db.importing import SourceRecord
-from hif_db.models import Comuna, DataSource, Region
-from hif_db.repositories import ComunaRepository, RegionRepository
+from hif_db.models import Comuna, DataSource, Provincia, Region
+from hif_db.repositories import ComunaRepository, ProvinciaRepository, RegionRepository
 from hif_db.text import name_key
 
 SOURCE: Final = DataSource(
@@ -29,7 +30,7 @@ SOURCE: Final = DataSource(
     licence="CC BY-SA 4.0",
     personal_data_note="None: comuna outlines and aggregate census counts.",
 )
-TABLES: Final = (RegionRepository, ComunaRepository)
+TABLES: Final = (RegionRepository, ProvinciaRepository, ComunaRepository)
 
 # The labels the SEA uses (the SEIA snapshot's REGION column), so the two join exactly.
 ROMAN: Final = {
@@ -103,7 +104,19 @@ class TerritoryAdapter:
             },
         )
         payload = {k: v for k, v in props.items() if not isinstance(v, int | float) or k in NOT_CENSUS}
-        return SourceRecord(source_ref=code, payload=payload, rows=(region, comuna))
+        rows: tuple[Region | Provincia | Comuna, ...] = (region, comuna)
+        if "PROVINCIA" in props:  # Antártica, added by hand, names no province: the layer's other comunas do
+            provincia = Provincia(
+                code=int(props["COD_PROVINCIA"]),
+                region_code=region_code,
+                name=props["PROVINCIA"],
+                name_key=name_key(props["PROVINCIA"]),
+            )
+            provincia.content_sha256 = content_sha256(
+                self.version, {"code": provincia.code, "region_code": region_code, "name": provincia.name}
+            )
+            rows = (region, provincia, comuna)
+        return SourceRecord(source_ref=code, payload=payload, rows=rows)
 
 
 def _multipolygon(geojson: str) -> Any:

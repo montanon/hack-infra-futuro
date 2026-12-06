@@ -277,7 +277,30 @@ export interface components {
       | "supreme_court_upholds_casacion"
       | "file_anew"
       | "court_of_appeals_rules"
-      | "reopen_after_annulment";
+      | "reopen_after_annulment"
+      | "report_execution_start"
+      | "require_lapse_declaration"
+      | "declare_lapse"
+      | "request_revision"
+      | "decide_revision"
+      | "inspect"
+      | "order_provisional_suspension"
+      | "lift_provisional_suspension"
+      | "formulate_charges"
+      | "file_compliance_programme"
+      | "approve_compliance_programme"
+      | "reject_compliance_programme"
+      | "declare_programme_met"
+      | "declare_programme_breached"
+      | "impose_warning_or_fine"
+      | "order_closure"
+      | "revoke_rca"
+      | "consulta_approves"
+      | "consulta_rejects"
+      | "claim_against_sma"
+      | "pay_fine_with_discount"
+      | "tribunal_upholds_sanction"
+      | "tribunal_annuls_sanction";
     /** ExpedienteOut */
     ExpedienteOut: {
       /** Filed On */
@@ -463,7 +486,20 @@ export interface components {
       | "reversed_to_unfavourable"
       | "rca_firm_unfavourable"
       | "rca_firm_favourable"
-      | "deemed_approved";
+      | "deemed_approved"
+      | "executing"
+      | "lapse_verified"
+      | "rca_lapsed"
+      | "revision_underway"
+      | "provisionally_suspended"
+      | "sanction_procedure"
+      | "programme_filed"
+      | "programme_running"
+      | "sanction_imposed"
+      | "sanction_challenged"
+      | "closure_in_consulta"
+      | "revocation_in_consulta"
+      | "rca_revoked";
     /**
      * StepRejectedOut
      * @description Why the kernel refuses the step, and the rule that says so (null: no rule has this event here).

@@ -16,6 +16,7 @@ from scripts.map_dataset.geojson import load_project_points
 from scripts.map_dataset.kml import extract_names
 from scripts.map_dataset.pack import COLUMNS, Dataset, build_dataset
 from scripts.map_dataset.snifa import load_enrichment
+from scripts.map_dataset.territory import load_territory
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "packages" / "map-data"
@@ -23,22 +24,26 @@ OUT_DIR = ROOT / "packages" / "map-data"
 GEOJSON_RELPATH = Path("geodata/layers/sea/seia_proyectos.geojson")
 KMZ_RELPATH = Path("geodata/raw/sea/seia_proyectos.kmz")
 SNIFA_RELPATH = Path("geodata/raw/sma/UF_Instrumentos.csv")
+# The territorial validation reference (HIF-70): comuna polygons, islands included.
+COMUNAS_RELPATH = Path("geodata/layers/ine/ine-comunas-2024.geojson")
 
 SEA_ATTRIBUTION = "Servicio de Evaluación Ambiental, e-SEIA"
 SMA_ATTRIBUTION = "Superintendencia del Medio Ambiente"
+INE_ATTRIBUTION = "Fuente: INE, Censo de Población y Vivienda 2024"
 CAPTURE_DATE = "2026-12-05"  # geodata/SOURCES.md: "Checked 2026-12-05"
 
 
 @dataclass(frozen=True)
 class DataPaths:
-    """The three source files this build needs, resolved under one data directory."""
+    """The source files this build needs, resolved under one data directory."""
 
     geojson: Path
     kmz: Path
     snifa_csv: Path
+    comunas: Path
 
     def all_exist(self) -> bool:
-        return self.geojson.is_file() and self.kmz.is_file() and self.snifa_csv.is_file()
+        return self.geojson.is_file() and self.kmz.is_file() and self.snifa_csv.is_file() and self.comunas.is_file()
 
 
 def resolve_data_dir() -> Path:
@@ -51,6 +56,7 @@ def resolve_paths(data_dir: Path) -> DataPaths:
         geojson=data_dir / GEOJSON_RELPATH,
         kmz=data_dir / KMZ_RELPATH,
         snifa_csv=data_dir / SNIFA_RELPATH,
+        comunas=data_dir / COMUNAS_RELPATH,
     )
 
 
@@ -61,7 +67,9 @@ def build_manifest(dataset: Dataset) -> dict[str, object]:
         "scope": (
             "Projects with a validated location only (the SEA's generarKMZ.php?validado=1 export, "
             "labelled 'Proyectos con información de localización validada' on the SEA's map search "
-            "page), not every SEIA project."
+            "page), not every SEIA project. Every coordinate is re-checked against Chile's comuna "
+            "polygons plus a 100 km marine buffer; rows that fail stay in the dataset flagged "
+            "location_suspect (HIF-70)."
         ),
         "sources": [
             {
@@ -82,6 +90,12 @@ def build_manifest(dataset: Dataset) -> dict[str, object]:
                 "licence": "No licence text; datos.gob.cl: cc-nc",
                 "attribution": SMA_ATTRIBUTION,
             },
+            {
+                "file": str(COMUNAS_RELPATH),
+                "publisher": "Instituto Nacional de Estadísticas",
+                "licence": "CC BY-SA 4.0, commercial use allowed; derived data stays CC BY-SA.",
+                "attribution": INE_ATTRIBUTION,
+            },
         ],
         "counts": {
             "total": dataset.total,
@@ -89,6 +103,7 @@ def build_manifest(dataset: Dataset) -> dict[str, object]:
             "with_sector": dataset.with_sector,
             "with_year": dataset.with_year,
             "unknown_status": dataset.unknown_status,
+            "location_suspect": dataset.location_suspect,
         },
     }
 
@@ -122,7 +137,8 @@ def main() -> int:
     points = load_project_points(paths.geojson)
     names = extract_names(paths.kmz)
     enrichment = load_enrichment(paths.snifa_csv)
-    dataset = build_dataset(points, names, enrichment)
+    territory = load_territory(paths.comunas)
+    dataset = build_dataset(points, names, enrichment, territory.covers)
     write_dataset(dataset, OUT_DIR)
-    print(f"wrote {dataset.total} projects to {OUT_DIR}")
+    print(f"wrote {dataset.total} projects to {OUT_DIR} ({dataset.location_suspect} flagged location_suspect)")
     return 0

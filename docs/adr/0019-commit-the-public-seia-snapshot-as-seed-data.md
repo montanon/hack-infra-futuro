@@ -8,9 +8,9 @@ the ArcGIS layer catalog and one expedition's timeline to build against. The fil
 (largest: `proyectos_seia.geojson`, 34 MB). They come from the SEA's public ArcGIS service, snapshot
 2026-12-02.
 
-ADR-0014 keeps raw SEIA *documents* in a private submodule because they name citizens and
-officials. The inventory is a different kind of data: public registry rows, with the project owner
-and the SEA usernames that appear to have edited points. The corpus (`geodata/README.md`) advises keeping
+ADR-0014 keeps raw SEIA *documents* in a separate data repository because they are large. The
+inventory is smaller: public registry rows, with the project owner and the SEA usernames that appear
+to have edited points. The corpus (`geodata/README.md`) advises keeping
 large geodata out of this public repository and in the private submodule; that advice was written
 for the 2 GB geodata download, not for this snapshot.
 
@@ -35,7 +35,7 @@ Files in this directory change only by replacing the whole snapshot in one pull 
 - The repository grows by about 75 MB, and history keeps it even if the files are deleted later.
   Each refresh adds another copy of the changed files: refresh rarely, and only through one PR.
 - The seed is available to CI, to every clone and to the loader that HIF-27 enables.
-- `TITULAR` and `USUARIO` are published in the repository: if either is later judged personal data,
-  the files must be rewritten and history purged, which this ADR does not cover.
+- `TITULAR` and `USUARIO` are published in the repository. No column is excluded: all project
+  data is public (ADR-0024), so neither needs to be dropped or purged from history.
 - Enforced by `tests/seed/test_seia_seed.py` (counts, joins, checksums, no token or local path in
   the seed) and `uv run python -m scripts.seia_seed_manifest --check`.
