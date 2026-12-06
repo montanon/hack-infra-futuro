@@ -27,12 +27,21 @@ from hif_db.repositories.cases import CaseListing, CaseRepository
 from platform_api.services import inbox, step_records
 from platform_api.services import seia_fsm_gen as fsm
 from platform_api.services.case_facts import (
+    DECLARATIONS,
     KIND_FACTS,
     Window,
-    attainable,
     guard_facts,
     legal_day,
     participation_closed,
+    undeclarable,
+)
+from platform_api.services.case_moves import (
+    ALREADY_HOLDS,
+    NOTHING_TO_ACT_ON,
+    EnabledEvent,
+    enabled_events,
+    is_offered,
+    offered_events,
 )
 from platform_api.services.notifications import fanout
 
@@ -88,6 +97,10 @@ class SystemActorError(ValueError):
     """A request named a system-only actor; the API maps it to 422."""
 
 
+class DeclarationNotAllowedError(ValueError):
+    """A request declared a fact that this actor does not state with this step (ADR-0037)."""
+
+
 class StaleCaseError(RuntimeError):
     """Another writer moved the case first; the API maps it to 409 and the client reloads."""
 
@@ -102,17 +115,6 @@ class StepRejectedError(Exception):
     def __init__(self, rejection: fsm.Rejection) -> None:
         super().__init__(rejection.reason)
         self.rejection = rejection
-
-
-@dataclass(frozen=True)
-class EnabledEvent:
-    """An event the actor may fire from the case's state, and the facts still missing for it."""
-
-    event: fsm.Event
-    to_state: fsm.State
-    legal_source: str
-    missing_guards: tuple[str, ...]
-    inferred: bool
 
 
 @dataclass(frozen=True)
@@ -250,6 +252,7 @@ def apply_event(
     *,
     idempotency_key: str,
     facts: Iterable[str] = (),
+    declares: Iterable[str] = (),
     system: bool = False,
     triggered_by: str | None = None,
     occurred_at: datetime | None = None,
@@ -258,17 +261,22 @@ def apply_event(
     the app's own timers (the clock) and seeds. ``triggered_by`` is the Cognito ``sub`` of the person
     who fired the step: everyone else on the case is told, in this transaction (ADR-0028).
     ``occurred_at`` is the step's legal time, when a record gives it (a replayed document's date);
-    a live step has none."""
+    a live step has none. ``declares`` is what the actor states with this step, when the law makes
+    that statement the fact (ADR-0037): judged with the step and kept in its guards, never stored on
+    the case."""
     if actor in SYSTEM_ACTORS and not system:
         raise SystemActorError(f"{actor.value} is system-only and cannot be sent in a request")
     repo = CaseRepository(session)
     case = get_case(session, case_id)
     if (earlier := repo.by_key(case_id, idempotency_key)) is not None:
         return _first_outcome(case, earlier, event, actor)
+    history = repo.history(case_id)
+    if refused := undeclarable(event, actor, declares, history):
+        raise DeclarationNotAllowedError(_refusal(event, actor, refused))
     state = fsm.State(case.state)
     # The caller's facts never set the case's kind: the filing step or the stored facts do (HIF-162).
-    requested = frozenset(facts) - frozenset(KIND_FACTS.values())
-    known = guard_facts(repo.history(case_id), frozenset(case.facts) | requested, on=legal_day(occurred_at))
+    requested = (frozenset(facts) - frozenset(KIND_FACTS.values())) | frozenset(declares)
+    known = guard_facts(history, frozenset(case.facts) | requested, on=legal_day(occurred_at))
     result = fsm.step(state, event, actor, known)
     if isinstance(result, fsm.Rejection):
         raise StepRejectedError(result)
@@ -309,6 +317,14 @@ def apply_event(
     return get_case(session, case_id)
 
 
+def _refusal(event: fsm.Event, actor: fsm.Actor, refused: frozenset[str]) -> str:
+    message = f"{actor.value} no puede declarar {', '.join(sorted(refused))} con {event.value}"
+    allowed = DECLARATIONS.get((event, actor))
+    if allowed is not None and allowed.after is not None and refused <= allowed.facts:
+        message += f": falta antes {allowed.after.value} ({allowed.legal_source})"
+    return message
+
+
 def moves_from(state: fsm.State) -> Callable[[str], list[fanout.Action]]:
     """What a kernel role may fire from ``state``, for the fan-out's "what to do next". A role the
     kernel does not know, or a system role, has nothing to do."""
@@ -327,54 +343,6 @@ def _first_outcome(case: SeiaCase, earlier: CaseEvent, event: fsm.Event, actor: 
             f"key already used for {earlier.event} by {earlier.actor} on case {case.id}; use a new key"
         )
     return case
-
-
-NOTHING_TO_ACT_ON = frozenset({"pac_open", "pac_unopened", "pcpi_open", "invalidacion_pending", "reposicion_pending"})
-"""Guards whose absence means the move has nothing to act on (no open PAC or PCPI to close, a PAC
-already opened or closed, no recurso waiting for a decision): not offered."""
-
-ALREADY_HOLDS: dict[fsm.Event, str] = {fsm.Event.OPEN_PAC: "pac_open"}
-"""Moves whose outcome already holds: an ordered DIA PAC and an EIA's count as open (HIF-168)."""
-
-
-def offered_events(state: fsm.State, actor: fsm.Actor, facts: Iterable[str]) -> list[EnabledEvent]:
-    """The moves a case view offers: the enabled events, less those with nothing to act on and those
-    that can only be refused.
-
-    A move refused for a fact the case can still come to hold (the ICE before participation closes)
-    is still offered, with what is missing, so the kernel's refusal and its source are shown (HIF-168,
-    rehearsal). One missing a fact no one can make true (the other instrument's kind, a fact the server
-    neither derives nor stores) is not.
-    """
-    known = frozenset(facts)
-    return [e for e in enabled_events(state, actor, known) if is_offered(e.event, e.missing_guards, known)]
-
-
-def is_offered(event: fsm.Event, missing_guards: Iterable[str], facts: frozenset[str]) -> bool:
-    """A case view offers a move unless it has nothing to act on, it misses a fact that can never come
-    to hold on the case, or its outcome already holds."""
-    missing = set(missing_guards)
-    return (
-        not NOTHING_TO_ACT_ON & missing
-        and all(attainable(g, facts) for g in missing)
-        and ALREADY_HOLDS.get(event) not in facts
-    )
-
-
-def enabled_events(state: fsm.State, actor: fsm.Actor, facts: Iterable[str] = ()) -> list[EnabledEvent]:
-    """The events ``actor`` has a rule for in ``state``, with the guard facts not yet among ``facts``."""
-    known = frozenset(facts)
-    return [
-        EnabledEvent(
-            event=row.event,
-            to_state=row.target,
-            legal_source=row.legal_source,
-            missing_guards=tuple(g for g in row.guards if g not in known),
-            inferred=row.inferred,
-        )
-        for row in fsm.TABLE
-        if row.source is state and row.actor is actor
-    ]
 
 
 def unknown_kernel_values(session: Session) -> list[str]:
