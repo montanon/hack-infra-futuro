@@ -75,7 +75,8 @@ We will parse documents with **docling**, in a **standalone HTTP service**, `ser
 - **Watch:**
   - One call parses at most `max_pages` (500) pages and flags `truncated`; a client walks a longer PDF in
     windows (`first_page`), as the HIF-104 worker does.
-  - Archives, signed XML acts and KMZ are rejected with 415 until they have their own issue.
+  - Signed e-SEIA acts, KML and KMZ are read as one page each (HIF-152), with nothing from an act's signature
+    envelope; archives are rejected with 415 until HIF-153.
   - Tesseract on some sparse pages may still misread; the threshold is a setting
     (`DOCPARSE_OSD_MIN_CONFIDENCE`).
 - **Enforced by:**

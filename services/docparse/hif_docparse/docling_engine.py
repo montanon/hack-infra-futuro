@@ -32,6 +32,7 @@ from docling.document_converter import (
 )
 from docling_core.types.doc.labels import DocItemLabel
 
+from hif_docparse import formats
 from hif_docparse.engine import (
     EncryptedError,
     EngineOutput,
@@ -47,8 +48,8 @@ _PACKAGES = ("docling", "docling-core", "docling-parse", "docling-ibm-models", "
 _GUARD = Path(__file__).with_name("tesseract-osd-guard")
 _TIMEOUT_MARGIN_S = 30.0  # docling's own timeout fires first and returns the pages it has (status partial)
 # Bump when docparse's own code changes what a parse returns, so the fingerprint (part of a parse's identity)
-# tells old results from new. 2: a paragraph across a page break is split by page.
-_OUTPUT_REVISION = "2"
+# tells old results from new. 2: a paragraph across a page break is split by page. 3: signed acts, KML and KMZ.
+_OUTPUT_REVISION = "3"
 
 
 class DoclingEngine:
@@ -104,6 +105,8 @@ class DoclingEngine:
             self.parse(path, ParseOptions(max_pages=1))
 
     def parse(self, path: Path, options: ParseOptions) -> EngineOutput:
+        if path.suffix in formats.SUFFIXES:  # signed acts and KML/KMZ: their text as HTML, one page
+            path = formats.as_html(path)
         page_count = _pdf_page_count(path) if path.suffix == ".pdf" else 0
         if page_count and options.first_page > page_count:
             raise PageRangeError(f"first_page {options.first_page} is past the last page ({page_count})")

@@ -1,6 +1,7 @@
 """Detect a document's type from its first bytes, never from its name (e-SEIA links often have no extension)."""
 
 import io
+import re
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -9,7 +10,7 @@ HEAD_BYTES = 4096
 
 
 class UnsupportedError(ValueError):
-    """The bytes are not a format the service parses (archives, XML acts, plain text, unknown)."""
+    """The bytes are not a format the service parses (archives, other XML, plain text, unknown)."""
 
 
 @dataclass(frozen=True)
@@ -27,9 +28,13 @@ HTML = Kind("text/html", ".html")
 DOCX = Kind("application/vnd.openxmlformats-officedocument.wordprocessingml.document", ".docx")
 XLSX = Kind("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ".xlsx")
 PPTX = Kind("application/vnd.openxmlformats-officedocument.presentationml.presentation", ".pptx")
+ACT = Kind("application/xml", ".xml")  # a signed e-SEIA act; no other XML is accepted
+KML = Kind("application/vnd.google-earth.kml+xml", ".kml")
+KMZ = Kind("application/vnd.google-earth.kmz", ".kmz")
 
 _OOXML_MARKERS = (("word/document.xml", DOCX), ("xl/workbook.xml", XLSX), ("ppt/presentation.xml", PPTX))
 _HTML_STARTS = (b"<!doctype html", b"<html")
+_SEIA_ACT = re.compile(rb"<Document\b[^>]*\bxmlns=\"http://www\.e-seia\.cl/seia/\"")
 
 
 _MAGIC: tuple[tuple[bytes, Kind], ...] = (
@@ -43,8 +48,11 @@ _MAGIC: tuple[tuple[bytes, Kind], ...] = (
 def sniff(data: bytes) -> Kind:
     """The kind of ``data``: the whole file for Office documents (a zip's directory is at its end), else its head."""
     head = data[:HEAD_BYTES]
-    if head.removeprefix(b"\xef\xbb\xbf").lstrip().lower().startswith(_HTML_STARTS):
+    text = head.removeprefix(b"\xef\xbb\xbf").lstrip()
+    if text.lower().startswith(_HTML_STARTS):
         return HTML  # before the PDF marker: a page that mentions "%PDF-" is still a page
+    if text.startswith(b"<?xml") or text.startswith(b"<kml"):
+        return _xml(text)
     if b"%PDF-" in head[:1024]:  # some scanners write junk before the header; readers accept it
         return PDF
     if head.startswith(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"):
@@ -57,6 +65,14 @@ def sniff(data: bytes) -> Kind:
     if head.startswith(b"PK\x03\x04"):
         return _ooxml(data)
     raise UnsupportedError("unsupported format")
+
+
+def _xml(head: bytes) -> Kind:
+    if _SEIA_ACT.search(head):
+        return ACT
+    if re.search(rb"<kml\b", head):
+        return KML
+    raise UnsupportedError("XML that is neither a signed e-SEIA act nor KML")
 
 
 def _ooxml(data: bytes) -> Kind:
@@ -72,7 +88,9 @@ def _ooxml_kind(names: set[str]) -> Kind:
     for marker, kind in _OOXML_MARKERS:
         if marker in names:
             return kind
-    raise UnsupportedError("zip archive that is not an Office document")
+    if any(name.lower().endswith(".kml") for name in names):
+        return KMZ
+    raise UnsupportedError("zip archive that is not an Office document or a KMZ")
 
 
 def sniff_file(path: Path) -> Kind:
