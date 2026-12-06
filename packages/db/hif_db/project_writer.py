@@ -6,7 +6,7 @@ call): the absorbed one is folded into the survivor. Folds stay one hop, so a re
 ``fk_project_merged_into_a_root``); this writer builds the fold so it never makes one.
 """
 
-from collections.abc import Sequence
+from collections.abc import Iterable
 
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
@@ -21,21 +21,27 @@ class ProjectWriter:
         self.session = session
 
     def fold(self, absorbed_id: int, survivor_id: int, basis: str) -> Project:
-        """Fold ``absorbed`` (and everything already folded into it) into ``survivor``'s root.
+        """Fold ``absorbed``'s group into ``survivor``'s root, and return the root.
 
-        Both projects resolve to their roots first: folding into a folded project lands on what absorbed
-        it. Rows are locked in id order, so two concurrent folds cannot deadlock. Returns the root.
+        Both projects resolve to their roots first. Folding into a folded project lands on what absorbed it.
+        Folding a member folds its whole group; the group's root takes ``basis``, and its members keep their
+        own. Every row involved is locked in one id-ordered statement, so two folds cannot deadlock. Roots
+        are re-read under the lock; if a concurrent fold moved one, the lock widens and the read repeats.
         """
         if basis not in MERGE_BASES:
             raise ValueError(f"basis must be one of {list(MERGE_BASES)}, got {basis!r}")
         if absorbed_id == survivor_id:
             raise ValueError(f"project {absorbed_id} cannot be folded into itself")
-        given = self._lock([absorbed_id, survivor_id])
-        absorbed_root = given[absorbed_id].merged_into_id or absorbed_id
-        survivor_root = given[survivor_id].merged_into_id or survivor_id
-        roots = self._lock([absorbed_root, survivor_root])
+        wanted = {absorbed_id, survivor_id}
+        while True:
+            rows = self._lock(wanted)
+            absorbed_root = rows[absorbed_id].merged_into_id or absorbed_id
+            survivor_root = rows[survivor_id].merged_into_id or survivor_id
+            if {absorbed_root, survivor_root} <= wanted:
+                break
+            wanted |= {absorbed_root, survivor_root}  # rare: lock the roots too, in id order, and re-read
         if absorbed_root == survivor_root:
-            return roots[survivor_root]  # already one project
+            return rows[survivor_root]  # already one project
         members = col(Project.merged_into_id) == absorbed_root
         self.session.execute(update(Project).where(members).values(merged_into_id=survivor_root, updated_at=func.now()))
         self.session.execute(
@@ -44,7 +50,7 @@ class ProjectWriter:
             .values(merged_into_id=survivor_root, merge_basis=basis, updated_at=func.now())
         )
         self.session.expire_all()
-        return roots[survivor_root]
+        return rows[survivor_root]
 
     def survivor(self, a_id: int, b_id: int) -> int:
         """Which of two projects survives a fold: the one whose earliest expediente was filed first (a
@@ -62,10 +68,14 @@ class ProjectWriter:
             raise LookupError(f"project {a_id} or {b_id} does not exist")
         return ids[0]
 
-    def _lock(self, ids: Sequence[int]) -> dict[int, Project]:
+    def _lock(self, ids: Iterable[int]) -> dict[int, Project]:
         wanted = sorted(set(ids))
         rows = self.session.scalars(
-            select(Project).where(col(Project.id).in_(wanted)).order_by(col(Project.id)).with_for_update()
+            select(Project)
+            .where(col(Project.id).in_(wanted))
+            .order_by(col(Project.id))
+            .with_for_update()
+            .execution_options(populate_existing=True)  # the locked row, never a stale identity-map copy
         ).all()
         found = {p.id: p for p in rows}
         missing = set(wanted) - set(found)

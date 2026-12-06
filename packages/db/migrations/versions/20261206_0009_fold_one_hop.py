@@ -17,6 +17,8 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
+    # No chain can exist yet: no code has folded a project (merged_into_id is insert-only in the
+    # repository and ProjectWriter is new), so the new FK validates every existing row.
     op.add_column(
         "project",
         sa.Column("is_root", sa.Boolean(), sa.Computed("merged_into_id IS NULL", persisted=True), nullable=False),

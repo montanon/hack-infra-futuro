@@ -106,3 +106,29 @@ def test_generated_flags_follow_the_fold(session: Session) -> None:
     rows = session.execute(select(col(Project.id), col(Project.is_root)).where(col(Project.id).in_([a, b])))
     flags = dict(rows.all())
     assert flags == {a: True, b: False}
+
+
+def test_folding_a_member_folds_its_whole_group(session: Session) -> None:
+    a, b, c, d = (project(session, f"seia:{n}") for n in (1, 2, 3, 4))
+    writer = ProjectWriter(session)
+    writer.fold(c, b, "modification_of")
+    writer.fold(d, b, "refiling_of")
+    root = writer.fold(c, a, "curated")  # c is in b's group: the group moves
+    assert root.id == a
+    assert {merged_into(session, p) for p in (b, c, d)} == {a}
+    bases = dict(
+        session.execute(select(col(Project.id), col(Project.merge_basis)).where(col(Project.id).in_([b, c, d]))).all()
+    )
+    assert bases == {b: "curated", c: "modification_of", d: "refiling_of"}
+    check_now(session)
+
+
+def test_the_writer_reads_the_locked_row_not_a_stale_copy(session: Session) -> None:
+    a, b, c = (project(session, f"seia:{n}") for n in (1, 2, 3))
+    stale = session.get(Project, b)
+    assert stale is not None
+    assert stale.merged_into_id is None  # loaded before b is folded behind the ORM's back
+    session.execute(update(Project).where(col(Project.id) == b).values(merged_into_id=a, merge_basis="curated"))
+    ProjectWriter(session).fold(c, b, "curated")  # b's root is a, read under the lock
+    assert merged_into(session, c) == a
+    check_now(session)

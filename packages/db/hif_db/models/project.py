@@ -95,6 +95,8 @@ class Project(Timestamped, table=True):
     name: str
     merged_into_id: int | None = fk_field("project.id", nullable=True)
     merge_basis: str | None = Field(default=None, max_length=20)
+    # Generated columns: the database always computes them, and the repository never sends them. The
+    # default only lets an unsaved Project be built; a stored row always carries the computed value.
     is_root: bool = Field(  # generated: true unless folded
         default=None, sa_column=Column(Boolean, Computed("merged_into_id IS NULL", persisted=True), nullable=False)
     )
