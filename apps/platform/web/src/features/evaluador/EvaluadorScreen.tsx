@@ -1,34 +1,29 @@
-import { Button, Heading, Stack, Text, TextInput } from "@hif/web/ui";
-import { useState, type SyntheticEvent } from "react";
+import { Heading, Stack, Text } from "@hif/web/ui";
+import { type ReactNode, useState } from "react";
 
+import { caseNumber } from "./address";
 import { CaseView } from "./CaseView";
+import { OpenCaseForm } from "./OpenCaseForm";
 import { useEvaluatorActor } from "./role";
-
-/** A positive whole number, or null. */
-function caseNumber(raw: string): number | null {
-  const digits = raw.trim();
-  if (!/^\d+$/.test(digits)) return null;
-  const n = Number(digits);
-  return n > 0 ? n : null;
-}
 
 /**
  * The evaluator's desk: open a case, see where it stands and take the steps the kernel allows, each
  * with its article of law. The queue of cases waiting on me joins it once `GET /api/cases?actor=`
  * exists (HIF-139); until then a case opens by its number.
  */
-export function EvaluadorScreen() {
-  const actor = useEvaluatorActor();
-  const [draft, setDraft] = useState("");
-  const [invalid, setInvalid] = useState(false);
-  const [open, setOpen] = useState<number | null>(null);
+interface Props {
+  /** Controls for the open case that other features own (the app passes a follow button). */
+  caseActions?: (caseId: number) => ReactNode;
+}
 
-  const submit = (event: SyntheticEvent) => {
-    event.preventDefault();
-    const n = caseNumber(draft);
-    setInvalid(n === null);
-    if (n !== null) setOpen(n);
-  };
+/** The case a link opened: `?caso=<n>` (a notice's link lands here). */
+function linkedCase(): number | null {
+  return caseNumber(new URLSearchParams(window.location.search).get("caso") ?? "");
+}
+
+export function EvaluadorScreen({ caseActions }: Props = {}) {
+  const actor = useEvaluatorActor();
+  const [open, setOpen] = useState<number | null>(linkedCase);
 
   return (
     <Stack gap={6}>
@@ -39,23 +34,10 @@ export function EvaluadorScreen() {
           esta etapa, con el artículo que los respalda.
         </Text>
       </Stack>
-      <form onSubmit={submit} aria-label="Abrir un caso">
-        <Stack direction="row" gap={3} align="end">
-          <TextInput
-            label="Número de caso"
-            inputMode="numeric"
-            value={draft}
-            onChange={(e) => {
-              setDraft(e.target.value);
-            }}
-            error={invalid ? "Escribe un número de caso válido." : undefined}
-          />
-          <Button type="submit" variant="primary">
-            Abrir
-          </Button>
-        </Stack>
-      </form>
-      {open !== null && <CaseView key={open} caseId={open} actor={actor} />}
+      <OpenCaseForm onOpen={setOpen} />
+      {open !== null && (
+        <CaseView key={open} caseId={open} actor={actor} actions={caseActions?.(open)} />
+      )}
     </Stack>
   );
 }

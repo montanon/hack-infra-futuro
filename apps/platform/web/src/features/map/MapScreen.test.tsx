@@ -1,111 +1,152 @@
-import { act } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { renderWithQuery } from "@hif/web/testing";
+import { fireEvent, screen } from "@testing-library/react";
+import { useEffect } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { SimilaresQuery } from "@/api/client";
-import type * as DatasetModule from "@/map/dataset";
-import type { ProjectDataset } from "@/map/dataset";
-import type { FakeMap } from "@/test/fakeMaplibre";
-import { FakeMarker, instances } from "@/test/fakeMaplibre";
-import { fullReport } from "@/test/similaresFixtures";
+import type { MapProject, Project as ProjectDetail } from "@/api/client";
+import type { ProjectsState } from "@/components/ProjectOverlay";
+import type { ProjectSelection } from "@/map/projectLayers";
 
+import { CHILE, toMapProject } from "./data";
 import { MapScreen } from "./MapScreen";
 
-// `vi.mock` is hoisted above the imports, so the fakes are wired from inside the factories.
-vi.mock("maplibre-gl", async () => {
-  const fake = await import("@/test/fakeMaplibre");
-  return {
-    Map: fake.FakeMap,
-    LngLat: fake.FakeLngLat,
-    NavigationControl: fake.FakeNavigationControl,
-    Marker: fake.FakeMarker,
-    setWorkerUrl: vi.fn(),
-  };
-});
+const api = vi.hoisted(() => ({
+  listMapProjects: vi.fn(),
+  getProject: vi.fn(),
+  listSimilares: vi.fn(),
+}));
+const { STAND_IN_MAP } = vi.hoisted(() => ({ STAND_IN_MAP: {} }));
+vi.mock("@/api/client", () => api);
 
-const { listSimilares } = vi.hoisted(() => ({ listSimilares: vi.fn() }));
-// The data edge reads the typed client; the HTTP boundary is what these tests stub.
-vi.mock("@/api/client", () => ({ listSimilares }));
-
-// deck.gl needs WebGL; the project overlay's own calls are not what these tests are about.
-vi.mock("@deck.gl/maplibre", () => ({
-  MapLibreOverlay: class {
-    setProps(): void {
-      // not what these tests are about
-    }
+// jsdom has no WebGL: the 3D map hands over a stand-in map at once, and the deck.gl overlay is
+// replaced by what it was given (its state) and its symbols as buttons. Their own tests cover them.
+vi.mock("@/components/ChileMap", () => ({
+  ChileMap: ({ onMapReady }: { onMapReady: (map: object) => void }) => {
+    useEffect(() => {
+      onMapReady(STAND_IN_MAP);
+    }, [onMapReady]);
+    return null;
   },
 }));
-vi.mock("@/map/projectLayers", () => ({ createProjectLayers: vi.fn(() => []) }));
+vi.mock("@/components/ProjectOverlay", () => ({
+  ProjectOverlay: (props: {
+    projects: ProjectsState;
+    onSelect: (selection: ProjectSelection) => void;
+  }) => (
+    <div>
+      <p>estado: {props.projects.kind}</p>
+      {props.projects.kind === "loaded" &&
+        props.projects.projects.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => {
+              props.onSelect({ kind: "project", project: p });
+            }}
+          >
+            símbolo {p.id}
+          </button>
+        ))}
+    </div>
+  ),
+}));
 
-const DATASET: ProjectDataset = {
-  projects: [],
-  scope: "Proyectos con información de localización validada",
-  attribution: "Servicio de Evaluación Ambiental, e-SEIA",
-  captured: "2026-12-05",
-  locationSuspectCount: 0,
+// The similares consulta rides on the same map; its own suite and MapScreen.consulta.test.tsx
+// drive it on a fake maplibre. Here it only says it was mounted on the screen's map.
+vi.mock("@/components/SimilaresConsulta", () => ({
+  SimilaresConsulta: ({ map }: { map: object }) => (
+    <p>consulta {map === STAND_IN_MAP ? "en el mapa" : "en otro mapa"}</p>
+  ),
+}));
+
+const ROW: MapProject = {
+  id: 7,
+  name: "Parque Solar Norte",
+  lon: -70.6,
+  lat: -33.4,
+  instrument: "DIA",
+  listing_status: "Aprobado",
+  typology_name: "Centrales generadoras",
+  comunas_text: "Santiago",
+  filed_on: "2020-01-02",
 };
-vi.mock("@/map/dataset", async () => {
-  const actual = await vi.importActual<typeof DatasetModule>("@/map/dataset");
-  return { ...actual, loadProjectDataset: vi.fn(() => Promise.resolve(DATASET)) };
+
+const DETAIL: ProjectDetail = {
+  id: 7,
+  name: "Parque Solar Norte",
+  regions: [{ code: 13, name: "Metropolitana", roman: "XIII" }],
+  comunas: [{ cut: "13101", name: "Santiago", region_code: 13 }],
+  expedientes: [],
+};
+
+describe("MapScreen", () => {
+  beforeEach(() => {
+    api.listMapProjects.mockReset();
+    api.getProject.mockReset();
+  });
+
+  it("asks the API for all of Chile, and the overlay gets the projects", async () => {
+    api.listMapProjects.mockResolvedValue({ projects: [ROW], truncated: false, offshore: 0 });
+    renderWithQuery(<MapScreen />);
+
+    expect(await screen.findByText("estado: loaded")).toBeInTheDocument();
+    expect(api.listMapProjects).toHaveBeenCalledWith(CHILE);
+  });
+
+  it("hands the overlay the error when the API is down", async () => {
+    api.listMapProjects.mockRejectedValue(
+      new Error("No se pudieron cargar los proyectos del mapa.")
+    );
+    renderWithQuery(<MapScreen />);
+
+    expect(await screen.findByText("estado: error")).toBeInTheDocument();
+  });
+
+  it("mounts the similares consulta on the screen's one map (HIF-46)", async () => {
+    api.listMapProjects.mockResolvedValue({ projects: [], truncated: false, offshore: 0 });
+    renderWithQuery(<MapScreen />);
+
+    expect(await screen.findByText("consulta en el mapa")).toBeInTheDocument();
+  });
+
+  it("opens the project's detail panel from the API when its symbol is clicked", async () => {
+    api.listMapProjects.mockResolvedValue({ projects: [ROW], truncated: false, offshore: 0 });
+    api.getProject.mockResolvedValue(DETAIL);
+    renderWithQuery(<MapScreen />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "símbolo 7" }));
+
+    expect(await screen.findByText(/Metropolitana · Santiago/)).toBeInTheDocument();
+    expect(api.getProject).toHaveBeenCalledWith(7);
+  });
 });
 
-function lastMap(): FakeMap {
-  const map = instances[instances.length - 1];
-  if (!map) throw new Error("expected the screen to construct a map");
-  return map;
-}
-
-function renderReady(): FakeMap {
-  render(<MapScreen />);
-  const map = lastMap();
-  act(() => {
-    map.emit("load");
-  });
-  return map;
-}
-
-/** Chooses the data-center tipología through the combobox, as a user would. */
-function chooseDatacenter() {
-  fireEvent.click(screen.getByRole("combobox", { name: "Tipología" }));
-  fireEvent.click(screen.getByRole("option", { name: /x\.1 — Centro de almacenamiento de datos/ }));
-}
-
-describe("MapScreen as the consulta's input", () => {
-  beforeEach(() => {
-    instances.length = 0;
-    FakeMarker.instances.length = 0;
-    listSimilares.mockReset();
-    listSimilares.mockImplementation(() => Promise.resolve(fullReport()));
-  });
-
-  it("fires the consulta on a double-click of the one map the screen already shows", async () => {
-    const map = renderReady();
-    // Exactly one map exists: the consulta rides on the map view, never builds its own.
-    expect(instances).toHaveLength(1);
-
-    chooseDatacenter();
-    act(() => {
-      map.emit("dblclick", { lngLat: { lng: -70.9, lat: -33.1 } });
+describe("toMapProject", () => {
+  it("places the project and reads its year from the filing date", () => {
+    expect(toMapProject(ROW)).toEqual({
+      id: 7,
+      name: "Parque Solar Norte",
+      position: [-70.6, -33.4],
+      instrument: "DIA",
+      status: "aprobado",
+      comuna: "Santiago",
+      sector: "Centrales generadoras",
+      year: 2020,
     });
-
-    expect(listSimilares).toHaveBeenCalledWith({
-      lon: -70.9,
-      lat: -33.1,
-      letraTipologia: "x.1",
-    } satisfies SimilaresQuery);
-    expect(await screen.findByText("Informe de proyectos similares")).toBeInTheDocument();
   });
 
-  it("marks the double-clicked point on that same map, beside the report", () => {
-    const map = renderReady();
-    chooseDatacenter();
-    act(() => {
-      map.emit("dblclick", { lngLat: { lng: -70.9, lat: -33.1 } });
-    });
+  it("puts only the statuses the legend names in the no-aprobado bucket", () => {
+    const status = (listing_status: string | null) =>
+      toMapProject({ ...ROW, listing_status }).status;
+    expect(status("Desistido")).toBe("no_aprobado");
+    expect(status("No Admitido a Tramitación")).toBe("no_aprobado");
+    expect(status("En Calificación")).toBe("en_calificacion");
+    expect(status("Caducado")).toBe("unknown");
+    expect(status(null)).toBe("unknown");
+  });
 
-    const marker = FakeMarker.instances[0];
-    expect(marker?.addedTo).toBe(map);
-    expect(marker?.lngLat).toEqual({ lng: -70.9, lat: -33.1 });
-    expect(map.doubleClickZoom.disabled).toBe(true);
+  it("keeps what e-SEIA leaves empty as unknown, never a guess", () => {
+    const p = toMapProject({ ...ROW, instrument: null, filed_on: null, comunas_text: null });
+    expect([p.instrument, p.year, p.comuna]).toEqual([null, null, null]);
   });
 });

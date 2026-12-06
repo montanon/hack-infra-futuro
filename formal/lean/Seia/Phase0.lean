@@ -35,9 +35,10 @@ def phase0 : List Transition := [
 ] ++
   sentIn .smaRequiresEntry .sma "LOSMA art. 3 i-k" ++
   -- The corpus names this route (process-map.md, phase 0) without an article for the route;
-  -- LOSMA art. 42 is the compliance programme itself.
-  sentIn .complianceProgrammeSendsIn .sma "LOSMA art. 42 (compliance programme)" (inferred := true) ++
-  -- The corpus names a court ruling as a route in (process-map.md) but cites no article.
-  sentIn .courtOrdersEntry .court "court ruling (process-map.md, phase 0)" (inferred := true)
+  -- LOSMA art. 42 is the compliance programme itself. The source is the citation only (the UI
+  -- shows it in Spanish); notes stay in these comments.
+  sentIn .complianceProgrammeSendsIn .sma "LOSMA art. 42" (inferred := true) ++
+  -- The corpus names a court ruling as a route in (process-map.md, phase 0) but cites no article.
+  sentIn .courtOrdersEntry .court "Sentencia judicial" (inferred := true)
 
 end Seia

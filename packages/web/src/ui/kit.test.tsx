@@ -11,6 +11,7 @@ import {
   Stat,
   Table,
   Tabs,
+  TextArea,
   TextInput,
   restoreTheme,
   ThemeToggle,
@@ -150,7 +151,19 @@ describe("Table", () => {
   });
 });
 
-describe("TextInput and Select", () => {
+describe("TextInput, TextArea and Select", () => {
+  it("labels the text area, describes its hint and passes the value through", () => {
+    const onChange = vi.fn();
+    render(
+      <TextArea label="Respuesta" hint="Responde la observación" value="" onChange={onChange} />
+    );
+    const area = screen.getByRole("textbox", { name: "Respuesta" });
+    expect(area.tagName).toBe("TEXTAREA");
+    expect(area).toHaveAccessibleDescription("Responde la observación");
+    fireEvent.change(area, { target: { value: "Se aclara" } });
+    expect(onChange).toHaveBeenCalled();
+  });
+
   it("labels the input and describes its hint and error", () => {
     render(<TextInput label="Comuna" hint="Como en el SEIA" error="Requerida" />);
     const input = screen.getByRole("textbox", { name: "Comuna" });

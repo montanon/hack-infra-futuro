@@ -1,16 +1,10 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ProjectOverlay } from "@/components/ProjectOverlay";
+import { ProjectOverlay, type ProjectsState } from "@/components/ProjectOverlay";
 import { OUTCOME_LABELS } from "@/map/outcomes";
-import type { Project, ProjectDataset } from "@/map/dataset";
-import type * as DatasetModule from "@/map/dataset";
+import type { Project } from "@/map/project";
 
-const { loadProjectDataset } = vi.hoisted(() => ({ loadProjectDataset: vi.fn() }));
-vi.mock("@/map/dataset", async () => {
-  const actual = await vi.importActual<typeof DatasetModule>("@/map/dataset");
-  return { ...actual, loadProjectDataset };
-});
 // deck.gl needs WebGL; the overlay's own calls are not what these tests are about.
 vi.mock("@deck.gl/maplibre", () => ({
   MapLibreOverlay: class {
@@ -35,15 +29,12 @@ function project(year: number | null, id = 1, status: Project["status"] = "aprob
   };
 }
 
-function dataset(partial: Partial<ProjectDataset> = {}): ProjectDataset {
-  return {
-    projects: [project(1993), project(2024, 2)],
-    scope: "Proyectos con información de localización validada",
-    attribution: "Servicio de Evaluación Ambiental, e-SEIA · Superintendencia del Medio Ambiente",
-    captured: "2026-12-05",
-    locationSuspectCount: 0,
-    ...partial,
-  };
+function loaded(
+  projects: Project[] = [project(1993), project(2024, 2)],
+  truncated = false,
+  offshore = 0
+): ProjectsState {
+  return { kind: "loaded", projects, truncated, offshore };
 }
 
 /** Just enough map for the overlay: a control to attach, and a zoom to follow. */
@@ -81,73 +72,101 @@ function lastZoomAsked(): number {
   return (call as unknown as [unknown, unknown, number])[2];
 }
 
-describe("ProjectOverlay — the three states", () => {
+describe("ProjectOverlay — the states of the projects API", () => {
   beforeEach(() => {
-    loadProjectDataset.mockReset();
     createProjectLayers.mockClear();
   });
 
   it("shows a loading state before anything has arrived", () => {
-    loadProjectDataset.mockReturnValue(new Promise(() => undefined));
-    render(<ProjectOverlay map={makeMap() as never} onSelect={vi.fn()} />);
+    render(
+      <ProjectOverlay map={makeMap() as never} projects={{ kind: "loading" }} onSelect={vi.fn()} />
+    );
 
     expect(screen.getByRole("status")).toHaveTextContent("Cargando");
     expect(screen.queryByTestId("data-source")).not.toBeInTheDocument();
   });
 
-  it("shows an explicit error on a failed fetch, never an empty map", async () => {
-    loadProjectDataset.mockRejectedValue(new Error("HTTP 404 loading /map-data/projects.json"));
-    render(<ProjectOverlay map={makeMap() as never} onSelect={vi.fn()} />);
+  it("shows an explicit error when the API is down, never an empty map", () => {
+    render(
+      <ProjectOverlay
+        map={makeMap() as never}
+        projects={{ kind: "error", message: "No se pudieron cargar los proyectos del mapa." }}
+        onSelect={vi.fn()}
+      />
+    );
 
-    const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("HTTP 404");
+    expect(screen.getByRole("alert")).toHaveTextContent("No se pudieron cargar");
     expect(screen.queryByText("0 proyectos")).not.toBeInTheDocument();
   });
 
-  it("keeps the provenance reachable but collapsed, never a loose paragraph in the panel", async () => {
-    loadProjectDataset.mockResolvedValue(dataset());
-    render(<ProjectOverlay map={makeMap() as never} onSelect={vi.fn()} />);
+  it("says there is nothing located yet, instead of drawing a blank map with filters", () => {
+    render(<ProjectOverlay map={makeMap() as never} projects={loaded([])} onSelect={vi.fn()} />);
 
-    const source = await screen.findByTestId("data-source");
-    expect(source).toHaveTextContent("Servicio de Evaluación Ambiental");
-    expect(source).toHaveTextContent("2026-12-05");
-    // Scope, attribution and capture date sit inside one collapsed disclosure at the end of
-    // the panel: honest about what the data is, out of the demo's way.
+    expect(screen.getByRole("status")).toHaveTextContent("Aún no hay proyectos con ubicación");
+    expect(screen.queryByRole("group", { name: "Vista del mapa" })).not.toBeInTheDocument();
+  });
+
+  it("keeps the provenance reachable but collapsed, never a loose paragraph in the panel", () => {
+    render(<ProjectOverlay map={makeMap() as never} projects={loaded()} onSelect={vi.fn()} />);
+
+    const source = screen.getByTestId("data-source");
+    // Scope and attribution sit inside one collapsed disclosure at the end of the panel:
+    // honest about what the data is, out of the demo's way.
     const disclosure = source.closest("details");
     expect(disclosure).not.toBeNull();
     expect(disclosure).not.toHaveAttribute("open");
-    const scope = screen.getByText(/información de localización validada/);
+    const scope = screen.getByText(/Proyectos del SEIA con ubicación levantada/);
     expect(scope.closest("details")).toBe(disclosure);
   });
 
-  it("shows no click hint: the consulta rides on double-click now", async () => {
-    loadProjectDataset.mockResolvedValue(dataset());
-    render(<ProjectOverlay map={makeMap() as never} onSelect={vi.fn()} />);
+  it("shows no click hint: the consulta rides on double-click now", () => {
+    render(<ProjectOverlay map={makeMap() as never} projects={loaded()} onSelect={vi.fn()} />);
 
-    await screen.findByTestId("data-source");
+    expect(screen.getByTestId("data-source")).toBeInTheDocument();
     expect(screen.queryByText(/Haz clic en un símbolo/)).not.toBeInTheDocument();
   });
 
-  it("discloses how many projects are hidden pending location verification", async () => {
-    loadProjectDataset.mockResolvedValue(dataset({ locationSuspectCount: 27 }));
-    render(<ProjectOverlay map={makeMap() as never} onSelect={vi.fn()} />);
+  it("says where the projects come from once they have loaded", () => {
+    render(<ProjectOverlay map={makeMap() as never} projects={loaded()} onSelect={vi.fn()} />);
+
+    expect(screen.getByTestId("data-source")).toHaveTextContent("Servicio de Evaluación Ambiental");
+    expect(screen.queryByText(/solo una parte/)).not.toBeInTheDocument();
+  });
+
+  it("says so when the API's limit cut the set", () => {
+    render(
+      <ProjectOverlay
+        map={makeMap() as never}
+        projects={loaded(undefined, true)}
+        onSelect={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText(/Se muestra solo una parte de los proyectos/)).toBeInTheDocument();
+  });
+
+  it("discloses how many points at sea it leaves off the map", () => {
+    render(
+      <ProjectOverlay
+        map={makeMap() as never}
+        projects={loaded(undefined, false, 18)}
+        onSelect={vi.fn()}
+      />
+    );
 
     expect(
-      await screen.findByText(/27 proyectos con ubicación por verificar no se muestran/)
+      screen.getByText("18 proyectos con ubicación por verificar no se muestran.")
     ).toBeInTheDocument();
   });
 
-  it("says nothing about verification when every location is trusted", async () => {
-    loadProjectDataset.mockResolvedValue(dataset());
-    render(<ProjectOverlay map={makeMap() as never} onSelect={vi.fn()} />);
+  it("says nothing about verification when every point is on the territory", () => {
+    render(<ProjectOverlay map={makeMap() as never} projects={loaded()} onSelect={vi.fn()} />);
 
-    await screen.findByTestId("data-source");
     expect(screen.queryByText(/ubicación por verificar/)).not.toBeInTheDocument();
   });
 
   it("lands the year range on the span of whatever loaded", async () => {
-    loadProjectDataset.mockResolvedValue(dataset());
-    render(<ProjectOverlay map={makeMap() as never} onSelect={vi.fn()} />);
+    render(<ProjectOverlay map={makeMap() as never} projects={loaded()} onSelect={vi.fn()} />);
 
     await waitFor(() => {
       expect(screen.getByRole("slider", { name: /desde/i })).toHaveValue("1993");
@@ -158,13 +177,13 @@ describe("ProjectOverlay — the three states", () => {
 
 describe("ProjectOverlay — following the camera", () => {
   beforeEach(() => {
-    loadProjectDataset.mockReset();
-    loadProjectDataset.mockResolvedValue(dataset());
     createProjectLayers.mockClear();
   });
 
   it("asks for the layers at the zoom the camera is already on", async () => {
-    render(<ProjectOverlay map={makeMap(6.2345) as never} onSelect={vi.fn()} />);
+    render(
+      <ProjectOverlay map={makeMap(6.2345) as never} projects={loaded()} onSelect={vi.fn()} />
+    );
 
     // Rounded to a half step: the grid only changes when the picture would.
     await waitFor(() => {
@@ -174,7 +193,7 @@ describe("ProjectOverlay — following the camera", () => {
 
   it("re-reads the zoom when the camera moves", async () => {
     const map = makeMap(4);
-    render(<ProjectOverlay map={map as never} onSelect={vi.fn()} />);
+    render(<ProjectOverlay map={map as never} projects={loaded()} onSelect={vi.fn()} />);
     await waitFor(() => {
       expect(lastZoomAsked()).toBe(4);
     });
@@ -189,7 +208,9 @@ describe("ProjectOverlay — following the camera", () => {
 
   it("stops listening when it goes away", async () => {
     const map = makeMap();
-    const { unmount } = render(<ProjectOverlay map={map as never} onSelect={vi.fn()} />);
+    const { unmount } = render(
+      <ProjectOverlay map={map as never} projects={loaded()} onSelect={vi.fn()} />
+    );
     await waitFor(() => {
       expect(map.listenerCount("zoom")).toBe(1);
     });
@@ -202,15 +223,17 @@ describe("ProjectOverlay — following the camera", () => {
 
 describe("ProjectOverlay — narrowing the set", () => {
   beforeEach(() => {
-    loadProjectDataset.mockReset();
     createProjectLayers.mockClear();
   });
 
   it("counts what is drawn, and the count follows the filters", async () => {
-    loadProjectDataset.mockResolvedValue(
-      dataset({ projects: [project(2000, 1, "aprobado"), project(2001, 2, "no_aprobado")] })
+    render(
+      <ProjectOverlay
+        map={makeMap() as never}
+        projects={loaded([project(2000, 1, "aprobado"), project(2001, 2, "no_aprobado")])}
+        onSelect={vi.fn()}
+      />
     );
-    render(<ProjectOverlay map={makeMap() as never} onSelect={vi.fn()} />);
     expect(await screen.findByText("2 proyectos")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("checkbox", { name: OUTCOME_LABELS.aprobado }));
@@ -219,8 +242,13 @@ describe("ProjectOverlay — narrowing the set", () => {
   });
 
   it("says the filters left nothing, instead of showing a blank map", async () => {
-    loadProjectDataset.mockResolvedValue(dataset({ projects: [project(2000, 1, "aprobado")] }));
-    render(<ProjectOverlay map={makeMap() as never} onSelect={vi.fn()} />);
+    render(
+      <ProjectOverlay
+        map={makeMap() as never}
+        projects={loaded([project(2000, 1, "aprobado")])}
+        onSelect={vi.fn()}
+      />
+    );
     await screen.findByText("1 proyecto");
 
     fireEvent.click(screen.getByRole("checkbox", { name: OUTCOME_LABELS.aprobado }));
@@ -231,8 +259,13 @@ describe("ProjectOverlay — narrowing the set", () => {
   });
 
   it("drops the projects outside the chosen years", async () => {
-    loadProjectDataset.mockResolvedValue(dataset({ projects: [project(1993), project(2024, 2)] }));
-    render(<ProjectOverlay map={makeMap() as never} onSelect={vi.fn()} />);
+    render(
+      <ProjectOverlay
+        map={makeMap() as never}
+        projects={loaded([project(1993), project(2024, 2)])}
+        onSelect={vi.fn()}
+      />
+    );
     await screen.findByText("2 proyectos");
 
     fireEvent.change(screen.getByRole("slider", { name: /desde/i }), { target: { value: "2000" } });
@@ -241,20 +274,26 @@ describe("ProjectOverlay — narrowing the set", () => {
   });
 
   it("keeps projects with no known year by default", async () => {
-    loadProjectDataset.mockResolvedValue(
-      dataset({ projects: [project(null, 1), project(2020, 2)] })
+    render(
+      <ProjectOverlay
+        map={makeMap() as never}
+        projects={loaded([project(null, 1), project(2020, 2)])}
+        onSelect={vi.fn()}
+      />
     );
-    render(<ProjectOverlay map={makeMap() as never} onSelect={vi.fn()} />);
 
     expect(await screen.findByText("2 proyectos")).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: /sin año conocido/i })).toBeChecked();
   });
 
   it("drops projects with no known year once the reader excludes them", async () => {
-    loadProjectDataset.mockResolvedValue(
-      dataset({ projects: [project(null, 1), project(2020, 2)] })
+    render(
+      <ProjectOverlay
+        map={makeMap() as never}
+        projects={loaded([project(null, 1), project(2020, 2)])}
+        onSelect={vi.fn()}
+      />
     );
-    render(<ProjectOverlay map={makeMap() as never} onSelect={vi.fn()} />);
     await screen.findByText("2 proyectos");
 
     fireEvent.click(screen.getByRole("checkbox", { name: /sin año conocido/i }));

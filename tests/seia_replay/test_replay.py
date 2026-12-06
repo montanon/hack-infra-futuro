@@ -13,36 +13,9 @@ from platform_api.services.seia_fsm_gen import State
 from scripts.seia_replay.doc_types import Skip, UnmappedDocTypeError
 from scripts.seia_replay.manifest import read_case
 from scripts.seia_replay.replay import CASES, Outcome, format_report, replay
+from tests.seia_replay.manifests import DIA_HAPPY, EIA_START, row, write_manifest
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
-def write_manifest(tmp_path: Path, name: str, lines: list[str]) -> Path:
-    folder = tmp_path / "manifests"
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return tmp_path
-
-
-def row(no: int, doc_type: str, date: str) -> str:
-    return f"{no} ¦  ¦  ¦ {doc_type} ¦ Sender ¦  ¦ {date} ¦ documento:{1000 + no}"
-
-
-DIA_HAPPY = [
-    row(1, "Declaración de impacto ambiental (DIA)", "01/02/2024 10:00:00"),
-    row(2, "Resolución de Admisibilidad", "05/02/2024 10:00:00"),
-    row(3, "Oficio pronunciamiento con observaciones a la DIA", "01/03/2024 10:00:00"),
-    row(
-        4,
-        "Informe consolidado de solicitud de aclaraciones, rectificaciones y/o ampliaciones a la DIA (ICSARA)",
-        "10/03/2024 10:00:00",
-    ),
-    row(5, "Notificación de documento", "10/03/2024 11:00:00"),
-    row(6, "Adenda", "10/05/2024 10:00:00"),
-    row(7, "Oficio pronunciamiento conforme sobre adenda", "01/06/2024 10:00:00"),
-    row(8, "Informe consolidado de la evaluación de impacto ambiental (ICE)", "01/07/2024 10:00:00"),
-    row(9, "Resolución de Calificación Ambiental (RCA)", "01/08/2024 10:00:00"),
-]
 
 
 def test_a_dia_that_follows_the_law_replays_to_a_favourable_rca(tmp_path: Path) -> None:
@@ -52,16 +25,6 @@ def test_a_dia_that_follows_the_law_replays_to_a_favourable_rca(tmp_path: Path) 
     assert report.rejections == []
     assert report.accepted == 8
     assert report.skipped == 1
-
-
-def test_a_late_agency_report_while_the_adenda_is_pending_is_recorded_not_rejected(tmp_path: Path) -> None:
-    # HIF-114: every real case has one (Cerrillos 4, ST5 3, EDCSCL11 1, Kimal 50).
-    late = row(10, "Oficio pronunciamiento con observaciones a la DIA", "01/04/2024 10:00:00")
-    data = write_manifest(tmp_path, "100.txt", [*DIA_HAPPY, late])
-    report = replay("100", read_case(data, "100"), kind="dia", rca=Outcome.FAVOURABLE)
-
-    assert report.rejections == []
-    assert report.final_state is State.RCA_FAVOURABLE
 
 
 def test_documents_replay_in_date_order_not_row_order(tmp_path: Path) -> None:
@@ -103,13 +66,13 @@ def test_an_act_the_kernel_does_not_model_is_reported_as_a_rejection(tmp_path: P
         tmp_path,
         "100-recursos.txt",
         [
-            "## 900 Solicitud de invalidación (RCA); appeals tab: filed 01/09/2024, Resuelto (Rechazado)",
-            row(1, "Recurso de Invalidación", "01/09/2024 10:00:00"),
+            "## 900 Recurso Administrativo; appeals tab: filed 01/09/2024, Resuelto (Rechazado)",
+            row(1, "Solicita lo que indica", "01/09/2024 10:00:00"),
         ],
     )
     report = replay("100", read_case(data, "100"), kind="dia", rca=Outcome.FAVOURABLE)
     [rejection] = report.rejections
-    assert rejection.doc_type == "Recurso de Invalidación"
+    assert rejection.doc_type == "Solicita lo que indica"
     assert rejection.reason.startswith("no kernel event")
     assert report.final_state is State.RCA_FAVOURABLE
 
@@ -142,11 +105,13 @@ def real_data() -> Path:
 
 # Pinned from PR #95's table: a rule change that moves a result fails here, locally.
 # HIF-114 (agency reports while the Adenda is pending or in a new round): +4, +3, +1, +50 accepted.
+# HIF-116 (an EIA's ICE visación, RSEIA art. 44): Kimal +71; Cerrillos is a DIA, which has none.
+# HIF-118 (a DIA's PAC and an EIA's PCPI after the first ICSARA): ST5 +16, Kimal +1; ST5's PAC ends by the clock (HIF-128).
 REAL = {
-    "2143763121": (State.RCA_FAVOURABLE, 63, 20, 39),
-    "2161802015": (State.ADENDA_REVIEW, 51, 18, 47),
+    "2143763121": (State.RCA_FAVOURABLE, 71, 3, 48),
+    "2161802015": (State.RCA_FAVOURABLE, 70, 0, 47),  # its PAC closes by the clock (HIF-128)
     "2152236746": (State.WITHDRAWN, 28, 0, 12),
-    "2160211381": (State.DECIDED_ON_FAVOURABLE, 243, 89, 1343),
+    "2160211381": (State.DECIDED_ON_FAVOURABLE, 315, 15, 1345),
 }
 
 
@@ -160,11 +125,6 @@ def test_every_real_case_replays_to_its_pinned_result() -> None:
 
 
 # Review findings (HIF-103 review lens)
-
-EIA_START = [
-    row(1, "Estudio de impacto ambiental", "01/02/2024 10:00:00"),
-    row(2, "Resolución de Admisibilidad", "05/02/2024 10:00:00"),
-]
 
 
 def test_every_rule_that_can_be_printed_matches_a_whole_type_so_no_name_can_ride_along() -> None:
@@ -217,11 +177,18 @@ def test_an_open_pac_blocks_the_ice_until_its_final_report(tmp_path: Path) -> No
 
 
 def test_a_pac_the_kernel_refused_to_open_still_counts_as_open(tmp_path: Path) -> None:
-    late_open = row(5, "Resolución que Resuelve Solicitud de Inicio de PAC", "20/03/2024 10:00:00")
-    docs = [*DIA_HAPPY[:4], late_open, *DIA_HAPPY[5:]]
-    report = replay(
-        "100", read_case(write_manifest(tmp_path, "100.txt", docs), "100"), kind="dia", rca=Outcome.FAVOURABLE
+    # HIF-118 lets a DIA's PAC open after the first ICSARA; an EIA's PAC opens with its extract,
+    # so a request-driven opening after the ICSARA is still refused.
+    icsara = row(
+        3,
+        "Informe consolidado de solicitud de aclaraciones, rectificaciones y/o ampliaciones al EIA",
+        "10/03/2024 10:00:00",
     )
+    late_open = row(4, "Resolución que Resuelve Solicitud de Inicio de PAC", "20/03/2024 10:00:00")
+    adenda = row(5, "Adenda", "10/05/2024 10:00:00")
+    ice = row(6, "Informe consolidado de la evaluación de impacto ambiental (ICE)", "01/07/2024 10:00:00")
+    docs = [*EIA_START, icsara, late_open, adenda, ice]
+    report = replay("100", read_case(write_manifest(tmp_path, "100.txt", docs), "100"), kind="eia")
     reasons = [r.reason for r in report.rejections]
     assert any("open_pac" in r for r in reasons)
     assert any("participation_closed" in r for r in reasons)
@@ -299,10 +266,13 @@ def test_a_titulars_withdrawal_ends_the_case(tmp_path: Path) -> None:
     assert report.final_state is State.WITHDRAWN
 
 
+# An EIA always has a PAC (Ley 19.300 art. 29): it opens with the extract and must close before the ICE.
 EIA_TO_RCA = [
     *EIA_START,
-    row(3, "Informe consolidado de la evaluación de impacto ambiental (ICE)", "01/07/2024 10:00:00"),
-    row(4, "Resolución de Calificación Ambiental (RCA)", "01/08/2024 10:00:00"),
+    row(3, "Oficio envío de EIA a participación ciudadana", "06/02/2024 10:00:00"),
+    row(4, "Informe final PAC", "01/06/2024 10:00:00"),
+    row(5, "Informe consolidado de la evaluación de impacto ambiental (ICE)", "01/07/2024 10:00:00"),
+    row(6, "Resolución de Calificación Ambiental (RCA)", "01/08/2024 10:00:00"),
 ]
 
 
@@ -357,7 +327,7 @@ def test_a_reclamacion_sea_did_not_admit_is_rejected_by_the_kernels_guard(tmp_pa
     write_manifest(tmp_path, "100.txt", EIA_TO_RCA)
     data = write_manifest(tmp_path, "100-recursos.txt", reclamacion("Rechazado", admitted=False))
     report = replay("100", read_case(data, "100"), kind="eia", rca=Outcome.FAVOURABLE)
-    assert report.final_state is State.RCA_FAVOURABLE
+    assert report.final_state is State.RCA_FIRM_FAVOURABLE  # its 30 días lapsed before the filing (HIF-128)
     filed = next(r for r in report.rejections if r.doc_type == "Recurso de reclamación")
     assert "requires" in filed.reason
     assert "actor_has_standing" in filed.reason

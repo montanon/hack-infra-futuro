@@ -47,6 +47,8 @@ def body : String :=
   "    \"\"\"One step, as `Seia.step` in Lean: the row matching state, event and actor whose guards all hold.\n\n" ++
   "    `facts` are the case facts the guards name; the caller computes them from the case. The row\n" ++
   "    is what a case history records, with `KERNEL_SHA256`.\n    \"\"\"\n" ++
+  "    if LAW_BEFORE_21850 in facts and LAW_FROM_21850 in facts:\n" ++
+  "        return Rejection(\"the facts name both the law before Ley 21.850 and the law from it\", \"Ley 21.850\")\n" ++
   "    rows = [t for t in TABLE if t.source is state and t.event is event]\n" ++
   "    mine = [t for t in rows if t.actor is actor]\n" ++
   "    for t in mine:\n        if all(g in facts for g in t.guards):\n            return t\n" ++
@@ -71,6 +73,15 @@ def holidayRow (h : Holiday) : String :=
 
 def clockBody : String :=
   "\n\n" ++
+  s!"LAW_BEFORE_21850: str = {pyStr lawBefore21850}\n" ++
+  "\"\"\"The fact for an act before Ley 21.850 came into force (ADR-0033).\"\"\"\n\n" ++
+  s!"LAW_FROM_21850: str = {pyStr lawFrom21850}\n" ++
+  "\"\"\"The fact for an act from the day Ley 21.850 came into force (ADR-0033).\"\"\"\n\n" ++
+  s!"LAW_21850_IN_FORCE: date = date({law21850InForce.1}, {law21850InForce.2.1}, {law21850InForce.2.2})\n" ++
+  "\"\"\"The day Ley 21.850 came into force (`Seia.law21850InForce`).\"\"\"\n\n\n" ++
+  "def regime_fact(day: date) -> str:\n" ++
+  "    \"\"\"The regime fact for an act on `day`: the law in force that day (ADR-0033).\"\"\"\n" ++
+  "    return LAW_FROM_21850 if day >= LAW_21850_IN_FORCE else LAW_BEFORE_21850\n\n\n" ++
   s!"CALENDAR_START: date = date({calendarFirstYear}, 1, 1)\n" ++
   r#""""The first day the holiday calendar covers (`Seia.calendarStart`)."""
 
