@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { renderWithQuery } from "@hif/web/testing";
@@ -6,11 +6,15 @@ import { renderWithQuery } from "@hif/web/testing";
 import type { ExpedienteFicha } from "@/api/client";
 import { fullReport } from "@/test/similaresFixtures";
 
+import { expedienteFichaQuery } from "./data";
 import { ProjectFicha } from "./ProjectFicha";
 
-const { getExpediente } = vi.hoisted(() => ({ getExpediente: vi.fn() }));
+const { getExpediente, retryExpedienteFetch } = vi.hoisted(() => ({
+  getExpediente: vi.fn(),
+  retryExpedienteFetch: vi.fn(),
+}));
 // The data edge reads the typed client; the HTTP boundary is what these tests stub.
-vi.mock("@/api/client", () => ({ getExpediente }));
+vi.mock("@/api/client", () => ({ getExpediente, retryExpedienteFetch }));
 
 type Listing = ExpedienteFicha["expediente"];
 
@@ -36,7 +40,7 @@ function listing(overrides: Partial<Listing> = {}): Listing {
 }
 
 function inventoryOnly(overrides: Partial<Listing> = {}): ExpedienteFicha {
-  return { expediente: listing(overrides), pack: null };
+  return { expediente: listing(overrides), pack: null, records: [], fetch: null };
 }
 
 function mined(): ExpedienteFicha {
@@ -45,6 +49,8 @@ function mined(): ExpedienteFicha {
   return {
     expediente: listing({ listing_status: "Aprobado", qualified_on: "2024-12-20" }),
     pack,
+    records: [],
+    fetch: null,
   };
 }
 
@@ -136,6 +142,49 @@ describe("ProjectFicha", () => {
     expect(ficha).not.toHaveTextContent("ICSARA");
   });
 
+  it("without a pack, the database records render as the timeline with document links (HIF-227)", async () => {
+    getExpediente.mockImplementation(() =>
+      Promise.resolve({
+        ...inventoryOnly(),
+        records: [
+          {
+            date: "2024-01-05",
+            kind: "Resolución",
+            title: "Res. Ex. 12",
+            url: "https://seia.test/doc/1",
+          },
+          { date: null, kind: "recurso", title: "R-1", url: null },
+        ],
+      })
+    );
+    renderFicha();
+
+    expect(await screen.findByText("Res. Ex. 12")).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Línea de tiempo del expediente" })
+    ).toHaveTextContent(/5 ene 2024 · Resolución/);
+    expect(screen.getByText("1 documento sin fecha")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Ver documento" })).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Ver documento" })).toHaveAttribute(
+      "href",
+      "https://seia.test/doc/1"
+    );
+    expect(screen.queryByText(/Aún no tenemos las actuaciones/)).toBeNull();
+  });
+
+  it("with a pack, the pack timeline stays and records are not shown (HIF-227)", async () => {
+    getExpediente.mockImplementation(() =>
+      Promise.resolve({
+        ...mined(),
+        records: [{ date: "2024-01-05", kind: "Resolución", title: "Res. Ex. 12", url: null }],
+      })
+    );
+    renderFicha();
+
+    expect(await screen.findByRole("region", { name: "Ficha del proyecto" })).toBeInTheDocument();
+    expect(screen.queryByText("Res. Ex. 12")).toBeNull();
+  });
+
   it("an expediente without a pack says plainly we lack its actuaciones, never the red error (HIF-183)", async () => {
     getExpediente.mockImplementation(() => Promise.resolve(inventoryOnly()));
     renderFicha();
@@ -215,5 +264,75 @@ describe("ProjectFicha", () => {
     await screen.findByRole("heading", { name: "Parque Terra Energía Renovable" });
     screen.getByRole("button", { name: "Cerrar" }).click();
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  describe("on-demand fetch (HIF-228)", () => {
+    type Fetch = NonNullable<ExpedienteFicha["fetch"]>;
+    const withFetch = (fetch: Partial<Fetch>, records: ExpedienteFicha["records"] = []) => ({
+      ...inventoryOnly(),
+      records,
+      fetch: { status: "running", documents_total: null, documents_done: 0, error: null, ...fetch },
+    });
+
+    it("pending shows the waiting text and no empty state", async () => {
+      getExpediente.mockResolvedValue(withFetch({ status: "pending" }));
+      renderFicha();
+      expect(await screen.findByText("Trayendo el expediente desde el e-SEIA…")).toBeVisible();
+      expect(screen.queryByText(/Aún no tenemos las actuaciones/)).toBeNull();
+    });
+
+    it("running shows the count, a progressbar and the records already saved", async () => {
+      const record = { date: "2024-01-02", kind: "Adenda", title: "Adenda 1", url: null };
+      getExpediente.mockResolvedValue(
+        withFetch({ status: "running", documents_total: 48, documents_done: 12 }, [record])
+      );
+      renderFicha();
+      expect(await screen.findByText("Descargando expediente: 12 de 48 documentos")).toBeVisible();
+      const bar = screen.getByRole("progressbar");
+      expect(bar).toHaveAttribute("aria-valuenow", "12");
+      expect(bar).toHaveAttribute("aria-valuemax", "48");
+      expect(screen.getByText("Adenda 1")).toBeVisible();
+    });
+
+    it("done hides the progress", async () => {
+      getExpediente.mockResolvedValue(withFetch({ status: "done" }));
+      renderFicha();
+      await screen.findByRole("heading", { name: "Parque Terra Energía Renovable" });
+      expect(screen.queryByRole("progressbar")).toBeNull();
+      expect(screen.queryByText(/Trayendo el expediente/)).toBeNull();
+    });
+
+    it.each([
+      ["failed", "No pudimos traer el expediente desde el e-SEIA."],
+      ["blocked", "El e-SEIA pidió una verificación; lo intentaremos más tarde."],
+    ] as const)("%s shows its text and Reintentar retries then refetches", async (status, text) => {
+      getExpediente.mockClear();
+      retryExpedienteFetch.mockResolvedValue({});
+      getExpediente.mockResolvedValue(withFetch({ status, error: "boom" }));
+      renderFicha();
+      expect(await screen.findByText(text)).toBeVisible();
+      screen.getByRole("button", { name: "Reintentar" }).click();
+      await waitFor(() => {
+        expect(retryExpedienteFetch).toHaveBeenCalledWith(999);
+      });
+      await waitFor(() => {
+        expect(getExpediente.mock.calls.length).toBeGreaterThan(1);
+      });
+    });
+
+    it("polls while pending or running and stops otherwise", () => {
+      const options = expedienteFichaQuery(999);
+      const interval = (status: Fetch["status"]) => {
+        const refetchInterval = options.refetchInterval;
+        if (typeof refetchInterval !== "function") throw new Error("interval must be a function");
+        const data = withFetch({ status });
+        return (refetchInterval as (q: unknown) => unknown)({ state: { data } });
+      };
+      expect(interval("pending")).toBe(2000);
+      expect(interval("running")).toBe(2000);
+      expect(interval("done")).toBe(false);
+      expect(interval("failed")).toBe(false);
+      expect(interval("blocked")).toBe(false);
+    });
   });
 });

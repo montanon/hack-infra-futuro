@@ -381,3 +381,14 @@ export async function getExpediente(seiaId: number): Promise<ExpedienteFicha> {
   }
   return data;
 }
+
+export type ExpedienteFetch = components["schemas"]["ExpedienteFetchOut"];
+
+/** Put a failed or blocked fetch of the expediente's document index back in the queue (HIF-228). */
+export async function retryExpedienteFetch(seiaId: number): Promise<ExpedienteFetch> {
+  const { data } = await api.POST("/api/expedientes/{seia_id}/fetch", {
+    params: { path: { seia_id: seiaId } },
+  });
+  if (data === undefined) throw new Error("No se pudo reintentar la descarga del expediente.");
+  return data;
+}

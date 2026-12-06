@@ -3,15 +3,27 @@ document pack when the expediente was mined. Synthetic rows on real PostGIS; the
 use the real committed artifact 2161802015 (packages/similares data), never an invented one.
 """
 
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from sqlmodel import col
 
 from hif_db import spatial
-from hif_db.models import Expediente, Project
+from hif_db.models import (
+    Document,
+    DocumentFile,
+    DocumentType,
+    Expediente,
+    ExpedienteFetch,
+    Proceeding,
+    ProceedingDocument,
+    Project,
+)
+from hif_db.repositories import ExpedienteFetchRepository
 
 # Plaza de Armas, Santiago.
 LON, LAT = -70.6506, -33.4378
@@ -115,3 +127,113 @@ def test_a_missing_expediente_is_404(client: TestClient, seeded: None) -> None:
 @pytest.mark.parametrize("seia_id", ["0", "99999999999999999999", "abc"])
 def test_an_impossible_expediente_id_is_422(client: TestClient, seia_id: str) -> None:
     assert client.get(f"/api/expedientes/{seia_id}").status_code == 422
+
+
+def _proceeding_with_document(session: Session, expediente: Expediente) -> None:
+    dtype = DocumentType(slug="resolucion", name="Resolución", category="decision")
+    session.add(dtype)
+    session.flush()
+    late = Proceeding(expediente_id=expediente.id, source_ref="R-2", kind="reposicion", filed_on=date(2021, 5, 1))
+    undated = Proceeding(expediente_id=expediente.id, source_ref="R-3", kind="casacion")
+    early = Proceeding(expediente_id=expediente.id, source_ref="R-1", kind="reposicion", filed_on=date(2020, 3, 1))
+    session.add_all([late, undated, early])
+    session.flush()
+    document = Document(
+        expediente_id=expediente.id,
+        source_ref="recursos/1/1",
+        document_type_id=dtype.id,
+        official_number="Res. Ex. 12",
+        generated_at=datetime(2020, 6, 1, 12, tzinfo=UTC),
+    )
+    session.add(document)
+    session.flush()
+    session.add(DocumentFile(document_id=document.id, storage="seia-url", path="https://seia.test/doc/1"))
+    session.add(ProceedingDocument(proceeding_id=early.id, document_id=document.id, role="ruling"))
+    session.flush()
+
+
+def test_records_list_proceedings_and_documents_oldest_first_with_urls(client: TestClient, session: Session) -> None:
+    _proceeding_with_document(session, _expediente(session, 997))
+
+    records = client.get("/api/expedientes/997").json()["records"]
+
+    assert [(r["date"], r["kind"], r["title"], r["url"]) for r in records] == [
+        ("2020-03-01", "reposicion", "R-1", None),
+        ("2020-06-01", "Resolución", "Res. Ex. 12", "https://seia.test/doc/1"),
+        ("2021-05-01", "reposicion", "R-2", None),
+        (None, "casacion", "R-3", None),
+    ]
+
+
+def test_an_expediente_without_proceedings_has_no_records(client: TestClient, seeded: None) -> None:
+    assert client.get("/api/expedientes/999").json()["records"] == []
+
+
+def test_a_mined_expediente_still_carries_its_records(client: TestClient, session: Session) -> None:
+    _proceeding_with_document(session, _expediente(session, MINED))
+
+    body = client.get(f"/api/expedientes/{MINED}").json()
+
+    assert body["pack"] is not None
+    assert len(body["records"]) == 4
+
+
+def _fetch_rows(session: Session, seia_id: int) -> int:
+    stmt = select(func.count()).select_from(ExpedienteFetch).where(col(ExpedienteFetch.seia_id) == seia_id)
+    return session.scalar(stmt) or 0
+
+
+def test_an_expediente_with_no_data_queues_one_fetch(client: TestClient, session: Session, seeded: None) -> None:
+    first = client.get("/api/expedientes/999").json()["fetch"]
+    second = client.get("/api/expedientes/999").json()["fetch"]
+
+    assert first == {"status": "pending", "documents_total": None, "documents_done": 0, "error": None}
+    assert second == first
+    assert _fetch_rows(session, 999) == 1
+
+
+def test_an_expediente_with_records_queues_nothing(client: TestClient, session: Session) -> None:
+    _proceeding_with_document(session, _expediente(session, 997))
+
+    assert client.get("/api/expedientes/997").json()["fetch"] is None
+    assert _fetch_rows(session, 997) == 0
+
+
+def test_a_mined_expediente_queues_nothing(client: TestClient, session: Session, seeded: None) -> None:
+    assert client.get(f"/api/expedientes/{MINED}").json()["fetch"] is None
+
+
+def test_a_full_queue_does_not_enqueue(client: TestClient, session: Session, seeded: None) -> None:
+    repo = ExpedienteFetchRepository(session)
+    for n in range(50):
+        repo.request(5_000_000 + n)
+
+    assert client.get("/api/expedientes/999").json()["fetch"] is None
+    assert _fetch_rows(session, 999) == 0
+
+
+def test_an_existing_fetch_is_reported_even_when_the_queue_is_full(
+    client: TestClient, session: Session, seeded: None
+) -> None:
+    repo = ExpedienteFetchRepository(session)
+    repo.finish(repo.request(999).id, "failed", "boom")
+    for n in range(50):
+        repo.request(5_000_000 + n)
+
+    fetch = client.get("/api/expedientes/999").json()["fetch"]
+
+    assert (fetch["status"], fetch["error"]) == ("failed", "boom")
+
+
+def test_retrying_a_failed_fetch_queues_it_again(client: TestClient, session: Session) -> None:
+    repo = ExpedienteFetchRepository(session)
+    repo.finish(repo.request(999).id, "failed", "boom")
+
+    response = client.post("/api/expedientes/999/fetch")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "pending", "documents_total": None, "documents_done": 0, "error": None}
+
+
+def test_retrying_with_no_fetch_is_404(client: TestClient) -> None:
+    assert client.post("/api/expedientes/999/fetch").status_code == 404

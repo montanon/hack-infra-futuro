@@ -7,6 +7,7 @@ import {
   listIcsaraAnswers,
   listMapProjects,
   listSimilares,
+  retryExpedienteFetch,
   saveIcsaraAnswer,
 } from "./client";
 
@@ -177,5 +178,22 @@ describe("the ICSARA answers calls", () => {
     await expect(listIcsaraAnswers(4, 11)).rejects.toThrow("(HTTP 403)");
     answer(409, {});
     await expect(saveIcsaraAnswer(4, 11, 3, "x")).rejects.toThrow("(HTTP 409)");
+  });
+});
+
+describe("retryExpedienteFetch", () => {
+  it("posts to the expediente's fetch endpoint and returns its state", async () => {
+    const state = { status: "pending", documents_total: null, documents_done: 0, error: null };
+    answer(200, state);
+
+    await expect(retryExpedienteFetch(2160)).resolves.toEqual(state);
+    expect(fetch.mock.lastCall?.[0].method).toBe("POST");
+    expect(sent().pathname).toBe("/api/expedientes/2160/fetch");
+  });
+
+  it("fails when the platform answers an error", async () => {
+    answer(404, { detail: "none" });
+
+    await expect(retryExpedienteFetch(1)).rejects.toThrow("No se pudo reintentar");
   });
 });

@@ -25,6 +25,9 @@ export function MapScreen({ onOpenProject }: { onOpenProject?: OpenProject } = {
   const open = onOpenProject === undefined ? {} : { onOpenProject };
   const [map, setMap] = useState<MaplibreMap | null>(null);
   const [selection, setSelection] = useState<ProjectSelection>({ kind: "none" });
+  // The ficha opened from a similar's "Ver ficha"; a map pick replaces it.
+  const [similarFicha, setSimilarFicha] = useState<number | null>(null);
+  const [reportOpen, setReportOpen] = useState(false);
   const query = useMapProjects();
   const projects: ProjectsState =
     query.status === "pending"
@@ -33,29 +36,60 @@ export function MapScreen({ onOpenProject }: { onOpenProject?: OpenProject } = {
         ? { kind: "error", message: query.error.message }
         : { kind: "loaded", ...query.data };
   const close = () => {
+    setSimilarFicha(null);
     setSelection({ kind: "none" });
   };
 
   return (
-    <>
+    // display: contents keeps the children laid out against the map's own container.
+    <div className={reportOpen ? "map-screen map-screen--report-open" : "map-screen"}>
       <ChileMap onMapReady={setMap} />
       {map !== null ? (
-        <ProjectOverlay map={map} projects={projects} onSelect={setSelection} />
+        <ProjectOverlay
+          map={map}
+          projects={projects}
+          onSelect={(next) => {
+            setSimilarFicha(null);
+            setSelection(next);
+          }}
+        />
       ) : null}
       {map !== null ? (
-        <SimilaresConsulta map={map} load={loadSimilares} onConsulta={close} />
+        <SimilaresConsulta
+          map={map}
+          load={loadSimilares}
+          onConsulta={close}
+          onOpenFicha={(seiaId) => {
+            setSelection({ kind: "none" });
+            setSimilarFicha(seiaId);
+          }}
+          onReportOpenChange={setReportOpen}
+        />
       ) : null}
       {/* One project opens its e-SEIA ficha; a project from another origin has none and opens its
           detail; a hexagon of many keeps the card. */}
-      {selection.kind === "project" && selection.project.seiaId !== null ? (
-        <ProjectFicha seiaId={selection.project.seiaId} onClose={close} {...open} />
-      ) : selection.kind === "project" ? (
-        <div className="project-card">
-          <ProjectPanel id={selection.project.id} onClose={close} {...open} />
-        </div>
-      ) : (
-        <ProjectCard selection={selection} onClose={close} />
-      )}
-    </>
+      <MapDetail selection={selection} similarFicha={similarFicha} onClose={close} open={open} />
+    </div>
+  );
+}
+
+interface DetailProps {
+  selection: ProjectSelection;
+  similarFicha: number | null;
+  onClose: () => void;
+  open: { onOpenProject?: OpenProject };
+}
+
+function MapDetail({ selection, similarFicha, onClose, open }: DetailProps) {
+  if (similarFicha !== null)
+    return <ProjectFicha seiaId={similarFicha} onClose={onClose} {...open} />;
+  if (selection.kind !== "project") return <ProjectCard selection={selection} onClose={onClose} />;
+  if (selection.project.seiaId !== null) {
+    return <ProjectFicha seiaId={selection.project.seiaId} onClose={onClose} {...open} />;
+  }
+  return (
+    <div className="project-card">
+      <ProjectPanel id={selection.project.id} onClose={onClose} {...open} />
+    </div>
   );
 }
