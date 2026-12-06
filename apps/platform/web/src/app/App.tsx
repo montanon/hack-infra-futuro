@@ -7,6 +7,7 @@ import { AuthControl, type Groups, useGroups } from "@/features/auth";
 import { SCREENS, type Screen, visibleScreens } from "./screens";
 import { useRole } from "./useRole";
 import { useScreen } from "./useScreen";
+import { useSignInRedirect } from "./useSignInRedirect";
 
 interface Props {
   /** Tests pass their own screens; the app uses SCREENS. */
@@ -35,7 +36,17 @@ function Frame({ screens, me }: FrameProps) {
   const groups = me ?? fetched;
   const role = useRole(groups.status === "known" ? groups.groups : undefined);
   const visible = useMemo(() => visibleScreens(screens, role), [screens, role]);
-  const { current, go } = useScreen(visible);
+  const { current, go, requested } = useScreen(visible);
+  useSignInRedirect({
+    screens,
+    visible,
+    role,
+    groups,
+    given: me !== undefined,
+    requested,
+    current,
+    go,
+  });
   const View = current?.view;
   const items = visible.map((s) => ({ id: s.id, label: s.label, href: `?screen=${s.id}` }));
   return (
