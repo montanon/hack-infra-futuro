@@ -148,7 +148,12 @@ def test_enriching_the_committed_dataset_flags_only_the_kernel_only_rows() -> No
     merged = enrich.merge_kernel(payload, kernel)
     counts = enrich.count_rows(merged)
 
+    idx = COLUMNS.index("location_unvalidated")
     base_ids = {row[0] for row in _rows(payload)}
-    expected = len([p for p in kernel if p.expediente_id not in base_ids])
-    assert counts["location_unvalidated"] == expected
-    assert counts["total"] == len(base_ids) + expected
+    # The committed artefact is already enriched, so the validated base is what the flag
+    # itself states: rows not flagged came from the SEA's validated-location export.
+    validated_ids = {row[0] for row in _rows(payload) if row[idx] is False}
+    expected_unvalidated = len([p for p in kernel if p.expediente_id not in validated_ids])
+    expected_new = len([p for p in kernel if p.expediente_id not in base_ids])
+    assert counts["location_unvalidated"] == expected_unvalidated
+    assert counts["total"] == len(base_ids) + expected_new
