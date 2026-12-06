@@ -173,3 +173,60 @@ def test_a_missing_project_is_404(client: TestClient, seeded: Seeded) -> None:
 @pytest.mark.parametrize("project_id", ["0", "99999999999999999999", "abc"])
 def test_an_impossible_project_id_is_422(client: TestClient, project_id: str) -> None:
     assert client.get(f"/api/projects/{project_id}").status_code == 422
+
+
+# ── in a box (the map) ─────────────────────────────────────────────────────────
+BOX = {"west": LON - 0.1, "south": LAT - 0.1, "east": LON + 0.1, "north": LAT + 0.1}
+
+
+def _map(client: TestClient, **params: float) -> dict[str, object]:
+    response = client.get("/api/map/projects", params={**BOX, **params})
+    assert response.status_code == 200, response.text
+    body: dict[str, object] = response.json()
+    return body
+
+
+def _ids(body: dict[str, object]) -> set[int]:
+    found = body["projects"]
+    assert isinstance(found, list)
+    return {int(p["id"]) for p in found}
+
+
+def test_the_map_has_one_point_per_project_in_the_box(client: TestClient, seeded: Seeded) -> None:
+    body = _map(client)
+    assert _ids(body) == {seeded.near.id, seeded.nearer.id}  # not far, not the placeholder
+    assert body["truncated"] is False
+
+
+def test_a_folded_project_is_drawn_once_at_its_newest_expediente(client: TestClient, seeded: Seeded) -> None:
+    found = _map(client)["projects"]
+    assert isinstance(found, list)
+    (group,) = [p for p in found if p["id"] == seeded.near.id]
+    assert group["name"] == "Expediente 5"
+    assert group["filed_on"] == "2023-06-01"
+    assert group["lat"] == pytest.approx(LAT + 0.002)
+    assert group["listing_status"] == "Aprobado"
+
+
+def test_the_limit_cuts_the_map_and_says_so(client: TestClient, seeded: Seeded) -> None:
+    body = _map(client, limit=1)
+    assert len(_ids(body)) == 1
+    assert body["truncated"] is True
+
+
+def test_an_empty_box_is_an_empty_map(client: TestClient, seeded: Seeded) -> None:
+    body = _map(client, west=10.0, south=10.0, east=11.0, north=11.0)
+    assert body == {"projects": [], "truncated": False}
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"west": -70.0, "east": -71.0},  # west past east
+        {"south": -33.0, "north": -34.0},  # south past north
+        {"west": -200.0},
+        {"limit": 0},
+    ],
+)
+def test_a_malformed_box_is_422(client: TestClient, params: dict[str, float]) -> None:
+    assert client.get("/api/map/projects", params={**BOX, **params}).status_code == 422

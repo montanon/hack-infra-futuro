@@ -17,7 +17,7 @@ import {
   hexagonRadiusMetres,
 } from "@/map/projectLayers";
 import type { ProjectSelection } from "@/map/projectLayers";
-import type { Project } from "@/map/dataset";
+import type { Project } from "@/map/project";
 
 /** A deterministic grid of fixture projects, spread apart in pseudo-random-looking steps. */
 function generateProjects(count: number, seed: number): Project[] {
