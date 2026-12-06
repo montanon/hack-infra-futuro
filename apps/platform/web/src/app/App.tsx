@@ -10,6 +10,7 @@ import { Shell } from "./Shell";
 import { useRole } from "./useRole";
 import { useScreen } from "./useScreen";
 import { useSignInRedirect } from "./useSignInRedirect";
+import { useWarmScreens } from "./useWarmScreens";
 
 interface Props {
   /** Tests pass their own screens; the app uses SCREENS. */
@@ -58,6 +59,8 @@ function Frame({ screens, me }: FrameProps) {
   useEffect(() => {
     void prefetch?.(client);
   }, [prefetch, client]);
+  // The other screens in reach load in the background once this one is up (HIF-247).
+  useWarmScreens(visible, current);
   const View = current?.view;
   return (
     <Shell visible={visible} role={role} current={current} go={go}>
