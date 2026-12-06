@@ -528,6 +528,10 @@ body.idle #chrome .chrome-brand { opacity: .5; }
 .ag-s { font-size: 19px; color: var(--c-muted); margin-top: 10px; }
 .ag-line { left: 110px; right: 110px; top: 815px; text-align: center; font: 700 44px var(--font-display); color: var(--c-green); }
 
+/* seia-delay: each actor card says what the body is, under its name */
+.node.who { width: 270px; height: 176px; gap: 6px; padding: 0 14px; }
+.node.who > em { font-style: normal; font-size: 17px; line-height: 1.25; color: var(--c-muted); }
+
 </style>
 </head>
 <body>
@@ -1044,12 +1048,20 @@ Pitch.data.notes = {
         "scheme_es": "esquema simplificado",
         "center_es": "El expediente",
         "actors_es": [
-          "Titular (empresa)",
+          "Titular",
           "SEA",
           "Servicios públicos",
           "Ciudadanía",
           "Comité de Ministros",
           "Tribunales"
+        ],
+        "actors_desc_es": [
+          "La empresa que quiere construir el proyecto",
+          "Servicio de Evaluación Ambiental: conduce la evaluación",
+          "DGA, SAG, Salud, municipios…: opinan desde su área",
+          "Vecinos y organizaciones: hacen observaciones",
+          "Ministros que resuelven los reclamos contra la decisión",
+          "Tribunales Ambientales y Corte Suprema revisan la decisión"
         ],
         "steps_es": [
           "El titular ingresa su estudio al SEA",
@@ -2285,9 +2297,10 @@ Pitch.demos = {"version": 1, "scenes": []};
       U.el("b", { text: C.center_es }, center);
       var actors = ACT.map(function (a, i) {
         var p = pos(a[0]);
-        var n = U.el("div", { class: "node", style: "left:" + (p[0] - 95) + "px;top:" + (p[1] - 62) + "px;opacity:0" }, root);
+        var n = U.el("div", { class: "node who", style: "left:" + (p[0] - 135) + "px;top:" + (p[1] - 84) + "px;opacity:0" }, root);
         Pitch.icon(n, a[1], a[3]);
         U.el("span", { text: C.actors_es[i] }, n);
+        if (C.actors_desc_es) U.el("em", { text: C.actors_desc_es[i] }, n);
         return n;
       });
       var layer = U.el("div", { class: "tokens" }, root);

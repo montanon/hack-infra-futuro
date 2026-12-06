@@ -119,12 +119,20 @@ Pitch.data.notes = {
         "scheme_es": "esquema simplificado",
         "center_es": "El expediente",
         "actors_es": [
-          "Titular (empresa)",
+          "Titular",
           "SEA",
           "Servicios públicos",
           "Ciudadanía",
           "Comité de Ministros",
           "Tribunales"
+        ],
+        "actors_desc_es": [
+          "La empresa que quiere construir el proyecto",
+          "Servicio de Evaluación Ambiental: conduce la evaluación",
+          "DGA, SAG, Salud, municipios…: opinan desde su área",
+          "Vecinos y organizaciones: hacen observaciones",
+          "Ministros que resuelven los reclamos contra la decisión",
+          "Tribunales Ambientales y Corte Suprema revisan la decisión"
         ],
         "steps_es": [
           "El titular ingresa su estudio al SEA",

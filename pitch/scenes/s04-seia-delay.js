@@ -49,9 +49,10 @@
       U.el("b", { text: C.center_es }, center);
       var actors = ACT.map(function (a, i) {
         var p = pos(a[0]);
-        var n = U.el("div", { class: "node", style: "left:" + (p[0] - 95) + "px;top:" + (p[1] - 62) + "px;opacity:0" }, root);
+        var n = U.el("div", { class: "node who", style: "left:" + (p[0] - 135) + "px;top:" + (p[1] - 84) + "px;opacity:0" }, root);
         Pitch.icon(n, a[1], a[3]);
         U.el("span", { text: C.actors_es[i] }, n);
+        if (C.actors_desc_es) U.el("em", { text: C.actors_desc_es[i] }, n);
         return n;
       });
       var layer = U.el("div", { class: "tokens" }, root);
