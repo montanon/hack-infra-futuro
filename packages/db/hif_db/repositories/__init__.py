@@ -14,6 +14,7 @@ from hif_db.repositories.project import (
     ProjectRepository,
     TypologyRepository,
 )
+from hif_db.repositories.project_groups import Located, NearbyProject, ProjectGroup, ProjectGroupQueries
 from hif_db.repositories.provenance import (
     DataSourceRepository,
     ImportRunRepository,
@@ -31,8 +32,12 @@ __all__ = [
     "ExpedienteRepository",
     "HolidayRepository",
     "ImportRunRepository",
+    "Located",
+    "NearbyProject",
     "OrganizationAliasRepository",
     "OrganizationRepository",
+    "ProjectGroup",
+    "ProjectGroupQueries",
     "ProjectRepository",
     "RegionRepository",
     "SourceRecordEntityRepository",

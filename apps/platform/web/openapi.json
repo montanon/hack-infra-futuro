@@ -1,6 +1,284 @@
 {
   "components": {
     "schemas": {
+      "ComunaOut": {
+        "properties": {
+          "cut": {
+            "title": "Cut",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "region_code": {
+            "title": "Region Code",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cut",
+          "name",
+          "region_code"
+        ],
+        "title": "ComunaOut",
+        "type": "object"
+      },
+      "ExpedienteOut": {
+        "properties": {
+          "filed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filed On"
+          },
+          "instrument": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrument"
+          },
+          "investment_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investment Usd"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set only for a surveyed point.",
+            "title": "Lat"
+          },
+          "listing_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Status"
+          },
+          "location_quality": {
+            "description": "surveyed, placeholder (a whole-degree stand-in) or missing.",
+            "title": "Location Quality",
+            "type": "string"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set only for a surveyed point.",
+            "title": "Lon"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "qualified_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qualified On"
+          },
+          "region_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As e-SEIA states it, such as 'Interregional'.",
+            "title": "Region Label"
+          },
+          "seia_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seia Id"
+          },
+          "titular_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Titular Name"
+          },
+          "typology_letter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typology Letter"
+          },
+          "typology_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typology Name"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "seia_id",
+          "name",
+          "instrument",
+          "listing_status",
+          "filed_on",
+          "url",
+          "titular_name",
+          "qualified_on",
+          "investment_usd",
+          "typology_letter",
+          "typology_name",
+          "region_label",
+          "location_quality",
+          "lon",
+          "lat"
+        ],
+        "title": "ExpedienteOut",
+        "type": "object"
+      },
+      "ExpedienteSummary": {
+        "description": "One expediente as e-SEIA lists it; ``seia_id`` is absent only for expedientes from other origins.",
+        "properties": {
+          "filed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filed On"
+          },
+          "instrument": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrument"
+          },
+          "listing_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Status"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "seia_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seia Id"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "seia_id",
+          "name",
+          "instrument",
+          "listing_status",
+          "filed_on",
+          "url"
+        ],
+        "title": "ExpedienteSummary",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -69,6 +347,113 @@
           "created_at"
         ],
         "title": "ItemOut",
+        "type": "object"
+      },
+      "NearbyProjectOut": {
+        "properties": {
+          "distance_m": {
+            "description": "Metres from the point to the project's nearest surveyed expediente.",
+            "title": "Distance M",
+            "type": "number"
+          },
+          "expediente": {
+            "$ref": "#/components/schemas/ExpedienteSummary",
+            "description": "The nearest expediente, the one the distance is to."
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "distance_m",
+          "lon",
+          "lat",
+          "expediente"
+        ],
+        "title": "NearbyProjectOut",
+        "type": "object"
+      },
+      "ProjectOut": {
+        "properties": {
+          "comunas": {
+            "description": "The comunas its expedientes list, by CUT.",
+            "items": {
+              "$ref": "#/components/schemas/ComunaOut"
+            },
+            "title": "Comunas",
+            "type": "array"
+          },
+          "expedientes": {
+            "description": "Newest filing first.",
+            "items": {
+              "$ref": "#/components/schemas/ExpedienteOut"
+            },
+            "title": "Expedientes",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "regions": {
+            "description": "The regions of those comunas, by code.",
+            "items": {
+              "$ref": "#/components/schemas/RegionOut"
+            },
+            "title": "Regions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "expedientes",
+          "comunas",
+          "regions"
+        ],
+        "title": "ProjectOut",
+        "type": "object"
+      },
+      "RegionOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "roman": {
+            "title": "Roman",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "roman"
+        ],
+        "title": "RegionOut",
         "type": "object"
       },
       "ValidationError": {
@@ -220,6 +605,129 @@
           }
         },
         "summary": "Create Item"
+      }
+    },
+    "/api/projects": {
+      "get": {
+        "description": "Projects with a surveyed expediente within ``radius_m`` metres of the point, nearest first.\nPlaceholder and missing locations are never included.",
+        "operationId": "listProjectsNear",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lat",
+            "required": true,
+            "schema": {
+              "maximum": 90,
+              "minimum": -90,
+              "title": "Lat",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lon",
+            "required": true,
+            "schema": {
+              "maximum": 180,
+              "minimum": -180,
+              "title": "Lon",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "radius_m",
+            "required": false,
+            "schema": {
+              "default": 10000,
+              "exclusiveMinimum": 0,
+              "maximum": 200000,
+              "title": "Radius M",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NearbyProjectOut"
+                  },
+                  "title": "Response Listprojectsnear",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Projects Near"
+      }
+    },
+    "/api/projects/{project_id}": {
+      "get": {
+        "operationId": "getProject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such project"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Project"
       }
     }
   }
