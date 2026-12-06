@@ -510,7 +510,7 @@ body.idle #chrome .chrome-brand { opacity: .5; }
 .sv2-y { left: 0; right: 0; text-align: center; font-size: 26px; color: var(--c-muted); }
 .sv2-l { left: 40px; right: 40px; text-align: center; font-size: 28px; font-weight: var(--weight-bold); line-height: 1.25; }
 .sv2-calc { left: 110px; width: 1050px; top: 438px; color: var(--c-muted); }
-.sv2-f { font-family: var(--font-mono); font-size: 44px; line-height: 1.35; color: var(--c-fg); white-space: pre; }
+.sv2-f { font-family: "Latin Modern Roman", "STIX Two Text", "Cambria Math", "Times New Roman", serif; font-size: 54px; line-height: 1.3; color: var(--c-fg); white-space: nowrap; }
 .sv2-f.green { color: var(--c-green); font-weight: var(--weight-bold); }
 .sv2-leg { margin-top: 36px; font-size: 30px; line-height: 1.4; white-space: nowrap; }
 .sv2-leg b { color: var(--c-fg); }
@@ -2553,13 +2553,9 @@ Pitch.demos = {"version": 1, "scenes": []};
       U.el("div", { class: "sv2-l", text: sc.label_es.charAt(0).toUpperCase() + sc.label_es.slice(1), style: "left:-100px;right:-100px;top:" + (2 * R + 166) + "px" }, col);
 
       var calc = U.el("div", { class: "sv2-calc", style: "opacity:0" }, root);
-      var vals = ["US$ " + U.int(M.C) + " M", U.dec(M.sigma, 2), U.int(sc.q * 100) + " %"];
-      var syms = " ".repeat(24).split("");
-      [10, 17, 23].forEach(function (c, k) { syms[c] = C.legend_es[k].sym; });
-      syms[14] = syms[20] = "×";
-      syms = syms.join("");
-      [syms, "= " + vals.join(" × "), "≈ US$ " + U.int(n) + " M"].forEach(function (t, k) {
-        U.el("div", { class: "sv2-f" + (k === 2 ? " green" : ""), text: t }, calc);
+      var syms = C.legend_es.map(function (l) { return "<i>" + l.sym + "</i>"; }).join(" × ");
+      ["⇒ " + syms, "= US$ " + U.int(M.C) + " M × " + U.dec(M.sigma, 2) + " × " + U.int(sc.q * 100) + " %", "≈ US$ " + U.int(n) + " M"].forEach(function (t, k) {
+        U.el("div", { class: "sv2-f" + (k === 2 ? " green" : ""), html: t }, calc);
       });
       var leg = U.el("div", { class: "sv2-leg" }, calc);
       C.legend_es.forEach(function (l) { U.el("div", { html: "<b>" + l.sym + ":</b> " + l.label + (l.src ? " (" + l.src + ")" : "") }, leg); });
