@@ -89,6 +89,26 @@ jobs:
           java-version: "21"
       - run: TLA_DOCKER=0 scripts/checks/tla_check.sh
 
+  lean:
+    # The SEIA kernel (ADR-0016): build, check the proofs, regenerate the Python, fail on drift.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - name: Install elan (checksum-verified; the toolchain comes from formal/lean/lean-toolchain)
+        env:
+          ELAN_VERSION: 4.5.0
+          ELAN_SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
+        run: |
+          tarball="elan-x86_64-unknown-linux-gnu.tar.gz"
+          curl -fsSLO "https://github.com/leanprover/elan/releases/download/v${ELAN_VERSION}/${tarball}"
+          echo "${ELAN_SHA256}  ${tarball}" | sha256sum --check
+          tar -xzf "$tarball"
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: make check-fsm-drift
+
   gitleaks:
     runs-on: ubuntu-latest
     env:
