@@ -283,9 +283,7 @@ def test_retrying_an_old_failed_fetch_starts_a_fresh_wait(client: TestClient, se
     assert client.post("/api/expedientes/999/fetch").json()["status"] == "pending"
 
 
-def test_a_fetch_queued_behind_a_running_one_is_not_stalled(
-    client: TestClient, session: Session, seeded: None
-) -> None:
+def test_a_fetch_queued_behind_a_running_one_is_not_stalled(client: TestClient, session: Session, seeded: None) -> None:
     """The worker takes one expediente at a time: a backlog behind a live download is waiting, not stalled."""
     repo = ExpedienteFetchRepository(session)
     repo.request(1)

@@ -87,21 +87,23 @@ class FetchState:
 
 
 STALLED_AFTER = timedelta(minutes=5)
-"""A fetch still ``pending`` this long after it was requested is reported ``stalled`` (HIF-253): no
-worker picked it up. It is only a reported status; the row stays ``pending`` and a worker may still take it."""
+"""A fetch still ``pending`` this long after it was requested, while no worker has run anything for as
+long, is reported ``stalled`` (HIF-253): nobody is taking the queue. A backlog behind a live worker stays ``pending``. It is only a reported status; the row stays ``pending`` and a worker may still take it."""
 
 
-def _reported_status(row: ExpedienteFetch) -> str:
+def _reported_status(repo: ExpedienteFetchRepository, row: ExpedienteFetch) -> str:
     requested = row.requested_at
     if row.status != "pending" or row.started_at is not None or requested is None:
         return row.status
     if requested.tzinfo is None:
         requested = requested.replace(tzinfo=UTC)
-    return "stalled" if datetime.now(UTC) - requested > STALLED_AFTER else row.status
+    if datetime.now(UTC) - requested <= STALLED_AFTER or repo.worker_active_within(STALLED_AFTER):
+        return row.status
+    return "stalled"
 
 
-def _state(row: ExpedienteFetch) -> FetchState:
-    return FetchState(_reported_status(row), row.documents_total, row.documents_done, row.error)
+def _state(repo: ExpedienteFetchRepository, row: ExpedienteFetch) -> FetchState:
+    return FetchState(_reported_status(repo, row), row.documents_total, row.documents_done, row.error)
 
 
 def request_if_room(repo: ExpedienteFetchRepository, seia_id: int) -> ExpedienteFetch | None:
@@ -123,11 +125,12 @@ def fetch_state(db: DatabaseService, found: ExpedienteFicha, seia_id: int) -> Fe
     with db.transaction() as session:
         repo = ExpedienteFetchRepository(session)
         row = request_if_room(repo, seia_id) if needs else repo.get(seia_id)
-        return _state(row) if row is not None else None
+        return _state(repo, row) if row is not None else None
 
 
 def retry_fetch(db: DatabaseService, seia_id: int) -> FetchState | None:
     """Re-queue a failed or blocked fetch; ``None`` when the expediente has no fetch row."""
     with db.transaction() as session:
-        row = ExpedienteFetchRepository(session).retry(seia_id)
-        return _state(row) if row is not None else None
+        repo = ExpedienteFetchRepository(session)
+        row = repo.retry(seia_id)
+        return _state(repo, row) if row is not None else None
