@@ -136,7 +136,7 @@ def upgrade() -> None:
     )
     op.create_index(op.f("ix_notification_case_event_id"), "notification", ["case_event_id"], unique=False)
     op.create_index(op.f("ix_notification_case_id"), "notification", ["case_id"], unique=False)
-    op.create_index(op.f("ix_notification_user_id"), "notification", ["user_id"], unique=False)
+    op.create_index(op.f("ix_notification_user_id_id"), "notification", ["user_id", "id"], unique=False)
     op.create_index(
         op.f("ix_notification_user_id_read_at_id"), "notification", ["user_id", "read_at", "id"], unique=False
     )
@@ -193,7 +193,7 @@ def downgrade() -> None:
     )
     op.drop_table("notification_delivery")
     op.drop_index(op.f("ix_notification_user_id_read_at_id"), table_name="notification")
-    op.drop_index(op.f("ix_notification_user_id"), table_name="notification")
+    op.drop_index(op.f("ix_notification_user_id_id"), table_name="notification")
     op.drop_index(op.f("ix_notification_case_id"), table_name="notification")
     op.drop_index(op.f("ix_notification_case_event_id"), table_name="notification")
     op.drop_table("notification")

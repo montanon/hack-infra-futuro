@@ -14,7 +14,18 @@ a no-op.
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, Index, Integer, Text, UniqueConstraint, column, func
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    Index,
+    Integer,
+    Text,
+    UniqueConstraint,
+    column,
+    func,
+)
 from sqlmodel import Field
 
 from hif_db.models._base import Timestamped, fk_field, id_field, one_of
@@ -94,11 +105,13 @@ class Notification(Timestamped, table=True):
         one_of("kind", NOTIFICATION_KINDS, "kind"),
         CheckConstraint("title <> ''", name="title_not_empty"),
         CheckConstraint("dedup_key <> ''", name="dedup_key_not_empty"),
-        Index(None, "user_id", "read_at", "id"),
+        Index(None, "user_id", "id"),  # the inbox, newest first (keyset on id); also serves the user FK
+        Index(None, "user_id", "read_at", "id"),  # the unread list and count
     )
 
     id: int = id_field()  # set by the database at flush; never read before
-    user_id: int = fk_field("app_user.id")
+    # Indexed by the composites above, not on its own.
+    user_id: int = Field(foreign_key="app_user.id", ondelete="RESTRICT", sa_type=BigInteger)
     case_id: int = fk_field("seia_case.id")
     case_event_id: int | None = fk_field("case_event.id", nullable=True)  # none for a deadline reminder
     kind: str = Field(max_length=20)
