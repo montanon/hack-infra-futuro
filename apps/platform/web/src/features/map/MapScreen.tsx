@@ -5,12 +5,18 @@ import type { Map as MaplibreMap } from "maplibre-gl";
 import { ChileMap } from "@/components/ChileMap";
 import { ProjectCard } from "@/components/ProjectCard";
 import { ProjectOverlay } from "@/components/ProjectOverlay";
+import { SimilaresConsulta } from "@/components/SimilaresConsulta";
 import type { ProjectSelection } from "@/map/projectLayers";
 
 import "@/map/projects.css";
+import "./similares-consulta.css";
+
+import { loadSimilares } from "./data";
 
 // The 3D Chile map (HIF-8/HIF-54) with the deck.gl project layer attached through ChileMap's
-// onMapReady. Its parts still live in components/ and map/ until HIF-78 moves them here.
+// onMapReady. The same map is the similares consulta's input (HIF-46): a double-click on any
+// point fires the report, which renders beside the point over this map. Its parts still live
+// in components/ and map/ until HIF-78 moves them here.
 export function MapScreen() {
   const [map, setMap] = useState<MaplibreMap | null>(null);
   const [selection, setSelection] = useState<ProjectSelection>({ kind: "none" });
@@ -19,6 +25,7 @@ export function MapScreen() {
     <>
       <ChileMap onMapReady={setMap} />
       {map !== null ? <ProjectOverlay map={map} onSelect={setSelection} /> : null}
+      {map !== null ? <SimilaresConsulta map={map} load={loadSimilares} /> : null}
       <ProjectCard
         selection={selection}
         onClose={() => {

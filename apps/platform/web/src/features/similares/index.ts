@@ -1,1 +1,0 @@
-export { SimilaresScreen } from "./SimilaresScreen";

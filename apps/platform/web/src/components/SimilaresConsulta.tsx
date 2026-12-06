@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Marker, type Map as MaplibreMap } from "maplibre-gl";
 
 import type { SimilaresQuery, SimilaresResult } from "@/api/client";
-import { ChileMap } from "@/components/ChileMap";
 
 import { SimilaresReport } from "./SimilaresReport";
 
@@ -13,6 +12,8 @@ type State =
   | { kind: "ready"; report: SimilaresResult };
 
 interface Props {
+  /** The map view's own map: the consulta listens on it, it never builds one. */
+  map: MaplibreMap;
   load: (query: SimilaresQuery) => Promise<SimilaresResult>;
 }
 
@@ -26,13 +27,13 @@ function formatPoint(point: Point): string {
 }
 
 /**
- * The consulta: the map is the input. A double-click on any point takes it as the consulta's
- * location and fires the full prediction for it and the chosen tipología — there is no
- * coordinate form. The point stays visibly marked, and another double-click redoes the
- * consulta from the new point.
+ * The consulta on the map view: the map is the input. A double-click on any point takes it as
+ * the consulta's location and fires the full prediction for it and the chosen tipología —
+ * there is no coordinate form. The point stays visibly marked, and another double-click
+ * redoes the consulta from the new point. The report renders beside the point, over the same
+ * map the user double-clicked.
  */
-export function SimilaresConsulta({ load }: Props) {
-  const [map, setMap] = useState<MaplibreMap | null>(null);
+export function SimilaresConsulta({ map, load }: Props) {
   const [tipologia, setTipologia] = useState("");
   const [point, setPoint] = useState<Point | null>(null);
   const [state, setState] = useState<State>({ kind: "idle" });
@@ -48,7 +49,6 @@ export function SimilaresConsulta({ load }: Props) {
   });
 
   useEffect(() => {
-    if (map === null) return;
     // Here the double-click means consulta, not zoom.
     map.doubleClickZoom.disable();
     const onDblclick = (event: { lngLat: Point }) => {
@@ -88,8 +88,7 @@ export function SimilaresConsulta({ load }: Props) {
   }, [map]);
 
   return (
-    <div className="similares-consulta">
-      <ChileMap onMapReady={setMap} />
+    <>
       <div className="similares-consulta__controls">
         <label>
           Tipología (letra)
@@ -116,6 +115,6 @@ export function SimilaresConsulta({ load }: Props) {
           <SimilaresReport report={state.report} />
         </div>
       )}
-    </div>
+    </>
   );
 }

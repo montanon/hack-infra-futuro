@@ -23,15 +23,7 @@ export const SCREENS: Screen[] = [
     bleed: true,
     view: lazy(() => import("@/features/map").then((m) => ({ default: m.MapScreen }))),
   },
-  {
-    id: "similares",
-    label: "Similares",
-    // The map is the consulta's input (HIF-46): it fills the screen edge to edge.
-    bleed: true,
-    view: lazy(() =>
-      import("@/features/similares").then((m) => ({ default: m.SimilaresScreen }))
-    ),
-  },
+  // No similares screen: the report lives inside the map view (HIF-46).
   // The component kit, to build screens from (development builds only).
   ...(import.meta.env.DEV
     ? [

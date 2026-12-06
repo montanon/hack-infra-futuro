@@ -1,21 +1,18 @@
-/* The similares consulta on the map (HIF-46): the map fills the screen, the tipología
-   selector floats top-left and the report slides over the right edge. */
-
-.similares-consulta {
-  position: absolute;
-  inset: 0;
-}
+/* The similares consulta on the map view (HIF-46): the tipología selector floats as a strip
+   at the bottom centre (the corners are taken by the project filters, the relief box and the
+   camera readout) and the report slides over the right edge, beside the point it came from. */
 
 .similares-consulta__controls {
   position: absolute;
-  top: var(--space-3);
-  left: var(--space-3);
+  bottom: var(--space-3);
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 10;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  max-width: 18rem;
-  padding: var(--space-3) var(--space-4);
+  align-items: flex-end;
+  gap: var(--space-3);
+  max-width: 92%;
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
   background: var(--color-surface-overlay);
   backdrop-filter: blur(var(--blur-overlay)) saturate(1.4);
