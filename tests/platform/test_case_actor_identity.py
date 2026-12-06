@@ -5,6 +5,7 @@ an agency, titular as the titular, vecino as a citizen. The dev caller (local wo
 act as anyone.
 """
 
+import itertools
 from typing import cast
 
 import pytest
@@ -77,8 +78,11 @@ def test_the_dev_caller_may_act_as_anyone(client: TestClient, case: SeiaCase) ->
 
 
 # Judge review J-25: the facts a step is judged on are the server's, never the client's.
+_KEYS = (f"step-{n}" for n in itertools.count())
+
+
 def _step(client: TestClient, case: SeiaCase, event: str, actor: str, **extra: object) -> int:
-    body = {"event": event, "actor": actor, "idempotency_key": f"{event}-{actor}-{len(str(extra))}", **extra}
+    body = {"event": event, "actor": actor, "idempotency_key": next(_KEYS), **extra}
     return client.post(f"/api/cases/{case.id}/events", json=body).status_code
 
 
