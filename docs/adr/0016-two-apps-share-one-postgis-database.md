@@ -1,5 +1,5 @@
 # 0016. Run two apps on one shared PostgreSQL 18 + PostGIS database
-- Status: Proposed
+- Status: Superseded by 0022
 - Date: 2026-12-05
 - Linear: HIF-6
 

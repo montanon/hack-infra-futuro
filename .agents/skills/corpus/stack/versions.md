@@ -1,5 +1,5 @@
 # Versions and pins
-- Sources: `pyproject.toml`, `uv.lock`, `apps/*/web/package.json`, `apps/*/web/package-lock.json`, `compose.yaml` in this repository; npm peer-dependency errors observed while installing (2026-11-29), https://docs.github.com/en/pull-requests/reference/stacked-prs-cli-commands, https://docs.github.com/en/pull-requests/get-started/stacked-prs-quickstart
+- Sources: `pyproject.toml`, `uv.lock`, `packages/web/package.json`, `apps/*/web/package.json`, the root `package-lock.json` (one npm workspace, ADR-0021), `compose.yaml` in this repository; npm peer-dependency errors observed while installing (2026-11-29), https://docs.github.com/en/pull-requests/reference/stacked-prs-cli-commands, https://docs.github.com/en/pull-requests/get-started/stacked-prs-quickstart
 - Last verified: 2026-12-03
 - Confidence: official
 
@@ -8,8 +8,8 @@
 | Python | 3.12 (`.python-version`) | yes | Target of ruff and mypy |
 | uv | any recent | no | `uv.lock` is the source of truth; CI runs `uv sync --locked` |
 | FastAPI, SQLAlchemy 2, Alembic, pydantic-settings | locked in `uv.lock` | lock only | — |
-| PostgreSQL + PostGIS | `packages/db/postgis` (compose, ECS: PG 18 + PostGIS 3.7, arm64+amd64); CI uses `postgis/postgis:18-3.7` | yes | the official image is amd64 only; ADR-0016 |
-| Node | 22 (`apps/*/web/.node-version`) | yes | CI and local agree |
+| PostgreSQL + PostGIS | `packages/db/postgis` (compose, ECS: PG 18 + PostGIS 3.7, arm64+amd64); CI uses `postgis/postgis:18-3.7` | yes | the official image is amd64 only; ADR-0022 |
+| Node | 22 (`apps/platform/web/.node-version`) | yes | CI and local agree |
 | TypeScript | `~5.9` | **yes** | TypeScript 7 and 6 exist, but `typescript-eslint` 8 accepts `<6.1` and `openapi-typescript` 7 requires `^5.x`. Move up when both allow it |
 | ESLint | 10 (flat config) | lock only | — |
 | Vite / Vitest | 8 / 5 | lock only | — |

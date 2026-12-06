@@ -2,7 +2,7 @@ name: hif
 
 services:
   db:
-    build: ./packages/db/postgis # PostgreSQL 18 + PostGIS, native on arm64 and amd64 (ADR-0016)
+    build: ./packages/db/postgis # PostgreSQL 18 + PostGIS, native on arm64 and amd64 (ADR-0022)
     image: hif-db:local
     environment:
       POSTGRES_DB: ${DB_NAME:-hif}
@@ -43,7 +43,7 @@ services:
 
   platform-web:
     build:
-      # Context is the repo root: the build needs packages/map-data, outside the app's directory.
+      # Context is the repo root: the build needs packages/web and packages/map-data (ADR-0021).
       context: .
       dockerfile: apps/platform/web/Dockerfile
     environment:
@@ -51,42 +51,6 @@ services:
     ports: ["127.0.0.1:${PLATFORM_WEB_PORT:-5173}:8080"]
     depends_on:
       platform-api:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/healthz"]
-      interval: 10s
-      timeout: 5s
-      retries: 6
-      start_period: 10s
-
-  citizen-api:
-    build:
-      context: .
-      dockerfile: apps/citizen/api/Dockerfile
-    environment:
-      DB_HOST: db
-      DB_PORT: "5432" # inside the Compose network; the host-side DB_PORT does not apply
-      DB_NAME: ${DB_NAME:-hif}
-      DB_USER: ${DB_USER:-hif}
-      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env (cp .env.sample .env)}
-    ports: ["127.0.0.1:${CITIZEN_API_PORT:-8001}:8000"]
-    depends_on:
-      db:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
-      interval: 10s
-      timeout: 5s
-      retries: 12
-      start_period: 60s
-
-  citizen-web:
-    build: apps/citizen/web
-    environment:
-      API_UPSTREAM: citizen-api:8000
-    ports: ["127.0.0.1:${CITIZEN_WEB_PORT:-5174}:8080"]
-    depends_on:
-      citizen-api:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/healthz"]

@@ -17,7 +17,7 @@ From nothing to your first merged pull request, in about 30 minutes. Agents: rea
 |---|---|---|
 | git | any recent | `git --version` |
 | uv | recent | `uv --version` ([install](https://docs.astral.sh/uv/getting-started/installation/)) |
-| Node.js | 22 (see `apps/platform/web/.node-version`) | `node --version` |
+| Node.js | 22 (see `.node-version`) | `node --version` |
 | GitHub CLI | 2.90+, signed in (Ubuntu's package is older: use GitHub's apt repository) | `gh --version`, `gh auth status` |
 | jq | any | `jq --version` (used by `.agents/scripts/pr.sh`) |
 | gh-stack | latest; needs `gh` 2.90+ and Git 2.36+ | `gh extension install github/gh-stack`, then `gh stack --help` (the swarm ships stacks) |
@@ -53,8 +53,6 @@ make db                # the database (Docker), if it is not running yet
 make migrate           # apply the migrations to the dev database
 make dev-platform-api  # http://localhost:8000/docs
 make dev-platform-web  # http://localhost:5173 (in a second terminal)
-make dev-citizen-api   # http://localhost:8001/docs
-make dev-citizen-web   # http://localhost:5174
 ```
 
 ## 4. Connect your agent

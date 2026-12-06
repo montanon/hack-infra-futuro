@@ -1,3 +1,4 @@
+// Vitest setup both apps load (`setupFiles: ["@hif/web/test-setup"]`).
 import "@testing-library/jest-dom/vitest";
 
 import { cleanup } from "@testing-library/react";
