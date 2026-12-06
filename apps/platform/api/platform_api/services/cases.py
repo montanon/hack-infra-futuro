@@ -65,8 +65,10 @@ def participation_closed(
     A window is open while due or running, as the TLA spec's ParticipationClosed: an EIA's PAC from
     admission, a DIA's once ordered (Ley 19.300 arts. 29, 30 bis), a PCPI once the indigenous effect
     is established (RSEIA art. 85), each until its closing step; a new round from its opening step to
-    its closing one (RSEIA arts. 92, 96). One difference from the spec: the spec reopens the PAC
-    itself for a new round, here the round is its own window, closed by its own step. With ``opened_on``, the window opened on that date: only
+    its closing one (RSEIA arts. 92, 96). Two differences from the spec: the spec reopens the PAC
+    itself for a new round, here the round is its own window, closed by its own step; and the spec
+    closes only an open window, while the kernel's close steps have no guard, so a due window may be
+    closed without an opening step (the demos close the PAC they start with). With ``opened_on``, the window opened on that date: only
     steps from then on count, so a close before it does not close it. One derivation for the case
     service and the participation windows (HIF-168; docs/design/data-model.md, derived facts).
     """
@@ -87,7 +89,9 @@ _DUE_FROM_THE_START: dict[Window, frozenset[str]] = {
 def _window_open(history: Sequence[CaseEvent], facts: frozenset[str], kind: Window, opened_on: datetime | None) -> bool:
     if opened_on is not None and opened_on.tzinfo is None:
         raise ValueError("opened_on must carry its timezone: the case's steps are stored with one")
-    is_open = opened_on is not None or bool(_DUE_FROM_THE_START[kind] & facts)
+    # A PCPI is an EIA's (RSEIA art. 85; the kernel's open_pcpi needs is_eia): a DIA's never comes due.
+    eia_only = kind is Window.PCPI and "is_eia" not in facts
+    is_open = opened_on is not None or (not eia_only and bool(_DUE_FROM_THE_START[kind] & facts))
     for event in history:
         if event.kind != "step" or event.event is None:
             continue

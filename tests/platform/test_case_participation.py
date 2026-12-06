@@ -81,6 +81,10 @@ def test_a_pcpi_that_is_due_blocks_the_ice_until_it_closes() -> None:
     assert cases.participation_closed(log("close_pac", "open_pcpi", "close_pcpi"), due)
 
 
+def test_a_dia_never_has_a_pcpi_due() -> None:
+    assert cases.participation_closed(log("issue_icsara"), DIA | {"indigenous_directly_affected"})
+
+
 def test_a_dias_pac_already_ordered_is_open_until_it_closes() -> None:
     ordered = DIA | {"pac_due"}
 
