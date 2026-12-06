@@ -170,11 +170,11 @@ the Informe final PAC (2024-09-06).
 | | ICSARA (2024-06-03) | ICSARA complementario (2024-12-16) |
 |---|---|---|
 | Document | [PDF, 54 pp](https://seia.sea.gob.cl/archivos/2024/06/03/a3c_1717472866_DFE4ECFC-ED94-4467-BB66-5E396EEE24D2.pdf) | [PDF, 25 pp](https://firma.sea.gob.cl/publicaciones/2024/12/17/1734398125_2163899797) |
-| Observations | About 125, numbered consecutively | About 55-60, numbered `N.M` per chapter (18 in the PAC chapter) |
+| Observations | 125, numbered consecutively | 46, numbered `N.M` per chapter: 21 follow up a round-1 observation, 20 are PAC threads (chapter 10), 5 are new. Item 5.1 embeds a template whose headings (5.2-5.13) are not items |
 | Links to earlier rounds | — | 7 "se reitera"; about 39 references to earlier observations or answers |
-| Agency named in the text | Inconsistently: about 25 mentions in about 125 observations (Pudahuel about 12; GORE and CMN 3 each; others 1-2); a mention is not always the source | 3 mentions in about 55-60 (SEREMI MA, DGA, CMN, 1 each) |
+| Agency named in the text | Inconsistently: about 25 mentions in 125 observations (Pudahuel about 12; GORE and CMN 3 each; others 1-2); a mention is not always the source. Attribution from the agencies' letters: [gold-st5-attribution.md](gold-st5-attribution.md) | 3 mentions in 46 (SEREMI MA, DGA, CMN, 1 each) |
 
-Counts come from a text extraction (`pdftotext`) and a regex, so treat them as approximate.
+The observation and item counts were checked item by item while building the gold files (see [gold-st5-icsara1.md](gold-st5-icsara1.md)); the other counts come from a regex over `pdftotext` output, so treat them as approximate.
 
 ## 3. Data Center EDCSCL11 (id_expediente 2152236746)
 
