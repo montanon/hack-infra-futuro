@@ -44,6 +44,9 @@ inductive State where
   | rcaFirmUnfavourable
   -- boundary with phase 5
   | rcaFirmFavourable | deemedApproved
+  -- phase 5: the life of the RCA, caducidad, revisión, SMA enforcement
+  | executing | lapseVerified | rcaLapsed | revisionUnderway | provisionallySuspended | sanctionProcedure | programmeFiled
+  | programmeRunning | sanctionImposed | sanctionChallenged | closureInConsulta | revocationInConsulta | rcaRevoked
   deriving DecidableEq, Repr, Inhabited
 
 /-- What happens to a case. -/
@@ -74,6 +77,10 @@ inductive Event where
   | tribunalAnnuls | grantInjunction | appealInterlocutory | fileCasacion
   | supremeCourtRejectsCasacion | supremeCourtUpholdsCasacion | fileAnew
   | courtOfAppealsRules | reopenAfterAnnulment
+  -- phase 5
+  | reportExecutionStart | requireLapseDeclaration | declareLapse | requestRevision | decideRevision | inspect | orderProvisionalSuspension | liftProvisionalSuspension
+  | formulateCharges | fileComplianceProgramme | approveComplianceProgramme | rejectComplianceProgramme | declareProgrammeMet | declareProgrammeBreached | imposeWarningOrFine | orderClosure
+  | revokeRca | consultaApproves | consultaRejects | claimAgainstSma | payFineWithDiscount | tribunalUpholdsSanction | tribunalAnnulsSanction
   deriving DecidableEq, Repr, Inhabited
 
 def Actor.all : List Actor := [.titular, .sea, .sma, .oaeca, .citizen, .court, .ministers, .clock]
@@ -83,7 +90,8 @@ def State.all : List State :=
    .filed, .inadmissible,
    .admitted, .awaitingAdenda, .adendaReview, .newParticipationRound,
    .earlyTerminated, .reposicionPending, .returned, .withdrawn,
-   .iceIssued, .awaitingPermit, .delayDenounced, .rcaFavourable, .rcaUnfavourable, .reclamacionOnFavourable, .reclamacionOnUnfavourable, .decidedOnFavourable, .decidedOnUnfavourable, .tribunalOnFavourable, .tribunalOnUnfavourable, .sentencedOnFavourable, .sentencedOnUnfavourable, .annulledOnFavourable, .annulledOnUnfavourable, .cassationOnFavourable, .cassationOnUnfavourable, .cassationOnAnnulmentFavourable, .cassationOnAnnulmentUnfavourable, .reversedToFavourable, .reversedToUnfavourable, .rcaFirmUnfavourable, .rcaFirmFavourable, .deemedApproved]
+   .iceIssued, .awaitingPermit, .delayDenounced, .rcaFavourable, .rcaUnfavourable, .reclamacionOnFavourable, .reclamacionOnUnfavourable, .decidedOnFavourable, .decidedOnUnfavourable, .tribunalOnFavourable, .tribunalOnUnfavourable, .sentencedOnFavourable, .sentencedOnUnfavourable, .annulledOnFavourable, .annulledOnUnfavourable, .cassationOnFavourable, .cassationOnUnfavourable, .cassationOnAnnulmentFavourable, .cassationOnAnnulmentUnfavourable, .reversedToFavourable, .reversedToUnfavourable, .rcaFirmUnfavourable, .rcaFirmFavourable, .deemedApproved,
+   .executing, .lapseVerified, .rcaLapsed, .revisionUnderway, .provisionallySuspended, .sanctionProcedure, .programmeFiled, .programmeRunning, .sanctionImposed, .sanctionChallenged, .closureInConsulta, .revocationInConsulta, .rcaRevoked]
 
 def Event.all : List Event :=
   [.requestPertinencia, .pertinenciaMustEnter, .pertinenciaNeedNotEnter,
@@ -97,7 +105,8 @@ def Event.all : List Event :=
    .openNewParticipationRound, .closeNewParticipationRound,
    .terminateEarly, .fileReposicion, .upholdReposicion, .rejectReposicion, .terminationFirm,
    .withdraw, .issueIce,
-   .requireSectoralPermit, .issueRequiredPermit, .permitDeemedGranted, .proceedWithoutPronouncement, .qualifyFavourably, .qualifyWithConditions, .qualifyUnfavourably, .denounceDelay, .certifyDeemedApproval, .grantPasEnvironmental, .grantPasMixed, .denyRelatedPermits, .fileReclamacion, .becomesFirm, .rejectReclamacion, .upholdReclamacionModifying, .upholdReclamacionReversing, .deemedRejection, .sueInTribunal, .tribunalConfirms, .tribunalAnnuls, .grantInjunction, .appealInterlocutory, .fileCasacion, .supremeCourtRejectsCasacion, .supremeCourtUpholdsCasacion, .fileAnew, .courtOfAppealsRules, .reopenAfterAnnulment]
+   .requireSectoralPermit, .issueRequiredPermit, .permitDeemedGranted, .proceedWithoutPronouncement, .qualifyFavourably, .qualifyWithConditions, .qualifyUnfavourably, .denounceDelay, .certifyDeemedApproval, .grantPasEnvironmental, .grantPasMixed, .denyRelatedPermits, .fileReclamacion, .becomesFirm, .rejectReclamacion, .upholdReclamacionModifying, .upholdReclamacionReversing, .deemedRejection, .sueInTribunal, .tribunalConfirms, .tribunalAnnuls, .grantInjunction, .appealInterlocutory, .fileCasacion, .supremeCourtRejectsCasacion, .supremeCourtUpholdsCasacion, .fileAnew, .courtOfAppealsRules, .reopenAfterAnnulment,
+   .reportExecutionStart, .requireLapseDeclaration, .declareLapse, .requestRevision, .decideRevision, .inspect, .orderProvisionalSuspension, .liftProvisionalSuspension, .formulateCharges, .fileComplianceProgramme, .approveComplianceProgramme, .rejectComplianceProgramme, .declareProgrammeMet, .declareProgrammeBreached, .imposeWarningOrFine, .orderClosure, .revokeRca, .consultaApproves, .consultaRejects, .claimAgainstSma, .payFineWithDiscount, .tribunalUpholdsSanction, .tribunalAnnulsSanction]
 
 /-- The Python enum value (snake case); the member name is its upper case. -/
 def Actor.py : Actor → String
@@ -135,6 +144,19 @@ def State.py : State → String
   | .reversedToUnfavourable => "reversed_to_unfavourable"
   | .rcaFirmUnfavourable => "rca_firm_unfavourable"
   | .deemedApproved => "deemed_approved"
+  | .executing => "executing"
+  | .lapseVerified => "lapse_verified"
+  | .rcaLapsed => "rca_lapsed"
+  | .revisionUnderway => "revision_underway"
+  | .provisionallySuspended => "provisionally_suspended"
+  | .sanctionProcedure => "sanction_procedure"
+  | .programmeFiled => "programme_filed"
+  | .programmeRunning => "programme_running"
+  | .sanctionImposed => "sanction_imposed"
+  | .sanctionChallenged => "sanction_challenged"
+  | .closureInConsulta => "closure_in_consulta"
+  | .revocationInConsulta => "revocation_in_consulta"
+  | .rcaRevoked => "rca_revoked"
 
 def Event.py : Event → String
   | .requestPertinencia => "request_pertinencia"
@@ -191,10 +213,33 @@ def Event.py : Event → String
   | .fileAnew => "file_anew"
   | .courtOfAppealsRules => "court_of_appeals_rules"
   | .reopenAfterAnnulment => "reopen_after_annulment"
+  | .reportExecutionStart => "report_execution_start"
+  | .requireLapseDeclaration => "require_lapse_declaration"
+  | .declareLapse => "declare_lapse"
+  | .requestRevision => "request_revision"
+  | .decideRevision => "decide_revision"
+  | .inspect => "inspect"
+  | .orderProvisionalSuspension => "order_provisional_suspension"
+  | .liftProvisionalSuspension => "lift_provisional_suspension"
+  | .formulateCharges => "formulate_charges"
+  | .fileComplianceProgramme => "file_compliance_programme"
+  | .approveComplianceProgramme => "approve_compliance_programme"
+  | .rejectComplianceProgramme => "reject_compliance_programme"
+  | .declareProgrammeMet => "declare_programme_met"
+  | .declareProgrammeBreached => "declare_programme_breached"
+  | .imposeWarningOrFine => "impose_warning_or_fine"
+  | .orderClosure => "order_closure"
+  | .revokeRca => "revoke_rca"
+  | .consultaApproves => "consulta_approves"
+  | .consultaRejects => "consulta_rejects"
+  | .claimAgainstSma => "claim_against_sma"
+  | .payFineWithDiscount => "pay_fine_with_discount"
+  | .tribunalUpholdsSanction => "tribunal_upholds_sanction"
+  | .tribunalAnnulsSanction => "tribunal_annuls_sanction"
 
 /-- A dead end: no event moves the case on. -/
 def State.terminal : State → Bool
-  | .inadmissible | .returned | .withdrawn => true
+  | .inadmissible | .returned | .withdrawn | .rcaLapsed | .rcaRevoked => true
   | _ => false
 
 /-- The phase a state belongs to (process-map.md); a boundary state belongs to the next one. -/
@@ -202,7 +247,9 @@ def State.phase : State → Nat
   | .idea | .pertinenciaRequested | .notRequired | .outsideSeia | .toBeFiled => 0
   | .filed | .inadmissible => 1
   | .iceIssued | .awaitingPermit | .delayDenounced | .rcaFavourable | .rcaUnfavourable => 3
-  | .rcaFirmFavourable | .deemedApproved => 5
+  | .rcaFirmFavourable | .deemedApproved
+  | .executing | .lapseVerified | .rcaLapsed | .revisionUnderway | .provisionallySuspended | .sanctionProcedure | .programmeFiled
+  | .programmeRunning | .sanctionImposed | .sanctionChallenged | .closureInConsulta | .revocationInConsulta | .rcaRevoked => 5
   | .admitted | .awaitingAdenda | .adendaReview | .newParticipationRound
   | .earlyTerminated | .reposicionPending | .returned | .withdrawn => 2
   | .reclamacionOnFavourable | .reclamacionOnUnfavourable | .decidedOnFavourable
