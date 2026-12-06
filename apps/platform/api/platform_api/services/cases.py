@@ -13,10 +13,11 @@ transaction (``DatabaseService.transaction()``). A rejected step changes nothing
 ``clock`` actor is system-only: no request may fire it.
 """
 
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, date, datetime
 from enum import StrEnum
+from zoneinfo import ZoneInfo
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -50,8 +51,15 @@ _CLOSES: dict[Window, frozenset[str]] = {
     Window.PCPI: frozenset({fsm.Event.CLOSE_PCPI}),
     Window.NEW_ROUND: frozenset({fsm.Event.CLOSE_NEW_PARTICIPATION_ROUND}),
 }
-DERIVED_FACTS = frozenset({"participation_closed", "pac_open"})
-"""Guard facts computed from the history at each step, never stored nor taken from a caller."""
+DERIVED_FACTS = frozenset({"participation_closed", "pac_open", fsm.LAW_BEFORE_21850, fsm.LAW_FROM_21850})
+"""Guard facts computed at each step, from the history and the step's date, never stored nor taken
+from a caller."""
+
+KIND_FACTS: Mapping[str, str] = {"file_dia": "is_dia", "file_eia": "is_eia"}
+"""The case's kind, from its filing step (`Seia/Phase1_2.lean`); stored only for a case opened past
+filing (an import, a demo). Never taken from a caller (HIF-162)."""
+
+CHILE = ZoneInfo("America/Santiago")
 
 
 def participation_closed(
@@ -105,15 +113,25 @@ def _window_open(history: Sequence[CaseEvent], facts: frozenset[str], kind: Wind
     return is_open
 
 
-def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str]) -> frozenset[str]:
-    """The facts a step is judged on: ``facts`` without the derived ones, plus those derived now."""
+def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str], *, on: date) -> frozenset[str]:
+    """The facts a step on day ``on`` is judged on: ``facts`` without the derived ones, plus those
+    derived now. The filing step, when the history has one, sets the case's kind over any stored
+    kind; the regime is the law in force on ``on`` (ADR-0033)."""
     given = frozenset(facts) - DERIVED_FACTS
+    filed = {KIND_FACTS[e.event] for e in history if e.kind == "step" and e.event is not None and e.event in KIND_FACTS}
+    if filed:
+        given = given - frozenset(KIND_FACTS.values()) | filed
     derived = {
         "participation_closed": participation_closed(history, given),
         # close_pac needs an open PAC (HIF-168, rehearsal): the PAC window is not closed.
         "pac_open": not participation_closed(history, given, Window.PAC),
     }
-    return given | {fact for fact, holds in derived.items() if holds}
+    return given | {fact for fact, holds in derived.items() if holds} | {fsm.regime_fact(on)}
+
+
+def legal_day(occurred_at: datetime | None) -> date:
+    """The day a step is judged on: its legal time when a record gives one, else now, in Chile."""
+    return (occurred_at or datetime.now(UTC)).astimezone(CHILE).date()
 
 
 class CaseNotFoundError(LookupError):
@@ -263,7 +281,9 @@ def apply_event(
     if (earlier := repo.by_key(case_id, idempotency_key)) is not None:
         return _first_outcome(case, earlier, event, actor)
     state = fsm.State(case.state)
-    known = guard_facts(repo.history(case_id), frozenset(case.facts) | frozenset(facts))
+    # The caller's facts never set the case's kind: the filing step or the stored facts do (HIF-162).
+    requested = frozenset(facts) - frozenset(KIND_FACTS.values())
+    known = guard_facts(repo.history(case_id), frozenset(case.facts) | requested, on=legal_day(occurred_at))
     result = fsm.step(state, event, actor, known)
     if isinstance(result, fsm.Rejection):
         raise StepRejectedError(result)
