@@ -106,8 +106,8 @@ export function Select({ label, hint, error, options, className, ...rest }: Sele
 
 type TextAreaProps = FieldProps & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "id">;
 
-/** Several lines of free text: an observation, a comment. */
-export function TextArea({ label, hint, error, className, rows = 6, ...rest }: TextAreaProps) {
+/** Several lines of text: an answer, a comment. Grows by `rows`; the reader can resize it. */
+export function TextArea({ label, hint, error, className, rows = 4, ...rest }: TextAreaProps) {
   const ids = useField({ label, hint, error });
   return (
     <Frame {...ids} label={label} hint={hint} error={error}>

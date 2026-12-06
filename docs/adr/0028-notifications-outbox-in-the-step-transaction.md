@@ -35,8 +35,8 @@ the database as the queue.
 - `case_assignment`: an organisation assigned to a case in a kernel role, beyond the
   expediente's titular and evaluating office.
 - `notification`: the in-app inbox. Unique `(user_id, dedup_key)`, where the key names the
-  step (`case:{id}:seq:{seq}:{kind}`). A retried step can therefore never write a second
-  notice.
+  step (`case:{id}:seq:{seq}`), without the notice kind. A retried step, or the fan-out run again
+  for it, can therefore never write a second notice for the same user.
 - `notification_delivery`: the outbox, one row per notice and channel, unique
   `(notification_id, channel)`. Its `status` is `pending`, `sent`, `failed` or `skipped`, with
   `attempts` and `next_attempt_at`.
@@ -69,7 +69,9 @@ The same loop can later run as its own ECS service from the same image.
 ## Consequences
 - A notice exists if and only if its step committed. A send happens at least once and, with the
   provider's idempotency key, once in practice. A crash between Resend's acceptance and our
-  commit is covered by the key.
+  commit is covered by the key. Two limits (HIF-115): Resend keeps a key for 24 hours, so a
+  retry after a longer outage can send a second copy; and the key includes a hash of the
+  payload, so an email whose content changed between attempts (a renamed user) is a new send.
 - The worker holds a row lock while it calls Resend. That is fine at this scale. A lease column
   is the next step if sends become slow.
 - Fan-out cost grows with the number of members and followers per case, and is paid inside the

@@ -19,10 +19,13 @@ Usage: ``python scripts/checks/red_first.py --base origin/<person>`` (``make red
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path, PurePosixPath
@@ -122,6 +125,21 @@ def link_node_modules(repo: Path, tree: Path) -> None:
             link.symlink_to(tree / real.relative_to(root) if inside else item)
 
 
+def base_python_env(tree: Path, env: Mapping[str, str]) -> dict[str, str]:
+    """``env`` with the base tree and its uv workspace members first on ``PYTHONPATH``.
+
+    The workspace installs each member editable from the main checkout, so without this the base
+    run would import the branch's fixed code and any real fix would read as green (HIF-168).
+    """
+    pyproject = tree / "pyproject.toml"
+    config = tomllib.loads(pyproject.read_text()) if pyproject.exists() else {}
+    members: list[str] = config.get("tool", {}).get("uv", {}).get("workspace", {}).get("members", [])
+    paths = [str(tree), *(str(tree / member) for member in members)]
+    if env.get("PYTHONPATH"):
+        paths.append(env["PYTHONPATH"])
+    return {**env, "PYTHONPATH": os.pathsep.join(paths)}
+
+
 def run_on_base(base: str, head: str, s: Split) -> list[tuple[str, Verdict]]:
     merge_base = _git("merge-base", base, head).strip()
     # Resolve the head here: inside the worktree, `HEAD` names the merge base, not the branch.
@@ -135,7 +153,10 @@ def run_on_base(base: str, head: str, s: Split) -> list[tuple[str, Verdict]]:
         _git("checkout", head, "--", *s.py_tests, *s.web_tests, cwd=tree)
         if s.py_tests:
             proc = subprocess.run(
-                [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *s.py_tests], cwd=tree, check=False
+                [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *s.py_tests],
+                cwd=tree,
+                check=False,
+                env=base_python_env(tree, os.environ),
             )
             results.append(("python", pytest_verdict(proc.returncode)))
         if s.web_tests and (ROOT / "node_modules").exists():

@@ -6,12 +6,22 @@ The starter ``items`` functions stay importable from here until the items exampl
 
 from hif_db.repositories.blob import BlobRepository
 from hif_db.repositories.document_text import ChunkRow, PageRow, ParseRunRepository, TextSearch
+from hif_db.repositories.documents import (
+    DocumentFileRepository,
+    DocumentRecipientRepository,
+    DocumentRepository,
+    DocumentTypeRepository,
+    DocumentWithFiles,
+    PartyRepository,
+)
 from hif_db.repositories.geodata import GeoFeatureRepository, GeoLayerRepository, NearbyFeature, ProjectPartRepository
 from hif_db.repositories.items import add_item, list_items
 from hif_db.repositories.notifications import (
     AppUserRepository,
     CaseAssignmentRepository,
+    CaseAudienceQueries,
     CaseFollowerRepository,
+    CaseMember,
     NotificationDeliveryRepository,
     NotificationRepository,
     OrganizationMemberRepository,
@@ -25,7 +35,7 @@ from hif_db.repositories.project import (
     ProjectRepository,
     TypologyRepository,
 )
-from hif_db.repositories.project_groups import Located, NearbyProject, ProjectGroup, ProjectGroupQueries
+from hif_db.repositories.project_groups import Located, MapPoint, NearbyProject, ProjectGroup, ProjectGroupQueries
 from hif_db.repositories.provenance import (
     DataSourceRepository,
     ImportRunRepository,
@@ -44,11 +54,18 @@ __all__ = [
     "AppUserRepository",
     "BlobRepository",
     "CaseAssignmentRepository",
+    "CaseAudienceQueries",
     "CaseFollowerRepository",
+    "CaseMember",
     "ChunkRow",
     "ComunaAliasRepository",
     "ComunaRepository",
     "DataSourceRepository",
+    "DocumentFileRepository",
+    "DocumentRecipientRepository",
+    "DocumentRepository",
+    "DocumentTypeRepository",
+    "DocumentWithFiles",
     "ExpedienteComunaRepository",
     "ExpedienteFilter",
     "ExpedienteLinkRepository",
@@ -58,6 +75,7 @@ __all__ = [
     "HolidayRepository",
     "ImportRunRepository",
     "Located",
+    "MapPoint",
     "NearbyFeature",
     "NearbyProject",
     "NotificationDeliveryRepository",
@@ -67,6 +85,7 @@ __all__ = [
     "OrganizationRepository",
     "PageRow",
     "ParseRunRepository",
+    "PartyRepository",
     "ProjectGroup",
     "ProjectGroupQueries",
     "ProjectPartRepository",

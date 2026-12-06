@@ -4,6 +4,7 @@ import { useState, type SyntheticEvent } from "react";
 import {
   isWindowKind,
   newObservationKey,
+  takesObservations,
   useSubmitObservation,
   type ParticipationWindow,
 } from "./data";
@@ -26,7 +27,7 @@ export function Participation({
   caseId: number;
   windows: ParticipationWindow[];
 }) {
-  const open = windows.filter((w) => w.status === "open");
+  const open = windows.filter((w) => w.status === "open" && takesObservations(w.kind));
   // A window that refused an observation keeps its form (and the draft) after the reload shows it
   // closed, so the citizen sees why and does not lose what they wrote.
   const [refused, setRefused] = useState<number | null>(null);
@@ -52,7 +53,13 @@ export function Participation({
             <Text tone="muted" size="sm">
               {observationsText(w.observations)}
             </Text>
-            {(w.status === "open" || refused === w.id) && (
+            {w.status === "open" && !takesObservations(w.kind) && (
+              <Text tone="muted" size="sm">
+                Este proceso es con comunidades indígenas, por medio de sus instituciones: no recibe
+                observaciones del público.
+              </Text>
+            )}
+            {takesObservations(w.kind) && (w.status === "open" || refused === w.id) && (
               <ObservationForm
                 caseId={caseId}
                 window={w}

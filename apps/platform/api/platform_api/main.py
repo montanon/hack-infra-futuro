@@ -1,28 +1,63 @@
 """ASGI entry point: ``uv run uvicorn platform_api.main:app --reload --port 8000``."""
 
-from collections.abc import AsyncIterator
+import asyncio
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from platform_api.api import participation
 from platform_api.api.llm import add_llm_error_handlers
-from platform_api.api.routes import router
+from platform_api.api.routers import (
+    auth,
+    cases,
+    documents,
+    health,
+    icsara,
+    items,
+    llm,
+    notifications,
+    participation,
+    projects,
+    voice,
+)
+from platform_api.api.voice import add_voice_error_handlers
 from platform_api.services.auth import load_authenticator
 from platform_api.services.llm import velum_http_client
+from platform_api.services.notifications import inbox
+from platform_api.services.notifications.settings import get_notify_settings
+from platform_api.services.notifications.worker import delivery_pass, run_worker
 from platform_api.settings import get_settings
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    # One Velum connection pool for the app's lifetime (ADR-0026); it needs no key to open.
-    async with velum_http_client() as client:
-        app.state.velum_client = client
+async def _notification_worker(enabled: bool) -> AsyncGenerator[None]:
+    """Run the delivery worker beside the API while it serves (ADR-0028), when enabled."""
+    if not enabled:
         yield
+        return
+    settings = get_notify_settings()
+    stop = asyncio.Event()
+    deliveries = delivery_pass(settings, stop)
+    task = asyncio.create_task(run_worker(deliveries.run, interval=settings.interval_seconds, stop=stop))
+    try:
+        yield
+    finally:
+        stop.set()  # the pass in flight finishes its current send, then returns
+        await task
+        deliveries.close()
 
 
-def create_app() -> FastAPI:
+def create_app(*, worker: bool) -> FastAPI:
+    """``worker``: run the notification delivery worker in the app's lifespan. Tests pass False."""
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
+        # One Velum connection pool for the app's lifetime (ADR-0026); it needs no key to open.
+        async with velum_http_client() as client, _notification_worker(worker):
+            app.state.velum_client = client
+            yield
+
     settings = get_settings()
     app = FastAPI(title="hif-platform", version="0.1.0", lifespan=lifespan)
     # Chosen once: a cognito mode with missing settings stops the start-up here (ADR-0029).
@@ -32,11 +67,24 @@ def create_app() -> FastAPI:
         allow_origins=settings.cors_origins,
         allow_methods=["*"],
         allow_headers=["*"],
+        # The voice route reports ElevenLabs' request id and the characters billed in headers.
+        expose_headers=["X-Voice-Request-Id", "X-Voice-Character-Cost"],
     )
-    app.include_router(router, prefix="/api")
+    app.include_router(auth.router, prefix="/api")
+    app.include_router(health.router, prefix="/api")
+    app.include_router(items.router, prefix="/api")
+    app.include_router(projects.router, prefix="/api")
+    app.include_router(cases.router, prefix="/api")
+    app.include_router(llm.router, prefix="/api")
+    app.include_router(icsara.router, prefix="/api")
+    app.include_router(documents.router, prefix="/api")
+    app.include_router(voice.router, prefix="/api")
+    app.include_router(notifications.router, prefix="/api")
+    app.add_exception_handler(inbox.InactiveUserError, notifications.inactive_to_403)
     app.include_router(participation.router, prefix="/api")
     add_llm_error_handlers(app)
+    add_voice_error_handlers(app)
     return app
 
 
-app = create_app()
+app = create_app(worker=get_notify_settings().worker_enabled)

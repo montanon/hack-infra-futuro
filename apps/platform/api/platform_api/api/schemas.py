@@ -51,6 +51,28 @@ class NearbyProjectOut(BaseModel):
     expediente: ExpedienteSummary = Field(description="The nearest expediente, the one the distance is to.")
 
 
+class MapProjectOut(BaseModel):
+    """One project group on the map, at its newest surveyed expediente inside the box."""
+
+    id: int = Field(description="The group's id, as GET /api/projects/{project_id} takes it.")
+    name: str
+    lon: float
+    lat: float
+    instrument: str | None
+    listing_status: str | None = Field(description="As e-SEIA states it; never inferred.")
+    typology_name: str | None
+    comunas_text: str | None = Field(description="The comunas as e-SEIA lists them.")
+    filed_on: date | None
+
+
+class MapProjectsOut(BaseModel):
+    projects: list[MapProjectOut]
+    truncated: bool = Field(description="True when more projects are in the box than the limit returned.")
+    offshore: int = Field(
+        description="Projects with a point in the box that lies off Chile's territory (HIF-70's rule) and none drawn."
+    )
+
+
 class ExpedienteOut(ExpedienteSummary):
     titular_name: str | None
     qualified_on: date | None
@@ -58,7 +80,9 @@ class ExpedienteOut(ExpedienteSummary):
     typology_letter: str | None
     typology_name: str | None
     region_label: str | None = Field(description="As e-SEIA states it, such as 'Interregional'.")
-    location_quality: str = Field(description="surveyed, placeholder (a whole-degree stand-in) or missing.")
+    location_quality: str = Field(
+        description="surveyed, placeholder (a whole-degree stand-in), offshore (off Chile's territory, HIF-70's rule) or missing."
+    )
     lon: float | None = Field(description="Set only for a surveyed point.")
     lat: float | None = Field(description="Set only for a surveyed point.")
 
@@ -158,6 +182,7 @@ class CaseEventOut(BaseModel):
     guards: list[str]
     inferred: bool
     kernel_sha256: str
+    occurred_at: datetime | None  # the step's legal time when a record gives it (a replayed document's date)
     recorded_at: datetime
 
 
@@ -174,6 +199,7 @@ class EnabledEventOut(BaseModel):
 class CaseOut(BaseModel):
     id: int
     state: State
+    mode: str  # replay, live or simulation: a simulation is a demo run, not the real expediente
     version: int
     facts: list[str]
     kernel_sha256: str
@@ -181,8 +207,34 @@ class CaseOut(BaseModel):
     enabled: list[EnabledEventOut]
 
 
+class CaseProjectOut(BaseModel):
+    id: int
+    name: str
+
+
+class CaseSummaryOut(BaseModel):
+    """One row of a role's case list. ``last_step_at`` is when the case entered its state."""
+
+    id: int
+    state: State
+    mode: str
+    version: int
+    project: CaseProjectOut
+    seia_id: int | None  # the expediente's e-SEIA id; none for a case owned by a project (a draft)
+    last_step_at: datetime
+    imported: bool  # opened at its state from the SEIA snapshot, with no replayed steps
+
+
 class StepRejectedOut(BaseModel):
     """Why the kernel refuses the step, and the rule that says so (null: no rule has this event here)."""
 
     reason: str
     legal_source: str | None
+
+
+class SpeechIn(BaseModel):
+    """Text to read aloud. The character cap (``ELEVENLABS_MAX_CHARS``) is checked by the service."""
+
+    # A generous bound so an oversized body is refused before the service; the real cap is the setting.
+    text: str = Field(min_length=1, max_length=100_000)
+    voice_id: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")

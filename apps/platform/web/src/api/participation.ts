@@ -6,7 +6,7 @@ import type { components } from "./schema.gen";
 
 export type CaseParticipation = components["schemas"]["CaseParticipationOut"];
 export type ParticipationWindow = components["schemas"]["ParticipationWindowOut"];
-export type Observation = components["schemas"]["ObservationOut"];
+export type Observation = components["schemas"]["ParticipationObservationOut"];
 
 /** The case's project and its participation windows, each open, upcoming, closed or unscheduled. */
 export async function getCaseParticipation(caseId: number): Promise<CaseParticipation> {

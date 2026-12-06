@@ -13,7 +13,9 @@ from hif_db.settings import get_database_settings
 
 config = context.config
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # Keep loggers that exist already (an app or a test that runs migrations in-process): the default
+    # disables them, which silences their errors.
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 # The starter `items` table stays on its own declarative Base until it is retired; every other table is
 # a SQLModel table (ADR-0020).

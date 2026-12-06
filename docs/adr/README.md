@@ -32,6 +32,10 @@
 | [0027](0027-document-bytes-in-object-storage.md) | Keep document bytes in content-addressed S3 storage and their text in Postgres | Proposed |
 | [0028](0028-notifications-outbox-in-the-step-transaction.md) | Write notifications in the case step's transaction and deliver them from a Postgres outbox | Proposed |
 | [0029](0029-authenticate-with-a-cognito-user-pool.md) | Authenticate people with an Amazon Cognito user pool; the API checks access tokens | Proposed |
+| [0031](0031-legal-clock.md) | Count SEIA plazos on a Lean holiday calendar kept as sourced data, with an explicit stop-and-resume clock | Proposed |
+| [0032](0032-parse-documents-with-docling-in-a-standalone-service.md) | Parse documents with docling, in a standalone service with its own lock and image | Proposed |
+| [0033](0033-kernel-applies-the-law-in-force-on-each-acts-date.md) | Apply the law in force on each act's date: a regime guard on the kernel rows a reform changed | Proposed |
+| [0034](0034-docparse-unpacks-archives-into-content-addressed-members.md) | Unpack archives in docparse into content-addressed members, each parsed on its own | Proposed |
 <!-- adr-index:end -->
 
 Partial overrides: **0018** lifts 0007's "Lean proofs are out of scope" for the SEIA workflow

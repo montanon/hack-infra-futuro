@@ -1,0 +1,29 @@
+slug,kind,role,eseia_name
+sea-antofagasta,sea_office,sea-direccion-regional,"Servicio Evaluación Ambiental, II Región de Antofagasta"
+sea-direccion-ejecutiva,sea_office,sea,Servicio de Evaluación Ambiental Dirección Ejecutiva
+inna-soluciones-renovables,company,titular,INNA Soluciones Renovables SpA.
+energia-eolica-paposo,company,titular,Energía Eólica Paposo SpA
+gore-antofagasta,regional_government,gobierno-regional,"Gobierno Regional, Región de Antofagasta"
+municipalidad-taltal,municipality,municipalidad,Ilustre Municipalidad de Taltal
+gobernacion-maritima-antofagasta,agency,autoridad-maritima,Gobernación Marítima de Antofagasta
+cmn,agency,cmn,Consejo de Monumentos Nacionales
+subpesca,agency,subpesca,Subsecretaría de Pesca y Acuicultura
+sag-antofagasta,agency,sag,"SAG, Región de Antofagasta"
+seremi-salud-antofagasta,agency,seremi-salud,"SEREMI de Salud, Región de Antofagasta"
+conaf-antofagasta,agency,conaf,"CONAF, Región de Antofagasta"
+dga-antofagasta,agency,dga,"DGA, Región de Antofagasta"
+doh-antofagasta,agency,doh,"DOH, Región de Antofagasta"
+sernageomin-antofagasta,agency,sernageomin,"SERNAGEOMIN, Región de Antofagasta"
+seremi-agricultura-antofagasta,agency,seremi-agricultura,"SEREMI de Agricultura, Región de Antofagasta"
+seremi-minvu-antofagasta,agency,seremi-minvu,"SEREMI de Vivienda y Urbanismo, Región de Antofagasta"
+vialidad-antofagasta,agency,oaeca,"Dirección de Vialidad, Región de Antofagasta"
+sec-antofagasta,agency,oaeca,"SEC, Región de Antofagasta"
+seremi-mop-antofagasta,agency,oaeca,"SEREMI MOP, Región de Antofagasta"
+seremi-medio-ambiente-antofagasta,agency,oaeca,"SEREMI Medio Ambiente, Región de Antofagasta"
+seremi-energia-antofagasta,agency,oaeca,"SEREMI de Energía, Región de Antofagasta"
+seremi-bienes-nacionales-antofagasta,agency,oaeca,"SEREMI de Bienes Nacionales, Región de Antofagasta"
+seremi-desarrollo-social-antofagasta,agency,oaeca,"SEREMI de Desarrollo Social y Familia, Región de Antofagasta"
+seremi-mineria-antofagasta,agency,oaeca,"SEREMI de Minería, Región de Antofagasta"
+seremi-transportes-antofagasta,agency,oaeca,"SEREMI de Transportes y Telecomunicaciones, Región de Antofagasta"
+conadi-antofagasta,agency,oaeca,"Oficina Regional CONADI, Región de Antofagasta"
+siss,agency,oaeca,Superintendencia de Servicios Sanitarios

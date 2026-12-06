@@ -22,6 +22,9 @@ from platform_api.services import cases
 
 CHILE = ZoneInfo("America/Santiago")
 UNIQUE_VIOLATION = "23505"
+# The rounds where anyone may file an observation (corpus: seia/participation.md); a PCPI is a consultation
+# with indigenous groups through their institutions, not an open call.
+CITIZEN_KINDS = frozenset({"pac", "pac_new_round"})
 
 WindowStatus = Literal["open", "upcoming", "closed", "unscheduled"]
 
@@ -32,6 +35,10 @@ class ProcessNotFoundError(LookupError):
 
 class WindowNotOpenError(ValueError):
     """The window is not open today; the API maps it to 409."""
+
+
+class NotCitizenWindowError(ValueError):
+    """The window is an indigenous consultation or meeting round, not a PAC; the API maps it to 409."""
 
 
 class ObservationKeyReusedError(ValueError):
@@ -69,11 +76,13 @@ def status_on(process: ParticipationProcess, today: date) -> WindowStatus:
 
 
 def for_case(session: Session, case_id: int, today: date) -> CaseParticipation:
-    """The case's project and its participation windows; a simulation has no expediente, so none."""
+    """The case's project and its participation windows. A case owned by a project alone (a simulation
+    with no expediente) has no windows: they belong to an expediente."""
     case = cases.get_case(session, case_id)
-    if case.expediente_id is None:
-        return CaseParticipation(case.id, None, None, None, [])
     repo = ParticipationRepository(session)
+    if case.expediente_id is None:
+        owner = repo.project(case.project_id) if case.project_id is not None else None
+        return CaseParticipation(case.id, case.project_id, owner.name if owner is not None else None, None, [])
     found = repo.expediente_with_project(case.expediente_id)
     expediente, project = found if found is not None else (None, None)
     windows = [
@@ -106,6 +115,8 @@ def submit(
     earlier = repo.by_key(process.expediente_id, idempotency_key)
     if earlier is not None:
         return _same_or_conflict(earlier, process, text)
+    if process.kind not in CITIZEN_KINDS:
+        raise NotCitizenWindowError(f"a {process.kind} round takes no citizen observations")
     status = status_on(process, now.astimezone(CHILE).date())
     if status != "open":
         raise WindowNotOpenError(_not_open_reason(process, status))
