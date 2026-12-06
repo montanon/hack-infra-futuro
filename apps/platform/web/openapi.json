@@ -554,8 +554,15 @@
       "CitationOut": {
         "properties": {
           "actuacion_row": {
-            "title": "Actuacion Row",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actuacion Row"
           },
           "expediente": {
             "title": "Expediente",
@@ -571,6 +578,11 @@
               }
             ],
             "title": "Problem Id"
+          },
+          "source": {
+            "default": "expediente",
+            "title": "Source",
+            "type": "string"
           }
         },
         "required": [
@@ -589,6 +601,11 @@
             },
             "title": "Citations",
             "type": "array"
+          },
+          "source": {
+            "default": "expediente",
+            "title": "Source",
+            "type": "string"
           },
           "value": {
             "title": "Value",
@@ -1910,10 +1927,15 @@
           "label": {
             "title": "Label",
             "type": "string"
+          },
+          "label_es": {
+            "title": "Label Es",
+            "type": "string"
           }
         },
         "required": [
           "label",
+          "label_es",
           "fraction",
           "citations"
         ],
@@ -2345,6 +2367,11 @@
           "id_expediente": {
             "title": "Id Expediente",
             "type": "string"
+          },
+          "index_documents": {
+            "default": 0,
+            "title": "Index Documents",
+            "type": "integer"
           },
           "lat": {
             "anyOf": [

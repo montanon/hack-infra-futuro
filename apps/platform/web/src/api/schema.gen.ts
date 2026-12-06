@@ -707,16 +707,26 @@ export interface components {
     /** CitationOut */
     CitationOut: {
       /** Actuacion Row */
-      actuacion_row: number;
+      actuacion_row: number | null;
       /** Expediente */
       expediente: string;
       /** Problem Id */
       problem_id: string | null;
+      /**
+       * Source
+       * @default expediente
+       */
+      source: string;
     };
     /** CitedNumberOut */
     CitedNumberOut: {
       /** Citations */
       citations: components["schemas"]["CitationOut"][];
+      /**
+       * Source
+       * @default expediente
+       */
+      source: string;
       /** Value */
       value: number;
     };
@@ -1278,6 +1288,8 @@ export interface components {
       fraction: number;
       /** Label */
       label: string;
+      /** Label Es */
+      label_es: string;
     };
     /** ParticipationObservationOut */
     ParticipationObservationOut: {
@@ -1424,6 +1436,11 @@ export interface components {
       expediente_coverage: string;
       /** Id Expediente */
       id_expediente: string;
+      /**
+       * Index Documents
+       * @default 0
+       */
+      index_documents: number;
       /** Lat */
       lat: number | null;
       /** Lon */

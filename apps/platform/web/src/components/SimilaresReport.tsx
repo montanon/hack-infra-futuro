@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 
 import type { Prediction, SimilaresResult } from "@/api/client";
 
-import { formatCitation } from "./citations";
+import { citedSummary, formatCitation, outcomeShare } from "./citations";
 import { CoverageBox } from "./CoverageBox";
 import { ExpedienteHistory } from "./ExpedienteHistory";
 import { ProblemCatalog } from "./ProblemCatalog";
@@ -34,17 +34,17 @@ function hasPrediction(prediction: Prediction): boolean {
 
 /** Only the prediction fields that have a value; the caller omits the section when none do. */
 function PredictionSection({ prediction }: { prediction: Prediction }) {
-  const numbers: [string, Prediction["dias_hasta_rca"]][] = [
-    ["Días hasta la RCA", prediction.dias_hasta_rca],
-    ["Rondas ICSARA esperadas", prediction.icsara_rounds],
+  const numbers: [string, Prediction["dias_hasta_rca"], string][] = [
+    ["Días hasta la RCA", prediction.dias_hasta_rca, "días"],
+    ["Rondas ICSARA", prediction.icsara_rounds, ""],
   ];
   return (
     <div>
-      {numbers.map(([label, cited]) =>
+      {numbers.map(([label, cited, unit]) =>
         cited === null ? null : (
           <div key={label}>
             <p>
-              <strong>{label}:</strong> {cited.value}
+              <strong>{label}:</strong> {citedSummary(cited, unit)}
             </p>
             <ul>
               {cited.citations.map((citation, index) => (
@@ -77,8 +77,8 @@ function PredictionSection({ prediction }: { prediction: Prediction }) {
           <ul>
             {prediction.outcome_prevalence.map((p) => (
               <li key={p.label}>
-                {p.label}: {String(Math.round(p.fraction * 100))}% ({p.citations.length}{" "}
-                expediente(s): {p.citations.join(", ")})
+                {outcomeShare(p.label_es, p.fraction)} ({p.citations.length} expediente(s):{" "}
+                {p.citations.join(", ")})
               </li>
             ))}
           </ul>

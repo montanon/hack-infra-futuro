@@ -5,7 +5,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 
-from platform_api.api.deps import SessionDep
+from platform_api.api.deps import DbDep, SessionDep
 from platform_api.api.similares_schemas import SimilaresResultOut
 from platform_api.services import similares
 
@@ -15,6 +15,7 @@ router = APIRouter()
 @router.get("/similares", operation_id="listSimilares")
 def list_similares(
     session: SessionDep,
+    db: DbDep,
     *,
     lon: Annotated[float, Query(ge=-180, le=180)],
     lat: Annotated[float, Query(ge=-90, le=90)],
@@ -35,4 +36,6 @@ def list_similares(
         via=via,
         inversion_us=inversion_us,
     )
+    # Similars with no pack and no stored documents get their e-SEIA index queued (HIF-239).
+    similares.enqueue_missing_fetches(db, result)
     return SimilaresResultOut.model_validate(similares.similares_payload(session, result))

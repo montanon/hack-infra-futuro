@@ -2,6 +2,7 @@
 // button. Same sections, same order as the rendered report; a section with no data is omitted.
 import type { Citation, SimilaresResult } from "@/api/client";
 
+import { citedSummary, outcomeShare } from "./citations";
 import { inventoryLine, minedLine } from "./similaresLabels";
 
 /** Still imported by the section components that render their own empty state. */
@@ -11,6 +12,7 @@ export const SIN_EVIDENCIA = "sin evidencia en el corpus";
 const COVERAGE_LABELS: Record<string, string> = {
   full: "completa",
   sin_expediente: "sin expediente",
+  indice_descargado: "índice descargado",
 };
 
 export function coverageLabel(code: string): string {
@@ -94,12 +96,12 @@ function predictionSection(report: SimilaresResult): string[] {
   const lines: string[] = [];
   if (prediction.dias_hasta_rca !== null) {
     lines.push(
-      `- Días hasta la RCA: ${String(prediction.dias_hasta_rca.value)} (citas: ${formatCitations(prediction.dias_hasta_rca.citations)})`
+      `- Días hasta la RCA: ${citedSummary(prediction.dias_hasta_rca, "días")} (citas: ${formatCitations(prediction.dias_hasta_rca.citations)})`
     );
   }
   if (prediction.icsara_rounds !== null) {
     lines.push(
-      `- Rondas ICSARA esperadas: ${String(prediction.icsara_rounds.value)} (citas: ${formatCitations(prediction.icsara_rounds.citations)})`
+      `- Rondas ICSARA: ${citedSummary(prediction.icsara_rounds)} (citas: ${formatCitations(prediction.icsara_rounds.citations)})`
     );
   }
   if (prediction.problemas_esperados.length > 0) {
@@ -113,7 +115,7 @@ function predictionSection(report: SimilaresResult): string[] {
     const shares = prediction.outcome_prevalence
       .map(
         (p) =>
-          `${p.label}: ${String(Math.round(p.fraction * 100))}% (citas: ${p.citations.map((id) => `expediente ${id}`).join("; ")})`
+          `${outcomeShare(p.label_es, p.fraction)} (citas: ${p.citations.map((id) => `expediente ${id}`).join("; ")})`
       )
       .join(", ");
     lines.push(`- Resultados de los similares: ${shares}`);

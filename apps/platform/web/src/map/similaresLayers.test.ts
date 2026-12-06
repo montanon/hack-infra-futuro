@@ -27,6 +27,7 @@ function similar(overrides: Partial<Similar>): Similar {
     score: 42,
     reasons: [],
     expediente_coverage: "full",
+    index_documents: 0,
     estado: null,
     lon: -70.7,
     lat: -33.5,

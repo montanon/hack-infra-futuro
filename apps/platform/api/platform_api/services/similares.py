@@ -3,7 +3,7 @@
 Services own the call into ``hif_similares``: the API layer never imports it (ADR 0003).
 """
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from decimal import Decimal
 from typing import Any
 
@@ -11,13 +11,86 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from sqlmodel import col
 
+from hif_db.models import Document, DocumentType, ExpedienteFetch, Region
 from hif_db.models import Expediente as InventoryRow
-from hif_db.models import Region
-from hif_db.repositories import ComunaRepository
+from hif_db.repositories import ComunaRepository, ExpedienteFetchRepository
+from hif_db.service import DatabaseService
 from hif_similares.expediente import Expediente
 from hif_similares.matching import subject_from_query
-from hif_similares.service import SimilaresResult, similar_projects
-from hif_similares.unify import CatalogEntry, Citation, UnifiedHito
+from hif_similares.predict import CitedNumber, outcome_label_es
+from hif_similares.service import IndexInfo, SimilaresResult, apply_index, similar_projects
+from hif_similares.unify import CatalogEntry, Citation, SourceCitation, UnifiedHito
+from platform_api.services.expedientes import request_if_room
+
+_ICSARA_MARKERS = ("icsara", "solicitud de aclaraciones")
+
+
+def _is_icsara(type_name: str | None) -> bool:
+    name = (type_name or "").lower()
+    return any(marker in name for marker in _ICSARA_MARKERS)
+
+
+def index_info(session: Session, seia_ids: Sequence[int]) -> dict[str, IndexInfo]:
+    """What the downloaded e-SEIA indexes say, by seia id, in three queries (HIF-239).
+
+    Only expedientes with stored documents appear. The ICSARA count is the number of documents
+    whose type names an ICSARA or a "solicitud de aclaraciones"; zero counts only when the index
+    is complete (its fetch is ``done``), otherwise the round count is unknown (``None``).
+    """
+    if not seia_ids:
+        return {}
+    inventory = {
+        row.id: row.seia_id
+        for row in session.scalars(select(InventoryRow).where(col(InventoryRow.seia_id).in_(list(seia_ids))))
+        if row.seia_id is not None and row.id is not None
+    }
+    if not inventory:
+        return {}
+    totals: dict[int, int] = {}
+    icsara: dict[int, int] = {}
+    for expediente_id, type_name in session.execute(
+        select(col(Document.expediente_id), col(DocumentType.name))
+        .outerjoin(DocumentType, col(DocumentType.id) == col(Document.document_type_id))
+        .where(col(Document.expediente_id).in_(list(inventory)))
+    ):
+        if expediente_id is None:
+            continue
+        totals[expediente_id] = totals.get(expediente_id, 0) + 1
+        if _is_icsara(type_name):
+            icsara[expediente_id] = icsara.get(expediente_id, 0) + 1
+    done = set(
+        session.scalars(
+            select(col(ExpedienteFetch.seia_id)).where(
+                col(ExpedienteFetch.seia_id).in_(list(seia_ids)), col(ExpedienteFetch.status) == "done"
+            )
+        )
+    )
+    found: dict[str, IndexInfo] = {}
+    for expediente_id, total in totals.items():
+        seia_id = inventory[expediente_id]
+        count = icsara.get(expediente_id, 0)
+        rounds = count if count > 0 else (0 if seia_id in done else None)
+        found[str(seia_id)] = IndexInfo(documents=total, icsara=rounds)
+    return found
+
+
+def enqueue_missing_fetches(db: DatabaseService, result: SimilaresResult) -> list[int]:
+    """Queue the index download of every similar with neither a mined pack nor stored documents.
+
+    Bounded by the queue cap and idempotent; a similar missing from the inventory is skipped.
+    Returns the seia ids that now have a fetch row.
+    """
+    wanted = [
+        int(s.scored.id_expediente)
+        for s in result.similars
+        if s.expediente is None and s.index_documents == 0 and s.scored.id_expediente.isdigit()
+    ]
+    if not wanted:
+        return []
+    with db.transaction() as session:
+        known = set(session.scalars(select(col(InventoryRow.seia_id)).where(col(InventoryRow.seia_id).in_(wanted))))
+        repo = ExpedienteFetchRepository(session)
+        return [s for s in wanted if s in known and request_if_room(repo, s) is not None]
 
 
 def _resolve_geography(session: Session, lon: float, lat: float) -> tuple[str | None, str | None]:
@@ -66,14 +139,17 @@ def similares_report(
         via=via,
         inversion_us=inversion_us,
     )
-    return similar_projects(session, subject)
+    result = similar_projects(session, subject)
+    ids = [int(s.scored.id_expediente) for s in result.similars if s.scored.id_expediente.isdigit()]
+    return apply_index(result, index_info(session, ids))
 
 
-def _citation_payload(citation: Citation) -> dict[str, Any]:
+def _citation_payload(citation: Citation | SourceCitation) -> dict[str, Any]:
     return {
         "expediente": citation.expediente,
         "actuacion_row": citation.actuacion_row,
         "problem_id": citation.problem_id,
+        "source": citation.source,
     }
 
 
@@ -147,10 +223,14 @@ def _catalog_entry_payload(entry: CatalogEntry) -> dict[str, Any]:
     }
 
 
-def _cited_number_payload(number: Any) -> dict[str, Any] | None:
+def _cited_number_payload(number: CitedNumber | None) -> dict[str, Any] | None:
     if number is None:
         return None
-    return {"value": number.value, "citations": [_citation_payload(c) for c in number.citations]}
+    return {
+        "value": number.value,
+        "source": number.source,
+        "citations": [_citation_payload(c) for c in number.citations],
+    }
 
 
 def _inventory_by_id(session: Session, result: SimilaresResult) -> dict[str, InventoryRow]:
@@ -190,6 +270,7 @@ def to_payload(result: SimilaresResult, inventory: Mapping[str, InventoryRow] | 
                 "score": s.scored.score,
                 "reasons": list(s.scored.reasons),
                 "expediente_coverage": s.expediente_coverage,
+                "index_documents": s.index_documents,
                 "estado": s.estado,
                 "lon": s.lon,
                 "lat": s.lat,
@@ -204,7 +285,12 @@ def to_payload(result: SimilaresResult, inventory: Mapping[str, InventoryRow] | 
             "icsara_rounds": _cited_number_payload(prediction.icsara_rounds),
             "problemas_esperados": [_catalog_entry_payload(e) for e in prediction.problemas_esperados],
             "outcome_prevalence": [
-                {"label": entry.label, "fraction": entry.fraction, "citations": list(entry.citations)}
+                {
+                    "label": entry.label,
+                    "label_es": outcome_label_es(entry.label),
+                    "fraction": entry.fraction,
+                    "citations": list(entry.citations),
+                }
                 for entry in prediction.outcome_prevalence
             ],
             "note": prediction.note,
