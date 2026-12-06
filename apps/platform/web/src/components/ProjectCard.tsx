@@ -44,6 +44,13 @@ function ProjectDetail({ project }: { project: Project }) {
       <dd>{project.instrument ?? NO_DATA}</dd>
       <dt>Año</dt>
       <dd>{project.year ?? NO_DATA}</dd>
+      {/* HIF-167: the muted style on the map is explained here, in the project's own card. */}
+      {project.locationUnvalidated && (
+        <>
+          <dt>Ubicación</dt>
+          <dd>Declarada por el titular; ubicación declarada no validada por el SEA.</dd>
+        </>
+      )}
     </dl>
   );
 }

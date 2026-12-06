@@ -32,6 +32,7 @@ function project(year: number | null, id = 1, status: Project["status"] = "aprob
     sector: "Energía",
     instrument: "EIA",
     year,
+    locationUnvalidated: false,
   };
 }
 
@@ -42,6 +43,7 @@ function dataset(partial: Partial<ProjectDataset> = {}): ProjectDataset {
     attribution: "Servicio de Evaluación Ambiental, e-SEIA · Superintendencia del Medio Ambiente",
     captured: "2026-12-05",
     locationSuspectCount: 0,
+    locationUnvalidatedCount: 0,
     ...partial,
   };
 }
@@ -143,6 +145,23 @@ describe("ProjectOverlay — the three states", () => {
 
     await screen.findByTestId("data-source");
     expect(screen.queryByText(/ubicación por verificar/)).not.toBeInTheDocument();
+  });
+
+  it("discloses how many projects are drawn muted because the SEA never validated their location", async () => {
+    loadProjectDataset.mockResolvedValue(dataset({ locationUnvalidatedCount: 657 }));
+    render(<ProjectOverlay map={makeMap() as never} onSelect={vi.fn()} />);
+
+    expect(
+      await screen.findByText(/657 proyectos con ubicación declarada no validada por el SEA/)
+    ).toBeInTheDocument();
+  });
+
+  it("says nothing about unvalidated locations when the dataset holds none", async () => {
+    loadProjectDataset.mockResolvedValue(dataset());
+    render(<ProjectOverlay map={makeMap() as never} onSelect={vi.fn()} />);
+
+    await screen.findByTestId("data-source");
+    expect(screen.queryByText(/no validada por el SEA/)).not.toBeInTheDocument();
   });
 
   it("lands the year range on the span of whatever loaded", async () => {

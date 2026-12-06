@@ -32,6 +32,13 @@ export const HEXAGON_COLOR_RANGE: [number, number, number][] = [
  * cover a province when the camera pulled back (HIF-8).
  */
 export const POINT_RADIUS_PIXELS = 4;
+/**
+ * Kernel-only projects (HIF-167) are drawn smaller and translucent: present so a similares
+ * marker never lands on emptiness, but never with a validated project's visual weight — the
+ * SEA never validated their declared coordinates.
+ */
+export const UNVALIDATED_RADIUS_PIXELS = 3;
+export const UNVALIDATED_FILL_ALPHA = 90;
 export const MAX_CLUSTER_RADIUS_PIXELS = 17;
 /** Below this zoom the symbols are too small for an outline to be anything but noise. */
 export const STROKE_ZOOM = 9;
@@ -76,7 +83,8 @@ function isProject(value: unknown): value is Project {
     Array.isArray(v.position) &&
     typeof v.status === "string" &&
     isNullableString(v.sector) &&
-    isNullableNumber(v.year)
+    isNullableNumber(v.year) &&
+    typeof v.locationUnvalidated === "boolean"
   );
 }
 
@@ -162,6 +170,39 @@ function pointLayer(
 }
 
 /**
+ * Kernel-only projects get their own layer, drawn first (under the validated ink) at every
+ * zoom and in every mode: they are never aggregated into cluster counts or density hexagons,
+ * because an aggregate symbol coloured by its dominant outcome would give them a validated
+ * project's visual weight (HIF-167). Muted — smaller, translucent — but always exactly where
+ * the kernel puts them, so a similares marker never lands on an empty map.
+ */
+function unvalidatedLayer(
+  projects: readonly Project[],
+  onSelect?: (selection: ProjectSelection) => void
+): ScatterplotLayer<Project> {
+  return new ScatterplotLayer<Project>({
+    id: "projects-unvalidated",
+    data: projects,
+    pickable: true,
+    autoHighlight: true,
+    radiusUnits: "pixels",
+    getRadius: UNVALIDATED_RADIUS_PIXELS,
+    stroked: true,
+    lineWidthUnits: "pixels",
+    getLineWidth: 1,
+    opacity: 0.8,
+    getPosition: (p) => p.position,
+    getFillColor: (p) => [...OUTCOME_COLORS[p.status], UNVALIDATED_FILL_ALPHA],
+    getLineColor: [15, 23, 32, 120],
+    onClick: (info) => {
+      const object: unknown = info.object;
+      if (isProject(object)) onSelect?.({ kind: "project", project: object });
+      return true;
+    },
+  });
+}
+
+/**
  * Pure layer factory: builds the deck.gl layer list for a project set at a given zoom. Kept
  * free of React and map instances so it is unit-testable without a GL context.
  *
@@ -176,11 +217,19 @@ export function createProjectLayers(
   handlers: ProjectLayerHandlers = {}
 ): (ScatterplotLayer<Project> | ScatterplotLayer<ProjectCluster> | HexagonLayer<Project>)[] {
   const { onSelect } = handlers;
+  const unvalidated = projects.filter((p) => p.locationUnvalidated);
+  // Keep the caller's array untouched when there is nothing to split out.
+  const validated =
+    unvalidated.length === 0 ? projects : projects.filter((p) => !p.locationUnvalidated);
+  const muted: (
+    ScatterplotLayer<Project> | ScatterplotLayer<ProjectCluster> | HexagonLayer<Project>
+  )[] = unvalidated.length > 0 ? [unvalidatedLayer(unvalidated, onSelect)] : [];
   if (mode === "density") {
     return [
+      ...muted,
       new HexagonLayer<Project>({
         id: "projects-density",
-        data: projects,
+        data: validated,
         pickable: true,
         autoHighlight: true,
         // CPU aggregation keeps `points` in the pick info (GPU bins report counts only)
@@ -199,6 +248,6 @@ export function createProjectLayers(
       }),
     ];
   }
-  if (zoom >= POINT_ZOOM) return [pointLayer(projects, zoom, onSelect)];
-  return [clusterLayer(projects, zoom, onSelect)];
+  if (zoom >= POINT_ZOOM) return [...muted, pointLayer(validated, zoom, onSelect)];
+  return [...muted, clusterLayer(validated, zoom, onSelect)];
 }
