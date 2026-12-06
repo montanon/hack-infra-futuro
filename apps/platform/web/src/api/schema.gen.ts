@@ -458,6 +458,29 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/precedentes/revision-campo": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Review Field
+     * @description What the SEA asked a comparable project in this chapter, and whether the text answers it.
+     *
+     *     Empty findings with ``reason="sin_precedentes"`` when the precedent has no rows for the theme (no
+     *     model is called then); a model answer with no usable observation is a 502, never an empty review.
+     */
+    post: operations["reviewPrecedentField"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/projects": {
     parameters: {
       query?: never;
@@ -1139,6 +1162,84 @@ export interface components {
       /** Url */
       url: string | null;
     };
+    /** FieldFindingOut */
+    FieldFindingOut: {
+      /**
+       * Advice
+       * @description A generalised observation for the titular, in Spanish (never a question).
+       */
+      advice: string;
+      /** Id */
+      id: string;
+      precedent: components["schemas"]["PrecedentRefOut"];
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "cubierto" | "parcial" | "no_encontrado";
+      /**
+       * Theme
+       * @enum {string}
+       */
+      theme:
+        | "descripcion_proyecto"
+        | "normativa"
+        | "pas"
+        | "art11"
+        | "contingencias"
+        | "ficha_resumen"
+        | "pladeco"
+        | "planes_regionales"
+        | "compatibilidad_territorial"
+        | "compromisos_voluntarios"
+        | "otras";
+      /**
+       * Weight
+       * @description The precedent's rows in this theme.
+       */
+      weight: number;
+      /**
+       * Where
+       * @description A quote of the titular's text where it is treated; null if not found.
+       */
+      where: string | null;
+    };
+    /** FieldReviewIn */
+    FieldReviewIn: {
+      /** Text */
+      text: string;
+      /**
+       * Theme
+       * @enum {string}
+       */
+      theme:
+        | "descripcion_proyecto"
+        | "normativa"
+        | "pas"
+        | "art11"
+        | "contingencias"
+        | "ficha_resumen"
+        | "pladeco"
+        | "planes_regionales"
+        | "compatibilidad_territorial"
+        | "compromisos_voluntarios"
+        | "otras";
+    };
+    /** FieldReviewOut */
+    FieldReviewOut: {
+      /** Findings */
+      findings: components["schemas"]["FieldFindingOut"][];
+      /**
+       * Model
+       * @description The model that reviewed the text; null when none was called.
+       */
+      model: string | null;
+      /**
+       * Reason
+       * @description "sin_precedentes" when the precedent has no rows for the theme (no model call); null otherwise.
+       */
+      reason: "sin_precedentes" | null;
+    };
     /** FollowOut */
     FollowOut: {
       /** Following */
@@ -1420,6 +1521,20 @@ export interface components {
        * @enum {string}
        */
       status: "open" | "upcoming" | "closed" | "unscheduled";
+    };
+    /** PrecedentRefOut */
+    PrecedentRefOut: {
+      /** Expediente */
+      expediente: string;
+      /** Problem Id */
+      problem_id: string;
+      /** Project */
+      project: string;
+      /**
+       * Quote
+       * @description The SEA's request as mined (may be truncated).
+       */
+      quote: string;
     };
     /** PredictionOut */
     PredictionOut: {
@@ -3029,6 +3144,67 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
+      };
+    };
+  };
+  reviewPrecedentField: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FieldReviewIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FieldReviewOut"];
+        };
+      };
+      /** @description No valid Cognito access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The account has no verified e-mail */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description The language model failed, or returned no usable observation */
+      502: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The language model is not configured, unavailable or too slow */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };

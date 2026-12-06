@@ -71,12 +71,17 @@ describe("the public bar", () => {
 describe("the application bar", () => {
   it.each([
     ["vecino", "vecino", ["Mis proyectos", "Mapa"], ["vecino", "mapa"]],
-    ["titular", "titular", ["Mis proyectos", "Mapa"], ["titular", "mapa"]],
+    [
+      "titular",
+      "titular",
+      ["Mis proyectos", "Nuevo ingreso", "Mapa"],
+      ["titular", "nuevo-ingreso", "mapa"],
+    ],
     [
       "evaluador",
       "evaluador",
-      ["Casos", "Vista por actor", "Mapa"],
-      ["evaluador", "vista-actores", "mapa"],
+      ["Casos", "Vista por actor", "Guía de revisión", "Mapa"],
+      ["evaluador", "vista-actores", "guia-revision", "mapa"],
     ],
   ] as const)("shows a %s only their screens, then the map", (role, home, names, screenIds) => {
     for (const current of [home, "mapa"]) {
@@ -87,6 +92,12 @@ describe("the application bar", () => {
       expect(b.home).toBe(home);
       expect(b.link).toBeNull();
     }
+  });
+
+  it("frames prueba-ciega, reached by address, in the titular's application without a tab", () => {
+    const b = bar("titular", "prueba-ciega");
+    expect(b.kind).toBe("app");
+    expect(ids(b)).not.toContain("prueba-ciega");
   });
 
   it("frames vista-actores as the evaluador's application", () => {
