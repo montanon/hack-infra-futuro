@@ -100,13 +100,13 @@ def _identifier_terms(precedent: Precedent) -> list[str]:
     project = precedent.project.strip()
     if project:
         terms.append(project)
-        for token in _PROJECT_CODE_TOKEN.findall(project):
-            if (
-                len(token) >= _MIN_CODE_TOKEN_LEN
-                and any(ch.isalpha() for ch in token)
-                and any(ch.isdigit() for ch in token)
-            ):
-                terms.append(token)
+        terms.extend(
+            token
+            for token in _PROJECT_CODE_TOKEN.findall(project)
+            if len(token) >= _MIN_CODE_TOKEN_LEN
+            and any(ch.isalpha() for ch in token)
+            and any(ch.isdigit() for ch in token)
+        )
     terms.extend(comuna for comuna in precedent.comunas if comuna)
     return terms
 
