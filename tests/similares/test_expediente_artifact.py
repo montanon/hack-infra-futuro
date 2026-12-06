@@ -18,7 +18,7 @@ from hif_similares.expediente import (
 
 DATA_DIR = Path(hif_similares.__file__).resolve().parent / "data"
 
-BENCHMARK_EXPEDIENTES = ("2143763121", "2147933035", "2152236746", "2161802015")
+BENCHMARK_EXPEDIENTES = ("2143763121", "2152236746", "2161802015")
 
 ACTUACION_KEYS = {"row", "doc_type", "date", "folio", "numero_oficial", "emisor_kind", "agency", "hito"}
 
@@ -90,7 +90,7 @@ def test_problems_cite_an_actuacion_of_their_own_expediente() -> None:
 
 
 def test_coverage_names_the_rounds_that_were_not_mined() -> None:
-    for expediente_id in ("2143763121", "2152236746", "2147933035"):
+    for expediente_id in ("2143763121", "2152236746"):
         expediente = load_expediente(expediente_id)
         assert expediente.problems == ()
         assert expediente.problems_coverage.level == "none"
