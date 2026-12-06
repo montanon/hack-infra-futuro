@@ -264,7 +264,13 @@ def test_the_structural_check_sees_each_way_of_writing_state() -> None:
         "repo.compare_and_set(1, expected_version=0, state='x', kernel_sha256='h')",
     ]
     assert all(any(_writes_state(n) for n in ast.walk(ast.parse(w))) for w in writes)
-    assert not any(_writes_state(n) for n in ast.walk(ast.parse("state = case.state")))
+    reads = [
+        "state = case.state",
+        # FastAPI's app.state (HIF-109): writing an attribute *of* a `.state` is not writing it.
+        "app.state.velum_client = client",
+        "request.app.state.x, y = 1, 2",
+    ]
+    assert not any(_writes_state(n) for r in reads for n in ast.walk(ast.parse(r)))
 
 
 def test_every_stored_kernel_value_is_a_member_of_the_enums(session: Session, case: SeiaCase) -> None:
