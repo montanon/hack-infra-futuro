@@ -34,3 +34,9 @@ def test_after_the_evaluador_closes_the_pac_the_sea_may_issue_the_ice(session: S
     ice = [e for e in cases.enabled_events(S(case.state), A.SEA, known) if e.event is E.ISSUE_ICE]
     assert [e.missing_guards for e in ice] == [()]
     assert cases.apply_event(session, case.id, E.ISSUE_ICE, A.SEA, idempotency_key="demo-ice").state == S.ICE_ISSUED
+
+
+def test_every_demo_simulation_opens_with_its_pac_open() -> None:
+    # The seed shows each simulation with an open PAC window: the ICE must wait for it to close.
+    for name, demo in SIMULATIONS.items():
+        assert "participation_closed" not in cases.guard_facts([], demo.facts), name
