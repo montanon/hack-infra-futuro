@@ -5,18 +5,20 @@ import { useRef } from "react";
 import {
   applyCaseEvent,
   getCase,
+  getProject,
+  isFollowingCase,
   listCases,
   listCaseDocuments,
   listCaseIcsaras,
   newIdempotencyKey,
+  setFollowingCase,
   uploadCaseDocument,
   type Case,
   type CaseDocumentKind,
   type CaseSummary,
   type StepRejected,
 } from "@/api/client";
-
-import type { CaseRow } from "./CaseList";
+import { getCaseParticipation } from "@/api/participation";
 
 export type { Case, CaseDocument, Icsara } from "@/api/client";
 
@@ -41,62 +43,73 @@ export const documentsQuery = (caseId: number) =>
     queryFn: () => listCaseDocuments(caseId),
   });
 
-/** The list's row from the API's summary; the deadline shows only once the legal clock gives one. */
-// HIF-139 reserves these two names for the legal clock; until it adds them they are absent.
-type WithClock = CaseSummary & {
-  next_deadline?: string | null;
-  business_days_left?: number | null;
-};
-
-function toRow(summary: WithClock): CaseRow {
-  const deadline = summary.next_deadline ?? null;
-  return {
-    id: summary.id,
-    project: summary.project.name,
-    state: summary.state,
-    simulation: summary.mode === "simulation",
-    imported: summary.imported,
-    lastStepAt: summary.last_step_at,
-    due:
-      deadline === null
-        ? null
-        : { on: deadline, businessDaysLeft: summary.business_days_left ?? null },
-  };
-}
-
 /**
  * The titular's own cases. No ownership model yet: imported SEIA projects are strangers' and a
  * replay is read-only history, so they are the live and simulated ones. A reset seeds a new
  * simulation beside the old one; the newest (highest id) is the current one, the same rule as
  * the vecino's card (HIF-155).
  */
-function ownCases(cases: CaseSummary[]): CaseSummary[] {
+/** A simulation forked from a real expediente (#262 adds `forked`); each one stays listed. */
+const isFork = (c: CaseSummary) => c.forked;
+
+export function ownCases(cases: CaseSummary[]): CaseSummary[] {
   const mine = cases.filter((c) => !c.imported && c.mode !== "replay");
   const current = new Map<number, number>();
   for (const c of mine) {
-    if (c.mode === "simulation" && !c.forked)
+    if (c.mode === "simulation" && !isFork(c))
       current.set(c.project.id, Math.max(c.id, current.get(c.project.id) ?? 0));
   }
-  return mine.filter((c) => c.mode !== "simulation" || current.get(c.project.id) === c.id);
+  return mine.filter(
+    (c) => c.mode !== "simulation" || isFork(c) || current.get(c.project.id) === c.id
+  );
 }
 
-export const myCasesQuery = queryOptions({
-  queryKey: ["titular", "cases"],
-  // By mode, so imported and replayed cases cannot fill the server's page of 50 newest.
-  queryFn: async () => {
-    const [live, simulated] = await Promise.all([
-      listCases({ actor: ACTOR, mode: "live" }),
-      listCases({ actor: ACTOR, mode: "simulation" }),
-    ]);
-    const newestStepFirst = [...live, ...simulated].sort((a, b) =>
-      b.last_step_at.localeCompare(a.last_step_at)
-    );
-    return ownCases(newestStepFirst).map(toRow);
-  },
-});
+/** The titular's own cases, newest step first: live and simulated, by mode so others' cannot fill the page. */
+async function listOwnCases(limit?: number): Promise<CaseSummary[]> {
+  const [live, simulated] = await Promise.all([
+    listCases({ actor: ACTOR, mode: "live", ...(limit === undefined ? {} : { limit }) }),
+    listCases({ actor: ACTOR, mode: "simulation", ...(limit === undefined ? {} : { limit }) }),
+  ]);
+  return ownCases(
+    [...live, ...simulated].sort((a, b) => b.last_step_at.localeCompare(a.last_step_at))
+  );
+}
 
-export function useMyCases() {
-  return useQuery(myCasesQuery);
+/**
+ * The API calls the shared workspace (app/workspace) lists the titular's projects with. The list
+ * keeps only the titular's own cases, whatever filters it is asked with.
+ */
+export const workspaceSource = {
+  listCases: (filters: { limit?: number }) => listOwnCases(filters.limit),
+  getCase: (caseId: number) => getCase(caseId, ACTOR),
+  isFollowing: (caseId: number) => isFollowingCase(caseId),
+  setFollowing: (caseId: number, following: boolean) => setFollowingCase(caseId, following),
+};
+
+/** The API calls the shared case page (app/case) loads its frame with; the case as the titular sees it. */
+export const frameLoaders = {
+  getCase: (caseId: number) => getCase(caseId, ACTOR),
+  getParticipation: (caseId: number) => getCaseParticipation(caseId),
+  getProject: (projectId: number) => getProject(projectId),
+  listDocuments: (caseId: number) => listCaseDocuments(caseId),
+};
+
+/** The case page's frame caches the case under its own key (app/case/data.ts): refresh it too. */
+const frameCaseKey = (caseId: number) => ["case-frame", "case", caseId] as const;
+
+/** The expediente's page on e-SEIA, where the ICSARA's official text is: null when unknown. */
+export function useExpedienteUrl(caseId: number): string | null {
+  const found = useQuery({
+    queryKey: ["titular", "expediente-url", caseId],
+    queryFn: async () => {
+      const participation = await getCaseParticipation(caseId);
+      if (participation.project_id === null) return null;
+      const project = await getProject(participation.project_id);
+      const own = project.expedientes.find((e) => e.name === participation.expediente_name);
+      return (own ?? project.expedientes.find((e) => e.url !== null))?.url ?? null;
+    },
+  });
+  return found.data ?? null;
 }
 
 export function useCase(caseId: number) {
@@ -155,6 +168,7 @@ export function useFileAdenda(caseId: number) {
     onSettled: () =>
       Promise.all([
         client.invalidateQueries({ queryKey: caseQuery(caseId).queryKey }),
+        client.invalidateQueries({ queryKey: frameCaseKey(caseId) }),
         client.invalidateQueries({ queryKey: documentsQuery(caseId).queryKey }),
       ]),
   });
@@ -178,7 +192,10 @@ export function useTakeMove(caseId: number) {
       // A definitive answer, taken or refused, ends this attempt: only a failed request keeps its key.
       keys.current.delete(event);
       if (outcome.ok) client.setQueryData(caseQuery(caseId).queryKey, outcome.case);
-      return client.invalidateQueries({ queryKey: caseQuery(caseId).queryKey });
+      return Promise.all([
+        client.invalidateQueries({ queryKey: caseQuery(caseId).queryKey }),
+        client.invalidateQueries({ queryKey: frameCaseKey(caseId) }),
+      ]);
     },
   });
 }
