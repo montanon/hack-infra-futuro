@@ -16,7 +16,7 @@ node pitch/tools/serve.mjs        # opcional: http://127.0.0.1:8765/ (modo de do
 ## Escenas (3:00, lo presenta Trini)
 Cuatro partes, marcadas arriba a la izquierda de cada diapo (`section_es` en `content/notes.js`):
 **1 · El problema** `zoom` (globo a Dominga) → `dominga` (13 años, un clic por sello) → `cost` (días y plata, 2 clics);
-**2 · La solución** `solution` (la frase de Territoria y el agente, un clic por tarea) → `jobs` (empleos, agua, energía y comunidades) → `demo` (muro de capturas y demo en vivo);
+**2 · La solución** `solution` (la frase de Territoria y el agente, un clic por tarea) → `jobs` (empleos, agua, energía y comunidades) → `demo` (muro de capturas) → `video` (grabación de la app, `media/video/demo.mp4`; parte sola y se avanza cuando quieras);
 **3 · Lo que nos diferencia** `compare` (en qué nos diferenciamos, 2 clics) → `platform` (lo difícil: el agente, medido);
 **4 · Qué sigue** `savings` (llevarlo a todo el SEIA: el ahorro estimado);
 luego `close` (la frase otra vez), `team` (fotos del equipo en `media/team/`, llamado y gracias) y `sources` (siempre última). Guion hablado: [GUION.md](GUION.md).
@@ -46,7 +46,7 @@ Librerías incluidas: d3 7.9.2 (ISC) y Natural Earth (dominio público); ver `ve
 
 ## Una sola página (para mostrar desde GitHub)
 
-`territoria-pitch.html` es todo el pitch en un solo archivo: estilos, código e imágenes del muro van
+`territoria-pitch.html` es todo el pitch en un solo archivo: estilos, código, imágenes y el video de la demo van
 dentro. Se abre con doble clic, sin servidor. Es un archivo generado: después de cambiar el deck,
 vuelve a crearlo con `node tools/build-single.mjs` y súbelo junto con el cambio.
 

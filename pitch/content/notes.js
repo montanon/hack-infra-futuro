@@ -158,13 +158,13 @@ Pitch.data.notes = {
     },
     "demo": {
       "title_es": "La plataforma hoy",
-      "slotMs": 17000,
+      "slotMs": 9000,
       "notes_es": [
-        "Y no es una maqueta: es Territoria, con los treinta mil proyectos reales del SEIA. Se los muestro."
+        "No es una maqueta: es Territoria, con treinta mil proyectos reales del SEIA."
       ],
       "copy_es": {
         "subtitle_es": "Grabaciones de la aplicación real",
-        "live_es": "Ahora, en vivo",
+        "live_es": "La app, funcionando",
         "ph_title_es": "Ahora, en vivo",
         "ph_sub_es": "La plataforma funcionando, con datos reales del SEIA",
         "slots_es": [
@@ -192,6 +192,18 @@ Pitch.data.notes = {
         "wall_name_es": "territoria",
         "wall_stat_es": "proyectos reales del SEIA, en una sola plataforma",
         "title_note_es": "Capturas de la aplicación real"
+      },
+      "section_es": "La solución"
+    },
+    "video": {
+      "title_es": "Territoria funcionando",
+      "slotMs": 8000,
+      "notes_es": [
+        "Así funciona, en la app real."
+      ],
+      "copy_es": {
+        "tag_es": "Territoria, grabación de la aplicación real",
+        "rate": 1
       },
       "section_es": "La solución"
     },

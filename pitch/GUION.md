@@ -19,8 +19,8 @@ Es inventada (la típica de los ejemplos de energía) y le da humor y corazón a
 | Dónde | Qué dices |
 |---|---|
 | Diapo 3 (plata) | La presentas |
-| Diapo 7 (diferencia) | "Sí: hasta la señora Juanita" ve el mismo expediente |
-| Diapo 10 (cierre) | "Y la señora Juanita, por fin, sabe qué va a pasar" |
+| Diapo 8 (diferencia) | "Sí: hasta la señora Juanita" ve el mismo expediente |
+| Diapo 11 (cierre) | "Y la señora Juanita, por fin, sabe qué va a pasar" |
 
 Si el público se ríe con ella, ¡bien! Espera un segundo antes de seguir.
 
@@ -40,10 +40,10 @@ No competimos con el SEIA: lo usamos. Territoria prepara a la empresa para llega
 | Parte | Diapos | Qué pasa | Tiempo |
 |---|---|---|---|
 | **1 · El problema** | 1 a 3 | Dominga, 13 años. No es la excepción: más de 2 años en vez de 6 meses, US$ 8 M perdidos cada día. La señora Juanita espera | 0:00 – 0:42 |
-| **2 · La solución y la demo** | 4 a 6 | Sin Territoria, un ping-pong. La frase. Un expediente compartido y un agente. Proyectos que avanzan: 40.000 + 23.000 empleos, agua y energía a tiempo, comunidades con respuesta. Demo en vivo | 0:42 – 1:44 |
-| **3 · Lo que nos diferencia** | 7 y 8 | En qué nos diferenciamos (hasta la señora Juanita ve el expediente). Lo difícil: un agente que revisa como el Estado, medido | 1:44 – 2:21 |
-| **4 · Qué sigue** | 9 | Medirlo en más proyectos y llevarlo a todo el SEIA: hasta US$ 680 M al año | 2:21 – 2:34 |
-| **5 · La frase otra vez** | 10 y 11 | "Para terminar: hicimos Territoria para que…" y la señora Juanita. El equipo: "¿Quieres tu propio agente? Escríbenos. ¡Muchas gracias!" | 2:34 – 2:58 |
+| **2 · La solución y la demo** | 4 a 7 | Sin Territoria, un ping-pong. La frase. Un expediente compartido y un agente. Proyectos que avanzan: 40.000 + 23.000 empleos, agua y energía a tiempo, comunidades con respuesta. Video de la app | 0:42 – 1:44 |
+| **3 · Lo que nos diferencia** | 8 y 9 | En qué nos diferenciamos (hasta la señora Juanita ve el expediente). Lo difícil: un agente que revisa como el Estado, medido | 1:44 – 2:21 |
+| **4 · Qué sigue** | 10 | Medirlo en más proyectos y llevarlo a todo el SEIA: hasta US$ 680 M al año | 2:21 – 2:34 |
+| **5 · La frase otra vez** | 11 y 12 | "Para terminar: hicimos Territoria para que…" y la señora Juanita. El equipo: "¿Quieres tu propio agente? Escríbenos. ¡Muchas gracias!" | 2:34 – 2:58 |
 
 Las diapos suman 2:58; la narración dura unos **2:55** a ritmo tranquilo: no agregues frases. 
 
@@ -53,7 +53,7 @@ Las diapos suman 2:58; la narración dura unos **2:55** a ritmo tranquilo: no ag
 |---|---|---|
 | Impacto | 35 % | Dominga, US$ 8 M al día; del lado de la solución, 40.000 + 23.000 empleos esperando y un ahorro de hasta US$ 680 M al año |
 | Creatividad | 25 % | Corregir *antes* de ingresar, no después: la diapo "¿En qué nos diferenciamos?" |
-| Funcionalidad | 25 % | El muro de capturas reales y la demo en vivo |
+| Funcionalidad | 25 % | El muro de capturas reales y el video de la app funcionando |
 | Complejidad técnica | 15 % | Un agente medido contra un expediente real, la ley programada y verificada, 30 mil proyectos reales |
 
 ## Guion, diapo por diapo
@@ -101,19 +101,22 @@ Proyectos que avanzan traen empleo: cuarenta mil de construcción y veintitrés 
 
 > Es lo que se gana cuando los proyectos avanzan. Ojo: son empleos que *esperan*, no empleos que crea Territoria.
 
-### 6. La plataforma hoy · La solución, en vivo · 17 s (de 1:24 a 1:41)
-Y no es una maqueta: es Territoria, con los treinta mil proyectos reales del SEIA. Se los muestro.
+### 6. La plataforma hoy · La solución · 9 s (de 1:24 a 1:33)
+No es una maqueta: es Territoria, con treinta mil proyectos reales del SEIA.
 
-> Cambia a la app: tienes unos 10 s de demo en vivo. Muestra una sola cosa.
+### 7. Territoria funcionando (video) · La solución · 8 s (de 1:33 a 1:41)
+Así funciona, en la app real.
 
-### 7. ¿En qué nos diferenciamos? · Lo que nos diferencia · 13 s (de 1:41 a 1:54)
+> El video parte solo al llegar a la diapo (sin sonido, dura 80 s). Pasa a la siguiente cuando quieras: no hay que esperar que termine. Reemplaza la demo en vivo.
+
+### 8. ¿En qué nos diferenciamos? · Lo que nos diferencia · 13 s (de 1:41 a 1:54)
 ¿La diferencia? Hoy, la empresa sabe qué corregir después de ingresar.
 
 **[→ clic]** Con Territoria, lo sabe antes.
 
 **[→ clic]** Y todos ven el mismo expediente. Sí: hasta la señora Juanita.
 
-### 8. Lo difícil · Lo que nos diferencia · 24 s (de 1:54 a 2:18)
+### 9. Lo difícil · Lo que nos diferencia · 24 s (de 1:54 a 2:18)
 Lo difícil: un agente que revisa como el Estado. En un caso real, el SEA tardó cincuenta y tres días en observar; el agente, menos de un minuto.
 
 **[→ clic]** Anticipa una de cada cuatro observaciones, y cerca de la mitad de lo que dice coincide con una real. Por tres centavos.
@@ -122,30 +125,27 @@ Lo difícil: un agente que revisa como el Estado. En un caso real, el SEA tardó
 
 > Si preguntan: es el caso con que desarrollamos el agente; falta medirlo en uno nuevo (está escrito abajo en la diapo).
 
-### 9. Qué sigue · Qué sigue · 16 s (de 2:18 a 2:34)
+### 10. Qué sigue · Qué sigue · 16 s (de 2:18 a 2:34)
 ¿Qué sigue? Llevarlo a todo el SEIA. La espera nos cuesta casi tres mil millones al año; si Territoria evita una parte, Chile ahorra unos doscientos sesenta millones.
 
 **[→ clic]** Y si se usa en cada ronda, hasta seiscientos ochenta.
 
-### 10. Cierre: la frase otra vez · 16 s (de 2:34 a 2:50)
+### 11. Cierre: la frase otra vez · 16 s (de 2:34 a 2:50)
 **Para terminar: hicimos Territoria para que quien quiere construir en Chile pueda corregir su proyecto antes de entrar al SEIA, sin perder meses en idas y vueltas.** Y la señora Juanita, por fin, sabe qué va a pasar.
 
 > Detrás crecen las pilas de hojas: cada hoja es un año en el SEIA, Dominga en rojo. Termina y quédate en silencio un segundo.
 
-### 11. El equipo · 8 s (de 2:50 a 2:58)
+### 12. El equipo · 8 s (de 2:50 a 2:58)
 Somos un equipo de energía, informática y mecánica. ¿Quieres tu propio agente? Escríbenos. **¡Muchas gracias!**
 
 > Las fotos aparecen una a una: Ricardo Olalquiaga, Sebastián Montagna, Alonso Utreras y Trinidad Valenzuela. Termina con "¡Muchas gracias!" y sonríe.
 
-## La demo en vivo (diapo 6, unos 13 s)
+## La demo (diapo 7, video)
 
-Ten la app abierta en otra pestaña **antes** de empezar. Muestra una sola cosa:
-
-1. **Mis proyectos (titular):** "qué tengo que hacer ahora y cuántos días me quedan". Es lo que prometiste en la frase.
-2. Si sobra tiempo, el **mapa**: "estos son los 30 mil proyectos del SEIA".
-3. Vuelve al pitch: diapo 7.
-
-Si algo falla, no te detengas: el muro ya mostró la app real. Di "esto es lo que acaban de ver" y sigue.
+La demo ya no es en vivo: es un video de la app real (`media/video/demo.mp4`) que parte solo en la diapo 7.
+Muestra el mapa, el borrador de un proyecto, el agente revisándolo, la guía del evaluador y una observación ciudadana.
+El video dura 80 s y en el pitch tienes unos 8 s: habla encima y avanza cuando termines la frase.
+Si quieres que se vea más, pídelo: se puede acelerar (`rate` en `content/notes.js`) o cortar un trozo de 10 a 15 s.
 
 ## Preguntas probables del jurado
 
@@ -161,4 +161,4 @@ Si algo falla, no te detengas: el muro ya mostró la app real. Di "esto es lo qu
 
 ## Recordatorios
 - **P** abre el panel con notas y cronómetro; **F** pantalla completa.
-- Si te pasas de tiempo, acorta la demo, nunca la frase ni la señora Juanita.
+- Si te pasas de tiempo, pasa antes el video, nunca la frase ni la señora Juanita.
