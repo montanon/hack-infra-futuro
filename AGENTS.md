@@ -79,7 +79,7 @@ Tests need the database: `make db`.
 | 1 | **Never merge, never push to `main` or `dev`, never force-push a shared branch.** Work lands in `dev`; a person releases it with a `dev → main` PR (ADR-0011) | `.agents/hooks/bash_guard.py`; merge commands need approval in `.claude/settings.json` |
 | 2 | **"Ready" means `pr.sh ready N` printed `READY #N` in this turn.** Otherwise say what is still open | `.agents/hooks/ready_claim_gate.py` |
 | 3 | **Red first for every bug fix**: the reproducing test fails before the fix (ADR 0005). Branch `fix/<issue-id>-slug` or label the PR `bug` | CI job `red-first` |
-| 4 | **No secrets, customer data or internal URLs in the repository.** Config comes from `.env` (git-ignored; template `.env.sample`). Never read or print `.env` | CI job `gitleaks`; `.claude/settings.json` denies reading `.env` |
+| 4 | **No secrets or internal URLs in the repository.** All project data is public (ADR-0024). Config comes from `.env` (git-ignored; template `.env.sample`). Never read or print `.env` | CI job `gitleaks`; `.claude/settings.json` denies reading `.env` |
 | 5 | **Generated files are generated**: `apps/platform/web/openapi.json` and `apps/platform/web/src/api/schema.gen.ts` change only through `make gen-api`; `seia_fsm_gen.py` only via `make gen-fsm` (ADR-0018) | CI `contracts`, `lean` |
 | 6 | **Every model change ships with a migration**; one Alembic head | CI `contracts` (`check-migrations`) |
 | 7 | **Layers**: `apps/platform/api`: api → services → `packages/db`; HTTP from the frontend only in `apps/platform/web/src/api/` | `lint-imports`; ESLint |

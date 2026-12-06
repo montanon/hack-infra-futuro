@@ -25,9 +25,11 @@
 | [0020](0020-shared-data-model-sqlmodel-repositories.md) | Model the platform's data as SQLModel tables per scope, behind repositories and one sync DatabaseService | Proposed |
 | [0021](0021-shared-frontend-foundation.md) | Share one frontend foundation between the web apps, and keep each app's src/ in levels | Proposed |
 | [0022](0022-run-only-the-platform-app-park-citizen.md) | Run only the platform app; park the citizen app in archive/citizen | Accepted |
+| [0024](0024-all-project-data-is-public.md) | Treat all project data as public; drop the customer-data ban | Accepted |
 <!-- adr-index:end -->
 
 Partial overrides: **0018** lifts 0007's "Lean proofs are out of scope" for the SEIA workflow
 kernel only; the rest of 0007 stands.
 **0022** supersedes 0016 (one app, the citizen app parked) and overrides 0017's per-app hosts: only the
 platform host exists.
+**0024** drops the customer-data ban from ADR-0008 (secrets and internal URLs stay banned) and from hard rule 4.
