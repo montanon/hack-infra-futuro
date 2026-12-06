@@ -28,7 +28,7 @@
 | [0023](0023-similarity-criterion-deterministic-scoring.md) | Score similarity deterministically over the shared kernel's expediente columns | Accepted |
 | [0024](0024-all-project-data-is-public.md) | Treat all project data as public; drop the customer-data ban | Accepted |
 | [0025](0025-expediente-artifacts-committed-not-mined-at-runtime.md) | Commit mined expediente artifacts; never parse PDFs at runtime | Accepted |
-| [0026](0026-pydantic-ai-agents-on-velum-inkling.md) | Build agents with Pydantic AI, on Velum's Inkling through one model layer | Proposed |
+| [0026](0026-pydantic-ai-agents-on-velum-inkling.md) | Build agents with Pydantic AI, on Velum's Inkling through one model layer | Accepted |
 | [0027](0027-document-bytes-in-object-storage.md) | Keep document bytes in content-addressed S3 storage and their text in Postgres | Accepted |
 | [0028](0028-notifications-outbox-in-the-step-transaction.md) | Write notifications in the case step's transaction and deliver them from a Postgres outbox | Accepted |
 | [0029](0029-authenticate-with-a-cognito-user-pool.md) | Authenticate people with an Amazon Cognito user pool; the API checks access tokens | Accepted |
@@ -38,6 +38,10 @@
 | [0033](0033-kernel-applies-the-law-in-force-on-each-acts-date.md) | Apply the law in force on each act's date: a regime guard on the kernel rows a reform changed | Accepted |
 | [0034](0034-docparse-unpacks-archives-into-content-addressed-members.md) | Unpack archives in docparse into content-addressed members, each parsed on its own | Accepted |
 <!-- adr-index:end -->
+
+**0030 does not exist.** ADR numbers are claimed in Linear HIF-125; on 2026-12-06 two sessions
+claimed numbers at the same time, 0030 was left unassigned, and later ADRs went on from 0031
+(HIF-186). No ADR was withdrawn.
 
 Partial overrides: **0018** lifts 0007's "Lean proofs are out of scope" for the SEIA workflow
 kernel only; the rest of 0007 stands.

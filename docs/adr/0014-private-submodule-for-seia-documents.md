@@ -3,6 +3,7 @@
 - Date: 2026-12-05
 - Linear: none yet (benchmark-cases work, session "sea-benchmark")
 
+- Accepted 2026-12-06 (HIF-186): implemented in `.gitmodules` (`data/seia`); `make import-seed` and `make demo-up` read it.
 ## Context
 Our benchmark is three real e-SEIA expedientes (`.agents/skills/corpus/seia/benchmark-cases.md`).
 Their documents are public, but they are large (about 1.1 GB of annexes alone), need Git LFS, and

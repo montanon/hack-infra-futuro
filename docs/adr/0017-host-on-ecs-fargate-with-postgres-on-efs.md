@@ -2,6 +2,7 @@
 - Status: Accepted
 - Date: 2026-12-05
 - Linear: HIF-7
+- Accepted 2026-12-06 (HIF-186): implemented in `infra/` (`ecs.tf`, `efs.tf`, `alb.tf`), applied by `scripts/deploy.sh` from `.github/workflows/deploy.yml`. ADR-0022 overrides its per-app hosts.
 ## Context
 ADR-0015 puts two apps (each with a backend and a frontend) on one PostgreSQL 18 + PostGIS
 database, run locally with Docker Compose. The team wants the same shape on AWS, hosted on ECS,

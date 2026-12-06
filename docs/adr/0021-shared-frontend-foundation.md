@@ -3,6 +3,7 @@
 - Date: 2026-12-05
 - Linear: HIF-72
 
+- Accepted 2026-12-06 (HIF-186): implemented in `packages/web/` (design system, data layer, `packages/web/eslint/`).
 ## Context
 There are two web apps, `apps/platform/web` and `apps/citizen/web` (ADR-0016). Each had its own
 copy of the ESLint, TypeScript, Prettier and Vitest setup, its own lockfile, no shared look and no
