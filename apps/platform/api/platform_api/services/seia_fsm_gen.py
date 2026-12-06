@@ -1,4 +1,4 @@
-# GENERATED from formal/lean (sha256 6d135a68e1d7730992d82b29a9accb22d4b5b11de6084147b44ad7e173c191df) by scripts/gen_fsm.py.
+# GENERATED from formal/lean (sha256 8c1e4d30f70641ccce929b2432b8729f8c71c5a49fce6036ab44728f8a4c7301) by scripts/gen_fsm.py.
 # Do not edit: change the Lean table and run `make gen-fsm` (ADR-0018).
 """The SEIA workflow kernel, generated from the Lean transition table (ADR-0018)."""
 
@@ -101,6 +101,7 @@ class Event(StrEnum):
     PUBLISH_RADIO_NOTICES = "publish_radio_notices"
     AGENCY_REPORT = "agency_report"
     NOTIFY_SMA_OF_PAS = "notify_sma_of_pas"
+    VISA_ICE = "visa_ice"
     REQUEST_PAC = "request_pac"
     OPEN_PAC = "open_pac"
     CLOSE_PAC = "close_pac"
@@ -202,7 +203,7 @@ TERMINAL: frozenset[State] = frozenset(
 CLOCK_STOPPED: frozenset[State] = frozenset({State.AWAITING_ADENDA, State.NEW_PARTICIPATION_ROUND})
 """States in which the legal clock does not run."""
 
-KERNEL_SHA256: str = "6d135a68e1d7730992d82b29a9accb22d4b5b11de6084147b44ad7e173c191df"
+KERNEL_SHA256: str = "8c1e4d30f70641ccce929b2432b8729f8c71c5a49fce6036ab44728f8a4c7301"
 """The sha256 of the Lean sources this file was generated from; filled in by scripts/gen_fsm.py."""
 
 TABLE: tuple[Transition, ...] = (
@@ -840,6 +841,13 @@ TABLE: tuple[Transition, ...] = (
         "Ley 19.880 art. 64; Ley 19.300 art. 19 bis; RSEIA art. 66",
         ("denuncia_plus_5_dias",),
         False,
+    ),
+    Transition(State.ICE_ISSUED, Event.VISA_ICE, Actor.OAECA, State.ICE_ISSUED, "RSEIA art. 44", ("is_eia",), False),
+    Transition(
+        State.AWAITING_PERMIT, Event.VISA_ICE, Actor.OAECA, State.AWAITING_PERMIT, "RSEIA art. 44", ("is_eia",), False
+    ),
+    Transition(
+        State.DELAY_DENOUNCED, Event.VISA_ICE, Actor.OAECA, State.DELAY_DENOUNCED, "RSEIA art. 44", ("is_eia",), False
     ),
     Transition(State.ICE_ISSUED, Event.WITHDRAW, Actor.TITULAR, State.WITHDRAWN, "Ley 19.880 art. 42", (), False),
     Transition(State.AWAITING_PERMIT, Event.WITHDRAW, Actor.TITULAR, State.WITHDRAWN, "Ley 19.880 art. 42", (), False),

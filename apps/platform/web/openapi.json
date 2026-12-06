@@ -106,6 +106,18 @@
             ],
             "title": "Legal Source"
           },
+          "occurred_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurred At"
+          },
           "recorded_at": {
             "format": "date-time",
             "title": "Recorded At",
@@ -138,6 +150,7 @@
           "guards",
           "inferred",
           "kernel_sha256",
+          "occurred_at",
           "recorded_at"
         ],
         "title": "CaseEventOut",
@@ -174,6 +187,10 @@
             "title": "Kernel Sha256",
             "type": "string"
           },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
           "state": {
             "$ref": "#/components/schemas/State"
           },
@@ -185,6 +202,7 @@
         "required": [
           "id",
           "state",
+          "mode",
           "version",
           "facts",
           "kernel_sha256",
@@ -192,6 +210,79 @@
           "enabled"
         ],
         "title": "CaseOut",
+        "type": "object"
+      },
+      "CaseProjectOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "CaseProjectOut",
+        "type": "object"
+      },
+      "CaseSummaryOut": {
+        "description": "One row of a role's case list. ``last_step_at`` is when the case entered its state.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "imported": {
+            "title": "Imported",
+            "type": "boolean"
+          },
+          "last_step_at": {
+            "format": "date-time",
+            "title": "Last Step At",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "project": {
+            "$ref": "#/components/schemas/CaseProjectOut"
+          },
+          "seia_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seia Id"
+          },
+          "state": {
+            "$ref": "#/components/schemas/State"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "mode",
+          "version",
+          "project",
+          "seia_id",
+          "last_step_at",
+          "imported"
+        ],
+        "title": "CaseSummaryOut",
         "type": "object"
       },
       "CognitoAuthConfig": {
@@ -345,6 +436,7 @@
           "publish_radio_notices",
           "agency_report",
           "notify_sma_of_pas",
+          "visa_ice",
           "request_pac",
           "open_pac",
           "close_pac",
@@ -1197,6 +1289,126 @@
           }
         },
         "summary": "Auth Config"
+      }
+    },
+    "/api/cases": {
+      "get": {
+        "description": "Cases newest step first. With ``actor``, only the cases where that actor has a kernel rule\nfrom the current state (what waits on that role now); ``seia_id``, ``project_id`` and ``mode``\nnarrow to one expediente's cases, one project's (its simulations included) and one kind of run. Open one with ``GET /cases/{id}?actor=`` for its\nhistory and enabled events.",
+        "operationId": "listCases",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "actor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Actor"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Actor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "seia_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Seia Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "project_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "replay",
+                    "live",
+                    "simulation"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CaseSummaryOut"
+                  },
+                  "title": "Response Listcases",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Cases"
       }
     },
     "/api/cases/{case_id}": {
