@@ -21,8 +21,8 @@ the SEA's.
     coordinates and `info.php?id=<id_expediente>`.
   - **Parsing trap:** the KML is **ISO-8859-1** (read the XML declaration; decoding it as UTF-8
     garbles the accents). `<name>` is **empty**: the project name is the `<b>` inside
-    `<description>`. A first parser that read `<name>` produced 29,368 empty names. The ready
-    layer is `data/seia/geodata/layers/sea/seia_proyectos.geojson` (fields `id_expediente`,
+    `<description>`. A first parser that read `<name>` produced 29,368 empty names. Since data-repo
+    commit `35c5570` the layer `data/seia/geodata/layers/sea/seia_proyectos.geojson` is fixed (fields `id_expediente`,
     `nombre`, `estilo`), built by `scripts/geodata/seia.py`.
   - Instrument and status are encoded in the style:
 

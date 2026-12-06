@@ -24,7 +24,7 @@ dumped from a whole ArcGIS service. In these names every non-ASCII letter become
 | Communes, with about 200 census 2024 variables (`n_per`, `n_hombres`, age bands…) | `layers/ine/ine-comunas-2024.geojson` | 345 |
 | Census zones, with the same variables | `layers/ine/ine-zonas-2024.geojson` | 4,911 |
 | Statistical urban limits | `layers/ine/ine-limite-urbano-2024.geojson` | 592 |
-| Census manzanas, Región Metropolitana (all INE layers, about 200 census variables) | `raw/ine/Cartografia_censo2024_R13_gpkg.zip` (GPKG, EPSG:4674) | 216,341 nationally; RM only here |
+| Census manzanas, Región Metropolitana only | `raw/ine/Cartografia_censo2024_R13_gpkg.zip` (GPKG, EPSG:4674; its layers are listed in [boundaries-and-census.md](boundaries-and-census.md)) | |
 | Regions and communes, BCN (2014-2018 data) | `raw/bcn/Regiones.zip`, `raw/bcn/comunas_final.zip` (SHP, EPSG:3857) | |
 | Building permits, georeferenced | `layers/ine/permisos/01_PE_NACIONAL.geojson`; final-reception points in `02_CRF_NACIONAL` and `00_CRF_INDIVIDUALES_2017_2018` | 168,507; 18,800; 9,013 |
 | Urban-development indicators per commune (SIEDU) | `raw/ine/matriz_siedu_publicacion.xlsm` | |
@@ -36,8 +36,8 @@ dumped from a whole ArcGIS service. In these names every non-ASCII letter become
 | Every planning instrument in force, with document URLs (Portal IPT) | `raw/minvu/portal_ipt_instrumentos_vigentes.json` | 1,905 |
 | Legal urban limits | `layers/minvu/limites_urbanos/` (`00` PRC 601, `01` PRI 14, `02` PRMS 69, `03` PREMVAL 158, `04` PRMC 1) | |
 | PRMS (Santiago metropolitan plan): land use, rural areas, risk, ravines, buffers | `layers/minvu/prms/` (`05_PRMS_USO_Suelo` 1,750; `03_PRMS_Riesgo` 278; `02_PRMS_Riesgo_Quebradas` 590) | 7 files |
-| PRC zoning, Región Metropolitana communes | `layers/minvu/prc_rm/` (two MINVU services share the folder; numbers repeat) | 64 files |
-| PRC zones **with building norms** (density, height, uses) | `layers/minvu/prc_con_normas/` (Los Lagos 475, El Quisco 1,181, Nueva Imperial 183); `layers/municipios/lobarnechea-normas.geojson` (2,130) | |
+| PRC zoning, Región Metropolitana communes | `layers/minvu/prc_rm/` (two MINVU services share the folder; numbers repeat) | 62 files |
+| PRC zones **with building norms** (fields such as `DEN`, `COS`, `AMAXED`, `SDPM`, `CC`) | `layers/minvu/prc_con_normas/` (Los Lagos 475, El Quisco 1,181, Nueva Imperial 183); Lo Barnechea in `layers/municipios/lobarnechea-normas.geojson` (2,130) and `layers/minvu/prc_rm/13_PRC_Lo_Barnechea.geojson` (2,341) | Coverage is partial: Nueva Imperial fills the norms on 121 of 183 zones, El Quisco fills `COS` on 469 of 1,181. Check for nulls |
 | Risk areas declared in plans | `layers/minvu/area_riesgo/` (PRC 6,010; PRI 21,750); `layers/minvu/riesgos_ipt/` (PRI 21,394; PRC 4,624) | |
 | Campamentos (informal settlements) 2026 | `layers/minvu/campamentos/01_Catastro_2026.geojson` | 1,345 |
 | Planning law texts (LGUC, OGUC) and Ley 19.300 | `raw/leychile/LGUC_DFL458.xml`, `OGUC_DS47.xml`, `Ley19300.xml` | |
@@ -46,7 +46,7 @@ dumped from a whole ArcGIS service. In these names every non-ASCII letter become
 
 | Need | File | Count |
 |---|---|---|
-| **Every SEIA project as a point** (id, name, DIA/EIA and status style) | `layers/sea/seia_proyectos.geojson`; the export as published in `raw/sea/seia_proyectos.kmz` | 29,368 |
+| **Every SEIA project as a point** (id, name, DIA/EIA and status style) | `layers/sea/seia_proyectos.geojson`; the export as published in `raw/sea/seia_proyectos.kmz` | 29,368. If every `nombre` is empty, your `data/seia` is older than `35c5570`: `cd data/seia && git pull && git lfs pull --include "geodata/**"` |
 | SNASPE and its parts (parks, reserves, natural monuments) | `layers/mma/Medio_ambiente/snaspe.geojson` (105), `parques_nacionales` (46), `reservas_nacionales` (24), `monumentos_naturales` (18) | |
 | Santuarios de la naturaleza, Ramsar sites, biosphere reserves, conservation landscapes | `layers/mma/Medio_ambiente/` (98, 16, 10, 2) | |
 | Priority sites (Ley 19.300) | `layers/mma/Medio_ambiente/sitios_prioritarios_ley_n19300.geojson` | 63 |
