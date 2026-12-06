@@ -93,6 +93,15 @@ def test_open_pac_is_offered_to_a_dia_whose_pac_has_not_started() -> None:
     assert E.OPEN_PAC in offered(log("issue_icsara", "file_adenda"), DIA)
 
 
+def test_an_ordered_dia_pac_counts_as_open_so_it_is_closed_not_opened() -> None:
+    # #179: a DIA's ordered PAC (pac_due) is open from the order, as an EIA's is from admission. The
+    # view offers closing it, not opening it again; the kernel still admits the one opening step, as
+    # the TLA spec's OpenPac from pac = "due" does, for a record that registers it.
+    moves = offered(log("issue_icsara", "file_adenda"), DIA | {"pac_due"})
+    assert E.CLOSE_PAC in moves
+    assert E.OPEN_PAC not in moves
+
+
 def test_close_pcpi_is_offered_only_while_a_pcpi_is_open_or_due() -> None:
     assert E.CLOSE_PCPI in offered(log("issue_icsara", "file_adenda"), EIA_PCPI)
     assert E.CLOSE_PCPI not in offered(log("issue_icsara", "file_adenda", "close_pcpi"), EIA_PCPI)
