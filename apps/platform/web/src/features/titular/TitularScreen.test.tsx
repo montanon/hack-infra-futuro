@@ -15,7 +15,7 @@ vi.mock("@/api/client", () => api);
 const KIMAL = {
   id: 42,
   state: "awaiting_adenda",
-  mode: "replay",
+  mode: "live",
   version: 9,
   project: { id: 5, name: "Línea Kimal – Lo Aguirre" },
   seia_id: 2147000000,
@@ -31,7 +31,7 @@ describe("TitularScreen", () => {
   it("lists the cases waiting on the titular with their state, and opens one", async () => {
     api.listCases.mockResolvedValue([
       KIMAL,
-      { ...KIMAL, id: 43, project: { id: 6, name: "Parque Solar Norte" }, imported: true },
+      { ...KIMAL, id: 43, project: { id: 6, name: "Parque Solar Norte" } },
       { ...KIMAL, id: 44, mode: "simulation" },
     ]);
     api.getCase.mockResolvedValue(AWAITING);
@@ -42,7 +42,7 @@ describe("TitularScreen", () => {
     const [kimal, solar, simulated] = within(list).getAllByRole("listitem");
     expect(kimal).toHaveTextContent("ICSARA emitido: debes presentar la Adenda");
     expect(kimal).toHaveTextContent("Último paso: 20 de noviembre de 2026");
-    expect(solar).toHaveTextContent("Importado del SEIA");
+    expect(solar).toHaveTextContent("Parque Solar Norte");
     expect(kimal).not.toHaveTextContent("Simulación");
     expect(simulated).toHaveTextContent("Simulación");
 
@@ -54,6 +54,38 @@ describe("TitularScreen", () => {
     expect(api.getCase).toHaveBeenCalledWith(42, "titular");
     fireEvent.click(screen.getByRole("button", { name: "← Mis proyectos" }));
     expect(await screen.findByRole("list", { name: "Mis proyectos" })).toBeInTheDocument();
+  });
+
+  it("lists only the titular's own live and simulated cases, not imported or replayed history", async () => {
+    api.listCases.mockResolvedValue([
+      { ...KIMAL, id: 1, mode: "replay", project: { id: 1, name: "Kimal real" } },
+      {
+        ...KIMAL,
+        id: 2,
+        mode: "live",
+        imported: true,
+        project: { id: 2, name: "Ajeno importado" },
+      },
+      { ...KIMAL, id: 3, mode: "live", project: { id: 3, name: "Mi caso en curso" } },
+      { ...KIMAL, id: 4, mode: "simulation", project: { id: 4, name: "Kimal simulación" } },
+    ]);
+    renderWithQuery(<TitularScreen />);
+
+    const list = await screen.findByRole("list", { name: "Mis proyectos" });
+    const names = within(list)
+      .getAllByRole("button")
+      .map((b) => b.textContent);
+    expect(names).toEqual(["Mi caso en curso", "Kimal simulación"]);
+  });
+
+  it("says nothing waits on the titular when every case is imported or replayed", async () => {
+    api.listCases.mockResolvedValue([
+      { ...KIMAL, mode: "replay" },
+      { ...KIMAL, id: 9, imported: true },
+    ]);
+    renderWithQuery(<TitularScreen />);
+
+    expect(await screen.findByText("Ningún caso espera algo de ti")).toBeInTheDocument();
   });
 
   it("shows the next deadline in días hábiles when the API gives one", async () => {

@@ -204,6 +204,18 @@ describe("answering the ICSARA", () => {
     expect(screen.getByRole("button", { name: "Presentar Adenda" })).toBeDisabled();
   });
 
+  it("answers the newest round that has observations, not an empty newer one", async () => {
+    api.getCase.mockResolvedValue(AWAITING);
+    api.listCaseIcsaras.mockResolvedValue([
+      { ...ICSARA, id: 8, sequence: 2, observations: [] },
+      ICSARA,
+    ]);
+    await openIcsara();
+
+    expect(await screen.findByText("ICSARA N° 1")).toBeInTheDocument();
+    expect(screen.getByText(/Respondiste 0 de 2 observaciones/)).toBeInTheDocument();
+  });
+
   it("says when the case has no ICSARA yet, and when it failed to load", async () => {
     api.getCase.mockResolvedValue(AWAITING);
     api.listCaseIcsaras.mockResolvedValue([]);
