@@ -32,16 +32,25 @@ describe("useGroups", () => {
     });
     const { result } = renderHook(() => useGroups(), { wrapper });
     await waitFor(() => {
-      expect(result.current).toEqual(["titular"]);
+      expect(result.current).toEqual({ status: "known", groups: ["titular"] });
     });
   });
 
-  it("is undefined and asks nothing when sign-in is off", async () => {
+  it("reports a failed GET /api/me, so the app can say the role is unknown", async () => {
+    config.current = { mode: "dev", email: "dev@localhost" };
+    me.get.mockRejectedValue(new Error("500"));
+    const { result } = renderHook(() => useGroups(), { wrapper });
+    await waitFor(() => {
+      expect(result.current).toEqual({ status: "failed" });
+    });
+  });
+
+  it("is signed out and asks nothing when sign-in is off", async () => {
     config.current = { mode: "disabled" };
     me.get.mockClear();
     const { result } = renderHook(() => useGroups(), { wrapper });
     await new Promise((r) => setTimeout(r, 20));
-    expect(result.current).toBeUndefined();
+    expect(result.current).toEqual({ status: "signedOut" });
     expect(me.get).not.toHaveBeenCalled();
   });
 });
