@@ -12,7 +12,19 @@ from typing import Any
 
 from geoalchemy2 import Geography, WKBElement
 from pydantic import ConfigDict
-from sqlalchemy import CHAR, BigInteger, CheckConstraint, Index, Numeric, UniqueConstraint
+from sqlalchemy import (
+    CHAR,
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    Column,
+    Computed,
+    ForeignKeyConstraint,
+    Index,
+    Numeric,
+    UniqueConstraint,
+)
+from sqlalchemy.sql.elements import conv
 from sqlmodel import Field
 
 from hif_db.models._base import (
@@ -54,7 +66,12 @@ class Project(Timestamped, table=True):
 
     Nothing is ever repointed. When two projects turn out to be one, the absorbed one gets
     ``merged_into_id`` (the survivor: the project of the earliest-filed expediente) and the reason;
-    readers follow that one hop, and merging into an absorbed project moves its absorbed ones too."""
+    readers follow that one hop, and merging into an absorbed project moves its absorbed ones too.
+
+    One hop is enforced: ``merged_into_id`` may only name a root. ``is_root`` and ``merge_target_root``
+    are generated, and a deferred composite foreign key ties ``(merged_into_id, merge_target_root)`` to a
+    row whose ``(id, is_root)`` is ``(merged_into_id, true)``. A chain, or folding a project that still has
+    members without moving them, fails at commit; ``ProjectWriter.fold`` moves them in the same transaction."""
 
     __tablename__ = "project"
     __table_args__ = (
@@ -63,6 +80,14 @@ class Project(Timestamped, table=True):
         one_of("merge_basis", MERGE_BASES, "merge_basis"),
         CheckConstraint("(merged_into_id IS NULL) = (merge_basis IS NULL)", name="merge_basis_iff_merged"),
         CheckConstraint("merged_into_id <> id", name="not_merged_into_self"),
+        UniqueConstraint("id", "is_root"),
+        ForeignKeyConstraint(
+            ["merged_into_id", "merge_target_root"],
+            ["project.id", "project.is_root"],
+            name=conv("fk_project_merged_into_a_root"),
+            deferrable=True,
+            initially="DEFERRED",
+        ),
     )
 
     id: int = id_field()  # set by the database at flush; never read before
@@ -70,6 +95,15 @@ class Project(Timestamped, table=True):
     name: str
     merged_into_id: int | None = fk_field("project.id", nullable=True)
     merge_basis: str | None = Field(default=None, max_length=20)
+    # Generated columns: the database always computes them, and the repository never sends them. The
+    # default only lets an unsaved Project be built; a stored row always carries the computed value.
+    is_root: bool = Field(  # generated: true unless folded
+        default=None, sa_column=Column(Boolean, Computed("merged_into_id IS NULL", persisted=True), nullable=False)
+    )
+    merge_target_root: bool | None = Field(  # generated: true when folded, so the FK requires a root target
+        default=None,
+        sa_column=Column(Boolean, Computed("CASE WHEN merged_into_id IS NOT NULL THEN true END", persisted=True)),
+    )
 
 
 class Expediente(Timestamped, table=True):

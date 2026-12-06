@@ -8,17 +8,21 @@ from sqlalchemy import func, select
 from sqlalchemy.engine import Engine
 from sqlmodel import SQLModel, col
 
-from hif_db.importing import ImportRunError, NoProvenance, TableCounts, run_import
+from hif_db.importing import Derived, ImportRunError, NoProvenance, TableCounts, by_dependency, run_import
 from hif_db.service import DatabaseService
 from tests.db.import_probe import (
     Child,
     ChildRepository,
+    DerivingAdapter,
+    EggRepository,
     ExplodingAdapter,
     FakeAdapter,
     FakeRecorder,
+    HenRepository,
     Parent,
     ParentRepository,
     child,
+    family,
     parent,
     record,
 )
@@ -241,3 +245,73 @@ def test_an_empty_source_reports_zero_per_table(db: DatabaseService) -> None:
 def test_batch_size_must_be_positive(db: DatabaseService) -> None:
     with pytest.raises(ValueError, match="batch_size"):
         run_import(db, _source(), ORDER, batch_size=0, out=io.StringIO())
+
+
+# ── derive: rows keyed by their parents' generated ids ──────────────────────────
+
+
+def test_derived_children_get_their_parents_ids(db: DatabaseService) -> None:
+    adapter = DerivingAdapter([family("p1", "a", "b"), family("p2", "a")])
+
+    report = run_import(db, adapter, ORDER, out=io.StringIO())
+
+    assert report.tables["import_child"] == TableCounts(inserted=3)
+    with db.read() as s:
+        pairs = s.execute(select(col(Parent.ref), col(Child.label)).join(Child, col(Child.parent_id) == col(Parent.id)))
+        assert sorted((ref, label) for ref, label in pairs) == [("p1", "a"), ("p1", "b"), ("p2", "a")]
+
+
+def test_a_derived_child_without_its_parent_is_rejected(db: DatabaseService) -> None:
+    adapter = DerivingAdapter([family("p1", "a"), family("orphan", "x", "y", with_parent=False)])
+
+    report = run_import(db, adapter, ORDER, out=io.StringIO())
+
+    assert report.tables["import_child"] == TableCounts(inserted=1, rejected=2)
+
+
+def test_a_rerun_of_derived_rows_changes_nothing(db: DatabaseService) -> None:
+    run_import(db, DerivingAdapter([family("p1", "a", "b")]), ORDER, out=io.StringIO())
+
+    again = run_import(db, DerivingAdapter([family("p1", "a", "b")]), ORDER, out=io.StringIO())
+
+    assert again.totals() == (0, 0, 3, 0)
+
+
+def test_provenance_is_told_which_record_each_derived_row_came_from(db: DatabaseService) -> None:
+    recorder = FakeRecorder()
+
+    run_import(
+        db, DerivingAdapter([family("p1", "a", "b"), family("p2", "a")]), ORDER, provenance=recorder, out=io.StringIO()
+    )
+
+    told = sorted((origin, row.label) for origin, row in recorder.derived if isinstance(row, Child))
+    assert told == [("p1", "a"), ("p1", "b"), ("p2", "a")]
+
+
+def test_derived_origins_must_match_its_rows_one_to_one() -> None:
+    with pytest.raises(ValueError, match="2 rows but 1 origins"):
+        Derived([child("p1", "a"), child("p1", "b")], origins=["p1"])
+
+
+def test_a_failure_while_deriving_rolls_back_the_whole_batch(db: DatabaseService) -> None:
+    adapter = DerivingAdapter([family("p1", "a")], fail_deriving=True)
+
+    with pytest.raises(ImportRunError, match="cannot read the children"):
+        run_import(db, adapter, ORDER, out=io.StringIO())
+
+    assert (_count(db, Parent), _count(db, Child)) == (0, 0)  # the parents went with their children
+
+
+# ── table order ─────────────────────────────────────────────────────────────────
+
+
+def test_tables_load_parents_first_whatever_order_they_are_given(db: DatabaseService) -> None:
+    report = run_import(db, _source(), (ChildRepository, ParentRepository), out=io.StringIO())
+
+    assert list(report.tables) == ["import_parent", "import_child"]
+    assert report.tables["import_child"].rejected == 0
+
+
+def test_tables_that_reference_each_other_are_refused() -> None:
+    with pytest.raises(TypeError, match="cycle"):
+        by_dependency((EggRepository, HenRepository))

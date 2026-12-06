@@ -9,7 +9,7 @@ requested and ordered, Ley art. 30 bis), `indigenous_directly_affected`,
 `icsara_rounds_left` (ordinary: ICSARA + complementario; EIA one more if justified; 25
 septies: D one, E two), `adenda_substantive`, `adenda_deadline_lapsed`, `participation_closed`,
 `reposicion_period_lapsed`, `new_round_due` (EIA; DIA only if it had PAC, RSEIA arts. 92, 96),
-`pas_requested` (the filing includes a PAS, RSEIA art. 107). Days are the legal clock's (HIF-10).
+`pas_requested` (the filing includes a PAS, RSEIA art. 107). Days are the legal clock's (HIF-18).
 `is_dia` and `is_eia` must come from the filing event in the case's log, not from the caller.
 -/
 namespace Seia
@@ -75,7 +75,12 @@ def phase1_2 : List Transition := [
   stays evaluating .publishDiaList .sea "Ley 19.300 art. 30" ["is_dia"] (inferred := true) ++
   stays evaluating .publishRadioNotices .titular "Ley 19.300 art. 30 ter" ++
   -- agency reports and the SMA notice of each PAS request
-  stays [.admitted, .adendaReview] .agencyReport .oaeca "Ley 19.300 arts. 8, 9 ter; RSEIA art. 107" ++
+  -- HIF-114: a report answers the SEA's request and never moves the case. The norms neither
+  -- allow nor forbid one while the Adenda is pending or during a new round, and the record has
+  -- them in every real case; a late one is recorded but not considered (Ley 19.300 art. 81 a).
+  stays [.admitted, .adendaReview] .agencyReport .oaeca "Ley 19.300 art. 9; RSEIA arts. 35, 40, 47, 52" ++
+  stays [.awaitingAdenda, .newParticipationRound] .agencyReport .oaeca
+    "Ley 19.300 art. 9; RSEIA arts. 35, 47 (the norms are silent on this state)" (inferred := true) ++
   stays ([.filed] ++ evaluating) .notifySmaOfPas .oaeca "RSEIA art. 109; Ley 19.300 art. 24" ["pas_requested"] ++
   -- participation, first rounds (new rounds above)
   stays [.admitted] .requestPac .citizen "Ley 19.300 art. 30 bis; RSEIA art. 94" ["is_dia"] ++
