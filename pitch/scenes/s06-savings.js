@@ -32,11 +32,13 @@
       U.el("div", { class: "sv2-l", text: sc.label_es.charAt(0).toUpperCase() + sc.label_es.slice(1), style: "left:-100px;right:-100px;top:" + (2 * R + 166) + "px" }, col);
 
       var calc = U.el("div", { class: "sv2-calc", style: "opacity:0" }, root);
-      [C.formula_es, "= US$ " + U.int(M.C) + " M × " + U.dec(M.sigma, 2) + " × " + U.int(sc.q * 100) + " %", "≈ US$ " + U.int(n) + " M"].forEach(function (t, k) {
+      var vals = ["US$ " + U.int(M.C) + " M", U.dec(M.sigma, 2), U.int(sc.q * 100) + " %"];
+      var syms = vals.map(function (v, k) { var l = Math.floor((v.length - 1) / 2); return " ".repeat(l) + C.legend_es[k].sym + " ".repeat(v.length - 1 - l); });
+      ["  " + syms.join(" × "), "= " + vals.join(" × "), "≈ US$ " + U.int(n) + " M"].forEach(function (t, k) {
         U.el("div", { class: "sv2-f" + (k === 2 ? " green" : ""), text: t }, calc);
       });
       var leg = U.el("div", { class: "sv2-leg" }, calc);
-      C.legend_es.forEach(function (l) { U.el("div", { html: "<b>" + l.sym + "</b>: " + l.label + (l.src ? " (" + l.src + ")" : "") }, leg); });
+      C.legend_es.forEach(function (l) { U.el("div", { html: "<b>" + l.sym + ":</b> " + l.label + (l.src ? " (" + l.src + ")" : "") }, leg); });
       var foot = U.el("div", { class: "note", style: "left:110px;right:110px;bottom:34px;opacity:0", text: C.foot_es }, root);
 
       var tl = Pitch.timeline({ lengthMs: LEN });

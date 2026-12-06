@@ -224,7 +224,6 @@ Pitch.data.notes = {
       "copy_es": {
         "subtitle_es": "Ahorro anual si baja un 13% el tiempo muerto",
         "tag_es": "cálculo propio",
-        "formula_es": "C × σ × q",
         "legend_es": [
           {
             "sym": "C",
