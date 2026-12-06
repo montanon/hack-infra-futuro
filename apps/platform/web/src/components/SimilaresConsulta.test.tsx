@@ -340,21 +340,6 @@ describe("SimilaresConsulta", () => {
     ).toHaveTextContent("no comparable project in the inventory");
   });
 
-  it("a single click on empty ground changes nothing: nothing destructive", async () => {
-    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
-    const map = makeMap();
-    renderConsulta(map, load);
-    consultar(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
-
-    act(() => {
-      map.emit("click", { lngLat: { lng: -71.0, lat: -34.0 } });
-    });
-
-    expect(screen.getByText("Informe de proyectos similares")).toBeInTheDocument();
-    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
-  });
-
   it("offers no coordinate inputs: the map is the input", () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();

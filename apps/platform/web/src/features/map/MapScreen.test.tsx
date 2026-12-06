@@ -243,4 +243,27 @@ describe("MapScreen picking a project", () => {
     expect(screen.getByRole("region", { name: "Ficha del proyecto" })).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "Tipología" })).toBeInTheDocument();
   });
+
+  it("a click on empty ground leaves the open ficha and the open selector untouched", async () => {
+    renderWithQuery(<MapScreen />);
+    const map = lastMap();
+    act(() => {
+      map.emit("load");
+    });
+    act(() => {
+      onSelect()({ kind: "project", project: PROJECT });
+      map.emit("dblclick", { lngLat: { lng: -70.6, lat: -33.4 } });
+    });
+    await screen.findByRole("region", { name: "Ficha del proyecto" });
+
+    // A bare click on no feature emits no selection and clears nothing.
+    act(() => {
+      map.emit("click", { lngLat: { lng: -71.0, lat: -34.0 } });
+    });
+
+    expect(screen.getByRole("region", { name: "Ficha del proyecto" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Selector de tipología" })).toBeInTheDocument();
+    expect(getExpediente).toHaveBeenCalledTimes(1);
+    expect(listSimilares).not.toHaveBeenCalled();
+  });
 });
