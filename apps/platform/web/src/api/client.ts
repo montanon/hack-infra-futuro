@@ -126,7 +126,6 @@ export async function startSimulation(
 
 export type Project = components["schemas"]["ProjectOut"];
 export type MapProjects = components["schemas"]["MapProjectsOut"];
-export type MapProject = components["schemas"]["MapProjectOut"];
 
 /** A box on the map, in degrees (WGS84): west < east, south < north. */
 export interface Box {

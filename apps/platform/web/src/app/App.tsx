@@ -1,6 +1,6 @@
-import { QueryProvider } from "@hif/web/query";
+import { QueryProvider, useQueryClient } from "@hif/web/query";
 import { Notice, Skeleton, ToastProvider } from "@hif/web/ui";
-import { Suspense, useMemo } from "react";
+import { Suspense, useEffect, useMemo } from "react";
 
 import { type Groups, useGroups } from "@/features/auth";
 
@@ -52,6 +52,12 @@ function Frame({ screens, me }: FrameProps) {
     current,
     go,
   });
+  // The screen's data starts with its chunk, not after it (HIF-247); the feature makes the request.
+  const client = useQueryClient();
+  const prefetch = current?.prefetch;
+  useEffect(() => {
+    void prefetch?.(client);
+  }, [prefetch, client]);
   const View = current?.view;
   return (
     <Shell visible={visible} role={role} current={current} go={go}>

@@ -1,5 +1,8 @@
 """GET /api/map/projects: the cached encoded answer, its ETag, invalidation and the compact contract."""
 
+import json
+from collections.abc import Iterator
+from contextlib import AbstractContextManager, contextmanager
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
@@ -10,7 +13,8 @@ from sqlmodel import col
 
 from hif_db import spatial
 from hif_db.models import Expediente, Project
-from platform_api.services import map_cache
+from platform_api.services import map_cache, projects
+from tests.platform.map_rows import map_rows
 
 LON, LAT = -70.6506, -33.4378
 BOX = {"west": LON - 0.1, "south": LAT - 0.1, "east": LON + 0.1, "north": LAT + 0.1}
@@ -47,7 +51,7 @@ def _add(session: Session, n: int, *, dlat: float = 0.0) -> Project:
 def test_the_contract_has_every_field_and_five_decimals(client: TestClient, session: Session) -> None:
     project = _add(session, 1)
     body = client.get("/api/map/projects", params=BOX, headers=PLAIN).json()
-    (found,) = body["projects"]
+    (found,) = map_rows(body)
     assert found == {
         "id": project.id,
         "seia_id": 1,
@@ -58,9 +62,56 @@ def test_the_contract_has_every_field_and_five_decimals(client: TestClient, sess
         "listing_status": "Aprobado",
         "typology_name": "Energia",
         "comunas_text": "Santiago",
-        "filed_on": "2022-01-01",
+        "filed_year": 2022,
     }
     assert (body["truncated"], body["offshore"]) == (False, 0)
+
+
+def test_columns_send_each_repeated_text_once(client: TestClient, session: Session) -> None:
+    for n in range(1, 6):
+        _add(session, n, dlat=n * 0.001)
+    body = client.get("/api/map/projects", params=BOX, headers=PLAIN).json()
+    assert body["count"] == 5
+    assert all(len(body[key]) == 5 for key in ("id", "seia_id", "name", "lon", "lat", "filed_year"))
+    assert body["typology_name"] == {"values": ["Energia"], "codes": [0, 0, 0, 0, 0]}
+    assert {row["seia_id"] for row in map_rows(body)} == {1, 2, 3, 4, 5}
+
+
+def test_an_empty_text_is_a_null_code_and_an_unknown_date_a_null_year(client: TestClient, session: Session) -> None:
+    _add(session, 1)
+    _add(session, 2, dlat=0.001)
+    session.execute(update(Expediente).where(col(Expediente.seia_id) == 2).values(comunas_text=None, filed_on=None))
+    body = client.get("/api/map/projects", params=BOX, headers=PLAIN).json()
+    rows = {row["seia_id"]: row for row in map_rows(body)}
+    assert (rows[2]["comunas_text"], rows[2]["filed_year"]) == (None, None)
+    assert rows[1]["comunas_text"] == "Santiago"
+    assert body["comunas_text"]["values"] == ["Santiago"]
+
+
+def test_the_warm_up_builds_the_national_answer_before_any_request(session: Session) -> None:
+    _add(session, 1)
+
+    @contextmanager
+    def same_session() -> Iterator[Session]:
+        yield session
+
+    map_cache.warm(same_session)
+    version = projects.inventory_version(session)
+    box = map_cache.NATIONAL_BOX
+    answer = map_cache._entries[
+        (version, box["west"], box["south"], box["east"], box["north"], projects.MAX_MAP_POINTS)
+    ]
+    assert answer.gzipped is not None
+    assert map_rows(json.loads(answer.body))[0]["seia_id"] == 1
+
+
+def test_a_failed_warm_up_is_logged_and_never_raised(caplog: pytest.LogCaptureFixture) -> None:
+    def no_database() -> AbstractContextManager[Session]:
+        raise ConnectionError("no database yet")
+
+    map_cache.warm(no_database)
+    assert "map cache warm-up failed" in caplog.text
+    assert not map_cache._entries
 
 
 def test_a_hit_returns_the_same_bytes_and_etag_gzipped_or_not(client: TestClient, session: Session) -> None:
@@ -93,8 +144,8 @@ def test_a_new_project_changes_the_answer_and_the_etag(client: TestClient, sessi
     _add(session, 2, dlat=0.01)
     after = client.get("/api/map/projects", params=BOX, headers=PLAIN)
     assert after.headers["etag"] != before.headers["etag"]
-    assert len(before.json()["projects"]) == 1
-    assert len(after.json()["projects"]) == 2
+    assert before.json()["count"] == 1
+    assert after.json()["count"] == 2
     stale = client.get("/api/map/projects", params=BOX, headers={"If-None-Match": before.headers["etag"]})
     assert stale.status_code == 200
 
@@ -110,7 +161,7 @@ def test_a_changed_expediente_changes_the_answer_and_the_etag(client: TestClient
     )
     after = client.get("/api/map/projects", params=BOX, headers=PLAIN)
     assert after.headers["etag"] != before.headers["etag"]
-    assert after.json()["projects"][0]["name"] == "Renombrado"
+    assert map_rows(after.json())[0]["name"] == "Renombrado"
 
 
 def test_a_malformed_box_is_422_and_not_cached(client: TestClient, session: Session) -> None:
