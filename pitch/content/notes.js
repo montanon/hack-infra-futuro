@@ -22,7 +22,7 @@ Pitch.data.notes = {
     },
     "dominga": {
       "title_es": "Dominga: 13 años en el SEIA",
-      "slotMs": 12000,
+      "slotMs": 11000,
       "notes_es": [
         "Dominga, en Coquimbo, ingresó al SEIA en 2013. En 2017: rechazado.",
         "En 2021: aprobado.",
@@ -44,11 +44,11 @@ Pitch.data.notes = {
     },
     "cost": {
       "title_es": "Estamos perdiendo plata",
-      "slotMs": 27000,
+      "slotMs": 22000,
       "notes_es": [
         "Y no es la excepción: la ley da seis meses; en 2025 fueron más de dos años.",
         "Tres de cada cuatro, fuera de plazo.",
-        "Hoy hay casi cien mil millones de dólares parados esperando aprobación: más de un cuarto del PIB. Y detrás hay personas, como la señora Juanita: vive al lado del futuro parque solar y lleva años sin saber qué va a pasar."
+        "Hoy hay casi cien mil millones de dólares parados: más de un cuarto del PIB. Y la señora Juanita, al lado del futuro parque solar, lleva años esperando."
       ],
       "copy_es": {
         "subtitle_es": "Estudio de impacto ambiental (EIA): plazo legal contra tiempo real",
@@ -69,11 +69,11 @@ Pitch.data.notes = {
     },
     "solution": {
       "title_es": "Nuestra solución",
-      "slotMs": 29000,
+      "slotMs": 21000,
       "notes_es": [
-        "Sin Territoria, el expediente va y viene entre todos: un ping-pong. Por eso hicimos Territoria, para que quien quiere construir en Chile pueda corregir su proyecto antes de entrar al SEIA, sin perder meses en idas y vueltas.",
-        "Empresa, Estado y ciudadanía trabajan sobre un mismo expediente.",
-        "Y un agente que conoce el SEIA lo revisa como lo haría el Estado: anticipa observaciones, guía las respuestas y muestra el estado del proyecto."
+        "Sin Territoria, el expediente va y viene: un ping-pong. Por eso hicimos Territoria: para que quien quiere construir corrija su proyecto antes de entrar al SEIA, sin meses de idas y vueltas.",
+        "Todos trabajan sobre un mismo expediente.",
+        "Y un agente lo revisa como lo haría el Estado."
       ],
       "copy_es": {
         "subtitle_es": "El problema que resolvemos y cómo",
@@ -102,9 +102,9 @@ Pitch.data.notes = {
     },
     "jobs": {
       "title_es": "Proyectos que avanzan, beneficios que llegan",
-      "slotMs": 13000,
+      "slotMs": 9000,
       "notes_es": [
-        "Proyectos que avanzan traen empleo: cuarenta mil de construcción y veintitrés mil permanentes esperan. Y también agua y energía a tiempo, y comunidades con respuesta."
+        "Y cuando los proyectos avanzan, llegan empleos: sesenta y tres mil esperan. Y también agua, energía y respuestas para las comunidades."
       ],
       "section_es": "La solución",
       "copy_es": {
@@ -134,9 +134,9 @@ Pitch.data.notes = {
     },
     "demo": {
       "title_es": "La plataforma hoy",
-      "slotMs": 9000,
+      "slotMs": 5000,
       "notes_es": [
-        "No es una maqueta: es Territoria, con treinta mil proyectos reales del SEIA."
+        "Y no es una maqueta: son treinta mil proyectos reales."
       ],
       "copy_es": {
         "subtitle_es": "Grabaciones de la aplicación real",
@@ -173,7 +173,7 @@ Pitch.data.notes = {
     },
     "video": {
       "title_es": "Territoria funcionando",
-      "slotMs": 28000,
+      "slotMs": 15000,
       "notes_es": [
         "Así funciona, en la app real."
       ],
@@ -185,7 +185,7 @@ Pitch.data.notes = {
     },
     "compare": {
       "title_es": "¿En qué nos diferenciamos?",
-      "slotMs": 13000,
+      "slotMs": 12000,
       "notes_es": [
         "¿La diferencia? Hoy, la empresa sabe qué corregir después de ingresar.",
         "Con Territoria, lo sabe antes.",
@@ -217,18 +217,30 @@ Pitch.data.notes = {
     },
     "savings": {
       "title_es": "Qué sigue",
-      "slotMs": 16000,
+      "slotMs": 11000,
       "notes_es": [
-        "¿Qué sigue? Llevarlo a todo el SEIA. La espera cuesta casi tres mil millones al año y dos de cada tres días el proyecto está suspendido. Si bajamos un trece por ciento esos días, Chile ahorra unos doscientos sesenta millones."
+        "¿Qué sigue? Llevarlo a todo el SEIA. Si bajamos un trece por ciento el tiempo muerto, Chile ahorra unos doscientos sesenta millones de dólares al año."
       ],
       "copy_es": {
         "subtitle_es": "Ahorro anual si baja un 13% el tiempo muerto",
         "tag_es": "cálculo propio",
         "formula_es": "C × σ × q",
         "legend_es": [
-          {"sym": "C", "label": "costo anual de los retrasos", "src": "USS, 2025"},
-          {"sym": "σ", "label": "fracción del tiempo con el proyecto suspendido", "src": "e-SEIA, 2 expedientes"},
-          {"sym": "q", "label": "reducción de los días suspendidos", "src": "supuesto"}
+          {
+            "sym": "C",
+            "label": "costo anual de los retrasos",
+            "src": "USS, 2025"
+          },
+          {
+            "sym": "σ",
+            "label": "fracción del tiempo con el proyecto suspendido",
+            "src": "e-SEIA, 2 expedientes"
+          },
+          {
+            "sym": "q",
+            "label": "reducción de los días suspendidos",
+            "src": "supuesto"
+          }
         ],
         "foot_es": "Fuente: cálculo propio con datos públicos (USS 2025 y e-SEIA). Es una estimación, no una promesa: si ninguna ronda desaparece, el ahorro es 0. Un piloto permitiría medirlo.",
         "per_year_es": "al año"
@@ -237,9 +249,9 @@ Pitch.data.notes = {
     },
     "close": {
       "title_es": "Cierre",
-      "slotMs": 16000,
+      "slotMs": 14000,
       "notes_es": [
-        "Para terminar: hicimos Territoria para que quien quiere construir en Chile pueda corregir su proyecto antes de entrar al SEIA, sin perder meses en idas y vueltas. Y la señora Juanita, por fin, sabe qué va a pasar."
+        "Hicimos Territoria para que quien quiere construir corrija su proyecto antes de entrar al SEIA, sin meses de idas y vueltas. Y la señora Juanita, por fin, sabe qué va a pasar."
       ],
       "copy_es": {
         "main_es": "Corregir antes de entrar al SEIA,<br>sin meses de idas y vueltas.",
@@ -254,9 +266,9 @@ Pitch.data.notes = {
     },
     "team": {
       "title_es": "El equipo",
-      "slotMs": 8000,
+      "slotMs": 6000,
       "notes_es": [
-        "Somos un equipo de energía, informática y mecánica. ¿Quieres tu propio agente? Escríbenos. ¡Muchas gracias!"
+        "Somos energía, informática y mecánica. ¿Quieres tu propio agente? Escríbenos. ¡Muchas gracias!"
       ],
       "copy_es": {
         "subtitle_es": "Energía, informática y mecánica",

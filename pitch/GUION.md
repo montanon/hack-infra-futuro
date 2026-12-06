@@ -5,7 +5,7 @@ Si cambias una frase aquí, cámbiala también allá y corre `node tools/check-t
 
 ## Nuestro proyecto en dos frases
 
-> **Hicimos Territoria para que quien quiere construir en Chile pueda corregir su proyecto antes de entrar al SEIA, sin perder meses en idas y vueltas.**
+> **Hicimos Territoria para que quien quiere construir corrija su proyecto antes de entrar al SEIA, sin meses de idas y vueltas.**
 >
 > Es un agente que revisa el proyecto como lo haría el Estado, sobre un mismo expediente para la empresa, el Estado y la ciudadanía.
 
@@ -35,17 +35,33 @@ Si el público se ríe con ella, ¡bien! Espera un segundo antes de seguir.
 En una frase: **el SEIA te dice qué corregir después; Territoria, antes.**
 No competimos con el SEIA: lo usamos. Territoria prepara a la empresa para llegar mejor a él.
 
+## Chuleta: el pitch en 11 frases
+
+Si te pierdes, vuelve a esta lista. Una frase por diapo:
+
+1. ¿Cuánto tarda Chile en decir sí o no a un proyecto?
+2. Dominga: 13 años y sigue esperando.
+3. La ley da 6 meses, son más de 2 años; casi cien mil millones parados. La señora Juanita espera.
+4. Sin Territoria, ping-pong. **La frase.** Un expediente para todos y un agente que revisa como el Estado.
+5. Proyectos que avanzan: 63 mil empleos, agua, energía y comunidades con respuesta.
+6. No es maqueta: 30 mil proyectos reales.
+7. (Video) Así funciona.
+8. Hoy se corrige después; con Territoria, antes. Hasta la señora Juanita ve el expediente.
+9. Qué sigue: todo el SEIA, unos 260 millones al año.
+10. **La frase** otra vez, y la señora Juanita por fin sabe.
+11. Energía, informática y mecánica. Escríbenos. ¡Gracias!
+
 ## La estructura (lo que pidieron los mentores)
 
 | Parte | Diapos | Qué pasa | Tiempo |
 |---|---|---|---|
-| **1 · El problema** | 1 a 3 | Dominga, 13 años. No es la excepción: más de 2 años en vez de 6 meses; casi US$ 100.000 M parados, más de un cuarto del PIB. La señora Juanita espera | 0:00 – 0:44 |
-| **2 · La solución y la demo** | 4 a 7 | Sin Territoria, un ping-pong. La frase. Un expediente compartido y un agente. Proyectos que avanzan: 40.000 + 23.000 empleos, agua y energía a tiempo, comunidades con respuesta. Video de la app | 0:44 – 2:03 |
-| **3 · Lo que nos diferencia** | 8 | En qué nos diferenciamos (hasta la señora Juanita ve el expediente) | 2:03 – 2:16 |
-| **4 · Qué sigue** | 9 | Llevarlo a todo el SEIA: ahorro estimado de US$ 260 M al año si bajamos un 13 % los días suspendidos | 2:16 – 2:32 |
-| **5 · La frase otra vez** | 10 y 11 | "Para terminar: hicimos Territoria para que…" y la señora Juanita. El equipo: "¿Quieres tu propio agente? Escríbenos. ¡Muchas gracias!" | 2:32 – 2:56 |
+| **1 · El problema** | 1 a 3 | Dominga, 13 años. No es la excepción: más de 2 años en vez de 6 meses; casi US$ 100.000 M parados, más de un cuarto del PIB. La señora Juanita espera | 0:00 – 0:38 |
+| **2 · La solución y la demo** | 4 a 7 | Sin Territoria, un ping-pong. La frase. Un expediente compartido y un agente. Proyectos que avanzan: 40.000 + 23.000 empleos, agua y energía a tiempo, comunidades con respuesta. Video de la app | 0:38 – 1:28 |
+| **3 · Lo que nos diferencia** | 8 | En qué nos diferenciamos (hasta la señora Juanita ve el expediente) | 1:28 – 1:40 |
+| **4 · Qué sigue** | 9 | Llevarlo a todo el SEIA: ahorro estimado de US$ 260 M al año si bajamos un 13 % los días suspendidos | 1:40 – 1:51 |
+| **5 · La frase otra vez** | 10 y 11 | "Hicimos Territoria para que…" y la señora Juanita. El equipo: "¿Quieres tu propio agente? Escríbenos. ¡Muchas gracias!" | 1:51 – 2:11 |
 
-Las diapos suman 2:56. La diapo "Lo difícil" se sacó: si el jurado pregunta por el agente, la respuesta está abajo. 
+Las diapos suman **2:11** a buen ritmo. Con nervios, pausas y clics llegarás a unos 2:30–2:45: ese margen es a propósito. No agregues frases.
 
 ## Cómo responde a la rúbrica
 
@@ -61,7 +77,7 @@ Las diapos suman 2:56. La diapo "Lo difícil" se sacó: si el jurado pregunta po
 ### 1. Del mundo a Dominga · El problema · 5 s (de 0:00 a 0:05)
 ¿Cuánto tarda Chile en decir sí o no a un proyecto?
 
-### 2. Dominga: 13 años en el SEIA · El problema · 12 s (de 0:05 a 0:17)
+### 2. Dominga: 13 años en el SEIA · El problema · 11 s (de 0:05 a 0:16)
 Dominga, en Coquimbo, ingresó al SEIA en 2013. En 2017: rechazado.
 
 **[→ clic]** En 2021: aprobado.
@@ -72,58 +88,58 @@ Dominga, en Coquimbo, ingresó al SEIA en 2013. En 2017: rechazado.
 
 > Di cada año y haz clic: el sello cae justo después.
 
-### 3. Estamos perdiendo plata · El problema · 27 s (de 0:17 a 0:44)
+### 3. Plata parada · El problema · 22 s (de 0:16 a 0:38)
 Y no es la excepción: la ley da seis meses; en 2025 fueron más de dos años.
 
 **[→ clic]** Tres de cada cuatro, fuera de plazo.
 
-**[→ clic]** Hoy hay casi cien mil millones de dólares parados esperando aprobación: más de un cuarto del PIB. Y detrás hay personas, como la señora Juanita: vive al lado del futuro parque solar y lleva años sin saber qué va a pasar.
+**[→ clic]** Hoy hay casi cien mil millones de dólares parados: más de un cuarto del PIB. Y la señora Juanita, al lado del futuro parque solar, lleva años esperando.
 
-> "Casi cien mil millones": dilo lento. Al nombrar a la señora Juanita, sonríe y baja el ritmo.
+> "Casi cien mil millones": dilo lento. Al nombrar a la señora Juanita, sonríe.
 
-### 4. Nuestra solución · La solución · 29 s (de 0:44 a 1:13)
-Sin Territoria, el expediente va y viene entre todos: **un ping-pong.** *(Apunta al lado izquierdo.)* Por eso **hicimos Territoria, para que quien quiere construir en Chile pueda corregir su proyecto antes de entrar al SEIA, sin perder meses en idas y vueltas.**
+### 4. Nuestra solución · La solución · 21 s (de 0:38 a 0:59)
+Sin Territoria, el expediente va y viene: un ping-pong. Por eso hicimos Territoria: para que quien quiere construir corrija su proyecto antes de entrar al SEIA, sin meses de idas y vueltas.
 
-**[→ clic]** Empresa, Estado y ciudadanía trabajan sobre un mismo expediente.
+**[→ clic]** Todos trabajan sobre un mismo expediente.
 
-**[→ clic]** Y un agente que conoce el SEIA lo revisa como lo haría el Estado: anticipa observaciones, guía las respuestas y muestra el estado del proyecto.
+**[→ clic]** Y un agente lo revisa como lo haría el Estado.
 
-> La frase es lo más importante del pitch: dila completa, sin apuro, mirando al jurado.
+> La frase es lo más importante del pitch: dila completa, mirando al jurado.
 
-### 5. Proyectos que avanzan, beneficios que llegan · La solución · 13 s (de 1:13 a 1:26)
-Proyectos que avanzan traen empleo: cuarenta mil de construcción y veintitrés mil permanentes esperan. Y también agua y energía a tiempo, y comunidades con respuesta.
+### 5. Proyectos que avanzan · La solución · 9 s (de 0:59 a 1:08)
+Y cuando los proyectos avanzan, llegan empleos: sesenta y tres mil esperan. Y también agua, energía y respuestas para las comunidades.
 
-> Es lo que se gana cuando los proyectos avanzan. Ojo: son empleos que *esperan*, no empleos que crea Territoria.
+> Son empleos que *esperan*, no empleos que crea Territoria.
 
-### 6. La plataforma hoy · La solución · 9 s (de 1:26 a 1:35)
-No es una maqueta: es Territoria, con treinta mil proyectos reales del SEIA.
+### 6. El muro de la app · La solución · 5 s (de 1:08 a 1:13)
+Y no es una maqueta: son treinta mil proyectos reales.
 
-### 7. Territoria funcionando (video) · La solución · 28 s (de 1:35 a 2:03)
+### 7. Territoria funcionando (video) · La solución · 15 s (de 1:13 a 1:28)
 Así funciona, en la app real.
 
-> El video parte solo al llegar a la diapo (sin sonido, dura 80 s). Tienes unos 30 s: di la frase y deja que el jurado mire; puedes comentar lo que aparece (el agente revisando el borrador). Pasa a la siguiente sin esperar que termine.
+> No esperes que el video termine (dura 80 s): di la frase, deja mirar unos segundos y pasa.
 
-### 8. ¿En qué nos diferenciamos? · Lo que nos diferencia · 13 s (de 2:03 a 2:16)
+### 8. ¿En qué nos diferenciamos? · Lo que nos diferencia · 12 s (de 1:28 a 1:40)
 ¿La diferencia? Hoy, la empresa sabe qué corregir después de ingresar.
 
 **[→ clic]** Con Territoria, lo sabe antes.
 
 **[→ clic]** Y todos ven el mismo expediente. Sí: hasta la señora Juanita.
 
-### 9. Qué sigue · Qué sigue · 16 s (de 2:16 a 2:32)
-¿Qué sigue? Llevarlo a todo el SEIA. La espera cuesta casi tres mil millones al año y dos de cada tres días el proyecto está suspendido. Si bajamos un trece por ciento esos días, Chile ahorra unos doscientos sesenta millones.
+### 9. Qué sigue · Qué sigue · 11 s (de 1:40 a 1:51)
+¿Qué sigue? Llevarlo a todo el SEIA. Si bajamos un trece por ciento el tiempo muerto, Chile ahorra unos doscientos sesenta millones de dólares al año.
 
-> Son una estimación nuestra (está escrito en la diapo). Si preguntan cómo se calcula, la respuesta está abajo.
+> Es un cálculo propio (está en la diapo). Si preguntan, la respuesta está abajo.
 
-### 10. Cierre: la frase otra vez · 16 s (de 2:32 a 2:48)
-**Para terminar: hicimos Territoria para que quien quiere construir en Chile pueda corregir su proyecto antes de entrar al SEIA, sin perder meses en idas y vueltas.** Y la señora Juanita, por fin, sabe qué va a pasar.
+### 10. Cierre: la frase otra vez · 14 s (de 1:51 a 2:05)
+Hicimos Territoria para que quien quiere construir corrija su proyecto antes de entrar al SEIA, sin meses de idas y vueltas. Y la señora Juanita, por fin, sabe qué va a pasar.
 
-> Detrás crecen las pilas de hojas: cada hoja es un año en el SEIA, Dominga en rojo. Termina y quédate en silencio un segundo.
+> Termina y quédate en silencio un segundo.
 
-### 11. El equipo · 8 s (de 2:48 a 2:56)
-Somos un equipo de energía, informática y mecánica. ¿Quieres tu propio agente? Escríbenos. **¡Muchas gracias!**
+### 11. El equipo · 6 s (de 2:05 a 2:11)
+Somos energía, informática y mecánica. ¿Quieres tu propio agente? Escríbenos. ¡Muchas gracias!
 
-> Las fotos aparecen una a una: Ricardo Olalquiaga, Sebastián Montagna, Alonso Utreras y Trinidad Valenzuela. Termina con "¡Muchas gracias!" y sonríe.
+> Termina con "¡Muchas gracias!" y sonríe.
 
 ## La demo (diapo 7, video)
 
