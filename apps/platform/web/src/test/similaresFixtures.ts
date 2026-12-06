@@ -6,12 +6,14 @@ export const citationR1: Citation = {
   expediente: "2161802015",
   actuacion_row: 40,
   problem_id: "R1-C3-1",
+  source: "expediente",
 };
 
 export const citationR2: Citation = {
   expediente: "2161802015",
   actuacion_row: 89,
   problem_id: "R2-C3-1",
+  source: "expediente",
 };
 
 export const catalogEntry: CatalogEntry = {
@@ -30,6 +32,9 @@ export function fullReport(): SimilaresResult {
         score: 42,
         reasons: ["misma comuna", "misma tipología exacta"],
         expediente_coverage: "full",
+        index_documents: 0,
+        documents: [],
+        fetch_status: null,
         estado: "Aprobado",
         lon: -70.7,
         lat: -33.5,
@@ -114,6 +119,9 @@ export function fullReport(): SimilaresResult {
         score: 7,
         reasons: ["misma región"],
         expediente_coverage: "sin_expediente",
+        index_documents: 0,
+        documents: [],
+        fetch_status: null,
         estado: "No calificado",
         lon: -71.1,
         lat: -34.2,
@@ -135,12 +143,17 @@ export function fullReport(): SimilaresResult {
     ],
     catalog: [catalogEntry],
     prediction: {
-      dias_hasta_rca: { value: 253, citations: [citationR1, citationR2] },
-      icsara_rounds: { value: 2, citations: [citationR1, citationR2] },
+      dias_hasta_rca: { value: 253, source: "expediente", citations: [citationR1, citationR2] },
+      icsara_rounds: { value: 2, source: "expediente", citations: [citationR1, citationR2] },
       problemas_esperados: [catalogEntry],
       outcome_prevalence: [
-        { label: "approved", fraction: 0.67, citations: ["2143763121", "2161802015"] },
-        { label: "rejected", fraction: 0.33, citations: ["2152236746"] },
+        {
+          label: "approved",
+          label_es: "Aprobado",
+          fraction: 0.67,
+          citations: ["2143763121", "2161802015"],
+        },
+        { label: "rejected", label_es: "Rechazado", fraction: 0.33, citations: ["2152236746"] },
       ],
       note: "estimación con tres expedientes",
     },

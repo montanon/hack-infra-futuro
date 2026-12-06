@@ -36,6 +36,11 @@ def in_box(session: Session, *, west: float, south: float, east: float, north: f
     return MapView(found[:limit], len(found) > limit, queries.offshore_in_box(west, south, east, north))
 
 
+def inventory_version(session: Session) -> str:
+    """Changes whenever the inventory does; cheap (a few ms), so a cached map answer is checked per request."""
+    return ProjectGroupQueries(session).inventory_version()
+
+
 def get(session: Session, project_id: int) -> ProjectGroup:
     """The project's group; a project folded into another answers with the one it was folded into."""
     group = ProjectGroupQueries(session).group(project_id)

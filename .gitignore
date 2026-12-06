@@ -34,6 +34,10 @@ formal/lean/.lake/
 # Downloaded data lives only in the private submodule data/seia; never commit it here (HIF-2)
 /data/*
 !/data/seia
+# data/private holds exports of the submodule for the image (icsara_text.json); only its README is committed
+!/data/private/
+/data/private/*
+!/data/private/README.md
 # AWS and Terraform (HIF-7): .awscredentials holds AWS keys locally; never commit it.
 # Lock files (.terraform.lock.hcl) are committed on purpose.
 .awscredentials

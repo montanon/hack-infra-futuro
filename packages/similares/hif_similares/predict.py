@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from hif_similares.expediente import Expediente, Hito, dias_entre
-from hif_similares.unify import CatalogEntry, Citation, unify_problems
+from hif_similares.unify import CatalogEntry, Citation, SourceCitation, unify_problems
 
 if TYPE_CHECKING:
     from hif_similares.service import Similar
@@ -19,10 +19,24 @@ _APPROVED = {"Aprobado"}
 _REJECTED = {"Rechazado"}
 
 
+SOURCE_EXPEDIENTE = "expediente"
+SOURCE_INVENTARIO = "inventario"
+SOURCE_DOCUMENTOS = "documentos"
+
+_OUTCOME_LABELS_ES = {"approved": "Aprobado", "rejected": "Rechazado"}
+
+
+def outcome_label_es(label: str) -> str:
+    """The Spanish display label of an outcome class; the machine key stays stable."""
+    return _OUTCOME_LABELS_ES.get(label, label)
+
+
 @dataclass(frozen=True)
 class CitedNumber:
     value: float
-    citations: tuple[Citation, ...]
+    citations: tuple[Citation | SourceCitation, ...]
+    # Where the number comes from: one of the SOURCE_* constants.
+    source: str = SOURCE_EXPEDIENTE
 
 
 @dataclass(frozen=True)
@@ -49,7 +63,7 @@ def _outcome_class(estado: str) -> str | None:
     return None
 
 
-def _dias_hasta_rca(expedientes: tuple[Expediente, ...]) -> CitedNumber | None:
+def _dias_hasta_rca_from_pack(expedientes: tuple[Expediente, ...]) -> CitedNumber | None:
     citations: list[Citation] = []
     values: list[int] = []
     for expediente in expedientes:
@@ -64,7 +78,7 @@ def _dias_hasta_rca(expedientes: tuple[Expediente, ...]) -> CitedNumber | None:
     return CitedNumber(value=float(statistics.median(values)), citations=tuple(citations))
 
 
-def _icsara_rounds(expedientes: tuple[Expediente, ...]) -> CitedNumber | None:
+def _icsara_rounds_from_pack(expedientes: tuple[Expediente, ...]) -> CitedNumber | None:
     citations: list[Citation] = []
     values: list[int] = []
     for expediente in expedientes:
@@ -77,6 +91,37 @@ def _icsara_rounds(expedientes: tuple[Expediente, ...]) -> CitedNumber | None:
     if len(citations) < _MIN_CITATIONS:
         return None
     return CitedNumber(value=float(statistics.median(values)), citations=tuple(citations))
+
+
+def _dias_hasta_rca_from_inventory(similars: tuple[Similar, ...]) -> CitedNumber | None:
+    """Median days between the inventory's presentation and qualification dates (HIF-239)."""
+    citations: list[SourceCitation] = []
+    values: list[int] = []
+    for similar in similars:
+        if similar.filed_on is None or similar.qualified_on is None:
+            continue
+        days = (similar.qualified_on - similar.filed_on).days
+        if days < 0:
+            continue
+        citations.append(SourceCitation(expediente=similar.scored.id_expediente, source=SOURCE_INVENTARIO))
+        values.append(days)
+    if len(citations) < _MIN_CITATIONS:
+        return None
+    return CitedNumber(value=float(statistics.median(values)), citations=tuple(citations), source=SOURCE_INVENTARIO)
+
+
+def _icsara_rounds_from_documents(similars: tuple[Similar, ...]) -> CitedNumber | None:
+    """Median ICSARA documents in the downloaded e-SEIA indexes (HIF-239)."""
+    citations: list[SourceCitation] = []
+    values: list[int] = []
+    for similar in similars:
+        if similar.icsara_documents is None:
+            continue
+        citations.append(SourceCitation(expediente=similar.scored.id_expediente, source=SOURCE_DOCUMENTOS))
+        values.append(similar.icsara_documents)
+    if len(citations) < _MIN_CITATIONS:
+        return None
+    return CitedNumber(value=float(statistics.median(values)), citations=tuple(citations), source=SOURCE_DOCUMENTOS)
 
 
 def _outcome_prevalence(similars: tuple[Similar, ...]) -> tuple[OutcomePrevalence, ...]:
@@ -105,19 +150,19 @@ def _outcome_prevalence(similars: tuple[Similar, ...]) -> tuple[OutcomePrevalenc
 def predict(similars: tuple[Similar, ...]) -> Prediction:
     expedientes = tuple(similar.expediente for similar in similars if similar.expediente is not None)
 
-    dias_hasta_rca = _dias_hasta_rca(expedientes)
-    icsara_rounds = _icsara_rounds(expedientes)
+    dias_hasta_rca = _dias_hasta_rca_from_pack(expedientes) or _dias_hasta_rca_from_inventory(similars)
+    icsara_rounds = _icsara_rounds_from_pack(expedientes) or _icsara_rounds_from_documents(similars)
     problemas_esperados = unify_problems(expedientes)
     outcome_prevalence = _outcome_prevalence(similars)
 
     missing_notes: list[str] = []
     if dias_hasta_rca is None:
         missing_notes.append(
-            "faltan expedientes citados (se necesitan al menos 2) con días hasta la RCA conocidos para predecir los días hasta la RCA"
+            "faltan proyectos similares (se necesitan al menos 2) con fecha de presentación y de calificación conocidas para predecir los días hasta la RCA"
         )
     if icsara_rounds is None:
         missing_notes.append(
-            "faltan expedientes citados (se necesitan al menos 2) con rondas ICSARA conocidas para predecir las rondas ICSARA"
+            "faltan proyectos similares (se necesitan al menos 2) con rondas ICSARA conocidas (expediente minado o documentos descargados) para predecir las rondas ICSARA"
         )
     if not outcome_prevalence:
         missing_notes.append(

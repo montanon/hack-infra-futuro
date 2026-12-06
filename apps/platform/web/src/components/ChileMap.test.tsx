@@ -73,13 +73,10 @@ describe("ChileMap", () => {
     expect(pulled.center.lat).toBeGreaterThanOrEqual(-56);
   });
 
-  it("offers a draggable compass, since right-drag to tilt and rotate is invisible", () => {
+  it("adds no zoom or compass control, which would cover the top-right corner", () => {
     render(<ChileMap />);
-    const control = lastMap().controls.at(-1) as { options: Record<string, unknown> } | undefined;
 
-    expect(control).toBeInstanceOf(FakeNavigationControl);
-    // Without `visualizePitch` the compass rotates but does not tilt.
-    expect(control?.options).toMatchObject({ visualizePitch: true, showCompass: true });
+    expect(lastMap().controls.some((c) => c instanceof FakeNavigationControl)).toBe(false);
   });
 
   it("applies terrain, sky and the globe projection, then calls onMapReady", () => {
@@ -96,6 +93,35 @@ describe("ChileMap", () => {
     expect(map.projection).toEqual({ type: "globe" });
     expect(onMapReady).toHaveBeenCalledWith(map);
     expect(screen.getByRole("button", { name: "Volar por Chile" })).toBeInTheDocument();
+  });
+
+  it("is ready on style.load, without waiting for the tiles, and only sets up once", () => {
+    const onMapReady = vi.fn<(map: unknown) => void>();
+    render(<ChileMap onMapReady={onMapReady} />);
+    const map = lastMap();
+    act(() => {
+      map.emit("style.load");
+      map.emit("load");
+    });
+
+    expect(onMapReady).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Volar por Chile" })).toBeInTheDocument();
+  });
+
+  it("caps the DEM zoom and trims the render work", () => {
+    render(<ChileMap />);
+    const map = lastMap();
+    act(() => {
+      map.emit("load");
+    });
+
+    expect(map.sources.get(TERRAIN_SOURCE_ID)).toMatchObject({ maxzoom: 11 });
+    expect(map.sources.get(HILLSHADE_SOURCE_ID)).toMatchObject({ maxzoom: 11 });
+    expect(map.options.fadeDuration).toBe(0);
+    expect(map.options.refreshExpiredTiles).toBe(false);
+    expect(map.options.cancelPendingTileRequestsWhileZooming).toBe(true);
+    expect(map.options.pixelRatio).toBeLessThanOrEqual(2);
+    expect(map.options.preserveDrawingBuffer).toBeUndefined();
   });
 
   it("shades the terrain from a DEM source of its own, under the basemap's buildings", () => {

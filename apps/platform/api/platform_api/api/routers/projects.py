@@ -1,8 +1,9 @@
 """Projects near a point, one project with its expedientes, comunas and regions, and one expediente's ficha."""
 
+from dataclasses import asdict
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Path, Query, status
+from fastapi import APIRouter, HTTPException, Path, Query, Request, Response, status
 from pydantic import BaseModel, Field, field_validator
 
 from hif_db.repositories import Located, ProjectGroup
@@ -10,17 +11,18 @@ from platform_api.api.auth import CallerDep
 from platform_api.api.deps import UNAUTHENTICATED, DbDep, SessionDep
 from platform_api.api.schemas import (
     ComunaOut,
+    ExpedienteFetchOut,
     ExpedienteFichaOut,
     ExpedienteOut,
+    ExpedienteRecordOut,
     ExpedienteSummary,
-    MapProjectOut,
     MapProjectsOut,
     NearbyProjectOut,
     ProjectOut,
     RegionOut,
 )
 from platform_api.api.similares_schemas import ExpedientePackOut
-from platform_api.services import auth, expedientes, projects, registration, similares
+from platform_api.services import auth, expedientes, map_cache, projects, registration, similares
 from platform_api.services.seia_fsm_gen import State
 
 router = APIRouter()
@@ -50,41 +52,49 @@ def list_projects_near(
     ]
 
 
-@router.get("/map/projects", operation_id="listMapProjects", responses={422: {"description": "A malformed box"}})
+@router.get(
+    "/map/projects",
+    operation_id="listMapProjects",
+    response_model=MapProjectsOut,
+    responses={
+        304: {"description": "The If-None-Match ETag is still current"},
+        422: {"description": "A malformed box"},
+    },
+)
 def list_map_projects(
     session: SessionDep,
+    request: Request,
     *,
     west: Annotated[float, Query(ge=-180, le=180)],
     south: Annotated[float, Query(ge=-90, le=90)],
     east: Annotated[float, Query(ge=-180, le=180)],
     north: Annotated[float, Query(ge=-90, le=90)],
     limit: Annotated[int, Query(ge=1, le=projects.MAX_MAP_POINTS)] = projects.MAX_MAP_POINTS,
-) -> MapProjectsOut:
+) -> Response:
     """Projects with a surveyed expediente inside the box (degrees, west < east, south < north), one point
-    per project at its newest expediente there, for a map view; ``truncated`` says the limit cut it."""
+    per project at its newest expediente there, for a map view; ``truncated`` says the limit cut it.
+    Coordinates carry 5 decimals. The answer is cached until the inventory changes and carries an ETag: send
+    it back as ``If-None-Match`` for a 304."""
+    version = projects.inventory_version(session)
+    headers = {"Cache-Control": "no-cache", "Vary": "Accept-Encoding"}
+    etag = map_cache.etag_for(version, west=west, south=south, east=east, north=north, limit=limit)
+    if etag in _etags(request.headers.get("if-none-match")):
+        return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers={**headers, "ETag": etag})
     try:
-        view = projects.in_box(session, west=west, south=south, east=east, north=north, limit=limit)
+        answer = map_cache.get(session, west=west, south=south, east=east, north=north, limit=limit, version=version)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
-    return MapProjectsOut(
-        projects=[
-            MapProjectOut(
-                id=p.project_id,
-                seia_id=p.expediente.seia_id,
-                name=p.expediente.name,
-                lon=p.lon,
-                lat=p.lat,
-                instrument=p.expediente.instrument,
-                listing_status=p.expediente.listing_status,
-                typology_name=p.expediente.typology_name,
-                comunas_text=p.expediente.comunas_text,
-                filed_on=p.expediente.filed_on,
-            )
-            for p in view.points
-        ],
-        truncated=view.truncated,
-        offshore=view.offshore,
-    )
+    headers["ETag"] = answer.etag
+    if "gzip" in request.headers.get("accept-encoding", ""):
+        # Already encoded: the GZip middleware leaves a response with a Content-Encoding alone.
+        return Response(
+            map_cache.gzipped(answer), media_type="application/json", headers={**headers, "Content-Encoding": "gzip"}
+        )
+    return Response(answer.body, media_type="application/json", headers=headers)
+
+
+def _etags(header: str | None) -> set[str]:
+    return {t.strip().removeprefix("W/") for t in header.split(",")} if header else set()
 
 
 @router.get(
@@ -92,12 +102,15 @@ def list_map_projects(
     operation_id="getExpediente",
     responses={404: {"description": "No expediente carries that e-SEIA id"}},
 )
-def get_expediente(seia_id: Annotated[int, Path(ge=1, le=2**63 - 1)], session: SessionDep) -> ExpedienteFichaOut:
+def get_expediente(
+    seia_id: Annotated[int, Path(ge=1, le=2**63 - 1)], session: SessionDep, db: DbDep
+) -> ExpedienteFichaOut:
     """One expediente for the ficha: its listing data, and its document pack when mined."""
     try:
         found = expedientes.ficha(session, seia_id)
     except expedientes.ExpedienteNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    fetch = expedientes.fetch_state(db, found, seia_id)
     return ExpedienteFichaOut(
         expediente=_expediente_out(found.located),
         pack=(
@@ -105,7 +118,22 @@ def get_expediente(seia_id: Annotated[int, Path(ge=1, le=2**63 - 1)], session: S
             if found.pack is not None
             else None
         ),
+        records=[ExpedienteRecordOut(date=r.date, kind=r.kind, title=r.title, url=r.url) for r in found.records],
+        fetch=ExpedienteFetchOut.model_validate(asdict(fetch)) if fetch is not None else None,
     )
+
+
+@router.post(
+    "/expedientes/{seia_id}/fetch",
+    operation_id="retryExpedienteFetch",
+    responses={404: {"description": "No fetch was ever queued for that expediente"}},
+)
+def retry_expediente_fetch(seia_id: Annotated[int, Path(ge=1, le=2**63 - 1)], db: DbDep) -> ExpedienteFetchOut:
+    """Put a failed or blocked fetch of the expediente's document index back in the queue."""
+    fetch = expedientes.retry_fetch(db, seia_id)
+    if fetch is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"no fetch for expediente {seia_id}")
+    return ExpedienteFetchOut.model_validate(asdict(fetch))
 
 
 @router.get("/projects/{project_id}", operation_id="getProject", responses={404: {"description": "No such project"}})
