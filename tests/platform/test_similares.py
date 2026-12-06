@@ -398,3 +398,47 @@ def test_each_similar_in_the_response_carries_its_inventory_coordinates(
     coords = {s["id_expediente"]: (s["lon"], s["lat"]) for s in body["similars"]}
     assert coords["2143763121"] == (-70.7, -33.5)
     assert coords["2152236746"] == (-71.1, -34.2)
+
+
+def test_each_similar_carries_its_inventory_identity(
+    client: TestClient, make_project: Callable[..., SeiaProject]
+) -> None:
+    make_project(
+        id_expediente="2143763121",
+        letra_tipologia="x.1",
+        comunas="Pudahuel",
+        name="Parque Solar Sintético",
+        titular_name="Titular Sintético SpA",
+        typology_name="Generación de energía",
+        filed_on=date(2021, 3, 2),
+    )
+    body = client.get("/api/similares", params=QUERY).json()
+    similar = next(s for s in body["similars"] if s["id_expediente"] == "2143763121")
+    assert similar["name"] == "Parque Solar Sintético"
+    assert similar["titular"] == "Titular Sintético SpA"
+    assert similar["typology_name"] == "Generación de energía"
+    assert similar["presented_year"] == 2021
+
+
+def test_equal_scores_order_evidence_first() -> None:
+    result = _contract_result()
+    full, without = result.similars
+    tied = SimilaresResult(
+        similars=(
+            Similar(
+                scored=ScoredSimilar(without.scored.id_expediente, 42, without.scored.reasons),
+                expediente=None,
+                expediente_coverage="sin_expediente",
+                estado=None,
+                lon=None,
+                lat=None,
+            ),
+            full,
+        ),
+        timeline=result.timeline,
+        catalog=result.catalog,
+        prediction=result.prediction,
+        coverage=result.coverage,
+    )
+    body = SimilaresResultOut.model_validate(similares_service.to_payload(tied)).model_dump(mode="json")
+    assert [s["id_expediente"] for s in body["similars"]] == ["2161802015", "9999999999"]

@@ -67,6 +67,11 @@ class ExpedientePackOut(BaseModel):
 
 class SimilarOut(BaseModel):
     id_expediente: str
+    # Inventory identity, null when the inventory row is missing or lacks the field.
+    name: str | None = None
+    titular: str | None = None
+    typology_name: str | None = None
+    presented_year: int | None = None
     score: int
     reasons: list[str]
     expediente_coverage: str
