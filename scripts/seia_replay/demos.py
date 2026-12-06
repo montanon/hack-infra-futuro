@@ -28,6 +28,7 @@ from sqlmodel import col
 
 from hif_db.models import SeiaCase
 from hif_db.service import DatabaseService
+from platform_api.services import cases
 from scripts.seia_replay.replay import CASES
 from scripts.seia_replay.seed import (
     CERRILLOS,
@@ -91,6 +92,10 @@ def main(argv: list[str] | None = None) -> int:
                 print(_summary(slug, seed_demo(session, args.data, slug, reset=args.reset)))
         except SeedError as error:
             print(f"{slug}: {error}", file=sys.stderr)
+            failed += 1
+        except (cases.StepRejectedError, cases.IdempotencyKeyReusedError, cases.StaleCaseError) as error:
+            # As in seed.main: the stored replay case is not the one this record replays onto; nothing kept.
+            print(f"{slug}: the stored replay case cannot take this record: {error}", file=sys.stderr)
             failed += 1
     return 2 if failed else 0
 
