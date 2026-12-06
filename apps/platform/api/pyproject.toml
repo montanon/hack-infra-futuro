@@ -7,6 +7,7 @@ dependencies = [
     "fastapi>=0.115",
     "hif-db",
     "hif-documents",
+    "hif-similares",
     "httpx>=0.28",
     "httpx2>=2.18.0",
     "pydantic-ai-slim[openai]>=2.79.0",
@@ -19,6 +20,7 @@ dependencies = [
 [tool.uv.sources]
 hif-db = { workspace = true }
 hif-documents = { workspace = true }
+hif-similares = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

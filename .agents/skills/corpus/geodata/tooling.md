@@ -50,7 +50,8 @@ registries that day. The command lines were written from knowledge: check each f
 3. **Frontend.**
    - Map library: react-map-gl 8 (`react-map-gl/maplibre`) with maplibre-gl 6.
    - Basemap: OpenFreeMap positron.
-   - Overlays: PMTiles from `apps/citizen/web/public/`.
+   - Overlays: PMTiles from the web app's `apps/platform/web/public/` (the citizen app is parked,
+     ADR-0022; no PMTiles are committed as of 2026-12-06).
    - Live WMS only for layers that cannot be downloaded.
 
 **Rejected options.**

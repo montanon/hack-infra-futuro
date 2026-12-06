@@ -34,7 +34,7 @@ Pitch.data.notes = {
     },
     "seia-delay": {
       "title_es": "Dónde se atasca", "slotMs": 22000,
-      "notes_es": ["Pero el camino se atasca: los expedientes se acumulan en las rondas de observaciones.", "En dos casos reales, dos tercios del tiempo se fue esperando al titular. Y esperar cuesta entre 1.300 y 2.960 millones de dólares al año."],
+      "notes_es": ["Pero el camino se atasca: los expedientes se acumulan en las rondas de observaciones. En dos casos reales, dos tercios del tiempo se fue esperando al titular. Y esperar cuesta entre 1.300 y 2.960 millones de dólares al año."],
       "copy_es": {
         "subtitle_es": "Cada observación abre otra ronda", "loop_es": "otra ronda",
         "chips_es": ["Revisión previa del expediente", "Anticipar observaciones", "Respuestas guiadas", "Alertas de plazo", "Riesgo de reclamación", "Seguimiento del caso"],

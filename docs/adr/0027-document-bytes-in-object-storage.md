@@ -3,6 +3,7 @@
 - Date: 2026-12-06
 - Linear: HIF-104
 
+- Accepted 2026-12-06 (HIF-186): implemented in `packages/documents/`, `infra/object_store.tf` and the `s3` service in `compose.yaml`.
 ## Context
 The platform, the checker and the benchmark need the files behind each document: the e-SEIA PDFs, XML and
 archives, and later what operators upload. Some facts about them (`data/seia`, checked 2026-12-06):

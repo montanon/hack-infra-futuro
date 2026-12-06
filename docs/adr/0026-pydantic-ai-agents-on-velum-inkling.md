@@ -1,8 +1,9 @@
 # 0026. Build agents with Pydantic AI, on Velum's Inkling through one model layer
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 - Linear: HIF-109
 
+- Accepted 2026-12-06 (HIF-186): implemented in `apps/platform/api/platform_api/services/llm.py` and `api/llm.py`, tested by `tests/platform/test_llm.py`. No route runs an agent on `dev` yet (HIF-147).
 ## Context
 - The hackathon gives every participant unlimited tokens on Velum Labs' **Inkling 2 Mini** for the
   event, behind an OpenAI-compatible API (`/v1/chat/completions`, `/v1/responses`), Bearer key, 1M
