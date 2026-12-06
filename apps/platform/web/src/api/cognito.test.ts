@@ -74,6 +74,17 @@ describe("sign-in", () => {
     expect(url.searchParams.get("code_challenge_method")).toBe("S256");
     expect(url.searchParams.get("code_challenge")).toMatch(/^[\w-]{43}$/);
     expect(url.searchParams.get("state")).toMatch(/^[\w-]{20,}$/);
+    expect(url.searchParams.has("login_hint")).toBe(false);
+  });
+
+  it("passes the email the person typed as login_hint, so the managed login starts with it", async () => {
+    const url = new URL(await authorizeUrl(CONFIG, ORIGIN, "ana@correo.cl"));
+    expect(url.searchParams.get("login_hint")).toBe("ana@correo.cl");
+  });
+
+  it("sends no login_hint for a blank email", async () => {
+    const url = new URL(await authorizeUrl(CONFIG, ORIGIN, "   "));
+    expect(url.searchParams.has("login_hint")).toBe(false);
   });
 
   it("exchanges the code with its verifier and keeps the tokens", async () => {

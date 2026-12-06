@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Role } from "./roles";
 import { SCREENS, visibleScreens } from "./screens";
-import { type Bar, followsLink, shellBar } from "./shellNav";
+import { type Bar, shellBar } from "./shellNav";
 
 /** The bar a viewer of `role` sees on `currentId`, from the real screen list. */
 function bar(role: Role | null, currentId: string): Bar {
@@ -96,20 +96,5 @@ describe("the application bar", () => {
   it("falls back to the public bar when there is no screen on show", () => {
     expect(shellBar([], null, undefined).kind).toBe("public");
     expect(shellBar([], "vecino", undefined).kind).toBe("public");
-  });
-});
-
-describe("followsLink", () => {
-  const sitio = { id: "inicio", label: "Sitio público", leavesRole: true };
-  const ingresar = { id: "ingresar", label: "Ingresar", leavesRole: false };
-
-  it("reloads to leave a development role taken from ?rol=, so the role is really left", () => {
-    expect(followsLink(sitio, true, "?screen=vecino&rol=vecino")).toBe(true);
-  });
-
-  it("switches in place otherwise", () => {
-    expect(followsLink(sitio, true, "?screen=vecino")).toBe(false);
-    expect(followsLink(sitio, false, "?screen=vecino&rol=vecino")).toBe(false);
-    expect(followsLink(ingresar, true, "?screen=inicio&rol=vecino")).toBe(false);
   });
 });
