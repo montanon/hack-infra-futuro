@@ -157,7 +157,11 @@ document row 002 in the private corpus):
   works — but each heading also appears in the chapter's table of contents (dot
   leaders, sometimes wrapped across two lines) and chapter 10 numbers with a trailing
   dot (`10.1.`). Chapter 3 uses unnumbered uppercase headings, so numbering-based
-  splitting degrades there to one block. Annexes ship as ZIPs (ST5: one annex ZIP is
+  splitting degrades there to one block. Known limitation of the keep-last-occurrence
+  rule: a numbered non-heading line later in the body (a table row or list item like
+  `1.2 Capacidad de diseño`) overwrites the real heading and splits the section at
+  the wrong place — check output against section counts when a chapter matters.
+  Annexes ship as ZIPs (ST5: one annex ZIP is
   162 MB) and were not downloaded; they are the most likely source of scanned pages.
 - **Scans happen in filings, not in the DIA body:** the invalidation filing of case
   2143763121 (57 pp) has one fully image-only page; `pdftotext` returns it empty and

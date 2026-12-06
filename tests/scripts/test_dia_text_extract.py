@@ -28,6 +28,17 @@ def test_missing_file_skips_cleanly(tmp_path: Path, capsys: pytest.CaptureFixtur
     assert "skipping (ADR-0014)" in capsys.readouterr().err
 
 
+def test_missing_pdftotext_skips_cleanly(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pdf = tmp_path / "capitulo.pdf"
+    pdf.write_bytes(b"%PDF-1.4\n")
+    monkeypatch.setattr(shutil, "which", lambda _name: None)
+    rc = main([str(pdf)])
+    assert rc == 0
+    assert "pdftotext not installed; skipping" in capsys.readouterr().err
+
+
 def test_sections_carry_start_page_and_ignore_toc() -> None:
     sections = extract_sections(_chapter_text())
     by_id = {s.section_id: s for s in sections}
