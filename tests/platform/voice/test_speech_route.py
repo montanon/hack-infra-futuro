@@ -2,10 +2,11 @@
 authenticator are swapped. No database, no network."""
 
 import json
-import threading
 from collections.abc import Iterator
 
 import anyio
+import anyio.from_thread
+import anyio.lowlevel
 import httpx
 import pytest
 from fastapi import FastAPI
@@ -269,19 +270,15 @@ def test_text_far_over_any_cap_is_refused_by_the_schema(fake: FakeElevenLabs) ->
 # ── A listener who leaves mid-stream ─────────────────────────────────────────────────────
 
 
-class _Stalling(httpx.SyncByteStream):
-    """One chunk, then ElevenLabs stalls until the test lets it go on."""
-
-    def __init__(self, go_on: threading.Event) -> None:
-        self.go_on = go_on
+class _Chunks(httpx.SyncByteStream):
+    """Audio in many small chunks, all ready: more than the listener stays for."""
 
     def __iter__(self) -> Iterator[bytes]:
-        yield b"first"
-        self.go_on.wait(5)
-        yield b"late"
+        for _ in range(50):
+            yield b"chunk"
 
 
-def _leave_after_first_chunk(app: FastAPI, go_on: threading.Event, *, spec_version: str) -> None:
+def _leave_after_first_chunk(app: FastAPI, *, spec_version: str) -> None:
     """Drive the ASGI app: post the request, and leave once the first audio chunk arrives.
     ASGI 2.3 servers report it with an ``http.disconnect`` message; 2.4 ones by failing the send."""
     body = json.dumps(SPEECH).encode()
@@ -310,33 +307,34 @@ def _leave_after_first_chunk(app: FastAPI, go_on: threading.Event, *, spec_versi
                 requested = True
                 return {"type": "http.request", "body": body, "more_body": False}
             await first_chunk.wait()
-            go_on.set()  # let the stalled read return, so the worker thread can finish
             return {"type": "http.disconnect"}
 
         async def send(message: dict[str, object]) -> None:
             if message["type"] == "http.response.body" and message.get("body"):
                 if first_chunk.is_set() and spec_version >= "2.4":
-                    go_on.set()
                     raise OSError("the client went away")
                 first_chunk.set()
+                await anyio.lowlevel.checkpoint()  # let the disconnect be noticed before the next chunk
 
         with anyio.fail_after(10):
             await app(scope, receive, send)  # type: ignore[arg-type]  # plain dicts stand in for ASGI's TypedDicts
 
-    if spec_version >= "2.4":
-        with pytest.raises(ClientDisconnect):
-            anyio.run(run)
-    else:
-        anyio.run(run)
+    # The blocking portal is how TestClient runs the app; it closes its event loop on exit.
+    with anyio.from_thread.start_blocking_portal() as portal:
+        if spec_version >= "2.4":
+            with pytest.raises(ClientDisconnect):
+                portal.call(run)
+        else:
+            portal.call(run)
 
 
 @pytest.mark.parametrize("spec_version", ["2.3", "2.4"])
 def test_a_listener_who_leaves_mid_stream_gives_the_slot_back(spec_version: str) -> None:
-    go_on = threading.Event()
     fake = FakeElevenLabs()
-    fake.then(lambda _: httpx.Response(200, stream=_Stalling(go_on))).then(Reply(content=b"next"))
+    fake.then(lambda _: httpx.Response(200, stream=_Chunks()))
+    fake.then(Reply(content=b"next"))
     r = rig(fake, tts_concurrency=1, slot_timeout_s=0.01)
 
-    _leave_after_first_chunk(voice_app(r.voice), go_on, spec_version=spec_version)
+    _leave_after_first_chunk(voice_app(r.voice), spec_version=spec_version)
 
     assert r.voice.synthesize("Hola", voice_id="v").audio == b"next"  # the only slot is free again
