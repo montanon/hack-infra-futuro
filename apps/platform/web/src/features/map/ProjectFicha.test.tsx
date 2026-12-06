@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { renderWithQuery } from "@hif/web/testing";
@@ -312,7 +312,7 @@ describe("ProjectFicha", () => {
     });
 
     it.each([
-      ["failed", "No pudimos traer el expediente desde el e-SEIA."],
+      ["failed", "No pudimos traer el expediente desde el e-SEIA en este momento."],
       ["blocked", "El e-SEIA pidió una verificación; lo intentaremos más tarde."],
     ] as const)("%s shows its text and Reintentar retries then refetches", async (status, text) => {
       getExpediente.mockClear();
@@ -333,7 +333,7 @@ describe("ProjectFicha", () => {
       getExpediente.mockResolvedValue(withFetch({ status: "failed", error: "boom" }));
       renderFicha();
       expect(
-        await screen.findByText("No pudimos traer el expediente desde el e-SEIA.")
+        await screen.findByText("No pudimos traer el expediente desde el e-SEIA en este momento.")
       ).toBeVisible();
       expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
       expect(screen.getByText("Inicia sesión para pedirlo de nuevo.")).toBeVisible();
@@ -352,6 +352,41 @@ describe("ProjectFicha", () => {
       expect(interval("done")).toBe(false);
       expect(interval("failed")).toBe(false);
       expect(interval("blocked")).toBe(false);
+    });
+
+    describe("a fetch that never finishes (HIF-253)", () => {
+      const STALLED_TEXT = "No pudimos traer el expediente desde el e-SEIA en este momento.";
+
+      it.each(["stalled", "failed"] as const)(
+        "%s stops polling and shows the inventory, not an empty timeline",
+        async (status) => {
+          getExpediente.mockResolvedValue(withFetch({ status }));
+          renderFicha();
+          expect(await screen.findByText(STALLED_TEXT)).toBeVisible();
+          expect(screen.queryByText(/Trayendo el expediente/)).toBeNull();
+          const refetchInterval = expedienteFichaQuery(999).refetchInterval;
+          if (typeof refetchInterval !== "function") throw new Error("interval must be a function");
+          const data = withFetch({ status });
+          expect((refetchInterval as (q: unknown) => unknown)({ state: { data } })).toBe(false);
+        }
+      );
+
+      it("gives up polling after about three minutes of pending", async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        try {
+          getExpediente.mockClear();
+          getExpediente.mockResolvedValue(withFetch({ status: "pending" }));
+          renderFicha();
+          expect(await screen.findByText("Trayendo el expediente desde el e-SEIA…")).toBeVisible();
+          await act(() => vi.advanceTimersByTimeAsync(3 * 60_000 + 5_000));
+          expect(await screen.findByText(STALLED_TEXT)).toBeVisible();
+          const calls = getExpediente.mock.calls.length;
+          await act(() => vi.advanceTimersByTimeAsync(30_000));
+          expect(getExpediente.mock.calls.length).toBe(calls);
+        } finally {
+          vi.useRealTimers();
+        }
+      });
     });
   });
 });
