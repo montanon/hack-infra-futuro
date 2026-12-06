@@ -113,6 +113,6 @@ describe("the mapa tab", () => {
     expect(map.controls).toContain(overlays[0]);
 
     // The double-click similares consulta renders inside the tab, over the same map.
-    expect(await screen.findByLabelText("Tipología (letra)")).toBeInTheDocument();
+    expect(await screen.findByRole("combobox", { name: "Tipología" })).toBeInTheDocument();
   });
 });
