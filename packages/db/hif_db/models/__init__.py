@@ -19,6 +19,7 @@ from hif_db.models.evaluation import (
     Pronouncement,
     PronouncementPas,
 )
+from hif_db.models.geodata import GeoFeature, GeoFeaturePart, GeoLayer, ProjectPart
 from hif_db.models.items import Base, Item
 from hif_db.models.parties import Organization, OrganizationAlias
 from hif_db.models.proceedings import (
@@ -49,6 +50,9 @@ __all__ = [
     "ExpedienteComuna",
     "ExpedienteLink",
     "ExpedientePermit",
+    "GeoFeature",
+    "GeoFeaturePart",
+    "GeoLayer",
     "Holiday",
     "Icsara",
     "ImportRun",
@@ -64,6 +68,7 @@ __all__ = [
     "Proceeding",
     "ProceedingDocument",
     "Project",
+    "ProjectPart",
     "Pronouncement",
     "PronouncementPas",
     "Provincia",
