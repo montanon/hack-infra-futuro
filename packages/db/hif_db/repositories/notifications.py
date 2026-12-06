@@ -5,9 +5,11 @@ already there and changes nothing, so a step can never notify anyone twice.
 """
 
 from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import datetime
 from typing import Any, ClassVar, NoReturn
 
-from sqlalchemy import select
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlmodel import SQLModel, col
 
@@ -95,6 +97,15 @@ class NotificationRepository(_WriteOnce[Notification]):
         return list(self.session.scalars(stmt))
 
 
+@dataclass(frozen=True)
+class DueDelivery:
+    """A claimed delivery, the notice it carries and the user it goes to."""
+
+    delivery: NotificationDelivery
+    notice: Notification
+    user: AppUser
+
+
 class NotificationDeliveryRepository(_WriteOnce[NotificationDelivery]):
     """The outbox. The fan-out adds rows; the delivery worker (HIF-115) claims and settles them."""
 
@@ -104,3 +115,46 @@ class NotificationDeliveryRepository(_WriteOnce[NotificationDelivery]):
     def add_once(self, delivery: NotificationDelivery) -> bool:
         """Queue the delivery unless it is already queued; True if this call queued it."""
         return self._insert_if_missing(delivery)
+
+    # ── the delivery worker (HIF-115) ───────────────────────────────────────────────
+
+    def claim_next_due(self, now: datetime) -> DueDelivery | None:
+        """Lock the oldest pending delivery due by ``now``, with its notice and recipient, for the rest of
+        the caller's transaction. Rows another worker holds are skipped, never waited on (ADR-0028)."""
+        stmt = (
+            select(NotificationDelivery, Notification, AppUser)
+            .join(Notification, col(Notification.id) == col(NotificationDelivery.notification_id))
+            .join(AppUser, col(AppUser.id) == col(Notification.user_id))
+            .where(col(NotificationDelivery.status) == "pending", col(NotificationDelivery.next_attempt_at) <= now)
+            .order_by(col(NotificationDelivery.next_attempt_at), col(NotificationDelivery.id))
+            .limit(1)
+            .with_for_update(skip_locked=True, of=NotificationDelivery)
+        )
+        row = self.session.execute(stmt).first()
+        if row is None:
+            return None
+        delivery, notice, user = row
+        return DueDelivery(delivery=delivery, notice=notice, user=user)
+
+    def mark_sent(self, delivery_id: int, *, at: datetime, attempts: int, provider_message_id: str) -> None:
+        self._settle(delivery_id, status="sent", attempts=attempts, sent_at=at, provider_message_id=provider_message_id)
+
+    def mark_retry(self, delivery_id: int, *, attempts: int, next_attempt_at: datetime, error: str) -> None:
+        self._settle(
+            delivery_id, status="pending", attempts=attempts, next_attempt_at=next_attempt_at, last_error=error
+        )
+
+    def mark_failed(self, delivery_id: int, *, attempts: int, error: str) -> None:
+        self._settle(delivery_id, status="failed", attempts=attempts, last_error=error)
+
+    def mark_skipped(self, delivery_id: int, *, reason: str) -> None:
+        self._settle(delivery_id, status="skipped", last_error=reason)
+
+    def _settle(self, delivery_id: int, **values: Any) -> None:
+        stmt = (
+            update(NotificationDelivery)
+            .where(col(NotificationDelivery.id) == delivery_id)
+            .values(**values, updated_at=func.now())
+        )
+        self.session.execute(stmt)
+        self.session.expire(self.session.get_one(NotificationDelivery, delivery_id))

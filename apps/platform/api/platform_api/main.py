@@ -1,14 +1,38 @@
 """ASGI entry point: ``uv run uvicorn platform_api.main:app --reload --port 8000``."""
 
+import asyncio
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from platform_api.api.routes import router
+from platform_api.services.notifications.settings import get_notify_settings
+from platform_api.services.notifications.worker import delivery_pass, run_worker
 from platform_api.settings import get_settings
 
 
-def create_app() -> FastAPI:
-    app = FastAPI(title="hif-platform", version="0.1.0")
+@asynccontextmanager
+async def _notification_worker(app: FastAPI) -> AsyncGenerator[None]:
+    """Run the delivery worker beside the API while it serves (ADR-0028), when the app enables it."""
+    if not app.state.notify_worker:
+        yield
+        return
+    settings = get_notify_settings()
+    stop = asyncio.Event()
+    task = asyncio.create_task(run_worker(delivery_pass(settings), interval=settings.interval_seconds, stop=stop))
+    try:
+        yield
+    finally:
+        stop.set()
+        await task
+
+
+def create_app(*, worker: bool) -> FastAPI:
+    """``worker``: run the notification delivery worker in the app's lifespan. Tests pass False."""
+    app = FastAPI(title="hif-platform", version="0.1.0", lifespan=_notification_worker)
+    app.state.notify_worker = worker
     app.add_middleware(
         CORSMiddleware,
         allow_origins=get_settings().cors_origins,
@@ -19,4 +43,4 @@ def create_app() -> FastAPI:
     return app
 
 
-app = create_app()
+app = create_app(worker=get_notify_settings().worker_enabled)

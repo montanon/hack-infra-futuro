@@ -12,7 +12,7 @@ from platform_api.main import create_app
 
 @pytest.fixture
 def client(session: Session) -> Iterator[TestClient]:
-    app = create_app()
+    app = create_app(worker=False)
     app.dependency_overrides[get_session] = lambda: session
     with TestClient(app) as c:
         yield c
