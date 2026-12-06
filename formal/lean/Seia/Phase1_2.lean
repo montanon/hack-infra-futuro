@@ -8,7 +8,9 @@ requested and ordered, Ley art. 30 bis), `indigenous_directly_affected`,
 `indigenous_land_nearby`, `within_early_termination_window` (E 40 / D 30 días from admission),
 `icsara_rounds_left` (ordinary: ICSARA + complementario; EIA one more if justified; 25
 septies: D one, E two), `adenda_substantive`, `adenda_deadline_lapsed`, `participation_closed`,
-`reposicion_period_lapsed`. Days are the legal clock's (HIF-10).
+`reposicion_period_lapsed`, `new_round_due` (EIA; DIA only if it had PAC, RSEIA arts. 92, 96),
+`pas_requested` (the filing includes a PAS, RSEIA art. 107). Days are the legal clock's (HIF-10).
+`is_dia` and `is_eia` must come from the filing event in the case's log, not from the caller.
 -/
 namespace Seia
 
@@ -27,7 +29,7 @@ def phase1_2 : List Transition := [
     legalSource := "RSEIA art. 31" },
   -- ICSARA and Adenda: the clock stops while the Adenda is awaited
   { source := .admitted, event := .issueIcsara, actor := .sea, target := .awaitingAdenda,
-    legalSource := "Ley 19.300 arts. 16, 18; RSEIA arts. 38, 50" },
+    legalSource := "RSEIA arts. 38, 50" },
   { source := .adendaReview, event := .issueIcsara, actor := .sea, target := .awaitingAdenda,
     legalSource := "RSEIA arts. 41, 43, 53", guards := ["icsara_rounds_left"] },
   { source := .awaitingAdenda, event := .fileAdenda, actor := .titular, target := .adendaReview,
@@ -38,7 +40,7 @@ def phase1_2 : List Transition := [
   -- a substantive Adenda reopens participation, with the clock stopped
   { source := .adendaReview, event := .openNewParticipationRound, actor := .sea,
     target := .newParticipationRound, legalSource := "Ley 19.300 arts. 29, 30 bis; RSEIA arts. 92, 96",
-    guards := ["adenda_substantive"] },
+    guards := ["adenda_substantive", "new_round_due"] },
   { source := .newParticipationRound, event := .closeNewParticipationRound, actor := .sea,
     target := .adendaReview, legalSource := "RSEIA arts. 92, 96" },
   -- the ICE (phase 3 continues from it)
@@ -52,8 +54,10 @@ def phase1_2 : List Transition := [
     guards := ["within_early_termination_window"] },
   { source := .earlyTerminated, event := .fileReposicion, actor := .titular,
     target := .reposicionPending, legalSource := "Ley 19.300 arts. 15 bis, 18 bis" },
+  -- The corpus gives the reposición period, not who records that the termination is firm.
   { source := .earlyTerminated, event := .terminationFirm, actor := .sea, target := .returned,
-    legalSource := "Ley 19.300 arts. 15 bis, 18 bis", guards := ["reposicion_period_lapsed"] },
+    legalSource := "Ley 19.300 arts. 15 bis, 18 bis", guards := ["reposicion_period_lapsed"],
+    inferred := true },
   { source := .reposicionPending, event := .upholdReposicion, actor := .sea, target := .admitted,
     legalSource := "Ley 19.300 arts. 15 bis, 18 bis" },
   { source := .reposicionPending, event := .rejectReposicion, actor := .sea, target := .returned,
@@ -72,7 +76,7 @@ def phase1_2 : List Transition := [
   stays evaluating .publishRadioNotices .titular "Ley 19.300 art. 30 ter" ++
   -- agency reports and the SMA notice of each PAS request
   stays [.admitted, .adendaReview] .agencyReport .oaeca "Ley 19.300 arts. 8, 9 ter; RSEIA art. 107" ++
-  stays ([.filed] ++ evaluating) .notifySmaOfPas .oaeca "RSEIA art. 109; Ley 19.300 art. 24" ++
+  stays ([.filed] ++ evaluating) .notifySmaOfPas .oaeca "RSEIA art. 109; Ley 19.300 art. 24" ["pas_requested"] ++
   -- participation, first rounds (new rounds above)
   stays [.admitted] .requestPac .citizen "Ley 19.300 art. 30 bis; RSEIA art. 94" ["is_dia"] ++
   stays [.admitted] .openPac .sea "Ley 19.300 arts. 29, 30 bis; RSEIA arts. 90, 94" ["pac_due"] ++

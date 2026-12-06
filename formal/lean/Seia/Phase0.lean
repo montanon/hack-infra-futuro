@@ -4,7 +4,7 @@ import Seia.Kernel
 namespace Seia
 
 /-- States from which an authority can send a project into the SEIA. -/
-def notYetFiled : List State := [.idea, .notRequired, .outsideSeia]
+def notYetFiled : List State := [.idea, .pertinenciaRequested, .notRequired, .outsideSeia]
 
 /-- An authority sends the project in from any state before filing. -/
 def sentIn (e : Event) (a : Actor) (src : String) (inferred := false) : List Transition :=
@@ -34,7 +34,9 @@ def phase0 : List Transition := [
     legalSource := "Ley 19.300 art. 11; RSEIA arts. 18, 107" }
 ] ++
   sentIn .smaRequiresEntry .sma "LOSMA art. 3 i-k" ++
-  sentIn .complianceProgrammeSendsIn .sma "LOSMA art. 42" ++
+  -- The corpus names this route (process-map.md, phase 0) without an article for the route;
+  -- LOSMA art. 42 is the compliance programme itself.
+  sentIn .complianceProgrammeSendsIn .sma "LOSMA art. 42 (compliance programme)" (inferred := true) ++
   -- The corpus names a court ruling as a route in (process-map.md) but cites no article.
   sentIn .courtOrdersEntry .court "court ruling (process-map.md, phase 0)" (inferred := true)
 

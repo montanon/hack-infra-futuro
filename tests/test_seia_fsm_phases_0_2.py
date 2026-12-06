@@ -58,7 +58,7 @@ def test_an_eia_after_pertinencia_survives_early_termination_on_reposicion() -> 
 
 
 def test_a_substantive_adenda_reopens_participation_with_the_clock_stopped() -> None:
-    facts = frozenset({"adenda_substantive"})
+    facts = frozenset({"adenda_substantive", "new_round_due"})
     state = fsm.transition(S.ADENDA_REVIEW, E.OPEN_NEW_PARTICIPATION_ROUND, A.SEA, facts)
 
     assert state is S.NEW_PARTICIPATION_ROUND
@@ -172,4 +172,4 @@ def test_a_step_whose_case_facts_do_not_hold_is_rejected_naming_them(
 
 def test_rows_resting_on_inferred_facts_are_flagged() -> None:
     inferred = {row.event for row in fsm.TABLE if row.inferred}
-    assert inferred == {E.COURT_ORDERS_ENTRY, E.PUBLISH_DIA_LIST}
+    assert inferred == {E.COMPLIANCE_PROGRAMME_SENDS_IN, E.COURT_ORDERS_ENTRY, E.TERMINATION_FIRM, E.PUBLISH_DIA_LIST}

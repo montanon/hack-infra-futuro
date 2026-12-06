@@ -1,4 +1,4 @@
-# GENERATED from formal/lean (sha256 1ead9d6335febbc389521ffe3f947cc0d92ef470cd1ce839051cea1ec185cd1a) by scripts/gen_fsm.py.
+# GENERATED from formal/lean (sha256 654cf786919d0913b8105aab2964d3b4d8f2b2cffec0f68355225f16f9c3eda5) by scripts/gen_fsm.py.
 # Do not edit: change the Lean table and run `make gen-fsm` (ADR-0016).
 """The SEIA workflow kernel, generated from the Lean transition table (ADR-0016)."""
 
@@ -178,34 +178,67 @@ TABLE: tuple[Transition, ...] = (
     ),
     Transition(State.IDEA, Event.SMA_REQUIRES_ENTRY, Actor.SMA, State.TO_BE_FILED, "LOSMA art. 3 i-k", (), False),
     Transition(
+        State.PERTINENCIA_REQUESTED,
+        Event.SMA_REQUIRES_ENTRY,
+        Actor.SMA,
+        State.TO_BE_FILED,
+        "LOSMA art. 3 i-k",
+        (),
+        False,
+    ),
+    Transition(
         State.NOT_REQUIRED, Event.SMA_REQUIRES_ENTRY, Actor.SMA, State.TO_BE_FILED, "LOSMA art. 3 i-k", (), False
     ),
     Transition(
         State.OUTSIDE_SEIA, Event.SMA_REQUIRES_ENTRY, Actor.SMA, State.TO_BE_FILED, "LOSMA art. 3 i-k", (), False
     ),
     Transition(
-        State.IDEA, Event.COMPLIANCE_PROGRAMME_SENDS_IN, Actor.SMA, State.TO_BE_FILED, "LOSMA art. 42", (), False
+        State.IDEA,
+        Event.COMPLIANCE_PROGRAMME_SENDS_IN,
+        Actor.SMA,
+        State.TO_BE_FILED,
+        "LOSMA art. 42 (compliance programme)",
+        (),
+        True,
+    ),
+    Transition(
+        State.PERTINENCIA_REQUESTED,
+        Event.COMPLIANCE_PROGRAMME_SENDS_IN,
+        Actor.SMA,
+        State.TO_BE_FILED,
+        "LOSMA art. 42 (compliance programme)",
+        (),
+        True,
     ),
     Transition(
         State.NOT_REQUIRED,
         Event.COMPLIANCE_PROGRAMME_SENDS_IN,
         Actor.SMA,
         State.TO_BE_FILED,
-        "LOSMA art. 42",
+        "LOSMA art. 42 (compliance programme)",
         (),
-        False,
+        True,
     ),
     Transition(
         State.OUTSIDE_SEIA,
         Event.COMPLIANCE_PROGRAMME_SENDS_IN,
         Actor.SMA,
         State.TO_BE_FILED,
-        "LOSMA art. 42",
+        "LOSMA art. 42 (compliance programme)",
         (),
-        False,
+        True,
     ),
     Transition(
         State.IDEA,
+        Event.COURT_ORDERS_ENTRY,
+        Actor.COURT,
+        State.TO_BE_FILED,
+        "court ruling (process-map.md, phase 0)",
+        (),
+        True,
+    ),
+    Transition(
+        State.PERTINENCIA_REQUESTED,
         Event.COURT_ORDERS_ENTRY,
         Actor.COURT,
         State.TO_BE_FILED,
@@ -233,15 +266,7 @@ TABLE: tuple[Transition, ...] = (
     ),
     Transition(State.FILED, Event.ADMIT, Actor.SEA, State.ADMITTED, "RSEIA art. 31", (), False),
     Transition(State.FILED, Event.DECLARE_INADMISSIBLE, Actor.SEA, State.INADMISSIBLE, "RSEIA art. 31", (), False),
-    Transition(
-        State.ADMITTED,
-        Event.ISSUE_ICSARA,
-        Actor.SEA,
-        State.AWAITING_ADENDA,
-        "Ley 19.300 arts. 16, 18; RSEIA arts. 38, 50",
-        (),
-        False,
-    ),
+    Transition(State.ADMITTED, Event.ISSUE_ICSARA, Actor.SEA, State.AWAITING_ADENDA, "RSEIA arts. 38, 50", (), False),
     Transition(
         State.ADENDA_REVIEW,
         Event.ISSUE_ICSARA,
@@ -275,7 +300,7 @@ TABLE: tuple[Transition, ...] = (
         Actor.SEA,
         State.NEW_PARTICIPATION_ROUND,
         "Ley 19.300 arts. 29, 30 bis; RSEIA arts. 92, 96",
-        ("adenda_substantive",),
+        ("adenda_substantive", "new_round_due"),
         False,
     ),
     Transition(
@@ -330,7 +355,7 @@ TABLE: tuple[Transition, ...] = (
         State.RETURNED,
         "Ley 19.300 arts. 15 bis, 18 bis",
         ("reposicion_period_lapsed",),
-        False,
+        True,
     ),
     Transition(
         State.REPOSICION_PENDING,
@@ -480,7 +505,13 @@ TABLE: tuple[Transition, ...] = (
         False,
     ),
     Transition(
-        State.FILED, Event.NOTIFY_SMA_OF_PAS, Actor.OAECA, State.FILED, "RSEIA art. 109; Ley 19.300 art. 24", (), False
+        State.FILED,
+        Event.NOTIFY_SMA_OF_PAS,
+        Actor.OAECA,
+        State.FILED,
+        "RSEIA art. 109; Ley 19.300 art. 24",
+        ("pas_requested",),
+        False,
     ),
     Transition(
         State.ADMITTED,
@@ -488,7 +519,7 @@ TABLE: tuple[Transition, ...] = (
         Actor.OAECA,
         State.ADMITTED,
         "RSEIA art. 109; Ley 19.300 art. 24",
-        (),
+        ("pas_requested",),
         False,
     ),
     Transition(
@@ -497,7 +528,7 @@ TABLE: tuple[Transition, ...] = (
         Actor.OAECA,
         State.AWAITING_ADENDA,
         "RSEIA art. 109; Ley 19.300 art. 24",
-        (),
+        ("pas_requested",),
         False,
     ),
     Transition(
@@ -506,7 +537,7 @@ TABLE: tuple[Transition, ...] = (
         Actor.OAECA,
         State.ADENDA_REVIEW,
         "RSEIA art. 109; Ley 19.300 art. 24",
-        (),
+        ("pas_requested",),
         False,
     ),
     Transition(
@@ -515,7 +546,7 @@ TABLE: tuple[Transition, ...] = (
         Actor.OAECA,
         State.NEW_PARTICIPATION_ROUND,
         "RSEIA art. 109; Ley 19.300 art. 24",
-        (),
+        ("pas_requested",),
         False,
     ),
     Transition(

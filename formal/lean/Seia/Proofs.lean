@@ -2,9 +2,13 @@ import Seia.Table
 
 /-! # Properties of the table (ADR-0016)
 
-Every theorem quantifies over the whole table, inferred rows included, so none of them relies
-on an inferred row being right; `inferred_rows` lists those rows so a change shows up here. -/
+Safety theorems (determinism, authorisation, guards, the clock) hold over the whole table,
+inferred rows included. Liveness theorems (progress, reachability) are proved over `certain`,
+the rows that rest on no inferred fact, so none depends on one. `inferred_rows` lists them. -/
 namespace Seia
+
+/-- The rows resting on no inferred fact. -/
+def certain : List Transition := table.filter (!·.inferred)
 
 /-- Each (state, event, actor) has at most one row, so a step is deterministic. -/
 theorem table_deterministic :
@@ -28,15 +32,19 @@ theorem dia_needs_no_art_11_effect :
 /-- Every row cites a legal source. -/
 theorem every_row_cites_a_source : table.all (fun t => t.legalSource != "") = true := by decide
 
-/-- Progress (phases 0-2): every state of these phases that is not terminal has a row that
-moves the case to another state. The ICE belongs to phase 3, which continues from it. -/
+/-- Progress (phases 0-2): every state of these phases that is not terminal has a certain row,
+other than withdrawal, that moves the case to another state. The ICE belongs to phase 3. -/
 theorem progress_phases_0_2 :
     (State.all.filter (fun s => s.phase ≤ 2)).all
-      (fun s => s.terminal || table.any (fun t => t.source == s && t.target != s)) = true := by
+      (fun s => s.terminal || certain.any (fun t => t.source == s && t.target != s && t.event != .withdraw)) = true := by
   decide
 
-/-- The ICE can be reached from a project idea (guards aside). -/
-theorem ice_reachable_from_idea : (reach table 12 [.idea]).contains .iceIssued = true := by decide
+/-- From every non-terminal state of phases 0-2, the ICE is reachable through certain rows
+without withdrawing (guards aside): no state is a trap. -/
+theorem ice_reachable_from_every_open_state :
+    (State.all.filter (fun s => s.phase ≤ 2 && !s.terminal)).all
+      (fun s => (reach (certain.filter (·.event != .withdraw)) 16 [s]).contains .iceIssued) = true := by
+  decide
 
 /-- Terminal states have no row out. -/
 theorem terminal_states_are_dead_ends : table.all (fun t => !t.source.terminal) = true := by decide
@@ -59,10 +67,11 @@ theorem clock_stops_only_by_the_sea :
       ((t.event == .issueIcsara || t.event == .openNewParticipationRound) && t.actor == .sea)) = true := by
   decide
 
-/-- The rows resting on inferred facts: a court ruling sending a project in, and who publishes
-the monthly DIA list. -/
+/-- The rows resting on inferred facts: the compliance-programme and court routes in, who
+records that an early termination is firm, and who publishes the monthly DIA list. -/
 theorem inferred_rows :
-    ((table.filter (·.inferred)).map (·.event)).eraseDups = [.courtOrdersEntry, .publishDiaList] := by
+    ((table.filter (·.inferred)).map (·.event)).eraseDups =
+      [.complianceProgrammeSendsIn, .courtOrdersEntry, .terminationFirm, .publishDiaList] := by
   decide
 
 end Seia
