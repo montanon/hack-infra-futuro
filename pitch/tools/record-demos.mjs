@@ -1,4 +1,4 @@
-// Records the demo clips of scene 7 from the running platform (nothing is mocked): four short
+// Records the demo clips of scene 7 from the running platform (nothing is mocked): five short
 // videos of the real web app against a demo database, converted to webm and mp4, and the manifest
 // the scene reads (demos/manifest.js).
 //
@@ -7,12 +7,14 @@
 // Usage:
 //   node record-demos.mjs --case <N> [--web http://localhost:5173] [--only mapa,titular,...]
 // The clips take the case forward (ICSARA, one answer, the Adenda, PAC closed, ICE issued), so
-// run it on a fresh simulation each time. ffmpeg must be on the PATH.
+// run it on a fresh simulation each time. ffmpeg must be on the PATH. With --only, the manifest keeps
+// the clips not recorded this time. For the ICSARA text, the simulation needs the private submodule
+// (or the export of scripts.seia_replay.observation_text, named by HIF_ICSARA_TEXT).
 //
 // Two recording aids, neither a feature of the app: a drawn cursor (headless video shows none) and
 // the map camera driven through maplibre's own flyTo (a person would drag and zoom instead).
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,7 +27,7 @@ const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : dflt; };
 const caseId = Number(opt("--case"));
 const web = opt("--web", "http://localhost:5173").replace(/\/$/, "");
-const only = opt("--only", "mapa,titular,observaciones,evaluador").split(",");
+const only = (opt("--only", "") || "").split(",").filter(Boolean);
 if (!Number.isInteger(caseId) || caseId <= 0) {
   console.error("Falta --case <N> (el caso que imprime `make demo-reset CASE=kimal`)");
   process.exit(2);
@@ -56,6 +58,14 @@ const CLIPS = [
     caption_es: "El ICE espera el cierre de la participación.",
     prep: fileAdenda,
     run: recordEvaluador,
+  },
+  {
+    // HIF-246: the agent's pre-filing review replays one recorded model run (its screen says so);
+    // nothing here calls a model.
+    id: "revision", title_es: "Revisión con el agente",
+    caption_es: "Revisa tu DIA con precedentes del SEA.",
+    viewport: { width: 1024, height: 576 },
+    run: recordRevision,
   },
 ];
 
@@ -105,7 +115,8 @@ async function move(page, label) {
 // One clip: a fresh context recording video; `run` returns when the clip's last frame is on
 // screen. The lead-in (page load) is cut off by ffmpeg.
 async function record(browser, clip, tmp) {
-  const context = await browser.newContext({ viewport: SIZE, deviceScaleFactor: 1, recordVideo: { dir: tmp, size: SIZE } });
+  // A clip with `viewport` smaller than SIZE is scaled up to the video: its text reads larger.
+  const context = await browser.newContext({ viewport: clip.viewport || SIZE, deviceScaleFactor: 1, recordVideo: { dir: tmp, size: SIZE } });
   await context.addInitScript(CURSOR);
   context.setDefaultTimeout(25000);
   const page = await context.newPage();
@@ -167,7 +178,12 @@ async function recordMapa(page, start) {
   await page.mouse.click(canvas.x + pt.x, canvas.y + pt.y);
   await page.getByText("Ficha del proyecto", { exact: false }).first().waitFor();
   await page.getByText(KIMAL.name).first().waitFor();
-  await page.waitForTimeout(3500);
+  await page.waitForTimeout(1200);
+  // Pull back with the card open, to a regional view (Calama, Tocopilla, Antofagasta), not bare desert;
+  // the centre sits south of Kimal so its point stays above the card.
+  await page.evaluate((c) => { window.__recMap.easeTo({ center: [c[0] - 0.3, c[1] - 1.4], zoom: 7.3, pitch: 25, duration: 2400, essential: true }); }, KIMAL.lnglat);
+  await page.waitForFunction(() => !window.__recMap.isMoving(), null, { timeout: 20000 });
+  await page.waitForTimeout(2200);
 }
 
 async function openKimal(page) {
@@ -207,14 +223,40 @@ async function recordObservaciones(page, start) {
   await page.waitForTimeout(800);
   await scrollTo(page, page.getByText(/^ICSARA N° 1/).first(), "start");
   await page.waitForTimeout(1500);
-  const box = page.getByRole("textbox", { name: /Tu respuesta a la observación/ }).first();
-  await scrollTo(page, box, "center");
-  await click(page, box);
-  await box.pressSequentially("Respondemos en la Adenda, Anexo 1: obras temporales y cronograma por tramo.", { delay: 28 });
-  await page.getByText("Guardado").first().waitFor({ timeout: 15000 });
-  await page.waitForTimeout(600);
-  await scrollTo(page, page.getByText(/Respondiste 1 de \d+/).first(), "center");
+  // The first observation: the SEA's own text, then the titular's answer under it.
+  const heading = page.getByText(/^Observación \d+$/).first();
+  await scrollTo(page, heading, "start");
+  await page.evaluate(() => window.scrollBy({ top: -70, behavior: "smooth" }));
   await page.waitForTimeout(2200);
+  const box = page.getByRole("textbox", { name: /Tu respuesta a la observación/ }).first();
+  await click(page, box);
+  await box.pressSequentially("En la Adenda, Anexo 1-10, incorporamos el umbral de escorrentía de la estructura 50.", { delay: 26 });
+  await page.getByText("Guardado").first().waitFor({ timeout: 15000 });
+  await page.waitForTimeout(2200);
+}
+
+async function recordRevision(page, start) {
+  await page.goto(`${web}/?screen=nuevo-ingreso&rol=titular`);
+  const review = page.getByRole("button", { name: "Revisar con el agente" });
+  await review.waitFor();
+  await page.waitForTimeout(1000);
+  start();
+  await page.waitForTimeout(800);
+  await click(page, review);
+  // The agent works down the chapters (the screen scrolls itself); let it reach the first findings.
+  await page.getByText(/^Observación del agente/i).first().waitFor({ timeout: 30000 });
+  await page.waitForTimeout(3800);
+  // The result: the blind test against ST5's real ICSARA.
+  await click(page, page.getByRole("link", { name: "Prueba ciega" }).or(page.getByRole("button", { name: "Prueba ciega" })).first());
+  const skip = page.getByRole("button", { name: "Saltar al resultado" });
+  await skip.waitFor();
+  await page.waitForTimeout(900);
+  await click(page, skip);
+  const result = page.getByText(/\d+ de 125/).first();
+  await result.waitFor();
+  await page.waitForTimeout(1200);
+  await scrollTo(page, result, "center");
+  await page.waitForTimeout(2500);
 }
 
 async function recordEvaluador(page, start) {
@@ -290,7 +332,7 @@ const browser = await chromium.launch({ channel: "chrome", headless: true });
 const done = [];
 try {
   for (const clip of CLIPS) {
-    if (!only.includes(clip.id)) continue;
+    if (only.length && !only.includes(clip.id)) continue;
     if (clip.prep) await clip.prep(browser);
     const r = await record(browser, clip, tmp);
     if (r.errors.length) console.warn(`${clip.id}: errores en la página:\n  ` + r.errors.join("\n  "));
@@ -301,12 +343,14 @@ try {
   await browser.close();
   rmSync(tmp, { recursive: true, force: true });
 }
-if (done.length === CLIPS.length) {
-  writeFileSync(join(demos, "manifest.js"),
-    "/* Generated by tools/record-demos.mjs from the running platform (no mock). Re-record:\n" +
-    "   see pitch/README.md. Each clip: demos/<clip>.webm and .mp4. */\n" +
-    "Pitch.demos = " + JSON.stringify({ version: 1, scenes: done }, null, 2) + ";\n");
-  console.log("manifest.js escrito");
-} else {
-  console.log("manifest.js no se tocó (se grabó solo " + done.map((d) => d.id).join(", ") + ")");
-}
+// The manifest keeps the clips not recorded this time (--only), in CLIPS order.
+const file = join(demos, "manifest.js");
+const old = existsSync(file) ? readFileSync(file, "utf8") : "";
+const kept = old.includes("Pitch.demos = ") ? JSON.parse(old.slice(old.indexOf("Pitch.demos = ") + 14).replace(/;\s*$/, "")).scenes : [];
+const byId = Object.fromEntries([...kept, ...done].map((c) => [c.id, c]));
+const scenes = CLIPS.map((c) => byId[c.id]).filter(Boolean);
+writeFileSync(file,
+  "/* Generated by tools/record-demos.mjs from the running platform (no mock). Re-record:\n" +
+  "   see pitch/README.md. Each clip: demos/<clip>.webm and .mp4. */\n" +
+  "Pitch.demos = " + JSON.stringify({ version: 1, scenes }, null, 2) + ";\n");
+console.log("manifest.js: " + scenes.map((c) => c.id).join(", "));
