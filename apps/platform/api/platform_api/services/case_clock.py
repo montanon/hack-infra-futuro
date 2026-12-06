@@ -1,5 +1,4 @@
-"""The live clock (HIF-215): fires the clock steps whose period has run out, on the cases the platform
-runs. The worker calls ``sweep`` once an hour (``notifications/worker.py``).
+"""The live clock (HIF-215): fires the clock steps whose period has run out, on live cases. The worker calls ``sweep`` once an hour (``notifications/worker.py``).
 
 Each clock step's idempotency key names the step that started its period, so a second sweep, or two workers
 sweeping at once, take it once (``cases.apply_event``). The step's legal time is the first moment of
@@ -19,14 +18,16 @@ from platform_api.services import seia_fsm_gen as fsm
 
 log = logging.getLogger(__name__)
 
-PLATFORM_MODES = ("live", "simulation")
+# Live cases only. A simulation replays real dates (a fork retaken at a 2023 RCA): swept, it would become
+# firm on its own within the hour, mid-demo. Simulations get a clock of their own later (HIF-215).
+CLOCK_MODES = ("live",)
 
 
 def sweep(session: Session, *, today: date) -> int:
     """Fire every clock step due on ``today`` (its period's last day has passed); the number fired."""
     fired = 0
     ids = session.scalars(
-        select(col(SeiaCase.id)).where(col(SeiaCase.mode).in_(PLATFORM_MODES)).order_by(col(SeiaCase.id))
+        select(col(SeiaCase.id)).where(col(SeiaCase.mode).in_(CLOCK_MODES)).order_by(col(SeiaCase.id))
     )
     for case_id in list(ids):
         case = cases.get_case(session, case_id)

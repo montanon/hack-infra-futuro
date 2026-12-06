@@ -28,7 +28,7 @@ AT = datetime.combine(ISSUED, time(15), tzinfo=UTC)  # 12:00 in Chile, the same 
 LAST_DAY = fsm.add_dias_habiles(ISSUED, 30)
 
 
-def _case(session: Session, *, state: fsm.State, facts: set[str], mode: str = "simulation") -> SeiaCase:
+def _case(session: Session, *, state: fsm.State, facts: set[str], mode: str = "live") -> SeiaCase:
     project = Project(key=f"seia:clock-{state.value}-{mode}-{len(facts)}", name="Synthetic")
     session.add(project)
     session.flush()
@@ -38,7 +38,7 @@ def _case(session: Session, *, state: fsm.State, facts: set[str], mode: str = "s
     return cases.open_case(session, expediente_id=expediente.id, mode=mode, state=state, facts=facts)
 
 
-def _rca(session: Session, *, mode: str = "simulation") -> SeiaCase:
+def _rca(session: Session, *, mode: str = "live") -> SeiaCase:
     case = _case(session, state=S.ICE_ISSUED, facts={"is_eia"}, mode=mode)
     cases.apply_event(session, case.id, E.QUALIFY_FAVOURABLY, A.SEA, idempotency_key="rca", occurred_at=AT)
     return case
@@ -70,8 +70,11 @@ def test_a_second_sweep_fires_nothing_again(session: Session) -> None:
     assert cases.get_case(session, case.id).version == version
 
 
-def test_the_clock_leaves_a_replay_to_its_record(session: Session) -> None:
-    case = _rca(session, mode="replay")
+@pytest.mark.parametrize("mode", ["replay", "simulation"])
+def test_the_clock_runs_on_live_cases_only(session: Session, mode: str) -> None:
+    # A replay is the SEIA's record; a simulation (a fork retaken at a 2023 RCA) must not become firm on
+    # its own mid-demo. Live cases only, until simulations get their own clock (HIF-215).
+    case = _rca(session, mode=mode)
 
     case_clock.sweep(session, today=fsm.add_dias_habiles(LAST_DAY, 1))
 
