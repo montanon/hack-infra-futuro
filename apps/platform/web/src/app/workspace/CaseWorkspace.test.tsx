@@ -49,6 +49,22 @@ beforeEach(() => {
 });
 
 describe("CaseWorkspace", () => {
+  it("asks each role's own source for its list, so a role switch never reuses another role's list", async () => {
+    serve();
+    const titular = { ...source, listCases: vi.fn(() => Promise.resolve(SUMMARIES.slice(0, 1))) };
+    const vecino = { ...source, listCases: vi.fn(() => Promise.resolve(SUMMARIES)) };
+    renderWithQuery(
+      <ToastProvider>
+        <CaseWorkspace role="titular" source={titular} />
+        <CaseWorkspace role="vecino" source={vecino} />
+      </ToastProvider>
+    );
+    await waitFor(() => {
+      expect(titular.listCases).toHaveBeenCalled();
+      expect(vecino.listCases).toHaveBeenCalled();
+    });
+  });
+
   it("lists up to 100 cases with mode, fork point, stage, deadline and the next move", async () => {
     serve();
     show();

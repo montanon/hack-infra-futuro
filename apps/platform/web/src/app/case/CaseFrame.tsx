@@ -1,6 +1,5 @@
 import { QueryView } from "@hif/web/query";
 import {
-  Badge,
   Card,
   Notice,
   PageHeader,
@@ -15,10 +14,11 @@ import type { ReactNode } from "react";
 import type { Case, Project } from "@/api/client";
 import type { ParticipationWindow } from "@/api/participation";
 
-import { caseKind, KIND_BADGE, nextDeadline, simulationLabel } from "./caseFacts";
+import { caseKind, nextDeadline, simulationLabel } from "./caseFacts";
 import { useCaseFrameData, type CaseFrameLoaders } from "./data";
-import { ProcessRibbon } from "./ProcessRibbon";
-import { ProjectCard } from "./ProjectCard";
+import { fichaOf, FOOTER } from "./ficha";
+import { ProjectRail, SourceLink } from "./ProjectFacts";
+import { FichaChips, WhereItStands } from "./WhereItStands";
 
 export const READ_ONLY_BANNER = "Este es el expediente real, tal como ocurrió. Solo lectura.";
 
@@ -36,6 +36,8 @@ interface FrameParts {
   deadlines?: ReactNode;
   /** A line under the ribbon's current stage. */
   ribbonNote?: ReactNode;
+  /** The day "días en evaluación" counts to while the case is open; now by default. */
+  today?: Date;
 }
 
 interface CaseFrameProps extends FrameParts {
@@ -76,36 +78,54 @@ function Deadlines({
 type HeaderProps = Pick<FrameParts, "breadcrumb" | "context" | "follow" | "actions"> & {
   caseData: Case;
   title: ReactNode;
+  project: Project | null;
+  expedienteName: string | null;
 };
 
-/** The header: the badge, the simulation's label and the role's context under the h1. */
-function FrameHeader({ caseData, title, breadcrumb = [], context, follow, actions }: HeaderProps) {
+/** The chips, then the name, then titular, investment and source, the simulation's label and the role's context. */
+function FrameHeader({
+  caseData,
+  title,
+  project,
+  expedienteName,
+  breadcrumb = [],
+  context,
+  follow,
+  actions,
+}: HeaderProps) {
   const kind = caseKind(caseData.mode);
-  const line = [simulationLabel(caseData), context].filter((p) => p !== null && p !== undefined);
+  const ficha = fichaOf(project, caseData.history, expedienteName);
+  const line = [
+    ficha.titular,
+    ficha.investment === null ? null : `Inversión ${ficha.investment}`,
+    ficha.url === null ? null : <SourceLink url={ficha.url} />,
+    simulationLabel(caseData),
+    context,
+  ].filter((p) => p !== null && p !== undefined);
   return (
-    <PageHeader
-      title={title}
-      breadcrumb={breadcrumb}
-      context={
-        <>
-          {kind !== null && (
-            <Badge tone={kind === "real" ? "info" : "warning"}>{KIND_BADGE[kind]}</Badge>
-          )}
-          {line.map((part, i) => (
-            <span key={i}>
-              {i > 0 || kind !== null ? " · " : ""}
-              {part}
-            </span>
-          ))}
-        </>
-      }
-      actions={
-        <>
-          {kind !== "real" && follow}
-          {actions}
-        </>
-      }
-    />
+    <Stack gap={2}>
+      <FichaChips caseData={caseData} project={project} expedienteName={expedienteName} />
+      <PageHeader
+        title={title}
+        breadcrumb={breadcrumb}
+        context={
+          line.length === 0
+            ? undefined
+            : line.map((part, i) => (
+                <span key={i}>
+                  {i > 0 ? " · " : ""}
+                  {part}
+                </span>
+              ))
+        }
+        actions={
+          <>
+            {kind !== "real" && follow}
+            {actions}
+          </>
+        }
+      />
+    </Stack>
   );
 }
 
@@ -123,6 +143,7 @@ export function CaseFrame({
   expedienteName = null,
   windows = [],
   documents,
+  today = new Date(),
   children,
   ...header
 }: CaseFrameProps) {
@@ -131,17 +152,25 @@ export function CaseFrame({
       <FrameHeader
         {...header}
         caseData={caseData}
+        project={project}
+        expedienteName={expedienteName}
         title={title ?? project?.name ?? `Caso #${String(caseData.id)}`}
       />
       {caseData.mode === "replay" && <Notice tone="info" title={READ_ONLY_BANNER} />}
-      <ProcessRibbon state={caseData.state} history={caseData.history} note={ribbonNote} />
+      <WhereItStands
+        caseData={caseData}
+        project={project}
+        expedienteName={expedienteName}
+        note={ribbonNote}
+        today={today}
+      />
       <TwoColumn
         main={children}
         rail={
           <Stack gap={4}>
             <Deadlines windows={windows} more={deadlines} />
             {project !== null && (
-              <ProjectCard
+              <ProjectRail
                 project={project}
                 history={caseData.history}
                 expedienteName={expedienteName}
@@ -151,6 +180,11 @@ export function CaseFrame({
           </Stack>
         }
       />
+      <footer>
+        <Text size="sm" tone="muted">
+          {FOOTER}
+        </Text>
+      </footer>
     </Stack>
   );
 }
