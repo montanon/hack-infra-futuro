@@ -22,6 +22,8 @@
 | [0017](0017-host-on-ecs-fargate-with-postgres-on-efs.md) | Host the apps on ECS Fargate with PostgreSQL on EFS | Proposed |
 | [0018](0018-verified-seia-workflow-kernel.md) | Run every SEIA case through one Lean-verified state machine, with the Python generated from Lean | Accepted |
 | [0019](0019-commit-the-public-seia-snapshot-as-seed-data.md) | Commit the public SEIA snapshot as seed data in this repository | Proposed |
+| [0020](0020-shared-data-model-sqlmodel-repositories.md) | Model the platform's data as SQLModel tables per scope, behind repositories and one sync DatabaseService | Proposed |
+| [0021](0021-shared-frontend-foundation.md) | Share one frontend foundation between the web apps, and keep each app's src/ in levels | Proposed |
 | [0022](0022-run-only-the-platform-app-park-citizen.md) | Run only the platform app; park the citizen app in archive/citizen | Accepted |
 <!-- adr-index:end -->
 

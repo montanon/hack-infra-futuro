@@ -1,0 +1,5 @@
+/* The whole look of a web app, imported once from its main.tsx: `import "@hif/web/styles.css"`. */
+@import "@fontsource-variable/inter";
+@import "./tokens.css";
+@import "./base.css";
+@import "./ui.css";

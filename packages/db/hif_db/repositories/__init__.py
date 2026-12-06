@@ -1,0 +1,44 @@
+"""Data access, one repository per table on ``BaseRepository``. Repositories take a session and return
+ORM objects; they never commit (the caller's ``DatabaseService.transaction()`` does) and hold no HTTP types.
+
+The starter ``items`` functions stay importable from here until the items example is dropped.
+"""
+
+from hif_db.repositories.items import add_item, list_items
+from hif_db.repositories.parties import OrganizationAliasRepository, OrganizationRepository
+from hif_db.repositories.project import (
+    ExpedienteComunaRepository,
+    ExpedienteFilter,
+    ExpedienteLinkRepository,
+    ExpedienteRepository,
+    ProjectRepository,
+    TypologyRepository,
+)
+from hif_db.repositories.provenance import (
+    DataSourceRepository,
+    ImportRunRepository,
+    SourceRecordEntityRepository,
+    SourceRecordRepository,
+)
+from hif_db.repositories.territory import ComunaAliasRepository, ComunaRepository, HolidayRepository, RegionRepository
+
+__all__ = [
+    "ComunaAliasRepository",
+    "ComunaRepository",
+    "DataSourceRepository",
+    "ExpedienteComunaRepository",
+    "ExpedienteFilter",
+    "ExpedienteLinkRepository",
+    "ExpedienteRepository",
+    "HolidayRepository",
+    "ImportRunRepository",
+    "OrganizationAliasRepository",
+    "OrganizationRepository",
+    "ProjectRepository",
+    "RegionRepository",
+    "SourceRecordEntityRepository",
+    "SourceRecordRepository",
+    "TypologyRepository",
+    "add_item",
+    "list_items",
+]

@@ -2,14 +2,15 @@
 .DEFAULT_GOAL := help
 SHELL := /bin/bash
 PLATFORM_WEB := cd apps/platform/web &&
+WEB_PKG := cd packages/web &&
 TEST_DB := DB_NAME=hif_test
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-setup: ## Install Python + web deps and the git hooks
+setup: ## Install Python + web deps (one npm workspace, ADR-0021) and the git hooks
 	uv sync
-	$(PLATFORM_WEB) npm ci
+	npm ci
 	git config core.hooksPath .githooks
 	uv run python -m scripts.link_agents
 	@test -f .env || cp .env.sample .env
@@ -44,6 +45,7 @@ dev-platform-web: ## Run the platform web app on :5173 (proxies /api to :8000)
 fmt: ## Format and auto-fix everything
 	uv run ruff format .
 	uv run ruff check . --fix
+	$(WEB_PKG) npx prettier --write . && npx eslint . --fix
 	$(PLATFORM_WEB) npx prettier --write . && npx eslint . --fix
 
 lint: ## Lint + types, backend and web
@@ -51,10 +53,12 @@ lint: ## Lint + types, backend and web
 	uv run ruff format --check .
 	uv run mypy
 	uv run lint-imports
+	$(WEB_PKG) npm run -s lint && npm run -s format:check && npm run -s typecheck
 	$(PLATFORM_WEB) npm run -s lint && npm run -s format:check && npm run -s typecheck
 
 test: ## All tests, backend and web
 	uv run pytest
+	$(WEB_PKG) npm test
 	$(PLATFORM_WEB) npm test
 
 gen-api: ## Regenerate the platform's web/openapi.json and frontend API types from its backend
@@ -127,6 +131,7 @@ check-fast: ## Quick pre-push loop
 	uv run ruff check .
 	uv run mypy
 	uv run pytest -x -q
+	$(WEB_PKG) npm run -s lint && npm run -s typecheck
 	$(PLATFORM_WEB) npm run -s lint && npm run -s typecheck
 
 .PHONY: who sync-status help setup link-agents sync-agents db up down migrate dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla secrets check check-fast

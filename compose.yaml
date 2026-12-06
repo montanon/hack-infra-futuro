@@ -43,7 +43,7 @@ services:
 
   platform-web:
     build:
-      # Context is the repo root: the build needs packages/map-data, outside the app's directory.
+      # Context is the repo root: the build needs packages/web and packages/map-data (ADR-0021).
       context: .
       dockerfile: apps/platform/web/Dockerfile
     environment:
