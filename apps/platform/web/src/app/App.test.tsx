@@ -1,0 +1,57 @@
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { App } from "./App";
+import type { Screen } from "./screens";
+
+const SCREENS: Screen[] = [
+  { id: "uno", label: "Uno", render: () => <p>pantalla uno</p> },
+  { id: "dos", label: "Dos", render: () => <p>pantalla dos</p> },
+];
+
+function at(search: string) {
+  window.history.replaceState(null, "", `/${search}`);
+}
+
+afterEach(() => {
+  at("");
+});
+
+describe("App", () => {
+  it("frames the screen in the shell with the screen list", async () => {
+    render(<App screens={SCREENS} />);
+    expect(screen.getByRole("banner")).toBeInTheDocument();
+    const nav = screen.getByRole("navigation", { name: "Pantallas" });
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((l) => l.textContent)
+    ).toEqual(["Uno", "Dos"]);
+    expect(await screen.findByText("pantalla uno")).toBeInTheDocument();
+  });
+
+  it("opens the screen the address names, so a reload keeps it", async () => {
+    at("?screen=dos");
+    render(<App screens={SCREENS} />);
+    expect(await screen.findByText("pantalla dos")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Dos" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("falls back to the first screen for an unknown id", async () => {
+    at("?screen=nope");
+    render(<App screens={SCREENS} />);
+    expect(await screen.findByText("pantalla uno")).toBeInTheDocument();
+  });
+
+  it("switches screens from the nav without a reload, and Back returns", async () => {
+    render(<App screens={SCREENS} />);
+    fireEvent.click(screen.getByRole("link", { name: "Dos" }));
+    expect(await screen.findByText("pantalla dos")).toBeInTheDocument();
+    expect(window.location.search).toBe("?screen=dos");
+    act(() => {
+      at("");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    expect(await screen.findByText("pantalla uno")).toBeInTheDocument();
+  });
+});
