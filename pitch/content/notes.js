@@ -141,21 +141,6 @@ Pitch.data.notes = {
         ]
       }
     },
-    "savings": {
-      "title_es": "Qué sigue",
-      "slotMs": 16000,
-      "notes_es": [
-        "¿Qué sigue? Llevarlo a todo el SEIA. La espera nos cuesta casi tres mil millones al año; si Territoria evita una parte, Chile ahorra unos doscientos sesenta millones.",
-        "Y si se usa en cada ronda, hasta seiscientos ochenta."
-      ],
-      "copy_es": {
-        "subtitle_es": "Llevarlo a todo el SEIA: ahorro anual estimado si Territoria evita parte de la espera",
-        "tag_es": "estimación",
-        "foot_es": "Estimación propia con datos públicos, no una promesa: si ninguna ronda desaparece, el ahorro es 0. Un piloto permitiría medirlo.",
-        "per_year_es": "al año"
-      },
-      "section_es": "Qué sigue"
-    },
     "demo": {
       "title_es": "La plataforma hoy",
       "slotMs": 9000,
@@ -197,7 +182,7 @@ Pitch.data.notes = {
     },
     "video": {
       "title_es": "Territoria funcionando",
-      "slotMs": 8000,
+      "slotMs": 30000,
       "notes_es": [
         "Así funciona, en la app real."
       ],
@@ -237,33 +222,6 @@ Pitch.data.notes = {
             "El agente te dice cuántos días llevas en la evaluación ambiental"
           ]
         ]
-      }
-    },
-    "platform": {
-      "title_es": "Lo difícil",
-      "slotMs": 24000,
-      "section_es": "Lo que nos diferencia",
-      "notes_es": [
-        "Lo difícil: un agente que revisa como el Estado. En un caso real, el SEA tardó cincuenta y tres días en observar; el agente, menos de un minuto.",
-        "Anticipa una de cada cuatro observaciones, y cerca de la mitad de lo que dice coincide con una real. Por tres centavos.",
-        "Y la ley, programada y verificada en la app."
-      ],
-      "copy_es": {
-        "subtitle_es": "Un agente que revisa como el Estado, medido contra un expediente real",
-        "tag_es": "caso real",
-        "sea_es": "SEA: del ingreso al primer ICSARA",
-        "sea_val_es": "{n} días",
-        "agent_es": "Agente Territoria: su versión del ICSARA",
-        "agent_val_es": "< 1 minuto",
-        "recall_es": "de las observaciones del Estado, anticipadas antes de presentar",
-        "recall_big_es": "1 de cada 4",
-        "recall_sub_es": "≈ {n} de {m} en promedio; hasta {b} en la mejor corrida",
-        "prec_big_es": "≈ la mitad",
-        "prec_es": "de sus observaciones coinciden con una observación real del SEA",
-        "cost_big_es": "US$ 0,03",
-        "cost_es": "por revisión",
-        "foot_es": "Caso: Datacenter ST5 (DIA, 2024). Su primer ICSARA tuvo {obs} observaciones de {bodies} organismos. Es el caso con que desarrollamos el agente: falta medirlo en un caso nuevo.",
-        "line_es": "Y la ley del SEIA, programada y verificada en la app"
       }
     },
     "close": {
