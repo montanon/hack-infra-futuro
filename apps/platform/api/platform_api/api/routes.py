@@ -27,6 +27,8 @@ from platform_api.api.schemas import (
     Health,
     ItemCreate,
     ItemOut,
+    MapProjectOut,
+    MapProjectsOut,
     MeOut,
     NearbyProjectOut,
     ProjectOut,
@@ -109,6 +111,41 @@ def list_projects_near(
         )
         for n in found
     ]
+
+
+@router.get("/map/projects", operation_id="listMapProjects", responses={422: {"description": "A malformed box"}})
+def list_map_projects(
+    session: SessionDep,
+    *,
+    west: Annotated[float, Query(ge=-180, le=180)],
+    south: Annotated[float, Query(ge=-90, le=90)],
+    east: Annotated[float, Query(ge=-180, le=180)],
+    north: Annotated[float, Query(ge=-90, le=90)],
+    limit: Annotated[int, Query(ge=1, le=projects.MAX_MAP_POINTS)] = projects.MAX_MAP_POINTS,
+) -> MapProjectsOut:
+    """Projects with a surveyed expediente inside the box (degrees, west < east, south < north), one point
+    per project at its newest expediente there, for a map view; ``truncated`` says the limit cut it."""
+    try:
+        found, truncated = projects.in_box(session, west=west, south=south, east=east, north=north, limit=limit)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+    return MapProjectsOut(
+        projects=[
+            MapProjectOut(
+                id=p.project_id,
+                name=p.expediente.name,
+                lon=p.lon,
+                lat=p.lat,
+                instrument=p.expediente.instrument,
+                listing_status=p.expediente.listing_status,
+                typology_name=p.expediente.typology_name,
+                comunas_text=p.expediente.comunas_text,
+                filed_on=p.expediente.filed_on,
+            )
+            for p in found
+        ],
+        truncated=truncated,
+    )
 
 
 @router.get("/projects/{project_id}", operation_id="getProject", responses={404: {"description": "No such project"}})
@@ -195,7 +232,7 @@ def get_case(case_id: int, session: ReadDep, actor: Actor | None = None) -> Case
         },
     },
 )
-def apply_case_event(case_id: int, payload: CaseEventIn, db: DbDep, _caller: CallerDep) -> CaseOut | JSONResponse:
+def apply_case_event(case_id: int, payload: CaseEventIn, db: DbDep, caller: CallerDep) -> CaseOut | JSONResponse:
     """Take one kernel step on the case; a retry with the same idempotency key returns the first
     outcome. A system-only actor (the clock) fails validation (422)."""
     try:
@@ -207,6 +244,7 @@ def apply_case_event(case_id: int, payload: CaseEventIn, db: DbDep, _caller: Cal
                 payload.actor,
                 idempotency_key=payload.idempotency_key,
                 facts=payload.facts,
+                triggered_by=caller.sub,
             )
             return _case_out(session, case_id, payload.actor)
     except cases.CaseNotFoundError as exc:

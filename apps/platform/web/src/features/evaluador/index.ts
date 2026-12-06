@@ -1,2 +1,2 @@
 // The feature's only entry: app/ imports it from here (ADR-0021).
-export { ProyectosScreen } from "./ProyectosScreen";
+export { EvaluadorScreen } from "./EvaluadorScreen";

@@ -12,7 +12,7 @@ from sqlmodel import col
 
 from hif_db import spatial
 from hif_db.models import Comuna, Expediente, ExpedienteComuna, Project, Region
-from hif_db.repositories.project import MAX_PAGE, SURVEYED
+from hif_db.repositories.project import MAX_PAGE, SURVEYED, ExpedienteRepository
 
 
 @dataclass(frozen=True)
@@ -22,6 +22,16 @@ class NearbyProject:
     project: Project  # the group's root
     expediente: Expediente
     distance_m: float
+    lon: float
+    lat: float
+
+
+@dataclass(frozen=True)
+class MapPoint:
+    """A group inside the box, at its newest surveyed expediente there."""
+
+    project_id: int  # the group's root
+    expediente: Expediente
     lon: float
     lat: float
 
@@ -80,6 +90,32 @@ class ProjectGroupQueries:
             NearbyProject(project, expediente, float(d), float(x), float(y))
             for project, expediente, d, x, y in self.session.execute(stmt)
         ]
+
+    def in_box(self, west: float, south: float, east: float, north: float, *, limit: int) -> list[MapPoint]:
+        """Groups with a surveyed expediente inside the box (HIF-67's ``in_bbox``), one point each, in group
+        order: a map view. Like ``in_bbox`` it stops at ``limit`` silently; ask for one more to know."""
+        spatial.check_limit(limit)
+        inside = aliased(
+            Expediente,
+            ExpedienteRepository(self.session).in_bbox_stmt(west, south, east, north, where=[SURVEYED]).subquery(),
+        )
+        gid = func.coalesce(col(Project.merged_into_id), col(Project.id))
+        # One row per group, its newest filing inside the box: DISTINCT ON keeps the first row of each group.
+        newest = (
+            select(gid.label("gid"), col(inside.id).label("eid"))
+            .join(Project, col(Project.id) == col(inside.project_id))
+            .ext(distinct_on(gid))
+            .order_by(gid, col(inside.filed_on).desc().nulls_last(), col(inside.id))
+            .subquery()
+        )
+        point = cast(col(Expediente.location), Geometry)
+        stmt = (
+            select(newest.c.gid, Expediente, func.ST_X(point), func.ST_Y(point))
+            .join(Expediente, col(Expediente.id) == newest.c.eid)
+            .order_by(newest.c.gid)
+            .limit(limit)
+        )
+        return [MapPoint(gid_, e, float(x), float(y)) for gid_, e, x, y in self.session.execute(stmt)]
 
     def group(self, project_id: int) -> ProjectGroup | None:
         """The group the project belongs to (a folded project resolves to its root), or None if no project
