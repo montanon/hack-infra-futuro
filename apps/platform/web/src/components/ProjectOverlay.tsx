@@ -32,6 +32,32 @@ function describeError(err: unknown): string {
   return String(err);
 }
 
+/** What the dataset hides or only half-trusts, disclosed plainly — never silently. */
+function DataDisclosure({ dataset }: { dataset: ProjectDataset }) {
+  return (
+    <>
+      {/* The export claims validated locations; the pipeline re-checks them and the rows
+          that fail stay out of the map. Hiding them silently would misstate the data. */}
+      {dataset.locationSuspectCount > 0 && (
+        <span className="data-scope">
+          {`${String(dataset.locationSuspectCount)} ${
+            dataset.locationSuspectCount === 1 ? "proyecto" : "proyectos"
+          } con ubicación por verificar no se muestran.`}
+        </span>
+      )}
+      {/* Kernel-only projects are real but the SEA never validated their declared
+          coordinates (HIF-167): drawn muted, and said so plainly. */}
+      {dataset.locationUnvalidatedCount > 0 && (
+        <span className="data-scope">
+          {`${String(dataset.locationUnvalidatedCount)} ${
+            dataset.locationUnvalidatedCount === 1 ? "proyecto" : "proyectos"
+          } con ubicación declarada no validada por el SEA se muestran atenuados.`}
+        </span>
+      )}
+    </>
+  );
+}
+
 /**
  * Attaches a deck.gl overlay (overlaid mode — the deck canvas sits on top of the map) to a
  * maplibre map and owns the layer-mode toggle, the filters and the zoom the layers are built
@@ -178,15 +204,7 @@ export function ProjectOverlay({ map, onSelect }: Props) {
               Ningún proyecto cumple estos filtros.
             </p>
           )}
-          {/* The export claims validated locations; the pipeline re-checks them and the rows
-              that fail stay out of the map. Hiding them silently would misstate the data. */}
-          {state.dataset.locationSuspectCount > 0 && (
-            <span className="data-scope">
-              {`${String(state.dataset.locationSuspectCount)} ${
-                state.dataset.locationSuspectCount === 1 ? "proyecto" : "proyectos"
-              } con ubicación por verificar no se muestran.`}
-            </span>
-          )}
+          <DataDisclosure dataset={state.dataset} />
           {/* Provenance stays one disclosure away: the scope is a long export paragraph, and
               reading it raw made the panel a wall of text. Collapsed it stays honest and out
               of the demo's way. */}

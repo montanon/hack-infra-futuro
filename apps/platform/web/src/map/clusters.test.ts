@@ -21,6 +21,7 @@ function at(lon: number, lat: number, id: number, status: Outcome = "aprobado"):
     sector: "Energía",
     instrument: "DIA",
     year: 2024,
+    locationUnvalidated: false,
   };
 }
 
