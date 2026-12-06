@@ -9,6 +9,14 @@ step, and checks the kernel lands in the state the spec reached. Spec-level step
 Known differences the replay absorbs, from the spec header: request_pac folds in the SEA's order,
 so the kernel reads `pac_due` as a fact; the spec allows one injunction per case where the kernel
 allows more (the spec never asks for a second one, so the replay never meets it).
+
+What the replay cannot check. The time facts (`EVENT_FACTS`, `FIRM_FACTS`) hold whenever the spec
+takes the step, so a kernel guard made only of them never rejects. `actor_has_standing` holds for
+both of the spec's challengers, and `icsara_rounds_left` is read only on adenda_review, where the
+spec never issues an ICSARA. The case facts (`participation_closed`, `pac_due`, `is_eia`/`is_dia`,
+`indigenous_directly_affected`, `new_round_due`, `actor_filed_reclamacion`,
+`injunction_within_6_months`) do come from the spec state, and a kernel guard on them can reject.
+The filing itself (file_dia, file_eia) is not stepped: the replay starts in `filed`.
 """
 
 from collections.abc import Mapping
@@ -17,8 +25,6 @@ from dataclasses import dataclass
 from platform_api.services.seia_fsm_gen import Rejection, Transition, step
 from scripts.tla_replay.behaviours import Behaviour, Step
 from scripts.tla_replay.mapping import ACTORS, EVENTS, SKIPPED_EVENTS, STATES
-
-FILING_EVENTS = frozenset({"file_dia", "file_eia"})
 
 # Facts about time, which the spec does not count (its header: "a period that lapses is a step
 # the clock may take"). A step the spec takes is one the law allows at that moment: an actor
@@ -132,7 +138,8 @@ class Disagreement:
 def replay(behaviour: Behaviour) -> Accepted | Disagreement:
     """Replay `behaviour` from `filed`, one kernel step at a time; the first disagreement ends it."""
     first = behaviour.steps[0]
-    if first.state != "filed" or first.event not in FILING_EVENTS:
+    filing = "file_eia" if first.spec.is_eia else "file_dia"
+    if first.state != "filed" or first.event != filing:
         raise ValueError(f"{behaviour.name}: a behaviour starts with a filing in `filed`, not {first}")
     rows: list[Transition] = []
     skipped: list[int] = []

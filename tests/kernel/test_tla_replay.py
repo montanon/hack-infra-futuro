@@ -74,6 +74,37 @@ def test_a_step_by_the_wrong_actor_is_rejected_with_the_kernels_reason() -> None
     assert str(result).startswith(f"{mutant.name} step 1: titular admit in filed: ")
 
 
+def test_a_case_fact_the_spec_state_denies_is_rejected_with_the_kernels_reason() -> None:
+    behaviour = next(b for b in GOOD_BEHAVIOURS if any(s.event == "issue_ice" for s in b.steps))
+    index = next(i for i, s in enumerate(behaviour.steps) if s.event == "issue_ice")
+    steps = list(behaviour.steps)
+    before = steps[index - 1]
+    steps[index - 1] = dataclasses.replace(before, spec=dataclasses.replace(before.spec, pac="open"))
+    mutant = dataclasses.replace(behaviour, name=behaviour.name + "-pac-open", steps=tuple(steps))
+
+    result = replay(mutant)
+
+    assert isinstance(result, Disagreement)
+    assert (result.index, result.event) == (index, "issue_ice")
+    assert result.reason == f"issue_ice in state {before.state} requires: participation_closed"
+
+
+def test_a_behaviour_whose_filing_contradicts_its_kind_is_refused() -> None:
+    behaviour = next(b for b in GOOD_BEHAVIOURS if b.steps[0].event == "file_eia")
+    steps = (dataclasses.replace(behaviour.steps[0], event="file_dia"), *behaviour.steps[1:])
+
+    with pytest.raises(ValueError, match="starts with a filing"):
+        replay(dataclasses.replace(behaviour, steps=steps))
+
+
+def test_the_kernel_accepts_the_buggy_behaviour_up_to_its_ice() -> None:
+    (behaviour,) = load(BUGGY).behaviours
+
+    result = replay(dataclasses.replace(behaviour, steps=behaviour.steps[:-1]))
+
+    assert isinstance(result, Accepted)
+
+
 def test_the_buggy_behaviour_issues_the_ice_on_a_report_past_its_deadline() -> None:
     (behaviour,) = load(BUGGY).behaviours
     before, last = behaviour.steps[-2], behaviour.steps[-1]
