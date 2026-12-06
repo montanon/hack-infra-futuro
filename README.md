@@ -58,6 +58,8 @@ The app runs on your machine; they still need a PostgreSQL 18 + PostGIS server.
 make dev-platform-api   # http://localhost:8000/docs
 make dev-platform-web   # http://localhost:5173 (proxies /api to :8000)
 ```
+   Demo data: `make seed-demos` loads the four benchmark cases (replay, gold, PAC windows, a simulation
+   each; needs `data/seia`), and `make demo-reset [CASE=kimal]` opens a fresh simulation without touching history.
 5. Tests and `make check` use a second database, `hif_test`. The Compose database creates it
    on its first start (`packages/db/initdb/20-create-test-db.sql`). On a native server create
    it once: `CREATE DATABASE hif_test;`, then, connected to it, `CREATE EXTENSION postgis;`.
