@@ -1,6 +1,10 @@
 """Load every demo, one demo, or start one over (HIF-155).
 
-    uv run python -m scripts.seia_replay.demos [--data PATH] [--reset] [SLUG ...]
+    uv run python -m scripts.seia_replay.demos [--data PATH] [--reset] [--public] [SLUG ...]
+
+``--public`` (J-03) seeds a clone without the private submodule: ``PUBLIC_DEMOS`` only, from the corpus
+alone (``seed.seed_public``): no replay case, the ICSARA rounds the corpus locates, their gold keys, the real
+windows and the simulation.
 
 A demo is one benchmark case with its record in ``data/seia`` (``benchmark-cases.md``), seeded by
 ``seed.seed_case`` from the tables in ``seed.py``: the real expediente replayed through the kernel (steps the
@@ -34,17 +38,22 @@ from scripts.seia_replay.seed import (
     CERRILLOS,
     EDCSCL11,
     KIMAL,
+    PUBLIC_ICSARAS,
     ROOT,
     SIMULATIONS,
     ST5,
+    PublicSeedReport,
     SeedError,
     SeedReport,
     _expediente,
     seed_case,
+    seed_public,
     simulation_expedientes,
 )
 
 DEMOS: Mapping[str, str] = {"kimal": KIMAL, "cerrillos": CERRILLOS, "st5": ST5, "edcscl11": EDCSCL11}
+# The demos a public clone seeds: those whose seed the corpus covers.
+PUBLIC_DEMOS: Mapping[str, str] = {slug: seia_id for slug, seia_id in DEMOS.items() if seia_id in PUBLIC_ICSARAS}
 
 
 def seed_demo(session: Session, data: Path, slug: str, *, reset: bool = False, today: date | None = None) -> SeedReport:
@@ -52,6 +61,15 @@ def seed_demo(session: Session, data: Path, slug: str, *, reset: bool = False, t
     if slug not in DEMOS:
         raise SeedError(f"unknown demo {slug}; known: {', '.join(DEMOS)}")
     return seed_case(session, data, DEMOS[slug], today=today, fresh_simulation=reset)
+
+
+def seed_public_demo(
+    session: Session, slug: str, *, reset: bool = False, today: date | None = None
+) -> PublicSeedReport:
+    """Seed one demo from the corpus alone, for a clone without data/seia."""
+    if slug not in PUBLIC_DEMOS:
+        raise SeedError(f"{slug} has no public demo; public: {', '.join(PUBLIC_DEMOS)}")
+    return seed_public(session, PUBLIC_DEMOS[slug], today=today, fresh_simulation=reset)
 
 
 def current_simulation(session: Session, slug: str) -> int | None:
@@ -78,18 +96,30 @@ def _summary(slug: str, report: SeedReport) -> str:
     )
 
 
+def _public_summary(slug: str, report: PublicSeedReport) -> str:
+    return (
+        f"{slug} (public): {CASES[report.expediente].name} ({report.expediente}): no replay case (its record is "
+        f"private), {report.icsara_rounds} ICSARA rounds, {report.observations} gold observations (keys only), "
+        f"{report.windows} participation windows; simulation case {report.simulation_case_id}"
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Seed the demos: each benchmark case replayed and simulated.")
     parser.add_argument("--data", type=Path, default=ROOT / "data" / "seia")
     parser.add_argument("--reset", action="store_true", help="open a fresh simulation for each demo")
+    parser.add_argument("--public", action="store_true", help="seed from the corpus alone, without data/seia")
     parser.add_argument("slugs", nargs="*", metavar="SLUG", help=f"one or more of {', '.join(DEMOS)}; none: all")
     args = parser.parse_args(argv)
     db = DatabaseService()
     failed = 0
-    for slug in args.slugs or list(DEMOS):
+    for slug in args.slugs or list(PUBLIC_DEMOS if args.public else DEMOS):
         try:
             with db.transaction() as session:
-                print(_summary(slug, seed_demo(session, args.data, slug, reset=args.reset)))
+                if args.public:
+                    print(_public_summary(slug, seed_public_demo(session, slug, reset=args.reset)))
+                else:
+                    print(_summary(slug, seed_demo(session, args.data, slug, reset=args.reset)))
         except SeedError as error:
             print(f"{slug}: {error}", file=sys.stderr)
             failed += 1

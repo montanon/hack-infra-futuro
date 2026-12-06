@@ -4,6 +4,11 @@ SHELL := /bin/bash
 PLATFORM_WEB := cd apps/platform/web &&
 WEB_PKG := cd packages/web &&
 TEST_DB := DB_NAME=hif_test
+# The private submodule; point it at an empty dir to try the public demo (make demo-up SEIA_DATA=/tmp/none).
+SEIA_DATA ?= data/seia
+# Empty on a public clone: the demo targets then seed from the corpus alone (J-03).
+HAS_SEIA := $(and $(wildcard $(SEIA_DATA)/geodata/layers/ine/ine-comunas-2024.geojson),$(wildcard $(SEIA_DATA)/manifests))
+PUBLIC_FLAG := $(if $(HAS_SEIA),,--public)
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -35,7 +40,7 @@ migrate: ## Apply migrations to the dev database
 	uv run alembic upgrade head
 
 import-seed: ## Load the territory (needs the private data/seia submodule), the comuna aliases, the SEIA snapshot and the seed expediente's documents into the dev database
-	uv run python -m hif_db.importers territory data/seia/geodata/layers/ine/ine-comunas-2024.geojson
+	uv run python -m hif_db.importers territory $(SEIA_DATA)/geodata/layers/ine/ine-comunas-2024.geojson
 	uv run python -m hif_db.importers comuna-alias data/seed/territory/comuna_aliases.csv
 	uv run python -m hif_db.importers seia-snapshot data/seed/seia/proyectos_seia.csv
 	uv run python -m hif_db.importers seia-document-types data/seed/reference/document_types.csv
@@ -49,17 +54,24 @@ import-cases: ## Open an imported case for every SEIA expediente in a kernel end
 	uv run python -m scripts.seia_replay.import_cases
 
 seed-demos: ## Seed every demo (Kimal, Cerrillos, ST5, EDCSCL11): replay, gold, PAC windows, simulation (after import-seed; needs data/seia)
-	uv run python -m scripts.seia_replay.demos
+	uv run python -m scripts.seia_replay.demos --data $(SEIA_DATA)
 
 seed-demo: ## Seed one demo: make seed-demo CASE=kimal|cerrillos|st5|edcscl11
 	@test -n "$(CASE)" || { echo "usage: make seed-demo CASE=kimal|cerrillos|st5|edcscl11"; exit 2; }
 	uv run python -m scripts.seia_replay.demos $(CASE)
 
-demo-reset: ## Open a fresh simulation for every demo, or for CASE=<slug>; old cases keep their history
-	uv run python -m scripts.seia_replay.demos --reset $(CASE)
+demo-reset: ## Open a fresh simulation for every demo, or for CASE=<slug>; old cases keep their history (public demos on a public clone)
+	uv run python -m scripts.seia_replay.demos --data $(SEIA_DATA) --reset $(PUBLIC_FLAG) $(CASE)
 
-demo-up: ## Build the demo database from scratch, in order, then check its counts (idempotent; needs the private data/seia submodule)
-	@test -f data/seia/geodata/layers/ine/ine-comunas-2024.geojson -a -d data/seia/manifests || { echo "demo-up: data/seia is missing; it is a private submodule: git submodule update --init data/seia (needs access)"; exit 2; }
+demo-up: ## Build the demo database from scratch, in order, then check its counts (idempotent). Without the private data/seia submodule (a public clone), builds the public demo instead
+ifeq ($(HAS_SEIA),)
+	@echo "demo-up: $(SEIA_DATA) is missing (a private submodule); building the PUBLIC demo from data/seed and the corpus"
+	$(MAKE) demo-up-public
+else
+	$(MAKE) demo-up-private
+endif
+
+demo-up-private: ## demo-up with the private data/seia submodule: the full replay of every demo
 	$(MAKE) object-store-check
 	$(MAKE) migrate
 	$(MAKE) import-seed
@@ -67,11 +79,27 @@ demo-up: ## Build the demo database from scratch, in order, then check its count
 	$(MAKE) seed-demos
 	$(MAKE) demo-check
 
+demo-up-public: ## demo-up from a public clone (J-03): no territory, Kimal and ST5 from the corpus alone, then the public check
+	$(MAKE) object-store-check
+	$(MAKE) migrate
+	$(MAKE) import-seed-public
+	$(MAKE) import-cases
+	uv run python -m scripts.seia_replay.demos --public
+	$(MAKE) demo-check PUBLIC_FLAG=--public
+
+import-seed-public: ## import-seed without the private territory layer: the map draws its points, no comuna outlines and no offshore check
+	@echo "import-seed-public: NOTE: skipping the comuna territory layer (private data/seia): the map has no comuna outlines, no comuna matching and no offshore check"
+	uv run python -m hif_db.importers comuna-alias data/seed/territory/comuna_aliases.csv
+	uv run python -m hif_db.importers seia-snapshot data/seed/seia/proyectos_seia.csv
+	uv run python -m hif_db.importers seia-document-types data/seed/reference/document_types.csv
+	uv run python -m hif_db.importers seia-organizations data/seed/reference/organizations.csv
+	uv run python -m hif_db.importers seia-expediente data/seed/seia/expedientes/expediente_2147933035_documentos.csv
+
 object-store-check: ## Fail unless the titular's uploads have a real object store (s3-compatible RustFS from compose; HIF-104)
 	uv run python -m scripts.object_store_check
 
 demo-check: ## Print the demo database's counts and fail loudly if any is wrong (the last step of demo-up)
-	uv run python -m scripts.demo_check
+	uv run python -m scripts.demo_check $(PUBLIC_FLAG)
 
 dev-platform-api: ## Run the platform API with reload on :8000, as the dev user unless PLATFORM_AUTH_MODE is set (ADR-0029)
 	PLATFORM_AUTH_MODE=$${PLATFORM_AUTH_MODE:-dev} uv run uvicorn platform_api.main:app --reload --port 8000
@@ -183,4 +211,4 @@ check-fast: ## Quick pre-push loop
 	$(WEB_PKG) npm run -s lint && npm run -s typecheck
 	$(PLATFORM_WEB) npm run -s lint && npm run -s typecheck
 
-.PHONY: who sync-status help setup link-agents sync-agents db up down migrate import-seed seed-kimal import-cases dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla tla-behaviours secrets check check-fast expediente-pack check-expediente-data demo-up demo-check seed-demos seed-demo demo-reset object-store-check
+.PHONY: who sync-status help setup link-agents sync-agents db up down migrate import-seed seed-kimal import-cases dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla tla-behaviours secrets check check-fast expediente-pack check-expediente-data demo-up demo-up-private demo-up-public import-seed-public demo-check seed-demos seed-demo demo-reset object-store-check
