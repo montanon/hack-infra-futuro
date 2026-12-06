@@ -8,8 +8,10 @@ from datetime import date
 
 from sqlalchemy.orm import Session
 
-from hif_db.repositories import Located, ProjectGroupQueries
+from hif_db.models import ExpedienteFetch
+from hif_db.repositories import ExpedienteFetchRepository, Located, ProjectGroupQueries
 from hif_db.repositories.documents import DocumentRepository
+from hif_db.service import DatabaseService
 from hif_similares.expediente import Expediente, ExpedienteNotAvailableError, load_expediente
 
 
@@ -56,3 +58,38 @@ def ficha(session: Session, seia_id: int) -> ExpedienteFicha:
     except ExpedienteNotAvailableError:
         pack = None
     return ExpedienteFicha(located, pack, _records(session, located.expediente.id))
+
+
+MAX_PENDING_FETCHES = 50
+"""The queue is bounded: past this many pending fetches a new expediente is not enqueued."""
+
+
+@dataclass(frozen=True)
+class FetchState:
+    status: str
+    documents_total: int | None
+    documents_done: int
+    error: str | None
+
+
+def _state(row: ExpedienteFetch) -> FetchState:
+    return FetchState(row.status, row.documents_total, row.documents_done, row.error)
+
+
+def fetch_state(db: DatabaseService, found: ExpedienteFicha, seia_id: int) -> FetchState | None:
+    """The on-demand fetch of the expediente's index (ADR-0035). An expediente with neither pack nor
+    records is enqueued (unless the queue is full); one with a fetch row reports it; else ``None``."""
+    needs = found.pack is None and not found.records
+    with db.transaction() as session:
+        repo = ExpedienteFetchRepository(session)
+        row = repo.get(seia_id)
+        if row is None and needs and repo.pending_count() < MAX_PENDING_FETCHES:
+            row = repo.request(seia_id)
+        return _state(row) if row is not None else None
+
+
+def retry_fetch(db: DatabaseService, seia_id: int) -> FetchState | None:
+    """Re-queue a failed or blocked fetch; ``None`` when the expediente has no fetch row."""
+    with db.transaction() as session:
+        row = ExpedienteFetchRepository(session).retry(seia_id)
+        return _state(row) if row is not None else None

@@ -917,11 +917,72 @@
         "title": "ExpedienteCoverageOut",
         "type": "object"
       },
+      "ExpedienteFetchOut": {
+        "description": "Where the on-demand fetch of the expediente's document index stands (HIF-228, ADR-0035).",
+        "properties": {
+          "documents_done": {
+            "title": "Documents Done",
+            "type": "integer"
+          },
+          "documents_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documents Total"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "running",
+              "done",
+              "failed",
+              "blocked"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "documents_total",
+          "documents_done",
+          "error"
+        ],
+        "title": "ExpedienteFetchOut",
+        "type": "object"
+      },
       "ExpedienteFichaOut": {
         "description": "One expediente for the ficha (HIF-51): its e-SEIA listing data, and its extracted\ndocument pack when the expediente was mined \u2014 `null` while it was not, never invented.",
         "properties": {
           "expediente": {
             "$ref": "#/components/schemas/ExpedienteOut"
+          },
+          "fetch": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpedienteFetchOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The on-demand fetch of the document index; null when none was queued (for example, a full queue)."
           },
           "pack": {
             "anyOf": [
@@ -945,7 +1006,8 @@
         "required": [
           "expediente",
           "pack",
-          "records"
+          "records",
+          "fetch"
         ],
         "title": "ExpedienteFichaOut",
         "type": "object"
@@ -3449,6 +3511,51 @@
           }
         },
         "summary": "Get Expediente"
+      }
+    },
+    "/api/expedientes/{seia_id}/fetch": {
+      "post": {
+        "description": "Put a failed or blocked fetch of the expediente's document index back in the queue.",
+        "operationId": "retryExpedienteFetch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "seia_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Seia Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpedienteFetchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No fetch was ever queued for that expediente"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retry Expediente Fetch"
       }
     },
     "/api/health": {

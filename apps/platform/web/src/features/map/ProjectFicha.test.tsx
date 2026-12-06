@@ -36,7 +36,7 @@ function listing(overrides: Partial<Listing> = {}): Listing {
 }
 
 function inventoryOnly(overrides: Partial<Listing> = {}): ExpedienteFicha {
-  return { expediente: listing(overrides), pack: null, records: [] };
+  return { expediente: listing(overrides), pack: null, records: [], fetch: null };
 }
 
 function mined(): ExpedienteFicha {
@@ -46,6 +46,7 @@ function mined(): ExpedienteFicha {
     expediente: listing({ listing_status: "Aprobado", qualified_on: "2024-12-20" }),
     pack,
     records: [],
+    fetch: null,
   };
 }
 

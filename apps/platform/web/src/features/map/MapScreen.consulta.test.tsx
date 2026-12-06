@@ -192,6 +192,7 @@ function inventoryOnlyFicha() {
     },
     pack: null,
     records: [],
+    fetch: null,
   };
 }
 

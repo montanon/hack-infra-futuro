@@ -1,13 +1,15 @@
 """Projects near a point, one project with its expedientes, comunas and regions, and one expediente's ficha."""
 
+from dataclasses import asdict
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Path, Query, status
 
 from hif_db.repositories import Located, ProjectGroup
-from platform_api.api.deps import SessionDep
+from platform_api.api.deps import DbDep, SessionDep
 from platform_api.api.schemas import (
     ComunaOut,
+    ExpedienteFetchOut,
     ExpedienteFichaOut,
     ExpedienteOut,
     ExpedienteRecordOut,
@@ -90,12 +92,15 @@ def list_map_projects(
     operation_id="getExpediente",
     responses={404: {"description": "No expediente carries that e-SEIA id"}},
 )
-def get_expediente(seia_id: Annotated[int, Path(ge=1, le=2**63 - 1)], session: SessionDep) -> ExpedienteFichaOut:
+def get_expediente(
+    seia_id: Annotated[int, Path(ge=1, le=2**63 - 1)], session: SessionDep, db: DbDep
+) -> ExpedienteFichaOut:
     """One expediente for the ficha: its listing data, and its document pack when mined."""
     try:
         found = expedientes.ficha(session, seia_id)
     except expedientes.ExpedienteNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    fetch = expedientes.fetch_state(db, found, seia_id)
     return ExpedienteFichaOut(
         expediente=_expediente_out(found.located),
         pack=(
@@ -104,7 +109,21 @@ def get_expediente(seia_id: Annotated[int, Path(ge=1, le=2**63 - 1)], session: S
             else None
         ),
         records=[ExpedienteRecordOut(date=r.date, kind=r.kind, title=r.title, url=r.url) for r in found.records],
+        fetch=ExpedienteFetchOut.model_validate(asdict(fetch)) if fetch is not None else None,
     )
+
+
+@router.post(
+    "/expedientes/{seia_id}/fetch",
+    operation_id="retryExpedienteFetch",
+    responses={404: {"description": "No fetch was ever queued for that expediente"}},
+)
+def retry_expediente_fetch(seia_id: Annotated[int, Path(ge=1, le=2**63 - 1)], db: DbDep) -> ExpedienteFetchOut:
+    """Put a failed or blocked fetch of the expediente's document index back in the queue."""
+    fetch = expedientes.retry_fetch(db, seia_id)
+    if fetch is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"no fetch for expediente {seia_id}")
+    return ExpedienteFetchOut.model_validate(asdict(fetch))
 
 
 @router.get("/projects/{project_id}", operation_id="getProject", responses={404: {"description": "No such project"}})

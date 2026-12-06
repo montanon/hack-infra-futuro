@@ -105,6 +105,15 @@ class ExpedienteRecordOut(BaseModel):
     url: str | None = Field(description="The e-SEIA document URL when the database has one.")
 
 
+class ExpedienteFetchOut(BaseModel):
+    """Where the on-demand fetch of the expediente's document index stands (HIF-228, ADR-0035)."""
+
+    status: Literal["pending", "running", "done", "failed", "blocked"]
+    documents_total: int | None
+    documents_done: int
+    error: str | None
+
+
 class ExpedienteFichaOut(BaseModel):
     """One expediente for the ficha (HIF-51): its e-SEIA listing data, and its extracted
     document pack when the expediente was mined — `null` while it was not, never invented."""
@@ -113,6 +122,9 @@ class ExpedienteFichaOut(BaseModel):
     pack: ExpedientePackOut | None
     records: list[ExpedienteRecordOut] = Field(
         description="The expediente's proceedings and their documents from the database, oldest first, undated last."
+    )
+    fetch: ExpedienteFetchOut | None = Field(
+        description="The on-demand fetch of the document index; null when none was queued (for example, a full queue)."
     )
 
 
