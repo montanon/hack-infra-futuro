@@ -1,4 +1,4 @@
-# 0026. Count SEIA plazos on a Lean holiday calendar kept as sourced data, with an explicit stop-and-resume clock
+# 0031. Count SEIA plazos on a Lean holiday calendar kept as sourced data, with an explicit stop-and-resume clock
 - Status: Proposed
 - Date: 2026-12-05
 - Linear: HIF-18 (project "SEIA Orchestrator", milestone "Verified workflow kernel")

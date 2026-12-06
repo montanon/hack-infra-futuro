@@ -4,7 +4,7 @@
 - Confidence: second-hand
 
 The national holidays that make a weekday a día inhábil for SEIA plazos, each with the law that
-fixes it, for 2021-2027. The kernel's calendar (`formal/lean/Seia/Calendar.lean`, ADR-0026) is
+fixes it, for 2021-2027. The kernel's calendar (`formal/lean/Seia/Calendar.lean`, ADR-0031) is
 this list; `Seia.ClockProofs` proves the list equals the rules below applied year by year.
 
 **Confidence.** The rules are **official** (law texts read on leychile.cl, 2026-12-05/06; the

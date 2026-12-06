@@ -1,4 +1,4 @@
-"""The legal clock as generated from Lean (HIF-18, ADR-0026): días hábiles and the stopped clock.
+"""The legal clock as generated from Lean (HIF-18, ADR-0031): días hábiles and the stopped clock.
 
 Expected dates come from the laws that fix each holiday (`.agents/skills/corpus/seia/holidays.md`)
 and from e-SEIA's own counts of días hábiles (`benchmark-cases.md`), not from the generated code.

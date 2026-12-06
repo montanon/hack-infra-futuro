@@ -1,6 +1,6 @@
 import Seia.Calendar
 
-/-! # Properties of the legal clock (HIF-18, ADR-0026)
+/-! # Properties of the legal clock (HIF-18, ADR-0031)
 
 The calendar is known for 2021-2027 only, so the properties about días hábiles hold inside it:
 from `calendarStart` (2021-01-01) to the day before `calendarEnd` (2028-01-01). Facts about

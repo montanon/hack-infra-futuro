@@ -1,7 +1,7 @@
 import Seia.Vocab
 
 /-!
-# The legal clock: días hábiles and the stopped clock (HIF-18, ADR-0026)
+# The legal clock: días hábiles and the stopped clock (HIF-18, ADR-0031)
 
 Every plazo of Ley 19.300 and of the RSEIA is in días hábiles: Monday to Friday, holidays
 excluded, counted from the day after notification (Ley 19.300 art. 88; RSEIA art. 23). This file
