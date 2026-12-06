@@ -7,19 +7,17 @@ from the public SEIA snapshot (`make import-seed`). The replay (HIF-103) decides
 steps; each step is then taken on a stored ``replay`` case with ``cases.apply_event``, never written
 directly, under an idempotency key derived from the document, so a second run takes no new step.
 
-It also records the case's ICSARA rounds (from the dated record) and, where the corpus gold covers a
-round, its observations by key, chapter and number (titled where ``chapters.py`` has the round's
-table). The SEA's observation text stays in the private submodule and is not loaded. The gold names no source organisations for Kimal, so no attributions.
+It also records the case's ICSARA rounds (from the dated record) and, where the corpus gold covers a round,
+its observations by key, chapter and number (titled where ``chapters.py`` has the round's table), with the
+SEA's text where the private submodule holds the round's document (``observation_text.py``).
 
-Kimal's two citizen-participation (PAC) windows come from the corpus
-(``.agents/skills/corpus/seia/benchmark-kimal-lo-aguirre.md``, second-hand): sent to PAC on
-2023-11-13, with no closing date in the corpus (left null: "unscheduled"); reopened on 2024-11-27
-after the Adenda, ending 2025-01-17 (the Plazos view). Both are closed.
+Kimal's two citizen-participation (PAC) windows, both closed, come from the corpus (``.agents/skills/corpus/
+seia/benchmark-kimal-lo-aguirre.md``, second-hand): sent to PAC on 2023-11-13, with no closing date in the
+corpus (left null: "unscheduled"); reopened on 2024-11-27 after the Adenda, ending 2025-01-17 (the Plazos view).
 
-For the live demo, Kimal also gets a simulation: its own expediente (origin ``platform``, no e-SEIA
-id, under Kimal's project, so the real expediente never holds demo data), a ``simulation`` case
-opened at ``admitted`` (an EIA with its PAC open) behind an assumption row, and a PAC window open
-for 30 days from the first seeding.
+For the live demo, Kimal also gets a simulation: its own expediente (origin ``platform``, no e-SEIA id, under
+Kimal's project, so the real expediente never holds demo data), a ``simulation`` case opened at ``admitted``
+(an EIA with its PAC open) behind an assumption row, and a PAC window open for 30 days from the first seeding.
 """
 
 import argparse
@@ -40,6 +38,7 @@ from platform_api.services import cases
 from platform_api.services import seia_fsm_gen as fsm
 from scripts.seia_replay.chapters import CHAPTER_TITLES
 from scripts.seia_replay.manifest import SANTIAGO, Doc, read_case
+from scripts.seia_replay.observation_text import OBSERVATION_TEXTS, fill_texts
 from scripts.seia_replay.replay import CASES, replay
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -48,8 +47,7 @@ CERRILLOS = "2143763121"
 ST5 = "2161802015"
 EDCSCL11 = "2152236746"
 GOLD_DIR = ROOT / ".agents" / "skills" / "corpus" / "seia" / "gold"
-# The corpus gold for each round we have one for: (expediente, ICSARA sequence) -> CSV.
-# Cerrillos and EDCSCL11 have no gold set.
+# The corpus gold per round we have one for: (expediente, ICSARA sequence) -> CSV. Cerrillos and EDCSCL11 have none.
 GOLD: Mapping[tuple[str, int], Path] = {
     (KIMAL, 1): GOLD_DIR / "kimal-icsara1.csv",
     (ST5, 1): GOLD_DIR / "st5-icsara1.csv",
@@ -74,10 +72,10 @@ class Window:
 
 
 # Real windows only, from the corpus (.agents/skills/corpus/seia/); a window that never opened is not listed.
-# Cerrillos: PAC requested 2019-08-19 and refused (Res. 0532, 2019-09-09; reposición rejected): none.
+# Cerrillos: PAC requested 2019-08-19, refused (Res. 0532, 2019-09-09; reposición rejected): none. EDCSCL11: PAC
+# requested 2021-08-16, no resolution in the file, then withdrawn: none.
 # ST5: "Fin Participación Ciudadana" 2024-08-22 (official Plazos view); the opening date is not in the corpus
 #   (the 2024-07-05 resolution decided the requests; that the PAC opened is inferred), so it stays None.
-# EDCSCL11: PAC requested 2021-08-16, no resolution in the file, then withdrawn: none.
 WINDOWS: Mapping[str, Sequence[Window]] = {
     KIMAL: (
         Window("pac", None, date(2023, 11, 13), None),
@@ -123,6 +121,7 @@ class SeedReport:
     rejected: int  # documents the kernel refused in the replay: left out, as the replay reports
     icsara_rounds: int
     observations: int
+    texts: int  # observations given the SEA's text this run
     windows: int
     simulation_case_id: int | None  # the demo case, for an expediente that has one
 
@@ -316,6 +315,7 @@ def seed_case(
     today: date | None = None,
     fresh_simulation: bool = False,
     chapter_titles: Mapping[tuple[str, int], Mapping[str, str]] = CHAPTER_TITLES,
+    observation_texts: Mapping[tuple[str, int], str] = OBSERVATION_TEXTS,
 ) -> SeedReport:
     """Replay ``expediente`` onto its stored replay case, inside the caller's transaction."""
     if expediente not in CASES:
@@ -340,12 +340,12 @@ def seed_case(
             system=step.actor in cases.SYSTEM_ACTORS,
             occurred_at=step.doc.date,
         )
-    rounds = [d for d in docs if d.part == "evaluacion" and is_icsara(d.doc_type)]
-    observations = 0
+    rounds, observations, texts = [d for d in docs if d.part == "evaluacion" and is_icsara(d.doc_type)], 0, 0
     for sequence, doc in enumerate(rounds, start=1):
         icsara = _icsara(session, stored.id, sequence, doc)
         if (path := gold.get((expediente, sequence))) is not None:
             observations += _observations(session, icsara, path, chapter_titles.get((expediente, sequence), {}))
+        texts += fill_texts(session, icsara, data, observation_texts.get((expediente, sequence)))
     for window in windows.get(expediente, ()):
         _window(session, stored.id, window)
     demo = simulations.get(expediente)
@@ -363,6 +363,7 @@ def seed_case(
         rejected=len(report.rejections),
         icsara_rounds=len(rounds),
         observations=observations,
+        texts=texts,
         windows=len(windows.get(expediente, ())),
         simulation_case_id=simulation,
     )
@@ -388,7 +389,7 @@ def main(argv: list[str] | None = None) -> int:
     print(
         f"{CASES[report.expediente].name} ({report.expediente}): case {report.case_id} in {report.state.value}, "
         f"{report.steps_taken} new of {report.steps_total} steps, {report.rejected} documents refused by the kernel, "
-        f"{report.icsara_rounds} ICSARA rounds, {report.observations} gold observations, "
+        f"{report.icsara_rounds} ICSARA rounds, {report.observations} gold observations ({report.texts} given text), "
         f"{report.windows} participation windows, simulation case {report.simulation_case_id}"
     )
     return 0
