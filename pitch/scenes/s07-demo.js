@@ -1,6 +1,7 @@
 /* Scene 7: the platform today. Plays the recorded clips listed in demos/manifest.js (written by
    tools/record-demos.mjs), one beat per clip, caption from the manifest. Only clips that exist
-   are shown, and nothing here is mocked: with no clip the scene is skipped. */
+   are shown, and nothing here is mocked: with no clip the scene shows a placeholder that says where the
+   clips go (C.slots_es), so the slot is never skipped by accident. */
 (function () {
   "use strict";
   var U = Pitch.util;
@@ -9,14 +10,34 @@
   var starts = [], total = 0;
   clips.forEach(function (c) { starts.push(total); total += Math.round((c.seconds || 8) * 1000); });
 
+  function placeholder(root) {
+    var title = U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.ph_sub_es + "</small>" }, root);
+    U.el("span", { class: "tag yellow demo-tag", text: C.ph_tag_es }, root);
+    var frames = C.slots_es.map(function (s, i) {
+      var f = U.el("div", { class: "ph-frame", style: "left:" + (110 + (i % 2) * 880) + "px;top:" + (210 + Math.floor(i / 2) * 330) + "px;opacity:0" }, root);
+      U.el("div", { class: "ph-play" }, f);
+      U.el("b", { text: (i + 1) + ". " + s.name }, f);
+      U.el("span", { class: "note", text: s.what }, f);
+      U.el("code", { text: "pitch/demos/clips/" + s.file + ".mp4" }, f);
+      return f;
+    });
+    var where = U.el("div", { class: "ph-where", style: "opacity:0", html: C.ph_where_es }, root);
+    var tl = Pitch.timeline({ lengthMs: 6000 });
+    tl.at(0, 500, function (e) { title.style.opacity = e; });
+    frames.forEach(function (f, i) {
+      tl.at(300 + i * 450, 600, function (e) { f.style.opacity = e; f.style.transform = "scale(" + U.lerp(0.96, 1, e) + ")"; }, { ease: "cubicOut" });
+    });
+    tl.at(2600, 700, function (e) { where.style.opacity = e; });
+    return { timeline: tl, destroy: function () {} };
+  }
   Pitch.scene({
     id: "demo",
     title: N.title_es,
     slotMs: N.slotMs,
-    available: function () { return clips.length > 0; },
     beats: clips.slice(1).map(function (c, i) { return { id: c.id, label: c.title_es, atMs: starts[i + 1] }; }),
     transition: { in: "fade" },
     mount: function (root) {
+      if (!clips.length) return placeholder(root);
       U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.subtitle_es + "</small>" }, root);
       var frame = U.el("div", { class: "demo-frame" }, root);
       var items = U.el("div", { class: "demo-list" }, root);

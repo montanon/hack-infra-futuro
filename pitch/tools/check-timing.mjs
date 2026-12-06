@@ -9,6 +9,7 @@ const text = readFileSync(file, "utf8");
 const notes = JSON.parse(text.slice(text.search(/^Pitch\.[\w.]+ = /m) + text.match(/^Pitch\.[\w.]+ = /m)[0].length, text.lastIndexOf("}") + 1));
 let slots = 0, words = 0, bad = 0;
 for (const [id, s] of Object.entries(notes.scenes)) {
+  if (s.budget === false) continue;   // the sources slide is not narrated and not part of the 2:00-3:00
   const w = s.notes_es.join(" ").trim().split(/\s+/).length;
   const fits = (w / 150) * 60000 <= s.slotMs;
   slots += s.slotMs; words += w; if (!fits) bad++;

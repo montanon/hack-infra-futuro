@@ -6,7 +6,7 @@
 Pitch.data.notes = {
   "scenes": {
     "zoom": {
-      "title_es": "Del mundo a Dominga", "slotMs": 15000,
+      "title_es": "Del mundo a Dominga", "slotMs": 14000,
       "notes_es": ["Un punto en la costa de Coquimbo, en La Higuera. Ahí está Dominga, un proyecto minero y portuario que lleva más de una década atrapado en el sistema de evaluación ambiental."],
       "copy_es": {"kicker_es": "Proyecto", "place_es": "La Higuera, Región de Coquimbo, Chile", "source_es": "Ubicación: base de datos del SEA (e-SEIA)"}
     },
@@ -26,7 +26,7 @@ Pitch.data.notes = {
       "notes_es": ["El SEIA mueve mucho dinero. En 2025 aprobó proyectos por más de cuarenta y un mil millones de dólares, un récord. Hoy esperan veredicto casi cien mil millones: cerca del 28 por ciento del PIB de un año, según nuestro cálculo, no una cifra oficial."],
       "copy_es": {
         "subtitle_es": "Inversión declarada de los proyectos que pasan por el SEIA",
-        "equals_es": "equivale a", "gdp_es": "del PIB de un año (PIB 2025: US$ {gdp} M)", "own_es": "cálculo propio", "ext_es": "Otra fuente: J.P. Morgan (feb 2026) estima casi US$ {usd} M en espera de aprobación ambiental, cerca de {pct} % del PIB.",
+        "equals_es": "equivale a", "gdp_es": "del PIB de un año (PIB 2025: US$ {gdp} M)", "own_es": "cálculo propio", "approx_es": "aprox. · ref. J.P. Morgan {pct} %",
         "approved_es": "Aprobado en 2025", "approved_sub_es": "{n} proyectos · récord desde 1993", "approved_src_es": "SEA, 5 ene 2026",
         "waiting_es": "En evaluación, julio 2026", "waiting_sub_es": "{n} proyectos esperando veredicto", "waiting_src_es": "SEA, Cuenta Pública (vía BioBioChile), 30 jul 2026",
         "foot_es": "Inversión (capex) declarada por los titulares, comparada con el PIB de un solo año. No es una participación oficial de la economía."
@@ -59,13 +59,40 @@ Pitch.data.notes = {
         "foot_es": "Estimación propia con datos públicos: no es un hallazgo ni una promesa de ahorro. Un piloto permitiría medir q."
       }
     },
+    "benchmark": {
+      "title_es": "¿Qué tan cerca de la realidad?", "slotMs": 18000,
+      "notes_es": ["Reprodujimos tres expedientes reales, documento por documento, en nuestro motor verificado. Aceptó 142 de 180 movimientos reales, un 79 por ciento, y en dos de tres casos llegó al mismo resultado final. Lo que rechaza son recursos y solicitudes que aún no modelamos."],
+      "copy_es": {
+        "subtitle_es": "Expedientes reales del SEIA repetidos paso a paso en el kernel verificado",
+        "ok_es": "el kernel acepta el paso real", "no_es": "aún no lo modelamos",
+        "final_es": "Estado final:", "real_es": "real:",
+        "sum_es": "de {n} pasos reales aceptados <b>({pct} %)</b>",
+        "states_es": "El estado final coincide con el real en <b>{m} de {k}</b> expedientes.",
+        "foot_es": "Medición propia sobre documentos públicos de e-SEIA, 6 dic 2026. Los rechazos son recursos, invalidaciones y solicitudes de participación ciudadana. Kimal-Lo Aguirre aún no se repite."
+      }
+    },
     "demo": {
       "title_es": "La plataforma hoy", "slotMs": 28000,
       "notes_es": ["Esto no es una maqueta: es la plataforma de hoy. El mapa de proyectos del SEIA, con filtros y la ficha de cada proyecto, incluido Dominga. Sobre esta base construimos las recomendaciones por expediente."],
-      "copy_es": {"subtitle_es": "Grabaciones de la aplicación real", "live_es": "en vivo hoy"}
+      "copy_es": {
+        "subtitle_es": "Grabaciones de la aplicación real", "live_es": "en vivo hoy",
+        "ph_sub_es": "Aquí van los clips de la aplicación real", "ph_tag_es": "marcador de posición",
+        "slots_es": [
+          {"name": "Mapa de proyectos", "what": "Vuelo al proyecto, filtros y ficha", "file": "mapa"},
+          {"name": "Vista del titular", "what": "Su proyecto y las recomendaciones por etapa", "file": "titular"},
+          {"name": "Observaciones del ICSARA", "what": "Las observaciones y cómo responderlas", "file": "observaciones"},
+          {"name": "Vista del evaluador", "what": "Movimientos permitidos del caso, con su fuente legal", "file": "evaluador"}
+        ],
+        "ph_where_es": "Dejar cada clip en <code>pitch/demos/clips/</code> (.mp4 y .webm) y registrarlo en <code>pitch/demos/manifest.js</code>. Con clips registrados, esta diapositiva los reproduce."
+      }
+    },
+    "sources": {
+      "title_es": "Fuentes", "slotMs": 10000, "budget": false,
+      "notes_es": [],
+      "copy_es": {"subtitle_es": "Cada número del pitch, con su fuente (detalle en pitch/sources.md)"}
     },
     "close": {
-      "title_es": "Cierre", "slotMs": 12000,
+      "title_es": "Cierre", "slotMs": 8000,
       "notes_es": ["Esperar cuesta. Una recomendación a tiempo puede evitar parte de ese costo."],
       "copy_es": {
         "kicker_es": "Esperar cuesta entre US$ <b>{lo}</b> y <b>{hi}</b> M al año",

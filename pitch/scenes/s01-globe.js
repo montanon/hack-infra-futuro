@@ -115,7 +115,7 @@
       var xy = proj(target);
       if (!xy) return;
       var appear = U.sub(Math.log(k), Math.log(600), Math.log(1500));
-      var ms = u * 9000, y = col("--c-yellow");
+      var ms = u * 7200, y = col("--c-yellow");
       var big = U.sub(u, 0.8, 1);
       for (var i = 0; i < 3; i++) {
         var ph = ((ms / 1400) + i / 3) % 1;

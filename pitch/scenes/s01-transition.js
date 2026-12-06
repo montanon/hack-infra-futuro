@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var U = Pitch.util;
-  var LEN = 1320, PAGES = 13;
+  var LEN = 1056, PAGES = 13;
 
   Pitch.transition("iris-pages", function (from, to) {
     from.style.zIndex = 1; to.style.zIndex = 2;

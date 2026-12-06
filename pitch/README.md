@@ -14,7 +14,7 @@ node pitch/tools/serve.mjs        # opcional: http://127.0.0.1:8765/ (modo de do
 `F`: pantalla completa. `T`: reiniciar cronómetro. `?`: ayuda.
 
 ## Escenas (2:45)
-`zoom` (globo a Dominga) → `dominga` → `seia-money` → `seia-delay` → `solution` → `savings` → `demo` → `close`.
+`zoom` (globo a Dominga) → `dominga` → `seia-money` → `seia-delay` → `solution` → `savings` → `benchmark` → `demo` (marcador de posición hasta que haya clips) → `close` → `sources` (siempre última: `last: true`).
 Guion y tiempos en `content/notes.js`; cifras en `content/figures.js` (IDs de `sources.md`).
 La petición final (`ask_es`) es provisional. La escena `demo` se omite mientras `demos/manifest.js` esté vacío.
 

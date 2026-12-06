@@ -136,6 +136,7 @@
   Pitch.boot = function () {
     Pitch.stage = document.getElementById("stage");
     list = Pitch.scenes.filter(function (d) { return !d.available || d.available(); });
+    list = list.filter(function (d) { return !d.last; }).concat(list.filter(function (d) { return d.last; }));  // `last` scenes (sources) always close the deck
     fit();
     window.addEventListener("resize", fit);
     var q = Pitch.query;
