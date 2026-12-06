@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+
 from scripts.benchmark.findings import FindingsFormatError, load_findings
 from scripts.benchmark.gold import GOLD_ST5_ICSARA1, load_gold
 from scripts.benchmark.score import format_report, score
