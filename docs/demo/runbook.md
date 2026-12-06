@@ -7,7 +7,7 @@ at `40a4cc4`; section 4 was updated after #170 merged. UI text is quoted exactly
 
 | Step | Command | Notes |
 |---|---|---|
-| Build the demo database | `make demo-up` | 3 to 5 minutes, and safe to re-run. It needs the private `data/seia` submodule and the object store from compose. See the table below for what it runs. |
+| Build the demo database | `make demo-up` | 3 to 5 minutes, and safe to re-run. It needs the object store from compose. Without the private `data/seia` submodule it builds the public demo (below). See the table below for what it runs. |
 | Fresh Kimal simulation | `make demo-reset CASE=kimal` | Run it between runs. It prints `simulation case <N>`, the case id you type below. The old case keeps its history. |
 | API | `make dev-platform-api` | Port 8000, signed in as the dev user unless `PLATFORM_AUTH_MODE` is set (ADR-0029). |
 | Web app | `make dev-platform-web` | Port 5173, proxying `/api` to port 8000. |
@@ -28,6 +28,30 @@ What `make demo-up` runs, in order:
 **Sign-in, two ways:**
 - **Development (rehearsal):** open `?screen=vecino&rol=vecino`, `?screen=evaluador&rol=evaluador` or `?screen=titular&rol=titular`. Use three tabs, one per role.
 - **Real (submission):** "Ingresar" (`?screen=ingresar`) signs in through Cognito. Your Cognito group sets the role: `evaluador`, `titular` or `vecino`, in that priority. On the API, the evaluador acts as `sea`, the titular as `titular` and the vecino as `citizen`.
+
+### Run the demo from a public clone
+
+The `data/seia` submodule is private. Without it, `make demo-up` builds the **public demo** and says so:
+
+```bash
+git clone https://github.com/montanon/hack-infra-futuro && cd hack-infra-futuro
+make setup
+docker compose up -d --wait db s3 s3-init   # Postgres and the object store
+make demo-up                                # notices data/seia is missing; runs demo-up-public
+make dev-platform-api                       # and, in another terminal: make dev-platform-web
+```
+
+What the public demo has, all from committed public data (`data/seed/`, the corpus):
+- the SEIA snapshot's projects on the map, but **no comuna territory** (that layer is in `data/seia`):
+  no comuna outlines, no comuna matching, no offshore check;
+- **Kimal – Lo Aguirre**: the simulation (an admitted EIA with its PAC open for 30 days), its
+  round-1 ICSARA (index row 219, 2024-01-29) with the gold set's observation keys (no SEA text) and
+  its two real PAC windows, from `.agents/skills/corpus/seia/benchmark-kimal-lo-aguirre.md`;
+- **ST5**: its simulation and its real PAC window;
+- no replay cases (the record's documents are private), and no Cerrillos or EDCSCL11 demo.
+
+On a public clone `make demo-check` runs the public check (`scripts.demo_check --public`) and `make demo-reset CASE=kimal` works as
+above. To try the public path on a checkout that has the submodule: `make demo-up SEIA_DATA=/tmp/empty`.
 
 ## 2. Click path on the Kimal simulation
 
