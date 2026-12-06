@@ -38,6 +38,9 @@ class ParticipationWindowOut(BaseModel):
         description="Against today's date in Chile; closes_on is the last day an observation is taken."
     )
     observations: int = Field(description="Observations filed in this window, on e-SEIA or here.")
+    closed_by_sea: bool = Field(
+        description="Closed by the SEA's step on the case (close_pac, close_pcpi...) before closes_on had passed."
+    )
 
 
 class CaseParticipationOut(BaseModel):
@@ -86,6 +89,7 @@ def get_case_participation(case_id: CaseId, session: ReadDep, now: NowDep) -> Ca
                 closes_on=w.process.closes_on,
                 status=w.status,
                 observations=w.observations,
+                closed_by_sea=w.closed_by_sea,
             )
             for w in found.windows
         ],

@@ -1402,6 +1402,11 @@
       },
       "ParticipationWindowOut": {
         "properties": {
+          "closed_by_sea": {
+            "description": "Closed by the SEA's step on the case (close_pac, close_pcpi...) before closes_on had passed.",
+            "title": "Closed By Sea",
+            "type": "boolean"
+          },
           "closes_on": {
             "anyOf": [
               {
@@ -1470,7 +1475,8 @@
           "opens_on",
           "closes_on",
           "status",
-          "observations"
+          "observations",
+          "closed_by_sea"
         ],
         "title": "ParticipationWindowOut",
         "type": "object"

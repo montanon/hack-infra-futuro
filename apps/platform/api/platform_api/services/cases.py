@@ -50,7 +50,7 @@ _CLOSES: dict[Window, frozenset[str]] = {
     Window.PCPI: frozenset({fsm.Event.CLOSE_PCPI}),
     Window.NEW_ROUND: frozenset({fsm.Event.CLOSE_NEW_PARTICIPATION_ROUND}),
 }
-DERIVED_FACTS = frozenset({"participation_closed"})
+DERIVED_FACTS = frozenset({"participation_closed", "pac_open"})
 """Guard facts computed from the history at each step, never stored nor taken from a caller."""
 
 
@@ -108,7 +108,12 @@ def _window_open(history: Sequence[CaseEvent], facts: frozenset[str], kind: Wind
 def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str]) -> frozenset[str]:
     """The facts a step is judged on: ``facts`` without the derived ones, plus those derived now."""
     given = frozenset(facts) - DERIVED_FACTS
-    return given | ({"participation_closed"} if participation_closed(history, given) else frozenset())
+    derived = {
+        "participation_closed": participation_closed(history, given),
+        # close_pac needs an open PAC (HIF-168, rehearsal): the PAC window is not closed.
+        "pac_open": not participation_closed(history, given, Window.PAC),
+    }
+    return given | {fact for fact, holds in derived.items() if holds}
 
 
 class CaseNotFoundError(LookupError):
@@ -315,6 +320,19 @@ def _first_outcome(case: SeiaCase, earlier: CaseEvent, event: fsm.Event, actor: 
             f"key already used for {earlier.event} by {earlier.actor} on case {case.id}; use a new key"
         )
     return case
+
+
+NOTHING_TO_ACT_ON = frozenset({"pac_open"})
+"""Guards whose absence means the move has nothing to act on (no open PAC to close): not offered."""
+
+
+def offered_events(state: fsm.State, actor: fsm.Actor, facts: Iterable[str]) -> list[EnabledEvent]:
+    """The moves a case view offers: the enabled events, less those with nothing to act on.
+
+    A move refused for another reason (the ICE before participation closes) is still offered, with
+    what is missing, so the kernel's refusal and its source are shown (HIF-168, rehearsal).
+    """
+    return [e for e in enabled_events(state, actor, facts) if not NOTHING_TO_ACT_ON & set(e.missing_guards)]
 
 
 def enabled_events(state: fsm.State, actor: fsm.Actor, facts: Iterable[str] = ()) -> list[EnabledEvent]:

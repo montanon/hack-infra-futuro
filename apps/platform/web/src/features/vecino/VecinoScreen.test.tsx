@@ -270,6 +270,25 @@ describe("a case for a neighbour", () => {
     );
   });
 
+  it("says the SEA closed the PAC early, with no deadline and no form (HIF-168)", async () => {
+    participation.getCaseParticipation.mockResolvedValue(
+      withWindows([{ ...OPEN, status: "closed", closed_by_sea: true }])
+    );
+    openCase();
+    renderWithQuery(<VecinoScreen />);
+    expect(
+      await screen.findByText(
+        "El SEA cerró esta etapa antes de su plazo; abrió el 20 de noviembre de 2026."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Ahora no hay un plazo abierto para enviar observaciones")
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/cierra el/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Abierta hasta/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("form")).not.toBeInTheDocument();
+  });
+
   it("offers following as coming soon", async () => {
     openCase();
     renderWithQuery(<VecinoScreen />);
