@@ -2,7 +2,7 @@
 
 ``import-seia`` uploads ``data/seia``'s files to the object store the environment names (``OBJECT_STORE_KIND``,
 ``S3_*``) and records their blobs in the database (``DB_*``). ``parse`` queues every parseable blob for
-docparse's current engine (``DOCPARSE_URL``), then parses until the queue is empty or docparse is busy.
+docparse's current engine (``DOCPARSE_URL``), unpacks every archive (its members become blobs), then parses until the queue is empty or docparse is busy.
 """
 
 import argparse
@@ -14,6 +14,7 @@ from hif_documents.docparse import HttpDocparse
 from hif_documents.parse_worker import ParseWorker
 from hif_documents.seia_import import import_seia
 from hif_documents.settings import object_store_from_settings
+from hif_documents.unpack_worker import ArchiveUnpack
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -43,16 +44,29 @@ def main(argv: list[str] | None = None) -> int:
     return 1 if report.mismatched or report.unfetched_lfs else 0
 
 
+PASSES = 3  # archives, their members, and members of members at most (docparse unpacks nested ones itself)
+
+
 def _parse() -> int:
     docparse = HttpDocparse.from_settings()
     if not docparse.ready():
         sys.stderr.write("docparse is not ready (GET /ready); try again once its models are warm\n")
         return 1
-    worker = ParseWorker(get_database_service(), object_store_from_settings(), docparse)
-    queued = worker.queue_current_engine()
+    db, store = get_database_service(), object_store_from_settings()
+    worker = ParseWorker(db, store, docparse, unpack=ArchiveUnpack(db, store, docparse))
     counts: dict[str, int] = {}
-    for outcome in worker.run_until_empty():
-        counts[outcome.status] = counts.get(outcome.status, 0) + 1
+    queued = 0
+    # An archive's members are new blobs: queue again after each pass, until a pass queues nothing new.
+    for _ in range(PASSES):
+        new = worker.queue_current_engine()
+        if not new:
+            break
+        queued += new
+        outcomes = worker.run_until_empty()
+        for outcome in outcomes:
+            counts[outcome.status] = counts.get(outcome.status, 0) + 1
+        if any(o.status == "released" for o in outcomes):
+            break  # docparse busy or unreachable: stop, the queue keeps the rest
     summary = ", ".join(f"{status} {n}" for status, n in sorted(counts.items())) or "nothing to parse"
     sys.stdout.write(f"queued {queued}; {summary}\n")
     return 0
