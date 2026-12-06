@@ -62,6 +62,12 @@ fi
 
 if [[ "$RUN_IMAGES" == 1 ]]; then
   log "Build (linux/arm64) and push to ECR"
+  # The SEA's ICSARA observation texts reach the image only as the git-ignored export (observation_text.py).
+  if [[ -d data/seia/docs || -d data/seia/gold ]]; then
+    uv run python -m scripts.seia_replay.observation_text export
+  else
+    echo "data/seia is not checked out: the image goes without the ICSARA observation text"
+  fi
   # The ECS tasks are ARM64: build for it everywhere (native on Apple Silicon and on GitHub's ARM runners).
   export DOCKER_DEFAULT_PLATFORM=linux/arm64
   # Compose names images <project>-<service>, and COMPOSE_PROJECT_NAME in the caller's shell would change <project>:

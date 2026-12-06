@@ -1,6 +1,8 @@
 import { Card, Stack, Text } from "@hif/web/ui";
 
 import type { Case, Icsara, ParticipationWindow } from "./data";
+import { ObservationAnswer, RoundAnswersNote } from "./RoundAnswers";
+import { useRoundAnswers, type RoundAnswers } from "./titularAnswers";
 
 type Observation = Icsara["observations"][number];
 
@@ -60,7 +62,23 @@ function OfficialText({ url }: { url: string | null }) {
   );
 }
 
-function Round({ round, url }: { round: Icsara; url: string | null }) {
+interface RoundProps {
+  round: Icsara;
+  url: string | null;
+  /** The titular's answers to it; absent on a real expediente, answered outside the platform. */
+  answers?: RoundAnswers;
+}
+
+/** A round with the titular's answers, read from the case. */
+function AnsweredRound({
+  caseId,
+  history,
+  ...rest
+}: Omit<RoundProps, "answers"> & { caseId: number; history: Case["history"] }) {
+  return <Round {...rest} answers={useRoundAnswers(caseId, rest.round, history)} />;
+}
+
+function Round({ round, url, answers }: RoundProps) {
   const name = `${ROUND_KIND[round.kind] ?? "ICSARA"} (ronda ${String(round.sequence)})`;
   const due =
     round.answer_due_on === null ? "" : ` · respuesta hasta el ${onDay(round.answer_due_on)}`;
@@ -73,6 +91,9 @@ function Round({ round, url }: { round: Icsara; url: string | null }) {
         <Text size="sm" tone="muted">
           {`${cargadas(round.observations.length)}${due}`}
         </Text>
+        {answers !== undefined && round.observations.length > 0 && (
+          <RoundAnswersNote answers={answers} ids={round.observations.map((o) => o.id)} />
+        )}
         {round.observations.length === 0 && <OfficialText url={url} />}
         {byChapter(round.observations).map((chapter, i) => {
           const first = chapter[0];
@@ -93,6 +114,9 @@ function Round({ round, url }: { round: Icsara; url: string | null }) {
                         <OfficialText url={url} />
                       ) : (
                         <Text size="sm">{o.text}</Text>
+                      )}
+                      {answers !== undefined && (
+                        <ObservationAnswer answers={answers} observationId={o.id} />
                       )}
                     </Stack>
                   </li>
@@ -134,6 +158,11 @@ interface Props {
   windows?: readonly ParticipationWindow[];
   /** The expediente's page in e-SEIA, where the official text is; null when unknown. */
   expedienteUrl?: string | null;
+  /**
+   * The case whose titular answers on the platform, to show those answers; omit it for a real
+   * expediente, whose Adendas were answered outside the platform.
+   */
+  caseId?: number;
 }
 
 /**
@@ -146,6 +175,7 @@ export function IcsaraObservations({
   icsaras,
   windows = [],
   expedienteUrl = null,
+  caseId,
 }: Props) {
   const issued = issuedRounds(history);
   const rounds = icsaras
@@ -161,9 +191,19 @@ export function IcsaraObservations({
         ) : (
           <Stack gap={4}>
             <Text>{cargadas(total)}</Text>
-            {rounds.map((round) => (
-              <Round key={round.id} round={round} url={expedienteUrl} />
-            ))}
+            {rounds.map((round) =>
+              caseId === undefined ? (
+                <Round key={round.id} round={round} url={expedienteUrl} />
+              ) : (
+                <AnsweredRound
+                  key={round.id}
+                  round={round}
+                  url={expedienteUrl}
+                  caseId={caseId}
+                  history={history}
+                />
+              )
+            )}
           </Stack>
         )}
       </Card>
