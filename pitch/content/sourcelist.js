@@ -14,6 +14,7 @@ Pitch.data.sourcelist = [
   {"g": "Plata, plazos y empleos", "t": "SEA: ¿Cuál es el proceso de evaluación de impacto ambiental? (plazos legales)", "u": "https://www.sea.gob.cl/evaluacion-de-impacto-ambiental/cual-es-el-proceso-de-evaluacion-de-impacto-ambiental", "d": ""},
   {"g": "Plata, plazos y empleos", "t": "USS: Permisología le costó a Chile casi US$ 3 mil millones", "u": "https://www.uss.cl/noticias/uss-costo-permisologia-chile/", "d": "19 may 2026"},
   {"g": "Plata, plazos y empleos", "t": "OTEI FEN U. de Chile: permisología ambiental supera los US$ 1.300 millones", "u": "https://fen.uchile.cl/informe-otei-fen-uchile-permisologia-ambiental-supera-los-us-1-300-millones-en-costo/", "d": "7 ago 2025"},
+  {"g": "Plata, plazos y empleos", "t": "Cálculo propio del ahorro: C × σ × q, con USS 2025, e-SEIA y q = 13 %", "u": "https://github.com/montanon/hack-infra-futuro/blob/trini/pitch/sources-economy/savings-model.md", "d": ""},
   {"g": "Muchos actores", "t": "e-SEIA: plazos de los expedientes 2161802015 y 2160211381", "u": "https://seia.sea.gob.cl/expediente/newPlazos.php?modo=ficha&id_expediente=2161802015", "d": "5 dic 2026"},
   {"g": "Muchos actores", "t": "Sofofa Prisma: observaciones no consideradas en el SEIA", "u": "https://prisma.sofofa.cl/articulos/observaciones-no-consideradas-en-el-seia", "d": "jun 2026"}
 ];

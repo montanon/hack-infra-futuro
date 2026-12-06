@@ -42,7 +42,7 @@ No competimos con el SEIA: lo usamos. Territoria prepara a la empresa para llega
 | **1 · El problema** | 1 a 3 | Dominga, 13 años. No es la excepción: más de 2 años en vez de 6 meses; casi US$ 100.000 M parados, más de un cuarto del PIB. La señora Juanita espera | 0:00 – 0:44 |
 | **2 · La solución y la demo** | 4 a 7 | Sin Territoria, un ping-pong. La frase. Un expediente compartido y un agente. Proyectos que avanzan: 40.000 + 23.000 empleos, agua y energía a tiempo, comunidades con respuesta. Video de la app | 0:44 – 2:03 |
 | **3 · Lo que nos diferencia** | 8 | En qué nos diferenciamos (hasta la señora Juanita ve el expediente) | 2:03 – 2:16 |
-| **4 · Qué sigue** | 9 | Llevarlo a todo el SEIA: ahorro estimado de US$ 260 M a 680 M al año | 2:16 – 2:32 |
+| **4 · Qué sigue** | 9 | Llevarlo a todo el SEIA: ahorro estimado de US$ 260 M al año si bajamos un 13 % los días suspendidos | 2:16 – 2:32 |
 | **5 · La frase otra vez** | 10 y 11 | "Para terminar: hicimos Territoria para que…" y la señora Juanita. El equipo: "¿Quieres tu propio agente? Escríbenos. ¡Muchas gracias!" | 2:32 – 2:56 |
 
 Las diapos suman 2:56. La diapo "Lo difícil" se sacó: si el jurado pregunta por el agente, la respuesta está abajo. 
@@ -51,7 +51,7 @@ Las diapos suman 2:56. La diapo "Lo difícil" se sacó: si el jurado pregunta po
 
 | Criterio | Peso | Dónde lo ganamos |
 |---|---|---|
-| Impacto | 35 % | Dominga; US$ 99.793 M parados (≈ 28 % del PIB); del lado de la solución, 40.000 + 23.000 empleos esperando y un ahorro estimado de hasta US$ 680 M al año |
+| Impacto | 35 % | Dominga; US$ 99.793 M parados (≈ 28 % del PIB); del lado de la solución, 40.000 + 23.000 empleos esperando y un ahorro estimado de US$ 260 M al año |
 | Creatividad | 25 % | Corregir *antes* de ingresar, no después: la diapo "¿En qué nos diferenciamos?" |
 | Funcionalidad | 25 % | El muro de capturas reales y el video de la app funcionando |
 | Complejidad técnica | 15 % | El video del agente revisando un borrador real y 30 mil proyectos reales (lo medido del agente, solo si preguntan) |
@@ -111,9 +111,7 @@ Así funciona, en la app real.
 **[→ clic]** Y todos ven el mismo expediente. Sí: hasta la señora Juanita.
 
 ### 9. Qué sigue · Qué sigue · 16 s (de 2:16 a 2:32)
-¿Qué sigue? Llevarlo a todo el SEIA. La espera nos cuesta casi tres mil millones al año; si Territoria evita una parte, Chile ahorra unos doscientos sesenta millones.
-
-**[→ clic]** Y si se usa en cada ronda, hasta seiscientos ochenta.
+¿Qué sigue? Llevarlo a todo el SEIA. La espera cuesta casi tres mil millones al año y dos de cada tres días el proyecto está suspendido. Si bajamos un trece por ciento esos días, Chile ahorra unos doscientos sesenta millones.
 
 > Son una estimación nuestra (está escrito en la diapo). Si preguntan cómo se calcula, la respuesta está abajo.
 
@@ -142,7 +140,7 @@ Si quieres que se vea más, pídelo: se puede acelerar (`rate` en `content/notes
 | ¿Y de otras herramientas? | Lo nuestro es revisar *antes* de ingresar, como lo haría el Estado, sobre un expediente que comparten todos. *(Si conoces una herramienta concreta, nómbrala y di en qué se diferencia; no inventes.)* |
 | ¿De dónde salen los cien mil millones? | Es la inversión declarada de los 373 proyectos en evaluación al 29 de julio de 2026: US$ 99.793 M (SEA, Cuenta Pública 2026). Dividida por el PIB 2025 de Chile (US$ 357.371 M, Banco Mundial) da ≈ 28 %. Ojo: es inversión que se gasta en varios años y el PIB es un año, por eso decimos "equivale a". J.P. Morgan calcula algo parecido: US$ 93.000 M, cerca del 25 %. |
 | ¿Cuánto cuesta esperar? | La USS calcula que los retrasos costaron US$ 2.960 M en 2025, unos US$ 8 M al día. |
-| ¿Cómo calculan el ahorro? | El retraso cuesta US$ 2.960 M al año (USS). Dos de cada tres días se espera a la empresa: ≈ US$ 2.010 M. Si una revisión antes de ingresar evita el 13 % de esa espera, son ≈ US$ 260 M; si se revisa también antes de cada adenda (34 %), ≈ US$ 680 M. |
+| ¿Cómo calculan el ahorro? | El retraso cuesta US$ 2.960 M al año (USS). Dos de cada tres días se espera a la empresa: ≈ US$ 2.010 M. Si logramos bajar un 13 % esos días suspendidos, son ≈ US$ 260 M al año (2.960 × 0,68 × 0,13). Es un cálculo propio y la fórmula está en la diapo. |
 | ¿De dónde sale el 13 %? | Revisamos observaciones reales de dos expedientes y marcamos las que una revisión previa habría anticipado. Es una estimación propia; un piloto lo mediría. |
 | ¿El agente reemplaza al evaluador? | No. Ayuda a preparar mejor el expediente; la decisión sigue siendo del SEA. |
 | ¿Qué es lo técnicamente difícil? | Que el agente revise como el Estado, medido contra un expediente real; y las reglas del SEIA programadas como una máquina de estados verificada formalmente, así la app no permite pasos que la ley no permite. |

@@ -219,13 +219,18 @@ Pitch.data.notes = {
       "title_es": "Qué sigue",
       "slotMs": 16000,
       "notes_es": [
-        "¿Qué sigue? Llevarlo a todo el SEIA. La espera nos cuesta casi tres mil millones al año; si Territoria evita una parte, Chile ahorra unos doscientos sesenta millones.",
-        "Y si se usa en cada ronda, hasta seiscientos ochenta."
+        "¿Qué sigue? Llevarlo a todo el SEIA. La espera cuesta casi tres mil millones al año y dos de cada tres días el proyecto está suspendido. Si bajamos un trece por ciento esos días, Chile ahorra unos doscientos sesenta millones."
       ],
       "copy_es": {
-        "subtitle_es": "Llevarlo a todo el SEIA: ahorro anual estimado si Territoria evita parte de la espera",
-        "tag_es": "estimación",
-        "foot_es": "Estimación propia con datos públicos, no una promesa: si ninguna ronda desaparece, el ahorro es 0. Un piloto permitiría medirlo.",
+        "subtitle_es": "Llevarlo a todo el SEIA: ahorro anual si logramos bajar un 13 % los días suspendidos",
+        "tag_es": "cálculo propio",
+        "formula_es": "Ahorro anual ≈ C × σ × q",
+        "legend_es": [
+          {"sym": "C", "label": "costo anual de los retrasos", "src": "USS, 2025"},
+          {"sym": "σ", "label": "fracción del tiempo con el proyecto suspendido", "src": "e-SEIA, 2 expedientes"},
+          {"sym": "q", "label": "reducción de los días suspendidos", "src": "supuesto"}
+        ],
+        "foot_es": "Fuente: cálculo propio con datos públicos (USS 2025 y e-SEIA). Es una estimación, no una promesa: si ninguna ronda desaparece, el ahorro es 0. Un piloto permitiría medirlo.",
         "per_year_es": "al año"
       },
       "section_es": "Qué sigue"
