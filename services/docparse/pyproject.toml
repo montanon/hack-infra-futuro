@@ -1,0 +1,70 @@
+[project]
+name = "hif-docparse"
+version = "0.1.0"
+description = "Standalone document-parsing service: file bytes in, text by page out, with docling (ADR-0032)."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "uvicorn>=0.32",
+]
+
+[project.optional-dependencies]
+# The engine: torch, the layout and table models, Tesseract bindings. Only the image and local runs install it;
+# the service's CI tests run against a scripted stand-in engine and never import docling.
+# torch and torchvision are listed so the pytorch-cpu source below applies: uv sources only reach direct deps.
+engine = ["docling==2.156.0", "torch", "torchvision"]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28",
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "ruff>=0.8",
+]
+
+[tool.uv]
+package = false
+
+# CPU-only torch on Linux (the image and CI): the default PyPI wheels pull CUDA, gigabytes we never use.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[tool.ruff]
+extend = "../../pyproject.toml"
+src = ["."]
+
+[tool.ruff.lint.per-file-ignores]
+# The same test allowances as the root's tests/ (its patterns are relative to the root).
+"tests/**/*.py" = ["S101", "PLR2004", "ARG001", "S603", "S607", "PLC0415"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+files = ["hif_docparse", "tests"]
+
+[[tool.mypy.overrides]]
+# The engine extra is absent in CI; docling is imported in docling_engine.py only, PIL in its tests.
+module = ["docling.*", "docling_core.*", "pypdfium2.*", "PIL.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers --strict-config"
+xfail_strict = true
+markers = ["docling: needs the engine extra, Tesseract and the docling models; skipped when they are missing"]
+filterwarnings = [
+    "error",
+    # Starlette's TestClient warns about the httpx client it is built on; harmless in tests (as at the root).
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+    # docling reads its own deprecated pipeline fields (generate_table_images, force_full_page_ocr) internally.
+    "ignore::DeprecationWarning:docling\\..*",
+]
