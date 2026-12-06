@@ -26,9 +26,12 @@ function literalsIn(file: string) {
 }
 
 describe("styles", () => {
-  it.each([["ui.css"], ["base.css"], ["index.css"]])("%s uses tokens only", (file) => {
-    expect(literalsIn(file)).toEqual([]);
-  });
+  it.each([["ui.css"], ["kit.css"], ["overlay.css"], ["base.css"], ["index.css"]])(
+    "%s uses tokens only",
+    (file) => {
+      expect(literalsIn(file)).toEqual([]);
+    }
+  );
 
   it("sets a component's default tone without specificity, so [data-tone] always wins", () => {
     // A `.hif-notice { --notice-fg: … }` rule ties with `[data-tone="danger"]` and, written later,
