@@ -3,15 +3,20 @@ import type { ReactNode } from "react";
 
 import { type Session, signIn, signOut, useSession } from "./data";
 
+interface Props {
+  /** Show the sign-in button when signed out. Off where the bar has its own way in (Ingresar). */
+  offerSignIn?: boolean;
+}
+
 /** Who is signed in, at the end of the top bar, with the button to sign in or out (ADR-0029). */
-export function AuthControl() {
+export function AuthControl({ offerSignIn = true }: Props) {
   const query = useSession();
   if (query.isPending) return <Spinner />;
   if (query.isError) return <Badge tone="danger">Sesión no disponible</Badge>;
-  return <SessionView session={query.data} />;
+  return <SessionView session={query.data} offerSignIn={offerSignIn} />;
 }
 
-function SessionView({ session }: { session: Session }) {
+function SessionView({ session, offerSignIn }: { session: Session; offerSignIn: boolean }) {
   switch (session.kind) {
     case "disabled":
       return <Badge>Solo lectura</Badge>;
@@ -30,9 +35,11 @@ function SessionView({ session }: { session: Session }) {
               <span title={session.message}>No se pudo iniciar sesión</span>
             </Badge>
           )}
-          <Button size="sm" variant="primary" onClick={() => void signIn(session.config)}>
-            Iniciar sesión
-          </Button>
+          {offerSignIn && (
+            <Button size="sm" variant="primary" onClick={() => void signIn(session.config)}>
+              Iniciar sesión
+            </Button>
+          )}
         </>
       );
     case "signedIn":
@@ -48,7 +55,7 @@ function SessionView({ session }: { session: Session }) {
               signOut(session.config);
             }}
           >
-            Cerrar sesión
+            Salir
           </Button>
         </>
       );
