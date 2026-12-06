@@ -1,7 +1,8 @@
 """A project registered on the platform (HIF-40): its project, its platform expediente and its live case.
 
-The project's natural key is ``plataforma:<idempotency key>``, so a retried registration finds the first
-one. Repositories only flush: the caller's transaction commits.
+The project's natural key is ``plataforma:<key>``, where the key is the caller's registration key as the
+service derives it (never the client's text: ``project.key`` is public map data), so a retried registration
+finds the first one. Repositories only flush: the caller's transaction commits.
 """
 
 from dataclasses import dataclass
@@ -14,6 +15,7 @@ from sqlmodel import col
 from hif_db.models import AppUser, Expediente, OrganizationMember, Project, SeiaCase
 
 KEY_PREFIX = "plataforma:"
+UNIQUE_VIOLATION = "23505"
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,6 +68,8 @@ class Registrations:
                 )
                 self.session.add(expediente)
                 self.session.flush()
-        except IntegrityError:
+        except IntegrityError as exc:
+            if getattr(exc.orig, "sqlstate", None) != UNIQUE_VIOLATION:
+                raise  # a broken row, not a lost race
             return None
         return project, expediente
