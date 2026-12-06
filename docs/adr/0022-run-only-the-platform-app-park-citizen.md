@@ -7,8 +7,9 @@ ADR-0016 put two apps (`apps/platform` and `apps/citizen`, each with an API and 
 shared PostgreSQL 18 + PostGIS database, and ADR-0017 hosted both on ECS Fargate. The team now
 only needs the base application, `apps/platform`. The citizen app is not needed yet, and running
 it costs CI minutes, images, ECS tasks, ALB rules and a DNS record. HIF-80 first planned to
-migrate the citizen pages into one app; Alonso dropped that plan: the citizen app is parked, and
-nothing from it is migrated.
+migrate the citizen pages into one app; Alonso narrowed it: the separate citizen app is retired,
+nothing from it is migrated now, and citizen screens will be built later as routes inside the
+platform app (one app, one server, one map). The old skeleton is parked for reference only.
 ## Decision
 We will run one app, `apps/platform` (API and web), and park the citizen app in `archive/citizen/`
 (`api`, `web`, `tests`, moved with `git mv` so history is kept). The parked code is outside the uv
@@ -47,8 +48,9 @@ The platform app, the `db` service, EFS, the ALB, the certificate and the bare-d
 touched. Restoring the citizen app recreates the resources empty: images must be pushed again.
 ## Alternatives considered
 - **Delete the citizen app outright**: loses the cheap way to restore it.
-- **Fold the citizen pages into the platform app as routes** (the original HIF-80 criterion):
-  more work, and the user does not need the pages yet.
+- **Fold the citizen pages into the platform app as routes now** (the original HIF-80 criterion):
+  more work, and the pages are not needed yet. This is still the direction: they return later as
+  routes of the platform app, not as a second app.
 - **Keep it deployed with `app_desired_count = 0`**: still pays for ALB rules, DNS and ECR, and
   keeps CI, images and docs for an app nobody uses.
 ## Consequences
