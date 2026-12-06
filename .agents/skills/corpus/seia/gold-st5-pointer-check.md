@@ -16,7 +16,9 @@ read from the files SEA published.
   complementaria (2025-03-18) holds two chapters. Chapter 2, the plan for preventing
   contingencies and emergencies, is a **0-byte** entry: its RAR5 header declares zero packed
   and zero unpacked bytes. The archive is byte-identical to the one e-SEIA serves (950,374
-  bytes, sha256 `778cc44f…fdaf11`, re-fetched 2026-12-05). Round-2 item 4.1's answer points
+  bytes, sha256 `778cc44fbc231ed90d48237173f0e7f598d6bb5a49bdb7f529d283fc07fdaf11`,
+  re-fetched from e-SEIA on 2026-12-05). The archive is in the private `data/seia`; the hash
+  lets anyone check a copy downloaded from e-SEIA. Round-2 item 4.1's answer points
   there for its only content, and the project was approved six weeks later. A checker only
   has to test that a cited file is non-empty.
 - **"Corrected chapters" means a few chapters, not the whole DIA.** Annex A-05 (Adenda,
@@ -25,7 +27,10 @@ read from the files SEA published.
 - **Annexes are RAR5.** `bsdtar` (libarchive) lists them, but its RAR5 support is partial: an
   entry it reports as 0 bytes must be confirmed from the RAR5 header before calling it empty.
 - **Some answers cite the wrong annex.** Answer 1 points to the summary sheet in A-06, which
-  is the soil study; the corrected sheet is chapter 10 in A-05.
+  is the soil study; the corrected sheet is chapter 10 in A-05 (read in the private texts).
+
+The archive contents, the 0-byte entry and every locator rest on the private `data/seia`
+copies; the CSV carries only ids, locators and own-words notes.
 
 ## How it was checked (2026-12-05)
 
@@ -50,7 +55,8 @@ set the label before seeing the current status. They agreed on 31 of 32 (present
 not: 23 both, 8 neither, 1 split; kappa 0.92). The split, observation 97, was adjudicated
 `partial`. Both passes found the same gap (the requested end-of-first-year evaluation of a
 voluntary monitoring commitment is missing), and the rule asks for every delegated ask.
-Annotators were Claude Opus 5.5 (model-vs-model), and no person has reviewed the labels.
+Annotators were Claude Opus 5.5 (model-vs-model), and no person has reviewed the labels. With
+32 items and one split, the kappa says little beyond "the two passes rarely disagreed".
 
 ## Results
 
@@ -82,8 +88,10 @@ tables in the answer itself, so the empty file does not change them.
 32 partial, 14 deflected and 1 missing (were 83 and 27). Follow-up rates are 10% for complete
 answers and 25% for partial ones (were 11% and 26%). The Adenda complementaria closed 43 items
 `complete`, 2 `partial` and 1 `missing`. **Of the five round-1 answers that fell, the SEA
-reopened one** (74, as round-2 item 7.1); the other four went unremarked *(our reading: as
-with the deflected answers, the evaluator does not check what a pointer promises)*.
+reopened one** (74, as round-2 items 7.1 and 8.1); the other four came back in no round-2
+item. A reopening does not show the evaluator saw the pointer gap: 7.1 and 8.1 may rest on
+other grounds *(our reading: as with the deflected answers, the evaluator does not check
+what a pointer promises)*.
 
 Smaller defects seen in passing, which change no status: the A-05 contingency chapter reuses
 one risk table's title for another table, and a voluntary commitment cites the recycling law
@@ -95,11 +103,13 @@ by a wrong number.
 - `item_id`: as in `st5-adenda-answers.csv` or `st5-icsara2.csv`.
 - `round`.
 - `chapters_cited`.
-- `delegated_asks`: a count.
+- `delegated_asks`: a count (0 for `no_delegation`).
 - `pointer_check`: final.
 - `first_check`, `blind_check`.
 - `passes`: `agreed` or `adjudicated`.
-- `locator`: `a05-CapN.txt` or `ac04-CapN.txt` plus a section or table, no text.
+- `locator`: the chapter (`a05-CapN` for annex A-05, `ac04-CapN` for AC-04) plus a section or
+  table, no text. The `.txt` names are the team's local text extractions; the section and
+  table numbers are the chapter's own. Blank when `unreadable` or `no_delegation`.
 - `status_before`, `status_after`.
 - `confidence`.
 - `notes`: own words.

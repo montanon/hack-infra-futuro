@@ -30,8 +30,9 @@ answer copies which, where an answer sits) were checked against the texts in the
   answer (32) is a copy of the answer before it: the number is there, but the content is not.
 - **Pointers to corrected chapters were checked; other annexes were not.** 27 round-1 answers
   and 5 round-2 answers that cite a corrected chapter (A-05, AC-04) were checked against it,
-  and 6 statuses fell (see [gold-st5-pointer-check.md](gold-st5-pointer-check.md)). The 31
-  answers that point only to plans, studies or documents (A-01 to A-04, A-06) were not.
+  and 6 statuses fell (see [gold-st5-pointer-check.md](gold-st5-pointer-check.md)). Answers
+  that point only to plans, studies or documents (A-01 to A-04, A-06) were not checked; how
+  many there are was counted in the private texts, not in a public column.
 
 ## The labels
 
@@ -40,7 +41,7 @@ next:
 
 | Value | Rule |
 |---|---|
-| `complete` | Every distinct ask gets a substantive answer, or a pointer to a named corrected document |
+| `complete` | Every distinct ask gets a substantive answer, or a pointer to a named corrected document that contains it (checked for corrected chapters, see `gold-st5-pointer-check.md`; taken on trust for other annexes) |
 | `partial` | At least one ask is answered and at least one is not. Also: a smaller or substitute measure than requested; a commitment made conditional on a later permit; a document that fails a stated requirement (e.g. a certificate older than the 12 months asked) |
 | `deflected` | The answer argues the request does not apply, declines it, points only to documents already in the DIA, or acknowledges a request for content without giving any |
 | `missing` | No answer content for the observation |
