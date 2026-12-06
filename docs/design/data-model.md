@@ -1,0 +1,568 @@
+# Data model of the platform (HIF-55)
+
+- Status: proposed, 2026-12-06; decision recorded in ADR-0020
+- Linear: HIF-55 (umbrella), one issue per slice (section 9)
+- Owner of the schema: `packages/db/hif_db/models/`; repositories and `DatabaseService`: `hif_db`
+  base layer (data-repository session)
+
+This is the schema both apps share (ADR-0016: one PostGIS database, one Alembic history). It covers
+the whole SEIA process as the corpus describes it, the benchmark, and the geodata, and says how a
+new source or entity lands without redesign. Section 2 is the research it rests on; sections 3-8
+are the model; section 9 is the build order.
+
+## 1. Requirements
+
+What the apps must answer, from HIF-55, the demo options and the corpus:
+
+| # | Query or write | Who |
+|---|---|---|
+| Q1 | Projects within N metres of a point, nearest first, with status and type | both apps (map, citizen "what is near me") |
+| Q2 | Projects in a comuna or region; filters by instrument, e-SEIA status, sector, typology, filing year | platform search |
+| Q3 | One expediente by our id or by e-SEIA `id_expediente`, with its project and its cases' kernel state | both |
+| Q4 | Geodata features (rivers, protected areas, indigenous lands...) within N metres of a point or intersecting a project buffer | citizen, checker |
+| Q5 | A case with its event history (who fired what, when, under which article); its deadlines are computed from it | platform |
+| W1 | Move a case only through the generated kernel; reject a stale write | platform |
+| Q6 | An expediente's documents in index order, by type and sender; the file behind each | platform, checker |
+| Q7 | An ICSARA's observations by chapter, their round-2 children, which agencies raised them, the Adenda's answer to each | platform, benchmark |
+| Q8 | A checker run's findings, scored against a gold set, compared across checker versions | benchmark |
+| W2 | Re-run any import and get inserted / updated / unchanged counts, never duplicates | all importers |
+| W3 | Land a new source (Alonso's project data, SNIFA, a new layer) without changing existing tables | all |
+
+## 2. Research brief (sources)
+
+**The data we have** (read 2026-12-06):
+
+- `data/seia/geodata/layers/sea/seia_proyectos.geojson`: 29,368 Point features (the HIF-55 text
+  says 28,605; the file as of data-repo `7b6288d` has 29,368), fields `id_expediente`, `nombre`,
+  `estilo`, EPSG:4326, from the e-SEIA KMZ export. `estilo` encodes instrument and status
+  (`diaApDot` 17,808, `diaReDot` 10,013, `eiaApDot` 911, `eiaReDot` 579, `diaCaDot` 18, `eiaCaDot`
+  16, empty 23); only "Ap" is certain, the rest is *inferred* (corpus
+  `geodata/environment-seia.md`). **`id_expediente` reaches 2,170,179,278, above the int4 maximum
+  (2,147,483,647): every e-SEIA id is `BIGINT`.** One point lies outside Chile's bounding box.
+- `ine-comunas-2024.geojson`: 345 comunas (285 Polygon, 60 MultiPolygon; Antártica 12202 is absent, the official list has 346), `CUT` as an **integer** (`1101`; pad to
+  `01101`), `COD_REGION`, `COD_PROVINCIA`, names in upper case, about 200 census variables
+  (`geodata/layers-index.md`). No region polygons: regions are the union of their comunas.
+- Over 60 more layers (MMA, SMA, CMN, MINVU, Energía, SERNAGEOMIN, INE permits; 4 to 168,507
+  features each), all GeoJSON in EPSG:4326, mixed geometry types, some with personal-data fields
+  that must be dropped (SMA `Patrimonio_cultural` address, ECMPO `SOLICITANT`, SNIFA facility
+  names of natural persons; `data/seia/README.md`).
+- Expedientes: manifests are the e-SEIA document index, one row per document: number, official
+  number, folio `<year>-<region>-<n>-<row>`, type, sender, recipient, timestamp to the second,
+  link ids (`documento:<id>`, `enviados:<id>`). `index.csv` maps rows to files with `sha256`,
+  `bytes`, `part` (`evaluacion`, `recursos`, `judicial`) and `tier` (1 ground truth, 2 notices).
+  Senders include natural persons (PAC requesters): **personal data, never stored by name**.
+- Gold (public, corpus `seia/gold/`): `st5-icsara1.csv` (125 round-1 observations,
+  `R1-C<chapter>-<NNN>`, label `pre_filing_detectable` 26 / `expert_judgement` 99, `detect_kind`,
+  `evidence_ref` locators), `st5-icsara2.csv` (46 round-2 items, `parent_obs_id`, thread
+  `linked`/`pac`/`new`), `st5-adenda-answers.csv` (status complete/partial/deflected/missing),
+  `st5-attribution*.csv` (observation → agency codes such as `dga`, `pudahuel`, `sea`, with
+  letter row and item). Private: the observation texts (`data/seia/gold/`). Every gold row
+  carries annotator, passes (agreed/adjudicated) and confidence: **labels are judgements, kept
+  apart from the documents' facts**.
+- Scorer (`scripts/benchmark/`): findings `{id, refs[1..5], summary, kind}`; refs are locators
+  `<doc>#<anchor>` (`dia-cap1#1.5.1`, `dia-form#Vida Útil`); one finding credits at most one
+  observation; result = caught, gold total, noise.
+
+**The process** (corpus `seia/process-map.md`, `expediente-anatomy.md`, `actors.md`,
+`benchmark-cases.md`, all sourced to Ley 19.300, DS 40/2012, Ley 20.600, Ley 19.880, LOSMA):
+phases 0-5 (pertinencia, filing and admission, evaluation with ICSARA/Adenda rounds, PAC and PCPI
+in parallel, qualification and RCA, appeals and courts, RCA life and SMA enforcement). Facts that
+shape the schema:
+
+- One **project** can have several **expedientes** (a modification re-enters, Ley art. 10 last
+  inciso; a withdrawn DIA can be re-filed). The e-SEIA map lists expedientes, not projects.
+- Deadlines are mostly **días hábiles** (Ley art. 88, RSEIA art. 23) with exceptions in días
+  corridos (court injunctions); the clock **stops** for the Adenda and new PAC/PCPI rounds. So a
+  deadline needs its day kind, its legal source and a holiday calendar.
+- ICSARA rounds: ordinary, complementario, and for an EIA one more; the art. 25 septies special
+  regime caps rounds. Round-2 observations link back to round 1 (reiterate, complement,
+  reformulate). Observations rarely name the agency; attribution is a separate, many-to-many
+  judgement.
+- Who is an OAECA depends on the project (RSEIA art. 24): agencies are an open set, keyed by a
+  stable slug (`actors.md` ids, gold body codes).
+- e-SEIA statuses (search form): En Admisión, En Calificación, Aprobado, Rechazado, No Admitido a
+  Tramitación, No calificado, Desistido, Abandonado, Caducado, Revocado, Renuncia RCA
+  (`systems-and-data.md`, official). This is the **listing status**, not the kernel state.
+- Typologies (RSEIA art. 3 letters) change with the regulation (DS 17/2025 changed ñ.3 and b.1):
+  a typology code is valid for a regulation version.
+- After the RCA, several proceedings can overlap (reposición, reclamación, invalidación, Tribunal,
+  casación, SMA sanction, revisión, caducidad).
+
+**The kernel** (ADR-0018; `formal/lean/Seia/Vocab.lean`, generated
+`apps/platform/api/platform_api/services/seia_fsm_gen.py`): `Actor` (8 on the phases 3-4 branch, with `ministers` and `clock`), `State` (16 today; phases
+3-5 are being added in PR #42), `Event` (39), and `transition(state, event, actor, facts)` that
+returns the target or a `Rejection` with its legal reason. Rows carry `legal_source`, `guards`,
+`inferred`. The generated file names the Lean source hash in its header.
+
+**Prior art and platform facts** (fetched 2026-12-05/06):
+
+- No published e-SEIA data model exists; the SEA's datos.gob.cl organisation has four 2015 xlsx
+  aggregates (https://datos.gob.cl/api/3/action/package_search?fq=organization:servicio_evaluacion_ambiental).
+  SNIFA open data is eight downloads, no API; `UF_Instrumentos.csv` links facilities to SEIA
+  ids (`IdSea`) (https://snifa.sma.gob.cl/DatosAbiertos; corpus `geodata/environment-seia.md`):
+  a future source for `source_record` and `proceeding`.
+- Territorial codes: D.S. 1.115/2018 makes the CUT the only coding State bodies may use
+  (https://www.sinim.gov.cl/download/DTO-1115-SEPT_2018.pdf); region (1-16) → province (+1 digit)
+  → comuna (+2 digits); Ñuble's 21 comunas moved from 084xx to 161xx-163xx in 2018
+  (https://www.subdere.gov.cl/node/76974).
+- SRID: the SEA asks proponents for WGS84 UTM, zones 18 and 19 on the mainland
+  (Manual de Geoinformación, 2025-09-16, p. 52) — an export format for the checker, not a storage
+  choice. `ST_DWithin` takes metres on `geography`, SRID units on `geometry`
+  (https://postgis.net/docs/ST_DWithin.html); geography costs more CPU
+  (https://postgis.net/docs/using_postgis_dbmanagement.html); points are stored as `geography` with a
+  plain GiST index, so no query has to match a cast.
+- Upserts: `ON CONFLICT DO UPDATE` needs a unique constraint as arbiter, is atomic under
+  concurrency, and fails if one statement touches the same row twice
+  (https://www.postgresql.org/docs/18/sql-insert.html). `jsonb` drops key order and duplicate
+  keys (https://www.postgresql.org/docs/18/datatype-json.html), so hashes are computed before
+  storage.
+- Provenance and history: PROV-O's entity / activity / agent (https://www.w3.org/TR/prov-o/)
+  maps to source record / import run / data source; event sourcing keeps the current state as a
+  rebuildable projection of events (https://martinfowler.com/eaaDev/EventSourcing.html); valid
+  time vs record time (https://martinfowler.com/articles/bitemporal-history.html) is
+  `occurred_at` vs `recorded_at` on `case_event`.
+- Libraries (locked by the base-layer PR): SQLModel 0.0.50 (`sa_column=Column(Geometry(...))`
+  works; it cannot be combined with `nullable`, `index`, `foreign_key` on the Field: put them on
+  the Column), GeoAlchemy2 0.21.0, SQLAlchemy 2.1. GeoAlchemy2's Alembic helpers
+  (`render_item`, `writer`, `include_object`) render spatial types and stop autogenerate from
+  emitting duplicate spatial indexes (https://geoalchemy-2.readthedocs.io/en/latest/alembic.html).
+- FastAPI runs `def` endpoints in a thread pool and recommends `def` for libraries without
+  `await` (https://fastapi.tiangolo.com/async/); async SQLAlchemy forbids lazy loads
+  (https://docs.sqlalchemy.org/en/20/orm/extensions/asyncio.html).
+
+## 3. Decisions in one screen
+
+1. **Sync SQLAlchemy 2 + SQLModel** behind one `DatabaseService` (ADR-0020). Async buys
+   nothing at demo load, and it would split the codebase in two days before submission.
+2. **Facts, kernel runs, judgements and program output live in separate scopes.**
+   - An **expediente** is what e-SEIA records: an id, a titular, a location, documents, and the
+     ICSARAs and resolutions inside them. Importers write every `origin = 'seia'` row; the
+     platform writes only its own drafts (`origin = 'platform'`) and sets `seia_id` on a draft
+     when the filing receipt gives it, so the importer then finds the draft by `seia_id`.
+   - A **case** (`seia_case`) is one run of our kernel: a replay of an expediente, a live
+     evaluation, or a simulation. Only `CaseRepository` writes it, from the kernel's answer.
+   - A **gold label** is an annotator's judgement about facts. A **finding** is a checker's
+     output. Neither overwrites a fact, and a fact never stores a judgement.
+3. **The kernel is the only process state.** No fact table has a status column that tracks
+   where a case is. What an RCA or a court ruling *said* is a fact about a document; where a
+   case *is* is `seia_case.state`, nothing else. Legal deadlines are computed from events and the
+   holiday calendar (ADR-0018 puts the días hábiles arithmetic in the kernel); they are not
+   stored.
+4. **Kernel vocabulary is stored as the generated enum values**, as `text` with no CHECK and no
+   Postgres enum, so a new Lean constructor needs no migration. Three checks guard it: the only
+   writer, the platform API refusing to start on unknown stored values, and a contract test.
+5. **Keys.**
+   - `BIGINT` surrogate keys everywhere, except official codes that are themselves the key
+     (`region.code`, `comuna.cut`, `pas.article`).
+   - Every imported row also has a **full** unique natural key, which upserts target.
+   - External ids are `BIGINT` or text, never `INTEGER`.
+6. **Geography for distance.**
+   - Points are stored as `geography(Point,4326)`, so `ST_DWithin` and KNN `<->` use a plain
+     GiST index.
+   - Polygons and lines are stored as `geometry(...,4326)`; distance queries run on their parts,
+     subdivided into a `geography` table (`geo_feature_part`, 5.10).
+   - No expression index has to match a query's cast.
+7. **Provenance is a layer**: `data_source` → `import_run` → `source_record` (redacted payload,
+   hash, links to the rows it produced). Canonical rows carry only `import_run_id` (their last
+   writer) and a `content_sha256`.
+8. **Extensibility valves**:
+   - a new source is a `data_source` row plus an adapter;
+   - unmapped fields stay in `source_record.payload`, curated ones go to the entity's `attributes`;
+   - a new layer is rows, not a table;
+   - a new label task is a `gold_set`.
+
+   A field becomes a column only when a query filters, joins, sorts or constrains on it.
+9. **No personal data of natural persons**, anywhere, payloads included.
+   - Natural persons appear only as parties with a role and a key derived from where they
+     appear (expediente, document, role), never from their name.
+   - Titular names stay as e-SEIA publishes them (the HIF-26 team decision). They live only in
+     `expediente.titular_name`, and no organisation row names a natural person.
+
+## 4. Conventions (every table)
+
+- **Modules.** One module per scope under `hif_db/models/`. Every table is on `SQLModel.metadata`,
+  whose naming convention is set in `_base.py` before any table is defined:
+  `pk_%(table_name)s`, `uq_%(table_name)s_%(column_0_N_name)s`,
+  `fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s`, `ix_...`, `ck_%(table_name)s_%(constraint_name)s`.
+- **Table models vs API models.** Table models (`table=True`) carry no API concerns. Each app
+  builds its own request and response models from them, in `api/schemas.py`.
+- **Columns per model.** Shared columns are declared per model through factories (`sa_type` and
+  `sa_column_kwargs`), never by sharing a `Column` object. `sqlalchemy.text` is banned in
+  `hif_db`, so server defaults use `func.now()` and string literals.
+- **Common columns.**
+  - `id BIGINT` primary key (`BIGSERIAL`).
+  - `created_at` and `updated_at`, `timestamptz` set by the database.
+  - `import_run_id` on imported rows.
+  - `content_sha256` on imported rows: the hash of the row's canonical values plus the adapter's
+    version, computed in the adapter over sorted-key JSON. Fixing an adapter therefore re-maps
+    every row.
+- **Times.** e-SEIA timestamps are local Chile time; importers convert them from
+  `America/Santiago` to `timestamptz`. Legal dates are `date`. A source's sentinel dates
+  (`1900-01-01`) load as NULL.
+- **Vocabularies.**
+  - Closed and ours, or the law's (instrument, part, kind): `text` plus a named CHECK. A test
+    asserts each CHECK exists in `pg_constraint`, because autogenerate does not compare CHECKs.
+  - Kernel vocabularies: `text` only.
+  - Open sets (agencies, document types, PAS, typologies, layers): lookup tables keyed by a slug
+    or an official code.
+- **JSONB.** `attributes JSONB NOT NULL DEFAULT '{}'`, declared `MutableDict`, on the entities
+  that need it: expediente, organization, document, geo_feature. Keys are namespaced by source
+  (`attributes->'snapshot'->>'id_tipologia'`). Never personal data.
+- **Deletes and foreign keys.** Importers never delete: a vanished record gets
+  `source_record.gone_at`. Foreign keys are `ON DELETE RESTRICT`, except `CASCADE` from a parent
+  to rows that are only its parts (a document's files, a feature's subdivided parts). History is
+  never cascaded away.
+- **Unique constraints.** Plain `UNIQUE` lets NULLs repeat, which is what an optional external id
+  needs. `NULLS NOT DISTINCT` is used only where one NULL is the meaning ("national").
+
+## 5. The model, by scope
+
+`NK` = natural key (full unique constraint). Indexes listed are beyond PK, FK and NK. Every FK
+column is indexed.
+
+### 5.1 provenance (`provenance.py`)
+
+| Table | Columns | Keys |
+|---|---|---|
+| `data_source` | `slug`, `title`, `publisher`, `url`, `licence`, `personal_data_note`, `kind` (`file`, `api`, `scrape`, `manual`, `gold`) | NK `slug` (`sea-arcgis-snapshot-2026-12-02`, `e-seia-kmz`, `ine-censo-2024`, `e-seia-manifest`, `gold-st5`) |
+| `import_run` | `data_source_id`, `adapter_version`, `started_at`, `finished_at`, `status` (`running`, `ok`, `failed`), `params JSONB`, `input_sha256`, `inserted`, `updated`, `unchanged`, `rejected`, `error` | index `(data_source_id, started_at)` |
+| `source_record` | `data_source_id`, `source_ref` (the record's id in that source, text), `payload JSONB` (after redaction), `redacted_fields TEXT[]`, `payload_sha256`, `first_run_id`, `last_run_id`, `gone_at` | NK `(data_source_id, source_ref)` |
+| `source_record_entity` | `source_record_id`, `entity_type` (table name), `entity_key` (text: the row's id or official code) | NK `(source_record_id, entity_type, entity_key)`; index `(entity_type, entity_key)` |
+
+**One input record** can produce several rows: a snapshot row yields an expediente, links to
+comunas, and an organisation. **One row** can come from several sources: an expediente is
+listed in the snapshot and in the KMZ. `source_record_entity` links them both ways, with a text
+key, so it can point at `comuna.cut` as well as at a `BIGINT` id.
+
+**Payloads are redacted at the adapter.** Fields that can name a natural person (manifest sender
+and recipient when they are not organisations, e-SEIA `USUARIO` fields (SEA staff usernames), SNIFA
+facility names, layer address fields) are dropped before storage, and their names are listed in `redacted_fields`.
+
+### 5.2 territory (`territory.py`)
+
+| Table | Columns | Keys |
+|---|---|---|
+| `region` | `code SMALLINT` (1-16, no autoincrement), `name`, `roman` (`I`...`XVI`, `RM`), `geom geometry(MultiPolygon,4326)` (union of its comunas, nullable) | PK `code`; NK `roman`; CHECK `code BETWEEN 1 AND 16`; GiST `geom` |
+| `comuna` | `cut CHAR(5)` (`'01101'`), `region_code`, `provincia_code SMALLINT`, `name`, `name_key` (lower case, no accents: for adapters' name matching), `geom geometry(MultiPolygon,4326)` (nullable: Antártica, absent from the INE layer, is seeded without geometry), `census JSONB` | PK `cut`; CHECK `cut ~ '^[0-9]{5}$'`; NK `(region_code, name_key)`; GiST `geom` |
+| `holiday` | `day DATE`, `name`, `scope` (`national`, `regional`), `region_code` (null when national), `legal_source` | NK `(day, region_code)` NULLS NOT DISTINCT; CHECK scope matches `region_code IS NULL` |
+
+- **Codes.** The official codes are the keys: D.S. 1.115/2018 makes the CUT the only coding
+  State bodies may use. When codes change, we reload with the current ones; old codes stay as
+  `source_record` refs.
+- **Geometry types.** INE ships 285 Polygons and 60 MultiPolygons, so the adapter applies
+  `ST_Multi`.
+- **Missing comuna.** The INE layer has 345 comunas; the 346th (Antártica, 12202) is seeded
+  without geometry, so foreign keys from other sources never fail on it.
+
+### 5.3 organizations and parties (`parties.py`)
+
+| Table | Columns | Keys |
+|---|---|---|
+| `organization` | `slug`, `name`, `kind` (`sea_office`, `sea_commission`, `agency`, `municipality`, `regional_government`, `court`, `ministry`, `company`, `civil_society`, `other`), `rut` (legal persons only), `region_code`, `parent_id`, `attributes` | NK `slug`; UNIQUE `rut`; CHECK `rut ~ '^[0-9]{7,8}-[0-9K]$'` |
+| `organization_alias` | `organization_id`, `scheme` (`gold-st5`, `actors-md`, `e-seia-name`), `alias` | NK `(scheme, alias)` |
+
+- **No kernel actor on an organisation.** An agency's actor (OAECA, SEA, court) depends on the
+  role it plays in a step. So the kernel actor is recorded on the event (5.5), not here.
+- **Aliases.** One organisation row has all its spellings as aliases: a gold body code
+  (`seremi_ma`), an actors-register id, and an e-SEIA sender string.
+- **Distinct bodies.** The SEA regional office and the Comisión de Evaluación are separate rows
+  (the ficha's "Autor" trap).
+
+### 5.4 project and expediente (`project.py`)
+
+The sources list **expedientes** (one e-SEIA `id_expediente` each). A **project** is the
+real-world undertaking that one or more expedientes evaluate (a modification re-enters; a
+withdrawn DIA can be re-filed). The project is a thin group. Everything e-SEIA states belongs to
+the expediente: RSEIA arts. 18 (EIA) and 19 (DIA) make titular, location, investment and typology
+part of each filing (corpus `seia/procedure.md`).
+
+| Table | Columns | Keys and indexes |
+|---|---|---|
+| `project` | `key` (the record that founded it: `seia:<seia_id>`, or `<kind>:<source_ref>` for a proceeding with no expediente, such as `pertinencia:<ref>`), `name` | NK `key`; CHECK `key ~ '^[a-z_]+:.+$'` |
+| `expediente` | `project_id`, `seia_id BIGINT` (null for an expediente the platform drafts before filing), `origin` (`seia`, `platform`), `name`, `instrument` (`DIA`, `EIA`), `listing_status` (e-SEIA status text, exact, only from a source that states it), `titular_name` (as published), `titular_id` (organisation, when identified), `location geography(Point,4326)`, `location_quality` (`surveyed`, `placeholder`, `missing`), `typology_letter`, `typology_name` (as published), `region_label`, `comunas_text` (as published), `evaluating_office_id` (organisation: regional SEA office or Dirección Ejecutiva), `filed_on`, `qualified_on`, `modified_on`, `investment_usd NUMERIC(18,2)`, `url`, `attributes`, `content_sha256`, `import_run_id` | UNIQUE `seia_id`; CHECK `origin = 'seia'` ⇒ `seia_id IS NOT NULL`; CHECK location null iff quality `missing`; GiST `location`; btree `listing_status`, `instrument`, `filed_on` |
+| `expediente_comuna` | `expediente_id`, `comuna_cut`, `basis` (`listed`, `point`) | PK `(expediente_id, comuna_cut, basis)`; index `comuna_cut` |
+| `expediente_link` | `from_expediente_id`, `to_expediente_id`, `kind` (`modification_of`, `refiling_of`) | NK `(from, to, kind)`; CHECK from ≠ to |
+| `typology` | `code` (`ñ.3`, `b.1`), `regulation` (`DS40-2012`, `DS17-2025`), `title`, `threshold_text`, `valid_from`, `valid_to` | NK `(code, regulation)` |
+
+Rules the snapshot forces (30,002 rows, PR #45):
+
+- **Upserts key on `seia_id`.** The adapter finds or creates the expediente by `seia_id`. A new
+  expediente gets a new project keyed `seia:<seia_id>`. When a modification or re-filing is
+  found, both expedientes point to one project: `project_id` is repointed and an
+  `expediente_link` records why. `project_id` is insert-only in `ExpedienteRepository`, so a
+  re-import never undoes a repoint. Nothing is a recursive walk. Other tables point at the
+  expediente, never at a copy of its `project_id`.
+- **One writer per column set.** Alonso's snapshot is authoritative for every expediente
+  column. The KMZ export (29,368 points; 23 ids it alone has) only inserts ids that are missing,
+  with `instrument`, `listing_status` and `filed_on` left NULL; it never updates a snapshot row,
+  and its own fields stay in its `source_record`. A later source that adds columns gets its own
+  column set, named in its adapter.
+- **Several comunas and regions.**
+  - `COMUNAS` lists several in 2,114 rows, and `REGION` is `Interregional` in 744 (Kimal-Lo
+    Aguirre: 5 regions, 37 comunas).
+  - Comuna names resolve to CUT through `name_key`, nationally: the 345 INE names have no
+    duplicates, and 27 rows carry a pre-split region label (XIV/X, I/XV, VIII/XVI). Spelling
+    variants (`paiguano`, `treguaco`) resolve through a `comuna_alias (alias, comuna_cut)` table
+    that the snapshot importer adds; non-comunas (`malleco`) stay unresolved.
+  - An unresolved name stays in `comunas_text` and counts as `rejected` in the run. No code is
+    ever guessed.
+  - Regions derive from comunas.
+- **Statuses.** The snapshot carries ten e-SEIA statuses (`Aprobado` 18,774 ... `Renuncia RCA`
+  24), held in a CHECK of the e-SEIA list of eleven.
+  - The KMZ export's `estilo` codes are **never** translated into status words. Cerrillos (approved,
+    RCA renounced) and EDCSCL11 (withdrawn) are both `diaReDot`. `estilo` stays in the KMZ's
+    `source_record`.
+  - The listing status is what e-SEIA says; the kernel state of a case is ours. The two never
+    share a column.
+- **Placeholder points.** 483 rows sit on whole-degree coordinates. They are stored with
+  `location_quality = 'placeholder'` and excluded from distance queries. 2,361 points share
+  coordinates with another, so distance ties break by `id`.
+- **Titular.** It is kept as published. An `organization` is linked only when the titular is
+  identified as a legal person.
+- **Typology.** The letter is kept as filed, under the rules in force at filing. Relabelling
+  under the current RSEIA is a gold or prediction task (5.9), not a fact. `typology` is loaded
+  from the RSEIA art. 3 text (its own `data_source`); a FK from `expediente` waits for a
+  letter-to-code map, which is itself a curated source.
+
+### 5.5 case and kernel state (`case.py`)
+
+| Table | Columns | Keys and indexes |
+|---|---|---|
+| `seia_case` | `expediente_id` (null only for a simulation with no expediente), `project_id` (set only when `expediente_id` is null), `mode` (`replay`, `live`, `simulation`), `current BOOL` (the case Q3 shows for its expediente), `state` (kernel `State` value), `facts TEXT[]` (the case's standing guard facts, such as `is_eia`), `version INT`, `kernel_sha256` (generated `KERNEL_SHA256` of the last step), `opened_at`, `state_since` | CHECK exactly one of `expediente_id`, `project_id`; UNIQUE `(expediente_id)` WHERE `current`; index `(state)`, `(project_id)`, `(expediente_id)` |
+| `case_event` | `case_id`, `seq INT`, `event`, `actor` (kernel values), `party_id`, `from_state`, `to_state`, `facts TEXT[]` (the guard facts passed), `legal_source`, `kernel_sha256`, `occurred_at` (the act's legal time), `recorded_at`, `document_id` (the fact that evidences it, if any), `idempotency_key` | NK `(case_id, seq)`; UNIQUE `idempotency_key`; index `(case_id, occurred_at, seq)` |
+
+The write path for a case:
+
+- **Only writer.** `CaseRepository` is the only code that writes `seia_case` or `case_event`.
+- **Opening.** `open_case(expediente | project, mode, facts, kernel_sha256)` inserts a case in
+  `idea`, the kernel's only state with no incoming row. A replay that starts later in the
+  process (an expediente already in evaluation when the data begins) opens in `idea` and replays
+  the filing events first; when those are missing, it records an explicit
+  `replay_assumption` event naming the entry state and why, and the platform shows it.
+- **One step.** `apply_transition(case_id, expected_version, step, idempotency_key, ...)` runs in
+  one `transaction()`:
+  1. If `idempotency_key` already exists, return that event. A retried request gets its
+     original result, not a 409.
+  2. `SELECT ... FOR UPDATE` the case. If `version ≠ expected_version` or
+     `state ≠ step.source`, raise `StaleCaseError` (HTTP 409).
+  3. Update `state = step.target`, `version + 1`, and `facts` if the step sets them (`file_eia`
+     sets `is_eia`), then insert the event with `seq = version + 1`.
+
+  `step` is a small dataclass in `hif_db` (`source`, `event`, `actor`, `target`, `legal_source`,
+  `kernel_sha256`). Today `transition()` returns `State | Rejection`, and the Lean hash is only
+  a header comment. **Asked of the kernel owners (sea-flow):** a generated `KERNEL_SHA256`
+  constant and a function returning the matched row. Until then the platform builds `step` from
+  the arguments and the returned `State`, and `kernel_sha256` from the header.
+  - **Guard facts** are of two kinds. Standing facts (`is_eia`) are set by the event that
+    establishes them, through a map generated from the Lean table, not a second hand-written
+    table. Derived facts (`icsara_rounds_left`, `participation_closed`,
+    `adenda_deadline_lapsed`) are computed at each step from `case_event` and the deadlines,
+    never stored.
+  - A `Rejection` is recorded as a `case_event` with `to_state` NULL and the rejection's legal
+    source, so a replay that stops shows why.
+- **Enforcement.**
+  - The case repository is split into `CaseReader` (Q3, both apps) and `CaseWriter`. An
+    import-linter contract forbids `citizen_api` from importing `hif_db.repositories.case_writer`.
+    It changes `pyproject.toml`, so it ships with S3 after the coordinator approves.
+  - The platform API, at start-up, compares the distinct `state`, `event` and `actor` values
+    stored against the generated enums, and refuses to start on an unknown value. This works on
+    real data; the CI contract test only proves the check runs.
+  - *Open question for the kernel owners:* the generator could also emit a vocabulary module
+    into `hif_db`. Then the types would be checked statically too.
+- **Replay.**
+  - A replay is a new case, with its events in historical order and their real `occurred_at`.
+    `seq` is record order; history is shown by `occurred_at, seq`.
+  - A document found later does not insert into the middle of a replay: the replay is run
+    again as a new case.
+  - The kernel applies today's law (`kernel_sha256` names the version). A route that was legal
+    then and is closed now (Cerrillos' invalidación to the Tribunal, art. 17 N° 8) is the
+    kernel's question, not the schema's. The replay stops there, and the `Rejection` is
+    recorded by the platform.
+- **Deadlines** are computed, not stored. They come from the case's events, the holiday table
+  and the durations in the kernel. The unit set the computation needs is `dias_habiles`,
+  `dias_corridos`, `dias_cpc`, `meses` and `anos`, and some deadlines start per party (art. 20
+  b: publication for third parties). Clock suspensions, extensions and ampliaciones are
+  documents (5.6), and kernel events once the Lean table has them.
+
+### 5.6 documents (`document.py`)
+
+| Table | Columns | Keys and indexes |
+|---|---|---|
+| `document_type` | `slug`, `name` (e-SEIA label, exact), `category` (`filing`, `request`, `publicity`, `pronouncement`, `icsara`, `adenda`, `clock`, `pac`, `field_visit`, `committee`, `decision`, `rca`, `recurso`, `judicial`, `notice`, `other`) | NK `slug`; UNIQUE `name` |
+| `document` | `project_id`, `expediente_id` (null for a document of a proceeding with no expediente: a pertinencia, an SMA elusion case), `source_ref` (stable, built by the adapter: `evaluacion/40`, `recursos/2146311207/7`, `judicial/2024-02-26_Sentencia_R-271-2020`), `index_seia_id BIGINT` (the e-SEIA index the row is listed in: the main expediente or a recurso's own id), `part` (`evaluacion`, `recursos`, `pac`, `judicial`), `row_no`, `folio` (`2024-13-105-40`), `official_number`, `document_type_id`, `sender_party_id`, `generated_at`, `seia_document_id BIGINT`, `parent_document_id`, `tier`, `attributes`, `content_sha256`, `import_run_id` | NK `(project_id, expediente_id, source_ref)` NULLS NOT DISTINCT; UNIQUE `folio` (an empty folio loads as NULL); index `(expediente_id, part, index_seia_id, row_no)`, `(document_type_id)`, `(generated_at)` |
+| `party` | `project_id`, `expediente_id` (nullable, as for documents), `kind` (`organization`, `natural_person`, `group`), `organization_id`, `role` (actors-register id: `titular`, `observante-pac`, `interesado`, ...), `appearance_ref` (for a natural person or group: the document's source ref plus an ordinal, `evaluacion/38#3`), `member_count` (for a group, such as a PAC request by ten or more natural persons), `label` (non-identifying: "PAC requester 3, row 38") | NK `(project_id, expediente_id, role, organization_id, appearance_ref)` NULLS NOT DISTINCT; CHECK `organization_id` set iff kind `organization`; `appearance_ref` set iff kind is not `organization`; `member_count` only for `group` |
+| `document_recipient` | `document_id`, `party_id` | PK `(document_id, party_id)` |
+| `document_file` | `document_id`, `storage` (`data-seia`, `seed`, `object-store`), `path`, `locator` (the scorer's document name: `dia-cap1`, `dia-form`, `dia-anexo-3.3`, `adenda1`, `icsara1`), `sha256`, `bytes BIGINT`, `media_type` | NK `(storage, path)`; UNIQUE `(document_id, locator)`; index `sha256`, `locator` |
+
+- **Parties live here**, with documents, because senders and recipients are parties and cases
+  (S4) refer to both. Recipient lists of up to 57 organisations are one row each; persons get
+  one party per ordinal.
+- **Document keys.**
+  - The Cerrillos recursos index has 21 rows in three sub-expedientes, each numbered from 1, all
+    with empty folios. So `row_no` is not a key; `source_ref` is.
+  - A file's locator names one file of an index row: `index.csv` has 483 files over 268 rows, up
+    to 15 per row.
+- **No `kernel_event` on a document type.** Which event a document evidences depends on its
+  content (RCA favourable or not, PAC granted or refused). That mapping is platform code over
+  facts, not a column.
+- **Sender, recipients and title.**
+  - Senders and recipients are parties. "N destinatarios" lists become one recipient row per
+    organisation, read from the list.
+  - Natural persons appear by role.
+  - A document has no free-text title column: the type is the title.
+
+### 5.7 evaluation: ICSARA, pronouncements, Adenda, PAS (`evaluation.py`)
+
+Only what the documents state. Every reading that needed an annotator's judgement is in 5.9.
+
+| Table | Columns | Keys |
+|---|---|---|
+| `icsara` | `expediente_id`, `document_id`, `sequence SMALLINT` (1, 2, 3, ... in the order issued; a court-ordered retroaction adds a new one), `kind` (`icsara`, `complementario`, `additional`), `answer_due_on` | NK `(expediente_id, sequence)`; UNIQUE `document_id` |
+| `observation` | `icsara_id`, `obs_key` (`R1-C1-001`, `R2-C1-1.1`), `chapter_no`, `chapter_title`, `number` (text: `1`, `10.7`), `text` (SEA's official text; loaded only from the private submodule, never in fixtures) | NK `(icsara_id, obs_key)` |
+| `pronouncement` | `expediente_id`, `document_id`, `organization_id`, `subject` (`dia`, `eia`, `adenda`, `adenda_complementaria`, `ice`), `verdict` (`conforme`, `con_observaciones`, `no_participa`, `inconforme`, `other`; read from the document type), `letter_date` | UNIQUE `document_id` |
+| `observation_attribution` | `observation_id`, `organization_id`, `document_id` (where the text says so) | NK `(observation_id, organization_id)` (only attributions the ICSARA text states; 3 rows in ST5 round 1) |
+| `adenda` | `expediente_id`, `document_id`, `icsara_id` (the ICSARA it answers), `filed_on` | UNIQUE `document_id`; index `icsara_id` |
+| `pas` | `article SMALLINT` (`140`), `title`, `kind` (`environmental`, `mixed`, `pronouncement`) | PK `article` |
+| `pas_grantor` | `pas_article`, `organization_id`, `valid_from`, `valid_to`, `inferred BOOL` | NK `(pas_article, organization_id, valid_from)` NULLS NOT DISTINCT (joint grantors, such as 123 with SAG and SBAP, and grantors that change over time) |
+| `expediente_permit` | `expediente_id`, `pas_article`, `document_id` (where it is declared or pronounced) | NK `(expediente_id, pas_article)` |
+| `pronouncement_pas` | `pronouncement_id`, `pas_article` | PK both |
+
+Each fact table has a full natural key, so its importer upserts and never checks then inserts.
+
+### 5.8 participation, decisions and proceedings (`proceedings.py`)
+
+| Table | Columns | Keys |
+|---|---|---|
+| `participation_process` | `expediente_id`, `kind` (`pac`, `pac_new_round`, `pcpi`, `pcpi_new_round`, `indigenous_meetings`), `round SMALLINT`, `opens_on`, `closes_on`, `ordered_by_document_id` | NK `(expediente_id, kind, round)` NULLS NOT DISTINCT |
+| `citizen_observation` | `participation_process_id`, `party_id` (natural persons by role), `document_id`, `submitted_at` | NK `(participation_process_id, document_id)` |
+| `qualification` | `expediente_id`, `kind` (`ice`, `rca`, `deemed_approval_certificate`, `committee_minutes`), `document_id`, `number`, `issued_on`, `notified_on`, `published_on`, `outcome_stated` (`favourable`, `favourable_with_conditions`, `unfavourable`, `recommends_approval`, `recommends_rejection`; what the document says) | NK `(expediente_id, document_id)` |
+| `rca_commitment` | `qualification_id`, `item_ref` (section of the RCA), `kind` (`condition`, `voluntary_commitment`, `monitoring`), `summary` | NK `(qualification_id, item_ref)` |
+| `proceeding` | `project_id`, `expediente_id` (nullable: an SMA elusion case has no RCA), `source_ref` (the recurso's e-SEIA id, the court rol `R-271-2020`, the SMA case id), `kind` (`reposicion`, `reclamacion`, `invalidacion`, `tribunal_ambiental`, `corte_apelaciones`, `casacion`, `sma_sanction`, `revision`, `caducidad`, `renuncia`, `pertinencia`), `forum_organization_id`, `challenged_document_id`, `parent_proceeding_id`, `filed_on`, `decided_on`, `outcome_stated`, `legal_source` | NK `(project_id, kind, source_ref)` |
+| `proceeding_document` | `proceeding_id`, `document_id`, `role` (`filing`, `admissibility`, `ruling`, ...) | PK both |
+
+- **What these tables hold.** Each records what a document says (`outcome_stated`), never where
+  a case is.
+- **Proceeding vs case.** A proceeding is the e-SEIA or court record of a remedy. Its kernel
+  counterpart is the case's events.
+- **Remedies.** They share one table because they share their shape. Each targets an act
+  (`challenged_document_id`): Cerrillos' reposición challenges the PAC refusal, not the RCA.
+  Accumulated court cases share a parent.
+- **Pertinencias** are proceedings at the project level, with no expediente.
+
+### 5.9 benchmark and gold (`benchmark.py`)
+
+| Table | Columns | Keys |
+|---|---|---|
+| `benchmark_case` | `slug` (`st5`, `cerrillos`, `edcscl11`, `kimal-lo-aguirre`), `expediente_id`, `title`, `role` (`positive`, `negative`, `process_path`) | NK `slug` |
+| `gold_set` | `slug` (`st5-icsara1`), `version`, `benchmark_case_id`, `task` (`detectability`, `attribution`, `attribution_items`, `adenda_answer`, `round2_thread`), `source_path`, `source_sha256`, `data_source_id` | NK `(slug, version)` |
+| `gold_item` | `gold_set_id`, `item_key` (the CSV's row key: `R1-C1-001`, `021/i1`), `observation_id` (null when the item is not an observation: a letter item with no match, a PAC answer), `label`, `kind`, `evidence_refs TEXT[]`, `confidence`, `passes`, `annotator`, `attributes` (task-specific columns: `first_status`, `blind_status`, `asks`, `topic`, ...) | NK `(gold_set_id, item_key)` |
+| `gold_link` | `gold_item_id`, `relation` (`attributed_to`, `parent_observation`, `answered_by`, `matches_observation`), `target_type` (`organization`, `observation`, `document`, `gold_item`), `target_key` (text id), `strength` (`exact`, `partial`) | NK `(gold_item_id, relation, target_type, target_key)` |
+| `checker` | `slug`, `version`, `description`, `model` | NK `(slug, version)` |
+| `checker_run` | `checker_id`, `expediente_id`, `case_id`, `params JSONB`, `started_at`, `finished_at`, `status`, `findings_sha256`, `cost_usd NUMERIC(12,4)` | index `(expediente_id, started_at)` |
+| `checker_run_input` | `checker_run_id`, `document_file_id` | PK both |
+| `finding` | `checker_run_id`, `finding_key` (`f1`), `refs TEXT[]` (CHECK 1-5 elements), `summary`, `kind`, `attributes` | NK `(checker_run_id, finding_key)` |
+| `run_score` | `checker_run_id`, `gold_set_id`, `scorer_version`, `gold_total`, `caught`, `noise`, `total_findings`, `scored_at` | NK `(checker_run_id, gold_set_id, scorer_version)` |
+| `finding_match` | `run_score_id`, `finding_id`, `gold_item_id`, `strength` (1-3), `credited BOOL` | NK `(run_score_id, finding_id)` |
+
+- **Many-to-many judgements.** `gold_link` holds the attribution sets (`dga;pudahuel`), the
+  letter-item ↔ observation links (31 pairs with several items, 7 items with two observations),
+  round-2 parents and PAC threads. Its targets are text keys, so it can point at a PAC answer
+  that has no observation row.
+- **Re-annotation and re-scoring.** First and blind passes live in `attributes`. A re-annotation
+  is a new `gold_set` version, and a re-score is a new `run_score`. Nothing is overwritten.
+
+### 5.10 geodata layers (`geodata.py`)
+
+| Table | Columns | Keys and indexes |
+|---|---|---|
+| `geo_layer` | `slug` (manifest id `mma-snaspe`; `sea-arcgis:<service>:<layer id>` for catalogued SEA layers), `title`, `theme`, `art11_letters TEXT[]`, `data_source_id`, `geometry_type`, `feature_count`, `retrieved_at`, `licence`, `redacted_fields TEXT[]`, `query_url`, `requires_token BOOL`, `loaded BOOL` | NK `slug` |
+| `geo_feature` | `geo_layer_id`, `source_ref`, `name`, `geom geometry(Geometry,4326)`, `properties JSONB` (whitelisted), `content_sha256`, `import_run_id` | NK `(geo_layer_id, source_ref)`; GiST `geom` |
+| `geo_feature_part` | `geo_feature_id` (CASCADE), `geo_layer_id` (denormalised for the composite index), `geog geography(Geometry,4326)` (from `ST_Subdivide(geom, 256)`) | GiST `(geo_layer_id, geog)` (btree_gist) |
+| `project_part` | `expediente_id`, `data_source_id`, `source_ref`, `kind` (`work`, `area_of_influence`), `name`, `phase`, `geom geometry(Geometry,4326)`, `area_ha`, `properties JSONB` | NK `(data_source_id, source_ref)`; GiST `geom` |
+
+- **Distance queries** run on `geo_feature_part`. The largest comuna has 497,705 vertices, and
+  geography distance on a polygon that size is slow. Subdivided parts keep every test small, and
+  the composite index serves "these layers, near this point". Results are grouped back to
+  features.
+- **Comunas and regions** answer point-in-polygon at import time only, as geometry with GiST.
+
+## 6. Queries and the index each uses
+
+| Query | Shape | Index |
+|---|---|---|
+| Q1 near a point | `expediente WHERE location_quality = 'surveyed' AND ST_DWithin(location, :pt, :r) ORDER BY location <-> :pt, id LIMIT :n` (geography column: no cast) | GiST `location` |
+| Q2 by comuna or region | `expediente_comuna.comuna_cut = :cut` (or `IN` the region's comunas) joined to `expediente` filters | btree `comuna_cut`, `listing_status`, `instrument`, `filed_on` |
+| Q3 by `id_expediente` | `expediente.seia_id = :id`, then its cases | UNIQUE `seia_id`; index `seia_case.expediente_id` |
+| Q4 features near | `geo_feature_part WHERE geo_layer_id = ANY(:layers) AND ST_DWithin(geog, :pt, :r)`, grouped by feature | GiST `(geo_layer_id, geog)` |
+| Q5 case history | `case_event WHERE case_id = :id ORDER BY occurred_at, seq` | `(case_id, occurred_at, seq)` |
+| Q6 documents | `document WHERE expediente_id = :id ORDER BY part, index_seia_id, row_no` | composite index |
+| Q7 observations | `observation` by `icsara_id`; threads through `gold_link` | NK |
+| Q8 run vs gold | `finding_match` by `run_score_id` | NK |
+
+Each slice's tests assert with `EXPLAIN` (on a few thousand rows, after `ANALYZE`) that Q1 and Q4
+use their GiST index.
+
+## 7. Extensibility rules
+
+1. **New source.** Add a `data_source` row and an adapter. The adapter yields `(source_ref,
+   redacted payload, canonical rows)`. No table changes.
+2. **New field.** It stays in `source_record.payload`. It moves to `attributes` when an app shows
+   it, and becomes a column (with a migration) only when a query filters, joins, sorts or
+   constrains on it.
+3. **New geodata layer.** Rows in `geo_layer` and `geo_feature`; the importer fills
+   `geo_feature_part`.
+4. **New kernel state, event or actor.** Nothing changes in the database (decision 4).
+5. **New entity.** A module under `hif_db/models/`, its own slice issue, migration and
+   repository. It references other scopes by FK and never adds columns to another scope's table
+   in the same PR.
+6. **New label task or checker.** Rows in `gold_set` or `checker`; task columns go to
+   `gold_item.attributes`.
+7. **Alonso's snapshot (PR #45).** Its rows land as follows:
+   - inventory: `data_source.slug = 'sea-arcgis-snapshot-2026-12-02'`, upserted by `ID_EXPEDIENTE`
+     into `expediente.seia_id`;
+   - ArcGIS catalog (2,076 rows): `geo_layer` rows with `loaded = false`;
+   - footprints: `project_part`;
+   - expediente timeline and documents: the S4 document adapter. Its `folio` column is our
+     `official_number`, and its `identificador_expediente` is our `folio`. Its timeline
+     `evento` labels are hints for a replay, not kernel events.
+8. **Planned entities.** Each enters through rule 5:
+   - SNIFA unidades fiscalizables (22,515 facilities, M:N to RCAs through `IdSea`):
+     `regulated_facility` and `facility_expediente`;
+   - Comité Técnico and Comisión sessions and votes (documents today);
+   - field visits (documents today);
+   - `document_section`, for the checker's stored text.
+
+## 8. Risks and how they are handled
+
+| Risk | Handling |
+|---|---|
+| Kernel values drift from stored values | One writer; the platform's start-up check over real data; the contract test; a generated vocabulary module for `hif_db` proposed to the kernel owners |
+| Two apps write the same table | Only the platform writes `seia_case` and `case_event` (an import-linter contract from S3); importers write facts; the citizen app reads |
+| Autogenerate does not compare CHECKs | A test asserts every named CHECK exists in `pg_constraint`; a CHECK change ships its migration by review |
+| GeoAlchemy2 and Alembic | Spatial columns use `spatial_index=False`, and every spatial index is explicit; `env.py` uses GeoAlchemy2's `render_item` and chains its `include_object` with ours. No expression indexes |
+| An expediente id over int4 | `BIGINT` everywhere, and a test with `2170179278` |
+| A source changes its codes or statuses | Old values stay in `source_record`; an unknown status is a rejected row in the run, never a guessed one |
+| Personal data through payloads or text | Adapters redact before storage and record what they dropped; parties carry roles only; observation text is loaded only from the private submodule; fixtures are synthetic |
+
+## 9. Build order (one issue, branch and PR each)
+
+| Slice | Issue | Tables |
+|---|---|---|
+| S0 proposal | HIF-55 | this document, ADR-0020 |
+| S1 territory, provenance, organisations, project and expediente | HIF-60 | `data_source`, `import_run`, `source_record`, `source_record_entity`, `region`, `comuna`, `holiday`, `organization`, `organization_alias`, `project`, `expediente`, `expediente_comuna`, `expediente_link`, `typology` |
+| S2 geodata and footprints | HIF-61 | `geo_layer`, `geo_feature`, `geo_feature_part`, `project_part` |
+| S3 documents and parties | HIF-63 | `document_type`, `document`, `party`, `document_recipient`, `document_file` |
+| S4 cases and kernel state | HIF-62 | `seia_case`, `case_event` |
+| S5 evaluation | HIF-64 | `icsara`, `observation`, `pronouncement`, `observation_attribution`, `adenda`, `pas`, `pas_grantor`, `expediente_permit`, `pronouncement_pas` |
+| S6 benchmark | HIF-65 | `benchmark_case`, `gold_set`, `gold_item`, `gold_link`, `checker`, `checker_run`, `checker_run_input`, `finding`, `run_score`, `finding_match` |
+| S7 participation and proceedings | HIF-66 | `participation_process`, `citizen_observation`, `qualification`, `rca_commitment`, `proceeding`, `proceeding_document` |
+
+Each slice's foreign keys point only at earlier slices: documents and parties come before cases,
+because `case_event.document_id` and `case_event.party_id` point at them. Importers are separate
+issues after the slice whose tables they fill. The first, the snapshot
+import into S1, is part of HIF-55's acceptance.
+
+## 10. Review record
+
+An adversarial review on Fable checked rounds 1 and 2 against the corpus, the kernel, the scorer
+and the data. Its findings and the answers are in the PR body.
