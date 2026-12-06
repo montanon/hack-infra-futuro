@@ -82,7 +82,9 @@ resource "aws_ecs_task_definition" "app" {
 }
 
 resource "aws_ecs_service" "app" {
-  for_each = local.app_services
+  propagate_tags          = "SERVICE" # the running tasks carry the service's tags (Project, ManagedBy)
+  enable_ecs_managed_tags = true
+  for_each                = local.app_services
 
   name            = each.key
   cluster         = aws_ecs_cluster.main.id
