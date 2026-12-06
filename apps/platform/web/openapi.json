@@ -198,10 +198,18 @@
         "type": "object"
       },
       "CaseEventIn": {
-        "description": "One step requested on a case. The guard facts are the server's: derived from the case and its\nhistory, never sent by the client (judge review J-25).",
+        "description": "One step requested on a case. The guard facts are the server's: derived from the case and its\nhistory, never sent by the client (judge review J-25). The one exception is ``declarations``: what\nthe actor states with this step when the law makes that statement the fact, such as the titular's\nsworn absence of art. 11 effects with ``file_dia`` (ADR-0036); anything else declared is a 422.",
         "properties": {
           "actor": {
             "$ref": "#/components/schemas/Actor"
+          },
+          "declarations": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Declarations",
+            "type": "array"
           },
           "event": {
             "$ref": "#/components/schemas/Event"
@@ -3168,14 +3176,7 @@
             "description": "The kernel rejects the step, the case changed, the key was used for another step, or the case is a real expediente (replay), which is read-only"
           },
           "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
+            "description": "The request is malformed, or declares a fact this actor does not state with this step"
           },
           "503": {
             "description": "Authentication is not configured, or Cognito is unreachable"

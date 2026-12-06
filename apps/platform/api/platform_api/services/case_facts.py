@@ -3,6 +3,7 @@ regime in force and the rounds taken. Never taken from a caller (ADR-0018, ADR-0
 """
 
 from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from enum import StrEnum
 from zoneinfo import ZoneInfo
@@ -49,6 +50,32 @@ from a caller."""
 KIND_FACTS: Mapping[str, str] = {"file_dia": "is_dia", "file_eia": "is_eia"}
 """The case's kind, from its filing step (`Seia/Phase1_2.lean`); stored only for a case opened past
 filing (an import, a demo). Never taken from a caller (HIF-162)."""
+
+
+@dataclass(frozen=True)
+class Declarable:
+    """What an actor states with a step, when the law makes that statement the fact (ADR-0036)."""
+
+    facts: frozenset[str]
+    legal_source: str
+
+
+DECLARATIONS: Mapping[tuple[fsm.Event, fsm.Actor], Declarable] = {
+    # The titular files a DIA under oath, with the antecedents that justify that the project has no
+    # art. 11 effect; the SEA may only overturn it afterwards (arts. 18 bis, 19).
+    (fsm.Event.FILE_DIA, fsm.Actor.TITULAR): Declarable(
+        frozenset({"no_art_11_effect"}), "Ley 19.300 arts. 2 f, 12 bis b, 18"
+    ),
+}
+"""The only facts a request may carry, each with the one step and actor that declares it (ADR-0036).
+Every other fact is derived, found or stored by the server (J-25)."""
+
+
+def undeclarable(event: fsm.Event, actor: fsm.Actor, declared: Iterable[str]) -> frozenset[str]:
+    """The declared facts this actor may not declare with this step."""
+    allowed = DECLARATIONS.get((event, actor))
+    return frozenset(declared) - (allowed.facts if allowed else frozenset())
+
 
 CHILE = ZoneInfo("America/Santiago")
 

@@ -26,7 +26,14 @@ from hif_db.models import CaseEvent, SeiaCase
 from hif_db.repositories.cases import CaseListing, CaseRepository
 from platform_api.services import inbox, step_records
 from platform_api.services import seia_fsm_gen as fsm
-from platform_api.services.case_facts import KIND_FACTS, Window, guard_facts, legal_day, participation_closed
+from platform_api.services.case_facts import (
+    KIND_FACTS,
+    Window,
+    guard_facts,
+    legal_day,
+    participation_closed,
+    undeclarable,
+)
 from platform_api.services.notifications import fanout
 
 # The public surface, with the guard-fact names re-exported from case_facts (callers read cases.<name>).
@@ -74,6 +81,10 @@ class CaseNotFoundError(LookupError):
 
 class SystemActorError(ValueError):
     """A request named a system-only actor; the API maps it to 422."""
+
+
+class DeclarationNotAllowedError(ValueError):
+    """A request declared a fact that this actor does not state with this step (ADR-0036)."""
 
 
 class StaleCaseError(RuntimeError):
@@ -216,6 +227,7 @@ def apply_event(
     *,
     idempotency_key: str,
     facts: Iterable[str] = (),
+    declares: Iterable[str] = (),
     system: bool = False,
     triggered_by: str | None = None,
     occurred_at: datetime | None = None,
@@ -224,7 +236,13 @@ def apply_event(
     the app's own timers (the clock) and seeds. ``triggered_by`` is the Cognito ``sub`` of the person
     who fired the step: everyone else on the case is told, in this transaction (ADR-0028).
     ``occurred_at`` is the step's legal time, when a record gives it (a replayed document's date);
-    a live step has none."""
+    a live step has none. ``declares`` is what the actor states with this step, when the law makes
+    that statement the fact (ADR-0036): judged with the step and kept in its guards, never stored on
+    the case."""
+    if refused := undeclarable(event, actor, declares):
+        raise DeclarationNotAllowedError(
+            f"{actor.value} no puede declarar {', '.join(sorted(refused))} con {event.value}"
+        )
     if actor in SYSTEM_ACTORS and not system:
         raise SystemActorError(f"{actor.value} is system-only and cannot be sent in a request")
     repo = CaseRepository(session)
@@ -233,7 +251,7 @@ def apply_event(
         return _first_outcome(case, earlier, event, actor)
     state = fsm.State(case.state)
     # The caller's facts never set the case's kind: the filing step or the stored facts do (HIF-162).
-    requested = frozenset(facts) - frozenset(KIND_FACTS.values())
+    requested = (frozenset(facts) - frozenset(KIND_FACTS.values())) | frozenset(declares)
     known = guard_facts(repo.history(case_id), frozenset(case.facts) | requested, on=legal_day(occurred_at))
     result = fsm.step(state, event, actor, known)
     if isinstance(result, fsm.Rejection):

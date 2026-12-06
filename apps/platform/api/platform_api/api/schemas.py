@@ -172,11 +172,14 @@ AuthConfigOut = Annotated[CognitoAuthConfig | DevAuthConfig | DisabledAuthConfig
 
 class CaseEventIn(BaseModel):
     """One step requested on a case. The guard facts are the server's: derived from the case and its
-    history, never sent by the client (judge review J-25)."""
+    history, never sent by the client (judge review J-25). The one exception is ``declarations``: what
+    the actor states with this step when the law makes that statement the fact, such as the titular's
+    sworn absence of art. 11 effects with ``file_dia`` (ADR-0036); anything else declared is a 422."""
 
     event: Event
     actor: Actor
     idempotency_key: str = Field(min_length=1, max_length=200)
+    declarations: list[str] = Field(default_factory=list, max_length=8)
 
     @field_validator("actor")
     @classmethod

@@ -118,6 +118,7 @@ def _not_your_role(actor: Actor) -> str:
         **UNAUTHENTICATED,
         403: {"description": "The caller's role group may not act as this actor"},
         404: {"description": "No such case"},
+        422: {"description": "The request is malformed, or declares a fact this actor does not state with this step"},
         409: {
             "model": StepRejectedOut,
             "description": "The kernel rejects the step, the case changed, the key was used for another step, or the case is a "
@@ -144,11 +145,14 @@ def apply_case_event(case_id: int, payload: CaseEventIn, db: DbDep, caller: Call
                 payload.event,
                 payload.actor,
                 idempotency_key=payload.idempotency_key,
+                declares=payload.declarations,
                 triggered_by=caller.sub,
             )
             return _case_out(session, case_id, payload.actor)
     except cases.CaseNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except cases.DeclarationNotAllowedError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     except cases.StepRejectedError as exc:
         return _conflict(exc.rejection.reason, exc.rejection.legal_source)
     except (cases.StaleCaseError, cases.IdempotencyKeyReusedError) as exc:
