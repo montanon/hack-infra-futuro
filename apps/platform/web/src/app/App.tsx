@@ -5,7 +5,7 @@ import { Suspense, useMemo } from "react";
 import { AuthControl, type Groups, SignedIn, useGroups } from "@/features/auth";
 import { NotificationBell } from "@/features/notifications";
 
-import { SIGN_IN_SCREEN } from "./roles";
+import { noticeHome, SIGN_IN_SCREEN } from "./roles";
 import { SCREENS, type Screen, visibleScreens } from "./screens";
 import { useRole } from "./useRole";
 import { useScreen } from "./useScreen";
@@ -58,7 +58,7 @@ function Frame({ screens, me }: FrameProps) {
       actions={
         <>
           <SignedIn>
-            <NotificationBell />
+            <NotificationBell home={noticeHome(role)} />
           </SignedIn>
           <AuthControl />
           <ThemeToggle />
