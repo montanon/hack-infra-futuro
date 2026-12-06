@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
-import { CasePage } from "./CasePage";
+import { CasePage, type CaseFrameSlot, type TimelineSlot } from "./CasePage";
 import { Home } from "./Home";
 
 const PARAM = "caso";
@@ -37,20 +37,25 @@ function useCaseInAddress() {
 }
 
 interface Props {
-  /** What the app offers on an open case, e.g. following it (features don't import each other). */
-  caseActions?: (caseId: number) => ReactNode;
+  /** The app's workspace of projects for the home; rows open a case with `open`. */
+  workspace?: (open: (caseId: number) => void) => ReactNode;
+  /** The app's shared case frame (header, ribbon, rail, follow); the feature fills its tabs. */
+  frame?: CaseFrameSlot;
+  /** The app's shared timeline for the Historia tab. */
+  timeline?: TimelineSlot;
 }
 
 /** The neighbour's screen: the home, or one case when the address names it. */
-export function VecinoScreen({ caseActions }: Props = {}) {
+export function VecinoScreen({ workspace, frame, timeline }: Props = {}) {
   const { caseId, open } = useCaseInAddress();
   return caseId === null ? (
-    <Home onOpen={open} />
+    <Home onOpen={open} workspace={workspace?.(open)} />
   ) : (
     <CasePage
       key={caseId}
       caseId={caseId}
-      actions={caseActions?.(caseId)}
+      frame={frame}
+      timeline={timeline}
       onBack={() => {
         open(null);
       }}
