@@ -13,9 +13,9 @@ the team's reading of one case, so the file is **second-hand**. The case's timel
 
 ## Traps first
 
-- **Personal data everywhere.** The index lists PAC requesters and observers by full name;
+- **Names everywhere.** The index lists PAC requesters and observers by full name;
   ICSARAs carry the evaluator's name, e-mail and phone, the titular's legal representative and
-  the signer. Never copy any of it into the repo, fixtures or logs (`systems-and-data.md`).
+  the signer. All public.
 - **In ST5's ICSARAs, observations mostly do not say which agency raised it** *(our inference,
   ST5 only)*. The SEA consolidates and writes in its own voice ("Se solicita al Titular...").
   *(Recommendation)* To attribute an observation, match it against the agencies'
