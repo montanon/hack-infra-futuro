@@ -49,7 +49,7 @@ export function Shell({ visible, role, current, go, children }: Props) {
           href={`?screen=${bar.home}`}
           onClick={open({ id: bar.home, label: "", leavesRole: false })}
         >
-          Hack Infra Futuro
+          Territoria
         </a>
       }
       nav={<Nav label="Pantallas" items={items} current={current?.id ?? ""} onNavigate={go} />}

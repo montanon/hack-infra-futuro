@@ -11,6 +11,16 @@ written and proved in Lean 4, and each step cites its article of law. Built at
 - **Production:** https://territoria.hedgie.cl, deployed from `main` ([Deploy](#architecture)).
 - **New to the team?** [ONBOARDING.md](ONBOARDING.md). **An agent?** [AGENTS.md](AGENTS.md).
 
+**In two minutes:**
+
+| Look at | Where |
+|---|---|
+| The SEIA's 29,519 projects on a map, with similar past expedientes and the observations they got | https://territoria.hedgie.cl/?screen=mapa (public) |
+| One case moved by three roles, each step checked by the kernel and citing its article | [Demo in 5 steps](#demo-in-5-steps); in production the role screens need an invited account |
+| The rules of the procedure, proved | [`formal/lean/`](formal/lean/) (74 theorems, no `sorry`), the Python generated from them, and CI failing on drift |
+| The kernel against real expedientes | [`pitch/evidence/replay-2026-12-06.txt`](pitch/evidence/replay-2026-12-06.txt): 142 of 180 real steps accepted |
+| Why each decision was taken | [`docs/adr/`](docs/adr/README.md) |
+
 ## The problem
 
 All figures are sourced, dated and rated in [`pitch/sources.md`](pitch/sources.md) (IDs in brackets).
@@ -21,7 +31,7 @@ All figures are sourced, dated and rated in [`pitch/sources.md`](pitch/sources.m
 | Real average time in 2025 | DIA **304 days**, EIA **790 days**, calendar days (USS 2026; [T2, T3], second-hand) |
 | Projects past their legal terms | **77%** in 2025 (USS 2026; [T6], second-hand) |
 | Investment waiting for a verdict | **US$99.8 billion** in 373 projects on 2026-07-29, about 28% of Chile's 2025 GDP (SEA via BioBioChile; GDP from the World Bank, our calculation; [N3, N4], second-hand) |
-| Cost of the delay | **US$1.3 billion** (U. de Chile, 2025, partial) to **US$2.96 billion** (USS, 2025) a year ([C1, C2], second-hand) |
+| Cost of the delay | **US$1.3 billion** (U. de Chile, 2025, partial) to **US$2.96 billion** (USS 2026, for 2025) a year ([C1, C2], second-hand) |
 | Time spent waiting for the titular's answers | **67%** of Kimal - Lo Aguirre's 744 days, 69% of a data-centre DIA's (e-SEIA Plazos views; [T8], our reading, N = 2) |
 
 Much of that time is the case waiting for the titular's answers to rounds of observations (ICSARA
