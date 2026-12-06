@@ -3,6 +3,7 @@
 !package.json
 !package-lock.json
 !packages/web/**
+!packages/map-data/**
 !apps/platform/web/package.json
 !apps/citizen/web/package.json
 !apps/platform/web/**

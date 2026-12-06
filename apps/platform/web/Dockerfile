@@ -1,5 +1,6 @@
 # Build the Vite app, then serve it with nginx; /api/ is proxied to this app's API ($API_UPSTREAM).
-# Built from the repository root, because the app needs the shared packages/web (ADR-0021):
+# Built from the repository root, because the app needs the shared packages/web (ADR-0021) and
+# the map dataset in packages/map-data; the build fails without the dataset:
 #   docker build -f apps/platform/web/Dockerfile .
 FROM node:22-alpine AS build
 WORKDIR /repo
@@ -9,6 +10,7 @@ COPY apps/platform/web/package.json apps/platform/web/
 COPY apps/citizen/web/package.json apps/citizen/web/
 RUN npm ci --workspace apps/platform/web --include-workspace-root=false
 COPY packages/web packages/web
+COPY packages/map-data packages/map-data
 COPY apps/platform/web apps/platform/web
 RUN npm run build --workspace apps/platform/web
 

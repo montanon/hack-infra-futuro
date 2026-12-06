@@ -132,5 +132,6 @@ filing). Neither is used here; treat both as **unverified**.
   PAC reopened after an Adenda, two suspension extensions and an extended deadline.
 - **Agency fan-out:** the requests for evaluation went to 118 recipients, 6 regional
   governments and 37 municipalities; ST5's first round had 16 pronouncement letters.
-- **Not yet:** its ICSARA observations are not labelled (cf. the ST5 gold files); that would
-  be a separate issue.
+- **Labelled (a sample):** 346 of its 1,697 round-1 ICSARA observations; 13.1% ± 3.1 were
+  detectable before filing, 18.8% without the PAS and line-base chapters (ST5: 21%). See
+  [gold-kimal-icsara1.md](gold-kimal-icsara1.md).

@@ -8,11 +8,11 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 /**
- * @param {{ root: string, port: number, apiPort: number }} options
+ * @param {{ root: string, port: number, apiPort: number, plugins?: import("vite").PluginOption[] }} options
  */
-export function webAppConfig({ root, port, apiPort }) {
+export function webAppConfig({ root, port, apiPort, plugins = [] }) {
   return defineConfig({
-    plugins: [react()],
+    plugins: [react(), ...plugins],
     resolve: { alias: { "@": path.join(root, "src") } },
     server: { port, strictPort: true, proxy: { "/api": `http://localhost:${String(apiPort)}` } },
     test: {
