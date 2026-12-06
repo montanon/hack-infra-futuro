@@ -74,6 +74,8 @@ def late(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_a_test_running_long_after_import_still_reads_git(late: None, clone: Path) -> None:
+    # `late` must come before `clone`: pytest builds them in argument order, and `clone`
+    # must start the budget on the shifted clock.
     _git(clone, "switch", "-q", "-c", "feat/x", "origin/seba")
     assert nudge.nudges(str(clone)) == []
 
