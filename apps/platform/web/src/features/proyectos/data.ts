@@ -20,6 +20,8 @@ export const projectsNearQuery = (here: Point) => {
   return queryOptions({
     queryKey: ["proyectos", "near", point.lon, point.lat],
     queryFn: () => listProjectsNear(point, RADIUS_M, LIMIT),
+    // While a pan's new answer loads, the dots and rows of the last one stay.
+    placeholderData: (previous) => previous,
   });
 };
 

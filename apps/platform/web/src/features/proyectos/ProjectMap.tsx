@@ -2,7 +2,10 @@ import "maplibre-gl/dist/maplibre-gl.css";
 
 import * as maplibregl from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-import { useEffect, useRef } from "react";
+import { Notice } from "@hif/web/ui";
+import { useEffect, useRef, useState } from "react";
+
+import { tokenColour } from "./colour";
 
 import type { NearbyProject, Point } from "./data";
 
@@ -34,15 +37,18 @@ function collection(projects: NearbyProject[]): Collection {
   };
 }
 
-/** A token's value, so the map's paint follows the theme like the rest of the kit. */
-function token(name: string) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+/** Paints the dots from the kit's tokens, resolved for the current theme. */
+function paintDots(map: maplibregl.Map) {
+  if (map.getLayer(SOURCE) === undefined) return;
+  map.setPaintProperty(SOURCE, "circle-color", tokenColour("--color-brand"));
+  map.setPaintProperty(SOURCE, "circle-stroke-color", tokenColour("--color-surface"));
 }
 
 /** A plain 2D map with one dot per project; a click on a dot selects it. */
 export function ProjectMap({ start, projects, onSelect, onMove }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
+  const [failed, setFailed] = useState(false);
   // Read when the style loads and on every change, without rebuilding the map.
   const latest = useRef({ projects, onSelect, onMove });
   // Only where the map opens: a later start never rebuilds it and loses the person's view.
@@ -68,14 +74,25 @@ export function ProjectMap({ start, projects, onSelect, onMove }: Props) {
         id: SOURCE,
         type: "circle",
         source: SOURCE,
-        paint: {
-          "circle-radius": 6,
-          "circle-color": token("--color-brand"),
-          "circle-stroke-width": 1,
-          "circle-stroke-color": token("--color-surface"),
-        },
+        // Paint takes numbers in pixels, not CSS: no size token can reach it.
+        paint: { "circle-radius": 6, "circle-stroke-width": 1 },
       });
+      paintDots(built);
     });
+    // The basemap is an outside service: if its style never loads, say so instead of a blank box.
+    built.on("error", () => {
+      if (!built.isStyleLoaded()) setFailed(true);
+    });
+    // The theme lives on <html data-theme> and, for "system", in the OS setting.
+    const theme = new MutationObserver(() => {
+      paintDots(built);
+    });
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    const scheme = window.matchMedia("(prefers-color-scheme: dark)");
+    const repaint = () => {
+      paintDots(built);
+    };
+    scheme.addEventListener("change", repaint);
     built.on("click", SOURCE, (event) => {
       const id: unknown = event.features?.[0]?.properties.id;
       if (typeof id === "number") latest.current.onSelect(id);
@@ -92,6 +109,8 @@ export function ProjectMap({ start, projects, onSelect, onMove }: Props) {
     });
     map.current = built;
     return () => {
+      theme.disconnect();
+      scheme.removeEventListener("change", repaint);
       built.remove();
       map.current = null;
     };
@@ -103,6 +122,13 @@ export function ProjectMap({ start, projects, onSelect, onMove }: Props) {
   }, [projects]);
 
   return (
-    <div ref={container} className="proyectos-map" role="region" aria-label="Mapa de proyectos" />
+    <>
+      {failed && (
+        <Notice tone="warning" title="El mapa no se pudo cargar">
+          La lista de proyectos sigue disponible abajo.
+        </Notice>
+      )}
+      <div ref={container} className="proyectos-map" role="region" aria-label="Mapa de proyectos" />
+    </>
   );
 }

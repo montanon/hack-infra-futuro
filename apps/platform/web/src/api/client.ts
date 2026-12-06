@@ -38,10 +38,12 @@ export async function listProjectsNear(
   radiusM: number,
   limit: number
 ): Promise<NearbyProject[]> {
-  const { data, error } = await api.GET("/api/projects", {
+  const { data } = await api.GET("/api/projects", {
     params: { query: { lon: here.lon, lat: here.lat, radius_m: radiusM, limit } },
   });
-  if (error) throw new Error("No se pudieron cargar los proyectos cercanos.");
+  // Test data, not error: a failure with an empty body (a proxy with no API behind it) has an
+  // empty, falsy error.
+  if (data === undefined) throw new Error("No se pudieron cargar los proyectos cercanos.");
   return data;
 }
 

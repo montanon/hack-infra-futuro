@@ -103,9 +103,13 @@ describe("ProyectosScreen", () => {
     renderWithQuery(<ProyectosScreen />);
     await screen.findByRole("table", { name: "Proyectos cercanos" });
 
+    api.listProjectsNear.mockReturnValue(new Promise(() => undefined)); // the new answer is slow
     fireEvent.click(screen.getByRole("button", { name: "mover" }));
 
     expect(api.listProjectsNear).toHaveBeenLastCalledWith({ lon: -71.6, lat: -33 }, 50_000, 100);
+    // Meanwhile the last answer's rows and dots stay, instead of a blank map and a skeleton.
+    expect(screen.getByRole("table", { name: "Proyectos cercanos" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "punto 7" })).toBeInTheDocument();
   });
 
   it("opens a project's details from its row or its dot, and closes them", async () => {

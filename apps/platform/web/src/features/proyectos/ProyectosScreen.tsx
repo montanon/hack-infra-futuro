@@ -81,8 +81,9 @@ function ProjectPanel({ id, onClose }: { id: number; onClose: () => void }) {
               {" · "}
               {p.comunas.map((c) => c.name).join(", ") || "Sin comuna"}
             </Text>
-            {p.expedientes.map((e) => (
-              <Stack key={`${String(e.seia_id)}-${e.name}`} gap={1}>
+            {p.expedientes.map((e, i) => (
+              // The API lists a project's expedientes in a fixed order; nothing in one is unique.
+              <Stack key={i} gap={1}>
                 <Text>{e.name}</Text>
                 <Text tone="muted">
                   {[e.instrument, e.typology_name, e.filed_on].filter(Boolean).join(" · ")}

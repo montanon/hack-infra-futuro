@@ -55,6 +55,14 @@ describe("the projects calls", () => {
     );
   });
 
+  it("treats a failure with an empty body as an error too", async () => {
+    fetch.mockImplementationOnce(() => Promise.resolve(new Response("", { status: 502 })));
+
+    await expect(listProjectsNear({ lon: 0, lat: 0 }, 1, 1)).rejects.toThrow(
+      "No se pudieron cargar los proyectos cercanos."
+    );
+  });
+
   it("says a missing project no longer exists, and any other failure that it could not load", async () => {
     answer(404, { detail: "not found" });
     await expect(getProject(7)).rejects.toThrow("Este proyecto ya no existe.");
