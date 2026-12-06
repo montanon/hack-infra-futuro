@@ -56,12 +56,4 @@ export const EVALUADOR_SCREENS: Screen[] = [
       };
     }),
   },
-  {
-    id: "vista-actores",
-    label: "Vista por actor",
-    roles: ["evaluador"],
-    view: lazy(() =>
-      import("@/features/evaluador").then((m) => ({ default: m.VistaActoresScreen }))
-    ),
-  },
 ];
