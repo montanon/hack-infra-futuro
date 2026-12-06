@@ -1,0 +1,198 @@
+/**
+ * The fake MapLibre the component tests drive.
+ *
+ * jsdom has no WebGL, so no test renders a real map: they assert on what the component asks
+ * MapLibre to do. Shared between the test files so the fake is written once — it had grown
+ * past the megafile limit inside one of them.
+ *
+ * `fitBounds` and `flyTo` resolve `moveend` synchronously, which keeps the scripted tour fast
+ * and deterministic.
+ */
+
+export type Handler = (event: unknown) => void;
+
+export interface FakeFlyToOptions {
+  center: [number, number];
+  zoom: number;
+  pitch: number;
+}
+
+export class FakeMap {
+  static instances: FakeMap[] = [];
+  /** When set, the next construction throws this error (e.g. no WebGL). */
+  static failWith: Error | null = null;
+
+  /** Layer ids the loaded basemap style reports, in order. */
+  static styleLayerIds: string[] = ["background", "water", "building", "label_country"];
+
+  readonly options: Record<string, unknown>;
+  private handlers = new Map<string, Handler[]>();
+  removed = false;
+  sources = new Map<string, unknown>();
+  addedLayers: { layer: { id: string }; before: string | undefined }[] = [];
+  layoutCalls: { id: string; name: string; value: unknown }[] = [];
+  paintCalls: { id: string; name: string; value: unknown }[] = [];
+  terrain: unknown;
+  sky: unknown;
+  projection: unknown;
+  callOrder: string[] = [];
+  flyToCalls: FakeFlyToOptions[] = [];
+
+  constructor(options: Record<string, unknown>) {
+    const err = FakeMap.failWith;
+    FakeMap.failWith = null;
+    if (err) throw err;
+    this.options = options;
+    FakeMap.instances.push(this);
+  }
+
+  on(type: string, handler: Handler): this {
+    const list = this.handlers.get(type) ?? [];
+    list.push(handler);
+    this.handlers.set(type, list);
+    return this;
+  }
+
+  once(type: string, handler: Handler): this {
+    const wrapped: Handler = (event) => {
+      this.off(type, wrapped);
+      handler(event);
+    };
+    return this.on(type, wrapped);
+  }
+
+  off(type: string, handler: Handler): this {
+    const list = this.handlers.get(type) ?? [];
+    this.handlers.set(
+      type,
+      list.filter((h) => h !== handler)
+    );
+    return this;
+  }
+
+  controls: unknown[] = [];
+
+  addControl(control: unknown): this {
+    this.controls.push(control);
+    return this;
+  }
+
+  addSource(id: string, source: unknown): this {
+    this.sources.set(id, source);
+    this.callOrder.push("addSource");
+    return this;
+  }
+
+  /**
+   * The style's layer ids in draw order. MapLibre inserts *immediately before* `before`, so
+   * a fake that only records the call order cannot tell a right anchor from a wrong one.
+   */
+  layerOrder: string[] = [...FakeMap.styleLayerIds];
+
+  addLayer(layer: { id: string }, before?: string): this {
+    this.addedLayers.push({ layer, before });
+    const at = before === undefined ? -1 : this.layerOrder.indexOf(before);
+    if (at === -1) this.layerOrder.push(layer.id);
+    else this.layerOrder.splice(at, 0, layer.id);
+    return this;
+  }
+
+  getStyle(): { layers: { id: string }[] } {
+    return { layers: FakeMap.styleLayerIds.map((id) => ({ id })) };
+  }
+
+  setLayoutProperty(id: string, name: string, value: unknown): this {
+    this.layoutCalls.push({ id, name, value });
+    return this;
+  }
+
+  setPaintProperty(id: string, name: string, value: unknown): this {
+    this.paintCalls.push({ id, name, value });
+    return this;
+  }
+
+  /** Camera the fake reports back; the readout reads it after every `move`. */
+  camera = { lng: -70.6693, lat: -33.4489, zoom: 6.2345, pitch: 45.4, bearing: 12.6 };
+
+  /** How many times the camera has actually been read, to prove a burst is coalesced. */
+  cameraReads = 0;
+
+  /** Listeners still attached for an event, to prove the cleanup detached them. */
+  listenerCount(type: string): number {
+    return (this.handlers.get(type) ?? []).length;
+  }
+
+  /** What `queryRenderedFeatures` will answer; set it per test. */
+  rendered: { layer: { id: string }; properties: Record<string, unknown> }[] = [];
+
+  queryRenderedFeatures(): { layer: { id: string }; properties: Record<string, unknown> }[] {
+    return this.rendered;
+  }
+
+  getCenter(): { lng: number; lat: number } {
+    this.cameraReads += 1;
+    return { lng: this.camera.lng, lat: this.camera.lat };
+  }
+
+  getZoom(): number {
+    return this.camera.zoom;
+  }
+
+  getPitch(): number {
+    return this.camera.pitch;
+  }
+
+  getBearing(): number {
+    return this.camera.bearing;
+  }
+
+  setTerrain(terrain: unknown): this {
+    this.terrain = terrain;
+    return this;
+  }
+
+  setSky(sky: unknown): this {
+    this.sky = sky;
+    return this;
+  }
+
+  setProjection(projection: unknown): this {
+    this.projection = projection;
+    return this;
+  }
+
+  fitBounds(): this {
+    this.callOrder.push("fitBounds");
+    this.emit("moveend");
+    return this;
+  }
+
+  flyTo(options: FakeFlyToOptions): this {
+    this.callOrder.push("flyTo");
+    this.flyToCalls.push(options);
+    this.emit("moveend");
+    return this;
+  }
+
+  remove(): void {
+    this.removed = true;
+  }
+
+  emit(type: string, event?: unknown): void {
+    for (const handler of [...(this.handlers.get(type) ?? [])]) handler(event);
+  }
+}
+
+export class FakeLngLat {
+  constructor(
+    readonly lng: number,
+    readonly lat: number
+  ) {}
+}
+
+export class FakeNavigationControl {
+  constructor(readonly options: Record<string, unknown>) {}
+}
+
+/** Every map the component has built, newest last. Reset it in `beforeEach`. */
+export const instances = FakeMap.instances;
