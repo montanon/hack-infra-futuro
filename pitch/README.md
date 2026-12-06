@@ -15,8 +15,7 @@ node pitch/tools/serve.mjs        # opcional: http://127.0.0.1:8765/ (modo de do
 
 ## Escenas (3:00, lo presenta Trini)
 Cuatro partes, marcadas arriba a la izquierda de cada diapo (`section_es` en `content/notes.js`):
-**1 · El problema** `zoom` (globo a Dominga) → `dominga` (13 años, un clic por sello) → `cost` (días y plata, 2 clics)
-→ `seia-delay` (muchos actores, un clic por paso);
+**1 · El problema** `zoom` (globo a Dominga) → `dominga` (13 años, un clic por sello) → `cost` (días y plata, 2 clics);
 **2 · La solución** `solution` (la frase de Territoria y el agente, un clic por tarea) → `jobs` (empleos que esperan) → `demo` (muro de capturas y demo en vivo);
 **3 · Lo innovador** `compare` (en qué nos diferenciamos, 2 clics) → `platform` (lo difícil: el agente, medido);
 **4 · Qué sigue** `savings` (llevarlo a todo el SEIA: el ahorro estimado);

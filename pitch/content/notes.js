@@ -67,60 +67,11 @@ Pitch.data.notes = {
       },
       "section_es": "El problema"
     },
-    "seia-delay": {
-      "title_es": "El expediente va y viene",
-      "slotMs": 21000,
-      "notes_es": [
-        "¿Por qué pasa?",
-        "La empresa ingresa su estudio.",
-        "El SEA consulta a decenas de servicios… y a la señora Juanita.",
-        "Vuelven decenas de observaciones.",
-        "La empresa responde, y empieza otra ronda.",
-        "Si hay desacuerdo: Comité de Ministros y tribunales.",
-        "Dos de cada tres días, el expediente espera. Es un ping-pong."
-      ],
-      "copy_es": {
-        "subtitle_es": "Muchos actores trabajan sobre un mismo expediente",
-        "scheme_es": "esquema simplificado",
-        "center_es": "El expediente",
-        "actors_es": [
-          "Titular",
-          "SEA",
-          "Servicios públicos",
-          "Ciudadanía",
-          "Comité de Ministros",
-          "Tribunales"
-        ],
-        "actors_desc_es": [
-          "La empresa que quiere construir el proyecto",
-          "Servicio de Evaluación Ambiental: conduce la evaluación",
-          "DGA, SAG, Salud, municipios…: opinan desde su área",
-          "Vecinos y organizaciones: hacen observaciones",
-          "Ministros que resuelven los reclamos contra la decisión",
-          "Tribunales Ambientales y Corte Suprema revisan la decisión"
-        ],
-        "steps_es": [
-          "El titular ingresa su estudio al SEA",
-          "El SEA consulta a decenas de servicios públicos y a la ciudadanía",
-          "Vuelven las observaciones: el titular debe responder",
-          "El titular responde (Adenda)… y empieza otra ronda",
-          "Si hay desacuerdo: Comité de Ministros y tribunales"
-        ],
-        "days_es": "días en evaluación: promedio de un EIA en 2025",
-        "wait_big_es": "2 de cada 3",
-        "wait_es": "días, el expediente espera respuestas del titular (2 expedientes de referencia)",
-        "obs_es": "observaciones descartadas por improcedentes en un año (may 2025 – may 2026)",
-        "steps_title_es": "Cómo avanza un expediente",
-        "done_es": "{n} de {m} completados",
-        "now_es": "Ahora"
-      },
-      "section_es": "El problema"
-    },
     "solution": {
       "title_es": "Nuestra solución",
-      "slotMs": 23000,
+      "slotMs": 29000,
       "notes_es": [
-        "Hicimos Territoria para que quien quiere construir en Chile pueda corregir su proyecto antes de entrar al SEIA, sin perder meses en idas y vueltas.",
+        "Sin Territoria, el expediente va y viene entre todos: un ping-pong. Por eso hicimos Territoria, para que quien quiere construir en Chile pueda corregir su proyecto antes de entrar al SEIA, sin perder meses en idas y vueltas.",
         "Empresa, Estado y ciudadanía trabajan sobre un mismo expediente.",
         "Y un agente que conoce el SEIA lo revisa como lo haría el Estado:",
         "anticipa observaciones,",
@@ -190,7 +141,7 @@ Pitch.data.notes = {
     },
     "demo": {
       "title_es": "La plataforma hoy",
-      "slotMs": 18000,
+      "slotMs": 30000,
       "notes_es": [
         "Y no es una maqueta: es Territoria, con los treinta mil proyectos reales del SEIA. Se los muestro."
       ],

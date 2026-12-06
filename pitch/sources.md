@@ -148,9 +148,9 @@ Generated reading of `evidence/numbers.md` (last frame of each scene) mapped by 
 | 4 `cost` | 77 %, "fuera de plazo" | T6 | USS 2025 |
 | 4 `cost` | US$ 1.300 – 2.960 M al año; "≈ US$ 8,1 M cada día" | C2, C1 | range, never one number; 2.960 / 365 = 8,1 (our calc, "cálculo propio") |
 | 6 `jobs` (solution side, since 2026-12-06) | 40.000 empleos de construcción, 23.000 permanentes; 1 figure = 1.000 | C5 | USS projection if the delayed projects were approved |
-| 6 `seia-delay` | six actors and documents travelling between them ("esquema simplificado"); day counter to 790 | T2 | the rounds are a scheme, not data |
-| 6 `seia-delay` | "2 de cada 3" días esperando al titular | T8 | N = 2, said on the slide |
-| 6 `seia-delay` | 660 observaciones descartadas, 120 informes, may 2025 - may 2026 | T10 | Sofofa Prisma |
+| 6 `seia-delay` (fuera del corte desde 2026-12-06) | six actors and documents travelling between them ("esquema simplificado"); day counter to 790 | T2 | the rounds are a scheme, not data |
+| 6 `seia-delay` (fuera del corte desde 2026-12-06) | "2 de cada 3" días esperando al titular | T8 | N = 2, said on the slide |
+| 6 `seia-delay` (fuera del corte desde 2026-12-06) | 660 observaciones descartadas, 120 informes, may 2025 - may 2026 | T10 | Sofofa Prisma |
 | 7 `solution` | none (before and after hub drawing around one Territoria card; the agent's four checks are the proposal, tagged "propuesta") | none | |
 | 8 `savings` | ≈ US$ 260 M and ≈ US$ 680 M al año (two circles, area proportional; the method is not on screen, see M1-M6); "si ninguna ronda desaparece, el ahorro es 0" | M6 (M3-M5) | "estimación"; q from our labels on real expedientes; rounded down to tens |
 | 9 `demo` | 30.002 proyectos del SEIA; wall of 12 screenshots of the real app (`media/app/`) | A1 | screenshots taken 2026-12-06 from the running app with the public data |
