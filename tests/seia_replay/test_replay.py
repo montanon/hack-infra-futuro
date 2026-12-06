@@ -216,6 +216,19 @@ def test_an_open_pac_blocks_the_ice_until_its_final_report(tmp_path: Path) -> No
     assert passed.final_state is State.ICE_ISSUED
 
 
+def test_an_agencys_visacion_of_an_eias_ice_is_recorded_before_the_rca(tmp_path: Path) -> None:
+    # HIF-116: RSEIA art. 44; Kimal has 76 of them.
+    pac = [row(3, "Oficio envío de EIA a participación ciudadana", "06/02/2024 10:00:00")]
+    pac.append(row(4, "Informe final PAC", "01/06/2024 10:00:00"))
+    ice = row(5, "Informe consolidado de la evaluación de impacto ambiental (ICE)", "01/07/2024 10:00:00")
+    visa = row(6, "Visación informe consolidado de la evaluación", "03/07/2024 10:00:00")
+    data = write_manifest(tmp_path, "100.txt", [*EIA_START, *pac, ice, visa])
+    report = replay("100", read_case(data, "100"), kind="eia")
+
+    assert report.rejections == []
+    assert report.final_state is State.ICE_ISSUED
+
+
 def test_a_pac_the_kernel_refused_to_open_still_counts_as_open(tmp_path: Path) -> None:
     late_open = row(5, "Resolución que Resuelve Solicitud de Inicio de PAC", "20/03/2024 10:00:00")
     docs = [*DIA_HAPPY[:4], late_open, *DIA_HAPPY[5:]]
