@@ -1,0 +1,21 @@
+{"header": {
+  "spec_sha256": "74be47ec6c241fee295e24f91d075a1bf02a822a54336b62b115645c488e1c32",
+  "spec": "specs/seia_procedure/SeiaProcedure.tla",
+  "config": "SeiaProcedure_buggy.cfg",
+  "seed": 2121,
+  "num": 100000,
+  "depth": 60,
+  "kept": "the first IceOnlyOnSettledReports counterexample",
+  "regenerate": "make tla-behaviours"
+},
+"behaviours": [
+  {"name": "seia_procedure_buggy-000", "steps": [
+    {"actor": "titular", "event": "file_eia", "kernel": true, "spec": {"adendaUsed": false, "claimed": {"citizen": false, "titular": false}, "clock": "off", "finals": 0, "ice": false, "injunction": false, "interloc": "none", "isEia": true, "newRoundUsed": false, "pac": "due", "pcpi": "na", "permitAsked": false, "rcas": 0, "remands": 0, "reports": {"a1": "pending", "a2": "pending"}}, "state": "filed"},
+    {"actor": "sea", "event": "admit", "kernel": true, "spec": {"adendaUsed": false, "claimed": {"citizen": false, "titular": false}, "clock": "running", "finals": 0, "ice": false, "injunction": false, "interloc": "none", "isEia": true, "newRoundUsed": false, "pac": "due", "pcpi": "na", "permitAsked": false, "rcas": 0, "remands": 0, "reports": {"a1": "pending", "a2": "pending"}}, "state": "admitted"},
+    {"actor": "oaeca", "event": "agency_report", "kernel": true, "spec": {"adendaUsed": false, "claimed": {"citizen": false, "titular": false}, "clock": "running", "finals": 0, "ice": false, "injunction": false, "interloc": "none", "isEia": true, "newRoundUsed": false, "pac": "due", "pcpi": "na", "permitAsked": false, "rcas": 0, "remands": 0, "reports": {"a1": "reported", "a2": "pending"}}, "state": "admitted"},
+    {"actor": "clock", "event": "report_deadline_lapses", "kernel": false, "spec": {"adendaUsed": false, "claimed": {"citizen": false, "titular": false}, "clock": "running", "finals": 0, "ice": false, "injunction": false, "interloc": "none", "isEia": true, "newRoundUsed": false, "pac": "due", "pcpi": "na", "permitAsked": false, "rcas": 0, "remands": 0, "reports": {"a1": "reported", "a2": "overdue"}}, "state": "admitted"},
+    {"actor": "sea", "event": "open_pac", "kernel": true, "spec": {"adendaUsed": false, "claimed": {"citizen": false, "titular": false}, "clock": "running", "finals": 0, "ice": false, "injunction": false, "interloc": "none", "isEia": true, "newRoundUsed": false, "pac": "open", "pcpi": "na", "permitAsked": false, "rcas": 0, "remands": 0, "reports": {"a1": "reported", "a2": "overdue"}}, "state": "admitted"},
+    {"actor": "sea", "event": "close_pac", "kernel": true, "spec": {"adendaUsed": false, "claimed": {"citizen": false, "titular": false}, "clock": "running", "finals": 0, "ice": false, "injunction": false, "interloc": "none", "isEia": true, "newRoundUsed": false, "pac": "closed", "pcpi": "na", "permitAsked": false, "rcas": 0, "remands": 0, "reports": {"a1": "reported", "a2": "overdue"}}, "state": "admitted"},
+    {"actor": "sea", "event": "issue_ice", "kernel": true, "spec": {"adendaUsed": false, "claimed": {"citizen": false, "titular": false}, "clock": "running", "finals": 0, "ice": true, "injunction": false, "interloc": "none", "isEia": true, "newRoundUsed": false, "pac": "closed", "pcpi": "na", "permitAsked": false, "rcas": 0, "remands": 0, "reports": {"a1": "reported", "a2": "overdue"}}, "state": "ice_issued"}
+  ]}
+]}
