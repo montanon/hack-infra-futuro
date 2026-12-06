@@ -25,20 +25,25 @@ output "cluster_name" {
 
 output "service_names" {
   description = "ECS service names, including the database."
-  value       = merge({ for k, s in aws_ecs_service.app : k => s.name }, { db = aws_ecs_service.db.name })
+  value       = merge({ for k, s in aws_ecs_service.app : k => s.name }, { db = aws_ecs_service.db.name, docparse = aws_ecs_service.docparse.name })
 }
 
 output "task_definition_families" {
   description = "Task definition families. CI starts from `aws ecs describe-task-definition --task-definition <family>`, swaps the image and registers a new revision."
   value = merge(
     { for k, t in aws_ecs_task_definition.app : k => t.family },
-    { db = aws_ecs_task_definition.db.family, migrate = aws_ecs_task_definition.migrate.family },
+    {
+      db        = aws_ecs_task_definition.db.family
+      migrate   = aws_ecs_task_definition.migrate.family
+      docparse  = aws_ecs_task_definition.docparse.family
+      documents = aws_ecs_task_definition.documents.family
+    },
   )
 }
 
 output "container_names" {
   description = "Container names inside the task definitions (the image to swap is in the container with this name)."
-  value       = { api = "api", web = "web", migrate = "migrate", db = "db" }
+  value       = { api = "api", web = "web", migrate = "migrate", db = "db", docparse = "docparse", documents = "documents" }
 }
 
 output "private_subnet_ids" {
@@ -99,6 +104,16 @@ output "migrate_network_configuration" {
 output "migrate_run_task_command" {
   description = "Command that runs the one-off migration task. Wait for it with aws ecs wait tasks-stopped and check containers[0].exitCode."
   value       = "aws ecs run-task --cluster ${aws_ecs_cluster.main.name} --launch-type FARGATE --task-definition ${aws_ecs_task_definition.migrate.family} --count 1 --network-configuration \"awsvpcConfiguration={subnets=[${join(",", aws_subnet.private[*].id)}],securityGroups=[${aws_security_group.api.id}],assignPublicIp=DISABLED}\""
+}
+
+output "docparse_url" {
+  description = "URL of the docparse service inside the VPC (DOCPARSE_URL of the documents task)."
+  value       = local.docparse_url
+}
+
+output "documents_run_task_command" {
+  description = "Command that runs one pass of python -m hif_documents parse as a one-off task. Add --overrides to change the command (a worker loop, the SSM tunnel task) or DOCPARSE_URL (a worker pinned to one docparse task). See infra/README.md."
+  value       = "aws ecs run-task --cluster ${aws_ecs_cluster.main.name} --launch-type FARGATE --task-definition ${aws_ecs_task_definition.documents.family} --count 1 --network-configuration \"awsvpcConfiguration={subnets=[${join(",", aws_subnet.private[*].id)}],securityGroups=[${aws_security_group.api.id}],assignPublicIp=DISABLED}\""
 }
 
 output "cognito_user_pool_id" {

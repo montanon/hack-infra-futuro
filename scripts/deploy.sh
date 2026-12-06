@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Deploy to AWS (ECS Fargate, ARM64): terraform apply, build and push the images to ECR, roll the services,
 # smoke-test the public URL. The same script runs in GitHub Actions (.github/workflows/deploy.yml) and on a
-# laptop. Credentials: AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY from the environment (GitHub secrets), or, when
-# they are unset, from the git-ignored `.awscredentials` file at the repo root (lines of `export NAME=value`).
+# laptop. The docparse image (ADR-0032) is built, pushed and rolled only when services/docparse changed (HIF-244).
+# Credentials: AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY from the environment (GitHub secrets), or, when they are
+# unset, from the git-ignored `.awscredentials` file at the repo root (lines of `export NAME=value`).
 #
 #   scripts/deploy.sh                    everything
 #   scripts/deploy.sh --skip-terraform   images and services only
@@ -76,6 +77,22 @@ if [[ "$RUN_IMAGES" == 1 ]]; then
     docker push --quiet "${REGISTRY}/${2}:latest"
   }
   for service in "${APP_SERVICES[@]}"; do push "${PROJECT}-${service}" "${PROJECT}-${service}"; done
+  # docparse (ADR-0032, HIF-244): rebuilt only when services/docparse changed. The image is large (torch, models) and a
+  # roll restarts every parse in flight, so it is tagged with the directory's git tree hash and skipped when ECR has it.
+  DOCPARSE_TAG="docparse-$(git rev-parse HEAD:services/docparse)"
+  DOCPARSE_DIRTY="$(git status --porcelain -- services/docparse)"
+  ROLL_DOCPARSE=0
+  if [[ -n "$DOCPARSE_DIRTY" ]] \
+    || ! aws ecr describe-images --repository-name "${PROJECT}-docparse" --image-ids imageTag="$DOCPARSE_TAG" >/dev/null 2>&1; then
+    docker build --quiet -t "${PROJECT}-docparse:build" services/docparse
+    push "${PROJECT}-docparse:build" "${PROJECT}-docparse"
+    # A build of uncommitted files is never tagged as the committed tree.
+    if [[ -z "$DOCPARSE_DIRTY" ]]; then
+      docker tag "${PROJECT}-docparse:build" "${REGISTRY}/${PROJECT}-docparse:${DOCPARSE_TAG}"
+      docker push --quiet "${REGISTRY}/${PROJECT}-docparse:${DOCPARSE_TAG}"
+    fi
+    ROLL_DOCPARSE=1
+  fi
   if [[ "$RUN_DB" == 1 ]]; then
     docker build --quiet -t "${PROJECT}-db:build" packages/db/postgis
     push "${PROJECT}-db:build" "${PROJECT}-db"
@@ -93,8 +110,10 @@ if [[ "$RUN_IMAGES" == 1 ]]; then
   if [[ "$RUN_DB" == 1 ]]; then
     aws ecs update-service --cluster "$CLUSTER" --service db --force-new-deployment >/dev/null
   fi
+  [[ "$ROLL_DOCPARSE" == 0 ]] || aws ecs update-service --cluster "$CLUSTER" --service docparse --task-definition "${PROJECT}-docparse" --force-new-deployment >/dev/null
   aws ecs wait services-stable --cluster "$CLUSTER" --services "${APP_SERVICES[@]}"
   [[ "$RUN_DB" == 0 ]] || aws ecs wait services-stable --cluster "$CLUSTER" --services db
+  [[ "$ROLL_DOCPARSE" == 0 ]] || aws ecs wait services-stable --cluster "$CLUSTER" --services docparse
 fi
 
 if [[ "$RUN_SEED" == 1 ]]; then

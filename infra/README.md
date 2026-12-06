@@ -12,9 +12,13 @@ the account is read, imported or changed.
   `db.hif.local`) and, per app (only `platform` now), an `<app>-api` and an `<app>-web` service.
 - An ALB: HTTPS with an ACM certificate for the domain and `*.<domain>`, HTTP redirects to HTTPS. On the bare domain (or `<subdomain>.<domain>` for any further app),
   `/api/*` goes to the backend and everything else to the frontend.
-- A Route 53 public hosted zone for the domain, ECR repositories (`hif-<app>-api`, `hif-<app>-web`), a Secrets Manager
-  secret with a generated database password, IAM roles, CloudWatch log groups (14 days).
+- A Route 53 public hosted zone for the domain, ECR repositories (`hif-<app>-api`, `hif-<app>-web`, `hif-db`,
+  `hif-docparse`), a Secrets Manager secret with a generated database password, IAM roles, CloudWatch log groups (14 days).
 - A one-off task definition `hif-migrate` that runs Alembic.
+- A `docparse` service (ADR-0032, `docparse.tf`) at `docparse.hif.local:8090`, private: 2 vCPU / 16 GiB ARM64, no task
+  role, reachable only from the api security group. And a one-off task definition `hif-documents` (the api image,
+  0.25 vCPU / 1 GiB, `python -m hif_documents parse`) that queues and parses the stored documents. See
+  [Documents: import and parse](#documents-import-and-parse-hif-244).
 
 Two roots: `infra/bootstrap/` creates only the S3 bucket for the state (local state); `infra/` is the stack (state in
 that bucket).
@@ -153,9 +157,39 @@ secret. Reads stay public; writes need a signed-in user.
 incomplete multipart uploads aborted after 7 days, `prevent_destroy`: it holds the document bytes) and lets the app task
 role list it and get, put and delete objects. The api container gets `OBJECT_STORE_KIND=s3`, `S3_BUCKET` and
 `S3_REGION`; `S3_ENDPOINT_URL` stays unset and the credentials come from the task role (what
-`packages/documents/hif_documents/settings.py` expects). Nothing is in the bucket until someone loads it: run
-`import-seia` (`packages/documents`) against it with `OBJECT_STORE_KIND=s3`, `S3_BUCKET`, `S3_REGION` and AWS
-credentials that can write to it. The role also signs the presigned download URLs.
+`packages/documents/hif_documents/settings.py` expects). Nothing is in the bucket until someone loads it: see
+[Documents: import and parse](#documents-import-and-parse-hif-244). The role also signs the presigned download URLs.
+
+## Documents: import and parse (HIF-244)
+`data/seia` (ADR-0014, private) stays on the laptop: it is never committed or baked into an image (the root
+`.dockerignore` keeps it out of the api image; docparse's build context is `services/docparse`). `import-seia` runs on the
+laptop, uploads to the bucket with your credentials and records the blobs in the database through an SSM port forward
+(`enable_execute_command` is on for this). Needs the `session-manager-plugin`.
+
+1. **Tunnel task**: a `hif-documents` task that only sleeps, with ECS Exec on (it survives api deploys):
+   ```sh
+   RUN="$(terraform output -raw documents_run_task_command)"
+   TUNNEL="$(eval "$RUN --enable-execute-command --started-by tunnel --overrides '{\"containerOverrides\":[{\"name\":\"documents\",\"command\":[\"sleep\",\"36000\"]}]}' --query 'tasks[0].taskArn' --output text")"
+   aws ecs describe-tasks --cluster hif --tasks "$TUNNEL" --query 'tasks[0].containers[0].[runtimeId,managedAgents[0].lastStatus]'
+   ```
+   Wait until the agent is `RUNNING`, then forward the database (and, to check docparse, `docparse.hif.local:8090`):
+   ```sh
+   aws ssm start-session --target "ecs:hif_<task id>_<runtime id>" --document-name AWS-StartPortForwardingSessionToRemoteHost \
+     --parameters '{"host":["db.hif.local"],"portNumber":["5432"],"localPortNumber":["15432"]}'
+   ```
+2. **Import**, from a directory with no `.env` (pydantic-settings reads `./.env`), with `DB_HOST=127.0.0.1 DB_PORT=15432
+   DB_NAME=hif DB_USER=hif`, `DB_PASSWORD` from the secret `hif/db-password`, `OBJECT_STORE_KIND=s3`,
+   `S3_BUCKET=hif-documents-<account>`, `S3_REGION=us-east-1`:
+   `uv run --project <repo> python -m hif_documents import-seia --root <repo>/data/seia --expediente <id>` (repeat
+   `--expediente`, or none for every file). It is idempotent: objects already stored are only checked.
+3. **Parse**: `eval "$RUN"` runs one pass (it queues every blob, unpacks archives, parses until the queue is empty). A
+   steady worker: override the command with `["sh","-c","while :; do python -m hif_documents parse; sleep 60; done"]`.
+4. **Bulk parse**: `aws ecs update-service --cluster hif --service docparse --desired-count <n>` (Terraform ignores the
+   count), then one worker per docparse task, each pinned to that task's private IP by overriding `DOCPARSE_URL`
+   (`http://<task ip>:8090`). Behind the one DNS name, a worker's `/ready` and `/parse` can reach different tasks, and a
+   request can wait behind another task's 15-minute parse. When the queue is empty: stop the workers, scale back to 1,
+   start one steady worker on the DNS name, stop the tunnel task. Fargate vCPU quota: 2.5 vCPU per docparse and worker
+   pair, next to the base stack's 2.
 
 ## Change the domain
 
@@ -195,9 +229,9 @@ Read these values from the outputs (`terraform output`):
 | Need | Output |
 |---|---|
 | Cluster | `cluster_name` |
-| Services (`platform-api`, `platform-web`, `db`) | `service_names` |
-| Task definition families (`hif-<service>`, `hif-migrate`) | `task_definition_families` |
-| Container names (`api`, `web`, `migrate`, `db`) | `container_names` |
+| Services (`platform-api`, `platform-web`, `db`, `docparse`) | `service_names` |
+| Task definition families (`hif-<service>`, `hif-migrate`, `hif-documents`) | `task_definition_families` |
+| Container names (`api`, `web`, `migrate`, `db`, `docparse`, `documents`) | `container_names` |
 | ECR image repositories and registry host | `ecr_repository_urls`, `ecr_registry` |
 | Subnets and security group for `run-task` | `private_subnet_ids`, `api_security_group_id` |
 
@@ -206,7 +240,9 @@ Deploy: `scripts/deploy.sh` does everything, on a laptop and in GitHub Actions:
 `aws ecs update-service --force-new-deployment` for the two app services (they pull `latest`; the API runs
 `alembic upgrade head` at start, under a lock), wait until stable, then `curl /api/health` on the platform host. Terraform
 ignores each service's task definition, so it never reverts what the deploy rolled. The database service is left alone
-(restarting it means downtime); `--db` rebuilds its image and restarts it.
+(restarting it means downtime); `--db` rebuilds its image and restarts it. The docparse image is built from
+`services/docparse`, tagged `docparse-<git tree hash of services/docparse>`, and built, pushed and rolled only when ECR
+lacks that tag (a roll restarts every parse in flight; the first build takes the longest).
 - Laptop: `scripts/deploy.sh` (reads `.awscredentials` when the AWS variables are not set). Options:
   `--skip-terraform`, `--skip-images`, `--db`.
 - GitHub: `.github/workflows/deploy.yml` runs it on every push to `main`, on an ARM runner. Set the two repository
@@ -241,12 +277,13 @@ narrow it, it needs:
 
 ## Cost
 
-Rough us-east-1 list prices; check current pricing. With the defaults the stack costs about US$3 to 4 a day:
+Rough us-east-1 list prices; check current pricing. With the defaults the stack costs about US$6 to 7 a day (US$3 to 4 without docparse):
 
 - NAT gateway: about US$0.045 an hour plus data processed.
 - ALB: about US$0.0225 an hour plus load balancer capacity units.
 - Fargate ARM (Graviton): about US$0.032 per vCPU-hour and US$0.0036 per GB-hour. Defaults: db 1 vCPU / 2 GB, the
-  api and the web 0.5 vCPU / 1 GB each (2 vCPU and 4 GB in total, about US$57 a month).
+  api and the web 0.5 vCPU / 1 GB each (2 vCPU and 4 GB in total, about US$57 a month). docparse, 2 vCPU / 16 GB:
+  about US$0.12 an hour (US$2.9 a day) per task; a documents worker about US$0.012 an hour.
 - EFS: per GB-month stored, plus AWS Backup storage. Route 53: US$0.50 a month for the zone.
 
 ## Destroy
