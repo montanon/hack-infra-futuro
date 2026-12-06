@@ -14,13 +14,17 @@ LEAN = ROOT / "formal" / "lean"
 OUT = ROOT / "apps" / "platform" / "api" / "platform_api" / "services" / "seia_fsm_gen.py"
 
 
+LAKE_CONFIG = ("lakefile.toml", "lean-toolchain", "lake-manifest.json")
+
+
 def lean_sources_hash() -> str:
+    """The kernel's version: every Lean source and the Lake config that builds it, line endings normalised."""
+    paths = [p for p in LEAN.glob("**/*.lean") if ".lake" not in p.parts]
+    paths += [LEAN / name for name in LAKE_CONFIG]
     digest = hashlib.sha256()
-    for path in sorted(LEAN.glob("**/*.lean")):
-        if ".lake" in path.parts:
-            continue
+    for path in sorted(paths):
         digest.update(path.relative_to(LEAN).as_posix().encode())
-        digest.update(path.read_bytes())
+        digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()
 
 
