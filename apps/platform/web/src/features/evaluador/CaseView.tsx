@@ -144,6 +144,7 @@ function ObservationsTab({ caseData }: { caseData: Case }) {
           icsaras={list}
           windows={participation.data?.windows ?? []}
           expedienteUrl={url.data ?? null}
+          {...(caseData.mode === "replay" ? {} : { caseId: caseData.id })}
         />
       )}
     </QueryView>

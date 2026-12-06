@@ -1,6 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getExpediente, getProject, listCases, listMapProjects, listSimilares } from "./client";
+import {
+  getExpediente,
+  getProject,
+  listCases,
+  listIcsaraAnswers,
+  listMapProjects,
+  listSimilares,
+  saveIcsaraAnswer,
+} from "./client";
 
 // openapi-fetch keeps the fetch it finds when the client is created, so the stub goes in first.
 const fetch = vi.hoisted(() => {
@@ -137,5 +145,37 @@ describe("listSimilares", () => {
     await expect(listSimilares({ lon: -70.6, lat: -33.4, letraTipologia: "x.1" })).rejects.toThrow(
       "No se pudo cargar el informe de proyectos similares"
     );
+  });
+});
+
+describe("the ICSARA answers calls", () => {
+  beforeEach(() => {
+    fetch.mockReset();
+  });
+
+  const ANSWER = { observation_id: 3, text: "Se adjunta.", updated_at: "2026-12-05T15:00:00Z" };
+
+  it("reads the answers to one ICSARA of the case", async () => {
+    answer(200, { answers: [ANSWER] });
+
+    await expect(listIcsaraAnswers(4, 11)).resolves.toEqual([ANSWER]);
+    expect(sent().pathname).toBe("/api/cases/4/icsara/11/answers");
+  });
+
+  it("saves one observation's answer and returns every answer", async () => {
+    answer(200, { answers: [ANSWER] });
+
+    await expect(saveIcsaraAnswer(4, 11, 3, "Se adjunta.")).resolves.toEqual([ANSWER]);
+    const request = fetch.mock.lastCall?.[0];
+    expect(request?.method).toBe("PUT");
+    expect(sent().pathname).toBe("/api/cases/4/icsara/11/answers/3");
+    expect(await request?.json()).toEqual({ text: "Se adjunta." });
+  });
+
+  it("names the status of a refused read or save", async () => {
+    answer(403, {});
+    await expect(listIcsaraAnswers(4, 11)).rejects.toThrow("(HTTP 403)");
+    answer(409, {});
+    await expect(saveIcsaraAnswer(4, 11, 3, "x")).rejects.toThrow("(HTTP 409)");
   });
 });

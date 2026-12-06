@@ -1,6 +1,6 @@
 // The feature's data: the only file here that may call @/api (ADR-0021).
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@hif/web/query";
-import { useRef } from "react";
+import { useCallback, useRef } from "react";
 
 import {
   applyCaseEvent,
@@ -10,17 +10,20 @@ import {
   listCases,
   listCaseDocuments,
   listCaseIcsaras,
+  listIcsaraAnswers,
   newIdempotencyKey,
+  saveIcsaraAnswer,
   setFollowingCase,
   uploadCaseDocument,
   type Case,
   type CaseDocumentKind,
   type CaseSummary,
+  type IcsaraAnswer,
   type StepRejected,
 } from "@/api/client";
 import { getCaseParticipation } from "@/api/participation";
 
-export type { Case, CaseDocument, Icsara } from "@/api/client";
+export type { Case, CaseDocument, Icsara, IcsaraAnswer } from "@/api/client";
 
 /** This screen acts as the titular; the app shows it only to a signed-in titular (HIF-138). */
 export const ACTOR = "titular" as const;
@@ -199,4 +202,41 @@ export function useTakeMove(caseId: number) {
       ]);
     },
   });
+}
+
+export const answersQuery = (caseId: number, icsaraId: number) =>
+  queryOptions({
+    queryKey: ["titular", "answers", caseId, icsaraId],
+    queryFn: () => listIcsaraAnswers(caseId, icsaraId),
+  });
+
+/** The answers saved on the server for one ICSARA, as the server lists them. */
+export function useSavedAnswers(caseId: number, icsaraId: number) {
+  return useQuery(answersQuery(caseId, icsaraId));
+}
+
+/** What saving one answer came to: every answer now saved, or a text over the server's limit. */
+export type AnswerSaved = { ok: true; answers: IcsaraAnswer[] } | { ok: false; tooLong: true };
+
+/**
+ * Save the titular's answer to one observation; blank text clears it. The server's list replaces
+ * the cached one. A 422 (over 20.000 characters) resolves; any other failure throws.
+ */
+export function useSaveAnswer(caseId: number, icsaraId: number) {
+  const client = useQueryClient();
+  return useCallback(
+    async (observationId: number, text: string): Promise<AnswerSaved> => {
+      try {
+        const answers = await saveIcsaraAnswer(caseId, icsaraId, observationId, text);
+        client.setQueryData(answersQuery(caseId, icsaraId).queryKey, answers);
+        return { ok: true, answers };
+      } catch (error) {
+        if (error instanceof Error && error.message.includes("(HTTP 422)")) {
+          return { ok: false, tooLong: true };
+        }
+        throw error;
+      }
+    },
+    [client, caseId, icsaraId]
+  );
 }
