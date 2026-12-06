@@ -102,12 +102,14 @@ def _answers(client: TestClient, r: Round) -> dict[int, str]:
     return {a["observation_id"]: a["text"] for a in response.json()["answers"]}
 
 
-def test_the_titular_saves_answers_and_the_evaluador_reads_them(as_role: Callable[[str], TestClient], live: Round) -> None:
+def test_the_titular_saves_answers_and_the_evaluador_reads_them(
+    as_role: Callable[[str], TestClient], live: Round
+) -> None:
     titular = as_role("titular")
     first, second = live.observations
     saved = titular.put(_url(live, first), json={"text": "Se adjunta el estudio hidrogeológico."})
     assert saved.status_code == 200, saved.text
-    assert saved.json()["observation_id"] == first.id
+    assert [a["observation_id"] for a in saved.json()["answers"]] == [first.id]
     titular.put(_url(live, second), json={"text": "Ver anexo 3."})
 
     evaluador = as_role("evaluador")
@@ -128,6 +130,7 @@ def test_empty_text_clears_the_answer(client: TestClient, live: Round) -> None:
     cleared = client.put(_url(live, first), json={"text": "   "})
 
     assert cleared.status_code == 200
+    assert cleared.json() == {"answers": []}
     assert _answers(client, live) == {}
 
 
