@@ -24,18 +24,21 @@ export function useScreen(screens: Screen[]) {
     };
   }, [screens]);
 
+  // The list can shrink while a screen is open (a role change hides it): fall back to the address.
+  const shown = current !== undefined && screens.includes(current) ? current : fromAddress(screens);
+
   const go = useCallback(
     (id: string) => {
       const next = screens.find((s) => s.id === id);
-      if (!next || next === current) return;
+      if (!next || next === shown) return;
       // Only `screen` changes: a feature's own parameters and the hash stay in the address.
       const address = new URL(window.location.href);
       address.searchParams.set("screen", id);
       window.history.pushState(null, "", address);
       setCurrent(next);
     },
-    [screens, current]
+    [screens, shown]
   );
 
-  return { current, go };
+  return { current: shown, go };
 }

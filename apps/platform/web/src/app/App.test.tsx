@@ -62,6 +62,54 @@ describe("App", () => {
     expect(window.history.length).toBe(before);
   });
 
+  describe("role gating", () => {
+    const GATED: Screen[] = [
+      ...SCREENS,
+      { id: "vecino", label: "Vecino", view: () => <p>pantalla vecino</p>, roles: ["vecino"] },
+      {
+        id: "evaluador",
+        label: "Evaluador",
+        view: () => <p>pantalla evaluador</p>,
+        roles: ["evaluador"],
+      },
+    ];
+    const navLabels = () =>
+      within(screen.getByRole("navigation", { name: "Pantallas" }))
+        .getAllByRole("link")
+        .map((l) => l.textContent);
+
+    it("shows a signed-out user only the ungated screens", () => {
+      render(<App screens={GATED} />);
+      expect(navLabels()).toEqual(["Uno", "Dos"]);
+    });
+
+    it("shows a role's screens to a user in its Cognito group (MeOut.groups)", () => {
+      render(<App screens={GATED} groups={["operators", "evaluador"]} />);
+      expect(navLabels()).toEqual(["Uno", "Dos", "Evaluador"]);
+    });
+
+    it("does not open another role's screen by its address", async () => {
+      at("?screen=evaluador");
+      render(<App screens={GATED} groups={["vecino"]} />);
+      expect(await screen.findByText("pantalla uno")).toBeInTheDocument();
+      expect(screen.queryByText("pantalla evaluador")).not.toBeInTheDocument();
+    });
+
+    it("leaves a screen the user lost access to when the groups change", async () => {
+      at("?screen=vecino");
+      const { rerender } = render(<App screens={GATED} groups={["vecino"]} />);
+      expect(await screen.findByText("pantalla vecino")).toBeInTheDocument();
+      rerender(<App screens={GATED} groups={[]} />);
+      expect(await screen.findByText("pantalla uno")).toBeInTheDocument();
+    });
+
+    it("takes ?rol= as a role in development builds", () => {
+      at("?rol=evaluador");
+      render(<App screens={GATED} />);
+      expect(navLabels()).toEqual(["Uno", "Dos", "Evaluador"]);
+    });
+  });
+
   it("switches screens from the nav without a reload, and Back returns", async () => {
     render(<App screens={SCREENS} />);
     fireEvent.click(screen.getByRole("link", { name: "Dos" }));
