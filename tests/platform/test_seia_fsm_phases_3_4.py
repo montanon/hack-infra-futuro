@@ -243,3 +243,28 @@ def test_no_permit_is_denied_while_an_injunction_suspends_the_rca() -> None:
     assert "rca_not_suspended" in result.reason
     unsuspended = frozenset({"rca_not_suspended"})
     assert fsm.transition(S.RCA_UNFAVOURABLE, E.DENY_RELATED_PERMITS, A.OAECA, unsuspended) is S.RCA_UNFAVOURABLE
+
+
+# HIF-116: the agencies' visación of an EIA's ICE (RSEIA art. 44; corpus seia/agency-reports.md).
+EIA_FACTS = frozenset({"is_eia"})
+
+
+@pytest.mark.parametrize("state", [fsm.State.ICE_ISSUED, fsm.State.AWAITING_PERMIT, fsm.State.DELAY_DENOUNCED])
+def test_an_agency_visas_an_eias_ice_without_moving_the_case(state: fsm.State) -> None:
+    result = fsm.step(state, fsm.Event.VISA_ICE, fsm.Actor.OAECA, EIA_FACTS)
+
+    assert isinstance(result, fsm.Transition), result
+    assert result.target is state
+    assert result.legal_source == "RSEIA art. 44"
+
+
+def test_a_dias_ice_has_no_visacion() -> None:
+    dia = fsm.step(fsm.State.ICE_ISSUED, fsm.Event.VISA_ICE, fsm.Actor.OAECA, frozenset({"is_dia"}))
+
+    assert isinstance(dia, fsm.Rejection)
+
+
+def test_only_an_agency_visas_the_ice() -> None:
+    titular = fsm.step(fsm.State.ICE_ISSUED, fsm.Event.VISA_ICE, fsm.Actor.TITULAR, EIA_FACTS)
+
+    assert isinstance(titular, fsm.Rejection)

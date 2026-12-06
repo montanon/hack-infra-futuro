@@ -10,15 +10,12 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Path, status
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy.orm import Session
 
-from hif_db.service import DatabaseService, get_db, read_session
 from platform_api.api.auth import CallerDep
+from platform_api.api.deps import UNAUTHENTICATED, DbDep, ReadDep
 from platform_api.services import cases, participation
 
 router = APIRouter(tags=["participation"])
-ReadDep = Annotated[Session, Depends(read_session)]
-DbDep = Annotated[DatabaseService, Depends(get_db)]
 CaseId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 ProcessId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 
@@ -100,7 +97,7 @@ def get_case_participation(case_id: CaseId, session: ReadDep, now: NowDep) -> Ca
     operation_id="submitObservation",
     status_code=status.HTTP_201_CREATED,
     responses={
-        401: {"description": "No valid access token"},
+        **UNAUTHENTICATED,
         404: {"description": "No such case, or the window is not the case's"},
         409: {"description": "The window is not open, or the key filed another observation"},
     },

@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 
-from platform_api.services.seia_fsm_gen import Event, Rejection, State, Transition, step
+from platform_api.services.seia_fsm_gen import Actor, Event, Rejection, State, Transition, step
 from scripts.seia_replay.doc_types import ADMITS, NotModelled, Skip, Step, classify
 from scripts.seia_replay.manifest import Doc, read_case
 
@@ -69,6 +69,16 @@ class StepRejected:
     legal_source: str | None
 
 
+@dataclass(frozen=True)
+class AcceptedStep:
+    """A step the kernel took, with what a writer needs to take it again on a stored case."""
+
+    doc: Doc
+    event: Event
+    actor: Actor
+    facts: frozenset[str]
+
+
 @dataclass
 class CaseReport:
     expediente: str
@@ -81,6 +91,7 @@ class CaseReport:
     asserted: Counter[str] = field(default_factory=Counter)  # guards a document asserted, not the kernel
     skips: Counter[str] = field(default_factory=Counter)  # by Skip.why
     path: list[str] = field(default_factory=list)  # states entered, in order
+    steps: list[AcceptedStep] = field(default_factory=list)  # in the order taken
 
 
 def _events(mapping: Step, rca: Outcome, expediente: str) -> tuple[Event, ...]:
@@ -91,8 +102,9 @@ def _events(mapping: Step, rca: Outcome, expediente: str) -> tuple[Event, ...]:
     return QUALIFY[rca]
 
 
-def _record(report: CaseReport, accepted: Transition, asserts: frozenset[str]) -> None:
+def _record(report: CaseReport, accepted: Transition, asserts: frozenset[str], doc: Doc, facts: frozenset[str]) -> None:
     report.accepted += 1
+    report.steps.append(AcceptedStep(doc, accepted.event, accepted.actor, facts))
     report.asserted.update(set(accepted.guards) & asserts)
     if accepted.inferred:
         report.inferred[f"{accepted.source.value} --{accepted.event.value}--> {accepted.target.value}"] += 1
@@ -140,7 +152,7 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
             source = next((r.legal_source for r in refused if r.legal_source), None)
             report.rejections.append(StepRejected(n, f"{doc.date:%Y-%m-%d}", doc.doc_type, reason, source))
             continue
-        _record(report, accepted, asserts)
+        _record(report, accepted, asserts, doc, facts)
         state = accepted.target
     report.final_state = state
     return report

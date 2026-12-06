@@ -6,7 +6,11 @@ Sources, in the order a fresh database needs them:
   (``data/seia/geodata/layers/ine/ine-comunas-2024.geojson``);
 - ``comuna-alias``: the curated comuna name variants (``data/seed/territory/comuna_aliases.csv``);
 - ``seia-snapshot``: the SEIA inventory (``data/seed/seia/proyectos_seia.csv``); it matches comunas by
-  name and alias, so load the territory and the aliases first.
+  name and alias, so load the territory and the aliases first;
+- ``seia-document-types`` and ``seia-organizations``: the curated e-SEIA labels and agencies
+  (``data/seed/reference/``);
+- ``seia-expediente``: a seed expediente's document index
+  (``data/seed/seia/expedientes/expediente_<id>_documentos.csv``), after the snapshot and both of the above.
 
 The database comes from the usual ``DB_*`` settings. Each run is recorded with its source (licence,
 publisher), its records and the rows they produced (``hif_db.provenance``). Re-running an unchanged
@@ -20,7 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from hif_db.importers import comuna_alias, seia_snapshot, territory
+from hif_db.importers import comuna_alias, seia_expediente, seia_reference, seia_snapshot, territory
 from hif_db.importing import Adapter, ImportRunError, run_import
 from hif_db.models import DataSource
 from hif_db.provenance import DbProvenance
@@ -39,6 +43,13 @@ SOURCES = {
     "territory": Source(territory.TerritoryAdapter, territory.TABLES, territory.SOURCE),
     "comuna-alias": Source(comuna_alias.ComunaAliasAdapter, comuna_alias.TABLES, comuna_alias.SOURCE),
     "seia-snapshot": Source(seia_snapshot.SnapshotAdapter, seia_snapshot.TABLES, seia_snapshot.SOURCE),
+    "seia-document-types": Source(
+        seia_reference.DocumentTypeAdapter, seia_reference.DOCUMENT_TYPE_TABLES, seia_reference.SOURCE
+    ),
+    "seia-organizations": Source(
+        seia_reference.OrganizationAdapter, seia_reference.ORGANIZATION_TABLES, seia_reference.SOURCE
+    ),
+    "seia-expediente": Source(seia_expediente.ExpedienteAdapter.at, seia_expediente.TABLES, seia_expediente.SOURCE),
 }
 
 
