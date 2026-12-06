@@ -23,6 +23,7 @@ from platform_api.services.auth import Caller, DevAuthenticator, DisabledPublicC
 from platform_api.services.precedent_field_review import MAX_FINDINGS, precedent_rows, rows_for
 from platform_api.settings import get_velum_settings
 from tests.platform.llm_wire import function_call
+from tests.platform.roles import RoleAuthenticator
 from tests.platform.test_llm import KEY, Handler
 
 PATH = "/api/precedentes/revision-campo"
@@ -157,6 +158,7 @@ def test_a_theme_with_no_precedent_rows_is_empty_without_a_model_call(monkeypatc
     [
         {"theme": "capitulo_inventado", "text": TEXT},
         {"theme": "normativa", "text": ""},
+        {"theme": "normativa", "text": "   "},
         {"theme": "normativa", "text": "x" * 8001},
     ],
 )
@@ -292,3 +294,29 @@ def test_no_token_is_401_and_never_reaches_the_model() -> None:
     response = post(never_called, {"theme": "normativa", "text": TEXT}, authenticator=_RequiresToken())
 
     assert response.status_code == 401
+
+
+@pytest.mark.parametrize("group", ["vecino", "evaluador", "sin-rol"])
+def test_non_titular_role_is_403_and_never_reaches_the_model(group: str) -> None:
+    response = post(never_called, {"theme": "normativa", "text": TEXT}, authenticator=RoleAuthenticator(group))
+
+    assert response.status_code == 403
+
+
+def test_signed_in_titular_can_review_a_field() -> None:
+    first = rows_for(Theme.NORMATIVA)[0].id
+    finding = {"problem_id": first, "status": "parcial", "where": None, "advice": ADVICE}
+
+    response = post(
+        answering([finding]), {"theme": "normativa", "text": TEXT}, authenticator=RoleAuthenticator("titular")
+    )
+
+    assert response.status_code == 200
+
+
+def test_oversized_text_as_titular_is_422_and_never_reaches_the_model() -> None:
+    response = post(
+        never_called, {"theme": "normativa", "text": "x" * 8001}, authenticator=RoleAuthenticator("titular")
+    )
+
+    assert response.status_code == 422

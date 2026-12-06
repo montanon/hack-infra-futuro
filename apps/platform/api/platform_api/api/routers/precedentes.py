@@ -3,16 +3,17 @@
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from hif_similares.themes import Theme
 from platform_api.api.auth import CallerDep
 from platform_api.api.deps import UNAUTHENTICATED
 from platform_api.api.llm import VelumClientDep
-from platform_api.services import precedent_field_review
+from platform_api.services import auth, precedent_field_review
 from platform_api.services.precedent_field_review import CoverageStatus, NoFindingsReason, NoUsableFindingsError
 
 router = APIRouter(tags=["precedentes"])
+MAX_FIELD_TEXT = 8_000
 
 # The 11 ICSARA chapters; the frontend's ThemeId.
 ThemeId = Literal[
@@ -32,7 +33,14 @@ ThemeId = Literal[
 
 class FieldReviewIn(BaseModel):
     theme: ThemeId
-    text: Annotated[str, Field(min_length=1, max_length=8000)]
+    text: Annotated[str, Field(min_length=1, max_length=MAX_FIELD_TEXT)]
+
+    @field_validator("text")
+    @classmethod
+    def _not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("El texto no puede estar vacío")
+        return value
 
 
 class PrecedentRefOut(BaseModel):
@@ -69,11 +77,16 @@ class FieldReviewOut(BaseModel):
         503: {"description": "The language model is not configured, unavailable or too slow"},
     },
 )
-async def review_field(body: FieldReviewIn, _caller: CallerDep, client: VelumClientDep) -> FieldReviewOut:
+async def review_field(body: FieldReviewIn, caller: CallerDep, client: VelumClientDep) -> FieldReviewOut:
     """What the SEA asked a comparable project in this chapter, and whether the text answers it.
 
     Empty findings with ``reason="sin_precedentes"`` when the precedent has no rows for the theme (no
     model is called then); a model answer with no usable observation is a 502, never an empty review."""
+    if not auth.may_act_as(caller, "titular"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Solo el titular puede revisar un capítulo contra precedentes",
+        )
     try:
         review = await precedent_field_review.review_field(Theme(body.theme), body.text, client)
     except NoUsableFindingsError as exc:
