@@ -22,6 +22,7 @@ from hif_similares import weights
 
 _APPROVED = {"Aprobado"}
 _REJECTED = {"Rechazado"}
+_GEO_PROXIMITY_DEGREES = 0.01  # the pre-HIF-170 fallback for an expediente subject with no comuna
 _PROXIMITY_NEAR_KM = 10.0  # strong: closer than most comunas are wide (HIF-170)
 _PROXIMITY_MID_KM = 50.0  # moderate: same corner of the region (HIF-170)
 _EARTH_RADIUS_KM = 6371.0
@@ -175,11 +176,17 @@ def _location_points(subject: Subject, candidate: Expediente) -> tuple[int, str 
     if subject.lon is not None and subject.lat is not None:
         lon, lat = coordinates(candidate)
         if lon is not None and lat is not None:
-            km = distance_km(subject.lon, subject.lat, lon, lat)
-            if km <= _PROXIMITY_NEAR_KM:
-                return weights.PROXIMITY_NEAR, f"a menos de {int(_PROXIMITY_NEAR_KM)} km del punto consultado"
-            if km <= _PROXIMITY_MID_KM:
-                return weights.PROXIMITY_MID, f"a menos de {int(_PROXIMITY_MID_KM)} km del punto consultado"
+            if subject.id_expediente is None:
+                # Query subject: real distance bands around the clicked point (HIF-170).
+                km = distance_km(subject.lon, subject.lat, lon, lat)
+                if km <= _PROXIMITY_NEAR_KM:
+                    return weights.PROXIMITY_NEAR, f"a menos de {int(_PROXIMITY_NEAR_KM)} km del punto consultado"
+                if km <= _PROXIMITY_MID_KM:
+                    return weights.PROXIMITY_MID, f"a menos de {int(_PROXIMITY_MID_KM)} km del punto consultado"
+            elif subject.comuna is None and (
+                abs(subject.lon - lon) < _GEO_PROXIMITY_DEGREES and abs(subject.lat - lat) < _GEO_PROXIMITY_DEGREES
+            ):
+                return weights.SAME_COMUNA, "misma comuna (por proximidad geográfica)"
     if subject.region is not None and candidate.region_label is not None and subject.region == candidate.region_label:
         return weights.SAME_REGION, "misma región"
     return 0, None
@@ -348,8 +355,9 @@ def find_similars(
     scored = [score_candidate(subject, candidate) for candidate in best_matches]
     year_diffs = {s.id_expediente: _year_diff_by_id(subject, best_matches, s.id_expediente) for s in scored}
     distances = {s.id_expediente: _distance_by_id(subject, best_matches, s.id_expediente) for s in scored}
-    # Ties break by presentation-year gap, then by closeness to the subject's point (nearer
-    # first; a candidate without coordinates sorts last), and only then by id (HIF-170).
+    # Ties break by presentation-year gap, then — for query subjects only — by closeness to
+    # the subject's point (nearer first; a candidate without coordinates sorts last), and
+    # only then by id (HIF-170).
     scored.sort(key=lambda s: (-s.score, year_diffs[s.id_expediente] or 0, distances[s.id_expediente], s.id_expediente))
     limited = tuple(scored[:limit])
     return limited, MatchCoverage(
@@ -369,8 +377,9 @@ def _year_diff_by_id(subject: Subject, candidates: list[Expediente], id_expedien
 
 def _distance_by_id(subject: Subject, candidates: list[Expediente], id_expediente: str) -> float:
     """Km from the subject's point to the candidate; ``inf`` when either side has no coordinates,
-    so a geo-less candidate never beats a located one on a tie."""
-    if subject.lon is None or subject.lat is None:
+    so a geo-less candidate never beats a located one on a tie. Distance breaks ties only for
+    query subjects (HIF-170): an expediente subject keeps the year-then-id order it always had."""
+    if subject.id_expediente is not None or subject.lon is None or subject.lat is None:
         return math.inf
     for candidate in candidates:
         if str(candidate.seia_id) == id_expediente:
