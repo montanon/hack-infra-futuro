@@ -4,7 +4,7 @@ A ``seia_case`` is one run of the kernel over an expediente: a replay of what ha
 evaluation, or a simulation. Its ``state`` changes only through ``CaseWriter.apply_transition``, which
 appends one ``case_event`` per recorded row. Kernel values (state, event, actor) are stored as the
 generated enums' text values with no CHECK, so a new Lean constructor needs no migration; the platform
-refuses to start on a stored value its enums lack, and reads only ``kind = 'step'`` rows for that.
+refuses to start on any stored value its enums lack, whatever the row's kind.
 
 An event row is one of three kinds:
 
@@ -15,7 +15,7 @@ An event row is one of three kinds:
 * ``assumption``: a replay that starts mid-process records the entry state it assumes, and why; it is
   not a kernel event, so it has no event or actor.
 
-Every row bumps the case's ``version`` and takes ``seq = version``. History is shown by ``seq``: pre-filing
+Every row bumps the case's ``version`` and takes the new version as its ``seq``. History is shown by ``seq``: pre-filing
 steps have no ``occurred_at``.
 """
 

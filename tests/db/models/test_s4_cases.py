@@ -153,15 +153,18 @@ def test_a_stale_write_updates_no_row(session: Session, case: SeiaCase) -> None:
 
 
 def _stored_kernel_values(session: Session) -> dict[str, set[str]]:
-    """What the platform's start-up check reads: kernel values on cases and on step rows only."""
-    steps = col(CaseEvent.kind) == "step"
-    states = set(session.scalars(select(col(SeiaCase.state))))
-    states |= set(session.scalars(select(col(CaseEvent.from_state)).where(steps)))
-    states |= {s for s in session.scalars(select(col(CaseEvent.to_state)).where(steps)) if s is not None}
+    """What the platform's start-up check reads: every non-null kernel value, whatever the row's kind."""
+
+    def values(*columns: Any) -> set[str]:
+        found: set[str] = set()
+        for c in columns:
+            found |= {v for v in session.scalars(select(c)) if v is not None}
+        return found
+
     return {
-        "state": states,
-        "event": set(session.scalars(select(col(CaseEvent.event)).where(col(CaseEvent.kind) == "step"))),
-        "actor": set(session.scalars(select(col(CaseEvent.actor)).where(col(CaseEvent.kind) == "step"))),
+        "state": values(col(SeiaCase.state), col(CaseEvent.from_state), col(CaseEvent.to_state)),
+        "event": values(col(CaseEvent.event)),
+        "actor": values(col(CaseEvent.actor)),
     }
 
 
@@ -170,6 +173,7 @@ def test_every_stored_kernel_value_is_in_the_generated_enums(session: Session, c
         [
             event(case, 1),
             event(case, 2, kind="assumption", event=None, actor=None, legal_source="assumed entry"),
+            event(case, 3, kind="rejection", to_state=None, rejection_reason="no rule", legal_source=None),
         ]
     )
     session.flush()
@@ -179,7 +183,32 @@ def test_every_stored_kernel_value_is_in_the_generated_enums(session: Session, c
     assert stored["actor"] <= {a.value for a in Actor}
 
 
-def test_the_contract_catches_an_unknown_value(session: Session, case: SeiaCase) -> None:
-    session.add(event(case, 1, event="teleport"))
+@pytest.mark.parametrize(
+    ("kw", "vocabulary"),
+    [
+        ({"event": "teleport"}, "event"),
+        ({"kind": "rejection", "to_state": None, "rejection_reason": "x", "actor": "ghost"}, "actor"),
+        ({"kind": "assumption", "event": None, "actor": None, "to_state": "limbo"}, "state"),
+    ],
+    ids=["step-event", "rejection-actor", "assumption-state"],
+)
+def test_the_contract_catches_an_unknown_value_in_any_kind(
+    session: Session, case: SeiaCase, kw: dict[str, Any], vocabulary: str
+) -> None:
+    session.add(event(case, 1, **kw))
     session.flush()
-    assert not _stored_kernel_values(session)["event"] <= {e.value for e in Event}
+    enums: dict[str, set[str]] = {
+        "state": {s.value for s in State},
+        "event": {e.value for e in Event},
+        "actor": {a.value for a in Actor},
+    }
+    assert not _stored_kernel_values(session)[vocabulary] <= enums[vocabulary]
+
+
+def test_current_is_unique_only_among_current_cases(session: Session, expediente: Expediente) -> None:
+    common: dict[str, Any] = {"state": State.IDEA, "kernel_sha256": KERNEL}
+    session.add_all(SeiaCase(expediente_id=expediente.id, mode="replay", **common) for _ in range(3))
+    session.add_all(
+        SeiaCase(project_id=expediente.project_id, mode="simulation", current=True, **common) for _ in range(2)
+    )
+    session.flush()
