@@ -51,7 +51,9 @@ def test_a_caller_cannot_assert_pac_open() -> None:
     assert "pac_open" not in cases.guard_facts(log("close_pac"), EIA | {"pac_open"})
 
 
-ENGLISH = re.compile(r"\b(the|norms|silent|state|fix|start|court|ruling|compliance|programme|phase)\b")
+ENGLISH = re.compile(
+    r"\b(the|norms|silent|state|fix|start|court|ruling|compliance|programme|phase|before|after|only)\b"
+)
 
 
 def test_every_legal_source_is_a_citation_with_no_english_note() -> None:
@@ -107,3 +109,32 @@ def test_the_kernel_refuses_both_with_nothing_to_act_on() -> None:
 def test_a_caller_cannot_assert_the_new_derived_facts() -> None:
     known = cases.guard_facts(log("close_pac", "close_pcpi"), EIA | {"pac_unopened", "pcpi_open"})
     assert not known & {"pac_unopened", "pcpi_open"}
+
+
+# Rehearsal 4 (#174's recursos): a decision needs a recurso waiting for one.
+def offered_in(state: fsm.State, history: list[CaseEvent], facts: frozenset[str]) -> list[fsm.Event]:
+    known = cases.guard_facts(history, facts)
+    return [e.event for e in cases.offered_events(state, A.SEA, known)]
+
+
+def test_no_recurso_decision_is_offered_with_no_recurso_pending() -> None:
+    moves = offered_in(S.ADMITTED, log(), EIA)
+    assert not {E.OPEN_INVALIDACION, E.REJECT_INVALIDACION, E.REJECT_REPOSICION} & set(moves)
+
+
+def test_an_invalidacion_requested_can_be_opened_and_decided_once() -> None:
+    assert {E.OPEN_INVALIDACION, E.REJECT_INVALIDACION} <= set(offered_in(S.ADMITTED, log("request_invalidacion"), EIA))
+    decided = offered_in(S.ADMITTED, log("request_invalidacion", "reject_invalidacion"), EIA)
+    assert not {E.OPEN_INVALIDACION, E.REJECT_INVALIDACION} & set(decided)
+
+
+def test_a_reposicion_filed_can_be_decided_once() -> None:
+    assert E.REJECT_REPOSICION in offered_in(S.ADMITTED, log("file_reposicion"), EIA)
+    assert E.REJECT_REPOSICION not in offered_in(S.ADMITTED, log("file_reposicion", "reject_reposicion"), EIA)
+
+
+def test_a_caller_cannot_assert_a_pending_recurso() -> None:
+    assert not cases.guard_facts(log(), EIA | {"invalidacion_pending", "reposicion_pending"}) & {
+        "invalidacion_pending",
+        "reposicion_pending",
+    }
