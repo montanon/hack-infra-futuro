@@ -289,12 +289,20 @@ describe("a case for a neighbour", () => {
     expect(screen.queryByRole("form")).not.toBeInTheDocument();
   });
 
-  it("offers following as coming soon", async () => {
+  it("shows the case actions the app gives it, for the open case", async () => {
+    openCase();
+    renderWithQuery(
+      <VecinoScreen caseActions={(id) => <button type="button">Seguir {String(id)}</button>} />
+    );
+    expect(await screen.findByRole("button", { name: `Seguir ${String(CASE.id)}` })).toBeEnabled();
+    expect(screen.queryByText(/Pronto/)).not.toBeInTheDocument();
+  });
+
+  it("offers no follow button when the app gives no case actions", async () => {
     openCase();
     renderWithQuery(<VecinoScreen />);
-    const follow = await screen.findByRole("button", { name: "Seguir este proyecto" });
-    expect(follow).toBeDisabled();
-    expect(follow).toHaveAccessibleDescription(/Pronto/);
+    await screen.findByRole("heading", { name: "¿En qué etapa está?" });
+    expect(screen.queryByRole("button", { name: /Seguir/ })).not.toBeInTheDocument();
   });
 
   it("goes back to the home", async () => {

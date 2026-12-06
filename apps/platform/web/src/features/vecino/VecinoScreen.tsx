@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { CasePage } from "./CasePage";
 import { Home } from "./Home";
@@ -36,8 +36,13 @@ function useCaseInAddress() {
   return { caseId, open };
 }
 
+interface Props {
+  /** What the app offers on an open case, e.g. following it (features don't import each other). */
+  caseActions?: (caseId: number) => ReactNode;
+}
+
 /** The neighbour's screen: the home, or one case when the address names it. */
-export function VecinoScreen() {
+export function VecinoScreen({ caseActions }: Props = {}) {
   const { caseId, open } = useCaseInAddress();
   return caseId === null ? (
     <Home onOpen={open} />
@@ -45,6 +50,7 @@ export function VecinoScreen() {
     <CasePage
       key={caseId}
       caseId={caseId}
+      actions={caseActions?.(caseId)}
       onBack={() => {
         open(null);
       }}
