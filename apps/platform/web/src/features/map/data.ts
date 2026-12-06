@@ -1,11 +1,12 @@
 // The feature's data: the only file here that may call @/api (ADR-0021).
-import { queryOptions, useQuery } from "@hif/web/query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@hif/web/query";
 
 import {
   getExpediente,
   getProject,
   listMapProjects,
   listSimilares,
+  retryExpedienteFetch,
   type Box,
   type MapProject,
 } from "@/api/client";
@@ -86,15 +87,34 @@ export function useProject(id: number) {
 
 // The similares consulta's loader (HIF-46), handed to SimilaresConsulta by MapScreen.
 export { listSimilares as loadSimilares };
-export type { ExpedienteFicha } from "@/api/client";
+import type { ExpedienteFicha } from "@/api/client";
+export type { ExpedienteFicha };
+
+const POLL_MS = 2000;
+
+/** True while the on-demand fetch of the expediente is still in flight (HIF-228). */
+export function isFetching(ficha: ExpedienteFicha | undefined): boolean {
+  return ficha?.fetch?.status === "pending" || ficha?.fetch?.status === "running";
+}
 
 /** One expediente's ficha for the panel (HIF-51): the one a map point is drawn at (`Project.seiaId`). */
 export const expedienteFichaQuery = (seiaId: number) =>
   queryOptions({
     queryKey: ["mapa", "expediente", seiaId],
     queryFn: () => getExpediente(seiaId),
+    // Poll while the e-SEIA fetch runs; stop once it is done, failed or blocked (HIF-228).
+    refetchInterval: (query) => (isFetching(query.state.data) ? POLL_MS : false),
   });
 
 export function useExpedienteFicha(seiaId: number) {
   return useQuery(expedienteFichaQuery(seiaId));
+}
+
+/** Ask for the e-SEIA fetch again, then reload the ficha. */
+export function useRetryExpedienteFetch(seiaId: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => retryExpedienteFetch(seiaId),
+    onSuccess: () => client.invalidateQueries({ queryKey: expedienteFichaQuery(seiaId).queryKey }),
+  });
 }

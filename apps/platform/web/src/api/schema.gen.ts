@@ -214,6 +214,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/expedientes/{seia_id}/fetch": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Retry Expediente Fetch
+     * @description Put a failed or blocked fetch of the expediente's document index back in the queue.
+     */
+    post: operations["retryExpedienteFetch"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/health": {
     parameters: {
       query?: never;
@@ -869,12 +889,31 @@ export interface components {
       senders_unclassified: number;
     };
     /**
+     * ExpedienteFetchOut
+     * @description Where the on-demand fetch of the expediente's document index stands (HIF-228, ADR-0035).
+     */
+    ExpedienteFetchOut: {
+      /** Documents Done */
+      documents_done: number;
+      /** Documents Total */
+      documents_total: number | null;
+      /** Error */
+      error: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "pending" | "running" | "done" | "failed" | "blocked";
+    };
+    /**
      * ExpedienteFichaOut
      * @description One expediente for the ficha (HIF-51): its e-SEIA listing data, and its extracted
      *     document pack when the expediente was mined — `null` while it was not, never invented.
      */
     ExpedienteFichaOut: {
       expediente: components["schemas"]["ExpedienteOut"];
+      /** @description The on-demand fetch of the document index; null when none was queued (for example, a full queue). */
+      fetch: components["schemas"]["ExpedienteFetchOut"] | null;
       pack: components["schemas"]["ExpedientePackOut"] | null;
       /**
        * Records
@@ -2109,6 +2148,44 @@ export interface operations {
         };
       };
       /** @description No expediente carries that e-SEIA id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  retryExpedienteFetch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        seia_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExpedienteFetchOut"];
+        };
+      };
+      /** @description No fetch was ever queued for that expediente */
       404: {
         headers: {
           [name: string]: unknown;

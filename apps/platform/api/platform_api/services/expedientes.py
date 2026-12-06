@@ -8,8 +8,10 @@ from datetime import date
 
 from sqlalchemy.orm import Session
 
-from hif_db.repositories import Located, ProjectGroupQueries
+from hif_db.models import INDEX_PROCEEDING_REF, ExpedienteFetch
+from hif_db.repositories import ExpedienteFetchRepository, Located, ProjectGroupQueries
 from hif_db.repositories.documents import DocumentRepository
+from hif_db.service import DatabaseService
 from hif_similares.expediente import Expediente, ExpedienteNotAvailableError, load_expediente
 
 
@@ -36,13 +38,19 @@ class Record:
 def _records(session: Session, expediente_id: int) -> list[Record]:
     found = DocumentRepository(session).proceeding_records(expediente_id)
     records = [
-        Record(p.filed_on, p.kind, p.outcome_stated or p.legal_source or p.source_ref, None) for p in found.proceedings
+        Record(p.filed_on, p.kind, p.outcome_stated or p.legal_source or p.source_ref, None)
+        for p in found.proceedings
+        # The fetched index's container proceeding is not an event of its own (ADR-0035).
+        if p.source_ref != INDEX_PROCEEDING_REF
     ]
     for row in found.documents:
         doc = row.document
         when = doc.generated_at.date() if doc.generated_at else None
         kind = row.type_name or "Documento"
-        records.append(Record(when, kind, doc.official_number or doc.folio or kind, row.url))
+        # A document without a direct file still links to its e-SEIA page.
+        page = doc.attributes.get("url") if doc.attributes else None
+        url = row.url or (page if isinstance(page, str) else None)
+        records.append(Record(when, kind, doc.official_number or doc.folio or kind, url))
     return sorted(records, key=lambda r: (r.date is None, r.date or date.min))
 
 
@@ -56,3 +64,38 @@ def ficha(session: Session, seia_id: int) -> ExpedienteFicha:
     except ExpedienteNotAvailableError:
         pack = None
     return ExpedienteFicha(located, pack, _records(session, located.expediente.id))
+
+
+MAX_PENDING_FETCHES = 50
+"""The queue is bounded: past this many pending fetches a new expediente is not enqueued."""
+
+
+@dataclass(frozen=True)
+class FetchState:
+    status: str
+    documents_total: int | None
+    documents_done: int
+    error: str | None
+
+
+def _state(row: ExpedienteFetch) -> FetchState:
+    return FetchState(row.status, row.documents_total, row.documents_done, row.error)
+
+
+def fetch_state(db: DatabaseService, found: ExpedienteFicha, seia_id: int) -> FetchState | None:
+    """The on-demand fetch of the expediente's index (ADR-0035). An expediente with neither pack nor
+    records is enqueued (unless the queue is full); one with a fetch row reports it; else ``None``."""
+    needs = found.pack is None and not found.records
+    with db.transaction() as session:
+        repo = ExpedienteFetchRepository(session)
+        row = repo.get(seia_id)
+        if row is None and needs and repo.pending_count() < MAX_PENDING_FETCHES:
+            row = repo.request(seia_id)
+        return _state(row) if row is not None else None
+
+
+def retry_fetch(db: DatabaseService, seia_id: int) -> FetchState | None:
+    """Re-queue a failed or blocked fetch; ``None`` when the expediente has no fetch row."""
+    with db.transaction() as session:
+        row = ExpedienteFetchRepository(session).retry(seia_id)
+        return _state(row) if row is not None else None

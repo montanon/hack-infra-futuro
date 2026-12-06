@@ -60,6 +60,23 @@ services:
       retries: 12
       start_period: 60s
 
+  # On-demand e-SEIA index fetcher (HIF-228, ADR-0035): a real headless Firefox, one expediente at a
+  # time, at most one page every 4 s. No ports; it only talks to the database and to seia.sea.gob.cl.
+  seia-fetcher:
+    build:
+      context: .
+      dockerfile: packages/seia_fetch/Dockerfile
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:-hif}
+      DB_USER: ${DB_USER:-hif}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env (cp .env.sample .env)}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
   platform-web:
     build:
       # Context is the repo root: the build needs packages/web and packages/map-data (ADR-0021).

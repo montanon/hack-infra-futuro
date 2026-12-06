@@ -8,7 +8,9 @@ from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from sqlmodel import col
 
 from hif_db import spatial
 from hif_db.models import (
@@ -16,10 +18,12 @@ from hif_db.models import (
     DocumentFile,
     DocumentType,
     Expediente,
+    ExpedienteFetch,
     Proceeding,
     ProceedingDocument,
     Project,
 )
+from hif_db.repositories import ExpedienteFetchRepository
 
 # Plaza de Armas, Santiago.
 LON, LAT = -70.6506, -33.4378
@@ -172,3 +176,64 @@ def test_a_mined_expediente_still_carries_its_records(client: TestClient, sessio
 
     assert body["pack"] is not None
     assert len(body["records"]) == 4
+
+
+def _fetch_rows(session: Session, seia_id: int) -> int:
+    stmt = select(func.count()).select_from(ExpedienteFetch).where(col(ExpedienteFetch.seia_id) == seia_id)
+    return session.scalar(stmt) or 0
+
+
+def test_an_expediente_with_no_data_queues_one_fetch(client: TestClient, session: Session, seeded: None) -> None:
+    first = client.get("/api/expedientes/999").json()["fetch"]
+    second = client.get("/api/expedientes/999").json()["fetch"]
+
+    assert first == {"status": "pending", "documents_total": None, "documents_done": 0, "error": None}
+    assert second == first
+    assert _fetch_rows(session, 999) == 1
+
+
+def test_an_expediente_with_records_queues_nothing(client: TestClient, session: Session) -> None:
+    _proceeding_with_document(session, _expediente(session, 997))
+
+    assert client.get("/api/expedientes/997").json()["fetch"] is None
+    assert _fetch_rows(session, 997) == 0
+
+
+def test_a_mined_expediente_queues_nothing(client: TestClient, session: Session, seeded: None) -> None:
+    assert client.get(f"/api/expedientes/{MINED}").json()["fetch"] is None
+
+
+def test_a_full_queue_does_not_enqueue(client: TestClient, session: Session, seeded: None) -> None:
+    repo = ExpedienteFetchRepository(session)
+    for n in range(50):
+        repo.request(5_000_000 + n)
+
+    assert client.get("/api/expedientes/999").json()["fetch"] is None
+    assert _fetch_rows(session, 999) == 0
+
+
+def test_an_existing_fetch_is_reported_even_when_the_queue_is_full(
+    client: TestClient, session: Session, seeded: None
+) -> None:
+    repo = ExpedienteFetchRepository(session)
+    repo.finish(repo.request(999).id, "failed", "boom")
+    for n in range(50):
+        repo.request(5_000_000 + n)
+
+    fetch = client.get("/api/expedientes/999").json()["fetch"]
+
+    assert (fetch["status"], fetch["error"]) == ("failed", "boom")
+
+
+def test_retrying_a_failed_fetch_queues_it_again(client: TestClient, session: Session) -> None:
+    repo = ExpedienteFetchRepository(session)
+    repo.finish(repo.request(999).id, "failed", "boom")
+
+    response = client.post("/api/expedientes/999/fetch")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "pending", "documents_total": None, "documents_done": 0, "error": None}
+
+
+def test_retrying_with_no_fetch_is_404(client: TestClient) -> None:
+    assert client.post("/api/expedientes/999/fetch").status_code == 404

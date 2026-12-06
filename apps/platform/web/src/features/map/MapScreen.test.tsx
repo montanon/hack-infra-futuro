@@ -101,6 +101,7 @@ const FICHA: ExpedienteFicha = {
   },
   pack: null,
   records: [],
+  fetch: null,
 };
 
 describe("MapScreen", () => {

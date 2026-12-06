@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getExpediente, getProject, listCases, listMapProjects, listSimilares } from "./client";
+import {
+  getExpediente,
+  retryExpedienteFetch,
+  getProject,
+  listCases,
+  listMapProjects,
+  listSimilares,
+} from "./client";
 
 // openapi-fetch keeps the fetch it finds when the client is created, so the stub goes in first.
 const fetch = vi.hoisted(() => {
@@ -137,5 +144,22 @@ describe("listSimilares", () => {
     await expect(listSimilares({ lon: -70.6, lat: -33.4, letraTipologia: "x.1" })).rejects.toThrow(
       "No se pudo cargar el informe de proyectos similares"
     );
+  });
+});
+
+describe("retryExpedienteFetch", () => {
+  it("posts to the expediente's fetch endpoint and returns its state", async () => {
+    const state = { status: "pending", documents_total: null, documents_done: 0, error: null };
+    answer(200, state);
+
+    await expect(retryExpedienteFetch(2160)).resolves.toEqual(state);
+    expect(fetch.mock.lastCall?.[0].method).toBe("POST");
+    expect(sent().pathname).toBe("/api/expedientes/2160/fetch");
+  });
+
+  it("fails when the platform answers an error", async () => {
+    answer(404, { detail: "none" });
+
+    await expect(retryExpedienteFetch(1)).rejects.toThrow("No se pudo reintentar");
   });
 });
