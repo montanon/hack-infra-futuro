@@ -47,8 +47,9 @@ One run, round 1:
 3. The agent's instructions are the definition file, then a dynamic block: the phase line and the
    rendered selected packs. The user prompt is the request JSON followed by
    `ROUND_ONE_CLOSING_REMINDER`, which restates the key round-1 rules (definition section 11
-   checklist, rules 5 and 11 to 15) after the filing, because a filing of hundreds of thousands
-   of tokens pushes the definition far back in the context.
+   checklist, the category order and chapter-ownership table of section 6, rules 5 and 11 to 19)
+   after the filing, because a filing of hundreds of thousands of tokens pushes the definition
+   far back in the context.
 4. The model may call `find_similar_projects`. The tool passes the deps' denylist and cutoff to
    the finder (never values from the model) and filters the results again after the call.
 5. The model ends by calling `entregar_icsara`. Pydantic AI validates the schema; the output

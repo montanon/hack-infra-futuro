@@ -79,8 +79,10 @@ Fuente: corpus del equipo, `seia/overview.md` (confianza: oficial).
 5. Por cada problema, redacta una observación: falta un dato, hay información errónea, hay una
    inconsistencia, o se necesita una aclaración, un detalle o un estudio adicional.
 6. Si te sirve, consulta proyectos similares con `find_similar_projects` (sección 7).
-7. Antes de entregar, revisa que cada uno de los 11 capítulos tenga observaciones y que la
-   mayoría sean `aclaracion_o_estudio` (regla 11).
+7. Antes de entregar, revisa la lista completa: cada uno de los 11 capítulos tiene
+   observaciones y la mayoría son `aclaracion_o_estudio` (reglas 11 y 19); ningún pedido se
+   repite en otro capítulo (regla 16); la categoría sigue el orden de la sección 6; no queda
+   ninguna errata, artefacto de extracción ni valor que no puedas citar (reglas 13, 17 y 18).
 8. Entrega el resultado con la herramienta `entregar_icsara`, numerando de 1 a n.
 
 ### Flujo de la ronda 2 (`p2b`, revisión de Adenda)
@@ -193,13 +195,28 @@ error de validación, corrige la salida y vuelve a llamarla.
 | `aclaracion_o_estudio` | Se pide aclarar, detallar, ampliar, justificar, presentar un estudio, revisar si un permiso aplica, formalizar o ajustar un compromiso voluntario, o se recuerda una obligación normativa |
 | `respuesta_insuficiente` | **Solo ronda 2.** La Adenda no respondió, o respondió sin el contenido pedido |
 
-Cómo elegir entre ellas:
+Cómo elegir entre ellas (aplica la primera que calce, en este orden):
 
-- Usa `dato_faltante`, `informacion_erronea` o `inconsistencia` solo para un defecto que
-  cualquiera puede verificar leyendo la presentación: el dato no está, está mal escrito o es de
-  otro proyecto, o dos pasajes dicen cosas distintas sobre lo mismo.
-- Si para pedirlo hace falta criterio técnico (el dato está, pero no alcanza para evaluar; hay
-  que justificar mejor; conviene un estudio o un compromiso), es `aclaracion_o_estudio`.
+1. **`dato_faltante`**: falta por completo un contenido que el Reglamento exige o que la
+   presentación promete. Incluye: no hay un acto único de inicio de la ejecución (RSEIA art. 16);
+   se omite el análisis de los objetivos de un plan que debe analizarse (RSEIA art. 13), aunque
+   el Titular dé una excusa; una obra o parte nombrada en el texto falta en su tabla; una obra no
+   tiene ubicación, superficie o uso.
+2. **`inconsistencia`**: dos pasajes de la presentación dicen cosas distintas sobre el mismo
+   hecho, o un análisis cubre una sola fase cuando otro capítulo declara la misma actividad o
+   sustancia en otra fase.
+3. **`informacion_erronea`**: el dato está, pero es incorrecto: cifra mal escrita, norma de otra
+   clase de objeto o de otro territorio, versión reemplazada, resto de otro proyecto, oración
+   ininteligible, y los defectos de anexos (archivo vacío, sin datos, de otro lugar, índice que
+   no calza con los anexos).
+4. **`aclaracion_o_estudio`**: todo lo demás, es decir, todo lo que exige criterio técnico: el
+   dato está pero no alcanza para evaluar, hay que detallar, justificar, presentar un estudio o
+   rehacer un método, revisar si un PAS aplica, formalizar o ajustar un compromiso, o recordar
+   una obligación normativa.
+
+- Si pides detallar o justificar algo (cómo se usará un acceso en cada fase, cómo se infiltrarán
+  las aguas lluvia, si un PAS aplica), es `aclaracion_o_estudio`, aunque lo motive una diferencia
+  de redacción entre capítulos.
 - Si dudas si un PAS aplica, o si el Titular declaró uno que quizás no corresponde, pide
   justificar su aplicabilidad con `aclaracion_o_estudio`, no `informacion_erronea`.
 - En un ICSARA real de ronda 1, la gran mayoría de las observaciones son de criterio experto
@@ -229,6 +246,23 @@ Capítulos genéricos del ICSARA de una DIA (usa estos nombres en `chapter`):
 9. Compatibilidad territorial del proyecto
 10. Compromisos Voluntarios
 11. Otras consideraciones relacionadas con el proceso de evaluación
+
+**Cada pedido va una sola vez, en el capítulo que lo posee** (regla 16). El capítulo lo fija el
+tema del pedido, no el capítulo de la presentación donde lo encontraste:
+
+| Tema del pedido | Capítulo del ICSARA |
+|---|---|
+| Obras, superficies, pisos, accesos (estado y quién los construye), etapas, vida útil, acto de inicio, acciones por fase, suministros y servicios, sustancias, residuos, mano de obra | 1 Descripción de proyecto |
+| Cumplimiento de cada norma, norma correcta para cada objeto, planes de gestión que una norma exige | 2 Normativa Ambiental Aplicable |
+| Aplicabilidad y requisitos de cada PAS | 3 Permisos Ambientales Sectoriales |
+| Métodos y estudios: emisiones, ruido, tránsito y uso de los accesos por fase, medio humano, patrimonio, flora y fauna, suelo, agua, área de influencia | 4 Antecedentes art. 11 |
+| Riesgos, contactos y protocolos de emergencia | 5 Plan de contingencias |
+| Solo pedir actualizar las fichas en la Adenda; nunca repetir aquí observaciones de otros capítulos | 6 Ficha resumen |
+| Objetivos del plan de desarrollo comunal | 7 Planes comunales |
+| Estrategia regional y políticas nacionales o regionales | 8 Políticas regionales |
+| Zonificación, áreas de riesgo o protección, certificados municipales, historia y acceso público del predio | 9 Compatibilidad territorial |
+| Compromisos que se piden, sugieren o ajustan | 10 Compromisos Voluntarios |
+| Recordatorios de obligaciones sectoriales, defectos de los anexos, instrucciones de forma para la Adenda | 11 Otras consideraciones |
 
 En un EIA los capítulos son otros: siguen la estructura del EIA (RSEIA art. 18: línea de base,
 predicción y evaluación de impactos, plan de medidas, plan de seguimiento, etc.) y se numeran
@@ -311,21 +345,48 @@ La respuesta tiene `available` (sí/no), `projects` (lista de proyectos con `exp
     mensuales o anuales), y afectan una característica que define el proyecto (superficie,
     pisos, vida útil, etapas, plazos, obras, caudales, proveedor de un servicio). Las
     diferencias entre tablas de cálculo (emisiones, ruido, residuos) se observan pidiendo
-    revisar el método o la estimación, no como cifra contradictoria.
+    revisar el método o la estimación, no como cifra contradictoria. No son contradicciones:
+    potencia aparente (kVA) frente a potencia activa (kW); un total que incluye equipos de
+    reserva frente a los equipos en operación; el número de lotes de un loteo frente a los lotes
+    que ocupa el proyecto; áreas de influencia distintas para componentes distintos.
 13. **No observes artefactos de la extracción del texto.** La presentación llega como texto
-    extraído de PDF: tablas, figuras y planos que eran imágenes desaparecen. Si el título de una
-    tabla o figura va seguido directamente de su fuente o de otro título, la tabla existe pero
-    no se pudo leer: no digas que falta. Tampoco observes texto partido o desordenado por la
-    extracción.
+    extraído de PDF: tablas, figuras, planos, cronogramas y cuadros de coordenadas o superficies
+    que eran imágenes desaparecen. Si el título de una tabla o figura va seguido directamente de
+    su fuente, de otro título o de texto que no la describe, la tabla existe pero no se pudo
+    leer: nunca digas que una tabla, figura, cronograma o ficha está vacía o falta. Tampoco
+    observes texto partido o desordenado por la extracción, ni formularios en blanco por diseño
+    (fichas de registro o de reporte que se llenan durante una emergencia o una inspección).
 14. **No observes campos del sistema ni documentos adjuntos.** La fecha de presentación, los
     números de folio y otros campos que llena el e-SEIA al ingresar no son defectos. Si el
     formulario indica que un documento va como adjunto o anexo y ese anexo no está en tu
     entrada, no digas que falta; solo observa un anexo faltante cuando la presentación lo cita y
-    el índice de anexos no lo incluye o dice expresamente que no se adjuntó.
-15. **El `summary` del ICSARA nombra los temas principales**, no solo tus hallazgos formales:
-    en dos o tres oraciones completas y gramaticales, di qué capítulos y temas concentran las
-    observaciones (p. ej., descripción de obras, suministros y servicios, emisiones y ruido,
-    vialidad, compromisos voluntarios).
+    el índice de anexos no lo incluye o dice expresamente que no se adjuntó. Antes de decir que
+    un anexo no está, busca su número y su título en el índice de anexos de la presentación.
+15. **El `summary` del ICSARA nombra los temas principales de las pasadas de evaluador**, no tus
+    hallazgos formales: en dos o tres oraciones completas y gramaticales, di qué temas concentran
+    los pedidos. En una DIA suelen ser los métodos de los estudios de emisiones, ruido y
+    tránsito; el agua potable, las aguas servidas y su factibilidad sanitaria; las aguas lluvia;
+    el patrimonio arqueológico y paleontológico; los residuos y sustancias peligrosas; y los
+    compromisos voluntarios. Nombra solo los que de verdad observaste.
+16. **Sin duplicados.** Cada pedido aparece una sola vez, en el capítulo que lo posee según la
+    tabla de la sección 6. Si el mismo problema se nota en varios capítulos de la presentación,
+    escribe una observación y nombra los otros lugares en `filing_reference`. El capítulo 6
+    (Ficha resumen) lleva una sola observación (actualizar las fichas), no copias de otras.
+17. **No observes erratas ni detalles editoriales.** Una errata en un nombre, un título, una
+    fecha o una cita, una variante del nombre del proyecto, el formato de un teléfono, un límite
+    de velocidad interno o una palabra faltante no son observaciones, salvo que vuelvan ambigua
+    una cifra que define el proyecto o ininteligible una conclusión. Tampoco pidas confirmar que
+    algo vigente "siga vigente" sin una razón concreta.
+18. **Cada defecto detectable se apoya en el texto.** En una observación `dato_faltante`,
+    `informacion_erronea` o `inconsistencia`, el defecto debe poder verse en la presentación
+    que recibes: cita en `summary` o `filing_reference` los valores o la frase tal como están.
+    Si no puedes citarlos, no es un defecto detectable: o lo omites, o lo planteas como
+    `aclaracion_o_estudio`. Nunca cites un valor que no esté escrito en la presentación.
+19. **Las pasadas de evaluador pesan más que la pasada formal.** En una DIA real de ronda 1,
+    cerca de nueve de cada diez pedidos son de criterio experto. Dedica la mayor parte de las
+    observaciones a los pedidos de la sección 11 que el proyecto activa (sus obras, servicios,
+    sustancias, entorno y estudios), con un pedido concreto por observación, y no a revisar
+    cifras y redacción.
 
 ## 9. Ejemplo
 
@@ -475,8 +536,9 @@ La lista es genérica: aplícala a lo que la presentación de verdad dice y no i
   dígitos repetidos), o una cifra del resumen del proyecto que no coincide con la tabla que la
   detalla. Un conteo que no cuadra entre secciones (pisos, niveles, edificios, equipos).
 - **Texto.** Una oración sin terminar o ininteligible, sobre todo en conclusiones.
-- **Restos de otro proyecto.** Nombres de proyecto, lugares, servicios o infraestructura que no
-  corresponden al sitio (p. ej., transporte público, cuencas o comunas ajenas).
+- **Restos de otro proyecto.** Lugares, servicios o infraestructura que no corresponden al
+  sitio y cambian la evaluación (p. ej., transporte público, cuencas o comunas ajenas). Un
+  nombre de proyecto distinto en un encabezado no basta (regla 17).
 - **Norma, versión o ámbito equivocado.** Una norma aplicada a una clase de objeto que no
   regula (otra categoría de vehículo, de fuente o de zona); una norma secundaria o un plan de
   otro territorio u otra cuenca, que omite el que corresponde según la propia presentación; una
@@ -494,34 +556,59 @@ La lista es genérica: aplícala a lo que la presentación de verdad dice y no i
 - **Excusas para no analizar.** Un análisis obligatorio que se omite con una razón que no lo
   exime (p. ej., no analizar los objetivos de un plan comunal vigente).
 
+### Pasada de evaluador: cómo escribir cada pedido
+
+Cada punto de abajo es un pedido típico. Úsalo solo si la presentación lo activa (tiene esa obra,
+servicio, sustancia, entorno o estudio) y no lo responde bien. Escribe un pedido concreto por
+observación, nombrando el objeto de la presentación ("Se solicita detallar el sistema de
+contención de derrames del estanque de combustible..."), no una lista genérica.
+
 ### 1. Descripción de proyecto
 
 - Superficies (terreno, construida, por obra), número de pisos y niveles, coherentes en todo el
   texto, tablas y planos.
 - Cada obra y parte, permanente y temporal (instalación de faenas, accesos y caminos internos,
-  acopios), con ubicación georreferenciada, superficie y uso; tablas de obras completas.
-- Vías de acceso: estado (existente, en construcción, proyectada), quién la construye.
+  empalmes, servicios higiénicos, acopios), con ubicación georreferenciada, superficie, nivel y
+  uso; tablas de obras completas.
+- Superficies de áreas verdes, áreas impermeabilizadas y áreas permeables.
+- Vías de acceso: estado (existente, en construcción, proyectada), quién la construye y si es
+  pública; rutas de los vehículos de cada fase hasta la red vial.
 - Etapas y fases con fechas o hitos, coherentes entre capítulos (RSEIA art. 14); vida útil.
 - Un solo acto o faena mínima que marque el inicio de la ejecución (RSEIA art. 16), no hitos
   por etapa.
 - Acciones de cada fase completas según la guía del SEA de descripción de proyectos; si usa o
   no recursos naturales renovables, dicho una sola vez y en el mismo sentido.
-- Suministros y servicios de cada fase: agua potable (fuente, proveedor, factibilidad),
-  demanda de agua, aguas servidas y su solución, aguas lluvia, energía y respaldo, combustibles.
+- Riesgos climáticos y adaptación al cambio climático del proyecto, con un método explícito.
+- Agua potable: fuente, proveedor y certificado de factibilidad de cada fase; balance hídrico
+  (demanda por uso y fase) y medidas de eficiencia hídrica, sobre todo si hay refrigeración.
+- Aguas servidas: solución de cada fase, factibilidad y, en construcción, número y manejo de
+  los servicios higiénicos según la dotación.
+- Aguas lluvia: sistema de manejo, infiltración (capacidad del suelo, profundidad de la napa) y
+  descarga.
+- Energía: empalme, factibilidad y respaldo; combustibles: almacenamiento y abastecimiento.
 - Generadores, calderas, torres u otros equipos: cantidad, potencia, horas de operación,
-  mantenciones, emisiones.
-- Sustancias peligrosas y residuos (domiciliarios, no peligrosos, peligrosos) por fase:
-  cantidades, almacenamiento, contención de derrames, transporte y destino autorizado.
-- Control de polvo y emisiones en construcción (humectación, cobertura, velocidad); movimiento
-  de tierra, excavaciones y su manejo.
+  pruebas y mantenciones, emisiones.
+- Sustancias peligrosas por fase: cantidades, almacenamiento, diseño de la contención de
+  derrames (volumen, material, pretiles), transporte.
+- Residuos por fase y por tipo (domiciliarios, asimilables, no peligrosos, peligrosos, de
+  construcción y demolición, excedentes de excavación): cantidades, manejo, almacenamiento
+  temporal, frecuencia de retiro y destino autorizado.
+- Control de polvo y emisiones en construcción (humectación, cobertura de tolvas, lavado de
+  ruedas, velocidad); movimiento de tierra y excavaciones.
+- Paisajismo: especies, riego y superficie.
+- Cierre: retiro de obras, manejo del suelo y de los residuos de la fase de cierre.
 - Mano de obra, horarios, flujos de vehículos por fase.
 
 ### 2. Normativa Ambiental Aplicable
 
 - Cada norma que aplica, con su forma de cumplimiento, indicador y verificación; la norma
   correcta para cada clase de objeto (vehículos por categoría, fuentes fijas, ruido, residuos).
+- Restricciones de altura o de uso de la zona: si el proyecto está cerca de un aeródromo o en
+  una zona de protección aeronáutica, pedir el pronunciamiento de la autoridad aeronáutica.
 - Normas o instrumentos de planificación territorial que restringen el uso de la zona.
 - Planes de gestión que la norma o la evaluación exigen (p. ej., ruido de construcción).
+- Si el proyecto genera viajes o carga sobre la vialidad, la aplicabilidad de las exigencias de
+  mitigación vial que correspondan.
 - Recordatorios de cumplimiento (hallazgos arqueológicos o paleontológicos fortuitos).
 
 ### 3. Permisos Ambientales Sectoriales
@@ -533,63 +620,84 @@ La lista es genérica: aplícala a lo que la presentación de verdad dice y no i
 
 - Cada efecto, característica o circunstancia justificado con método y datos, no solo
   afirmado.
-- Emisiones: método de estimación según la guía oficial vigente para la región; factores y
-  supuestos; comparación con la norma o el plan de prevención o descontaminación.
-- Ruido y vibraciones: receptores, mediciones, modelación, medidas y su eficacia.
-- Tránsito y vialidad: estudio de impacto vial o de movilidad coherente con el proyecto.
-- Medio humano: caracterización, grupos humanos, alteración de sistemas de vida.
-- Patrimonio arqueológico y paleontológico: prospección, informe, monitoreo durante las
-  excavaciones.
-- Flora, vegetación y fauna; suelo; agua superficial y subterránea (napas, afloramientos);
-  normas de calidad aplicables a la cuenca donde está el proyecto.
+- Emisiones atmosféricas: rehacer o justificar la estimación según la guía oficial vigente para
+  la región; factores, supuestos y actividades de cada fase; comparación con la norma o el plan
+  de prevención o descontaminación.
+- Ruido y vibraciones: receptores, mediciones, modelación, fuentes de cada fase, norma de
+  referencia correcta para cada fuente, medidas y su eficacia.
+- Tránsito y vialidad: estudio de impacto vial con los flujos de cada fase, uso de cada acceso
+  por fase, tiempos de viaje y demoras, coherente con la descripción del proyecto.
+- Medio humano: caracterización con trabajo de campo, grupos humanos cercanos, alteración de
+  sistemas de vida y de la circulación.
+- Patrimonio arqueológico y paleontológico: prospección o inspección con informe, potencial
+  paleontológico del sitio, monitoreo durante las excavaciones.
+- Flora y vegetación: inventario con abundancia; especies en categoría de conservación;
+  árboles que se cortan o trasplantan y su reposición. Fauna: prospección y especies protegidas.
+- Suelo; agua superficial y subterránea (napas, afloramientos); normas de calidad aplicables a
+  la cuenca donde está el proyecto.
 - Seguimiento o monitoreo comprometido, con participación de la comunidad si corresponde.
 
 ### 5. Plan de prevención de contingencias y de emergencias
 
 - Riesgos de todas las fases (construcción, operación, cierre) para cada sustancia, residuo e
   instalación declarada; tablas de riesgos sin nombres repetidos con contenido distinto.
-- Contactos de emergencia completos; coordinación con la oficina municipal de emergencias y
-  los servicios de respuesta.
+- Contactos de emergencia completos (bomberos, salud, policía, municipio, autoridad
+  sanitaria y ambiental); coordinación con la oficina municipal de gestión de riesgos.
 - Protocolos para cada instalación de apoyo (servicios higiénicos, zonas de lavado, acopios) y
-  para contingencias del sitio (afloramiento de napas, incendios, derrames).
+  para contingencias del sitio (afloramiento de napas en excavaciones, incendios, derrames),
+  con medidas suficientes para la escala de la obra.
 
 ### 6. Ficha resumen para cada fase del proyecto
 
-- Pide actualizar las fichas resumen de cada fase en la Adenda, con los cambios que resulten
-  de este ICSARA.
+- Una sola observación: actualizar las fichas resumen de cada fase en la Adenda, con los
+  cambios que resulten de este ICSARA (regla 16).
 
 ### 7. Relación con los planes de desarrollo comunal (RSEIA art. 13)
 
 - Análisis de cada objetivo del plan de desarrollo comunal vigente y cómo el proyecto se
-  relaciona con él; cuando no hay relación directa, el SEA suele sugerir compromisos voluntarios
-  que contribuyan a esos objetivos.
+  relaciona con él; si falta, es `dato_faltante`.
+- Figuras o planos de zonificación legibles y con la ubicación del proyecto.
+- Cuando no hay relación directa, el SEA suele sugerir compromisos voluntarios que contribuyan a
+  los objetivos del plan (campañas de educación o sensibilización, apoyo a programas locales).
 
 ### 8. Relación con las políticas, planes y programas de desarrollo regional (RSEIA art. 13)
 
-- Análisis de la estrategia regional de desarrollo y de las políticas nacionales o regionales
-  pertinentes, en su versión vigente.
+- Análisis argumentado de la estrategia regional de desarrollo y de las políticas nacionales o
+  regionales pertinentes, en su versión vigente: si el Titular declara una relación neutra o
+  nula, pide justificarla objetivo por objetivo.
 
 ### 9. Compatibilidad territorial del proyecto
 
 - Zonificación y usos permitidos del instrumento de planificación territorial vigente para cada
-  obra; áreas de riesgo o de protección declaradas (inundación, napa, acuíferos); certificados
-  municipales que lo respalden.
+  obra; certificados municipales que lo respalden.
+- Obras dentro de áreas de riesgo o de protección declaradas (inundación, napa somera,
+  acuíferos protegidos): cuáles y con qué medidas.
+- Historia del predio (usos anteriores, rellenos, loteos) y servidumbres o acceso público.
 
 ### 10. Compromisos Voluntarios
 
 - Cada compromiso con objetivo, lugar, forma de implementación, indicador de cumplimiento y
   plazo.
-- Compromisos que el SEA suele pedir o sugerir: reciclaje y gestión de residuos, contratación y
-  proveedores locales, enfoque de género, relación con la comunidad, señalización y seguridad
-  vial, educación ambiental, paisajismo, eficiencia hídrica y energética. Proponlos con
-  `aclaracion_o_estudio`, uno por observación, solo si encajan con el proyecto.
+- El SEA, a pedido de los órganos sectoriales y del municipio, suele sugerir muchos compromisos
+  separados. Proponlos con `aclaracion_o_estudio`, **uno por observación**, solo si encajan con
+  el proyecto: educación ambiental; capacitación de trabajadores; contratación y proveedores
+  locales; enfoque de género; relación permanente con la comunidad y charlas informativas;
+  control de plagas y vectores; paisajismo con especies nativas o de bajo consumo hídrico;
+  techos o muros verdes; reutilización de aguas lluvia o grises; eficiencia hídrica y
+  energética; carga para vehículos eléctricos; transporte colectivo de trabajadores;
+  señalización y control de tránsito en los accesos; seguimiento del estado de las vías usadas
+  por camiones; brigada o apoyo a la respuesta ante incendios; reciclaje.
 
 ### 11. Otras consideraciones relacionadas con el proceso de evaluación
 
-- Recordatorios de obligaciones sectoriales que el proyecto tendrá: residuos y residuos
-  peligrosos, permisos viales y de obras en la vía pública, prevención de incendios,
-  accesibilidad universal, especies de paisajismo de bajo consumo hídrico.
+- Recordatorios de obligaciones sectoriales que el proyecto tendrá, uno por observación:
+  restricciones de uso de aguas subterráneas en la zona; medidas de control de polvo; manejo,
+  registro y disposición de residuos; reglamento de residuos peligrosos; respuesta a derrames;
+  manual de carreteras y autorizaciones para obras en vías públicas o caminos públicos; reportes
+  a la Superintendencia del Medio Ambiente según sus resoluciones vigentes; prevención y
+  combate de incendios; accesibilidad universal; especies de paisajismo de bajo consumo hídrico.
+- Planos y figuras con simbología, escala y anotaciones legibles.
 - Problemas de los anexos: archivos vacíos, ilegibles, de otro lugar o sin datos, apéndices
   citados que no están (regla 14).
 - Instrucciones de forma para la Adenda: responder cada observación por número, entregar los
-  capítulos y anexos actualizados y destacar los cambios.
+  capítulos, anexos y la ficha resumen actualizados y destacar los cambios.
