@@ -40,7 +40,7 @@ describe("EvaluadorScreen", () => {
     expect(within(timeline).getByText("Fundamento: Fuente de prueba C")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Admitir a trámite" })).toBeInTheDocument();
     expect(screen.getByText("Fundamento: Fuente de prueba A")).toBeInTheDocument();
-    expect(screen.getByText("Falta acreditar: falta_informacion_relevante")).toBeInTheDocument();
+    expect(screen.getByText("Falta acreditar: un requisito sin nombre")).toBeInTheDocument();
   });
 
   it("asks for the case as an agency when the role is one", async () => {
