@@ -258,6 +258,7 @@ describe("the ICSARA workspace", () => {
       await screen.findByText("El SEA emitió el ICSARA; sus observaciones no están cargadas.")
     ).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Presentar la Adenda" })).toBeInTheDocument();
+    expect(screen.queryByText("Ninguna observación coincide")).not.toBeInTheDocument();
   });
 
   it("is read only on the real expediente", async () => {
