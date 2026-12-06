@@ -1,14 +1,21 @@
 """The S1 repositories on the real schema: the per-table rules data-models specified, and the queries the
 apps need, with their empty and error cases."""
 
-from datetime import date
+from datetime import UTC, date, datetime
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 from sqlmodel import col
 
-from hif_db.models import Expediente, ExpedienteComuna, Organization, OrganizationAlias, SourceRecord
+from hif_db.models import (
+    Expediente,
+    ExpedienteComuna,
+    ImportRun,
+    Organization,
+    OrganizationAlias,
+    SourceRecord,
+)
 from hif_db.repositories import (
     ComunaRepository,
     ExpedienteComunaRepository,
@@ -18,7 +25,7 @@ from hif_db.repositories import (
     OrganizationRepository,
     SourceRecordRepository,
 )
-from hif_db.repository import UpsertResult
+from hif_db.repository import MAX_BIND_PARAMS, UpsertResult
 from tests.db.repositories.seed import expediente, project, seed_run, seed_territory, sha
 
 # ── provenance ──────────────────────────────────────────────────────────────────
@@ -35,39 +42,66 @@ def _record(source_id: int, ref: str, payload: str, first: int, last: int) -> So
     )
 
 
-def test_a_source_record_follows_the_last_run_without_counting_as_updated(session: Session) -> None:
+PAST = datetime(2000, 1, 1, tzinfo=UTC)
+
+
+def _two_runs(session: Session) -> tuple[int, int, int]:
+    """A source and two of its runs: (source id, first run id, second run id)."""
     run1 = seed_run(session)
-    run2 = seed_run(session, slug="other-source")  # a second run row; any run id will do
+    run2 = ImportRun(data_source_id=run1.data_source_id, adapter_version="1")
+    session.add(run2)
+    session.flush()
+    return run1.data_source_id, run1.id, run2.id
+
+
+def test_a_source_record_follows_the_last_run_without_counting_as_updated(session: Session) -> None:
+    source, r1, r2 = _two_runs(session)
     records = SourceRecordRepository(session)
-    source, r1, r2 = run1.data_source_id, run1.id, run2.id
-    assert r1 is not None
-    assert r2 is not None
     records.upsert_many([_record(source, "a", "same", r1, r1)])
-    before = session.scalars(select(col(SourceRecord.updated_at))).one()
+    session.execute(update(SourceRecord).values({col(SourceRecord.updated_at): PAST}))  # now() is fixed per test
 
     again = records.upsert_many([_record(source, "a", "same", r2, r2)])
 
     assert again == UpsertResult(inserted=0, updated=0, unchanged=1)
-    session.expire_all()
-    stored = session.scalars(select(SourceRecord)).one()
+    stored = records.one_by_key(data_source_id=source, source_ref="a")
     assert (stored.first_run_id, stored.last_run_id) == (r1, r2)  # first stays, last follows
-    assert stored.updated_at == before  # bookkeeping is not a change
+    assert stored.updated_at == PAST  # bookkeeping is not a change
+
+
+def test_a_record_seen_again_is_no_longer_gone(session: Session) -> None:
+    source, r1, r2 = _two_runs(session)
+    records = SourceRecordRepository(session)
+    records.upsert_many([_record(source, "a", "same", r1, r1)])
+    session.execute(update(SourceRecord).values({col(SourceRecord.gone_at): PAST}))  # a later run missed it
+
+    records.upsert_many([_record(source, "a", "same", r2, r2)])
+
+    assert records.one_by_key(data_source_id=source, source_ref="a").gone_at is None
+
+
+def test_the_last_run_moves_for_every_record_of_a_national_sized_batch(session: Session) -> None:
+    """More records than one statement can name (two bind parameters a key, at most 65535): the
+    bookkeeping update is split, and no record is left behind."""
+    source, r1, r2 = _two_runs(session)
+    records = SourceRecordRepository(session)
+    refs = [str(n) for n in range(MAX_BIND_PARAMS // 2 + 1)]
+    records.upsert_many([_record(source, ref, "same", r1, r1) for ref in refs])
+
+    records.upsert_many([_record(source, ref, "same", r2, r2) for ref in refs])
+
+    moved = select(func.count()).where(col(SourceRecord.last_run_id) == r2)
+    assert session.scalar(moved) == len(refs)
 
 
 def test_a_changed_payload_is_updated_and_keeps_its_first_run(session: Session) -> None:
-    run1 = seed_run(session)
-    run2 = seed_run(session, slug="other-source")
+    source, r1, r2 = _two_runs(session)
     records = SourceRecordRepository(session)
-    source, r1, r2 = run1.data_source_id, run1.id, run2.id
-    assert r1 is not None
-    assert r2 is not None
     records.upsert_many([_record(source, "a", "old", r1, r1)])
 
     result = records.upsert_many([_record(source, "a", "new", r2, r2)])
 
     assert result == UpsertResult(inserted=0, updated=1, unchanged=0)
-    session.expire_all()
-    stored = session.scalars(select(SourceRecord)).one()
+    stored = records.one_by_key(data_source_id=source, source_ref="a")
     assert (stored.payload, stored.first_run_id, stored.last_run_id) == ({"v": "new"}, r1, r2)
 
 
@@ -82,40 +116,31 @@ def test_an_alias_stays_with_its_organisation_on_a_rerun(session: Session) -> No
             Organization(slug="sma", name="SMA", kind="agency"),
         ]
     )
-    first = orgs.get_by_key(slug="sea-rm")
-    other = orgs.get_by_key(slug="sma")
-    assert first is not None
-    assert other is not None
+    first, other = orgs.one_by_key(slug="sea-rm"), orgs.one_by_key(slug="sma")
     aliases = OrganizationAliasRepository(session)
-    assert first.id is not None
-    assert other.id is not None
     aliases.upsert_many([OrganizationAlias(organization_id=first.id, scheme="gold", alias="SEA-13")])
 
     result = aliases.upsert_many([OrganizationAlias(organization_id=other.id, scheme="gold", alias="SEA-13")])
 
     assert result == UpsertResult(inserted=0, updated=0, unchanged=1)
-    assert session.scalars(select(col(OrganizationAlias.organization_id))).one() == first.id
+    assert aliases.one_by_key(scheme="gold", alias="SEA-13").organization_id == first.id
 
 
 # ── projects and expedientes ────────────────────────────────────────────────────
 
 
-def test_a_reimport_never_undoes_a_merge(session: Session) -> None:
+def test_a_reimport_never_moves_an_expediente_to_another_project(session: Session) -> None:
+    """Projects merge by pointing one at the other (merged_into_id); an expediente's project never
+    changes, even when a later import computes a different one."""
     expedientes = ExpedienteRepository(session)
-    founding, merged_into = project(session, "seia:1"), project(session, "seia:2")
+    founding, other = project(session, "seia:1"), project(session, "seia:2")
     expedientes.upsert_many([expediente(1, founding)])
-    stored = expedientes.by_seia_id(1)
-    assert stored is not None
-    stored.project_id = merged_into.id  # type: ignore[assignment]  # set: the project was flushed
-    session.flush()
 
-    expedientes.upsert_many([expediente(1, founding, name="Renamed upstream")])
+    result = expedientes.upsert_many([expediente(1, other, name="Renamed upstream")])
 
-    session.expire_all()
-    again = expedientes.by_seia_id(1)
-    assert again is not None
-    assert again.name == "Renamed upstream"
-    assert again.project_id == merged_into.id
+    assert result == UpsertResult(inserted=0, updated=1, unchanged=0)
+    stored = expedientes.one_by_key(seia_id=1)
+    assert (stored.name, stored.project_id) == ("Renamed upstream", founding.id)
 
 
 def test_by_seia_id_finds_nothing_for_an_unknown_id(session: Session) -> None:
@@ -138,7 +163,7 @@ def listed(session: Session) -> ExpedienteRepository:
         expediente(6, p, filed_on=date(2024, 7, 1)),
     ]
     repo.upsert_many(rows)
-    ids = {e.seia_id: e.id for e in session.scalars(select(Expediente)) if e.id is not None}
+    ids = {e.seia_id: e.id for e in session.scalars(select(Expediente))}
     where = {1: "13101", 2: "13101", 3: "13101", 4: "13101", 5: "13114", 6: "05101"}
     links = [ExpedienteComuna(expediente_id=ids[s], comuna_cut=cut, basis="listed") for s, cut in where.items()]
     links.append(ExpedienteComuna(expediente_id=ids[1], comuna_cut="13101", basis="point"))

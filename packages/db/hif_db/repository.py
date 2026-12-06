@@ -49,8 +49,9 @@ class BaseRepository[ModelT: SQLModel]:
     model: type[ModelT]
     natural_key: ClassVar[tuple[str, ...]] = ()
     insert_only: ClassVar[frozenset[str]] = frozenset({"id", "created_at"})
-    # The column holding the hash of a row's content; a table without it is compared column by column.
-    hash_column: ClassVar[str | None] = "content_sha256"
+    # The column holding the hash of a row's content. A table that has no such column is compared
+    # column by column.
+    hash_column: ClassVar[str] = "content_sha256"
     # The geography column the spatial helpers query (a GiST-indexed geography(...,4326)), if any.
     geo_column: ClassVar[str | None] = None
 
@@ -77,6 +78,14 @@ class BaseRepository[ModelT: SQLModel]:
         table = self._table()
         where = [table.c[name] == value for name, value in key.items()]
         return self.session.scalars(select(self.model).where(*where)).one_or_none()
+
+    def one_by_key(self, **key: Any) -> ModelT:
+        """The row with this natural key, for a caller that knows it is stored; raises ``LookupError``
+        if it is not, instead of handing back a None the caller would have to check."""
+        found = self.get_by_key(**key)
+        if found is None:
+            raise LookupError(f"no {self.model.__name__} with {key}")
+        return found
 
     def page(self, limit: int, offset: int = 0) -> list[ModelT]:
         """One page of rows in id order."""
@@ -162,9 +171,13 @@ class BaseRepository[ModelT: SQLModel]:
     # ── writes ───────────────────────────────────────────────────────────────────
 
     def add(self, obj: ModelT) -> ModelT:
-        """Stage a new row and flush it, so its id is set. The surrounding transaction() block commits."""
+        """Stage a new row and flush it, so the keys the database generates are set. The surrounding
+        transaction() block commits."""
         self.session.add(obj)
         self.session.flush()
+        unset = [c.key for c in self._table().primary_key if getattr(obj, c.key) is None]
+        if unset:
+            raise RuntimeError(f"{self.model.__name__} has no {unset} after the flush")
         return obj
 
     def upsert(self, obj: ModelT) -> ModelT:
@@ -217,8 +230,12 @@ class BaseRepository[ModelT: SQLModel]:
         assignments: dict[str, Any] = {key: stmt.excluded[key] for key in content}
         if UPDATED_AT in table.c and UPDATED_AT not in self.insert_only:
             assignments[UPDATED_AT] = func.now()
-        changed = tuple_(*(table.c[k] for k in content)).is_distinct_from(tuple_(*(stmt.excluded[k] for k in content)))
-        if self.hash_column is not None and self.hash_column in table.c:
+        # The hash itself is not content: a row without one is compared on everything else.
+        compared = [k for k in content if k != self.hash_column] or content
+        changed = tuple_(*(table.c[k] for k in compared)).is_distinct_from(
+            tuple_(*(stmt.excluded[k] for k in compared))
+        )
+        if self.hash_column in table.c:
             stored, given = table.c[self.hash_column], stmt.excluded[self.hash_column]
             # Compare hashes when the row brings one; a row without a hash is compared by its columns.
             changed = or_(and_(given.is_not(None), stored.is_distinct_from(given)), and_(given.is_(None), changed))

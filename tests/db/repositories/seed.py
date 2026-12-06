@@ -47,7 +47,7 @@ def seed_run(session: Session, slug: str = "test-source") -> ImportRun:
     source = DataSource(slug=slug, title="A test source", kind="file")
     session.add(source)
     session.flush()
-    run = ImportRun(data_source_id=source.id, adapter_version="1")  # type: ignore[arg-type]  # set by the flush
+    run = ImportRun(data_source_id=source.id, adapter_version="1")
     session.add(run)
     session.flush()
     return run
