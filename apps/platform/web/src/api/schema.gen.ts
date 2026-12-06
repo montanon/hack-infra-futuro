@@ -24,6 +24,29 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/cases": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Cases
+     * @description Cases newest step first. With ``actor``, only the cases where that actor has a kernel rule
+     *     from the current state (what waits on that role now); ``seia_id``, ``project_id`` and ``mode``
+     *     narrow to one expediente's cases, one project's (its simulations included) and one kind of run. Open one with ``GET /cases/{id}?actor=`` for its
+     *     history and enabled events.
+     */
+    get: operations["listCases"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/cases/{case_id}": {
     parameters: {
       query?: never;
@@ -94,6 +117,27 @@ export interface paths {
     put?: never;
     /** Create Item */
     post: operations["createItem"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/map/projects": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Map Projects
+     * @description Projects with a surveyed expediente inside the box (degrees, west < east, south < north), one point
+     *     per project at its newest expediente there, for a map view; ``truncated`` says the limit cut it.
+     */
+    get: operations["listMapProjects"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -195,6 +239,8 @@ export interface components {
       kind: string;
       /** Legal Source */
       legal_source: string | null;
+      /** Occurred At */
+      occurred_at: string | null;
       /**
        * Recorded At
        * Format: date-time
@@ -217,6 +263,38 @@ export interface components {
       id: number;
       /** Kernel Sha256 */
       kernel_sha256: string;
+      /** Mode */
+      mode: string;
+      state: components["schemas"]["State"];
+      /** Version */
+      version: number;
+    };
+    /** CaseProjectOut */
+    CaseProjectOut: {
+      /** Id */
+      id: number;
+      /** Name */
+      name: string;
+    };
+    /**
+     * CaseSummaryOut
+     * @description One row of a role's case list. ``last_step_at`` is when the case entered its state.
+     */
+    CaseSummaryOut: {
+      /** Id */
+      id: number;
+      /** Imported */
+      imported: boolean;
+      /**
+       * Last Step At
+       * Format: date-time
+       */
+      last_step_at: string;
+      /** Mode */
+      mode: string;
+      project: components["schemas"]["CaseProjectOut"];
+      /** Seia Id */
+      seia_id: number | null;
       state: components["schemas"]["State"];
       /** Version */
       version: number;
@@ -480,6 +558,49 @@ export interface components {
       name: string;
     };
     /**
+     * MapProjectOut
+     * @description One project group on the map, at its newest surveyed expediente inside the box.
+     */
+    MapProjectOut: {
+      /**
+       * Comunas Text
+       * @description The comunas as e-SEIA lists them.
+       */
+      comunas_text: string | null;
+      /** Filed On */
+      filed_on: string | null;
+      /**
+       * Id
+       * @description The group's id, as GET /api/projects/{project_id} takes it.
+       */
+      id: number;
+      /** Instrument */
+      instrument: string | null;
+      /** Lat */
+      lat: number;
+      /**
+       * Listing Status
+       * @description As e-SEIA states it; never inferred.
+       */
+      listing_status: string | null;
+      /** Lon */
+      lon: number;
+      /** Name */
+      name: string;
+      /** Typology Name */
+      typology_name: string | null;
+    };
+    /** MapProjectsOut */
+    MapProjectsOut: {
+      /** Projects */
+      projects: components["schemas"]["MapProjectOut"][];
+      /**
+       * Truncated
+       * @description True when more projects are in the box than the limit returned.
+       */
+      truncated: boolean;
+    };
+    /**
      * MeOut
      * @description The signed-in caller. ``email`` is verified by Cognito (or the dev user's, in dev mode).
      */
@@ -658,6 +779,41 @@ export interface operations {
             | components["schemas"]["CognitoAuthConfig"]
             | components["schemas"]["DevAuthConfig"]
             | components["schemas"]["DisabledAuthConfig"];
+        };
+      };
+    };
+  };
+  listCases: {
+    parameters: {
+      query?: {
+        actor?: components["schemas"]["Actor"] | null;
+        limit?: number;
+        seia_id?: number | null;
+        project_id?: number | null;
+        mode?: ("replay" | "live" | "simulation") | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CaseSummaryOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };
@@ -879,6 +1035,39 @@ export interface operations {
       };
       /** @description Authentication is not configured, or Cognito is unreachable */
       503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  listMapProjects: {
+    parameters: {
+      query: {
+        west: number;
+        south: number;
+        east: number;
+        north: number;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MapProjectsOut"];
+        };
+      };
+      /** @description A malformed box */
+      422: {
         headers: {
           [name: string]: unknown;
         };

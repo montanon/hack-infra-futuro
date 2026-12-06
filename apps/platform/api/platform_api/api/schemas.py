@@ -51,6 +51,25 @@ class NearbyProjectOut(BaseModel):
     expediente: ExpedienteSummary = Field(description="The nearest expediente, the one the distance is to.")
 
 
+class MapProjectOut(BaseModel):
+    """One project group on the map, at its newest surveyed expediente inside the box."""
+
+    id: int = Field(description="The group's id, as GET /api/projects/{project_id} takes it.")
+    name: str
+    lon: float
+    lat: float
+    instrument: str | None
+    listing_status: str | None = Field(description="As e-SEIA states it; never inferred.")
+    typology_name: str | None
+    comunas_text: str | None = Field(description="The comunas as e-SEIA lists them.")
+    filed_on: date | None
+
+
+class MapProjectsOut(BaseModel):
+    projects: list[MapProjectOut]
+    truncated: bool = Field(description="True when more projects are in the box than the limit returned.")
+
+
 class ExpedienteOut(ExpedienteSummary):
     titular_name: str | None
     qualified_on: date | None
@@ -158,6 +177,7 @@ class CaseEventOut(BaseModel):
     guards: list[str]
     inferred: bool
     kernel_sha256: str
+    occurred_at: datetime | None  # the step's legal time when a record gives it (a replayed document's date)
     recorded_at: datetime
 
 
@@ -174,11 +194,30 @@ class EnabledEventOut(BaseModel):
 class CaseOut(BaseModel):
     id: int
     state: State
+    mode: str  # replay, live or simulation: a simulation is a demo run, not the real expediente
     version: int
     facts: list[str]
     kernel_sha256: str
     history: list[CaseEventOut]
     enabled: list[EnabledEventOut]
+
+
+class CaseProjectOut(BaseModel):
+    id: int
+    name: str
+
+
+class CaseSummaryOut(BaseModel):
+    """One row of a role's case list. ``last_step_at`` is when the case entered its state."""
+
+    id: int
+    state: State
+    mode: str
+    version: int
+    project: CaseProjectOut
+    seia_id: int | None  # the expediente's e-SEIA id; none for a case owned by a project (a draft)
+    last_step_at: datetime
+    imported: bool  # opened at its state from the SEIA snapshot, with no replayed steps
 
 
 class StepRejectedOut(BaseModel):

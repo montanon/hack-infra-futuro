@@ -54,7 +54,8 @@ describe("EvaluadorScreen", () => {
   });
 
   it("takes a move through the kernel and shows the case in its new state", async () => {
-    api.getCase.mockResolvedValue(FILED);
+    // The server's answer before the step, then after it (the view reads the case again).
+    api.getCase.mockResolvedValueOnce(FILED).mockResolvedValue(ADMITTED);
     api.applyCaseEvent.mockResolvedValue({ ok: true, case: ADMITTED });
     renderWithQuery(<EvaluadorScreen />);
     openCase("4");
@@ -69,7 +70,7 @@ describe("EvaluadorScreen", () => {
       facts: [],
     });
     expect(
-      screen.getByText("El kernel no te permite ningún paso en esta etapa")
+      await screen.findByText("El kernel no te permite ningún paso en esta etapa")
     ).toBeInTheDocument();
   });
 
@@ -145,9 +146,9 @@ describe("EvaluadorScreen", () => {
     });
   });
 
-  it("refuses a case number written in another notation", () => {
+  it.each(["1e3", "99999999999999999999"])("refuses the case number %s", (raw) => {
     renderWithQuery(<EvaluadorScreen />);
-    openCase("1e3");
+    openCase(raw);
 
     expect(screen.getByText("Escribe un número de caso válido.")).toBeInTheDocument();
     expect(api.getCase).not.toHaveBeenCalled();

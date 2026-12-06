@@ -22,10 +22,12 @@ art. 18 N° 7), `within_court_period` (30 días, art. 17 N° 8), and the regime 
 -/
 namespace Seia
 
-/-- The states a recurso under Ley 19.880 may be brought in: any open state, except the early
-termination's own reposición. -/
+/-- The states a recurso under Ley 19.880 may be brought in: any open state from admission on, the
+first act of the SEA on the project, except the early termination's own reposición. Before
+admission there is no act of the evaluation to challenge. -/
 def recursoStates : List State :=
-  State.all.filter fun s => !s.terminal && s != .earlyTerminated && s != .reposicionPending
+  State.all.filter fun s =>
+    s.phase ≥ 2 && !s.terminal && s != .earlyTerminated && s != .reposicionPending
 
 /-- The proponent, and a third party with standing. -/
 def parties (e : Event) (src : String) (guards : List String) (inferred := false) :
