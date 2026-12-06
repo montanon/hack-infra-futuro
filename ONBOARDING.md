@@ -53,8 +53,6 @@ make db                # the database (Docker), if it is not running yet
 make migrate           # apply the migrations to the dev database
 make dev-platform-api  # http://localhost:8000/docs
 make dev-platform-web  # http://localhost:5173 (in a second terminal)
-make dev-citizen-api   # http://localhost:8001/docs
-make dev-citizen-web   # http://localhost:5174
 ```
 
 ## 4. Connect your agent

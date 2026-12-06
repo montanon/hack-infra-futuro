@@ -2,8 +2,8 @@
 trigger: glob
 globs:
   - "tests/**"
-  - "apps/*/web/src/**/*.test.ts"
-  - "apps/*/web/src/**/*.test.tsx"
+  - "apps/platform/web/src/**/*.test.ts"
+  - "apps/platform/web/src/**/*.test.tsx"
 ---
 <!-- Generated from .agents/rules/testing.md by `make sync-agents`. Edit the source. -->
 # Testing rules

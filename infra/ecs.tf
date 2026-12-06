@@ -28,7 +28,8 @@ resource "aws_service_discovery_service" "db" {
     }
   }
 
-  health_check_custom_config {}
+  # No health_check_custom_config: AWS stores none for an empty block, so Terraform saw a diff that forces
+  # replacing this service on every apply, which would drop db.hif.local while the db task is registered.
 }
 
 resource "aws_ecs_task_definition" "db" {

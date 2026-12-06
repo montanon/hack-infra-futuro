@@ -1,8 +1,0 @@
-{
-  "extends": "@hif/web/tsconfig.base.json",
-  "compilerOptions": {
-    "baseUrl": ".",
-    "paths": { "@/*": ["./src/*"] }
-  },
-  "include": ["src", "vite.config.ts", "eslint.config.js"]
-}

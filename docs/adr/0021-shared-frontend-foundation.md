@@ -10,6 +10,9 @@ agreed folder layout or data-loading pattern. The copies were already identical,
 to them had to be made twice, and each new screen invented its own structure. In a hackathon,
 several people and agents add screens at once, so drift starts on day one.
 
+ADR-0022 later parked the citizen app in `archive/citizen/`, leaving one web app. The shared
+package stays: new screens build on it, and a revived second app reuses it instead of copying.
+
 We want three things from the frontend: anyone can find the code behind a screen, the two apps look
 like one product, and the rules hold without tooling that a small team has to keep running.
 

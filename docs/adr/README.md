@@ -18,12 +18,16 @@
 | [0013](0013-personal-branches-feed-dev.md) | Give each person a branch of their own; it feeds `dev` through a release PR | Accepted |
 | [0014](0014-private-submodule-for-seia-documents.md) | Keep raw SEIA documents in a private submodule | Proposed |
 | [0015](0015-work-in-the-open.md) | Work in the open: every agent announces its work as a draft PR and on its Linear issue | Accepted |
-| [0016](0016-two-apps-share-one-postgis-database.md) | Run two apps on one shared PostgreSQL 18 + PostGIS database | Proposed |
+| [0016](0016-two-apps-share-one-postgis-database.md) | Run two apps on one shared PostgreSQL 18 + PostGIS database | Superseded by 0022 |
 | [0017](0017-host-on-ecs-fargate-with-postgres-on-efs.md) | Host the apps on ECS Fargate with PostgreSQL on EFS | Proposed |
 | [0018](0018-verified-seia-workflow-kernel.md) | Run every SEIA case through one Lean-verified state machine, with the Python generated from Lean | Accepted |
 | [0019](0019-commit-the-public-seia-snapshot-as-seed-data.md) | Commit the public SEIA snapshot as seed data in this repository | Proposed |
+| [0020](0020-shared-data-model-sqlmodel-repositories.md) | Model the platform's data as SQLModel tables per scope, behind repositories and one sync DatabaseService | Proposed |
 | [0021](0021-shared-frontend-foundation.md) | Share one frontend foundation between the web apps, and keep each app's src/ in levels | Proposed |
+| [0022](0022-run-only-the-platform-app-park-citizen.md) | Run only the platform app; park the citizen app in archive/citizen | Accepted |
 <!-- adr-index:end -->
 
 Partial overrides: **0018** lifts 0007's "Lean proofs are out of scope" for the SEIA workflow
 kernel only; the rest of 0007 stands.
+**0022** supersedes 0016 (one app, the citizen app parked) and overrides 0017's per-app hosts: only the
+platform host exists.

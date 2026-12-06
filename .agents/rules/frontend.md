@@ -1,12 +1,12 @@
 ---
 paths:
-  - "apps/*/web/**"
+  - "apps/platform/web/**"
   - "packages/web/**"
 ---
 # Frontend rules
 
-Both web apps build on the shared package `packages/web` (`@hif/web`), in one npm workspace at the
-root (ADR-0021). Run `npm ci` once, at the root.
+The web app (`apps/platform/web`) builds on the shared package `packages/web` (`@hif/web`), in one
+npm workspace at the root (ADR-0021). Run `npm ci` once, at the root.
 
 1. **Levels in `src/`, imports go down only:** `main.tsx` → `app/` → `features/<name>/` →
    `@hif/web/ui`; `api/` and `lib/` to the side (`api/` may use `lib/`). A new screen is a folder in `features/` and one
@@ -30,4 +30,4 @@ root (ADR-0021). Run `npm ci` once, at the root.
 7. Import with the `@/` alias inside an app; type-only imports use `import type`.
 8. Test a feature with `renderWithQuery` from `@hif/web/testing`, mocking `@/api/client`.
 9. Before pushing: `npm run lint && npm run typecheck && npm test` in the workspace you changed
-   (`apps/<app>/web` or `packages/web`), or `make check`.
+   (`apps/platform/web` or `packages/web`), or `make check`.

@@ -7,7 +7,6 @@ WORKDIR /repo
 COPY package.json package-lock.json ./
 COPY packages/web/package.json packages/web/
 COPY apps/platform/web/package.json apps/platform/web/
-COPY apps/citizen/web/package.json apps/citizen/web/
 RUN npm ci --workspace apps/platform/web --include-workspace-root=false
 COPY packages/web packages/web
 COPY packages/map-data packages/map-data

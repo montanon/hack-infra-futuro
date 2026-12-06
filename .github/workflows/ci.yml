@@ -35,12 +35,12 @@ jobs:
       - run: uv run pytest
 
   web-app:
-    # One npm workspace at the root (ADR-0021): the shared packages/web and both apps.
+    # One npm workspace at the root (ADR-0021): the shared packages/web and the app.
     name: web (${{ matrix.app }})
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        app: [packages/web, apps/platform/web, apps/citizen/web]
+        app: [packages/web, apps/platform/web]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
