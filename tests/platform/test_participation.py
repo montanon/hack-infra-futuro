@@ -308,7 +308,7 @@ def test_a_pac_window_still_in_its_dates_is_closed_once_the_sea_closed_the_pac(
     [listed] = client.get(f"/api/cases/{case.id}/participation").json()["windows"]
     response = observe(client, case.id, process_id)
 
-    assert (listed["id"], listed["status"]) == (process_id, "closed")
+    assert (listed["id"], listed["status"], listed["closed_by_sea"]) == (process_id, "closed", True)
     assert response.status_code == 409
     assert response.json()["detail"] == "the SEA closed this participation on the case"
     assert session.scalars(select(CitizenObservation)).all() == []

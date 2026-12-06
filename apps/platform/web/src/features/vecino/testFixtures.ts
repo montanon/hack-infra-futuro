@@ -35,6 +35,7 @@ export const OPEN: ParticipationWindow = {
   closes_on: "2026-12-20",
   status: "open",
   observations: 2,
+  closed_by_sea: false,
 };
 
 export const UPCOMING: ParticipationWindow = {

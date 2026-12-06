@@ -60,6 +60,7 @@ class WindowView:
     process: ParticipationProcess
     status: WindowStatus
     observations: int
+    closed_by_sea: bool = False  # closed by the case's steps, not by reaching closes_on
 
 
 @dataclass(frozen=True)
@@ -95,6 +96,12 @@ def closed_by_sea(process: ParticipationProcess, history: Sequence[CaseEvent], f
     return cases.participation_closed(history, facts, window, opened)
 
 
+def _view(process: ParticipationProcess, observations: int, today: date, *, closed: bool) -> WindowView:
+    status = status_on(process, today, closed_by_sea=closed)
+    early = closed and status == "closed" and (process.closes_on is None or today <= process.closes_on)
+    return WindowView(process=process, status=status, observations=observations, closed_by_sea=early)
+
+
 def for_case(session: Session, case_id: int, today: date) -> CaseParticipation:
     """The case's project and its participation windows. A case owned by a project alone (a simulation
     with no expediente) has no windows: they belong to an expediente."""
@@ -107,11 +114,7 @@ def for_case(session: Session, case_id: int, today: date) -> CaseParticipation:
     expediente, project = found if found is not None else (None, None)
     history = cases.history(session, case.id)
     windows = [
-        WindowView(
-            process=w.process,
-            status=status_on(w.process, today, closed_by_sea=closed_by_sea(w.process, history, case.facts)),
-            observations=w.observations,
-        )
+        _view(w.process, w.observations, today, closed=closed_by_sea(w.process, history, case.facts))
         for w in repo.windows(case.expediente_id)
     ]
     return CaseParticipation(
