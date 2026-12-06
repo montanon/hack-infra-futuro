@@ -120,6 +120,7 @@ export const EVENT: Record<KernelEvent, string> = {
   agency_report: "Un servicio público emitió su informe",
   notify_sma_of_pas: "Se informó a la SMA de los permisos sectoriales",
   visa_ice: "Se visó el informe final de la evaluación",
+  pac_period_ends: "Terminó el plazo de participación ciudadana",
   request_pac: "Se pidió abrir participación ciudadana",
   open_pac: "Se abrió la participación ciudadana",
   close_pac: "Se cerró la participación ciudadana",
