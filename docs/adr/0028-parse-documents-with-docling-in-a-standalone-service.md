@@ -68,8 +68,13 @@ We will parse documents with **docling**, in a **standalone HTTP service**, `ser
   - The image is large: torch, about 670 MB of models, and Tesseract.
   - It needs its own deploy target (compose service, ECS task), which waits on infra approval (HIF-104).
   - docling upgrades can change the text, which shows up in the engine fingerprint.
+- **Fits ADR-0025 and ADR-0027:**
+  - The similarity runtime still never parses a PDF (ADR-0025).
+  - docparse is called offline: by the artifact builders (HIF-85) and by the HIF-104 storage worker.
+  - The worker keeps the bytes in object storage and the parsed text in Postgres (ADR-0027).
 - **Watch:**
-  - PDFs over `max_pages` (500) are cut and flagged `truncated`; page-range windows are a follow-up.
+  - One call parses at most `max_pages` (500) pages and flags `truncated`; a client walks a longer PDF in
+    windows (`first_page`), as the HIF-104 worker does.
   - Archives, signed XML acts and KMZ are rejected with 415 until they have their own issue.
   - Tesseract on some sparse pages may still misread; the threshold is a setting
     (`DOCPARSE_OSD_MIN_CONFIDENCE`).
