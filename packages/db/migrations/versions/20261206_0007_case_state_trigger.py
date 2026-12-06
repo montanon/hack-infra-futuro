@@ -1,0 +1,82 @@
+"""HIF-106: Postgres refuses a case state change that has no kernel event row (ADR-0018)
+
+A case's state moves only through the generated kernel. The app is held to that by an import
+contract and a structural test; these triggers hold everything else to it (scripts, migrations, a
+raw SQL session):
+
+- ``seia_case``: an UPDATE that changes ``state`` or ``version`` must bump the version by exactly 1,
+  and ``case_event`` must already hold the row at ``seq = new version`` for this case, from the old
+  state to the new one (a rejection keeps it), under the case's new ``kernel_sha256``. HIF-96's
+  protocol inserts the event before the compare-and-set, so the row is there when this runs.
+- ``case_event``: append-only; an UPDATE is refused.
+
+Revision ID: 0007
+Revises: 0006
+Create Date: 2026-12-06
+"""
+
+from collections.abc import Sequence
+
+from alembic import op
+
+revision: str = "0007"
+down_revision: str | None = "0006"
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
+
+STATE_GUARD = """
+CREATE FUNCTION seia_case_state_moves_only_through_the_kernel() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF NEW.state IS NOT DISTINCT FROM OLD.state AND NEW.version = OLD.version THEN
+        RETURN NEW;
+    END IF;
+    IF NEW.version <> OLD.version + 1 THEN
+        RAISE EXCEPTION 'case %: version must grow by 1 with a state change (% -> %); write through the case service',
+            NEW.id, OLD.version, NEW.version
+            USING ERRCODE = 'check_violation';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM case_event e
+        WHERE e.case_id = NEW.id
+          AND e.seq = NEW.version
+          AND e.from_state = OLD.state
+          AND COALESCE(e.to_state, e.from_state) = NEW.state
+          AND e.kernel_sha256 = NEW.kernel_sha256
+    ) THEN
+        RAISE EXCEPTION 'case %: no kernel event at seq % from % to %; write through the case service',
+            NEW.id, NEW.version, OLD.state, NEW.state
+            USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+END
+$$;
+CREATE TRIGGER seia_case_state_moves_only_through_the_kernel
+    BEFORE UPDATE OF state, version ON seia_case
+    FOR EACH ROW EXECUTE FUNCTION seia_case_state_moves_only_through_the_kernel();
+"""
+
+APPEND_ONLY = """
+CREATE FUNCTION case_event_is_append_only() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE EXCEPTION 'case_event is append-only: case %, seq %', OLD.case_id, OLD.seq
+        USING ERRCODE = 'check_violation';
+END
+$$;
+CREATE TRIGGER case_event_is_append_only
+    BEFORE UPDATE ON case_event
+    FOR EACH ROW EXECUTE FUNCTION case_event_is_append_only();
+"""
+
+
+def upgrade() -> None:
+    op.execute(STATE_GUARD)
+    op.execute(APPEND_ONLY)
+
+
+def downgrade() -> None:
+    op.execute("DROP TRIGGER case_event_is_append_only ON case_event")
+    op.execute("DROP FUNCTION case_event_is_append_only()")
+    op.execute("DROP TRIGGER seia_case_state_moves_only_through_the_kernel ON seia_case")
+    op.execute("DROP FUNCTION seia_case_state_moves_only_through_the_kernel()")
