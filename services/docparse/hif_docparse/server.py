@@ -4,32 +4,49 @@
 status that says whether to retry: 503 (busy or starting, with ``Retry-After``), 504 (timed out), 502 (the
 engine died) and 408 (slow upload) may succeed later; 400, 413, 415 and 507 (out of memory) will not. A failure
 is never an empty 200.
+
+``POST /unpack`` takes an archive (ZIP, RAR, 7z) and returns a stored ZIP: ``manifest.json`` first (every entry,
+its normalized path, sha256, media type and whether ``/parse`` supports it), then ``members/<sha256>`` for each
+supported member (HIF-153). It runs beside parsing, one unpack at a time; the same statuses apply.
 """
 
 import asyncio
 import hashlib
+import json
 import logging
+import shutil
 import tempfile
 import time
+import zipfile
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
+from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import ClientDisconnect
 
+from hif_docparse import unpack
 from hif_docparse.contract import PageOut, ParseResult, Problem, Source
-from hif_docparse.engine import EngineError, EngineOutput, ParseOptions
+from hif_docparse.engine import OUTPUT_REVISION, EngineError, EngineOutput, ParseOptions
 from hif_docparse.leg import Leg, LegDiedError, LegState, LegTimeoutError, LegUnavailableError
 from hif_docparse.settings import Settings
-from hif_docparse.sniff import UnsupportedError, sniff_file
+from hif_docparse.sniff import UnsupportedError, archive_kind, sniff_file
 
 log = logging.getLogger("hif_docparse.server")
 
-_ENGINE_STATUS = {"unparseable": 400, "encrypted": 400, "page_out_of_range": 400, "memory": 507, "internal": 500}
+_ENGINE_STATUS = {
+    "unparseable": 400,
+    "encrypted": 400,
+    "page_out_of_range": 400,
+    "too_large": 413,
+    "memory": 507,
+    "timeout": 504,
+    "internal": 500,
+}
 
 
 def problem(status: int, error: str, detail: str, *, retry_after: int = 0) -> JSONResponse:
@@ -138,6 +155,7 @@ def build_app(settings: Settings, leg: Leg) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        _sweep(settings)
         leg.start()
         yield
         leg.close()
@@ -174,7 +192,98 @@ def build_app(settings: Settings, leg: Leg) -> FastAPI:
         """Send the file as the raw body. Never an empty 200: see the module docstring for each status."""
         return await service.parse(request, ParseOptions(first_page, max_pages, include_document))
 
+    unpack_slot = asyncio.Semaphore(1)
+
+    @app.post(
+        "/unpack",
+        response_class=FileResponse,
+        responses={
+            200: {"content": {"application/zip": {}}, "description": "manifest.json first, then members/<sha256>"},
+            **{code: {"model": Problem} for code in (400, 408, 413, 415, 503, 504)},
+        },
+    )
+    async def unpack_archive(request: Request) -> Response:
+        """Send an archive (ZIP, RAR or 7z) as the raw body; parse each supported member with ``/parse``."""
+        if unpack_slot.locked():
+            return problem(503, "busy", "an archive is being unpacked", retry_after=settings.retry_after_s)
+        async with unpack_slot:
+            return await _unpack(request, settings)
+
     return app
+
+
+async def _unpack(request: Request, settings: Settings) -> Response:
+    started = time.perf_counter()
+    tmp = Path(tempfile.mkdtemp(prefix="docparse-unpack-", dir=settings.work_dir or None))
+    answer: Response | None = None
+    try:
+        answer = await _unpack_in(request, settings, tmp, started)
+    finally:
+        if not isinstance(answer, FileResponse):  # a FileResponse removes the directory once it is sent
+            shutil.rmtree(tmp, ignore_errors=True)
+    return answer
+
+
+async def _unpack_in(request: Request, settings: Settings, tmp: Path, started: float) -> Response:
+    received = await _receive(request, tmp / "upload", settings)
+    if isinstance(received, JSONResponse):
+        return received
+    path, source = received
+    claimed = request.headers.get("x-content-sha256", "").lower()
+    if claimed and claimed != source.sha256:
+        return problem(400, "sha256_mismatch", "the body's sha256 differs from X-Content-SHA256")
+    kind = archive_kind(path)
+    if kind is None:
+        return problem(415, "unsupported_format", "not an archive (ZIP, RAR or 7z); send documents to /parse")
+    source = source.model_copy(update={"media_type": kind.media_type})
+    limits = unpack.Limits(
+        max_total_bytes=settings.unpack_max_total_bytes,
+        max_entries=settings.unpack_max_entries,
+        max_member_bytes=settings.max_bytes,
+        max_depth=settings.unpack_max_depth,
+        timeout_s=settings.unpack_timeout_s,
+    )
+    try:
+        result = await run_in_threadpool(unpack.unpack, path, kind, tmp / "out", limits)
+    except EngineError as exc:
+        log.warning("unpack failed sha256=%s kind=%s", source.sha256, exc.kind)
+        return problem(_ENGINE_STATUS.get(exc.kind, 500), exc.kind, str(exc))
+    manifest = {
+        "schema_version": 1,
+        "source": source.model_dump(),
+        "docparse_output": OUTPUT_REVISION,
+        "config_sha256": settings.config_sha256(),
+        "complete": result.complete,
+        "members": result.manifest(),
+    }
+    bundle = await run_in_threadpool(_bundle, tmp, manifest)
+    included = sum(member.included for member in result.members)
+    log.info(
+        "unpacked sha256=%s entries=%d included=%d complete=%s ms=%d",
+        source.sha256,
+        len(result.members),
+        included,
+        result.complete,
+        (time.perf_counter() - started) * 1000,
+    )
+    return FileResponse(bundle, media_type="application/zip", background=BackgroundTask(shutil.rmtree, tmp, True))
+
+
+def _sweep(settings: Settings) -> None:
+    """Remove unpack scratch left by a previous run (a client that left mid-download skips the cleanup)."""
+    for stale in Path(settings.work_dir or tempfile.gettempdir()).glob("docparse-unpack-*"):
+        shutil.rmtree(stale, ignore_errors=True)
+
+
+def _bundle(tmp: Path, manifest: dict[str, object]) -> Path:
+    """The response: a stored (not recompressed) ZIP, ``manifest.json`` first, then ``members/<sha256>``."""
+    bundle = tmp / "unpacked.zip"
+    with zipfile.ZipFile(bundle, "w", compression=zipfile.ZIP_STORED, allowZip64=True) as out:
+        out.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False, sort_keys=True))
+        for member in sorted((tmp / "out" / "members").iterdir()):
+            out.write(member, f"members/{member.name}")
+            member.unlink()  # the bundle holds it now: do not keep two copies on the scratch disk
+    return bundle
 
 
 async def _receive(request: Request, path: Path, settings: Settings) -> tuple[Path, Source] | JSONResponse:
