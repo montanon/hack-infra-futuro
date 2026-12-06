@@ -1,7 +1,11 @@
-/** Where a notice's `action_url` opens in this app: `/casos/{id}` is the evaluador screen on that case. */
-export function appHref(actionUrl: string): string {
+/**
+ * Where a notice's `action_url` opens in this app. The server writes the reader's own screen
+ * (`/?screen=titular&caso=7`); a notice stored before that (`/casos/{id}`) opens on `home`, the
+ * reader's role screen.
+ */
+export function appHref(actionUrl: string, home: string): string {
   const id = /^\/casos\/(\d+)$/.exec(actionUrl)?.[1];
-  if (id !== undefined) return `?screen=evaluador&caso=${id}`;
+  if (id !== undefined) return `?screen=${home}&caso=${id}`;
   // Only a path in this app: never another site or a javascript: URL.
   return actionUrl.startsWith("/") && !actionUrl.startsWith("//") ? actionUrl : "?";
 }
