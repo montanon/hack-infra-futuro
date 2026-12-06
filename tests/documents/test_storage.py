@@ -162,6 +162,8 @@ def test_settings_s3_compatible_reads_the_endpoint(monkeypatch: pytest.MonkeyPat
     monkeypatch.setenv("S3_ENDPOINT_URL", "http://s3:9000")
     monkeypatch.setenv("S3_BUCKET", "dev-docs")
     monkeypatch.setenv("S3_REGION", "us-east-1")
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "testing")
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "testing")  # never the host's ~/.aws profile
     settings = load_object_store_settings()
     assert isinstance(settings, S3CompatibleSettings)
     assert settings.s3_endpoint_url == "http://s3:9000"
