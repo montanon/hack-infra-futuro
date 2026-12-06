@@ -97,14 +97,15 @@ def _closing_day(day: date, days: int | None) -> date | None:
 def _record_icsara(session: Session, case: SeiaCase, expediente_id: int, *, day: date) -> None:
     """The case's n-th ``issue_icsara`` step issues ICSARA n; one already on record is the one it issues,
     kept as it is. A simulation reads its project's real ICSARAs (``icsara.for_case``: the Kimal demo
-    answers the real round's gold), so for it the real expedientes' ICSARA n counts as on record too."""
+    answers the real round's gold), so for it the real (SEIA) expedientes' ICSARA n counts as on record too, never another simulation's."""
     sequence = _steps_taken(session, case, fsm.Event.ISSUE_ICSARA)
     if sequence < 1:
         return
     scope: ColumnElement[bool]
     if case.mode == "simulation":
         project = select(col(Expediente.project_id)).where(col(Expediente.id) == expediente_id).scalar_subquery()
-        scope = col(Icsara.expediente_id).in_(select(col(Expediente.id)).where(col(Expediente.project_id) == project))
+        real = select(col(Expediente.id)).where(col(Expediente.project_id) == project, col(Expediente.origin) == "seia")
+        scope = (col(Icsara.expediente_id) == expediente_id) | col(Icsara.expediente_id).in_(real)
     else:
         scope = col(Icsara.expediente_id) == expediente_id
     on_record = session.scalar(select(func.count()).where(scope, col(Icsara.sequence) == sequence))
