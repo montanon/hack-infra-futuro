@@ -1,8 +1,16 @@
 # HIF-147: plan de trabajo para el agente evaluador SEIA
 
 - Fecha: 2026-12-06
-- Estado: v2, con las decisiones del usuario. Pendiente de una revisión adversarial antes de
-  ejecutar. Reemplaza el loop abortado (run `wf_a195fbceb50ff3fd`, iteraciones 1-3).
+- Estado: v3. Reemplaza el loop abortado (run `wf_a195fbceb50ff3fd`, iteraciones 1-3).
+- Cambios desde v2 (decisiones del usuario):
+  - El tope por corrida del agente es **3.000.000 tokens en total**, no 600.000
+    (`PLATFORM_SEIA_EVALUATOR_MAX_TOTAL_TOKENS`, por defecto `3_000_000`; ADR-0035).
+  - Cada request tiene un límite de entrada de **900.000 tokens**
+    (`PLATFORM_SEIA_EVALUATOR_MAX_REQUEST_INPUT_TOKENS`), dentro del máximo de entrada de
+    GPT-6 Luna (922.000).
+  - **Se descarta la división por capítulo (F2).** La ronda 1 es una sola llamada con GPT-6 Luna
+    (128k tokens de salida); solo si la línea base muestra que no cubre todos los capítulos se
+    vuelve a planificar.
 - Branch: `feat/hif-147-seia-evaluator-agent` (PR borrador #165, base `alonso`)
 
 ## 1. Dónde estamos
@@ -40,9 +48,12 @@ El detalle está en `hif-147-seia-evaluator-iterations.md` y la revisión en
 - **Presupuesto de prompt.** La definición `.md` no crece en líneas netas. El conocimiento por
   capítulo o tema va a skills que se cargan solo cuando hacen falta.
 - **Cortes duros contra loops infinitos:**
-  - Por corrida del agente: un tope de **600.000 tokens en total**, sumando entrada, salida y
-    reintentos de todas las llamadas (`UsageLimits(total_tokens_limit=600_000)`). Si se pasa, la
-    corrida termina con un error tipado y no se reintenta.
+  - Por corrida del agente: un tope de **3.000.000 tokens en total**, sumando entrada, salida y
+    reintentos de todas las llamadas (`UsageLimits(total_tokens_limit=3_000_000)`, configurable
+    con `PLATFORM_SEIA_EVALUATOR_MAX_TOTAL_TOKENS`). Si se pasa, la corrida termina con un error
+    tipado y no se reintenta.
+  - Por request: un límite de entrada de 900.000 tokens
+    (`PLATFORM_SEIA_EVALUATOR_MAX_REQUEST_INPUT_TOKENS`, máximo 922.000).
   - Por bloque de refinamiento: máximo **3 iteraciones**, y un corte si el recall detectable no
     sube al menos 0,05 en dos iteraciones seguidas. Al cortar se vuelve a planificar, nunca se
     sigue solo.
@@ -66,7 +77,7 @@ El detalle está en `hif-147-seia-evaluator-iterations.md` y la revisión en
   - La precisión se reporta por separado para las categorías formales y para
     `aclaracion_o_estudio`. El objetivo aplica a las formales.
 - Ahorrar tokens no es prioridad, porque los modelos son baratos. Lo único que importa es el tope
-  de 600k.
+  de 3,0M tokens por corrida.
 - Se vuelven a puntuar las iteraciones 1 y 2 y se diagnostica la 3 con datos.
 
 ### F1. Capa de modelos y ejecución en producción
@@ -105,7 +116,10 @@ El detalle está en `hif-147-seia-evaluator-iterations.md` y la revisión en
 - Hecho cuando: hay tests sin red de ambas configuraciones y del selector, y una prueba en vivo
   con salida estructurada en cada endpoint.
 
-### F2. Evaluar por partes: una llamada por capítulo del ICSARA
+### F2. Evaluar por partes: una llamada por capítulo del ICSARA (descartada en v3)
+El usuario descartó esta fase: la ronda 1 es una sola llamada con GPT-6 Luna. Se conserva el
+texto de v2 como referencia, por si la línea base muestra que hace falta.
+
 - Un mapa determinista enruta las secciones de la DIA a los 11 capítulos del ICSARA de una DIA.
   Cada llamada recibe solo sus secciones y el skill de su capítulo.
 - Las llamadas corren en paralelo con un semáforo. La numeración y la unión se hacen en código.
@@ -114,7 +128,7 @@ El detalle está en `hif-147-seia-evaluator-iterations.md` y la revisión en
 - El expediente se pasa como Markdown, no como JSON con `\n` escapados.
 - El checklist de la §11 sale de la definición y se reparte en skills por capítulo, generalizado
   y sin detalles de ST5.
-- Todas las llamadas de una corrida comparten el tope de 600k tokens.
+- Todas las llamadas de una corrida comparten el tope de 3,0M tokens.
 - Hecho cuando: Luna (y Velum, si F1 lo valida) corren con el mismo commit y la misma entrada, y
   un evaluador nuevo los puntúa con la métrica de F0.
 
@@ -189,5 +203,6 @@ El detalle está en `hif-147-seia-evaluator-iterations.md` y la revisión en
 ## 6. Ejecución
 1. Revisión adversarial de este plan por otro agente. Sus hallazgos se integran antes de lanzar.
 2. Un workflow con F0 + F1, con la primera corrida en GPT-6 Luna.
-3. Un workflow con F2, cuando F0 y F1 estén verdes.
+3. ~~Un workflow con F2~~: descartado en v3; tras F0 + F1 vienen las corridas de línea base con
+   GPT-6 Luna (entrada completa y deduplicada, dos corridas cada una, mismo commit).
 4. F3, F4 y F5 en paralelo según los datos disponibles. F5 depende de Seba.
