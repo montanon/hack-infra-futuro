@@ -53,7 +53,7 @@ function StatusBlock({ status, onSignIn, onRetry }: Omit<Props, "devHref">) {
     case "unavailable":
       return (
         <Notice tone="danger" title="No pudimos revisar tu sesión">
-          <p>El servicio de ingreso no respondió.</p>
+          <p>No pudimos leer tu sesión o tu rol. Reintenta en unos segundos.</p>
           <Button size="sm" variant="ghost" onClick={onRetry}>
             Reintentar
           </Button>
@@ -67,7 +67,7 @@ function StatusBlock({ status, onSignIn, onRetry }: Omit<Props, "devHref">) {
       );
     case "noRole":
       return (
-        <Notice tone="warning" title="Ya ingresaste, pero sin rol">
+        <Notice tone="warning" title="Tu cuenta aún no tiene un rol">
           Pide a quien administra la plataforma que te agregue al grupo de vecino, evaluador o
           titular; luego vuelve a ingresar.
         </Notice>

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { App } from "./App";
 import type { Screen } from "./screens";
-import { rememberReturn } from "./signInReturn";
+import { RETURN_TTL_MS, rememberReturn } from "./signInReturn";
 
 const SCREENS: Screen[] = [
   { id: "inicio", label: "Inicio", view: () => <p>pantalla inicio</p> },
@@ -45,7 +45,40 @@ describe("signing in", () => {
 
     expect(await screen.findByText("pantalla ingresar")).toBeInTheDocument();
     expect(screenInAddress()).toBe("ingresar");
-    expect(sessionStorage.getItem("hif.ingresar.return")).toBe("vista");
+    expect(sessionStorage.getItem("hif.ingresar.return")).toContain('"to":"?screen=vista"');
+  });
+
+  it("resumes the whole deep link, its own parameters included, after sign-in", async () => {
+    at("?screen=vista&caso=123#obs");
+    const { unmount } = render(<App screens={SCREENS} me={signedOut} />);
+    expect(await screen.findByText("pantalla ingresar")).toBeInTheDocument();
+    unmount();
+
+    at(""); // Cognito sends the browser back to the root
+    render(<App screens={SCREENS} me={known(["vecino"])} />);
+
+    expect(await screen.findByText("pantalla vista")).toBeInTheDocument();
+    const address = new URLSearchParams(window.location.search);
+    expect(address.get("screen")).toBe("vista");
+    expect(address.get("caso")).toBe("123");
+    expect(window.location.hash).toBe("#obs");
+  });
+
+  it("drops a deep link from a sign-in abandoned long ago, and goes home from ingresar", async () => {
+    rememberReturn("?screen=vista", Date.now() - RETURN_TTL_MS - 1);
+    at("?screen=inicio");
+    render(<App screens={SCREENS} me={known(["vecino"])} />);
+
+    expect(await screen.findByText("pantalla inicio")).toBeInTheDocument();
+    expect(sessionStorage.getItem("hif.ingresar.return")).toBeNull();
+  });
+
+  it("takes a role to its home when the kept deep link is not theirs", async () => {
+    rememberReturn("?screen=evaluador");
+    at("");
+    render(<App screens={SCREENS} me={known(["vecino"])} />);
+
+    expect(await screen.findByText("pantalla vecino")).toBeInTheDocument();
   });
 
   it("leaves a signed-out visitor on an open screen", async () => {
@@ -57,7 +90,7 @@ describe("signing in", () => {
   });
 
   it("resumes the deep link once the visitor signs in with a role that sees it", async () => {
-    rememberReturn("vista");
+    rememberReturn("?screen=vista");
     at("");
     render(<App screens={SCREENS} me={known(["vecino"])} />);
 
@@ -96,6 +129,7 @@ describe("signing in", () => {
     render(<App screens={SCREENS} me={known([])} />);
 
     expect(await screen.findByText("pantalla ingresar")).toBeInTheDocument();
-    expect(screen.getByText("Tu cuenta aún no tiene un rol")).toBeInTheDocument();
+    // ingresar's own page says it; the shell does not repeat it above.
+    expect(screen.queryByText("Tu cuenta aún no tiene un rol")).not.toBeInTheDocument();
   });
 });

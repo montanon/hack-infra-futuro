@@ -66,6 +66,7 @@ describe("SignInPage", () => {
 
   it("tells a signed-in user with no role what to do next", () => {
     page({ kind: "noRole" });
+    expect(screen.getByText("Tu cuenta aún no tiene un rol")).toBeInTheDocument();
     expect(screen.getByText(/Pide a quien administra la plataforma/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Iniciar sesión" })).not.toBeInTheDocument();
   });

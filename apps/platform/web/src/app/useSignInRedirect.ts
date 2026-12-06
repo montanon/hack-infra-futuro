@@ -4,7 +4,7 @@ import { type Groups, useSession } from "@/features/auth";
 
 import { ROLE_HOME, SIGN_IN_SCREEN, type Role } from "./roles";
 import type { Screen } from "./screens";
-import { rememberReturn, takeReturn } from "./signInReturn";
+import { currentAddress, rememberReturn, returnScreen, takeReturn } from "./signInReturn";
 
 interface Args {
   screens: readonly Screen[];
@@ -32,10 +32,19 @@ export function gatedRequest(a: {
   return gated ? a.requested : null;
 }
 
-/** Where a signed-in role goes: the deep link kept before sign-in, else home from `ingresar`. */
-export function landing(role: Role, back: string | null, currentId: string | undefined) {
-  if (back !== null) return back === "" ? ROLE_HOME[role] : back;
-  return currentId === SIGN_IN_SCREEN ? ROLE_HOME[role] : null;
+/** Where a signed-in role goes, and the address to restore with it (a resumed deep link). */
+export function landing(
+  role: Role,
+  back: string | null,
+  currentId: string | undefined,
+  visible: readonly Screen[]
+): { screen: string; address?: string } | null {
+  const home = ROLE_HOME[role];
+  if (back === null) return currentId === SIGN_IN_SCREEN ? { screen: home } : null;
+  const screen = returnScreen(back);
+  // A deep link this role cannot see (or none): the role's own home instead.
+  if (screen === null || !visible.some((s) => s.id === screen)) return { screen: home };
+  return { screen, address: back };
 }
 
 /**
@@ -53,12 +62,15 @@ export function useSignInRedirect(a: Args) {
     };
     const waiting = gatedRequest({ screens, role, signedOut, requested });
     if (waiting !== null) {
-      rememberReturn(waiting);
+      rememberReturn(currentAddress());
       open(SIGN_IN_SCREEN);
       return;
     }
     if (role === null) return;
-    const target = landing(role, takeReturn(), currentId);
-    if (target !== null) open(target);
+    const target = landing(role, takeReturn(), currentId, visible);
+    if (target === null) return;
+    // The deep link's own parameters (a case, a tab) come back with its screen.
+    if (target.address !== undefined) window.history.replaceState(null, "", target.address);
+    open(target.screen);
   }, [screens, visible, role, signedOut, requested, currentId, go]);
 }

@@ -3,6 +3,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Ingresar } from "./Ingresar";
+import { rememberReturn, takeReturn } from "./signInReturn";
 
 const config = { mode: "cognito", domain: "d", client_id: "c", region: "r", user_pool_id: "p" };
 
@@ -33,15 +34,15 @@ describe("Ingresar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Iniciar sesión" }));
 
     expect(auth.signIn).toHaveBeenCalledWith(config);
-    expect(sessionStorage.getItem("hif.ingresar.return")).toBe("");
+    expect(takeReturn()).toBe("");
   });
 
   it("keeps a deep link already waiting when the visitor signs in", () => {
-    sessionStorage.setItem("hif.ingresar.return", "vista-actores");
+    rememberReturn("?screen=vista-actores");
     renderWithQuery(<Ingresar />);
     fireEvent.click(screen.getByRole("button", { name: "Iniciar sesión" }));
 
-    expect(sessionStorage.getItem("hif.ingresar.return")).toBe("vista-actores");
+    expect(takeReturn()).toBe("?screen=vista-actores");
   });
 
   it("offers entering as a role through ?rol= in development builds, to its home", () => {
