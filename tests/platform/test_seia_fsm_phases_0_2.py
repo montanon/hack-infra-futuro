@@ -1,4 +1,4 @@
-"""Phases 0-2 of the generated SEIA kernel: entry, filing, admission, evaluation (HIF-7)."""
+"""Phases 0-2 of the generated SEIA kernel: entry, filing, admission, evaluation (HIF-15)."""
 
 import pytest
 
@@ -172,4 +172,13 @@ def test_a_step_whose_case_facts_do_not_hold_is_rejected_naming_them(
 
 def test_rows_resting_on_inferred_facts_are_flagged() -> None:
     inferred = {row.event for row in fsm.TABLE if row.inferred}
-    assert inferred == {E.COMPLIANCE_PROGRAMME_SENDS_IN, E.COURT_ORDERS_ENTRY, E.TERMINATION_FIRM, E.PUBLISH_DIA_LIST}
+    assert inferred == {
+        E.COMPLIANCE_PROGRAMME_SENDS_IN,
+        E.COURT_ORDERS_ENTRY,
+        E.TERMINATION_FIRM,
+        E.PUBLISH_DIA_LIST,
+        E.BECOMES_FIRM,
+        E.REOPEN_AFTER_ANNULMENT,
+        E.SUPREME_COURT_REJECTS_CASACION,
+        E.SUPREME_COURT_UPHOLDS_CASACION,
+    }

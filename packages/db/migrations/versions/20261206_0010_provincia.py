@@ -1,10 +1,9 @@
 """HIF-102: provincia, so adapters recognise a province listed where a comuna belongs (design §5.2)
 
-Numbered after 0007-0009 (in flight in other PRs, all on 0006); whichever lands later re-chains its
-down_revision.
+Chain agreed with data-models: 0010 (this), then S2 geodata 0011 (#88), then HIF-104's 0012.
 
 Revision ID: 0010
-Revises: 0006
+Revises: 0009
 Create Date: 2026-12-06
 """
 
@@ -15,7 +14,7 @@ import sqlmodel  # SQLModel tables render their strings as sqlmodel.sql.sqltypes
 from alembic import op
 
 revision: str = "0010"
-down_revision: str | None = "0006"
+down_revision: str | None = "0009"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
