@@ -25,9 +25,12 @@ TABLES = (
     "proceeding",
     "proceeding_document",
 )
-FKS: list[tuple[str, ForeignKeyConstraint]] = [
-    (name, fk) for name in TABLES for fk in SQLModel.metadata.tables[name].foreign_key_constraints
-]
+# foreign_key_constraints is a set: sort it or pytest-xdist workers collect these params in
+# different orders (PYTHONHASHSEED differs per worker) and the run aborts on collection mismatch.
+FKS: list[tuple[str, ForeignKeyConstraint]] = sorted(
+    ((name, fk) for name in TABLES for fk in SQLModel.metadata.tables[name].foreign_key_constraints),
+    key=lambda pair: (pair[0], tuple(pair[1].column_keys)),
+)
 
 
 @pytest.mark.parametrize(("table", "fk"), FKS, ids=[f"{t}.{'+'.join(fk.column_keys)}" for t, fk in FKS])

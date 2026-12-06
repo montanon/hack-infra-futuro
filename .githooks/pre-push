@@ -1,4 +1,18 @@
 #!/usr/bin/env bash
 # Fast gate before every push (installed by `make setup`). Skip once with: git push --no-verify
 set -euo pipefail
+
+# A tree that already passed check-fast on this machine does not need a second run: covers
+# re-pushes and base-branch syncs that land on identical content (the behind-base-0 case). Only a
+# clean working tree counts — uncommitted or untracked files would not be in the pushed tree.
+stamp="$(git rev-parse --git-dir)/check-fast-passed"
+tree="$(git rev-parse 'HEAD^{tree}')"
+if [ -z "$(git status --porcelain)" ] && [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$tree" ]; then
+  echo "pre-push: check-fast already passed on this tree; skipping. CI still runs the full suite."
+  exit 0
+fi
+
 make -s check-fast
+if [ -z "$(git status --porcelain)" ]; then
+  echo "$tree" >"$stamp"
+fi
