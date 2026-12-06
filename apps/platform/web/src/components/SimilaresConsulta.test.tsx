@@ -153,7 +153,7 @@ describe("SimilaresConsulta", () => {
     consultar(map, -70.9, -33.1);
 
     expect(load).toHaveBeenCalledWith({ lon: -70.9, lat: -33.1, letraTipologia: "x.1" });
-    expect(await screen.findByText("Informe de proyectos similares")).toBeInTheDocument();
+    expect(await screen.findByText("Proyectos similares")).toBeInTheDocument();
   });
 
   it("cancelling the selector before choosing leaves no active consulta", () => {
@@ -166,7 +166,7 @@ describe("SimilaresConsulta", () => {
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
     expect(load).not.toHaveBeenCalled();
     expect(FakeMarker.instances).toHaveLength(0);
-    expect(screen.queryByText("Informe de proyectos similares")).not.toBeInTheDocument();
+    expect(screen.queryByText("Proyectos similares")).not.toBeInTheDocument();
   });
 
   it("cancelling after a consulta leaves the map without an active consulta", async () => {
@@ -174,13 +174,13 @@ describe("SimilaresConsulta", () => {
     const map = makeMap();
     renderConsulta(map, load);
     consultar(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
+    await screen.findByText("Proyectos similares");
 
     // A new double-click reopens the selector; cancelling it clears everything.
     dblclick(map, -71.5, -35.2);
     fireEvent.click(screen.getByRole("button", { name: "Cancelar consulta" }));
 
-    expect(screen.queryByText("Informe de proyectos similares")).not.toBeInTheDocument();
+    expect(screen.queryByText("Proyectos similares")).not.toBeInTheDocument();
     expect(screen.queryByTestId("punto-consulta")).not.toBeInTheDocument();
     expect(FakeMarker.instances[0]?.removed).toBe(true);
   });
@@ -204,7 +204,7 @@ describe("SimilaresConsulta", () => {
     const map = makeMap();
     renderConsulta(map, load);
     consultar(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
+    await screen.findByText("Proyectos similares");
 
     const marker = FakeMarker.instances[0];
     expect(marker?.lngLat).toEqual({ lng: -70.9, lat: -33.1 });
@@ -217,7 +217,7 @@ describe("SimilaresConsulta", () => {
     const map = makeMap();
     renderConsulta(map, load);
     consultar(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
+    await screen.findByText("Proyectos similares");
     consultar(map, -71.5, -35.2);
 
     expect(load).toHaveBeenLastCalledWith({ lon: -71.5, lat: -35.2, letraTipologia: "x.1" });
@@ -252,7 +252,7 @@ describe("SimilaresConsulta", () => {
     consultar(map, -71.5, -35.2);
 
     // The newer point's fast response wins…
-    await screen.findByText("Informe de proyectos similares");
+    await screen.findByText("Proyectos similares");
     expect(screen.getByTestId("punto-consulta")).toHaveTextContent("-35.2000, -71.5000");
     expect(
       screen.getByRole("complementary", { name: "Cobertura del resultado" })
@@ -297,7 +297,7 @@ describe("SimilaresConsulta", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "No se pudo cargar el informe de proyectos similares"
     );
-    expect(screen.queryByText("Informe de proyectos similares")).not.toBeInTheDocument();
+    expect(screen.queryByText("Proyectos similares")).not.toBeInTheDocument();
   });
 
   it("renders the report when the similars carry no surveyed location, instead of hanging on the spinner (HIF-159)", async () => {
@@ -309,7 +309,7 @@ describe("SimilaresConsulta", () => {
     renderConsulta(map, load);
     consultar(map, -70.9, -33.1);
 
-    expect(await screen.findByText("Informe de proyectos similares")).toBeInTheDocument();
+    expect(await screen.findByText("Proyectos similares")).toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     // Nothing could be drawn: no source added, no frame forced.
     expect(map.getSource(SIMILARES_SOURCE_ID)).toBeUndefined();
@@ -325,7 +325,7 @@ describe("SimilaresConsulta", () => {
     // MapLibre rejects the impossible frame; the consulta must surface that, not spin.
     expect(await screen.findByRole("alert")).toHaveTextContent("Invalid LngLat latitude");
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
-    expect(screen.queryByText("Informe de proyectos similares")).not.toBeInTheDocument();
+    expect(screen.queryByText("Proyectos similares")).not.toBeInTheDocument();
   });
 
   it("renders an empty result as a report with coverage, not as an error", async () => {
@@ -334,7 +334,7 @@ describe("SimilaresConsulta", () => {
     renderConsulta(map, load);
     consultar(map, -70.9, -33.1);
 
-    expect(await screen.findByText("Informe de proyectos similares")).toBeInTheDocument();
+    expect(await screen.findByText("Proyectos similares")).toBeInTheDocument();
     expect(
       screen.getByRole("complementary", { name: "Cobertura del resultado" })
     ).toHaveTextContent("no comparable project in the inventory");
@@ -356,7 +356,7 @@ describe("SimilaresConsulta", () => {
     const map = makeMap();
     const { unmount } = renderConsulta(map, load);
     consultar(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
+    await screen.findByText("Proyectos similares");
 
     unmount();
     expect(FakeMarker.instances[0]?.removed).toBe(true);

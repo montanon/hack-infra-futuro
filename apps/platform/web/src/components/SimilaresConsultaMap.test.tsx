@@ -97,7 +97,7 @@ describe("SimilaresConsulta on the map", () => {
     const map = makeMap();
     renderConsulta(map, load);
     consultar(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
+    await screen.findByText("Proyectos similares");
 
     const markers = drawnFeatures(map, "marker") as unknown as {
       geometry: { coordinates: [number, number] };
@@ -129,7 +129,7 @@ describe("SimilaresConsulta on the map", () => {
     const map = makeMap();
     renderConsulta(map, load);
     consultar(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
+    await screen.findByText("Proyectos similares");
 
     expect(map.fitBoundsCalls).toHaveLength(1);
     const call = map.fitBoundsCalls[0];
@@ -145,7 +145,7 @@ describe("SimilaresConsulta on the map", () => {
     const map = makeMap();
     renderConsulta(map, load);
     consultar(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
+    await screen.findByText("Proyectos similares");
 
     const markers = paintedLayer(map, SIMILARES_MARKERS_LAYER_ID);
     const color = markers.paint?.["circle-color"] as unknown[];
@@ -168,7 +168,7 @@ describe("SimilaresConsulta on the map", () => {
     const map = makeMap();
     renderConsulta(map, load);
     consultar(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
+    await screen.findByText("Proyectos similares");
     consultar(map, -71.5, -35.2);
     await screen.findByTestId("punto-consulta");
 
@@ -189,7 +189,7 @@ describe("SimilaresConsulta on the map", () => {
     const map = makeMap();
     renderConsulta(map, load);
     consultar(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
+    await screen.findByText("Proyectos similares");
 
     expect(map.getSource(SIMILARES_SOURCE_ID)).toBeUndefined();
     expect(map.fitBoundsCalls).toHaveLength(0);
@@ -206,7 +206,7 @@ describe("SimilaresConsulta on the map", () => {
     const map = makeMap();
     renderConsulta(map, load);
     consultar(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
+    await screen.findByText("Proyectos similares");
     expect(drawnFeatures(map, "marker")).toHaveLength(2);
 
     consultar(map, -71.5, -35.2);
@@ -221,14 +221,14 @@ describe("SimilaresConsulta on the map", () => {
     const map = makeMap();
     renderConsulta(map, load);
     consultar(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
+    await screen.findByText("Proyectos similares");
 
     fireEvent.click(screen.getByRole("button", { name: "Limpiar consulta" }));
 
     expect(map.removedLayers).toEqual([SIMILARES_MARKERS_LAYER_ID, SIMILARES_LINES_LAYER_ID]);
     expect(map.removedSources).toEqual([SIMILARES_SOURCE_ID]);
     expect(FakeMarker.instances[0]?.removed).toBe(true);
-    expect(screen.queryByText("Informe de proyectos similares")).not.toBeInTheDocument();
+    expect(screen.queryByText("Proyectos similares")).not.toBeInTheDocument();
     expect(screen.queryByTestId("punto-consulta")).not.toBeInTheDocument();
   });
 
@@ -239,7 +239,7 @@ describe("SimilaresConsulta on the map", () => {
     const map = makeMap();
     renderConsulta(map, load);
     consultar(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
+    await screen.findByText("Proyectos similares");
     expect(drawnFeatures(map, "marker")).toHaveLength(2);
 
     consultar(map, -71.5, -35.2);
@@ -253,7 +253,7 @@ describe("SimilaresConsulta on the map", () => {
     const map = makeMap();
     const { unmount } = renderConsulta(map, load);
     consultar(map, -70.9, -33.1);
-    await screen.findByText("Informe de proyectos similares");
+    await screen.findByText("Proyectos similares");
 
     unmount();
     expect(map.removedLayers).toEqual([SIMILARES_MARKERS_LAYER_ID, SIMILARES_LINES_LAYER_ID]);

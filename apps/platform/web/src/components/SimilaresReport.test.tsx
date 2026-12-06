@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { emptyReport, fullReport } from "@/test/similaresFixtures";
 
 import { SimilaresReport } from "./SimilaresReport";
+import { coverageLabel } from "./similaresLabels";
 import { SIN_EVIDENCIA } from "./similaresReportMarkdown";
 
 describe("SimilaresReport", () => {
@@ -24,7 +25,53 @@ describe("SimilaresReport", () => {
     render(<SimilaresReport report={fullReport()} />);
     expect(screen.getByText("2161802015")).toBeInTheDocument();
     expect(screen.getByText("42")).toBeInTheDocument();
-    expect(screen.getByText("misma comuna, misma tipología exacta")).toBeInTheDocument();
+    expect(screen.getByText("misma comuna")).toBeInTheDocument();
+    expect(screen.getByText("misma tipología exacta")).toBeInTheDocument();
+  });
+
+  it("renders each reason as its own chip", () => {
+    render(<SimilaresReport report={fullReport()} />);
+    const chips = document.querySelectorAll(".similar-reason");
+    expect([...chips].slice(0, 2).map((c) => c.textContent)).toEqual([
+      "misma comuna",
+      "misma tipología exacta",
+    ]);
+  });
+
+  it("shows estado as a chip with the outcome of the map legend", () => {
+    render(<SimilaresReport report={fullReport()} />);
+    const chip = screen.getByText("Aprobado", { selector: ".similar-estado" });
+    expect(chip).toHaveAttribute("data-outcome", "aprobado");
+    expect(chip).toHaveClass("similar-estado--aprobado");
+    const other = screen.getByText("No calificado", { selector: ".similar-estado" });
+    expect(other).toHaveAttribute("data-outcome", "unknown");
+  });
+
+  it("labels coverage in words, never the raw value", () => {
+    render(<SimilaresReport report={fullReport()} />);
+    expect(screen.getAllByText("Sin expediente minado").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Con expediente minado").length).toBeGreaterThan(0);
+    expect(coverageLabel("sin_expediente")).toBe("Sin expediente minado");
+    expect(coverageLabel("full")).toBe("Con expediente minado");
+  });
+
+  it("reports hover and click on a similar card by id", () => {
+    const onHoverSimilar = vi.fn();
+    const onSelectSimilar = vi.fn();
+    render(
+      <SimilaresReport
+        report={fullReport()}
+        onHoverSimilar={onHoverSimilar}
+        onSelectSimilar={onSelectSimilar}
+      />
+    );
+    const card = screen.getAllByTestId("similar-card")[0]!;
+    fireEvent.mouseEnter(card);
+    expect(onHoverSimilar).toHaveBeenLastCalledWith("2161802015");
+    fireEvent.mouseLeave(card);
+    expect(onHoverSimilar).toHaveBeenLastCalledWith(null);
+    fireEvent.click(card);
+    expect(onSelectSimilar).toHaveBeenCalledWith("2161802015");
   });
 
   it("renders the expediente actuaciones ordered in time with doc type, date, agency and hito", () => {
