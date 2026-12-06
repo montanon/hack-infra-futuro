@@ -13,6 +13,7 @@ from hif_db.service import DatabaseService
 from tests.db.import_probe import (
     Child,
     ChildRepository,
+    ExplodingAdapter,
     FakeAdapter,
     FakeRecorder,
     Parent,
@@ -21,7 +22,7 @@ from tests.db.import_probe import (
     parent,
     record,
 )
-from tests.db.probe import ProbeBase
+from tests.db.probe import ProbeBase, UnhashedProbe
 
 ORDER = (ParentRepository, ChildRepository)
 
@@ -106,19 +107,26 @@ def test_dry_run_counts_the_same_and_writes_nothing(db: DatabaseService) -> None
     assert _count(db, Parent) == 0
     assert _count(db, Child) == 0
     assert recorder.calls == []  # nothing is recorded for a run that wrote nothing
+    assert _provenance_rows(db) == {}
 
 
-def test_provenance_is_told_each_step_in_its_own_transaction(db: DatabaseService) -> None:
+def _provenance_rows(db: DatabaseService) -> dict[str, str]:
+    with db.read() as s:
+        return {p.source_ref: p.name for p in s.scalars(select(UnhashedProbe))}
+
+
+def test_provenance_is_told_each_step_and_its_writes_are_committed(db: DatabaseService) -> None:
     recorder = FakeRecorder()
 
     run_import(db, _source(), ORDER, batch_size=2, provenance=recorder, out=io.StringIO())
 
     assert recorder.calls == [
-        ("start", ("fake-source", "1", True)),
-        ("record", (7, ["p1", "p2"], True)),
-        ("record", (7, ["p3"], True)),
-        ("finish", (7, (6, 0, 0, 0), None, True)),
+        ("start", ("fake-source", "1")),
+        ("record", (7, ["p1", "p2"])),
+        ("record", (7, ["p3"])),
+        ("finish", (7, (6, 0, 0, 0), None)),
     ]
+    assert _provenance_rows(db) == {"run": "ok", "batch:p1,p2": "recorded", "batch:p3": "recorded"}
 
 
 def test_a_failing_batch_stops_the_run_keeps_earlier_batches_and_is_recorded(db: DatabaseService) -> None:
@@ -126,15 +134,81 @@ def test_a_failing_batch_stops_the_run_keeps_earlier_batches_and_is_recorded(db:
     bad = parent("p3", "Tres")
     bad.name = None  # type: ignore[assignment]  # NOT NULL: the database rejects the second batch
     adapter = FakeAdapter([record("p1", parent("p1", "Uno")), record("p2", parent("p2", "Dos")), record("p3", bad)])
+    out = io.StringIO()
 
     with pytest.raises(ImportRunError, match="batch 2") as caught:
-        run_import(db, adapter, ORDER, batch_size=2, provenance=recorder, out=io.StringIO())
+        run_import(db, adapter, ORDER, batch_size=2, provenance=recorder, out=out)
 
     assert _count(db, Parent) == 2  # batch 1 was committed; batch 2 rolled back
     assert caught.value.report.tables["import_parent"].inserted == 2
-    kind, (run_id, _, error, in_tx) = recorder.calls[-1]
-    assert (kind, run_id, in_tx) == ("finish", 7, True)
-    assert error is caught.value.__cause__
+    # The run's start and finish committed on their own; the failed batch's record rolled back with it.
+    assert _provenance_rows(db) == {"run": "failed", "batch:p1,p2": "recorded"}
+    assert recorder.calls[-1][1][2] is caught.value.__cause__
+    assert "import_parent" in out.getvalue()  # the partial report is printed too
+
+
+def test_an_adapter_that_fails_while_reading_is_a_recorded_failure(db: DatabaseService) -> None:
+    recorder = FakeRecorder()
+    adapter = ExplodingAdapter([record("p1", parent("p1", "Uno")), record("p2", parent("p2", "Dos"))], good=2)
+
+    with pytest.raises(ImportRunError, match=r"batch 2.*end of file") as caught:
+        run_import(db, adapter, ORDER, batch_size=2, provenance=recorder, out=io.StringIO())
+
+    assert isinstance(caught.value.__cause__, OSError)
+    assert caught.value.report.tables["import_parent"].inserted == 2
+    assert _provenance_rows(db)["run"] == "failed"
+
+
+def test_a_failure_to_record_the_finish_keeps_the_original_error(db: DatabaseService) -> None:
+    recorder = FakeRecorder(fail_on_finish=True)
+    bad = parent("p1", "Uno")
+    bad.name = None  # type: ignore[assignment]  # NOT NULL
+
+    with pytest.raises(ImportRunError, match="batch 1") as caught:
+        run_import(db, FakeAdapter([record("p1", bad)]), ORDER, provenance=recorder, out=io.StringIO())
+
+    assert any("provenance is down" in note for note in caught.value.__notes__)
+
+
+def test_a_failure_to_record_a_successful_finish_is_an_import_error(db: DatabaseService) -> None:
+    with pytest.raises(ImportRunError, match="finish") as caught:
+        run_import(db, _source(), ORDER, provenance=FakeRecorder(fail_on_finish=True), out=io.StringIO())
+
+    assert caught.value.report.tables["import_parent"].inserted == 3
+
+
+def test_a_failing_dry_run_writes_nothing(db: DatabaseService) -> None:
+    bad = parent("p3", "Tres")
+    bad.name = None  # type: ignore[assignment]  # NOT NULL
+    adapter = FakeAdapter([record("p1", parent("p1", "Uno")), record("p3", bad)])
+
+    with pytest.raises(ImportRunError, match="batch 2"):
+        run_import(db, adapter, ORDER, batch_size=1, dry_run=True, out=io.StringIO())
+
+    assert _count(db, Parent) == 0
+
+
+def test_records_sharing_a_parent_in_one_batch_load_it_once(db: DatabaseService) -> None:
+    """Two expedientes in one comuna both carry the comuna row: the batch must not fail on it."""
+    shared = [
+        record("c1", parent("shared", "Santiago"), child("shared", "a")),
+        record("c2", parent("shared", "Santiago"), child("shared", "b")),
+    ]
+
+    report = run_import(db, FakeAdapter(shared), ORDER, batch_size=10, out=io.StringIO())
+
+    assert report.tables["import_parent"] == TableCounts(inserted=1, duplicates=1)
+    assert report.tables["import_child"] == TableCounts(inserted=2)
+    assert _count(db, Parent) == 1
+
+
+def test_the_last_of_two_rows_with_one_key_wins(db: DatabaseService) -> None:
+    rows = [record("a", parent("k", "first")), record("b", parent("k", "second"))]
+
+    run_import(db, FakeAdapter(rows), ORDER, out=io.StringIO())
+
+    with db.read() as s:
+        assert s.scalars(select(col(Parent.name))).one() == "second"
 
 
 def test_a_row_with_no_repository_is_refused_before_anything_is_written(db: DatabaseService) -> None:

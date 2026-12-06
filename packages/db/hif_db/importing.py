@@ -16,11 +16,15 @@ Transactions:
   written, and provenance is not told.
 
 Re-running an unchanged source is a no-op: every row counts as unchanged.
+
+Rows that repeat a natural key within one batch are merged, the last one winning, and counted as
+duplicates. A row whose parent comes only in a later batch is dropped by ``resolve`` (rejected): an
+adapter keeps every parent a record's rows need in that record, or loads the parents first.
 """
 
 import sys
 from collections import defaultdict
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from itertools import batched
 from typing import Any, Protocol, TextIO, override, runtime_checkable
@@ -90,6 +94,8 @@ class TableCounts:
     updated: int = 0
     unchanged: int = 0
     rejected: int = 0
+    # Rows that repeated a natural key already seen in the same batch: merged, the last one wins.
+    duplicates: int = 0
 
     def __add__(self, other: "TableCounts") -> "TableCounts":
         return TableCounts(
@@ -97,6 +103,7 @@ class TableCounts:
             self.updated + other.updated,
             self.unchanged + other.unchanged,
             self.rejected + other.rejected,
+            self.duplicates + other.duplicates,
         )
 
 
@@ -111,15 +118,18 @@ class ImportReport:
             self.tables[name] = self.tables.get(name, TableCounts()) + c
 
     def totals(self) -> tuple[int, int, int, int]:
+        """Inserted, updated, unchanged and rejected rows over every table."""
         total = sum(self.tables.values(), TableCounts())
         return total.inserted, total.updated, total.unchanged, total.rejected
 
     def render(self) -> str:
         title = f"import {self.source}" + (" (dry run: nothing written)" if self.dry_run else "")
         width = max([len(name) for name in self.tables] + [len("table")])
-        lines = [title, f"{'table':<{width}}  {'inserted':>9} {'updated':>9} {'unchanged':>9} {'rejected':>9}"]
+        heads = ("inserted", "updated", "unchanged", "rejected", "duplicates")
+        lines = [title, f"{'table':<{width}}  " + " ".join(f"{h:>10}" for h in heads)]
         for name, c in self.tables.items():
-            lines.append(f"{name:<{width}}  {c.inserted:>9} {c.updated:>9} {c.unchanged:>9} {c.rejected:>9}")
+            values = (c.inserted, c.updated, c.unchanged, c.rejected, c.duplicates)
+            lines.append(f"{name:<{width}}  " + " ".join(f"{v:>10}" for v in values))
         return "\n".join(lines) + "\n"
 
 
@@ -132,6 +142,7 @@ class ImportRunError(RuntimeError):
 
 
 Repositories = Sequence[type[BaseRepository[Any]]]
+Batch = tuple[SourceRecord, ...]
 
 
 def run_import(
@@ -144,66 +155,92 @@ def run_import(
     provenance: ProvenanceRecorder | None = None,
     out: TextIO = sys.stdout,
 ) -> ImportReport:
-    """Load every record of ``adapter``, upserting rows table by table in ``order`` (parents first)."""
+    """Load every record of ``adapter``, upserting rows table by table in ``order`` (parents first).
+
+    The report is printed to ``out`` whether the run succeeds or stops.
+    """
     if batch_size < 1:
         raise ValueError(f"batch_size must be at least 1, got {batch_size}")
     report = ImportReport(
         adapter.data_source_slug, dry_run, {repo.model.__tablename__: TableCounts() for repo in order}
     )
-    batches = enumerate(batched(adapter.records(), batch_size), start=1)
-    if dry_run:
-        _dry_run(db, adapter, order=order, batches=batches, report=report)
-    else:
-        _real_run(db, adapter, order=order, batches=batches, report=report, provenance=provenance or NoProvenance())
-    out.write(report.render())
+    try:
+        if dry_run:
+            _dry_run(db, adapter, order=order, batch_size=batch_size, report=report)
+        else:
+            run = _Run(db, adapter, order, batch_size, report, provenance or NoProvenance())
+            run.execute()
+    finally:
+        out.write(report.render())
     return report
 
 
+def _drive(adapter: Adapter, batch_size: int, report: ImportReport, load: Callable[[Batch], None]) -> None:
+    """Feed ``load`` one batch at a time. Any failure, including the adapter's own while it reads its
+    source, stops the run as an ``ImportRunError`` naming the batch."""
+    number = 0
+    batches: Iterator[Batch] | None = None
+    while True:
+        number += 1
+        try:
+            if batches is None:
+                batches = batched(adapter.records(), batch_size)
+            batch = next(batches, None)
+            if batch is None:
+                return
+            load(batch)
+        except Exception as exc:
+            raise ImportRunError(f"import {adapter.data_source_slug}: batch {number} failed: {exc}", report) from exc
+
+
 def _dry_run(
-    db: DatabaseService,
-    adapter: Adapter,
-    *,
-    order: Repositories,
-    batches: Iterator[tuple[int, tuple[SourceRecord, ...]]],
-    report: ImportReport,
+    db: DatabaseService, adapter: Adapter, *, order: Repositories, batch_size: int, report: ImportReport
 ) -> None:
     with db.session() as session:
         try:
-            for number, batch in batches:
-                try:
-                    report.add(_load_batch(session, adapter, order, batch))
-                except Exception as exc:
-                    raise _failed(adapter, number, exc, report) from exc
+            _drive(adapter, batch_size, report, lambda batch: report.add(_load_batch(session, adapter, order, batch)))
         finally:
             session.rollback()
 
 
-def _real_run(
-    db: DatabaseService,
-    adapter: Adapter,
-    *,
-    order: Repositories,
-    batches: Iterator[tuple[int, tuple[SourceRecord, ...]]],
-    report: ImportReport,
-    provenance: ProvenanceRecorder,
-) -> None:
-    with db.transaction() as session:
-        run_id = provenance.start_run(session, adapter.data_source_slug, adapter.version)
-    try:
-        for number, batch in batches:
+@dataclass
+class _Run:
+    db: DatabaseService
+    adapter: Adapter
+    order: Repositories
+    batch_size: int
+    report: ImportReport
+    provenance: ProvenanceRecorder
+    run_id: Any = None
+
+    def execute(self) -> None:
+        with self.db.transaction() as session:
+            self.run_id = self.provenance.start_run(session, self.adapter.data_source_slug, self.adapter.version)
+        try:
+            _drive(self.adapter, self.batch_size, self.report, self._load)
+        except ImportRunError as stopped:
             try:
-                with db.transaction() as session:
-                    counts = _load_batch(session, adapter, order, batch)
-                    provenance.record(session, run_id, batch)
-            except Exception as exc:
-                raise _failed(adapter, number, exc, report) from exc
-            report.add(counts)  # only once the batch has committed
-    except ImportRunError as stopped:
-        with db.transaction() as session:
-            provenance.finish_run(session, run_id, report, stopped.__cause__)
-        raise
-    with db.transaction() as session:
-        provenance.finish_run(session, run_id, report, None)
+                self._finish(stopped.__cause__)
+            except Exception as finish_error:  # noqa: BLE001  # the import's own error must win; this one goes in a note
+                stopped.add_note(f"recording the failed run also failed: {finish_error!r}")
+            raise
+        try:
+            self._finish(None)
+        except Exception as exc:
+            slug = self.adapter.data_source_slug
+            raise ImportRunError(
+                f"import {slug}: every batch loaded, but recording the run's finish failed: {exc}", self.report
+            ) from exc
+
+    def _load(self, batch: Batch) -> None:
+        with self.db.transaction() as session:
+            counts = _load_batch(session, self.adapter, self.order, batch)
+            self.provenance.record(session, self.run_id, batch)
+        self.report.add(counts)  # only once the batch has committed
+
+    def _finish(self, error: BaseException | None) -> None:
+        with self.db.transaction() as session:
+            self.provenance.finish_run(session, self.run_id, self.report, error)
 
 
 def _load_batch(
@@ -221,13 +258,26 @@ def _load_batch(
         rows = by_model.get(repo.model, [])
         if not rows:
             continue
-        kept = adapter.resolve(repo.model, rows, session) if isinstance(adapter, Resolver) else rows
-        result = repo(session).upsert_many(kept)
+        unique = _last_per_key(repo, rows)
+        kept = adapter.resolve(repo.model, unique, session) if isinstance(adapter, Resolver) else unique
+        resolved = _last_per_key(repo, kept)  # resolving can make two rows' keys equal
+        result = repo(session).upsert_many(resolved)
         counts[repo.model.__tablename__] = TableCounts(
-            result.inserted, result.updated, result.unchanged, rejected=len(rows) - len(kept)
+            result.inserted,
+            result.updated,
+            result.unchanged,
+            rejected=len(unique) - len(kept),
+            duplicates=(len(rows) - len(unique)) + (len(kept) - len(resolved)),
         )
     return counts
 
 
-def _failed(adapter: Adapter, number: int, exc: Exception, report: ImportReport) -> ImportRunError:
-    return ImportRunError(f"import {adapter.data_source_slug}: batch {number} failed: {exc}", report)
+def _last_per_key(repo: type[BaseRepository[Any]], rows: list[SQLModel]) -> list[SQLModel]:
+    """One row per natural key, the last one given; in first-seen order. Two records often carry the
+    same shared row (the comuna both expedientes sit in), and a statement cannot write a key twice."""
+    if not repo.natural_key:
+        return rows
+    by_key: dict[tuple[Any, ...], SQLModel] = {}
+    for row in rows:
+        by_key[tuple(getattr(row, name) for name in repo.natural_key)] = row
+    return list(by_key.values())

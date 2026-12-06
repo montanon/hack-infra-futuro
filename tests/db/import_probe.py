@@ -15,7 +15,7 @@ from sqlmodel import Field, SQLModel, col
 
 from hif_db.importing import ImportReport, SourceRecord
 from hif_db.repository import BaseRepository
-from tests.db.probe import ProbeBase
+from tests.db.probe import ProbeBase, UnhashedProbe
 
 
 def sha(*parts: object) -> str:
@@ -91,19 +91,39 @@ class FakeAdapter:
 
 @dataclass
 class FakeRecorder:
-    """Records what the runner tells provenance, in order."""
+    """Records what the runner tells provenance, and writes it to the unhashed probe table, so a test
+    can see which of those writes were committed (each in its own transaction, or with its batch)."""
 
     calls: list[tuple[str, Any]] = field(default_factory=list)
+    fail_on_finish: bool = False
 
     def start_run(self, session: Session, slug: str, version: str) -> int:
-        self.calls.append(("start", (slug, version, session.in_transaction())))
+        self.calls.append(("start", (slug, version)))
+        session.add(UnhashedProbe(source_ref="run", name="started"))
         return 7
 
     def record(self, session: Session, run_id: int, records: Sequence[SourceRecord]) -> None:
-        self.calls.append(("record", (run_id, [r.source_ref for r in records], session.in_transaction())))
+        refs = [r.source_ref for r in records]
+        self.calls.append(("record", (run_id, refs)))
+        session.add(UnhashedProbe(source_ref="batch:" + ",".join(refs), name="recorded"))
 
     def finish_run(self, session: Session, run_id: int, report: ImportReport, error: BaseException | None) -> None:
-        self.calls.append(("finish", (run_id, report.totals(), error, session.in_transaction())))
+        self.calls.append(("finish", (run_id, report.totals(), error)))
+        if self.fail_on_finish:
+            raise RuntimeError("provenance is down")
+        run = session.scalars(select(UnhashedProbe).where(col(UnhashedProbe.source_ref) == "run")).one()
+        run.name = "failed" if error else "ok"
+
+
+@dataclass
+class ExplodingAdapter(FakeAdapter):
+    """Raises while iterating, after ``good`` records: a file that turns out to be truncated."""
+
+    good: int = 0
+
+    def records(self) -> Iterable[SourceRecord]:
+        yield from self.records_[: self.good]
+        raise OSError("unexpected end of file")
 
 
 def record(ref: str, *rows: SQLModel) -> SourceRecord:
