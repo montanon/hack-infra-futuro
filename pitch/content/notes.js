@@ -186,28 +186,22 @@ Pitch.data.notes = {
     },
     "savings": {
       "title_es": "¿Cuánto más eficiente?",
-      "slotMs": 18000,
+      "slotMs": 14000,
       "notes_es": [
-        "¿Cuánto ahorra? El retraso cuesta casi tres mil millones al año, y dos de cada tres días se espera al titular.",
-        "Una revisión antes de ingresar ahorra unos doscientos sesenta millones al año.",
-        "Revisando en cada ronda, hasta seiscientos ochenta."
+        "¿Cuánto puede ahorrar Chile? Con una revisión antes de ingresar, unos doscientos sesenta millones de dólares al año.",
+        "Revisando en cada ronda, hasta seiscientos ochenta millones."
       ],
       "copy_es": {
-        "subtitle_es": "Cómo calculamos el ahorro anual, con datos públicos",
+        "subtitle_es": "Ahorro anual estimado si Territoria evita parte de la espera",
         "tag_es": "estimación",
         "foot_es": "Estimación propia con datos públicos, no una promesa: si ninguna ronda desaparece, el ahorro es 0. Un piloto permitiría medirlo.",
-        "cost_k_es": "Costo del retraso, cada año",
-        "sigma_k_es": "Del tiempo en evaluación, se espera al titular",
-        "lost_k_es": "Se pierde esperando al titular",
-        "per_year_es": "al año",
-        "if_es": "Si Territoria evita parte de esa espera:",
-        "q_es": "de la espera que se evita (estimación propia, a partir de expedientes reales)"
+        "per_year_es": "al año"
       },
       "section_es": "La solución"
     },
     "demo": {
       "title_es": "La plataforma hoy",
-      "slotMs": 43000,
+      "slotMs": 37000,
       "notes_es": [
         "Y no es una maqueta: es Territoria, con los treinta mil proyectos reales del SEIA. Se los muestro en vivo."
       ],
@@ -243,6 +237,20 @@ Pitch.data.notes = {
         "title_note_es": "Capturas de la aplicación real"
       },
       "section_es": "La solución"
+    },
+    "platform": {
+      "title_es": "Qué hace Territoria",
+      "slotMs": 10000,
+      "section_es": "La solución",
+      "notes_es": [
+        "PENDIENTE: el equipo está armando esta diapo (qué hace Territoria como plataforma)."
+      ],
+      "copy_es": {
+        "subtitle_es": "La plataforma, paso a paso",
+        "tag_es": "pendiente",
+        "todo_es": "Diapo en construcción",
+        "todo_sub_es": "Aquí irá qué hace Territoria como plataforma. El equipo lo está definiendo."
+      }
     },
     "close": {
       "title_es": "Cierre",

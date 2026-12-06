@@ -10,10 +10,10 @@ Si cambias una frase aquí, cámbiala también allá y corre `node tools/check-t
 | **Gancho** | Una pregunta y un personaje: Dominga, 13 años esperando | 0:00 – 0:19 |
 | **Problema** | No es la excepción: más de 2 años en vez de 6 meses, hasta US$ 8 M perdidos cada día, 40.000 empleos esperando. ¿Por qué? El expediente va y viene | 0:19 – 1:15 |
 | **Giro** | La oportunidad: casi US$ 100.000 M esperando. "Imaginen que el expediente no tuviera que ir y venir…" | 1:15 – 1:29 |
-| **Solución** | Territoria: un solo expediente y un agente que revisa antes de cada envío. Ahorro: hasta US$ 680 M al año. Y funciona: demo en vivo | 1:29 – 2:50 |
+| **Solución** | Territoria: un solo expediente y un agente que revisa antes de cada envío. Ahorro: hasta US$ 680 M al año. Y funciona: demo en vivo. Qué hace la plataforma (pendiente) | 1:29 – 2:50 |
 | **Cierre** | Volvemos a Dominga: "el próximo proyecto no tiene por qué" | 2:50 – 3:00 |
 
-La narración dura unos **2:26** a ritmo tranquilo. El resto del tiempo es para la **demo en vivo** (unos 35 s).
+La narración dura unos **2:26** a ritmo tranquilo. El resto del tiempo es para la **demo en vivo** (unos 30 s).
 
 ## Cómo responde a la rúbrica
 
@@ -108,32 +108,35 @@ Hoy cada uno trabaja con su propia versión, y el expediente va y viene.
 > Un clic por tarea del agente.
 
 
-### 8. ¿Cuánto más eficiente? · La solución · 18 s (de 1:49 a 2:07)
+### 8. ¿Cuánto más eficiente? · La solución · 14 s (de 1:49 a 2:03)
 *Rúbrica: Impacto*
 
-¿Cuánto ahorra? El retraso cuesta casi tres mil millones al año, y dos de cada tres días se espera al titular.
+¿Cuánto puede ahorrar Chile? Con una revisión antes de ingresar, unos doscientos sesenta millones de dólares al año.
 
-**[→ clic]** Una revisión antes de ingresar ahorra unos doscientos sesenta millones al año.
+**[→ clic]** Revisando en cada ronda, hasta seiscientos ochenta millones.
 
-**[→ clic]** Revisando en cada ronda, hasta seiscientos ochenta.
+> Solo los resultados en pantalla. Si preguntan cómo se calcula, la respuesta está en "Preguntas probables".
 
-
-### 9. La plataforma hoy · La solución, en vivo · 43 s (de 2:07 a 2:50)
+### 9. La plataforma hoy · La solución, en vivo · 37 s (de 2:03 a 2:40)
 *Rúbrica: Funcionalidad + Complejidad técnica*
 
 Y no es una maqueta: es Territoria, con los treinta mil proyectos reales del SEIA. Se los muestro en vivo.
 
-> Haz clic en la pantalla del muro y cambia a la app. Tienes unos 35 s de demo en vivo.
+> Haz clic en la pantalla del muro y cambia a la app. Tienes unos 30 s de demo en vivo.
 
+### 10. Qué hace Territoria · La solución · 10 s (de 2:40 a 2:50)
+*Rúbrica: Creatividad*
 
-### 10. Cierre · Cierre: volvemos a Dominga · 10 s (de 2:50 a 3:00)
+**PENDIENTE:** el equipo está armando esta diapo (qué hace Territoria como plataforma). Cuando esté, escribe aquí lo que dirás.
+
+### 11. Cierre · Cierre: volvemos a Dominga · 10 s (de 2:50 a 3:00)
 *Rúbrica: Todo*
 
 Dominga lleva trece años esperando, y no es la única. Con Territoria, el próximo proyecto no tiene por qué. Hagámoslo juntos.
 
 > Las pilas de hojas crecen: cada hoja es un año en el SEIA. Mientras suben, di "y no es la única". Termina y quédate en silencio un segundo.
 
-## La demo en vivo (después del muro de capturas, ~35 s)
+## La demo en vivo (después del muro de capturas, ~30 s)
 
 Ten la app abierta en otra pestaña **antes** de empezar. Recorrido sugerido:
 
@@ -149,6 +152,7 @@ Si algo falla, no te detengas: el muro ya mostró la app real. Di "esto es lo qu
 | Pregunta | Respuesta corta |
 |---|---|
 | ¿De dónde salen los 8 millones al día? | La USS calcula que los retrasos costaron casi US$ 3.000 M en 2025. Dividido en 365 días, son unos US$ 8 M diarios. |
+| ¿Cómo calculan el ahorro? | El retraso cuesta US$ 2.960 M al año (USS). Dos de cada tres días se espera a la empresa: ≈ US$ 2.010 M. Si una revisión antes de ingresar evita el 13 % de esa espera, son ≈ US$ 260 M; si se revisa también antes de cada adenda (34 %), ≈ US$ 680 M. |
 | ¿De dónde sale el 13 %? | Revisamos observaciones reales de dos expedientes y marcamos las que una revisión previa habría anticipado. Es una estimación propia; un piloto lo mediría. |
 | ¿Qué tiene de nuevo? Ya existe el e-SEIA | El e-SEIA guarda documentos. Territoria pone a todos sobre un mismo expediente y revisa *antes* de enviar, para evitar rondas. |
 | ¿El agente reemplaza al evaluador? | No. Ayuda a preparar mejor el expediente; la decisión sigue siendo del SEA. |
