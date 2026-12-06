@@ -31,7 +31,7 @@ Cada salida la puntúa una sesión evaluadora nueva, que no edita el agente. La 
 | Iteración 3 | Velum inkling-2-mini, Chat Completions | 1 | falló | — | — | — | — | — | 875 s | — |
 | Entrada completa | GPT-6 Luna, Responses, medium | 2 | 62,5 | 0,250 | 0,222 | 0,386 | 0,502 | 0,047 | 64 s | US$ 0,06 |
 | Sin duplicados | GPT-6 Luna, Responses, medium | 4 | 58 | **0,279** | **0,235** | **0,431** | **0,565** | **0,023** | 50 s | US$ 0,03 |
-| Sin duplicados + chequeos + consenso de 3 + verificación | GPT-6 Luna, Responses, medium | 2 | 64,5 | *pendiente* | *pendiente* | *pendiente* | *pendiente* | *pendiente* | 112 s | US$ 0,05 |
+| Sin duplicados + chequeos + consenso de 3 + verificación | GPT-6 Luna, Responses, medium | 2 | 64,5 | 0,308 | 0,160 | 0,333 | 0,397 | 0,201 | 112 s | US$ 0,05 |
 
 La iteración 3 falló porque el modelo respondió tres veces en texto plano, en vez de la salida
 estructurada.
@@ -46,8 +46,8 @@ Por corrida:
 | luna-dedupe-2 | d650994 | 72 | 0,385 | 0,289 | 0,381 | 0,588 | 0,056 | 225.775 |
 | luna-dedupe-3 | 5877a77 | 54 | 0,192 | 0,196 | 0,444 | 0,471 | 0,019 | 225.775 |
 | luna-dedupe-4 | 5877a77 | 61 | 0,269 | 0,247 | 0,400 | 0,543 | 0,016 | 225.775 |
-| luna-all-1 | b70e5fb | 66 | *pendiente* | | | | | 930.009 (707.598 en caché), 4 requests |
-| luna-all-2 | b70e5fb | 63 | *pendiente* | | | | | 929.237 (463.904 en caché), 4 requests |
+| luna-all-1 | b70e5fb | 66 | 0,269 | 0,165 | 0,318 | 0,372 | 0,227 | 930.009 (707.598 en caché), 4 requests |
+| luna-all-2 | b70e5fb | 63 | 0,346 | 0,155 | 0,348 | 0,421 | 0,175 | 929.237 (463.904 en caché), 4 requests |
 
 Notas:
 - La entrada sin duplicados es idéntica en `d650994` y `5877a77`. El bug que corrigió `5877a77` no
@@ -73,19 +73,23 @@ Notas:
    de 0,192 a 0,385, es decir, de 5 a 10 filas de 26. Cualquier comparación necesita al menos 2
    corridas por variante.
 4. **El recall detectable sigue siendo el punto débil**, con 7 de 26 filas en promedio.
-5. **Combinación completa:**
-   - el consenso de 3 entrega entre 40 y 49 observaciones por corrida, que se agrupan en 81 a 88
-     grupos, de los que se conservan 66 a 71;
-   - la verificación descarta 3 a 5 observaciones;
-   - los chequeos encuentran 29 de 30 ítems de la norma presentes;
-   - una corrida tarda unos 2 minutos y usa ~960k tokens, bajo el tope de 3M.
-   - **Riesgo:** más de la mitad de lo conservado entra solo por "confianza alta" en una sola
-     corrida (38 de 71 y 23 de 66), así que el consenso filtra poco. Está en revisión.
+5. **La combinación completa no mejora; empeora la calidad.** Promedio de 2 corridas frente a la entrada sin duplicados:
+   - el recall detectable sube un poco, de 0,279 a 0,308 (unas 0,8 filas), dentro del ruido entre corridas;
+   - el recall de juicio experto baja de 0,235 a 0,160;
+   - la precisión formal baja de 0,431 a 0,333;
+   - la precisión de aclaraciones baja de 0,565 a 0,397;
+   - la repetición sube de 0,023 a 0,201.
+
+   Causas, confirmadas por la revisión de código:
+   - **El consenso termina siendo una unión.** El 94 % de las observaciones vienen marcadas con confianza alta, y eso basta para conservarlas aunque aparezcan en una sola corrida.
+   - **Las paráfrasis sobreviven.** El umbral de similitud de texto (0,4) no agrupa las observaciones que dicen lo mismo con otras palabras, y quedan como repeticiones.
+   - **La verificación descarta observaciones correctas.** De las 5 que descartó en las dos corridas, 4 calzaban con el gold. En `luna-all-2` una de ellas era una fila que ninguna otra observación cubría. El verificador juzga más que "si cita algo que existe".
+   - **Los chequeos de la norma no suman.** De 30 ítems, 29 aparecen como presentes en ST5.
+
+   Una corrida tarda unos 2 minutos y usa ~960k tokens, bajo el tope de 3M.
 
 ## Pendiente
-- Los puntajes de `luna-all-1` y `luna-all-2`, y cuántas de las observaciones que descartó la
-  verificación eran correctas.
-- La revisión de código de los chequeos, el consenso y la verificación.
+- Corregir el consenso (exigir acuerdo real, sin el atajo por confianza, y agrupar paráfrasis) y acotar el verificador a comprobar las citas, para luego medir de nuevo. Mientras tanto, la mejor configuración es **sin duplicados, en una sola llamada**.
 - Un caso de test limpio, para reportar un resultado real (plan v3, F3).
 - La meta y la regla de corte, que aún no se fijan.
 - Alinear la salida con S6, ya en `dev`:
