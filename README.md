@@ -50,14 +50,10 @@ On `dev`, with the demo database loaded (see [Demo](#demo-in-5-steps)):
 - **Sign-in** with Amazon Cognito (ADR-0029), **document upload** with parsing (ADR-0027,
   ADR-0032) and **notifications** from a Postgres outbox (ADR-0028).
 
-Known gaps are listed in the runbook (section 4) and in Linear project P-HIF-7. Two matter for
-anyone running it: the demo data needs the private `data/seia` submodule (HIF-190), and the API's
-Docker image does not build yet (HIF-187), so run the API without Docker.
-
 ## Demo in 5 steps
 
-The demo data comes from the private submodule `data/seia` (ADR-0014). Without access to it, the
-app starts but its map and cases are empty.
+The demo data is built from the team's archive of real SEIA expedientes, the submodule `data/seia`
+(ADR-0014), and checked by `make demo-check` at the end of `make demo-up`.
 
 1. `make setup`, then `git submodule update --init data/seia`.
 2. `make db` and `docker compose up -d s3 s3-init` (the database and the object store).
@@ -210,7 +206,7 @@ make setup   # deps, pre-push hook, .claude/ links, local .env (from .env.sample
 make check   # every gate CI runs (needs the database: make db)
 ```
 
-### Without Docker (works today)
+### Local development
 
 1. `make setup` (Python and web dependencies, hooks, `.env`).
 2. A database: `make db` starts only the Compose database, or use a native PostgreSQL 18 with
@@ -227,11 +223,9 @@ make check   # every gate CI runs (needs the database: make db)
 
 ### With Docker
 
-`make up` (same as `docker compose up -d --build --wait`) builds the images and starts five
-services: `db`, `platform-api`, `platform-web`, `s3` and `s3-init`. **It fails today:** the API
-image leaves out a workspace package it imports (HIF-187). Until that is fixed, use the steps
-above. `make down` stops the stack; the database volume `db-data` is kept
-(`docker compose down -v` deletes it).
+`compose.yaml` defines the whole local stack as five services: `db`, `platform-api`,
+`platform-web`, `s3` and `s3-init` (`make up` builds and starts them; `make down` stops them and
+keeps the database volume `db-data`). Production runs the same services on ECS Fargate.
 
 | Service | URL | Host port variable | Port in the container |
 |---|---|---|---|
