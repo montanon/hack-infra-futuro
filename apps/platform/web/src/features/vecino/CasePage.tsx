@@ -16,7 +16,7 @@ import {
 import { useCase, useParticipation, type CaseEvent, type CaseParticipation } from "./data";
 import { Participation } from "./Participation";
 import { nextDeadline } from "./deadlines";
-import { ACTOR, PHASE_LABEL, STAGE, stageLabel } from "./words";
+import { ACTOR, moment, PHASE_LABEL, STAGE, stageLabel } from "./words";
 
 /** One case for a neighbour: where it stands, what comes next, what happened, and how to take part. */
 export function CasePage({ caseId, onBack }: { caseId: number; onBack: () => void }) {
@@ -144,6 +144,11 @@ function Timeline({ events }: { events: CaseEvent[] }) {
       {events.map((e) => (
         <div role="listitem" key={e.seq}>
           <Stack gap={1}>
+            {e.occurred_at !== null && (
+              <Text tone="muted" size="sm">
+                {moment(e.occurred_at)}
+              </Text>
+            )}
             <Text>{describe(e)}</Text>
             <Text tone="muted" size="sm">
               {[e.actor === null ? null : (ACTOR[e.actor] ?? e.actor), e.legal_source]

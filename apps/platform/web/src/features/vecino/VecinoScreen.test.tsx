@@ -26,6 +26,7 @@ const STEP: Case["history"][number] = {
   inferred: false,
   kernel_sha256: "a".repeat(64),
   recorded_at: "2026-12-06T04:00:00Z",
+  occurred_at: "2023-10-31T15:00:00Z",
 };
 
 const CASE: Case = {
@@ -194,6 +195,7 @@ describe("a case for a neighbour", () => {
     const timeline = screen.getByRole("list", { name: "Historia del proyecto" });
     expect(within(timeline).getByText("En evaluación ambiental")).toBeInTheDocument();
     expect(within(timeline).getByText("SEA · RSEIA art. 31")).toBeInTheDocument();
+    expect(within(timeline).getByText("31 oct 2023")).toBeInTheDocument();
   });
 
   it("marks a simulation and shows an assumption row's legal source", async () => {
