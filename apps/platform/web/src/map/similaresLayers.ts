@@ -22,7 +22,7 @@ import { MapLibreOverlay } from "@deck.gl/maplibre";
 import type { Map as MaplibreMap } from "maplibre-gl";
 
 import type { Similar } from "@/api/client";
-import { POINT_RADIUS_PIXELS } from "@/map/projectLayers";
+import { MAX_POINT_RADIUS_PIXELS } from "@/map/projectLayers";
 
 export const SIMILARES_LINES_LAYER_ID = "similares-consulta-lines";
 export const SIMILARES_MARKERS_LAYER_ID = "similares-consulta-markers";
@@ -130,7 +130,7 @@ export function createSimilaresLayers(
       filled: false,
       stroked: true,
       getPosition: (m) => m.position,
-      getRadius: POINT_RADIUS_PIXELS + RING_GAP_PIXELS,
+      getRadius: MAX_POINT_RADIUS_PIXELS + RING_GAP_PIXELS,
       getLineWidth: (m) => (isFull(m) ? FULL_RING_WIDTH : MUTED_RING_WIDTH),
       getLineColor: (m) => (isFull(m) ? FULL_COLOR : MUTED_COLOR),
     }),
