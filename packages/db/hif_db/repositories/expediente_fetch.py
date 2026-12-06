@@ -35,7 +35,13 @@ class ExpedienteFetchRepository:
             update(ExpedienteFetch)
             .where(col(ExpedienteFetch.seia_id) == seia_id, col(ExpedienteFetch.status).in_(("failed", "blocked")))
             .values(
-                status="pending", error=None, documents_done=0, documents_total=None, started_at=None, finished_at=None
+                status="pending",
+                error=None,
+                documents_done=0,
+                documents_total=None,
+                requested_at=func.now(),
+                started_at=None,
+                finished_at=None,
             )
             .execution_options(synchronize_session=False)
         )

@@ -4,7 +4,7 @@ expediente without a committed artifact simply has no pack, and the ficha says s
 """
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy.orm import Session
 
@@ -86,8 +86,22 @@ class FetchState:
     error: str | None
 
 
+STALLED_AFTER = timedelta(minutes=5)
+"""A fetch still ``pending`` this long after it was requested is reported ``stalled`` (HIF-253): no
+worker picked it up. It is only a reported status; the row stays ``pending`` and a worker may still take it."""
+
+
+def _reported_status(row: ExpedienteFetch) -> str:
+    requested = row.requested_at
+    if row.status != "pending" or row.started_at is not None or requested is None:
+        return row.status
+    if requested.tzinfo is None:
+        requested = requested.replace(tzinfo=UTC)
+    return "stalled" if datetime.now(UTC) - requested > STALLED_AFTER else row.status
+
+
 def _state(row: ExpedienteFetch) -> FetchState:
-    return FetchState(row.status, row.documents_total, row.documents_done, row.error)
+    return FetchState(_reported_status(row), row.documents_total, row.documents_done, row.error)
 
 
 def request_if_room(repo: ExpedienteFetchRepository, seia_id: int) -> ExpedienteFetch | None:
