@@ -19,7 +19,7 @@ from platform_api.api.schemas import (
     EnabledEventOut,
     StepRejectedOut,
 )
-from platform_api.services import cases, participation
+from platform_api.services import auth, cases, participation
 from platform_api.services.seia_fsm_gen import Actor, State
 
 router = APIRouter()
@@ -99,6 +99,7 @@ def get_case(case_id: int, session: ReadDep, actor: Actor | None = None) -> Case
     response_model=CaseOut,  # the 409 body is StepRejectedOut, returned as a JSONResponse
     responses={
         **UNAUTHENTICATED,
+        403: {"description": "The caller's role group may not act as this actor"},
         404: {"description": "No such case"},
         409: {
             "model": StepRejectedOut,
@@ -108,7 +109,13 @@ def get_case(case_id: int, session: ReadDep, actor: Actor | None = None) -> Case
 )
 def apply_case_event(case_id: int, payload: CaseEventIn, db: DbDep, caller: CallerDep) -> CaseOut | JSONResponse:
     """Take one kernel step on the case; a retry with the same idempotency key returns the first
-    outcome. A system-only actor (the clock) fails validation (422)."""
+    outcome. A system-only actor (the clock) fails validation (422). The actor must be one the caller's
+    role group allows (403 otherwise; judge review J-08)."""
+    if not auth.may_act_as(caller, payload.actor):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Con tu rol no puedes actuar como «{payload.actor}» en este caso.",
+        )
     try:
         with db.transaction() as session:
             cases.apply_event(

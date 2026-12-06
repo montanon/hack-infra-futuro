@@ -104,7 +104,8 @@ export interface paths {
     /**
      * Apply Case Event
      * @description Take one kernel step on the case; a retry with the same idempotency key returns the first
-     *     outcome. A system-only actor (the clock) fails validation (422).
+     *     outcome. A system-only actor (the clock) fails validation (422). The actor must be one the caller's
+     *     role group allows (403 otherwise; judge review J-08).
      */
     post: operations["applyCaseEvent"];
     delete?: never;
@@ -1681,7 +1682,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description The account has no verified e-mail */
+      /** @description The caller's role group may not act as this actor */
       403: {
         headers: {
           [name: string]: unknown;
