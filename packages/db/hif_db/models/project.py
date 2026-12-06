@@ -3,7 +3,7 @@
 An **expediente** is what e-SEIA records under one ``id_expediente``: its titular, location, typology,
 status as e-SEIA states it. Importers write it, never the kernel. A **project** is the undertaking one
 or more expedientes evaluate (a modification re-enters, a withdrawn DIA is re-filed): a thin group,
-repointed when a link is found. Where a case *is* in the process lives in ``seia_case`` only (§5.5).
+folded into another (never repointed) when a link is found. Where a case *is* in the process lives in ``seia_case`` only (§5.5).
 """
 
 from datetime import date
