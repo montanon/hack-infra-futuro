@@ -131,10 +131,8 @@ export function ChileMap({ onMapReady }: ChileMapProps) {
     }
     mapRef.current = map;
 
-    // Pitch and bearing are already draggable with the right mouse button (or ctrl+drag),
-    // but nothing on screen says so. The compass makes it discoverable: drag it to rotate
-    // and tilt, click it to face north again.
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true, showCompass: true }));
+    // No zoom/compass control: it overlapped "Volar por Chile" in the top-right corner, and the
+    // wheel, pinch and right-drag already zoom, tilt and rotate (HIF-236).
 
     map.on("load", () => {
       try {

@@ -73,13 +73,10 @@ describe("ChileMap", () => {
     expect(pulled.center.lat).toBeGreaterThanOrEqual(-56);
   });
 
-  it("offers a draggable compass, since right-drag to tilt and rotate is invisible", () => {
+  it("adds no zoom or compass control, which would cover the top-right corner", () => {
     render(<ChileMap />);
-    const control = lastMap().controls.at(-1) as { options: Record<string, unknown> } | undefined;
 
-    expect(control).toBeInstanceOf(FakeNavigationControl);
-    // Without `visualizePitch` the compass rotates but does not tilt.
-    expect(control?.options).toMatchObject({ visualizePitch: true, showCompass: true });
+    expect(lastMap().controls.some((c) => c instanceof FakeNavigationControl)).toBe(false);
   });
 
   it("applies terrain, sky and the globe projection, then calls onMapReady", () => {
