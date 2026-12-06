@@ -1,9 +1,10 @@
 """Spatial helpers on BaseRepository, on a geography point column with a GiST index (real PostGIS)."""
 
+import math
 from typing import Any
 
 import pytest
-from sqlalchemy import Select, insert
+from sqlalchemy import Select, func, insert, select
 from sqlalchemy.orm import Session
 from sqlmodel import col
 
@@ -134,8 +135,55 @@ def test_radius_and_box_queries_use_the_gist_index(geo: GeoProbeRepository, sess
     session.execute(insert(GeoProbe), grid)
     session.connection().exec_driver_sql("ANALYZE geo_probe")
 
-    radius_plan = _plan(session, geo.within_radius_stmt(*PLAZA, radius_m=1_000, limit=10))
+    surveyed = [col(GeoProbe.quality) == "surveyed"]  # Q1 filters on location quality too
+    radius_plan = _plan(session, geo.within_radius_stmt(*PLAZA, radius_m=1_000, limit=10, where=surveyed))
     box_plan = _plan(session, geo.in_bbox_stmt(west=lon, south=lat, east=lon + 0.05, north=lat + 0.05, limit=10))
 
     assert "idx_geo_probe_location" in radius_plan, radius_plan
     assert "idx_geo_probe_location" in box_plan, box_plan
+
+
+def test_within_radius_order_matches_the_reported_distance(geo: GeoProbeRepository, session: Session) -> None:
+    """Order and distance use one metric (the spheroid), so the list is monotonic even for near ties
+    in different directions, where a sphere-based <-> order and the spheroid distance disagree."""
+    lon, lat = PLAZA
+    ring = [
+        {"name": f"r{k}", "quality": "surveyed", "location": f"SRID=4326;POINT({lon + dx} {lat + dy})"}
+        for k, (dx, dy) in enumerate(
+            (0.03 * math.cos(t / 40 * math.pi) * scale, 0.025 * math.sin(t / 40 * math.pi) * scale)
+            for t in range(80)
+            for scale in (0.999, 1.0, 1.001)
+        )
+    ]
+    session.execute(insert(GeoProbe), ring)
+
+    distances = [d for _, d in geo.within_radius(lon, lat, radius_m=5_000, limit=1_000)]
+
+    assert len(distances) > 200
+    assert distances == sorted(distances)
+
+
+@pytest.mark.parametrize("radius", [math.nan, math.inf])
+def test_within_radius_refuses_a_radius_that_is_not_finite(geo: GeoProbeRepository, radius: float) -> None:
+    with pytest.raises(ValueError, match="radius"):
+        geo.within_radius(*PLAZA, radius_m=radius, limit=1)
+
+
+def test_within_radius_refuses_a_point_that_is_not_finite(geo: GeoProbeRepository) -> None:
+    with pytest.raises(ValueError, match="longitude"):
+        geo.within_radius(math.nan, 0.0, radius_m=10, limit=1)
+
+
+def test_in_bbox_refuses_a_box_half_the_world_wide(geo: GeoProbeRepository) -> None:
+    with pytest.raises(ValueError, match="180"):
+        geo.in_bbox(west=-180, south=-10, east=180, north=10, limit=1)
+
+
+def test_the_statements_compose_without_a_limit(geo: GeoProbeRepository, session: Session) -> None:
+    """A slice that groups rows (parts back to features) builds on the statement with no limit."""
+    lon, lat = PLAZA
+    near = geo.within_radius_stmt(lon, lat, radius_m=2_000, limit=None).subquery()
+    box = geo.in_bbox_stmt(west=lon - 1, south=lat - 1, east=lon + 1, north=lat + 1, limit=None).subquery()
+
+    assert session.scalar(select(func.count()).select_from(near)) == 3
+    assert session.scalar(select(func.count()).select_from(box)) == 4
