@@ -46,7 +46,8 @@ class SourceRecordRepository(BaseRepository[SourceRecord]):
         """
         by_run: dict[int, list[SourceRecord]] = defaultdict(list)
         for r in records:
-            by_run[r.last_run_id].append(r)
+            if r.gone_at is None:  # a record passed with gone_at is being marked gone, not seen
+                by_run[r.last_run_id].append(r)
         last_run, gone_at = col(SourceRecord.last_run_id), col(SourceRecord.gone_at)
         for run_id, seen in by_run.items():
             keys = (

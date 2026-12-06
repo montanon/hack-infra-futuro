@@ -22,14 +22,21 @@ class SpatialRepository[ModelT: SQLModel](BaseRepository[ModelT]):
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)
-        if "model" in cls.__dict__ and not isinstance(getattr(cls, "geo_column", None), str):
+        if "model" not in cls.__dict__:
+            return  # an abstract layer; its concrete subclasses are checked
+        # Each table names its own column: an inherited one would query another table's column.
+        column = cls.__dict__.get("geo_column")
+        if not isinstance(column, str):
             raise TypeError(f"{cls.__name__} must name its geography column in geo_column")
+        if column not in cls._table().c:
+            raise TypeError(f"{cls.__name__}.geo_column {column!r} is not a column of {cls.model.__name__}")
 
     def within_radius(
         self, lon: float, lat: float, radius_m: float, *, limit: int, where: Iterable[ColumnElement[bool]] = ()
     ) -> list[tuple[ModelT, float]]:
         """Rows within ``radius_m`` metres of the point, nearest first (ties by id), with their distance in metres."""
-        rows = self.session.execute(self.within_radius_stmt(lon, lat, radius_m, limit=limit, where=where))
+        spatial.check_limit(limit)
+        rows = self.session.execute(self.within_radius_stmt(lon, lat, radius_m, where=where).limit(limit))
         return [(obj, float(distance)) for obj, distance in rows]
 
     def within_radius_stmt(
@@ -38,22 +45,20 @@ class SpatialRepository[ModelT: SQLModel](BaseRepository[ModelT]):
         lat: float,
         radius_m: float,
         *,
-        limit: int | None,
         where: Iterable[ColumnElement[bool]] = (),
     ) -> Select[ModelT, float]:
-        """The query behind ``within_radius``; ``limit=None`` to compose it (group, join) before limiting."""
+        """The query behind ``within_radius``, unlimited, to compose (group, join) before limiting."""
         spatial.check_point(lon, lat)
         spatial.check_positive("radius_m", radius_m)
         geog, here = self._geo(), spatial.point(lon, lat)
         # Order by the distance it reports (the spheroid), not by <-> (a sphere): the two disagree by up
         # to about 0.5%, which would make the list non-monotonic. ST_DWithin still uses the index.
         distance = func.ST_Distance(geog, here)
-        stmt = (
+        return (
             select(self.model, distance.label("distance_m"))
             .where(func.ST_DWithin(geog, here, radius_m), *where)
             .order_by(distance, self._pk())
         )
-        return self._limited(stmt, limit)
 
     def in_bbox(
         self,
@@ -69,7 +74,8 @@ class SpatialRepository[ModelT: SQLModel](BaseRepository[ModelT]):
 
         The result stops at ``limit`` without saying so: ask for one more row than you show to know
         whether the view was cut."""
-        return list(self.session.scalars(self.in_bbox_stmt(west, south, east, north, limit=limit, where=where)))
+        spatial.check_limit(limit)
+        return list(self.session.scalars(self.in_bbox_stmt(west, south, east, north, where=where).limit(limit)))
 
     def in_bbox_stmt(
         self,
@@ -78,22 +84,13 @@ class SpatialRepository[ModelT: SQLModel](BaseRepository[ModelT]):
         east: float,
         north: float,
         *,
-        limit: int | None,
         where: Iterable[ColumnElement[bool]] = (),
     ) -> Select[ModelT]:
-        """The query behind ``in_bbox``; ``limit=None`` to compose it before limiting. The box's edges are
+        """The query behind ``in_bbox``, unlimited, to compose before limiting. The box's edges are
         geodesic (see ``hif_db.spatial``)."""
         spatial.check_box(west, south, east, north)
         area = spatial.box(west, south, east, north)
-        stmt = select(self.model).where(func.ST_Intersects(self._geo(), area), *where).order_by(self._pk())
-        return self._limited(stmt, limit)
-
-    @staticmethod
-    def _limited[S: Select[*tuple[Any, ...]]](stmt: S, limit: int | None) -> S:
-        if limit is None:
-            return stmt
-        spatial.check_limit(limit)
-        return stmt.limit(limit)
+        return select(self.model).where(func.ST_Intersects(self._geo(), area), *where).order_by(self._pk())
 
     def _geo(self) -> Any:
         return self._table().c[self.geo_column]

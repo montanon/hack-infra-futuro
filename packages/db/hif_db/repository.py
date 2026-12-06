@@ -195,10 +195,11 @@ class BaseRepository[ModelT: SQLModel]:
             raise TypeError(f"{type(self).__name__} must set natural_key to use it")
         return self.natural_key
 
-    def _table(self) -> Table:
-        table = getattr(self.model, "__table__", None)
+    @classmethod
+    def _table(cls) -> Table:
+        table = getattr(cls.model, "__table__", None)
         if not isinstance(table, Table):  # pragma: no cover - SQLModel table models always have one
-            raise TypeError(f"{self.model.__name__} is not a table model")
+            raise TypeError(f"{cls.model.__name__} is not a table model")
         return table
 
     def _pk(self) -> Any:

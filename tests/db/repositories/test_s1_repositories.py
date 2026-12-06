@@ -73,16 +73,30 @@ def test_a_record_seen_again_is_no_longer_gone(session: Session) -> None:
     source, r1, r2 = _two_runs(session)
     records = SourceRecordRepository(session)
     records.upsert_many([_record(source, "a", "same", r1, r1)])
-    session.execute(update(SourceRecord).values({col(SourceRecord.gone_at): PAST}))  # a later run missed it
+    marked = {col(SourceRecord.gone_at): PAST, col(SourceRecord.updated_at): PAST}
+    session.execute(update(SourceRecord).values(marked))  # a later run missed it
 
     records.upsert_many([_record(source, "a", "same", r2, r2)])
 
-    assert records.one_by_key(data_source_id=source, source_ref="a").gone_at is None
+    stored = records.one_by_key(data_source_id=source, source_ref="a")
+    assert (stored.gone_at, stored.updated_at) == (None, PAST)  # seen again: bookkeeping, not a change
+
+
+def test_a_record_passed_as_gone_stays_gone(session: Session) -> None:
+    source, r1, r2 = _two_runs(session)
+    records = SourceRecordRepository(session)
+    records.upsert_many([_record(source, "a", "old", r1, r1)])
+    gone = _record(source, "a", "new", r2, r2)
+    gone.gone_at = PAST
+
+    records.upsert_many([gone])
+
+    assert records.one_by_key(data_source_id=source, source_ref="a").gone_at == PAST
 
 
 def test_the_last_run_moves_for_every_record_of_a_national_sized_batch(session: Session) -> None:
-    """More records than one statement can name (two bind parameters a key, at most 65535): the
-    bookkeeping update is split, and no record is left behind."""
+    """More records than an IN list of key pairs could name (two bind parameters a key, at most 65535):
+    the bookkeeping update is one statement over two arrays, and no record is left behind."""
     source, r1, r2 = _two_runs(session)
     records = SourceRecordRepository(session)
     refs = [str(n) for n in range(MAX_BIND_PARAMS // 2 + 1)]
