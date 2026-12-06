@@ -52,7 +52,9 @@ _CLOSES: dict[Window, frozenset[str]] = {
     Window.PCPI: frozenset({fsm.Event.CLOSE_PCPI}),
     Window.NEW_ROUND: frozenset({fsm.Event.CLOSE_NEW_PARTICIPATION_ROUND}),
 }
-DERIVED_FACTS = frozenset({"participation_closed", "pac_open", fsm.LAW_BEFORE_21850, fsm.LAW_FROM_21850})
+DERIVED_FACTS = frozenset(
+    {"participation_closed", "pac_open", "icsara_rounds_left", fsm.LAW_BEFORE_21850, fsm.LAW_FROM_21850}
+)
 """Guard facts computed at each step, from the history and the step's date, never stored nor taken
 from a caller."""
 
@@ -61,6 +63,10 @@ KIND_FACTS: Mapping[str, str] = {"file_dia": "is_dia", "file_eia": "is_eia"}
 filing (an import, a demo). Never taken from a caller (HIF-162)."""
 
 CHILE = ZoneInfo("America/Santiago")
+
+ICSARA_ROUNDS = 2
+"""The ICSARA and its complementario. The EIA's third round needs a justification the kernel does
+not model yet, so it is not derived."""
 
 
 def participation_closed(
@@ -119,19 +125,28 @@ def guard_facts(history: Sequence[CaseEvent], facts: Iterable[str], *, on: date)
     derived now. The filing step, when the history has one, sets the case's kind over any stored
     kind; the regime is the law in force on ``on`` (ADR-0033)."""
     given = frozenset(facts) - DERIVED_FACTS
-    filed = {KIND_FACTS[e.event] for e in history if e.kind == "step" and e.event is not None and e.event in KIND_FACTS}
-    if filed:
-        given = given - frozenset(KIND_FACTS.values()) | filed
+    # The latest filing decides: a case sent back to be filed (file_anew, an ordered entry) may file
+    # the other instrument.
+    filings = [
+        KIND_FACTS[e.event] for e in history if e.kind == "step" and e.event is not None and e.event in KIND_FACTS
+    ]
+    if filings:
+        given = given - frozenset(KIND_FACTS.values()) | {filings[-1]}
     derived = {
         "participation_closed": participation_closed(history, given),
         # close_pac needs an open PAC (HIF-168, rehearsal): the PAC window is not closed.
         "pac_open": not participation_closed(history, given, Window.PAC),
+        # Ordinary rounds: the ICSARA and one complementario (RSEIA arts. 41, 43, 53; judge review J-25).
+        "icsara_rounds_left": sum(e.kind == "step" and e.event == fsm.Event.ISSUE_ICSARA for e in history)
+        < ICSARA_ROUNDS,
     }
     return given | {fact for fact, holds in derived.items() if holds} | {fsm.regime_fact(on)}
 
 
 def legal_day(occurred_at: datetime | None) -> date:
     """The day a step is judged on: its legal time when a record gives one, else now, in Chile."""
+    if occurred_at is not None and occurred_at.tzinfo is None:
+        raise ValueError("occurred_at must carry its timezone: a naive time would be read as the host's")
     return (occurred_at or datetime.now(UTC)).astimezone(CHILE).date()
 
 

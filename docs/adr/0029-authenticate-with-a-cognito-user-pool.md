@@ -1,8 +1,9 @@
 # 0029. Authenticate people with an Amazon Cognito user pool; the API checks access tokens
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 - Linear: HIF-111
 
+- Accepted 2026-12-06 (HIF-186): implemented in `apps/platform/api/platform_api/services/auth.py`, `apps/platform/web/src/api/cognito.ts` and `infra/cognito.tf`. `case_event` does not record the caller yet, so the Context's "nothing recorded who acted on a case" still holds for case steps (HIF-206).
 ## Context
 The platform had no authentication: anyone could call a write endpoint, and nothing recorded who
 acted on a case. Reads must stay open, because all project data is public (ADR-0024). The stack

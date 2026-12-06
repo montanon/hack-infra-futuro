@@ -176,7 +176,7 @@ def test_a_subject_with_no_comparable_project_comes_back_empty_with_a_reason(
     subject_row = make_project(letra_tipologia="zz.9", via="EIA", comunas="Taltal", region="II")
     similars, coverage = find_similars(session, subject_from_expediente(session, str(subject_row.seia_id)))
     assert similars == ()
-    assert coverage.note == "no comparable project in the inventory"
+    assert coverage.note == "ningún proyecto comparable en el inventario"
 
 
 def test_a_query_subject_matches_without_any_expediente_row(

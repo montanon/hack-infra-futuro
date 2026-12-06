@@ -26,3 +26,12 @@ def test_the_stock_types_stay_loaded() -> None:
     # without it CSS, JS and fonts would all be served as application/octet-stream.
     conf = CONF.read_text()
     assert re.search(r"^\s*include\s+/etc/nginx/mime\.types;", conf, re.MULTILINE)
+
+
+def test_uploads_up_to_the_api_limit_pass_nginx() -> None:
+    # J-01: nginx's 1 MB default answered 413 to any larger PDF before the API saw it.
+    from platform_api.services.case_documents import MAX_BYTES
+
+    match = re.search(r"^\s*client_max_body_size\s+(\d+)m;", CONF.read_text(), re.MULTILINE)
+    assert match, "nginx needs client_max_body_size, or uploads over 1 MB get a 413"
+    assert int(match.group(1)) * 1024 * 1024 == MAX_BYTES
