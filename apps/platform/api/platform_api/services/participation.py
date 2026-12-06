@@ -19,9 +19,10 @@ from zoneinfo import ZoneInfo
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from hif_db.models import CaseEvent, ParticipationProcess
+from hif_db.models import CaseEvent, ParticipationProcess, SeiaCase
 from hif_db.repositories.participation import FiledObservation, ParticipationRepository
 from platform_api.services import cases
+from platform_api.services import seia_fsm_gen as fsm
 
 CHILE = ZoneInfo("America/Santiago")
 UNIQUE_VIOLATION = "23505"
@@ -102,6 +103,42 @@ def _view(process: ParticipationProcess, observations: int, today: date, *, clos
     status = status_on(process, today, closed_by_sea=closed)
     early = closed and status == "closed" and (process.closes_on is None or today <= process.closes_on)
     return WindowView(process=process, status=status, observations=observations, closed_by_sea=early)
+
+
+# The cases a deadline is shown for: run on the platform. A replay or an imported case is the SEIA's record.
+DEADLINE_MODES = frozenset({"live", "simulation"})
+
+
+@dataclass(frozen=True)
+class Deadline:
+    on: date
+    business_days_left: int | None  # días hábiles after today up to ``on``; None outside the kernel's calendar
+
+
+def next_deadline(session: Session, case: SeiaCase, today: date) -> Deadline | None:
+    """The earliest last day of the case's open participation windows (a window the SEA closed is not open),
+    and the días hábiles left until it, from the kernel's calendar (ADR-0031). None for a replay case, a case
+    with no expediente, or no open window with a closing day."""
+    if case.mode not in DEADLINE_MODES or case.expediente_id is None:
+        return None
+    # Open by their dates first: the case's history is read only when some window could still be open.
+    dated = [
+        w.process
+        for w in ParticipationRepository(session).windows(case.expediente_id)
+        if w.process.closes_on is not None and status_on(w.process, today) == "open"
+    ]
+    if not dated:
+        return None
+    history = cases.history(session, case.id)
+    days = [p.closes_on for p in dated if p.closes_on is not None and not closed_by_sea(p, history, case.facts)]
+    if not days:
+        return None
+    on = min(days)
+    try:
+        left: int | None = fsm.dias_habiles_between(today, on)
+    except fsm.CalendarRangeError:
+        left = None
+    return Deadline(on=on, business_days_left=left)
 
 
 def for_case(session: Session, case_id: int, today: date) -> CaseParticipation:
