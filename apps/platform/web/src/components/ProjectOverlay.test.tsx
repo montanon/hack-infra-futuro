@@ -104,14 +104,28 @@ describe("ProjectOverlay — the three states", () => {
     expect(screen.queryByText("0 proyectos")).not.toBeInTheDocument();
   });
 
-  it("says the scope and the attribution once the dataset has loaded", async () => {
+  it("keeps the provenance reachable but collapsed, never a loose paragraph in the panel", async () => {
     loadProjectDataset.mockResolvedValue(dataset());
     render(<ProjectOverlay map={makeMap() as never} onSelect={vi.fn()} />);
 
     const source = await screen.findByTestId("data-source");
     expect(source).toHaveTextContent("Servicio de Evaluación Ambiental");
     expect(source).toHaveTextContent("2026-12-05");
-    expect(screen.getByText(/información de localización validada/)).toBeInTheDocument();
+    // Scope, attribution and capture date sit inside one collapsed disclosure at the end of
+    // the panel: honest about what the data is, out of the demo's way.
+    const disclosure = source.closest("details");
+    expect(disclosure).not.toBeNull();
+    expect(disclosure).not.toHaveAttribute("open");
+    const scope = screen.getByText(/información de localización validada/);
+    expect(scope.closest("details")).toBe(disclosure);
+  });
+
+  it("shows no click hint: the consulta rides on double-click now", async () => {
+    loadProjectDataset.mockResolvedValue(dataset());
+    render(<ProjectOverlay map={makeMap() as never} onSelect={vi.fn()} />);
+
+    await screen.findByTestId("data-source");
+    expect(screen.queryByText(/Haz clic en un símbolo/)).not.toBeInTheDocument();
   });
 
   it("discloses how many projects are hidden pending location verification", async () => {
