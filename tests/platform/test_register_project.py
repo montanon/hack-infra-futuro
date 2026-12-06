@@ -11,9 +11,11 @@ from typing import Any
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from sqlalchemy.orm import Session
+from sqlmodel import col
 
-from hif_db.models import Expediente, Project, SeiaCase
+from hif_db.models import AppUser, Expediente, Organization, OrganizationMember, Project, SeiaCase
 from platform_api.api.auth import get_authenticator
 from platform_api.services.auth import Caller
 
@@ -69,6 +71,7 @@ def test_the_titular_registers_a_project_as_a_live_case_at_the_start(
     expediente = session.get(Expediente, case.expediente_id)
     assert expediente is not None
     assert (expediente.origin, expediente.instrument, expediente.seia_id) == ("platform", "EIA", None)
+    assert expediente.titular_id is None  # the caller belongs to no organisation: none is invented
     project = session.get(Project, expediente.project_id)
     assert project is not None
     assert project.name == "Parque Solar Sintético"
@@ -80,7 +83,7 @@ def test_a_retry_with_the_same_key_returns_the_same_project(client: TestClient, 
 
     assert again.status_code == 201
     assert again.json() == first
-    assert session.query(Project).filter(Project.name == "Parque Solar Sintético").count() == 1
+    assert len(session.scalars(select(Project).where(col(Project.name) == "Parque Solar Sintético")).all()) == 1
 
 
 def test_another_key_registers_another_project(client: TestClient) -> None:
@@ -111,3 +114,19 @@ def test_a_registered_eia_goes_through_the_kernel_to_admission(client: TestClien
     assert filed["state"] == "filed"
     assert "is_eia" in filed["facts"]  # from the filing step, not from the registration
     assert _step(client, case_id, "admit", "sea").json()["state"] == "admitted"
+
+
+def test_the_callers_organisation_becomes_the_titular(as_role: Callable[[str], TestClient], session: Session) -> None:
+    user = AppUser(cognito_sub="user-titular")
+    company = Organization(slug="empresa-sintetica", name="Empresa Sintética", kind="company")
+    session.add_all([user, company])
+    session.flush()
+    session.add(OrganizationMember(user_id=user.id, organization_id=company.id))
+    session.flush()
+
+    case = session.get(SeiaCase, _register(as_role("titular")).json()["case_id"])
+
+    assert case is not None
+    expediente = session.get(Expediente, case.expediente_id)
+    assert expediente is not None
+    assert expediente.titular_id == company.id
