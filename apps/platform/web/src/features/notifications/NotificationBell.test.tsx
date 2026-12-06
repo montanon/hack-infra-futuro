@@ -62,24 +62,33 @@ describe("badgeText", () => {
 });
 
 describe("appHref", () => {
-  it("opens a case link on the evaluador screen", () => {
-    expect(appHref("/casos/42")).toBe("?screen=evaluador&caso=42");
-    expect(appHref("/otra")).toBe("/otra");
-    expect(appHref("javascript:alert(1)")).toBe("?");
-    expect(appHref("//evil.example")).toBe("?");
+  it("opens a role-screen link as the server wrote it", () => {
+    expect(appHref("/?screen=vecino&caso=42", "titular")).toBe("/?screen=vecino&caso=42");
+  });
+
+  it("opens an older case link on the reader's own screen, not always the evaluador's", () => {
+    expect(appHref("/casos/42", "titular")).toBe("?screen=titular&caso=42");
+    expect(appHref("/casos/42", "vecino")).toBe("?screen=vecino&caso=42");
+    expect(appHref("/casos/42", "evaluador")).toBe("?screen=evaluador&caso=42");
+  });
+
+  it("never leaves the app", () => {
+    expect(appHref("javascript:alert(1)", "vecino")).toBe("?");
+    expect(appHref("//evil.example", "vecino")).toBe("?");
+    expect(appHref("https://evil.example", "vecino")).toBe("?");
   });
 });
 
 describe("NotificationBell", () => {
   it("shows the unread count, capped at 9+", async () => {
     api.unread = 12;
-    renderWithQuery(<NotificationBell />);
+    renderWithQuery(<NotificationBell home="titular" />);
 
     expect(await screen.findByText("9+")).toBeInTheDocument();
   });
 
   it("shows no badge when nothing is unread", async () => {
-    renderWithQuery(<NotificationBell />);
+    renderWithQuery(<NotificationBell home="titular" />);
 
     await waitFor(() => {
       expect(api.unreadCalls).toBeGreaterThan(0);
@@ -89,7 +98,7 @@ describe("NotificationBell", () => {
   });
 
   it("says so when the inbox is empty", async () => {
-    renderWithQuery(<NotificationBell />);
+    renderWithQuery(<NotificationBell home="titular" />);
     fireEvent.click(screen.getByRole("button", { name: /Notificaciones/ }));
 
     expect(await screen.findByText("No tienes notificaciones")).toBeInTheDocument();
@@ -98,14 +107,14 @@ describe("NotificationBell", () => {
   it("marks action-required notices apart and opens a notice after marking it read", async () => {
     api.unread = 2;
     api.notices = [notice(2, "action_required"), notice(1, "state_changed")];
-    renderWithQuery(<NotificationBell />);
+    renderWithQuery(<NotificationBell home="titular" />);
     fireEvent.click(await screen.findByRole("button", { name: /2 sin leer/ }));
 
     expect(await screen.findByText("Requiere tu acción")).toBeInTheDocument();
     fireEvent.click(screen.getByText("Aviso 2"));
 
     await waitFor(() => {
-      expect(assign).toHaveBeenCalledWith("?screen=evaluador&caso=7");
+      expect(assign).toHaveBeenCalledWith("?screen=titular&caso=7"); // an older link, on the reader's screen
     });
     expect(api.markNoticeRead).toHaveBeenCalledWith(2);
   });

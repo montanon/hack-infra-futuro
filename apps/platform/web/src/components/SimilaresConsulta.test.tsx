@@ -335,4 +335,47 @@ describe("SimilaresConsulta", () => {
     expect(FakeMarker.instances[0]?.removed).toBe(true);
     expect(map.doubleClickZoom.disabled).toBe(false);
   });
+
+  it("leaves 'Cargando informe…' for an error with a retry when the report fails (J-21)", async () => {
+    const load = vi
+      .fn<Load>()
+      .mockRejectedValueOnce(new Error("No se pudo cargar el informe de proyectos similares"))
+      .mockResolvedValueOnce(fullReport());
+    const map = makeMap();
+    renderConsulta(map, load);
+    chooseTipologia();
+    dblclick(map, -70.6, -33.4);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se pudo cargar el informe");
+    expect(screen.queryByText("Cargando informe…")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(load.mock.calls[1]?.[0]).toEqual(load.mock.calls[0]?.[0]);
+    expect(await screen.findByText("Informe de proyectos similares")).toBeInTheDocument();
+  });
+
+  it("shows an error, not a stuck loading line, when the response cannot be drawn", async () => {
+    // What an empty error body used to reach the panel as: a resolved call with no report.
+    const load = vi.fn<Load>(() => Promise.resolve(undefined as unknown as SimilaresResult));
+    const map = makeMap();
+    renderConsulta(map, load);
+    chooseTipologia();
+    dblclick(map, -70.6, -33.4);
+
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByText("Cargando informe…")).toBeNull();
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
+  });
+
+  it("tells the screen a consulta started, so it can clear what would cover the report", () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    const onConsulta = vi.fn();
+    const map = makeMap();
+    render(<SimilaresConsulta map={map as never} load={load} onConsulta={onConsulta} />);
+    chooseTipologia();
+    dblclick(map, -70.6, -33.4);
+    expect(onConsulta).toHaveBeenCalledTimes(1);
+  });
 });

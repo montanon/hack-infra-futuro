@@ -25,7 +25,7 @@ from hif_db.models import CaseEvent, Expediente, SeiaCase
 from hif_db.repositories import CaseAudienceQueries, CaseMember
 from platform_api.services import seia_fsm_gen as fsm
 from platform_api.services.cases import moves_from
-from platform_api.services.notifications.fanout import Action, Notice, project_name, write_notice
+from platform_api.services.notifications.fanout import Action, Notice, project_name, reader_screen, write_notice
 from platform_api.services.notifications.labels import event_label, state_label
 
 log = logging.getLogger(__name__)
@@ -149,7 +149,10 @@ def _remind(session: Session, case: SeiaCase, expediente: Expediente, today: dat
             continue
         notice = compose(project, state, left, LEGAL_SOURCE[instrument], todo)
         key = f"case:{case.id}:deadline:{state.value}:{entered}:T-{threshold}"
-        written += write_notice(session, user_id, case.id, notice, key, email=not roles[0].email_opt_out, due=now)
+        screen = reader_screen(m.role for m in roles)
+        written += write_notice(
+            session, user_id, case.id, notice, key, screen=screen, email=not roles[0].email_opt_out, due=now
+        )
     return written
 
 

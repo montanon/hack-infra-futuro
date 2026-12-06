@@ -266,7 +266,7 @@ export interface SimilaresQuery {
 }
 
 export async function listSimilares(query: SimilaresQuery): Promise<SimilaresResult> {
-  const { data, error } = await api.GET("/api/similares", {
+  const { data } = await api.GET("/api/similares", {
     params: {
       query: {
         lon: query.lon,
@@ -277,6 +277,7 @@ export async function listSimilares(query: SimilaresQuery): Promise<SimilaresRes
       },
     },
   });
-  if (error) throw new Error("No se pudo cargar el informe de proyectos similares");
+  // A failure with an empty body comes back with an undefined error too (J-21): test the data.
+  if (data === undefined) throw new Error("No se pudo cargar el informe de proyectos similares");
   return data;
 }

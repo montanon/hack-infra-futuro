@@ -127,7 +127,8 @@ def test_five_days_out_the_roles_that_must_act_are_reminded_once(session: Sessio
     assert notice.title.startswith("Plazo de evaluación: quedan 5 días hábiles")
     assert last.strftime("%d-%m-%Y") in notice.body
     assert "Ley 19.300 art. 18" in notice.body
-    assert notice.action_url == f"/casos/{world.case.id}"
+    assert notice.action_url == f"/?screen=evaluador&caso={world.case.id}"
+    assert got[world.titular.id].action_url == f"/?screen=titular&caso={world.case.id}"
 
 
 def test_only_at_five_two_and_zero_days(session: Session) -> None:
