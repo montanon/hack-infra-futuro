@@ -168,6 +168,29 @@ describe("the titular's answers on the server", () => {
     });
   });
 
+  it("sends an edit to a saved answer whose save failed, on the next visit", async () => {
+    server.set(101, "A");
+    api.saveIcsaraAnswer.mockRejectedValue(new Error("(HTTP 502)"));
+    const first = show();
+    await screen.findByText("Respondiste 1 de 2");
+    type(1, "A + anexo");
+    expect(
+      await screen.findByText("No se pudo guardar.", {}, { timeout: 3000 })
+    ).toBeInTheDocument();
+    first.unmount();
+
+    api.saveIcsaraAnswer.mockImplementation((_c: number, _i: number, o: number, t: string) => {
+      server.set(o, t);
+      return Promise.resolve(stored());
+    });
+    show();
+    await screen.findByText("Respondiste 1 de 2");
+    expect(box(1)).toHaveValue("A + anexo");
+    await waitFor(() => {
+      expect(server.get(101)).toBe("A + anexo");
+    });
+  });
+
   it("caps an answer at 20.000 characters and keeps a text the server refuses as too long", async () => {
     api.saveIcsaraAnswer.mockRejectedValue(new Error("No se pudo guardar (HTTP 422)"));
     show();

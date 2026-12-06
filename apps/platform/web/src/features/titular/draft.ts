@@ -48,6 +48,48 @@ export function localAnswerStore(caseId: number, icsaraId: number): AnswerStore 
   };
 }
 
+/**
+ * The observations whose latest edit in this browser the server has not confirmed yet (a save
+ * that failed or never left). Their kept text is newer than the server's and is sent on load.
+ */
+export interface UnsentStore {
+  load: () => Set<string>;
+  mark: (observationId: string) => void;
+  clear: (observationId: string) => void;
+}
+
+/** The unsent marks of one case's ICSARA as this browser keeps them (localStorage). */
+export function localUnsentStore(caseId: number, icsaraId: number): UnsentStore {
+  const key = `${keyOf(caseId, icsaraId)}.unsent`;
+  const load = () => {
+    try {
+      const parsed: unknown = JSON.parse(window.localStorage.getItem(key) ?? "[]");
+      return new Set(
+        Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : []
+      );
+    } catch {
+      return new Set<string>(); // storage blocked or corrupt: nothing is known to be unsent
+    }
+  };
+  const write = (ids: Set<string>) => {
+    try {
+      window.localStorage.setItem(key, JSON.stringify([...ids]));
+    } catch {
+      // storage full or blocked: the marks live on in memory for this visit
+    }
+  };
+  return {
+    load,
+    mark: (id) => {
+      write(load().add(id));
+    },
+    clear: (id) => {
+      const ids = load();
+      if (ids.delete(id)) write(ids);
+    },
+  };
+}
+
 /** The answers in `store`, and a setter that saves each change there. */
 export function useAnswers(store: AnswerStore) {
   const [answers, setAnswers] = useState<Answers>(store.load);
