@@ -2,31 +2,32 @@
    Swap the visual identity by replacing this folder (see README.md, "Cambiar el tema").
    Identity: Trini's palette on a light background (see :root). */
 :root {
-  /* Trini's palette (2026-12-06): Principal #0B3B6E, Acento #E2363F, Texto #0B1F3A,
-     Fondo suave #F2F5F9, Avanza #1B7A4B. Light look in the spirit of Prisma (Sofofa) and Oneleet.
-     --c-yellow is a support amber added for a fourth series; it is not in the palette. */
-  --c-bg: #f2f5f9;
+  /* Identity (2026-12-06): Oneleet's warm light look (off-white ground, white cards, red-orange
+     accent) + Territoria's navy (our project) + Trini's green. No gold: --c-yellow is a lighter
+     Territoria blue, kept under that name so the scenes need no change. */
+  --c-bg: #f6f5f2;
   --c-bg-2: #ffffff;
   --c-surface: #ffffff;
-  --c-line: #d8e0ea;
-  --c-fg: #0b1f3a;
-  --c-muted: #5a6b82;
-  --c-blue: #0b3b6e;
-  --c-yellow: #b7791f;
-  --c-red: #e2363f;
+  --c-line: #e4e1db;
+  --c-fg: #15181e;
+  --c-muted: #6b6f78;
+  --c-blue: #1b3a6b;
+  --c-yellow: #4c7cc2;
+  --c-red: #e4472e;
   --c-green: #1b7a4b;
   --c-accent: var(--c-blue);
   --c-accent-2: var(--c-red);
   --c-ok: var(--c-green);
   --c-warn: var(--c-yellow);
   --c-bad: var(--c-red);
-  --c-ocean: #dfe8f2;
+  --c-ocean: #e6ebf2;
   --c-land: #ffffff;
-  --c-land-line: #9fb3cb;
-  --c-glow: rgba(11, 59, 110, 0.16);
+  --c-land-line: #a9b4c4;
+  --c-glow: rgba(27, 58, 107, 0.14);
   --c-star: rgba(0, 0, 0, 0);
   --c-black: #000000;
-  --c-shade: rgba(242, 245, 249, 0.8);
+  --c-shade: rgba(246, 245, 242, 0.85);
+  --c-dash: #cfcac2;
 
   --font-display: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-body: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;

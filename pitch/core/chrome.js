@@ -29,6 +29,7 @@
       s.addEventListener("click", function (ev) { ev.stopPropagation(); Pitch.go(i, undefined, true); });
     });
     counter = U.el("div", { class: "pg-count" }, c);
+    if (Pitch.brand) Pitch.brand(c, "chrome-brand");
     hint = U.el("div", { class: "hint", text: "Pulsa → o haz clic para comenzar · ? ayuda" }, c);
     help = U.el("div", { class: "help", style: "display:none" }, c);
     U.el("h2", { text: "Atajos" }, help);

@@ -44,11 +44,11 @@
 .step { position: relative; display: flex; gap: 18px; align-items: baseline; font-size: var(--text-sm); line-height: 1.25; margin-bottom: 20px; }
 .step b { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--c-line); color: var(--c-fg); font-size: 24px; display: grid; place-items: center; }
 .step.on b { background: var(--c-blue); color: var(--c-surface); }
-.hub-clock { left: 1150px; top: 660px; width: 660px; height: 116px; padding: 14px 22px 14px 96px; display: flex; align-items: center; gap: 18px; }
+.hub-clock { left: 1150px; top: 600px; width: 660px; height: 116px; padding: 14px 22px 14px 96px; display: flex; align-items: center; gap: 18px; }
 .hub-clock .ico { left: 18px; top: 20px; width: 60px; height: 60px; }
 .hub-clock .big { font-size: 60px; }
 .hub-clock .note { font-size: var(--text-xs); }
-.hub-fact { top: 800px; width: 320px; height: 200px; padding: 14px 20px; }
+.hub-fact { top: 740px; width: 320px; height: 200px; padding: 14px 20px; }
 .hub-fact .big { font-size: 44px; white-space: nowrap; }
 .hub-fact .note { font-size: 21px; }
 /* Before / after */
@@ -75,3 +75,48 @@
 .bub-v { left: 0; right: 0; text-align: center; font-size: var(--text-md); color: var(--c-fg); }
 .bub-l { left: 0; right: 0; text-align: center; font-size: var(--text-xs); color: var(--c-muted); line-height: 1.25; }
 .save-how { top: 950px; }
+/* Territoria brand */
+.brand { display: flex; align-items: center; gap: .45em; color: var(--c-blue); font-family: var(--font-display); }
+.brand-mark { display: inline-block; width: 1.5em; height: 1.3em; }
+.brand-mark svg { width: 100%; height: 100%; display: block; }
+.brand b { font-weight: var(--weight-bold); letter-spacing: -.01em; }
+/* Hub diagrams (Oneleet style): white cards above, dashed lines behind */
+.node { width: 190px; height: 124px; z-index: 2; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: 16px;
+  box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.node .ico { position: relative; width: 52px; height: 52px; }
+.node > span { font-size: 21px; font-weight: var(--weight-bold); line-height: 1.15; color: var(--c-fg); padding: 0 10px; }
+.node.hub { width: 240px; height: 150px; border: 2px solid var(--c-red); box-shadow: 0 0 0 8px rgba(228, 71, 46, .08), var(--shadow); }
+.node.hub .ico { width: 64px; height: 64px; }
+.node.hub b { font-size: var(--text-sm); }
+.node.brand-hub { width: 300px; height: 150px; gap: 10px; }
+.node.brand-hub .brand { font-size: 40px; }
+.node.brand-hub > span { font-size: 19px; color: var(--c-muted); font-weight: 400; }
+.node .ver { position: absolute; right: -14px; top: -14px; font: 700 17px var(--font-body); font-style: normal; color: var(--c-red);
+  background: var(--c-surface); border: 1px solid var(--c-red); border-radius: 999px; padding: 2px 10px; }
+.node.agent-node { border-color: var(--c-green); }
+.tokens { z-index: 1; }
+/* "Next steps" list */
+.nexts { left: 1150px; top: 170px; width: 660px; padding: 18px 26px 6px; }
+.nexts-h { position: relative; display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.nexts-h b { font-size: 28px; font-family: var(--font-display); white-space: nowrap; }
+.nexts-h span { font-size: 18px; color: var(--c-muted); white-space: nowrap; }
+.nx { position: relative; display: flex; align-items: center; gap: 16px; padding: 9px 0; border-top: 1px solid var(--c-line); color: var(--c-muted); font-size: 20px; line-height: 1.2; }
+.nx code { font-family: var(--font-mono); font-size: 20px; color: var(--c-muted); width: 30px; flex: none; }
+.nx i { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--c-line); position: relative; }
+.nx span { flex: 1; }
+.nx em { display: none; white-space: nowrap; font-style: normal; font-size: 17px; color: var(--c-red); background: rgba(228, 71, 46, .08); border-radius: 999px; padding: 4px 12px; }
+.nx.done { color: var(--c-fg); }
+.nx.done i { border-color: var(--c-green); }
+.nx.done i::after { content: ""; position: absolute; left: 8px; top: 3px; width: 7px; height: 13px; border: solid var(--c-green); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.nx.now { color: var(--c-fg); }
+.nx.now code { color: var(--c-red); }
+.nx.now i { border-color: var(--c-red); }
+.nx.now i::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--c-red); }
+.nx.now em { display: inline-block; }
+.agent-steps { left: 110px; top: 290px; width: 760px; }
+.agent-steps .nx { font-size: 26px; padding: 18px 0; }
+.split-h { top: 180px; }
+.node.brand-hub .brand b { font-size: inherit; }
+.agent-steps .nexts-h b { white-space: normal; }
+.side { position: absolute; }
+.side > * { position: absolute; }

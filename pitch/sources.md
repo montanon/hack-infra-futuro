@@ -129,7 +129,7 @@ Generated reading of `evidence/numbers.md` (last frame of each scene) mapped by 
 | 2 `dominga` | 1.231 observaciones ciudadanas | D2 | SEA 2017 note |
 | 2 `dominga` | 27 organismos del Estado | D2 | SEA 2017 note ("27 agencies") |
 | 2 `dominga` | pile of 13 sheets (one per year) and four stamps: rechazado 2017, aprobado 2021, rechazado otra vez 2023 y 2025, en disputa hoy | D1, D2, D5, D6, D8, D12 | `content/dominga-timeline.js` |
-| 3 `seia-money` | US$ 41.530 M, 356 proyectos, "récord desde 1993", 2025 | N1 | official, SEA 2026-01-05; stacks of coins, one coin ≈ US$ 5.000 M (8 and 20 coins, rounded) |
+| 3 `seia-money` | US$ 41.530 M, 356 proyectos, "récord desde 1993", 2025 | N1 | official, SEA 2026-01-05; two columns from one baseline, height proportional to the amount |
 | 3 `seia-money` | US$ 99.793 M, 373 proyectos, julio 2026 | N3 | second-hand (BioBioChile on the SEA) |
 | 3 `seia-money` | ≈ 28 %; PIB 2025 US$ 357.371 M | N4 | "equivale a", "cálculo propio"; GDP from the World Bank API |
 | 4 `cost` | 120 días hábiles, "≈ 6 meses" (6 month tiles) | T1 | 120 días hábiles ≈ 168 días corridos ≈ 6 meses (our conversion) |
@@ -141,7 +141,7 @@ Generated reading of `evidence/numbers.md` (last frame of each scene) mapped by 
 | 6 `seia-delay` | six actors and documents travelling between them ("esquema simplificado"); day counter to 790 | T2 | the rounds are a scheme, not data |
 | 6 `seia-delay` | "2 de cada 3" días esperando al titular | T8 | N = 2, said on the slide |
 | 6 `seia-delay` | 660 observaciones descartadas, 120 informes, may 2025 - may 2026 | T10 | Sofofa Prisma |
-| 7 `solution` | none (before and after drawing; the agent's four checks are the proposal, tagged "propuesta") | none | |
+| 7 `solution` | none (before and after hub drawing around one Territoria card; the agent's four checks are the proposal, tagged "propuesta") | none | |
 | 8 `savings` | Hasta US$ 680 M; circles US$ 0 / ≈ 260 / ≈ 680 M (area proportional) | M6 (M3-M5) | "estimación"; rounded down to tens |
 | 8 `savings` | US$ 2.960 M, 68 % (in the one-line model) | M1 (C1), M2 (T8) | model in words, no symbols |
 | 9 `demo` | none (announces the live demo) | none | |

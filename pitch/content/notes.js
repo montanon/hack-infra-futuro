@@ -53,8 +53,7 @@ Pitch.data.notes = {
         "gdp_es": "del PIB de un año (PIB 2025: US$ {gdp} M)",
         "own_es": "cálculo propio",
         "later_es": "Inversión que podría entrar a Chile, pero sigue esperando.",
-        "foot_es": "Inversión (capex) declarada por los titulares. Fuentes: SEA (5 ene 2026); SEA, Cuenta Pública vía BioBioChile (30 jul 2026); PIB: Banco Mundial.",
-        "coin_es": "Cada moneda ≈ US$ {n} M"
+        "foot_es": "Inversión (capex) declarada por los titulares. Fuentes: SEA (5 ene 2026); SEA, Cuenta Pública vía BioBioChile (30 jul 2026); PIB: Banco Mundial."
       }
     },
     "cost": {
@@ -126,7 +125,10 @@ Pitch.data.notes = {
         "days_es": "días en evaluación: promedio de un EIA en 2025",
         "wait_big_es": "2 de cada 3",
         "wait_es": "días, el expediente espera respuestas del titular (2 expedientes de referencia)",
-        "obs_es": "observaciones descartadas por improcedentes en un año (may 2025 – may 2026)"
+        "obs_es": "observaciones descartadas por improcedentes en un año (may 2025 – may 2026)",
+        "steps_title_es": "Cómo avanza un expediente",
+        "done_es": "{n} de {m} completados",
+        "now_es": "Ahora"
       }
     },
     "solution": {
@@ -134,29 +136,36 @@ Pitch.data.notes = {
       "slotMs": 24000,
       "notes_es": [
         "Hoy cada actor trabaja con su propia versión y el expediente va y viene.",
-        "Nuestra solución: una sola plataforma donde titular, Estado y ciudadanía ven el mismo expediente.",
+        "Con Territoria, titular, Estado y ciudadanía ven el mismo expediente en una sola plataforma.",
         "Y un agente que conoce el SEIA revisa antes de ingresar, anticipa observaciones, guía las respuestas y avisa los plazos. Menos rondas, menos espera."
       ],
       "copy_es": {
         "subtitle_es": "El problema que resolvemos y cómo",
         "tag_es": "propuesta",
         "before_es": "Hoy",
-        "after_es": "Con nuestra plataforma",
-        "who_es": [
-          "Titular",
-          "Estado",
-          "Ciudadanía"
-        ],
+        "after_es": "Con Territoria",
         "before_cap_es": "Cada uno con su versión. El expediente va y viene.",
-        "shared_es": "Un solo expediente",
-        "agent_es": "Un agente que conoce el SEIA",
+        "shared_es": "Un solo expediente, tres miradas",
+        "agent_es": "Lo que hace el agente, antes de cada envío",
         "checks_es": [
           "Revisa el expediente antes de ingresarlo",
           "Anticipa las observaciones",
           "Guía las respuestas",
           "Avisa los plazos"
         ],
-        "after_cap_es": "Menos rondas, menos espera."
+        "after_cap_es": "Menos rondas, menos espera.",
+        "version_es": "versión {n}",
+        "sat_es": [
+          "Titular",
+          "Estado",
+          "Ciudadanía",
+          "Agente SEIA"
+        ],
+        "who_es": [
+          "Titular",
+          "Estado",
+          "Ciudadanía"
+        ]
       }
     },
     "savings": {

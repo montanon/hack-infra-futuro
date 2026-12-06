@@ -14,7 +14,15 @@
     screen: S('<rect x="6" y="10" width="52" height="34" rx="3"/><path d="M22 54h20M32 44v10"/>'),
     agent: S('<rect x="14" y="20" width="36" height="28" rx="8"/><circle cx="26" cy="34" r="3"/><circle cx="38" cy="34" r="3"/><path d="M32 20v-8M28 12h8"/><path d="M8 32v6M56 32v6"/>'),
     check: S('<path d="M12 34l12 12 28-28"/>'),
+    territoria: '<svg viewBox="0 0 84 72" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5"><circle cx="12" cy="12" r="8"/><circle cx="42" cy="12" r="8"/><circle cx="72" cy="12" r="8"/><path d="M20 12h14M50 12h14M42 20v28"/></g><circle cx="42" cy="58" r="9" fill="var(--c-red)"/></svg>',
     clock: S('<circle cx="32" cy="34" r="22"/><path d="M32 20v14l10 6"/><path d="M26 6h12"/>'),
+  };
+  /* The Territoria brand: mark + name. */
+  Pitch.brand = function (parent, cls, style) {
+    var b = Pitch.util.el("div", { class: "brand " + (cls || ""), style: style || "" }, parent);
+    Pitch.util.el("span", { class: "brand-mark", html: Pitch.icons.territoria }, b);
+    Pitch.util.el("b", { text: "Territoria" }, b);
+    return b;
   };
   /* An icon inside a positioned element: Pitch.icon(parent, "sea", "cls", "left:..;top:..") */
   Pitch.icon = function (parent, name, cls, style) {
