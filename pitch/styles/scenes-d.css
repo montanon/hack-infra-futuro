@@ -120,3 +120,19 @@
 .agent-steps .nexts-h b { white-space: normal; }
 .side { position: absolute; }
 .side > * { position: absolute; }
+/* Savings as a calculation */
+.sv-card { height: 230px; padding: 22px 26px; }
+.sv-k { font-size: 23px; line-height: 1.25; color: var(--c-muted); min-height: 58px; }
+.sv-card .big { font-size: 68px; margin: 8px 0 6px; white-space: nowrap; }
+.sv-s { font-size: 18px; color: var(--c-muted); }
+.sv-result { border: 2px solid var(--c-red); }
+.sv-op { width: 70px; text-align: center; font: 700 64px var(--font-display); color: var(--c-muted); }
+.sv-lead { left: 110px; top: 520px; font-size: var(--text-sm); font-weight: var(--weight-bold); }
+.sv-row { left: 110px; width: 1700px; height: 140px; padding: 0 36px; display: flex; align-items: center; gap: 34px; }
+.sv-row.top { border: 2px solid var(--c-green); }
+.sv-q { font: 700 52px var(--font-display); color: var(--c-blue); width: 190px; flex: none; white-space: nowrap; }
+.sv-t { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.sv-t b { font-size: 28px; }
+.sv-t span { font-size: 20px; color: var(--c-muted); }
+.sv-v { font-size: 72px; white-space: nowrap; }
+.sv-row small { font-size: 20px; color: var(--c-muted); align-self: flex-end; margin-bottom: 34px; }

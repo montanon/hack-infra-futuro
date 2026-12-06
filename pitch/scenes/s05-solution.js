@@ -2,12 +2,12 @@
    middle). Left, "Hoy": three actor cards, each with its own version of the expediente, and red
    dashed lines crossing BEHIND the cards. Right: the same actors plus the agent around one
    Territoria card, grey dashed spokes behind. Third beat: the "Hoy" side gives way to the agent's
-   steps (01..04, ticking), in the same list style as the previous slide. A proposal, tagged so. */
+   steps (01..04), one click per step, in the same list style as the previous slide. A proposal, tagged so. */
 (function () {
   "use strict";
   var U = Pitch.util;
   var N = Pitch.data.notes.scenes.solution, C = N.copy_es;
-  var LEN = 15000, BEATS = [4200, 8400];
+  var LEN = 18200, BEATS = [4200, 8400], ROW_AT = [9600, 11600, 13600, 15600];
   var LEFT = [[230, 380, "company", "blue"], [730, 380, "sea", "green"], [480, 760, "people", "yellow"]];
   var HUB = [1400, 590];
   var SAT = [[1130, 370, "company", "blue"], [1670, 370, "sea", "green"], [1130, 810, "people", "yellow"], [1670, 810, "agent", "red"]];
@@ -24,7 +24,8 @@
     id: "solution",
     title: N.title_es,
     slotMs: N.slotMs,
-    beats: [{ id: "plataforma", label: "Un solo expediente", atMs: BEATS[0] }, { id: "agente", label: "El agente", atMs: BEATS[1] }],
+    beats: [{ id: "plataforma", label: "Un solo expediente", atMs: BEATS[0] }, { id: "agente", label: "El agente", atMs: BEATS[1] }]
+      .concat(ROW_AT.slice(1).map(function (t, i) { return { id: "check" + (i + 2), label: "Agente: paso " + (i + 2), atMs: t - 1200 }; })),
     transition: { in: "fade" },
     mount: function (root) {
       var title = U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.subtitle_es + "</small>" }, root);
@@ -83,8 +84,8 @@
         mess.forEach(function (p) { p.style.opacity = 1 - e; });
       });
       tl.at(BEATS[1] + 500, 600, fade(steps, 24), { ease: "cubicOut" });
-      rows.forEach(function (r, i) { tl.at(BEATS[1] + 1000 + i * 650, 300, function (e) { r.className = "nx" + (e > 0.5 ? " done" : ""); }); });
-      tl.at(BEATS[1] + 3800, 700, fade(capR));
+      rows.forEach(function (r, i) { tl.at(ROW_AT[i], 400, function (e) { r.className = "nx" + (e > 0.5 ? " done" : ""); }); });
+      tl.at(ROW_AT[3] + 900, 700, fade(capR));
       return { timeline: tl, destroy: function () {} };
     },
   });

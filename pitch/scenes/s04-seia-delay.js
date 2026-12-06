@@ -3,12 +3,12 @@
    Documents travel actor -> expediente -> actor along the spokes, step by step, while a "next
    steps" list (01..05, done / now / pending) advances and a day counter runs to the real average
    of an EIA (T2). The rounds are a scheme, said on the slide. Then two facts: time waiting for the
-   titular (T8) and observations discarded as improper (T10). Three beats set the pace. */
+   titular (T8) and observations discarded as improper (T10). One pause per step: the presenter sets the pace. */
 (function () {
   "use strict";
   var U = Pitch.util;
   var N = Pitch.data.notes.scenes["seia-delay"], C = N.copy_es;
-  var CX = 600, CY = 600, RX = 400, RY = 300, LEN = 26000, BEATS = [7600, 17000];
+  var CX = 600, CY = 600, RX = 400, RY = 300, K = 1.3, LEN = 26000 * K;
   var ACT = [ // id, icon, angle (deg, 0 = right, clockwise), colour
     ["titular", "company", 210, "blue"], ["sea", "sea", 270, "blue"], ["services", "services", 330, "green"],
     ["people", "people", 30, "yellow"], ["ministers", "ministers", 90, "red"], ["court", "court", 150, "red"],
@@ -21,7 +21,9 @@
     ["sea", "titular", 16100, 900, "obs", 3],
     ["titular", "ministers", 17600, 1700, "doc", 1], ["people", "court", 18300, 1700, "obs", 2],
   ];
-  var STEP_AT = [400, 2600, 7800, 11900, 17400];
+  var STEP_AT = [400, 2600, 7800, 11900, 17400].map(function (t) { return t * K; }), FACTS_AT = 19600 * K;
+  /* One pause before each new step and one before the facts: the presenter explains each step. */
+  var BEATS = STEP_AT.slice(1).concat([FACTS_AT]).map(function (t) { return t - 60; });
 
   function pos(id) {
     var a = ACT.filter(function (x) { return x[0] === id; })[0], r = (a[2] * Math.PI) / 180;
@@ -32,7 +34,7 @@
     id: "seia-delay",
     title: N.title_es,
     slotMs: N.slotMs,
-    beats: [{ id: "observaciones", label: "Observaciones y rondas", atMs: BEATS[0] }, { id: "recursos", label: "Comité y tribunales", atMs: BEATS[1] }],
+    beats: ["Consulta a servicios y ciudadanía", "Observaciones", "Adenda y otra ronda", "Comité y tribunales", "Los datos"].map(function (l, i) { return { id: "paso" + (i + 2), label: l, atMs: BEATS[i] }; }),
     transition: { in: "fade" },
     mount: function (root) {
       var title = U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.subtitle_es + "</small>" }, root);
@@ -93,15 +95,15 @@
       });
       toks.forEach(function (t) {
         var a = pos(t.m[0]), b = pos(t.m[1]), delay = t.k * 110, off = (t.k - (t.m[5] - 1) / 2) * 22;
-        tl.at(t.m[2] + delay, t.m[3], function (e) {
+        tl.at((t.m[2] + delay) * K, t.m[3] * K, function (e) {
           var p = e < 0.5 ? [U.lerp(a[0], CX, e * 2), U.lerp(a[1], CY, e * 2)] : [U.lerp(CX, b[0], e * 2 - 1), U.lerp(CY, b[1], e * 2 - 1)];
           t.el.style.opacity = e > 0.04 && e < 0.96 ? 1 : 0;
           t.el.style.transform = "translate(" + (p[0] - 14 + off) + "px," + (p[1] - 16) + "px)";
         }, { ease: "linear" });
       });
-      tl.at(500, 18500, function (e) { days.textContent = U.int(real * e); clock.style.opacity = U.sub(e, 0, 0.03); }, { ease: "linear" });
+      tl.at(500, 18500 * K, function (e) { days.textContent = U.int(real * e); clock.style.opacity = U.sub(e, 0, 0.03); }, { ease: "linear" });
       facts.forEach(function (f, i) {
-        tl.at(BEATS[1] + 2600 + i * 1000, 700, function (e) { f.style.opacity = e; f.style.transform = "translateY(" + (1 - e) * 20 + "px)"; }, { ease: "cubicOut" });
+        tl.at(FACTS_AT + i * 1000, 700, function (e) { f.style.opacity = e; f.style.transform = "translateY(" + (1 - e) * 20 + "px)"; }, { ease: "cubicOut" });
       });
       return { timeline: tl, destroy: function () {} };
     },

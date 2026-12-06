@@ -1,12 +1,13 @@
-/* Scene: how much more efficient. One headline (the high scenario), three scenario circles (area
-   proportional to the saving) and the
-   model in words: ahorro anual ≈ C × σ × q, no symbols on screen. Results are computed here from content/savings.js (rounded DOWN to
-   tens, never up) and always labelled "estimación". */
+/* Scene: how much more efficient, as the calculation itself (the judges asked "where does the
+   money come from?"). Row 1: annual cost of delay (C1) × share of the time the expediente waits for
+   the titular (σ, T8) = money lost waiting. Row 2: × the share of that wait a review avoids (q, two
+   scenarios) = annual saving. Results are computed here from content/savings.js (rounded DOWN to
+   tens, never up) and always labelled "estimación". One click per row. */
 (function () {
   "use strict";
   var U = Pitch.util;
   var N = Pitch.data.notes.scenes.savings, C = N.copy_es, S = Pitch.data.savings;
-  var LEN = 11000;
+  var LEN = 12000, BEATS = [5200, 8400];
 
   function floorTo(v) { return Math.floor(v / S.roundDownTo + 1e-9) * S.roundDownTo; }
   Pitch.savingsModel = function () {
@@ -14,48 +15,68 @@
     return { C: c, sigma: sig, suspended: floorTo(c * sig), results: S.scenarios.map(function (s) { return floorTo(c * sig * s.q); }) };
   };
 
+  function factor(root, left, top, w, k, cls, src) {
+    var c = U.el("div", { class: "card sv-card", style: "left:" + left + "px;top:" + top + "px;width:" + w + "px;opacity:0" }, root);
+    U.el("div", { class: "sv-k", text: k }, c);
+    var v = U.el("div", { class: "big " + cls }, c);
+    U.el("div", { class: "sv-s", text: src }, c);
+    return { c: c, v: v };
+  }
+  function op(root, x, top, t) { return U.el("div", { class: "sv-op", text: t, style: "left:" + x + "px;top:" + top + "px;opacity:0" }, root); }
+  function show(el) { return function (e) { el.style.opacity = e; el.style.transform = "translateY(" + (1 - e) * 20 + "px)"; }; }
+  function usd(v) { return "US$ " + U.int(v) + " M"; }
+
   Pitch.scene({
     id: "savings",
     title: N.title_es,
     slotMs: N.slotMs,
-    beats: [],
+    beats: [{ id: "escenario-base", label: "Una revisión antes de ingresar", atMs: BEATS[0] }, { id: "escenario-alto", label: "Revisión en cada ronda", atMs: BEATS[1] }],
     transition: { in: "wipe" },
     mount: function (root) {
-      var M = Pitch.savingsModel(), top = M.results[M.results.length - 1];
+      var M = Pitch.savingsModel();
       var title = U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.subtitle_es + "</small>" }, root);
       var tag = U.el("span", { class: "tag", text: C.tag_es, style: "right:110px;top:78px;opacity:0" }, root);
-      var head = U.el("div", { class: "save-head", style: "opacity:0" }, root);
-      U.el("span", { class: "save-pre", text: C.head_es + " " }, head);
-      var headNum = U.el("span", { class: "big green" }, head);
-      U.el("div", { class: "save-sub", text: C.head_sub_es }, head);
 
-      var RMAX = 190;
-      var bars = S.scenarios.map(function (s, i) {
-        var r = s.q ? Math.sqrt(M.results[i] / top) * RMAX : 60, cx = 420 + i * 560;
-        var row = U.el("div", { class: "bub-col", style: "left:" + (cx - 160) + "px;opacity:0" }, root);
-        var circle = U.el("div", { class: "bub" + (s.q ? "" : " empty"), style: "width:" + 2 * r + "px;height:" + 2 * r + "px;left:" + (160 - r) + "px;top:" + (RMAX - r) * 2 + "px" }, row);
-        var val = U.el("div", { class: "bub-v num", style: "top:" + (2 * RMAX + 16) + "px" }, row);
-        U.el("div", { class: "bub-l", text: s.label_es.charAt(0).toUpperCase() + s.label_es.slice(1), style: "top:" + (2 * RMAX + 70) + "px" }, row);
-        return { row: row, fill: circle, val: val, v: M.results[i] };
+      /* Row 1: C × σ = lost waiting */
+      var a = factor(root, 110, 220, 480, C.cost_k_es, "red", S.C.tag_es);
+      var x1 = op(root, 615, 280, "×");
+      var b = factor(root, 700, 220, 480, C.sigma_k_es, "blue", S.sigma.tag_es);
+      var e1 = op(root, 1205, 280, "=");
+      var l = factor(root, 1290, 220, 520, C.lost_k_es, "red", C.per_year_es);
+      l.c.classList.add("sv-result");
+
+      /* Row 2: × q = saving, one card per scenario that saves something */
+      var lead = U.el("div", { class: "sv-lead", text: C.if_es, style: "opacity:0" }, root);
+      var scen = S.scenarios.map(function (s, i) { return { s: s, v: M.results[i] }; }).filter(function (x) { return x.s.q > 0; });
+      var rows = scen.map(function (x, i) {
+        var r = U.el("div", { class: "card sv-row" + (i === scen.length - 1 ? " top" : ""), style: "top:" + (590 + i * 170) + "px;opacity:0" }, root);
+        U.el("div", { class: "sv-q", text: "× " + U.int(x.s.q * 100) + " %" }, r);
+        var t = U.el("div", { class: "sv-t" }, r);
+        U.el("b", { text: x.s.label_es.charAt(0).toUpperCase() + x.s.label_es.slice(1) }, t);
+        U.el("span", { text: C.q_es }, t);
+        var v = U.el("div", { class: "big green sv-v" }, r);
+        U.el("small", { text: C.per_year_es }, r);
+        return { r: r, v: v, n: x.v };
       });
-      var how = U.el("div", { class: "save-how", style: "opacity:0", text: C.how_es.replace("{c}", U.int(M.C)).replace("{s}", U.int(M.sigma * 100)) }, root);
       var foot = U.el("div", { class: "note", style: "left:110px;right:110px;bottom:34px;opacity:0", text: C.foot_es }, root);
 
       var tl = Pitch.timeline({ lengthMs: LEN });
-      tl.at(0, 700, function (e) { title.style.opacity = e; });
-      tl.at(400, 800, function (e) { tag.style.opacity = e; });
-      tl.at(600, 700, function (e) { head.style.opacity = e; head.style.transform = "translateY(" + (1 - e) * 24 + "px)"; }, { ease: "cubicOut" });
-      tl.at(800, 2400, function (e) { headNum.textContent = "US$ " + U.int(top * e) + " M"; }, { ease: "cubicOut" });
-      bars.forEach(function (b, i) {
-        var t = 3200 + i * 1500;
-        tl.at(t, 500, function (e) { b.row.style.opacity = e; });
-        tl.at(t + 200, 1300, function (e) {
-          b.fill.style.transform = "scale(" + e + ")";
-          b.val.textContent = b.v ? "≈ US$ " + U.int(b.v * e) + " M" : "US$ 0";
-        }, { ease: "backOut" });
+      tl.at(0, 700, function (e) { title.style.opacity = e; tag.style.opacity = e; });
+      tl.at(400, 600, show(a.c), { ease: "cubicOut" });
+      tl.at(500, 1200, function (e) { a.v.textContent = usd(M.C * e); }, { ease: "cubicOut" });
+      tl.at(1600, 400, function (e) { x1.style.opacity = e; });
+      tl.at(1900, 600, show(b.c), { ease: "cubicOut" });
+      tl.at(2000, 1000, function (e) { b.v.textContent = U.int(M.sigma * 100 * e) + " %"; }, { ease: "cubicOut" });
+      tl.at(3200, 400, function (e) { e1.style.opacity = e; });
+      tl.at(3500, 600, show(l.c), { ease: "cubicOut" });
+      tl.at(3600, 1200, function (e) { l.v.textContent = "≈ " + usd(M.suspended * e); }, { ease: "cubicOut" });
+      tl.at(BEATS[0] + 100, 500, show(lead));
+      rows.forEach(function (r, i) {
+        var t = (i ? BEATS[1] : BEATS[0]) + 500;
+        tl.at(t, 600, show(r.r), { ease: "cubicOut" });
+        tl.at(t + 300, 1400, function (e) { r.v.textContent = "≈ " + usd(r.n * e); }, { ease: "cubicOut" });
       });
-      tl.at(8600, 900, function (e) { how.style.opacity = e; });
-      tl.at(9600, 900, function (e) { foot.style.opacity = e; });
+      tl.at(BEATS[1] + 2400, 900, function (e) { foot.style.opacity = e; });
       return { timeline: tl, destroy: function () {} };
     },
   });

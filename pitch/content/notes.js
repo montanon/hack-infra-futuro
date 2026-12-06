@@ -11,19 +11,23 @@ Pitch.data.notes = {
       "title_es": "Del mundo a Dominga",
       "slotMs": 5000,
       "notes_es": [
-        "Esto es Dominga, un proyecto minero en Coquimbo."
+        "Esto es Dominga, un proyecto minero y portuario en Coquimbo."
       ],
       "copy_es": {
         "kicker_es": "Proyecto",
         "place_es": "La Higuera, Región de Coquimbo, Chile",
         "source_es": "Ubicación: base de datos del SEA (e-SEIA)"
-      }
+      },
+      "section_es": "El problema"
     },
     "dominga": {
       "title_es": "Dominga: 13 años en el SEIA",
-      "slotMs": 13000,
+      "slotMs": 18000,
       "notes_es": [
-        "Ingresó a evaluación ambiental en 2013. Trece años, veintisiete organismos del Estado y más de mil doscientas observaciones ciudadanas después, sigue sin respuesta. Tiene para rato."
+        "Ingresó a evaluación ambiental en 2013. En 2017: rechazado.",
+        "En 2021: aprobado.",
+        "En 2023 y 2025: rechazado otra vez.",
+        "Hoy sigue en disputa. Trece años, veintisiete organismos del Estado, mil doscientas observaciones ciudadanas. Y tiene para rato."
       ],
       "copy_es": {
         "subtitle_es": "Mina y puerto en La Higuera · cada hoja es un año en evaluación",
@@ -35,13 +39,14 @@ Pitch.data.notes = {
         "doc_es": "Estudio de Impacto Ambiental · Dominga",
         "today_es": "hoy",
         "rato_es": "Tiene para rato."
-      }
+      },
+      "section_es": "El problema"
     },
     "seia-money": {
       "title_es": "Lo que está en juego",
-      "slotMs": 16000,
+      "slotMs": 14000,
       "notes_es": [
-        "Y Dominga no es la excepción. En 2025 se aprobaron cuarenta y un mil millones de dólares en proyectos. Hoy esperan veredicto casi cien mil millones: más del doble, cerca del veintiocho por ciento del PIB."
+        "Y hay mucho en juego. En 2025 se aprobaron cuarenta y un mil millones de dólares. Hoy esperan veredicto casi cien mil millones: cerca del veintiocho por ciento del PIB. Esa es la oportunidad."
       ],
       "copy_es": {
         "subtitle_es": "Inversión declarada de los proyectos que pasan por el SEIA",
@@ -54,15 +59,16 @@ Pitch.data.notes = {
         "own_es": "cálculo propio",
         "later_es": "Inversión que podría entrar a Chile, pero sigue esperando.",
         "foot_es": "Inversión (capex) declarada por los titulares. Fuentes: SEA (5 ene 2026); SEA, Cuenta Pública vía BioBioChile (30 jul 2026); PIB: Banco Mundial."
-      }
+      },
+      "section_es": "La oportunidad"
     },
     "cost": {
       "title_es": "Estamos perdiendo plata",
-      "slotMs": 24000,
+      "slotMs": 20000,
       "notes_es": [
-        "La ley da ciento veinte días hábiles para evaluar un estudio de impacto ambiental: unos seis meses. En 2025, en promedio, tomó setecientos noventa días. Más de dos años.",
-        "Tres de cada cuatro proyectos están fuera de plazo.",
-        "Y esa espera le cuesta a Chile entre mil trescientos y casi tres mil millones de dólares al año."
+        "Dominga no es la excepción. La ley da unos seis meses para evaluar un estudio ambiental. En 2025 tomó, en promedio, setecientos noventa días.",
+        "Tres de cada cuatro, fuera de plazo.",
+        "Esa espera le cuesta a Chile entre mil trescientos y casi tres mil millones de dólares al año."
       ],
       "copy_es": {
         "subtitle_es": "Estudio de impacto ambiental (EIA): plazo legal contra tiempo real",
@@ -77,13 +83,14 @@ Pitch.data.notes = {
         "cost_es": "US$ {lo} – {hi} M",
         "cost_sub_es": "Cerca del 0,9 % del PIB cada año, según la USS",
         "foot_es": "Tiempo medio de un EIA en días corridos (USS, 2026); el plazo legal se suspende mientras se espera al titular. Costo: U. de Chile (OTEI) y U. San Sebastián (USS), dos metodologías."
-      }
+      },
+      "section_es": "El problema"
     },
     "people": {
       "title_es": "Detrás de cada expediente, personas",
-      "slotMs": 20000,
+      "slotMs": 16000,
       "notes_es": [
-        "Pero esto no es solo plata. Detrás de esos proyectos hay unos cuarenta mil empleos de construcción y veintitrés mil empleos permanentes esperando. Hay energía, agua e infraestructura que llegan tarde, y comunidades que esperan años una respuesta."
+        "Y no es solo plata. Hay cuarenta mil empleos de construcción y veintitrés mil permanentes esperando. Energía, agua e infraestructura que llegan tarde, y comunidades que esperan años una respuesta."
       ],
       "copy_es": {
         "build_es": "empleos de construcción",
@@ -93,15 +100,19 @@ Pitch.data.notes = {
         "voices_es": "observaciones ciudadanas, solo en Dominga",
         "voices_sub_es": "Comunidades que quieren ser escuchadas a tiempo",
         "foot_es": "Proyección de la U. San Sebastián (USS, mayo 2026) si se aprobaran los proyectos atrasados. Observaciones: SEA, 2017."
-      }
+      },
+      "section_es": "El problema"
     },
     "seia-delay": {
       "title_es": "El expediente va y viene",
-      "slotMs": 30000,
+      "slotMs": 31000,
       "notes_es": [
-        "¿Por qué tarda tanto? El titular ingresa su estudio al SEA, que lo envía a decenas de servicios públicos y a la ciudadanía.",
-        "Vuelven las observaciones. El titular responde con una adenda, y empieza otra ronda. Dos de cada tres días, el expediente espera al titular.",
-        "Y si hay desacuerdo, llega al Comité de Ministros y a los tribunales. En un año se descartaron seiscientas sesenta observaciones que no correspondían."
+        "¿Por qué tarda tanto? El titular ingresa su estudio al SEA.",
+        "El SEA lo envía a decenas de servicios públicos y a la ciudadanía.",
+        "Vuelven las observaciones, y el titular tiene que responder.",
+        "Responde con una adenda… y empieza otra ronda.",
+        "Si hay desacuerdo, llega al Comité de Ministros y a los tribunales.",
+        "Dos de cada tres días, el expediente espera al titular. Y en un año se descartaron seiscientas sesenta observaciones improcedentes."
       ],
       "copy_es": {
         "subtitle_es": "Muchos actores trabajan sobre un mismo expediente",
@@ -129,15 +140,19 @@ Pitch.data.notes = {
         "steps_title_es": "Cómo avanza un expediente",
         "done_es": "{n} de {m} completados",
         "now_es": "Ahora"
-      }
+      },
+      "section_es": "El problema"
     },
     "solution": {
       "title_es": "Nuestra solución",
       "slotMs": 24000,
       "notes_es": [
-        "Hoy cada actor trabaja con su propia versión y el expediente va y viene.",
-        "Con Territoria, titular, Estado y ciudadanía ven el mismo expediente en una sola plataforma.",
-        "Y un agente que conoce el SEIA revisa antes de ingresar, anticipa observaciones, guía las respuestas y avisa los plazos. Menos rondas, menos espera."
+        "Hoy cada actor trabaja con su propia versión del expediente.",
+        "Con Territoria, titular, Estado y ciudadanía trabajan sobre un mismo expediente.",
+        "Y un agente que conoce el SEIA revisa el expediente antes de ingresarlo,",
+        "anticipa las observaciones,",
+        "guía las respuestas",
+        "y avisa los plazos. Menos rondas, menos espera."
       ],
       "copy_es": {
         "subtitle_es": "El problema que resolvemos y cómo",
@@ -166,28 +181,35 @@ Pitch.data.notes = {
           "Estado",
           "Ciudadanía"
         ]
-      }
+      },
+      "section_es": "La solución"
     },
     "savings": {
       "title_es": "¿Cuánto más eficiente?",
-      "slotMs": 16000,
+      "slotMs": 20000,
       "notes_es": [
-        "¿Cuánto más eficiente puede ser? Si una revisión a tiempo evita parte de esas rondas, estimamos un ahorro de doscientos sesenta millones de dólares al año, y hasta seiscientos ochenta si se revisa en cada ronda."
+        "¿Cuánto se puede ahorrar? El retraso cuesta hasta tres mil millones al año, y dos de cada tres días se espera al titular.",
+        "Si una revisión antes de ingresar evita el trece por ciento de esa espera, son doscientos sesenta millones al año.",
+        "Revisando en cada ronda, hasta seiscientos ochenta."
       ],
       "copy_es": {
-        "subtitle_es": "Ahorro anual estimado, según cuántas rondas se evitan",
+        "subtitle_es": "Cómo calculamos el ahorro anual, con datos públicos",
         "tag_es": "estimación",
-        "head_es": "Hasta",
-        "head_sub_es": "al año que se podrían evitar",
-        "how_es": "Costo anual del retraso (US$ {c} M) × tiempo esperando al titular ({s} %) × rondas que una revisión evita",
-        "foot_es": "Estimación propia con datos públicos: no es una promesa de ahorro. Un piloto permitiría medir cuántas rondas se evitan."
-      }
+        "foot_es": "Estimación propia con datos públicos, no una promesa: si ninguna ronda desaparece, el ahorro es 0. Un piloto permitiría medirlo.",
+        "cost_k_es": "Costo del retraso, cada año",
+        "sigma_k_es": "Del tiempo en evaluación, se espera al titular",
+        "lost_k_es": "Se pierde esperando al titular",
+        "per_year_es": "al año",
+        "if_es": "Si Territoria evita parte de esa espera:",
+        "q_es": "de la espera que se evita (estimación propia, a partir de expedientes reales)"
+      },
+      "section_es": "La solución"
     },
     "demo": {
       "title_es": "La plataforma hoy",
       "slotMs": 24000,
       "notes_es": [
-        "Y no es una maqueta: se los mostramos funcionando."
+        "No es una maqueta. Este es el mapa con los proyectos reales del SEIA. El titular ve qué le falta antes de ingresar; la ciudadanía, qué se evalúa cerca. Detrás, las reglas de la ley, programadas y verificadas."
       ],
       "copy_es": {
         "subtitle_es": "Grabaciones de la aplicación real",
@@ -216,13 +238,14 @@ Pitch.data.notes = {
             "file": "evaluador"
           }
         ]
-      }
+      },
+      "section_es": "La solución"
     },
     "close": {
       "title_es": "Cierre",
       "slotMs": 8000,
       "notes_es": [
-        "Perdemos miles de millones al año, hay miles de empleos esperando y sabemos cómo hacerlo mejor. Hagámoslo juntos."
+        "Perdemos miles de millones y hay miles de empleos esperando. Con Territoria, el mismo proceso, más rápido."
       ],
       "copy_es": {
         "lines_es": [

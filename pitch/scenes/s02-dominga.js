@@ -1,12 +1,13 @@
 /* Scene 2: Dominga, 13 years in the SEIA. A pile of 13 sheets (one per year since the 2013
    filing) builds up while the years count; the expediente beside it gets stamped, one decision at a
-   time (rejected, approved, rejected again, in dispute). Two icon facts: citizens' observations
+   time (rejected, approved, rejected again, in dispute), one click per stamp so the presenter
+   can say each year. Two icon facts: citizens' observations
    and state agencies. The 13 sheets are the landing points of the "iris-pages" transition. */
 (function () {
   "use strict";
   var U = Pitch.util;
   var D = Pitch.data.dominga, N = Pitch.data.notes.scenes.dominga, C = N.copy_es;
-  var LEN = 11000, SHEETS = 13, PILE_X = 150, PILE_BOTTOM = 900, SHEET_H = 30;
+  var LEN = 13600, ST = [2600, 4600, 6600, 8600], SHEETS = 13, PILE_X = 150, PILE_BOTTOM = 900, SHEET_H = 30;
   var STAMP = { reject: "red", approve: "green", dispute: "yellow" };
   var DAYS = (Date.parse(D.asOf) - Date.parse(D.filed)) / 86400000;
 
@@ -14,7 +15,7 @@
     id: "dominga",
     title: N.title_es,
     slotMs: N.slotMs,
-    beats: [],
+    beats: [{ id: "aprobado", label: "2021: aprobado", atMs: 3700 }, { id: "rechazado", label: "2023 y 2025: rechazado", atMs: 5700 }, { id: "disputa", label: "Hoy: en disputa", atMs: 7700 }],
     transition: { in: "iris-pages" },
     mount: function (root) {
       var title = U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.subtitle_es + "</small>" }, root);
@@ -54,23 +55,23 @@
 
       var tl = Pitch.timeline({ lengthMs: LEN });
       tl.at(0, 500, function (e) { title.style.opacity = e; years.style.opacity = e; });
-      tl.at(0, 2600, function (e) {
+      tl.at(0, 2300, function (e) {
         var k = SHEETS * e;
         sheets.forEach(function (s, i) { var on = U.clamp(k - i, 0, 1); s.style.opacity = on; s.style.transform = "translateY(" + (1 - on) * -20 + "px)"; });
         yNum.textContent = U.dec((DAYS * e) / 365.25, 1);
       }, { ease: "cubicOut" });
-      tl.at(1400, 600, function (e) { doc.style.opacity = e; doc.style.transform = "translateY(" + (1 - e) * 24 + "px)"; }, { ease: "cubicOut" });
+      tl.at(1200, 600, function (e) { doc.style.opacity = e; doc.style.transform = "translateY(" + (1 - e) * 24 + "px)"; }, { ease: "cubicOut" });
       stamps.forEach(function (st, i) {
-        tl.at(2400 + i * 1300, 450, function (e) {
+        tl.at(ST[i], 500, function (e) {
           st.style.opacity = U.clamp(e * 2, 0, 1);
           st.style.transform = "rotate(" + st.getAttribute("data-rot") + "deg) scale(" + U.lerp(1.8, 1, e) + ")";
         }, { ease: "backOut" });
       });
       facts.forEach(function (f, i) {
-        tl.at(7600 + i * 700, 600, function (e) { f.card.style.opacity = e; f.card.style.transform = "translateX(" + (1 - e) * 30 + "px)"; }, { ease: "cubicOut" });
-        tl.at(7800 + i * 700, 1200, function (e) { f.n.textContent = U.int(f.v * e); }, { ease: "cubicOut" });
+        tl.at(9600 + i * 700, 600, function (e) { f.card.style.opacity = e; f.card.style.transform = "translateX(" + (1 - e) * 30 + "px)"; }, { ease: "cubicOut" });
+        tl.at(9800 + i * 700, 1200, function (e) { f.n.textContent = U.int(f.v * e); }, { ease: "cubicOut" });
       });
-      tl.at(9600, 800, function (e) { rato.style.opacity = e; rato.style.transform = "translateY(" + (1 - e) * 16 + "px)"; }, { ease: "cubicOut" });
+      tl.at(11800, 800, function (e) { rato.style.opacity = e; rato.style.transform = "translateY(" + (1 - e) * 16 + "px)"; }, { ease: "cubicOut" });
       return { timeline: tl, destroy: function () {} };
     },
   });

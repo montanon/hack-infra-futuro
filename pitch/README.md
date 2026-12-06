@@ -14,11 +14,12 @@ node pitch/tools/serve.mjs        # opcional: http://127.0.0.1:8765/ (modo de do
 `F`: pantalla completa. `T`: reiniciar cronómetro. `?`: ayuda.
 
 ## Escenas (3:00, lo presenta Trini)
-Tres mensajes: perdemos plata (cuánta), hay personas esperando (por qué importa), muchos actores comparten un
-expediente y puede ser más eficiente (cuánto).
-`zoom` (globo a Dominga) → `dominga` (13 años en el SEIA) → `seia-money` (lo que está en juego) → `cost` (estamos
-perdiendo plata, 3 clics) → `people` (empleos y comunidades) → `seia-delay` (muchos actores) → `solution` → `savings`
-(cuánto más eficiente) → `demo` (anuncia la demo en vivo mientras no haya clips) → `close` → `sources` (siempre última).
+Tres partes, marcadas arriba a la izquierda de cada diapo (`section_es` en `content/notes.js`):
+**1 · El problema** `zoom` (globo a Dominga) → `dominga` (13 años, un clic por sello) → `cost` (perdemos plata, 3 clics)
+→ `people` (empleos y comunidades) → `seia-delay` (muchos actores, un clic por paso);
+**2 · La oportunidad** `seia-money` (lo que está en juego);
+**3 · La solución** `solution` (Territoria, un clic por tarea del agente) → `savings` (el cálculo del ahorro, 2 clics)
+→ `demo` (en vivo); luego `close` y `sources` (siempre última). Guion hablado: [GUION.md](GUION.md).
 `scenes/s06b-benchmark.js` y `scenes/diagram.js` siguen en el repositorio pero fuera de este corte de 3 minutos.
 Los íconos de los dibujos están en `scenes/icons.js`.
 Guion y tiempos en `content/notes.js`; cifras en `content/figures.js` (IDs de `sources.md`).

@@ -142,8 +142,8 @@ Generated reading of `evidence/numbers.md` (last frame of each scene) mapped by 
 | 6 `seia-delay` | "2 de cada 3" días esperando al titular | T8 | N = 2, said on the slide |
 | 6 `seia-delay` | 660 observaciones descartadas, 120 informes, may 2025 - may 2026 | T10 | Sofofa Prisma |
 | 7 `solution` | none (before and after hub drawing around one Territoria card; the agent's four checks are the proposal, tagged "propuesta") | none | |
-| 8 `savings` | Hasta US$ 680 M; circles US$ 0 / ≈ 260 / ≈ 680 M (area proportional) | M6 (M3-M5) | "estimación"; rounded down to tens |
-| 8 `savings` | US$ 2.960 M, 68 % (in the one-line model) | M1 (C1), M2 (T8) | model in words, no symbols |
+| 8 `savings` | × 13 % = ≈ US$ 260 M; × 34 % = ≈ US$ 680 M al año; "si ninguna ronda desaparece, el ahorro es 0" | M6 (M3-M5) | "estimación"; q from our labels on real expedientes; rounded down to tens |
+| 8 `savings` | US$ 2.960 M × 68 % = ≈ US$ 2.010 M al año esperando al titular (the calculation, shown step by step) | M1 (C1), M2 (T8) | our product C × σ, rounded down to tens |
 | 9 `demo` | none (announces the live demo) | none | |
 | 10 `close` | US$ 2.960 M; 40.000 empleos; US$ 680 M | C1, C5, M6 | same labels as scenes 4, 5 and 8 |
 | rows not used on any slide | N2, N3b, N5, N6, N7, N8, N9, B1, T3-T5, T7, T9, C3, C4, C6, D3-D8 as counters, D10, M7, M8 | | research only ("no usado en diapositivas"); the benchmark scene (B1) is out of the 3-minute cut |
