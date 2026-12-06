@@ -86,15 +86,19 @@ describe("MapScreen as the consulta's input", () => {
     listSimilares.mockImplementation(() => Promise.resolve(fullReport()));
   });
 
-  it("fires the consulta on a double-click of the one map the screen already shows", async () => {
+  it("fires the consulta only after a double-click AND a tipología chosen in it (HIF-169)", async () => {
     const map = renderReady();
     // Exactly one map exists: the consulta rides on the map view, never builds its own.
     expect(instances).toHaveLength(1);
+    // The selector is not permanent: outside the double-click it takes no space.
+    expect(screen.queryByRole("combobox", { name: "Tipología" })).toBeNull();
 
-    chooseDatacenter();
     act(() => {
       map.emit("dblclick", { lngLat: { lng: -70.9, lat: -33.1 } });
     });
+    // The gesture alone never consults; the choice is the trigger.
+    expect(listSimilares).not.toHaveBeenCalled();
+    chooseDatacenter();
 
     expect(listSimilares).toHaveBeenCalledWith({
       lon: -70.9,
@@ -106,10 +110,10 @@ describe("MapScreen as the consulta's input", () => {
 
   it("marks the double-clicked point on that same map, beside the report", () => {
     const map = renderReady();
-    chooseDatacenter();
     act(() => {
       map.emit("dblclick", { lngLat: { lng: -70.9, lat: -33.1 } });
     });
+    chooseDatacenter();
 
     const marker = FakeMarker.instances[0];
     expect(marker?.addedTo).toBe(map);
@@ -202,7 +206,9 @@ describe("MapScreen picking a project", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
 
     expect(screen.queryByRole("region", { name: "Ficha del proyecto" })).toBeNull();
-    expect(screen.getByText("Selecciona un proyecto en el mapa.")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Selecciona un proyecto en el mapa para ver su ficha/)
+    ).toBeInTheDocument();
   });
 
   it("a hexagon bin still opens its outcome breakdown, never a ficha", () => {
@@ -219,5 +225,22 @@ describe("MapScreen picking a project", () => {
     expect(screen.getByLabelText("Zona con varios proyectos")).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Ficha del proyecto" })).toBeNull();
     expect(getExpediente).not.toHaveBeenCalled();
+  });
+
+  it("a double-click over an existing project offers the consulta too: ficha below, selector at the point", () => {
+    renderWithQuery(<MapScreen />);
+    const map = lastMap();
+    act(() => {
+      map.emit("load");
+    });
+
+    // Two clicks land on the project (the ficha) and the double-click lands on the map.
+    act(() => {
+      onSelect()({ kind: "project", project: PROJECT });
+      map.emit("dblclick", { lngLat: { lng: -70.6, lat: -33.4 } });
+    });
+
+    expect(screen.getByRole("region", { name: "Ficha del proyecto" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Tipología" })).toBeInTheDocument();
   });
 });

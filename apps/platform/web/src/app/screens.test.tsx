@@ -114,7 +114,12 @@ describe("the mapa tab", () => {
     expect(overlays).toHaveLength(1);
     expect(map.controls).toContain(overlays[0]);
 
-    // The double-click similares consulta renders inside the tab, over the same map.
+    // The similares consulta renders inside the tab, over the same map — and its tipología
+    // selector is not permanent (HIF-169): it appears only once a point is double-clicked.
+    expect(screen.queryByRole("combobox", { name: "Tipología" })).not.toBeInTheDocument();
+    act(() => {
+      map.emit("dblclick", { lngLat: { lng: -70.9, lat: -33.1 } });
+    });
     expect(await screen.findByRole("combobox", { name: "Tipología" })).toBeInTheDocument();
   });
 });

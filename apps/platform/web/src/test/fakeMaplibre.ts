@@ -220,6 +220,11 @@ export class FakeMap {
     return this;
   }
 
+  /** Deterministic stand-in for the real projection: tests assert presence, not pixels. */
+  project(lngLat: { lng: number; lat: number }): { x: number; y: number } {
+    return { x: Math.round((lngLat.lng + 180) * 4), y: Math.round((90 - lngLat.lat) * 4) };
+  }
+
   fitBoundsCalls: FakeFitBoundsCall[] = [];
 
   fitBounds(bounds?: unknown, options?: unknown): this {

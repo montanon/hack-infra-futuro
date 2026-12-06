@@ -57,6 +57,12 @@ function chooseTipologia() {
   fireEvent.click(screen.getByRole("option", { name: /x\.1 — Centro de almacenamiento de datos/ }));
 }
 
+/** The gesture flow: a double-click opens the selector, and choosing in it fires the consulta. */
+function consultar(map: FakeMap, lng: number, lat: number) {
+  dblclick(map, lng, lat);
+  chooseTipologia();
+}
+
 interface PaintedLayer {
   id: string;
   paint?: Record<string, unknown>;
@@ -90,8 +96,7 @@ describe("SimilaresConsulta on the map", () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
+    consultar(map, -70.9, -33.1);
     await screen.findByText("Informe de proyectos similares");
 
     const markers = drawnFeatures(map, "marker") as unknown as {
@@ -123,8 +128,7 @@ describe("SimilaresConsulta on the map", () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
+    consultar(map, -70.9, -33.1);
     await screen.findByText("Informe de proyectos similares");
 
     expect(map.fitBoundsCalls).toHaveLength(1);
@@ -140,8 +144,7 @@ describe("SimilaresConsulta on the map", () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
+    consultar(map, -70.9, -33.1);
     await screen.findByText("Informe de proyectos similares");
 
     const markers = paintedLayer(map, SIMILARES_MARKERS_LAYER_ID);
@@ -164,10 +167,9 @@ describe("SimilaresConsulta on the map", () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
+    consultar(map, -70.9, -33.1);
     await screen.findByText("Informe de proyectos similares");
-    dblclick(map, -71.5, -35.2);
+    consultar(map, -71.5, -35.2);
     await screen.findByTestId("punto-consulta");
 
     // One source ever, rewritten through setData: still exactly two markers, not four.
@@ -186,8 +188,7 @@ describe("SimilaresConsulta on the map", () => {
     const load = () => Promise.resolve(emptyReport());
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
+    consultar(map, -70.9, -33.1);
     await screen.findByText("Informe de proyectos similares");
 
     expect(map.getSource(SIMILARES_SOURCE_ID)).toBeUndefined();
@@ -204,12 +205,11 @@ describe("SimilaresConsulta on the map", () => {
     );
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
+    consultar(map, -70.9, -33.1);
     await screen.findByText("Informe de proyectos similares");
     expect(drawnFeatures(map, "marker")).toHaveLength(2);
 
-    dblclick(map, -71.5, -35.2);
+    consultar(map, -71.5, -35.2);
     await act(async () => Promise.resolve());
 
     expect(drawnFeatures(map, "marker")).toHaveLength(0);
@@ -220,8 +220,7 @@ describe("SimilaresConsulta on the map", () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
+    consultar(map, -70.9, -33.1);
     await screen.findByText("Informe de proyectos similares");
 
     fireEvent.click(screen.getByRole("button", { name: "Limpiar consulta" }));
@@ -239,12 +238,11 @@ describe("SimilaresConsulta on the map", () => {
     );
     const map = makeMap();
     renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
+    consultar(map, -70.9, -33.1);
     await screen.findByText("Informe de proyectos similares");
     expect(drawnFeatures(map, "marker")).toHaveLength(2);
 
-    dblclick(map, -71.5, -35.2);
+    consultar(map, -71.5, -35.2);
     await screen.findByRole("alert");
 
     expect(map.removedSources).toEqual([SIMILARES_SOURCE_ID]);
@@ -254,8 +252,7 @@ describe("SimilaresConsulta on the map", () => {
     const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
     const map = makeMap();
     const { unmount } = renderConsulta(map, load);
-    chooseTipologia();
-    dblclick(map, -70.9, -33.1);
+    consultar(map, -70.9, -33.1);
     await screen.findByText("Informe de proyectos similares");
 
     unmount();

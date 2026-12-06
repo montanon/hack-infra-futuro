@@ -24,7 +24,9 @@ const noop = () => undefined;
 describe("ProjectCard", () => {
   it("shows a hint when nothing is selected", () => {
     render(<ProjectCard selection={{ kind: "none" }} onClose={noop} />);
-    expect(screen.getByText("Selecciona un proyecto en el mapa.")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Selecciona un proyecto en el mapa para ver su ficha/)
+    ).toBeInTheDocument();
   });
 
   it("renders a project's name, comuna, status, sector, instrument and year", () => {
