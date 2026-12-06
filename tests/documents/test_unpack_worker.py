@@ -262,3 +262,57 @@ def test_a_member_lease_lost_to_another_worker_writes_nothing(db: DatabaseServic
     assert got.status == "fenced"
     assert members(db, parent) == []
     assert run_of(db, blob_id).manifest is None
+
+
+def file_again(db: DatabaseService, blob_id: int) -> int:
+    """Another copy of the archive, filed in the same expediente after its unpack: its file id."""
+    with db.transaction() as s:
+        expediente = s.scalars(select(Expediente).where(col(Expediente.seia_id) == 173)).one()
+        document = Document(expediente_id=expediente.id, source_ref="evaluacion/late")
+        s.add(document)
+        s.flush()
+        f = DocumentFile(document_id=document.id, storage="object-store", path="173/late.zip", blob_id=blob_id)
+        s.add(f)
+        s.flush()
+        return f.id
+
+
+NEWER = Engine(engine={"docling": "2.1", "docparse_output": "5"}, config_sha256=CONFIG)
+
+
+def unpack_with(db: DatabaseService, store: MemoryObjectStore, version: Engine, zipped: bytes) -> None:
+    w = worker(db, store, FakeUnpacker([zipped]), version=version)
+    w.queue_current_engine()
+    w.run_until_empty()
+
+
+def test_an_incomplete_re_extraction_retires_nothing(db: DatabaseService, store: MemoryObjectStore) -> None:
+    _, [parent] = filed_archive(db, store)
+    unpack_with(db, store, VERSION, answer(FOUR, [PDF, JPEG]))
+    damaged = manifest([entry("anexos/plano.pdf", PDF)], complete=False, output="5")
+    unpack_with(db, store, NEWER, answer(damaged, [PDF]))
+    assert [m.retired_by_parse_run_id for m in members(db, parent)] == [None, None, None]
+
+
+def test_a_member_listed_again_is_no_longer_retired(db: DatabaseService, store: MemoryObjectStore) -> None:
+    blob_id, [parent] = filed_archive(db, store)
+    unpack_with(db, store, VERSION, answer(FOUR, [PDF, JPEG]))
+    unpack_with(db, store, NEWER, answer(manifest([entry("anexos/plano.pdf", PDF)], output="5"), [PDF]))
+    third = Engine(engine={"docling": "2.2", "docparse_output": "6"}, config_sha256=CONFIG)
+    unpack_with(db, store, third, answer({**FOUR, "docparse_output": "6"}, [PDF, JPEG]))
+    rows = members(db, parent)
+    assert {m.retired_by_parse_run_id for m in rows} == {None}
+    assert {m.extracted_by_parse_run_id for m in rows} == {run_of(db, blob_id).id}
+
+
+def test_a_copy_filed_after_the_unpack_gets_its_members(db: DatabaseService, store: MemoryObjectStore) -> None:
+    blob_id, [first] = filed_archive(db, store)
+    unpack_with(db, store, VERSION, answer(FOUR, [PDF, JPEG]))
+    late = file_again(db, blob_id)
+    assert members(db, late) == []
+
+    w = worker(db, store, FakeUnpacker([]))  # no new unpack: the stored manifest is enough
+    w.queue_current_engine()
+
+    want = [(m.member_name, m.member_key, m.extracted_by_parse_run_id) for m in members(db, first)]
+    assert [(m.member_name, m.member_key, m.extracted_by_parse_run_id) for m in members(db, late)] == want

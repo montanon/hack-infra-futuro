@@ -12,7 +12,9 @@ config, with ``operation: unpack``). The worker claims it like a parse run and:
    member (``storage = 'archive'``, keyed on ``member_key``). A member a later unpack no longer lists is
    marked retired by that run, never deleted. Skipped members live in the manifest only.
 
-docparse's errors end, retry or release the run exactly as for a parse (``ParseWorker._after_error``).
+An incomplete listing (``complete: false``) retires nothing: it cannot tell a removed member from an unreadable
+one. A copy of the archive filed after the unpack gets its members from the stored manifest when the queue is
+next filled (``file_new_copies``). docparse's errors end, retry or release the run exactly as for a parse.
 """
 
 import tempfile
@@ -21,7 +23,7 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
 from sqlalchemy import select, update
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 from sqlmodel import col
 
 from hif_db.models import Blob, DocumentFile, ParseRun
@@ -31,9 +33,10 @@ from hif_documents import sniff
 from hif_documents.docparse import Engine, Unpacker
 from hif_documents.runs import Claimed, InconsistentError, RunOutcome
 from hif_documents.storage import ObjectStore, blob_key
-from hif_documents.unpack import Member, Unpacked, engine_of, open_unpacked
+from hif_documents.unpack import OPERATION, Member, Unpacked, engine_of, open_unpacked, read_manifest
 
 ARCHIVES = (sniff.ZIP, sniff.RAR)
+Member_ = aliased(DocumentFile)  # a member row, beside the archive file it belongs to
 INCOMPLETE = "incomplete_archive"  # the run's error when docparse could read only part of the archive
 
 
@@ -46,6 +49,7 @@ def queue_archives(session: Session, version: Engine) -> int:
     """Queue an unpack for every archive blob without one under docparse's current unpack engine."""
     engine = unpack_engine(version)
     blob_ids = list(session.scalars(select(col(Blob.id)).where(col(Blob.content_type).in_(ARCHIVES))))
+    file_new_copies(session)
     return ParseRunRepository(session).queue(
         blob_ids,
         engine=dict(engine.engine),
@@ -125,19 +129,51 @@ class ArchiveUnpack:
                 update(ParseRun).where(col(ParseRun.id) == claimed.run_id).values(manifest=dict(manifest.raw))
             )
             BlobRepository(session).upsert_many(list(blobs))
-            members = _write_members(session, claimed, manifest.included)
+            parents = _files_holding(session, claimed.blob_id)
+            members = _write_members(session, parents, claimed.run_id, manifest.included, complete=manifest.complete)
         return RunOutcome(claimed.run_id, status, members=members)
 
 
-def _write_members(session: Session, claimed: Claimed, included: Sequence[Member]) -> int:
-    """Under every file that holds the archive: one member file per listed member, the rest retired."""
+def file_new_copies(session: Session) -> int:
+    """Members for archive files filed after their blob was unpacked, from the blob's latest stored manifest.
+
+    The unpack run is per blob, so a copy of an archive imported later never gets a run of its own."""
+    bare = (
+        select(DocumentFile)
+        .join(Blob, col(Blob.id) == col(DocumentFile.blob_id))
+        .where(col(Blob.content_type).in_(ARCHIVES), col(DocumentFile.parent_file_id).is_(None))
+        .where(~select(col(Member_.id)).where(col(Member_.parent_file_id) == col(DocumentFile.id)).exists())
+    )
+    written = 0
+    for parent in list(session.scalars(bare)):
+        run = session.scalars(
+            select(ParseRun)
+            .where(col(ParseRun.blob_id) == parent.blob_id, col(ParseRun.status).in_(("ok", "partial")))
+            .where(col(ParseRun.manifest).is_not(None), col(ParseRun.engine)["operation"].astext == OPERATION)
+            .order_by(col(ParseRun.id).desc())
+            .limit(1)
+        ).first()
+        if run is not None and run.manifest is not None:
+            included = read_manifest(run.manifest).included
+            written += _write_members(session, [parent], run.id, included, complete=True)
+    return written
+
+
+def _files_holding(session: Session, blob_id: int) -> list[DocumentFile]:
+    return list(session.scalars(select(DocumentFile).where(col(DocumentFile.blob_id) == blob_id)))
+
+
+def _write_members(
+    session: Session, parents: Sequence[DocumentFile], run_id: int, included: Sequence[Member], *, complete: bool
+) -> int:
+    """Under each parent: one member file per listed member. A complete listing retires the members it no longer
+    lists; an incomplete one cannot tell a removed member from an unreadable one, so it retires nothing."""
     blob_ids = dict(
         session.execute(
             select(col(Blob.sha256), col(Blob.id)).where(col(Blob.sha256).in_({m.sha256 for m in included}))
         ).all()
     )
     listed = {m.key: m for m in included}  # a path listed twice with the same bytes is one member
-    parents = list(session.scalars(select(DocumentFile).where(col(DocumentFile.blob_id) == claimed.blob_id)))
     written = 0
     for parent in parents:
         existing: dict[str, DocumentFile] = {}
@@ -156,11 +192,11 @@ def _write_members(session: Session, claimed: Claimed, included: Sequence[Member
             row.original_name = PurePosixPath(member.path).name
             row.sha256, row.bytes, row.blob_id = member.sha256, member.bytes, blob_ids[member.sha256]
             row.media_type = member.media_type
-            row.extracted_by_parse_run_id, row.retired_by_parse_run_id = claimed.run_id, None
+            row.extracted_by_parse_run_id, row.retired_by_parse_run_id = run_id, None
             session.add(row)
             written += 1
         for key, row in existing.items():
-            if key not in listed and row.retired_by_parse_run_id is None:
-                row.retired_by_parse_run_id = claimed.run_id  # no longer listed: kept, never deleted
+            if complete and key not in listed and row.retired_by_parse_run_id is None:
+                row.retired_by_parse_run_id = run_id  # no longer listed: kept, never deleted
     session.flush()
     return written

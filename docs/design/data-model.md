@@ -571,7 +571,8 @@ Notes:
   - Each distinct member is stored once as a blob (put-if-absent by SHA-256), then queued for parsing like any blob. Under every file that holds the archive, one `document_file` per included member; skipped members (unsupported, damaged, unsafe path, too large) stay in the manifest only.
   - docparse's limits (2 GiB expanded, 5,000 entries, depth 3) answer 413 and end the run `too_large`; 415 `unsupported`; 400 `encrypted` or `failed`; 504 retries; 503 releases. `complete: false` ends the run `partial` with `incomplete_archive`.
   - ZIP containers are sniffed by root entry (decision 9) and never unpacked.
-  - Re-extraction under a new engine upserts members on `(parent_file_id, member_key)` and sets `retired_by_parse_run_id` on members no longer listed. Members are never deleted.
+  - Re-extraction under a new engine upserts members on `(parent_file_id, member_key)` and sets `retired_by_parse_run_id` on members no longer listed. Members are never deleted. An incomplete listing retires nothing: it cannot tell a removed member from an unreadable one.
+  - A copy of an archive filed after its blob was unpacked gets its members from the stored manifest when the queue is next filled; it needs no new unpack.
 - **Chunking.**
   - Deterministic: about 1,800 characters with a 200-character overlap.
   - It breaks at detected headings (numbered `3.2.1`, `CAPÍTULO`, `ANEXO`), and a chunk stays inside one parse run, so inside one blob.
