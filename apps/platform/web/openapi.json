@@ -3176,7 +3176,14 @@
             "description": "The kernel rejects the step, the case changed, the key was used for another step, or the case is a real expediente (replay), which is read-only"
           },
           "422": {
-            "description": "The request is malformed, or declares a fact this actor does not state with this step"
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           },
           "503": {
             "description": "Authentication is not configured, or Cognito is unreachable"

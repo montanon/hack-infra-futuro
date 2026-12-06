@@ -1921,12 +1921,14 @@ export interface operations {
           "application/json": components["schemas"]["StepRejectedOut"];
         };
       };
-      /** @description The request is malformed, or declares a fact this actor does not state with this step */
+      /** @description Validation Error */
       422: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
       };
       /** @description Authentication is not configured, or Cognito is unreachable */
       503: {

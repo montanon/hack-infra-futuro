@@ -118,7 +118,6 @@ def _not_your_role(actor: Actor) -> str:
         **UNAUTHENTICATED,
         403: {"description": "The caller's role group may not act as this actor"},
         404: {"description": "No such case"},
-        422: {"description": "The request is malformed, or declares a fact this actor does not state with this step"},
         409: {
             "model": StepRejectedOut,
             "description": "The kernel rejects the step, the case changed, the key was used for another step, or the case is a "

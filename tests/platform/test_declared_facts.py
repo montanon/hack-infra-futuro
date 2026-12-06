@@ -9,7 +9,9 @@ import itertools
 from typing import Any
 
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
+from hif_db.models import SeiaCase
 from platform_api.services import case_facts
 from platform_api.services import seia_fsm_gen as fsm
 
@@ -43,11 +45,23 @@ def test_a_dia_filed_without_the_declaration_is_rejected(client: TestClient) -> 
     assert _step(client, _dia(client), "file_dia", "titular").status_code == 409
 
 
-def test_the_declaration_is_not_a_stored_fact_of_the_case(client: TestClient) -> None:
-    """It belongs to the filing: a later step is not judged on it unless it is declared again."""
+def test_the_declaration_is_not_a_stored_fact_of_the_case(client: TestClient, session: Session) -> None:
+    """It belongs to the filing step, kept in its guards: the case's stored facts never gain it."""
     case_id = _dia(client)
-    body = _step(client, case_id, "file_dia", "titular", declarations=["no_art_11_effect"]).json()
-    assert "no_art_11_effect" not in body["facts"]
+    assert _step(client, case_id, "file_dia", "titular", declarations=["no_art_11_effect"]).status_code == 200
+    case = session.get(SeiaCase, case_id)
+    assert case is not None
+    session.refresh(case)
+    assert "no_art_11_effect" not in case.facts
+
+
+def test_a_retried_filing_returns_the_first_outcome(client: TestClient) -> None:
+    case_id = _dia(client)
+    body = {"event": "file_dia", "actor": "titular", "idempotency_key": "una-vez", "declarations": ["no_art_11_effect"]}
+    first = client.post(f"/api/cases/{case_id}/events", json=body)
+    again = client.post(f"/api/cases/{case_id}/events", json=body)
+    assert (first.status_code, again.status_code) == (200, 200)
+    assert len(again.json()["history"]) == len(first.json()["history"])
 
 
 def test_only_the_titular_filing_a_dia_may_declare_it(client: TestClient) -> None:

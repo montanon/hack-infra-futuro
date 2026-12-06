@@ -1,5 +1,5 @@
 # Entry and instrument (with diagram)
-- Sources: https://www.sea.gob.cl/evaluacion-de-impacto-ambiental/cual-es-el-proceso-de-evaluacion-de-impacto-ambiental (diagram https://www.sea.gob.cl/sites/default/files/imce/2.2.png), https://www.sea.gob.cl/consulta-de-pertinencia, Ley 19.300 arts. 8-11 ter via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (BCN version 2026-10-17, in force 2026-11-01), Ley 21.850 art. 11, noveno and décimo tercero transitorios, DS 40/2012 arts. 2-14 and 26 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21)
+- Sources: https://www.sea.gob.cl/evaluacion-de-impacto-ambiental/cual-es-el-proceso-de-evaluacion-de-impacto-ambiental (diagram https://www.sea.gob.cl/sites/default/files/imce/2.2.png), https://www.sea.gob.cl/consulta-de-pertinencia, Ley 19.300 arts. 2 f, 8-11 ter, 12 bis, 18, 18 bis and 19 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=30667 (BCN version 2026-10-17, in force 2026-11-01), Ley 21.850 art. 11, noveno and décimo tercero transitorios, DS 40/2012 arts. 2-14 and 26 via https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1053563 (version 2026-01-21)
 - Last verified: 2026-12-06
 - Confidence: official
 
