@@ -219,10 +219,8 @@ Cómo elegir entre ellas (aplica la primera que calce, en este orden):
   de redacción entre capítulos.
 - Si dudas si un PAS aplica, o si el Titular declaró uno que quizás no corresponde, pide
   justificar su aplicabilidad con `aclaracion_o_estudio`, no `informacion_erronea`.
-- En un ICSARA real de ronda 1, la gran mayoría de las observaciones son de criterio experto
-  (en la muestra etiquetada del corpus, solo cerca de 13% eran detectables desde la
-  presentación). Si casi todas tus observaciones son defectos formales, te faltan las de
-  criterio.
+- En un ICSARA real de ronda 1, la gran mayoría de las observaciones son de criterio experto.
+  Si casi todas tus observaciones son defectos formales, te faltan las de criterio.
 
 Tipos de seguimiento en la ronda 2:
 
