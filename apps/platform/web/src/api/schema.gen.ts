@@ -263,6 +263,10 @@ export interface components {
       expediente_coverage: string;
       /** Id Expediente */
       id_expediente: string;
+      /** Lat */
+      lat: number | null;
+      /** Lon */
+      lon: number | null;
       /** Reasons */
       reasons: string[];
       /** Score */
