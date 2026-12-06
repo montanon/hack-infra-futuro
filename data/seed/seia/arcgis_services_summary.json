@@ -1,0 +1,43 @@
+{
+  "retrieved_at_utc": "2026-12-02T23:28:49.462049+00:00",
+  "services": {
+    "WEBServices/ProyectosSEIA": {
+      "description": "Permite realizar una prefactibilidad por coincidencia de capas que se ve afectado por el área definida por el usuarios",
+      "capabilities": "Map,Query,Data",
+      "layer_count": 3,
+      "requires_token": false
+    },
+    "Produccion/EdicionPuntoRepresentativo": {
+      "description": "Edición de Punto Representativo",
+      "capabilities": "Map,Query,Data",
+      "layer_count": 1,
+      "requires_token": true
+    },
+    "Produccion/Capas_SEIA_DIA": {
+      "description": "",
+      "capabilities": "Map,Query,Data",
+      "layer_count": 322,
+      "requires_token": true
+    },
+    "Produccion/Capas_SEIA_EIA": {
+      "description": "",
+      "capabilities": "Query,Map,Data",
+      "layer_count": 322,
+      "requires_token": true
+    },
+    "Produccion/AnalisisTerritorialExternoV2": {
+      "description": "Permite realizar una prefactibilidad por coincidencia de capas que se ve afectado por el área definida por el usuarios",
+      "capabilities": "Query,Map,Data",
+      "layer_count": 714,
+      "requires_token": true
+    },
+    "Produccion/AnalisisTerritorialExternoSinLimite": {
+      "description": "Permite realizar una prefactibilidad por coincidencia de capas que se ve afectado por el área definida por el usuarios",
+      "capabilities": "Map,Query,Data",
+      "layer_count": 714,
+      "requires_token": true
+    }
+  },
+  "catalog_rows": 2076,
+  "token_policy": "El token temporal se usa sólo en memoria y no se guarda."
+}

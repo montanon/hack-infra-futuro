@@ -6,7 +6,7 @@ Safety theorems (determinism, authorisation, guards, the clock) hold over the wh
 inferred rows included. Liveness theorems (progress, reachability) are proved over `certain`,
 the rows that rest on no inferred fact, so none depends on one. `inferred_rows` lists them. -/
 -- The theorems that evaluate the whole table by `decide` need more recursion than the
--- default; those that run `reach` also more heartbeats (`set_option ... in` on each).
+-- default. Proofs use `decide +kernel`: the kernel evaluates and checks them directly.
 set_option maxRecDepth 100000
 
 namespace Seia

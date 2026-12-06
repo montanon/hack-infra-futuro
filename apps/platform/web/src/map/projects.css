@@ -1,0 +1,226 @@
+.project-overlay-controls {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgb(13 17 23 / 85%);
+  color: #e6edf3;
+  font-size: 13px;
+  font-family: system-ui, sans-serif;
+  max-width: 240px;
+}
+
+.project-overlay-controls .toggle-group {
+  display: flex;
+  gap: 6px;
+}
+
+.project-overlay-controls button {
+  flex: 1;
+  padding: 4px 10px;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.project-overlay-controls button[aria-pressed="true"] {
+  background: #1f6feb;
+  border-color: #1f6feb;
+  color: #fff;
+}
+
+.project-overlay-controls .year-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.project-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.project-filters .outcome-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+}
+
+.project-filters legend {
+  padding: 0 4px;
+  color: #8b949e;
+  font-size: 11px;
+}
+
+.project-filters .outcome-filter label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.outcome-swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.project-filters .sector-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.project-filters select {
+  max-width: 100%;
+  padding: 3px 4px;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  background: #0d1117;
+  color: inherit;
+  font-size: 12px;
+}
+
+/* An empty map must say why it is empty, not look broken (frontend rule 2). */
+.project-empty {
+  margin: 0;
+  color: #f0b429;
+}
+
+.outcome-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.outcome-breakdown li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.outcome-breakdown strong {
+  margin-left: auto;
+}
+
+.project-overlay-controls .project-count {
+  font-weight: 600;
+}
+
+.project-overlay-controls .hint {
+  color: #8b949e;
+  font-size: 11px;
+}
+
+.project-card {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  width: 290px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: rgb(13 17 23 / 92%);
+  color: #e6edf3;
+  font-size: 13px;
+  font-family: system-ui, sans-serif;
+}
+
+.project-card-empty {
+  color: #8b949e;
+  width: auto;
+}
+
+.project-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.project-card h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.project-card button {
+  border: none;
+  background: transparent;
+  color: #8b949e;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.project-fields {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.project-fields dt {
+  color: #8b949e;
+}
+
+.project-fields dd {
+  margin: 0;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  color: #0d1117;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.cluster-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.cluster-list li {
+  margin-bottom: 3px;
+}
+
+.cluster-more {
+  margin: 6px 0 0;
+  color: #8b949e;
+}
+
+.data-source {
+  max-width: 22rem;
+  opacity: 0.7;
+  font-size: 0.7rem;
+  line-height: 1.3;
+}
+
+/* Invented figures must never read as facts (AGENTS.md rule 10). */
+.data-source.is-simulated {
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.25rem;
+  background: #7a2e2e;
+  color: #ffe9e9;
+  font-weight: 600;
+  opacity: 1;
+}

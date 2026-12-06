@@ -21,7 +21,7 @@ locals {
       command     = ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:${var.api_port}${var.api_health_path}', timeout=3)"]
       interval    = 10
       timeout     = 5
-      retries     = 12
+      retries     = 10
       startPeriod = 60
     }
 
@@ -75,7 +75,7 @@ resource "aws_ecs_task_definition" "app" {
 
   runtime_platform {
     operating_system_family = "LINUX"
-    cpu_architecture        = "X86_64"
+    cpu_architecture        = var.cpu_architecture
   }
 
   container_definitions = each.value.kind == "api" ? local.api_containers[each.value.app] : local.web_containers[each.value.app]
@@ -133,7 +133,7 @@ resource "aws_ecs_task_definition" "migrate" {
 
   runtime_platform {
     operating_system_family = "LINUX"
-    cpu_architecture        = "X86_64"
+    cpu_architecture        = var.cpu_architecture
   }
 
   container_definitions = jsonencode([{

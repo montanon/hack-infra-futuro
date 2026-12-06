@@ -86,7 +86,7 @@ result a stack of small PRs, one layer per task, instead of one large PR. How st
 7. **Verify every layer yourself**: on each layer branch, bottom up, run its acceptance tests
    and `make check-fast`; on the top layer, `make check`. Do not rely on the handoffs.
    Check that no layer relaxed a gate:
-   `git diff <base> feat/<issue>-<n>-<task> -- pyproject.toml apps/*/web/eslint.config.js apps/*/web/tsconfig.json Makefile .github`
+   `git diff <base> feat/<issue>-<n>-<task> -- pyproject.toml apps/platform/web/eslint.config.js apps/platform/web/tsconfig.json Makefile .github`
    prints nothing, and `git diff <base> feat/<issue>-<n>-<task> | grep -E '^\+.*(noqa|type: ignore|eslint-disable)'`
    finds nothing the plan asked for. Undo any you find and fix the code instead.
 8. **Review**: one `review-diff` per layer (base: the layer below; for layer 1, the base SHA)
@@ -118,7 +118,7 @@ result a stack of small PRs, one layer per task, instead of one large PR. How st
 - **Devin CLI.** The same files are read from `.agents/agents/`. Devin subagents share your
   checkout (no worktree of their own), so create one per worker before starting it:
   `git worktree add ../wt-<issue>-<task> swarm/<issue>-<task>-tests`, then
-  `cp .env ../wt-<issue>-<task>/ && (cd ../wt-<issue>-<task>/web && npm ci)`. Give each worker
+  `cp .env ../wt-<issue>-<task>/ && (cd ../wt-<issue>-<task> && npm ci)`. Give each worker
   its worktree path and tell it to `cd` there first and work only inside it. Start them as
   background subagents so they run in parallel. Remove the worktrees after step 6
   (`git worktree remove ../wt-<issue>-<task>`).

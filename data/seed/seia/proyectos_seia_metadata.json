@@ -1,0 +1,11 @@
+{
+  "retrieved_at_utc": "2026-12-02T23:27:20.771529+00:00",
+  "source": "https://arcgisv11.sea.gob.cl/server/rest/services/WEBServices/ProyectosSEIA/MapServer",
+  "layers": {
+    "EIA": 1594,
+    "DIA": 28408
+  },
+  "records_csv": 30002,
+  "records_geojson": 30002,
+  "note": "Puntos representativos. No sustituyen las geometrías por partes/obras/acciones ni áreas de influencia."
+}

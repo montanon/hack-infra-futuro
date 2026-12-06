@@ -1,8 +1,8 @@
 ---
 paths:
   - "tests/**"
-  - "apps/*/web/src/**/*.test.ts"
-  - "apps/*/web/src/**/*.test.tsx"
+  - "apps/platform/web/src/**/*.test.ts"
+  - "apps/platform/web/src/**/*.test.tsx"
 ---
 # Testing rules
 
