@@ -143,8 +143,10 @@ describe("ProjectFicha", () => {
     renderFicha();
 
     expect(await screen.findByText("Res. Ex. 12")).toBeInTheDocument();
-    expect(screen.getByText(/2024-01-05 · Resolución/)).toBeInTheDocument();
-    expect(screen.getByText(/sin fecha · recurso/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Línea de tiempo del expediente" })
+    ).toHaveTextContent(/5 ene 2024 · Resolución/);
+    expect(screen.getByText("1 documento sin fecha")).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: "Ver documento" })).toHaveLength(1);
     expect(screen.getByRole("link", { name: "Ver documento" })).toHaveAttribute(
       "href",

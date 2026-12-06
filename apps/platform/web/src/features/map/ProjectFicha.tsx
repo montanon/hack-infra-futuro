@@ -3,6 +3,7 @@ import { EmptyState, Timeline } from "@hif/web/ui";
 
 import type { ExpedienteFicha } from "./data";
 import { isFetching, useExpedienteFicha } from "./data";
+import { ExpedienteTimeline } from "./ExpedienteTimeline";
 import { FetchProgress } from "./FetchProgress";
 import { inventoryEvents, packEvents } from "./fichaEvents";
 
@@ -62,24 +63,6 @@ function Observation({ problem }: { problem: Problem }) {
   );
 }
 
-type TimelineRecord = ExpedienteFicha["records"][number];
-
-function RecordRow({ record }: { record: TimelineRecord }) {
-  return (
-    <li className="project-ficha-observation">
-      <p className="project-ficha-observation-head">
-        {record.date ?? "sin fecha"} · {record.kind}
-      </p>
-      <p>{record.title}</p>
-      {record.url !== null ? (
-        <a href={record.url} target="_blank" rel="noreferrer">
-          Ver documento
-        </a>
-      ) : null}
-    </li>
-  );
-}
-
 function FichaTimeline({ ficha, seiaId }: { ficha: ExpedienteFicha; seiaId: number }) {
   // The mined pack wins; otherwise the actuaciones the database holds (HIF-227); otherwise
   // say plainly we lack them and keep only the two dates the inventory carries (HIF-183).
@@ -98,11 +81,7 @@ function FichaTimeline({ ficha, seiaId }: { ficha: ExpedienteFicha; seiaId: numb
       <h4>Línea de tiempo</h4>
       {progress}
       {ficha.records.length > 0 ? (
-        <ul className="project-ficha-observations" aria-label="Actuaciones del expediente">
-          {ficha.records.map((record, index) => (
-            <RecordRow key={`${record.date ?? "x"}-${String(index)}`} record={record} />
-          ))}
-        </ul>
+        <ExpedienteTimeline records={ficha.records} />
       ) : isFetching(ficha) ? null : (
         <>
           <EmptyState

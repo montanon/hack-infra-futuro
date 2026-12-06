@@ -1,0 +1,146 @@
+/* The expediente's horizontal timeline (HIF-231): an event card above a scrollable time axis. */
+
+.expediente-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.expediente-timeline__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.expediente-timeline__meta {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.expediente-timeline__title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-strong);
+  overflow-wrap: anywhere;
+}
+
+.expediente-timeline__actions,
+.expediente-timeline__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.expediente-timeline__position {
+  color: var(--color-text-muted);
+}
+
+.expediente-timeline__nav button {
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--color-border-input);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.expediente-timeline__nav button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.expediente-timeline__scroller {
+  overflow-x: auto;
+  padding-bottom: var(--space-1);
+}
+
+.expediente-timeline__track {
+  position: relative;
+  height: 88px;
+  /* Room at both ends so edge markers are not clipped. */
+  box-sizing: border-box;
+  padding: 0 var(--space-4);
+}
+
+.expediente-timeline__line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 28px;
+  height: 2px;
+  background: var(--color-border-strong);
+}
+
+.expediente-timeline__markers {
+  position: absolute;
+  inset: 0 var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.expediente-timeline__marker-item {
+  position: absolute;
+  transform: translateX(-50%);
+  /* The axis line sits at 28px; rows hang below it. */
+  margin-top: 22px;
+}
+
+.expediente-timeline__marker {
+  display: block;
+  padding: var(--space-1);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.expediente-timeline__dot {
+  display: block;
+  width: calc(var(--size-dot) * 1.5);
+  height: calc(var(--size-dot) * 1.5);
+  border-radius: var(--radius-full);
+  background: var(--color-text-muted);
+}
+
+.expediente-timeline__marker[aria-current="true"] .expediente-timeline__dot {
+  width: calc(var(--size-dot) * 2);
+  height: calc(var(--size-dot) * 2);
+  margin: calc(var(--size-dot) * -0.25);
+  background: var(--color-brand);
+}
+
+.expediente-timeline__ticks {
+  position: absolute;
+  inset: auto var(--space-4) 0;
+  height: 18px;
+}
+
+.expediente-timeline__tick {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.expediente-timeline__undated {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+.expediente-timeline__undated ul {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+}
