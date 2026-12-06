@@ -54,6 +54,16 @@ def test_a_dia_that_follows_the_law_replays_to_a_favourable_rca(tmp_path: Path) 
     assert report.skipped == 1
 
 
+def test_a_late_agency_report_while_the_adenda_is_pending_is_recorded_not_rejected(tmp_path: Path) -> None:
+    # HIF-114: every real case has one (Cerrillos 4, ST5 3, EDCSCL11 1, Kimal 50).
+    late = row(10, "Oficio pronunciamiento con observaciones a la DIA", "01/04/2024 10:00:00")
+    data = write_manifest(tmp_path, "100.txt", [*DIA_HAPPY, late])
+    report = replay("100", read_case(data, "100"), kind="dia", rca=Outcome.FAVOURABLE)
+
+    assert report.rejections == []
+    assert report.final_state is State.RCA_FAVOURABLE
+
+
 def test_documents_replay_in_date_order_not_row_order(tmp_path: Path) -> None:
     shuffled = [DIA_HAPPY[1], DIA_HAPPY[0], *DIA_HAPPY[2:]]
     shuffled[0] = shuffled[0].replace("2 ¦", "1 ¦", 1)
@@ -131,11 +141,12 @@ def real_data() -> Path:
 
 
 # Pinned from PR #95's table: a rule change that moves a result fails here, locally.
+# HIF-114 (agency reports while the Adenda is pending or in a new round): +4, +3, +1, +50 accepted.
 REAL = {
-    "2143763121": (State.RCA_FAVOURABLE, 59, 24, 39),
-    "2161802015": (State.ADENDA_REVIEW, 48, 21, 47),
-    "2152236746": (State.WITHDRAWN, 27, 1, 12),
-    "2160211381": (State.DECIDED_ON_FAVOURABLE, 193, 139, 1343),
+    "2143763121": (State.RCA_FAVOURABLE, 63, 20, 39),
+    "2161802015": (State.ADENDA_REVIEW, 51, 18, 47),
+    "2152236746": (State.WITHDRAWN, 28, 0, 12),
+    "2160211381": (State.DECIDED_ON_FAVOURABLE, 243, 89, 1343),
 }
 
 
@@ -295,12 +306,14 @@ EIA_TO_RCA = [
 ]
 
 
-def reclamacion(outcome: str) -> list[str]:
+def reclamacion(outcome: str, *, admitted: bool = True) -> list[str]:
+    admission = [row(4, "Resolución admite a trámite recurso de reclamación", "10/09/2024 10:00:00")]
     return [
         f"## 900 Recurso de Reclamación; appeals tab: filed 01/09/2024, Resuelto ({outcome})",
         row(1, "Recurso de reclamación", "01/09/2024 10:00:00"),
         row(2, "Presentación", "02/09/2024 10:00:00"),
         row(3, "Acuerdo Comité de Ministros", "01/12/2024 10:00:00"),
+        *(admission if admitted else []),
     ]
 
 
@@ -335,3 +348,46 @@ def test_an_open_consultation_blocks_the_ice_until_it_ends(tmp_path: Path) -> No
     write_manifest(tmp_path / "b", "100.txt", [*EIA_START, ice])
     passed = replay("100", read_case(write_manifest(tmp_path / "b", "100-pcpi.txt", ended), "100"), kind="eia")
     assert passed.final_state is State.ICE_ISSUED
+
+
+# HIF-158: a reclamación's standing and timeliness come from SEA's admission
+
+
+def test_a_reclamacion_sea_did_not_admit_is_rejected_by_the_kernels_guard(tmp_path: Path) -> None:
+    write_manifest(tmp_path, "100.txt", EIA_TO_RCA)
+    data = write_manifest(tmp_path, "100-recursos.txt", reclamacion("Rechazado", admitted=False))
+    report = replay("100", read_case(data, "100"), kind="eia", rca=Outcome.FAVOURABLE)
+    assert report.final_state is State.RCA_FAVOURABLE
+    filed = next(r for r in report.rejections if r.doc_type == "Recurso de reclamación")
+    assert "requires" in filed.reason
+    assert "actor_has_standing" in filed.reason
+    assert "within_reclamacion_period" not in report.asserted
+
+
+def test_an_admission_filed_after_the_reclamacion_still_counts_for_it(tmp_path: Path) -> None:
+    write_manifest(tmp_path, "100.txt", EIA_TO_RCA)
+    data = write_manifest(tmp_path, "100-recursos.txt", reclamacion("Rechazado"))
+    report = replay("100", read_case(data, "100"), kind="eia", rca=Outcome.FAVOURABLE)
+    assert report.asserted["within_reclamacion_period"] == 1
+    assert report.asserted["actor_has_standing"] == 1
+
+
+def test_an_admission_in_one_appeal_does_not_admit_another(tmp_path: Path) -> None:
+    write_manifest(tmp_path, "100.txt", EIA_TO_RCA)
+    appeals = [
+        "## 900 Recurso de Reclamación; appeals tab: filed 01/09/2024, En trámite",
+        row(1, "Recurso de reclamación", "01/09/2024 10:00:00"),
+        "## 901 Recurso de Reclamación; appeals tab: filed 02/09/2024, En trámite",
+        row(1, "Recurso de reclamación", "02/09/2024 10:00:00"),
+        row(2, "Resolución admite a trámite recurso de reclamación", "10/09/2024 10:00:00"),
+    ]
+    report = replay(
+        "100",
+        read_case(write_manifest(tmp_path, "100-recursos.txt", appeals), "100"),
+        kind="eia",
+        rca=Outcome.FAVOURABLE,
+    )
+    [unadmitted] = report.rejections  # 900: no admission in its own group, though 901 has one
+    assert unadmitted.date == "2024-09-01"
+    assert "actor_has_standing" in unadmitted.reason
+    assert report.final_state is State.RECLAMACION_ON_FAVOURABLE  # 901, admitted, was accepted
