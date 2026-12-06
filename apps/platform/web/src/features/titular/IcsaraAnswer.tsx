@@ -35,7 +35,12 @@ export function IcsaraAnswer({ caseId, filing }: Props) {
         // The newest round with observations: a newer round may be issued before its
         // observations are loaded (the Kimal simulation's round 2).
         const round = list.find((i) => i.observations.length > 0) ?? list[0];
-        return round && <AdendaForm caseId={caseId} icsara={round} filing={filing} />;
+        return (
+          round && (
+            // One form per round: a new ICSARA starts fresh, not "filed" from the last one.
+            <AdendaForm key={round.id} caseId={caseId} icsara={round} filing={filing} />
+          )
+        );
       }}
     </QueryView>
   );

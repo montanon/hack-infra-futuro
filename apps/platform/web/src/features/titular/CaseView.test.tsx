@@ -177,6 +177,29 @@ describe("answering the ICSARA", () => {
     expect(window.localStorage.getItem("hif.titular.adenda.42.7")).toBeNull();
   });
 
+  it("starts a fresh form when the SEA issues a new ICSARA after a filing", async () => {
+    api.getCase.mockResolvedValue(AWAITING);
+    api.listCaseIcsaras.mockResolvedValue([ICSARA]);
+    api.uploadCaseDocument.mockResolvedValue({ ...UPLOADED, kind: "adenda" });
+    api.applyCaseEvent.mockResolvedValue({ ok: true, case: AWAITING });
+    const { client } = renderWithQuery(
+      <CaseView caseId={42} title="Línea Kimal – Lo Aguirre" onBack={vi.fn()} />
+    );
+    fireEvent.click(await screen.findByRole("tab", { name: "Responder ICSARA" }));
+    await screen.findByText("ICSARA N° 1");
+    fireEvent.change(screen.getByLabelText("PDF de la Adenda"), { target: { files: [pdf()] } });
+    fireEvent.click(screen.getByRole("button", { name: "Presentar Adenda" }));
+    expect(await screen.findByText("Adenda presentada")).toBeInTheDocument();
+
+    api.listCaseIcsaras.mockResolvedValue([{ ...ICSARA, id: 8, sequence: 2 }, ICSARA]);
+    await client.invalidateQueries();
+
+    expect(await screen.findByText("ICSARA N° 2")).toBeInTheDocument();
+    expect(screen.queryByText("Adenda presentada")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("PDF de la Adenda"), { target: { files: [pdf()] } });
+    expect(screen.getByRole("button", { name: "Presentar Adenda" })).toBeEnabled();
+  });
+
   it("shows the kernel's reason and legal source when it refuses the step", async () => {
     api.getCase.mockResolvedValue(AWAITING);
     api.listCaseIcsaras.mockResolvedValue([ICSARA]);
