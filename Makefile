@@ -34,8 +34,9 @@ down: ## Stop the stack (Compose); the database volume is kept
 migrate: ## Apply migrations to the dev database
 	uv run alembic upgrade head
 
-import-seed: ## Load the territory (needs the private data/seia submodule) and the SEIA snapshot into the dev database
+import-seed: ## Load the territory (needs the private data/seia submodule), the comuna aliases and the SEIA snapshot into the dev database
 	uv run python -m hif_db.importers territory data/seia/geodata/layers/ine/ine-comunas-2024.geojson
+	uv run python -m hif_db.importers comuna-alias data/seed/territory/comuna_aliases.csv
 	uv run python -m hif_db.importers seia-snapshot data/seed/seia/proyectos_seia.csv
 
 dev-platform-api: ## Run the platform API with reload on :8000

@@ -21,7 +21,13 @@ from hif_db.repositories.provenance import (
     SourceRecordEntityRepository,
     SourceRecordRepository,
 )
-from hif_db.repositories.territory import ComunaAliasRepository, ComunaRepository, HolidayRepository, RegionRepository
+from hif_db.repositories.territory import (
+    ComunaAliasRepository,
+    ComunaRepository,
+    HolidayRepository,
+    ProvinciaRepository,
+    RegionRepository,
+)
 
 __all__ = [
     "ComunaAliasRepository",
@@ -40,6 +46,7 @@ __all__ = [
     "ProjectGroup",
     "ProjectGroupQueries",
     "ProjectRepository",
+    "ProvinciaRepository",
     "RegionRepository",
     "SourceRecordEntityRepository",
     "SourceRecordRepository",

@@ -12,7 +12,7 @@ from hif_db.models.items import Base, Item
 from hif_db.models.parties import Organization, OrganizationAlias
 from hif_db.models.project import Expediente, ExpedienteComuna, ExpedienteLink, Project, Typology
 from hif_db.models.provenance import DataSource, ImportRun, SourceRecord, SourceRecordEntity
-from hif_db.models.territory import Comuna, ComunaAlias, Holiday, Region
+from hif_db.models.territory import Comuna, ComunaAlias, Holiday, Provincia, Region
 
 __all__ = [
     "Base",
@@ -34,6 +34,7 @@ __all__ = [
     "OrganizationAlias",
     "Party",
     "Project",
+    "Provincia",
     "Region",
     "SeiaCase",
     "SourceRecord",
