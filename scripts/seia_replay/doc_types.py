@@ -13,10 +13,11 @@ A rule maps a document to one of:
 - `Skip`: no change to the case (a notice, a forwarding letter, a meeting), counted in the report;
 - `NotModelled`: an act the record shows but the kernel has no event for, reported as a rejection.
 
-A fact a `Step` asserts is taken from the document's existence, not checked: an ICSARA asserts a
-round was left, an admitted reclamación that it had standing and was on time. Those guards cannot
-reject, so the report counts, per case, every guard a document asserted instead of the kernel
-checking it. Facts that need the legal clock (a reclamación's period) are for the clock follow-up.
+A fact a `Step` asserts is taken from the record, not checked: an ICSARA's existence asserts a
+round was left. A reclamación's standing and timeliness come from SEA's admission of it ("admite a
+trámite", `ADMITS`) anywhere in its appeal group, not from the appeal existing: the period runs
+from notification to each claimant, which the record does not hold (HIF-128). Those guards cannot
+reject once asserted, so the report counts, per case, every guard asserted instead of checked.
 """
 
 import re
@@ -36,6 +37,7 @@ class Step:
     opens: str = ""  # "pac" or "pcpi": participation is open until the matching close
     closes: str = ""
     qualifies: bool = False  # the RCA: its event is the case's recorded outcome, never assumed
+    if_admitted: frozenset[str] = frozenset()  # facts held only when SEA admitted the appeal (`ADMITS`)
 
 
 @dataclass(frozen=True)
@@ -91,6 +93,7 @@ def step(*events: Event, actor: Actor, asserts: tuple[str, ...] = (), opens: str
 
 
 QUALIFY = Step((), Actor.SEA, qualifies=True)
+ADMITS = re.compile(r"^Resoluci.n admite a tr.mite recurso de reclamaci.n$", re.IGNORECASE)
 
 
 FORWARDS = Skip("SEA forwards, notifies or asks for something; the case does not change")
@@ -207,10 +210,10 @@ RULES: tuple[Rule, ...] = (
     # Appeals: reclamación (Ley 19.300 arts. 20, 29)
     Rule(
         r"^Recurso de reclamaci.n$",
-        step(
-            Event.FILE_RECLAMACION,
-            actor=Actor.CITIZEN,
-            asserts=("actor_has_standing", "within_reclamacion_period"),  # SEA admitted it
+        Step(
+            (Event.FILE_RECLAMACION,),
+            Actor.CITIZEN,
+            if_admitted=frozenset({"actor_has_standing", "within_reclamacion_period"}),
         ),
         scope="appeal",
         appeal_kind="Reclamaci",
