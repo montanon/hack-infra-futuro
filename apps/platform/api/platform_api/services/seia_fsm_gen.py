@@ -1,4 +1,4 @@
-# GENERATED from formal/lean (sha256 fb6598d7937d90b742984a288848cc39347a771f4b22040681f3afa36d4f22ba) by scripts/gen_fsm.py.
+# GENERATED from formal/lean (sha256 67eaeafd5c2a2a583afc9bd572c2258f7c507244e1565c64319fd977ea2a32b7) by scripts/gen_fsm.py.
 # Do not edit: change the Lean table and run `make gen-fsm` (ADR-0018).
 """The SEIA workflow kernel, generated from the Lean transition table (ADR-0018)."""
 
@@ -162,6 +162,9 @@ TERMINAL: frozenset[State] = frozenset({State.INADMISSIBLE, State.RETURNED, Stat
 
 CLOCK_STOPPED: frozenset[State] = frozenset({State.AWAITING_ADENDA, State.NEW_PARTICIPATION_ROUND})
 """States in which the legal clock does not run."""
+
+KERNEL_SHA256: str = "67eaeafd5c2a2a583afc9bd572c2258f7c507244e1565c64319fd977ea2a32b7"
+"""The sha256 of the Lean sources this file was generated from; filled in by scripts/gen_fsm.py."""
 
 TABLE: tuple[Transition, ...] = (
     Transition(
@@ -1609,16 +1612,17 @@ TABLE: tuple[Transition, ...] = (
 )
 
 
-def transition(state: State, event: Event, actor: Actor, facts: frozenset[str] = frozenset()) -> State | Rejection:
+def step(state: State, event: Event, actor: Actor, facts: frozenset[str] = frozenset()) -> Transition | Rejection:
     """One step, as `Seia.step` in Lean: the row matching state, event and actor whose guards all hold.
 
-    `facts` are the case facts the guards name; the caller computes them from the case.
+    `facts` are the case facts the guards name; the caller computes them from the case. The row
+    is what a case history records, with `KERNEL_SHA256`.
     """
     rows = [t for t in TABLE if t.source is state and t.event is event]
     mine = [t for t in rows if t.actor is actor]
     for t in mine:
         if all(g in facts for g in t.guards):
-            return t.target
+            return t
     if mine:
         missing = ", ".join(sorted(set(mine[0].guards) - facts))
         return Rejection(f"{event.value} in state {state.value} requires: {missing}", mine[0].legal_source)
@@ -1628,3 +1632,9 @@ def transition(state: State, event: Event, actor: Actor, facts: frozenset[str] =
             f"{actor.value} may not {event.value} a case in state {state.value}; only {allowed}", rows[0].legal_source
         )
     return Rejection(f"{event.value} is not allowed in state {state.value}", None)
+
+
+def transition(state: State, event: Event, actor: Actor, facts: frozenset[str] = frozenset()) -> State | Rejection:
+    """The state `step` leads to, or its rejection."""
+    result = step(state, event, actor, facts)
+    return result if isinstance(result, Rejection) else result.target
