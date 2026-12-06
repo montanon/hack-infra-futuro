@@ -155,6 +155,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/voice/speech": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Synthesize Speech
+     * @description Read ``text`` aloud with ``voice_id``. The ``X-Voice-*`` headers carry ElevenLabs' request id
+     *     and the characters billed.
+     */
+    post: operations["synthesizeSpeech"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -542,6 +563,16 @@ export interface components {
       name: string;
       /** Roman */
       roman: string;
+    };
+    /**
+     * SpeechIn
+     * @description Text to read aloud. The character cap (``ELEVENLABS_MAX_CHARS``) is checked by the service.
+     */
+    SpeechIn: {
+      /** Text */
+      text: string;
+      /** Voice Id */
+      voice_id: string;
     };
     /**
      * State
@@ -990,6 +1021,58 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
+      };
+    };
+  };
+  synthesizeSpeech: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SpeechIn"];
+      };
+    };
+    responses: {
+      /** @description The audio, streamed */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "audio/mpeg": unknown;
+        };
+      };
+      /** @description No valid sign-in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Empty or too long text, or a voice ElevenLabs refuses */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description ElevenLabs or our account failed (key, credits, server error) */
+      502: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Voice not configured, or busy: try again shortly */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };

@@ -900,6 +900,29 @@
         "title": "RegionOut",
         "type": "object"
       },
+      "SpeechIn": {
+        "description": "Text to read aloud. The character cap (``ELEVENLABS_MAX_CHARS``) is checked by the service.",
+        "properties": {
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "voice_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Voice Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "voice_id"
+        ],
+        "title": "SpeechIn",
+        "type": "object"
+      },
       "State": {
         "description": "Where a case is.",
         "enum": [
@@ -1486,6 +1509,48 @@
           }
         },
         "summary": "Get Project"
+      }
+    },
+    "/api/voice/speech": {
+      "post": {
+        "description": "Read ``text`` aloud with ``voice_id``. The ``X-Voice-*`` headers carry ElevenLabs' request id\nand the characters billed.",
+        "operationId": "synthesizeSpeech",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpeechIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "audio/mpeg": {}
+            },
+            "description": "The audio, streamed"
+          },
+          "401": {
+            "description": "No valid sign-in"
+          },
+          "422": {
+            "description": "Empty or too long text, or a voice ElevenLabs refuses"
+          },
+          "502": {
+            "description": "ElevenLabs or our account failed (key, credits, server error)"
+          },
+          "503": {
+            "description": "Voice not configured, or busy: try again shortly"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Synthesize Speech"
       }
     }
   }

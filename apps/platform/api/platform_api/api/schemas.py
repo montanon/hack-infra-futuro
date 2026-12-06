@@ -186,3 +186,10 @@ class StepRejectedOut(BaseModel):
 
     reason: str
     legal_source: str | None
+
+
+class SpeechIn(BaseModel):
+    """Text to read aloud. The character cap (``ELEVENLABS_MAX_CHARS``) is checked by the service."""
+
+    text: str = Field(min_length=1)
+    voice_id: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")

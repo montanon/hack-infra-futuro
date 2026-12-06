@@ -92,8 +92,9 @@ class ElevenLabsSettings(BaseSettings):
     the factory then returns a client whose every call raises ``VoiceNotConfiguredError``.
     The key is stripped, so a blank or whitespace-only key also means voice is off.
 
-    Concurrency defaults stay under the Creator plan's limits (5 Multilingual v2, 10 Flash,
-    20 speech-to-text; https://elevenlabs.io/docs/overview/models, read 2026-12-06).
+    Concurrency defaults fit the free plan, the tightest the account has had: 4 Flash and
+    8 speech-to-text, as its ``maximum-concurrent-requests`` headers said on 2026-12-06. The
+    Creator plan allows 10 Flash and 20 speech-to-text (https://elevenlabs.io/docs/overview/models).
     """
 
     model_config = SettingsConfigDict(env_file=".env", env_prefix="ELEVENLABS_", extra="ignore")
@@ -106,7 +107,7 @@ class ElevenLabsSettings(BaseSettings):
     output_format: str = "mp3_44100_128"
     max_chars: int = Field(default=5_000, gt=0)
     tts_concurrency: int = Field(default=4, gt=0)
-    stt_concurrency: int = Field(default=10, gt=0)
+    stt_concurrency: int = Field(default=8, gt=0)
     slot_timeout_s: float = Field(default=10.0, gt=0)
     connect_timeout_s: float = Field(default=5.0, gt=0)
     read_timeout_s: float = Field(default=240.0, gt=0)
