@@ -177,6 +177,7 @@ def test_rows_resting_on_inferred_facts_are_flagged() -> None:
         E.COURT_ORDERS_ENTRY,
         E.TERMINATION_FIRM,
         E.PUBLISH_DIA_LIST,
+        E.AGENCY_REPORT,
         E.BECOMES_FIRM,
         E.REOPEN_AFTER_ANNULMENT,
         E.SUPREME_COURT_REJECTS_CASACION,
@@ -200,6 +201,9 @@ def test_an_agency_report_is_recorded_in_any_evaluation_state_and_never_moves_th
     assert isinstance(result, fsm.Transition), result
     assert result.target is state
     assert "RSEIA" in result.legal_source
+    assert "9 ter" not in result.legal_source and "107" not in result.legal_source
+    # A report while the Adenda is pending or in a new round rests on the norms' silence.
+    assert result.inferred is (state in {S.AWAITING_ADENDA, S.NEW_PARTICIPATION_ROUND})
 
 
 def test_only_an_agency_files_an_agency_report_while_the_adenda_is_pending() -> None:
