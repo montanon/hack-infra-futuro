@@ -45,7 +45,7 @@ Case 4 is a different class (an interregional EIA for a transmission line). Use 
   elapsed, while the calendar spans were about 7, 12.5 and 2.5 months, because the clock stops
   while the proponent answers an ICSARA (`procedure.md`).
 - **Names and contacts.** These expedientes show names, e-mails and phone numbers of proponents'
-  staff, officials and citizens who asked for PAC. They are public; this write-up keeps few of them.
+  staff, officials and citizens who asked for PAC. They are public (ADR-0024); this write-up keeps only what the analysis needs.
 - The document table on `expedientesEvaluacion.php` loads only after clicking **Buscar**, and
   renders inside an iframe. The page offers a **"Descargar XML"** button per expediente:
   for a **DIA**, "Descargar XML" on its document page returned the form as a 40 KB
