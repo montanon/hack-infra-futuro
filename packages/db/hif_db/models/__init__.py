@@ -14,6 +14,10 @@ from hif_db.models.project import Expediente, ExpedienteComuna, ExpedienteLink, 
 from hif_db.models.provenance import DataSource, ImportRun, SourceRecord, SourceRecordEntity
 from hif_db.models.territory import Comuna, ComunaAlias, Holiday, Region
 
+# The pre-restructure name of the SEIA inventory row (HIF-37 merged it into the kernel as
+# ``Expediente``, ADR-0020). Kept so the frozen HIF-46 contract tests import it unchanged.
+SeiaProject = Expediente
+
 __all__ = [
     "Base",
     "CaseEvent",
@@ -36,6 +40,7 @@ __all__ = [
     "Project",
     "Region",
     "SeiaCase",
+    "SeiaProject",
     "SourceRecord",
     "SourceRecordEntity",
     "Typology",

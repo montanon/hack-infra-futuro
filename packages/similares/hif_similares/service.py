@@ -18,7 +18,8 @@ class Similar:
     scored: ScoredSimilar
     expediente: Expediente | None
     expediente_coverage: str
-    estado: str | None
+    # None when the inventory row is unavailable; defaulted so contract fixtures omit it.
+    estado: str | None = None
 
 
 @dataclass(frozen=True)
