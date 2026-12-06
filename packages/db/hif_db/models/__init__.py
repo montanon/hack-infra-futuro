@@ -6,6 +6,7 @@ declarative ``Base`` until it is retired.
 """
 
 from hif_db.models import _base  # noqa: F401  # sets the naming convention before any table exists
+from hif_db.models.blob import BLOB_CONTENT_TYPES, Blob
 from hif_db.models.case import CaseEvent, SeiaCase
 from hif_db.models.document import Document, DocumentFile, DocumentRecipient, DocumentType, Party
 from hif_db.models.evaluation import (
@@ -19,7 +20,16 @@ from hif_db.models.evaluation import (
     Pronouncement,
     PronouncementPas,
 )
+from hif_db.models.geodata import GeoFeature, GeoFeaturePart, GeoLayer, ProjectPart
 from hif_db.models.items import Base, Item
+from hif_db.models.notification import (
+    AppUser,
+    CaseAssignment,
+    CaseFollower,
+    Notification,
+    NotificationDelivery,
+    OrganizationMember,
+)
 from hif_db.models.parties import Organization, OrganizationAlias
 from hif_db.models.proceedings import (
     CitizenObservation,
@@ -34,9 +44,14 @@ from hif_db.models.provenance import DataSource, ImportRun, SourceRecord, Source
 from hif_db.models.territory import Comuna, ComunaAlias, Holiday, Provincia, Region
 
 __all__ = [
+    "BLOB_CONTENT_TYPES",
     "Adenda",
+    "AppUser",
     "Base",
+    "Blob",
+    "CaseAssignment",
     "CaseEvent",
+    "CaseFollower",
     "CitizenObservation",
     "Comuna",
     "ComunaAlias",
@@ -49,14 +64,20 @@ __all__ = [
     "ExpedienteComuna",
     "ExpedienteLink",
     "ExpedientePermit",
+    "GeoFeature",
+    "GeoFeaturePart",
+    "GeoLayer",
     "Holiday",
     "Icsara",
     "ImportRun",
     "Item",
+    "Notification",
+    "NotificationDelivery",
     "Observation",
     "ObservationAttribution",
     "Organization",
     "OrganizationAlias",
+    "OrganizationMember",
     "ParticipationProcess",
     "Party",
     "Pas",
@@ -64,6 +85,7 @@ __all__ = [
     "Proceeding",
     "ProceedingDocument",
     "Project",
+    "ProjectPart",
     "Pronouncement",
     "PronouncementPas",
     "Provincia",

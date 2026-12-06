@@ -102,7 +102,7 @@ output "migrate_run_task_command" {
 }
 
 output "cognito_user_pool_id" {
-  description = "Cognito user pool the API trusts (ADR-0026)."
+  description = "Cognito user pool the API trusts (ADR-0029)."
   value       = aws_cognito_user_pool.main.id
 }
 

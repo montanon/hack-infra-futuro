@@ -81,7 +81,7 @@ ACM validates the certificate with DNS records in the new zone, which only works
 The apply succeeds with no images in ECR. The services start failing to pull images until CI pushes them
 (see Troubleshooting).
 
-## Sign-in (Cognito, ADR-0026)
+## Sign-in (Cognito, ADR-0029)
 
 `cognito.tf` creates a user pool where people sign in with their e-mail, a public app client (authorization code +
 PKCE, no secret) and the managed login pages at `terraform output cognito_domain`. The api task gets

@@ -39,7 +39,7 @@ import-seed: ## Load the territory (needs the private data/seia submodule), the 
 	uv run python -m hif_db.importers comuna-alias data/seed/territory/comuna_aliases.csv
 	uv run python -m hif_db.importers seia-snapshot data/seed/seia/proyectos_seia.csv
 
-dev-platform-api: ## Run the platform API with reload on :8000, as the dev user unless PLATFORM_AUTH_MODE is set (ADR-0026)
+dev-platform-api: ## Run the platform API with reload on :8000, as the dev user unless PLATFORM_AUTH_MODE is set (ADR-0029)
 	PLATFORM_AUTH_MODE=$${PLATFORM_AUTH_MODE:-dev} uv run uvicorn platform_api.main:app --reload --port 8000
 
 

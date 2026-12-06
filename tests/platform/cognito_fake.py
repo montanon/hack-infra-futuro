@@ -1,5 +1,5 @@
 """A stand-in for a Cognito user pool: an RSA key, its JWKS, tokens signed with it, and the userInfo
-answer (ADR-0026). Tests never reach AWS: the verifier is given this fake's fetchers.
+answer (ADR-0029). Tests never reach AWS: the verifier is given this fake's fetchers.
 """
 
 from collections.abc import Mapping

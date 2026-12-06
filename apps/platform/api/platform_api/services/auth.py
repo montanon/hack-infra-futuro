@@ -1,4 +1,4 @@
-"""Who is calling (ADR-0026): Cognito access tokens in production, a fixed user in dev, nobody when off.
+"""Who is calling (ADR-0029): Cognito access tokens in production, a fixed user in dev, nobody when off.
 
 Three authenticators share one interface, chosen once at start-up from ``PLATFORM_AUTH_MODE``:
 
@@ -139,7 +139,7 @@ class DevAuthenticator:
     email: str
 
     def authenticate(self, token: str | None) -> Caller:
-        del token  # dev mode trusts every request (ADR-0026)
+        del token  # dev mode trusts every request (ADR-0029)
         return Caller(sub="dev", username="dev", email=self.email, groups=("dev",), scopes=(), mode="dev")
 
     def public_config(self) -> DevPublicConfig:

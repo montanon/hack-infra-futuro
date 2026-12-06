@@ -1,4 +1,4 @@
-"""The authentication dependency (ADR-0026): maps the service's errors to 401, 403 and 503.
+"""The authentication dependency (ADR-0029): maps the service's errors to 401, 403 and 503.
 
 Every write route takes ``CallerDep``; reads do not, because all project data is public (ADR-0024).
 """
@@ -19,7 +19,7 @@ from platform_api.services.auth import (
 )
 
 # auto_error=False: a missing header is ours to answer (dev mode needs none), not a blanket 403.
-_bearer = HTTPBearer(auto_error=False, description="A Cognito access token (ADR-0026).")
+_bearer = HTTPBearer(auto_error=False, description="A Cognito access token (ADR-0029).")
 
 
 def get_authenticator(request: Request) -> Authenticator:

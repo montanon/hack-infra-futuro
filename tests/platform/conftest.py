@@ -16,7 +16,7 @@ from platform_api.services.auth import DevAuthenticator
 def client(session: Session) -> Iterator[TestClient]:
     app = create_app()
     app.dependency_overrides[get_session] = lambda: session
-    # Route tests are not about authentication: they run as the dev user (ADR-0026; test_auth.py covers it).
+    # Route tests are not about authentication: they run as the dev user (ADR-0029; test_auth.py covers it).
     app.dependency_overrides[get_authenticator] = lambda: DevAuthenticator(email="dev@localhost")
     with TestClient(app) as c:
         yield c

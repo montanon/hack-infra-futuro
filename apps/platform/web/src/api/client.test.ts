@@ -1,0 +1,74 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { getProject, listProjectsNear } from "./client";
+
+// openapi-fetch keeps the fetch it finds when the client is created, so the stub goes in first.
+const fetch = vi.hoisted(() => {
+  const stub = vi.fn<(request: Request) => Promise<Response>>();
+  vi.stubGlobal("fetch", stub);
+  return stub;
+});
+
+function answer(status: number, body: unknown) {
+  fetch.mockImplementationOnce(() =>
+    Promise.resolve(
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { "Content-Type": "application/json" },
+      })
+    )
+  );
+}
+
+/** The URL of the request the client sent last. */
+function sent() {
+  const call = fetch.mock.lastCall;
+  if (call === undefined) throw new Error("the client sent no request");
+  return new URL(call[0].url);
+}
+
+describe("the projects calls", () => {
+  beforeEach(() => {
+    fetch.mockReset();
+  });
+
+  it("asks for projects near a point with its radius and limit", async () => {
+    answer(200, []);
+
+    await expect(listProjectsNear({ lon: -70.65, lat: -33.45 }, 50_000, 100)).resolves.toEqual([]);
+
+    const url = sent();
+    expect(url.pathname).toBe("/api/projects");
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      lon: "-70.65",
+      lat: "-33.45",
+      radius_m: "50000",
+      limit: "100",
+    });
+  });
+
+  it("turns a refused list into an error, not an empty list", async () => {
+    answer(422, { detail: [] });
+
+    await expect(listProjectsNear({ lon: 0, lat: 0 }, 1, 1)).rejects.toThrow(
+      "No se pudieron cargar los proyectos cercanos."
+    );
+  });
+
+  it("treats a failure with an empty body as an error too", async () => {
+    fetch.mockImplementationOnce(() => Promise.resolve(new Response("", { status: 502 })));
+
+    await expect(listProjectsNear({ lon: 0, lat: 0 }, 1, 1)).rejects.toThrow(
+      "No se pudieron cargar los proyectos cercanos."
+    );
+  });
+
+  it("says a missing project no longer exists, and any other failure that it could not load", async () => {
+    answer(404, { detail: "not found" });
+    await expect(getProject(7)).rejects.toThrow("Este proyecto ya no existe.");
+    expect(sent().pathname).toBe("/api/projects/7");
+
+    answer(500, { detail: "boom" });
+    await expect(getProject(7)).rejects.toThrow("No se pudo cargar el proyecto.");
+  });
+});

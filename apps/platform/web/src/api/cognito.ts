@@ -1,5 +1,5 @@
 // Sign-in with a Cognito user pool's managed login: OAuth 2.0 authorization code + PKCE, for a
-// public client with no secret (ADR-0026). The tokens live in sessionStorage: one tab, gone when it
+// public client with no secret (ADR-0029). The tokens live in sessionStorage: one tab, gone when it
 // closes. Only the access token is sent to the API; the ID token is read for display only.
 import type { components } from "./schema.gen";
 

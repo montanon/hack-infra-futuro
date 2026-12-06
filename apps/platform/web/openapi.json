@@ -618,7 +618,7 @@
     },
     "securitySchemes": {
       "HTTPBearer": {
-        "description": "A Cognito access token (ADR-0026).",
+        "description": "A Cognito access token (ADR-0029).",
         "scheme": "bearer",
         "type": "http"
       }

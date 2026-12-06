@@ -1,5 +1,5 @@
 // The feature's data: the only file here that may call @/api (ADR-0021). How this deploy signs
-// people in comes from the API (ADR-0026): Cognito's managed login, a dev user, or nobody.
+// people in comes from the API (ADR-0029): Cognito's managed login, a dev user, or nobody.
 import { queryOptions, useQuery, useQueryClient } from "@hif/web/query";
 import { useEffect } from "react";
 

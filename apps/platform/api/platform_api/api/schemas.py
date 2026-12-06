@@ -85,7 +85,7 @@ class ProjectOut(BaseModel):
     regions: list[RegionOut] = Field(description="The regions of those comunas, by code.")
 
 
-# ── Authentication (ADR-0026) ──────────────────────────────────────────────────
+# ── Authentication (ADR-0029) ──────────────────────────────────────────────────
 
 
 class MeOut(BaseModel):

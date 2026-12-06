@@ -77,7 +77,7 @@ if [[ "$RUN_IMAGES" == 1 ]]; then
 
   log "Roll the services (they pull :latest; the API migrates on start)"
   # --task-definition <family> picks the family's latest revision, the one Terraform registered last, so a change to a
-  # container's environment (e.g. the Cognito settings, ADR-0026) reaches the running tasks.
+  # container's environment (e.g. the Cognito settings, ADR-0029) reaches the running tasks.
   for service in "${APP_SERVICES[@]}"; do
     aws ecs update-service --cluster "$CLUSTER" --service "$service" --task-definition "${PROJECT}-${service}" \
       --force-new-deployment >/dev/null

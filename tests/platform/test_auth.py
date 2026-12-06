@@ -1,4 +1,4 @@
-"""Authentication (ADR-0026): Cognito access tokens on writes, the dev bypass, and fail-closed."""
+"""Authentication (ADR-0029): Cognito access tokens on writes, the dev bypass, and fail-closed."""
 
 import urllib.error
 from collections.abc import Iterator

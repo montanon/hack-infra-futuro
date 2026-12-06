@@ -1,4 +1,4 @@
-# 0026. Authenticate people with an Amazon Cognito user pool; the API checks access tokens
+# 0029. Authenticate people with an Amazon Cognito user pool; the API checks access tokens
 - Status: Proposed
 - Date: 2026-12-06
 - Linear: HIF-111

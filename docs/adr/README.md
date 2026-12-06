@@ -28,7 +28,10 @@
 | [0023](0023-similarity-criterion-deterministic-scoring.md) | Score similarity deterministically over the shared kernel's expediente columns | Proposed |
 | [0024](0024-all-project-data-is-public.md) | Treat all project data as public; drop the customer-data ban | Accepted |
 | [0025](0025-expediente-artifacts-committed-not-mined-at-runtime.md) | Commit mined expediente artifacts; never parse PDFs at runtime | Proposed |
-| [0026](0026-authenticate-with-a-cognito-user-pool.md) | Authenticate people with an Amazon Cognito user pool; the API checks access tokens | Proposed |
+| [0026](0026-pydantic-ai-agents-on-velum-inkling.md) | Build agents with Pydantic AI, on Velum's Inkling through one model layer | Proposed |
+| [0027](0027-document-bytes-in-object-storage.md) | Keep document bytes in content-addressed S3 storage and their text in Postgres | Proposed |
+| [0028](0028-notifications-outbox-in-the-step-transaction.md) | Write notifications in the case step's transaction and deliver them from a Postgres outbox | Proposed |
+| [0029](0029-authenticate-with-a-cognito-user-pool.md) | Authenticate people with an Amazon Cognito user pool; the API checks access tokens | Proposed |
 <!-- adr-index:end -->
 
 Partial overrides: **0018** lifts 0007's "Lean proofs are out of scope" for the SEIA workflow

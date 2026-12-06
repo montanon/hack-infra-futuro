@@ -2,7 +2,7 @@ import { Badge, Button, Spinner } from "@hif/web/ui";
 
 import { type Session, signIn, signOut, useSession } from "./data";
 
-/** Who is signed in, at the end of the top bar, with the button to sign in or out (ADR-0026). */
+/** Who is signed in, at the end of the top bar, with the button to sign in or out (ADR-0029). */
 export function AuthControl() {
   const query = useSession();
   if (query.isPending) return <Spinner />;
