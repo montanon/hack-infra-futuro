@@ -260,3 +260,29 @@ describe("windows that take no observation", () => {
     expect(screen.queryByRole("form")).not.toBeInTheDocument();
   });
 });
+
+describe("leaving the Participa tab", () => {
+  const away = async () => {
+    fireEvent.click(screen.getByRole("tab", { name: "Historia" }));
+    fireEvent.click(await screen.findByRole("tab", { name: "Participa" }));
+  };
+
+  it("keeps the text being written", async () => {
+    await write("Me preocupa el agua del estero.");
+    await away();
+    expect(box(screen.getByRole("form", { name: /Observación para/ }))).toHaveValue(
+      "Me preocupa el agua del estero."
+    );
+  });
+
+  it("keeps the receipt of a sent observation, so it is not sent twice", async () => {
+    participation.submitObservation.mockResolvedValue(FILED);
+    const { form } = await write("Me preocupa el agua del estero.");
+    await confirmSend(form);
+    await screen.findByRole("region", { name: "Recibimos tu observación" });
+    await away();
+    expect(screen.getByRole("region", { name: "Recibimos tu observación" })).toHaveTextContent(
+      "Comprobante N.º 77"
+    );
+  });
+});

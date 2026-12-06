@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 import { QueryView } from "@hif/web/query";
 import { Button, EmptyState, Heading, Notice, Skeleton, Stack, Tabs, Text } from "@hif/web/ui";
@@ -46,6 +47,7 @@ function CaseTabs({ caseData, timeline }: { caseData: Case; timeline: TimelineSl
   const windows = participation.data?.windows ?? [];
   const instrument = instrumentOf(caseData, expedienteOf(project.data, expedienteName));
   const now = participationNow(windows);
+  const [participaHost] = useState(() => document.createElement("div"));
 
   const participa = (
     <QueryView
@@ -80,35 +82,53 @@ function CaseTabs({ caseData, timeline }: { caseData: Case; timeline: TimelineSl
   );
 
   return (
-    <Tabs
-      label="Secciones del proyecto"
-      value={tab}
-      onChange={setTab}
-      tabs={[
-        {
-          id: "resumen",
-          label: "Resumen",
-          content: (
-            <Resumen
-              caseData={caseData}
-              project={project.data}
-              expedienteName={expedienteName}
-              windows={windows}
-              onParticipate={() => {
-                setTab("participa");
-              }}
-            />
-          ),
-        },
-        { id: "participa", label: "Participa", content: participa },
-        {
-          id: "historia",
-          label: "Historia",
-          content: timeline?.(caseData.history) ?? <Timeline events={caseData.history} />,
-        },
-      ]}
-    />
+    <>
+      {createPortal(participa, participaHost)}
+      <Tabs
+        label="Secciones del proyecto"
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          {
+            id: "resumen",
+            label: "Resumen",
+            content: (
+              <Resumen
+                caseData={caseData}
+                project={project.data}
+                expedienteName={expedienteName}
+                windows={windows}
+                onParticipate={() => {
+                  setTab("participa");
+                }}
+              />
+            ),
+          },
+          { id: "participa", label: "Participa", content: <Adopt host={participaHost} /> },
+          {
+            id: "historia",
+            label: "Historia",
+            content: timeline?.(caseData.history) ?? <Timeline events={caseData.history} />,
+          },
+        ]}
+      />
+    </>
   );
+}
+
+/**
+ * Shows a node that lives outside the tab panel. Tabs mounts only the open panel, so Participa
+ * renders once into a stable host and the panel adopts it: the draft, the idempotency key and
+ * the receipt survive a visit to another tab.
+ */
+function Adopt({ host }: { host: HTMLElement }) {
+  const adopt = useCallback(
+    (el: HTMLDivElement | null) => {
+      el?.appendChild(host);
+    },
+    [host]
+  );
+  return <div ref={adopt} />;
 }
 
 /** The frame when the app gives none: a way back, the name, and the case once it loads. */
