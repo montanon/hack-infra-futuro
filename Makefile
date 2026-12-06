@@ -34,6 +34,11 @@ down: ## Stop the stack (Compose); the database volume is kept
 migrate: ## Apply migrations to the dev database
 	uv run alembic upgrade head
 
+import-seed: ## Load the territory (needs the private data/seia submodule), the comuna aliases and the SEIA snapshot into the dev database
+	uv run python -m hif_db.importers territory data/seia/geodata/layers/ine/ine-comunas-2024.geojson
+	uv run python -m hif_db.importers comuna-alias data/seed/territory/comuna_aliases.csv
+	uv run python -m hif_db.importers seia-snapshot data/seed/seia/proyectos_seia.csv
+
 dev-platform-api: ## Run the platform API with reload on :8000
 	uv run uvicorn platform_api.main:app --reload --port 8000
 
@@ -134,4 +139,4 @@ check-fast: ## Quick pre-push loop
 	$(WEB_PKG) npm run -s lint && npm run -s typecheck
 	$(PLATFORM_WEB) npm run -s lint && npm run -s typecheck
 
-.PHONY: who sync-status help setup link-agents sync-agents db up down migrate dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla secrets check check-fast
+.PHONY: who sync-status help setup link-agents sync-agents db up down migrate import-seed dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla secrets check check-fast

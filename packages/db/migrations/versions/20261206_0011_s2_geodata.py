@@ -1,10 +1,9 @@
 """HIF-61: S2 geodata: geo_layer, geo_feature, geo_feature_part and project_part (design §5.10, §5.4)
 
-Numbered 0009 after data-models' S5 (0007) and S7 (0008); whichever lands second re-chains its
-down_revision.
+Chain agreed with data-models: provincia 0010 (#94), then this, then HIF-104's 0012.
 
-Revision ID: 0009
-Revises: 0006
+Revision ID: 0011
+Revises: 0010
 Create Date: 2026-12-06
 """
 
@@ -16,8 +15,8 @@ from alembic import op
 from geoalchemy2 import Geography, Geometry
 from sqlalchemy.dialects import postgresql
 
-revision: str = "0009"
-down_revision: str | None = "0006"
+revision: str = "0011"
+down_revision: str | None = "0010"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

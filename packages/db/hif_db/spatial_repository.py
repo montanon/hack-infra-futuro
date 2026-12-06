@@ -28,7 +28,7 @@ class SpatialRepository[ModelT: SQLModel](BaseRepository[ModelT]):
         column = cls.__dict__.get("geo_column")
         if not isinstance(column, str):
             raise TypeError(f"{cls.__name__} must name its geography column in geo_column")
-        if column not in cls._table().c:
+        if column not in cls.table().c:
             raise TypeError(f"{cls.__name__}.geo_column {column!r} is not a column of {cls.model.__name__}")
 
     def within_radius(
@@ -93,4 +93,4 @@ class SpatialRepository[ModelT: SQLModel](BaseRepository[ModelT]):
         return select(self.model).where(func.ST_Intersects(self._geo(), area), *where).order_by(self._pk())
 
     def _geo(self) -> Any:
-        return self._table().c[self.geo_column]
+        return self.table().c[self.geo_column]

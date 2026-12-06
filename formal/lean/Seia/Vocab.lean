@@ -17,6 +17,9 @@ inductive Actor where
   | oaeca     -- agencies with environmental competence, GORE, municipalities
   | citizen   -- citizens and organisations
   | court     -- Tribunal Ambiental and the higher courts
+  | ministers -- Comité de Ministros (Ley 19.300 art. 20)
+  | clock     -- a legal period lapses with no act. System-only: the app fires it from its own
+            -- clock (HIF-18), never on a request's say-so (HIF-20)
   deriving DecidableEq, Repr, Inhabited
 
 /-- Where a case is. Phases follow process-map.md. -/
@@ -28,8 +31,19 @@ inductive State where
   -- phase 2: evaluation
   | admitted | awaitingAdenda | adendaReview | newParticipationRound
   | earlyTerminated | reposicionPending | returned | withdrawn
-  -- boundary with phase 3
+  -- phase 3: qualification (iceIssued is its entry)
   | iceIssued
+  | awaitingPermit | delayDenounced | rcaFavourable | rcaUnfavourable
+  -- phase 4: appeals and courts, one state per direction of the RCA under review
+  | reclamacionOnFavourable | reclamacionOnUnfavourable | decidedOnFavourable
+  | decidedOnUnfavourable | tribunalOnFavourable | tribunalOnUnfavourable
+  | sentencedOnFavourable | sentencedOnUnfavourable | annulledOnFavourable
+  | annulledOnUnfavourable | cassationOnFavourable | cassationOnUnfavourable
+  | cassationOnAnnulmentFavourable | cassationOnAnnulmentUnfavourable
+  | reversedToFavourable | reversedToUnfavourable
+  | rcaFirmUnfavourable
+  -- boundary with phase 5
+  | rcaFirmFavourable | deemedApproved
   deriving DecidableEq, Repr, Inhabited
 
 /-- What happens to a case. -/
@@ -49,16 +63,27 @@ inductive Event where
   | openNewParticipationRound | closeNewParticipationRound
   | terminateEarly | fileReposicion | upholdReposicion | rejectReposicion | terminationFirm
   | withdraw | issueIce
+  -- phase 3
+  | requireSectoralPermit | issueRequiredPermit | permitDeemedGranted
+  | proceedWithoutPronouncement | qualifyFavourably | qualifyWithConditions
+  | qualifyUnfavourably | denounceDelay | certifyDeemedApproval | grantPasEnvironmental
+  | grantPasMixed | denyRelatedPermits
+  -- phase 4
+  | fileReclamacion | becomesFirm | rejectReclamacion | upholdReclamacionModifying
+  | upholdReclamacionReversing | deemedRejection | sueInTribunal | tribunalConfirms
+  | tribunalAnnuls | grantInjunction | appealInterlocutory | fileCasacion
+  | supremeCourtRejectsCasacion | supremeCourtUpholdsCasacion | fileAnew
+  | courtOfAppealsRules | reopenAfterAnnulment
   deriving DecidableEq, Repr, Inhabited
 
-def Actor.all : List Actor := [.titular, .sea, .sma, .oaeca, .citizen, .court]
+def Actor.all : List Actor := [.titular, .sea, .sma, .oaeca, .citizen, .court, .ministers, .clock]
 
 def State.all : List State :=
   [.idea, .pertinenciaRequested, .notRequired, .outsideSeia, .toBeFiled,
    .filed, .inadmissible,
    .admitted, .awaitingAdenda, .adendaReview, .newParticipationRound,
    .earlyTerminated, .reposicionPending, .returned, .withdrawn,
-   .iceIssued]
+   .iceIssued, .awaitingPermit, .delayDenounced, .rcaFavourable, .rcaUnfavourable, .reclamacionOnFavourable, .reclamacionOnUnfavourable, .decidedOnFavourable, .decidedOnUnfavourable, .tribunalOnFavourable, .tribunalOnUnfavourable, .sentencedOnFavourable, .sentencedOnUnfavourable, .annulledOnFavourable, .annulledOnUnfavourable, .cassationOnFavourable, .cassationOnUnfavourable, .cassationOnAnnulmentFavourable, .cassationOnAnnulmentUnfavourable, .reversedToFavourable, .reversedToUnfavourable, .rcaFirmUnfavourable, .rcaFirmFavourable, .deemedApproved]
 
 def Event.all : List Event :=
   [.requestPertinencia, .pertinenciaMustEnter, .pertinenciaNeedNotEnter,
@@ -71,12 +96,13 @@ def Event.all : List Event :=
    .issueIcsara, .fileAdenda, .adendaLapsed,
    .openNewParticipationRound, .closeNewParticipationRound,
    .terminateEarly, .fileReposicion, .upholdReposicion, .rejectReposicion, .terminationFirm,
-   .withdraw, .issueIce]
+   .withdraw, .issueIce,
+   .requireSectoralPermit, .issueRequiredPermit, .permitDeemedGranted, .proceedWithoutPronouncement, .qualifyFavourably, .qualifyWithConditions, .qualifyUnfavourably, .denounceDelay, .certifyDeemedApproval, .grantPasEnvironmental, .grantPasMixed, .denyRelatedPermits, .fileReclamacion, .becomesFirm, .rejectReclamacion, .upholdReclamacionModifying, .upholdReclamacionReversing, .deemedRejection, .sueInTribunal, .tribunalConfirms, .tribunalAnnuls, .grantInjunction, .appealInterlocutory, .fileCasacion, .supremeCourtRejectsCasacion, .supremeCourtUpholdsCasacion, .fileAnew, .courtOfAppealsRules, .reopenAfterAnnulment]
 
 /-- The Python enum value (snake case); the member name is its upper case. -/
 def Actor.py : Actor → String
   | .titular => "titular" | .sea => "sea" | .sma => "sma" | .oaeca => "oaeca"
-  | .citizen => "citizen" | .court => "court"
+  | .citizen => "citizen" | .court => "court" | .ministers => "ministers" | .clock => "clock"
 
 def State.py : State → String
   | .idea => "idea" | .pertinenciaRequested => "pertinencia_requested"
@@ -86,6 +112,29 @@ def State.py : State → String
   | .adendaReview => "adenda_review" | .newParticipationRound => "new_participation_round" | .earlyTerminated => "early_terminated"
   | .reposicionPending => "reposicion_pending" | .returned => "returned"
   | .withdrawn => "withdrawn" | .iceIssued => "ice_issued"
+  | .awaitingPermit => "awaiting_permit"
+  | .delayDenounced => "delay_denounced"
+  | .rcaFavourable => "rca_favourable"
+  | .rcaUnfavourable => "rca_unfavourable"
+  | .reclamacionOnFavourable => "reclamacion_on_favourable"
+  | .reclamacionOnUnfavourable => "reclamacion_on_unfavourable"
+  | .decidedOnFavourable => "decided_on_favourable"
+  | .decidedOnUnfavourable => "decided_on_unfavourable"
+  | .tribunalOnFavourable => "tribunal_on_favourable"
+  | .tribunalOnUnfavourable => "tribunal_on_unfavourable"
+  | .sentencedOnFavourable => "sentenced_on_favourable"
+  | .sentencedOnUnfavourable => "sentenced_on_unfavourable"
+  | .annulledOnFavourable => "annulled_on_favourable"
+  | .annulledOnUnfavourable => "annulled_on_unfavourable"
+  | .cassationOnFavourable => "cassation_on_favourable"
+  | .cassationOnUnfavourable => "cassation_on_unfavourable"
+  | .cassationOnAnnulmentFavourable => "cassation_on_annulment_favourable"
+  | .cassationOnAnnulmentUnfavourable => "cassation_on_annulment_unfavourable"
+  | .rcaFirmFavourable => "rca_firm_favourable"
+  | .reversedToFavourable => "reversed_to_favourable"
+  | .reversedToUnfavourable => "reversed_to_unfavourable"
+  | .rcaFirmUnfavourable => "rca_firm_unfavourable"
+  | .deemedApproved => "deemed_approved"
 
 def Event.py : Event → String
   | .requestPertinencia => "request_pertinencia"
@@ -113,6 +162,35 @@ def Event.py : Event → String
   | .terminateEarly => "terminate_early" | .fileReposicion => "file_reposicion"
   | .upholdReposicion => "uphold_reposicion" | .rejectReposicion => "reject_reposicion"
   | .withdraw => "withdraw" | .issueIce => "issue_ice"
+  | .requireSectoralPermit => "require_sectoral_permit"
+  | .issueRequiredPermit => "issue_required_permit"
+  | .permitDeemedGranted => "permit_deemed_granted"
+  | .proceedWithoutPronouncement => "proceed_without_pronouncement"
+  | .qualifyFavourably => "qualify_favourably"
+  | .qualifyWithConditions => "qualify_with_conditions"
+  | .qualifyUnfavourably => "qualify_unfavourably"
+  | .denounceDelay => "denounce_delay"
+  | .certifyDeemedApproval => "certify_deemed_approval"
+  | .grantPasEnvironmental => "grant_pas_environmental"
+  | .grantPasMixed => "grant_pas_mixed"
+  | .denyRelatedPermits => "deny_related_permits"
+  | .fileReclamacion => "file_reclamacion"
+  | .becomesFirm => "becomes_firm"
+  | .rejectReclamacion => "reject_reclamacion"
+  | .upholdReclamacionModifying => "uphold_reclamacion_modifying"
+  | .upholdReclamacionReversing => "uphold_reclamacion_reversing"
+  | .deemedRejection => "deemed_rejection"
+  | .sueInTribunal => "sue_in_tribunal"
+  | .tribunalConfirms => "tribunal_confirms"
+  | .tribunalAnnuls => "tribunal_annuls"
+  | .grantInjunction => "grant_injunction"
+  | .appealInterlocutory => "appeal_interlocutory"
+  | .fileCasacion => "file_casacion"
+  | .supremeCourtRejectsCasacion => "supreme_court_rejects_casacion"
+  | .supremeCourtUpholdsCasacion => "supreme_court_upholds_casacion"
+  | .fileAnew => "file_anew"
+  | .courtOfAppealsRules => "court_of_appeals_rules"
+  | .reopenAfterAnnulment => "reopen_after_annulment"
 
 /-- A dead end: no event moves the case on. -/
 def State.terminal : State → Bool
@@ -123,8 +201,16 @@ def State.terminal : State → Bool
 def State.phase : State → Nat
   | .idea | .pertinenciaRequested | .notRequired | .outsideSeia | .toBeFiled => 0
   | .filed | .inadmissible => 1
-  | .iceIssued => 3
-  | _ => 2
+  | .iceIssued | .awaitingPermit | .delayDenounced | .rcaFavourable | .rcaUnfavourable => 3
+  | .rcaFirmFavourable | .deemedApproved => 5
+  | .admitted | .awaitingAdenda | .adendaReview | .newParticipationRound
+  | .earlyTerminated | .reposicionPending | .returned | .withdrawn => 2
+  | .reclamacionOnFavourable | .reclamacionOnUnfavourable | .decidedOnFavourable
+  | .decidedOnUnfavourable | .reversedToFavourable | .reversedToUnfavourable
+  | .tribunalOnFavourable | .tribunalOnUnfavourable | .sentencedOnFavourable
+  | .sentencedOnUnfavourable | .annulledOnFavourable | .annulledOnUnfavourable
+  | .cassationOnFavourable | .cassationOnUnfavourable | .cassationOnAnnulmentFavourable
+  | .cassationOnAnnulmentUnfavourable | .rcaFirmUnfavourable => 4
 
 /-- The legal clock is stopped: while the Adenda is awaited (Ley arts. 15, 18) and during a new
 PAC or PCPI round after a substantive Adenda (RSEIA arts. 92, 96). -/

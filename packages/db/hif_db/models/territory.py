@@ -35,6 +35,22 @@ class Region(Timestamped, table=True):
     import_run_id: int | None = import_run_field()
 
 
+class Provincia(Timestamped, table=True):
+    """A province, as INE names it. Comunas group into provinces; sources sometimes list a province
+    where a comuna belongs (the SEA lists "Malleco"), and adapters recognise it here rather than
+    guessing a comuna."""
+
+    __tablename__ = "provincia"
+    __table_args__ = (Index(None, "name_key"),)
+
+    code: int = Field(primary_key=True, sa_type=SmallInteger, sa_column_kwargs={"autoincrement": False})
+    region_code: int = fk_field("region.code", sa_type=SmallInteger)
+    name: str
+    name_key: str = Field(description="Normalised as comuna.name_key.")
+    content_sha256: str | None = content_hash_field()
+    import_run_id: int | None = import_run_field()
+
+
 class Comuna(Timestamped, table=True):
     __tablename__ = "comuna"
     __table_args__ = (
