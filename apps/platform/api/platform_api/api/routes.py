@@ -23,7 +23,9 @@ from platform_api.api.schemas import (
     DevAuthConfig,
     DisabledAuthConfig,
     EnabledEventOut,
+    ExpedienteFichaOut,
     ExpedienteOut,
+    ExpedientePackOut,
     ExpedienteSummary,
     Health,
     ItemCreate,
@@ -35,7 +37,7 @@ from platform_api.api.schemas import (
     SimilaresResultOut,
     StepRejectedOut,
 )
-from platform_api.services import cases, items, projects, similares
+from platform_api.services import cases, expedientes, items, projects, similares
 from platform_api.services.auth import CognitoPublicConfig, DevPublicConfig
 from platform_api.services.seia_fsm_gen import Actor, State
 
@@ -137,6 +139,27 @@ def list_projects_near(
         )
         for n in found
     ]
+
+
+@router.get(
+    "/expedientes/{seia_id}",
+    operation_id="getExpediente",
+    responses={404: {"description": "No expediente carries that e-SEIA id"}},
+)
+def get_expediente(seia_id: Annotated[int, Path(ge=1, le=2**63 - 1)], session: SessionDep) -> ExpedienteFichaOut:
+    """One expediente for the ficha: its listing data, and its document pack when mined."""
+    try:
+        found = expedientes.ficha(session, seia_id)
+    except expedientes.ExpedienteNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return ExpedienteFichaOut(
+        expediente=_expediente_out(found.located),
+        pack=(
+            ExpedientePackOut.model_validate(similares.expediente_payload(found.pack))
+            if found.pack is not None
+            else None
+        ),
+    )
 
 
 @router.get("/projects/{project_id}", operation_id="getProject", responses={404: {"description": "No such project"}})

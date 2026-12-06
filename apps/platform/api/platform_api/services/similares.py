@@ -73,7 +73,7 @@ def _citation_payload(citation: Citation) -> dict[str, Any]:
     }
 
 
-def _expediente_payload(expediente: Expediente) -> dict[str, Any]:
+def expediente_payload(expediente: Expediente) -> dict[str, Any]:
     return {
         "id": expediente.id,
         "source": expediente.source,
@@ -168,7 +168,7 @@ def to_payload(result: SimilaresResult) -> dict[str, Any]:
                 "estado": s.estado,
                 "lon": s.lon,
                 "lat": s.lat,
-                "expediente": _expediente_payload(s.expediente) if s.expediente is not None else None,
+                "expediente": expediente_payload(s.expediente) if s.expediente is not None else None,
             }
             for s in result.similars
         ],
