@@ -81,6 +81,25 @@ describe("the project card", () => {
   });
 });
 
+describe("the project card's words", () => {
+  it("names places in title case and hides a count of zero documents", () => {
+    render(
+      <ProjectCard
+        project={aProject({
+          regions: [{ code: 13, name: "METROPOLITANA DE SANTIAGO", roman: "XIII" }],
+          comunas: [{ cut: "13121", name: "PEDRO AGUIRRE CERDA", region_code: 13 }],
+        })}
+        history={[]}
+        expedienteName={null}
+        documents={0}
+      />
+    );
+    expect(screen.getByText("Metropolitana de Santiago")).toBeInTheDocument();
+    expect(screen.getByText("Pedro Aguirre Cerda")).toBeInTheDocument();
+    expect(screen.queryByText(/documento/)).not.toBeInTheDocument();
+  });
+});
+
 describe("the case timeline", () => {
   const words = {
     describe: (row: { event: string | null }) =>

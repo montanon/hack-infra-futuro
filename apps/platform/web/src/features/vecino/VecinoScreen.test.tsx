@@ -172,8 +172,9 @@ describe("a case for a neighbour", () => {
 
     const what = await screen.findByRole("region", { name: "¿Qué es?" });
     expect(what).toHaveTextContent("Estudio de Impacto Ambiental (EIA)");
-    expect(what).toHaveTextContent("Titular: Transmisora Sintética S.A.");
-    expect(what).toHaveTextContent("Inversión: US$ 1.480 millones");
+    expect(what).toHaveTextContent(
+      "Líneas de transmisión eléctrica de alto voltaje, de Transmisora Sintética S.A. Inversión US$ 1.480 millones."
+    );
     expect(within(what).getByRole("link", { name: "Ver fuente" })).toHaveAttribute(
       "href",
       "https://seia.sea.gob.cl/expediente/1"

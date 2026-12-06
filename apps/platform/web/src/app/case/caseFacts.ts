@@ -75,6 +75,30 @@ export function nextDeadline(all: readonly ParticipationWindow[]): string | null
     : `Participación ciudadana abre el ${longDay(opensOn)}`;
 }
 
+const PARTICLES = new Set(["de", "del", "la", "las", "los", "y"]);
+const capital = (word: string) =>
+  word.replace(
+    /(^|[-'’])(\p{L})/gu,
+    (_, sep: string, letter: string) => sep + letter.toUpperCase()
+  );
+
+/**
+ * A region or comuna as the API names it ("METROPOLITANA DE SANTIAGO") in Spanish title case:
+ * "Metropolitana de Santiago", "Libertador General Bernardo O'Higgins". Accents are kept.
+ */
+export function placeName(name: string): string {
+  return name
+    .trim()
+    .toLocaleLowerCase("es-CL")
+    .split(/\s+/)
+    .map((word, i) => (i > 0 && PARTICLES.has(word) ? word : capital(word)))
+    .join(" ");
+}
+
+/** "Antofagasta, Metropolitana de Santiago". */
+export const placeNames = (places: readonly { name: string }[]) =>
+  places.map((p) => placeName(p.name)).join(", ");
+
 export interface ProjectFacts {
   instrument: "DIA" | "EIA" | null;
   titular: string | null;
@@ -104,7 +128,7 @@ export function projectFacts(
   return {
     instrument: instrumentOf(filing?.event?.slice("file_".length) ?? own?.instrument),
     titular: own?.titular_name ?? null,
-    comunas: project.comunas.map((c) => c.name).join(", "),
-    regions: project.regions.map((r) => r.name).join(", "),
+    comunas: placeNames(project.comunas),
+    regions: placeNames(project.regions),
   };
 }

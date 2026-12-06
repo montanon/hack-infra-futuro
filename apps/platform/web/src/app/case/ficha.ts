@@ -3,7 +3,9 @@
 // and the page leaves it out: nothing here is invented.
 import type { Case, Project } from "@/api/client";
 
-import { longDay, projectFacts } from "./caseFacts";
+import { longDay, placeName, placeNames, projectFacts } from "./caseFacts";
+
+export { placeName, placeNames };
 import type { HistoryRow } from "./seiaStages";
 
 export type Expediente = Project["expedientes"][number];
