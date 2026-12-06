@@ -1,4 +1,4 @@
-"""What a route needs to run an agent (ADR-0026), and how model failures become HTTP statuses.
+"""What a route needs to run an agent (ADR-0026, ADR-0035), and how model failures become HTTP statuses.
 
 A route takes ``settings: VelumSettingsDep`` and ``client: VelumClientDep`` and builds its agent with
 ``velum_agent(settings, client, OutputType, instructions)``. Errors need no try/except in the route:
@@ -20,7 +20,7 @@ from platform_api.settings import LLMNotConfiguredError, VelumSettings, get_velu
 
 
 def get_velum_client(request: Request) -> httpx2.AsyncClient:
-    """The app's shared Velum client, opened and closed by its lifespan."""
+    """The app's shared model client (any endpoint), opened and closed by its lifespan."""
     client: httpx2.AsyncClient = request.app.state.velum_client
     return client
 
