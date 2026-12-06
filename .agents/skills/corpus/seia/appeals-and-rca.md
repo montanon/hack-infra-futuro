@@ -79,7 +79,8 @@ reclamación (art. 18 N° 5).
 
 The kernel applies the law in force on each act's date (ADR-0033). Ley 21.850 has no
 transitional rule for pending cases (`reforms.md`), so an act before 2026-11-01 follows these
-rules. All rows are confidence `official` (read in BCN's dated versions in Sources) unless marked.
+rules. A cell is confidence `official` (read in BCN's dated versions in Sources) unless it is
+marked `second-hand` or `unverified`.
 
 | Rule | Before Ley 21.850 | From 2026-11-01 | Source (pre-reform) |
 |---|---|---|---|
@@ -89,13 +90,15 @@ rules. All rows are confidence `official` (read in BCN's dated versions in Sourc
 | Reclamación: sectoral reports | The Comité must "solicitar siempre" reports on an EIA | Exceptional and optional | art. 20 inc. 2-3 |
 | Then the Tribunal Ambiental | 30 días (art. 20 inc. 4; Ley 20.600 art. 17 N° 5, 6) | 20 días (art. 20 e) | Ley 19.300 art. 20 inc. 4; Ley 20.600 art. 17 N° 5-6 (version 2017-09-05) |
 | Art. 24 bis (no Chapter IV of Ley 19.880 on matters heard in a reclamación) | Did not exist | In force | absent from both Ley 19.300 versions |
-| Invalidación (Ley 19.880 art. 53) | Within **dos años** of notification or publication; ex officio or at a party's request; after a hearing; "impugnable ante los Tribunales de Justicia, en procedimiento breve y sumario" | One year | Ley 19.880 art. 53 (version 2017-02-23). A 2025 version was not served; the 2020 text is dated 2003-05-29, so unchanged until 2026-10-17 (`second-hand`) |
+| Invalidación (Ley 19.880 art. 53) | Within **dos años** of notification or publication; ex officio or at a party's request; after a hearing; "impugnable ante los Tribunales de Justicia, en procedimiento breve y sumario" | One year (version 2026-10-17, article dated that day) | Ley 19.880 art. 53 (version 2017-02-23). That the two-year text held until 2026-10-17 is `second-hand`: BCN did not serve a 2025 version, and it is inferred from the article's date (2003-05-29) |
 | Claim against an invalidación decision | Tribunal Ambiental, 30 días from notification, for an "acto administrativo de carácter ambiental" (one tied to an environmental management instrument); standing: whoever requested it or is directly affected | Same, **except the RCA** | Ley 20.600 arts. 17 N° 8, 18 N° 7 (versions 2017-09-05, 2022-06-13) |
-| Was the RCA such an act? | The statute does not name the RCA; courts treated it as one. **`second-hand`**: no ruling read from an official source (leads, `unverified`: CS rol 3.502-2024; CS rol 122.110-2020) | No (Ley 21.850) | Ley 20.600 art. 17 N° 8 |
+| Did that cover an RCA? | **`unverified`**: the statute does not name the RCA, and no ruling was read from an official source. Leads only: CS rol 3.502-2024; CS rol 122.110-2020. The kernel marks rows resting on it `inferred` (ADR-0033) | No (Ley 21.850) | Ley 20.600 art. 17 N° 8 |
 | Limit on invalidación | For N° 5 and N° 6 claims, the art. 53 power ends once the administrative and judicial recursos are decided or their term has run | — | Ley 20.600 art. 17 N° 8, last inciso |
-| Reposición (Ley 19.880 art. 59) | 5 días to file, decided within 30 | Unchanged (identical text, dated 2003-05-29) | Ley 19.880 art. 59 |
+| Reposición (Ley 19.880 art. 59) | 5 días to file, decided within 30 | The same text in the version of 2026-10-17 | Ley 19.880 art. 59 (versions 2017-02-23 and 2026-10-17; between them `second-hand`, from the article's date) |
+| Reposición and the reclamación | Not settled in the texts read: art. 20 names the reclamación as the recurso against an RCA. Whether a reposición against an RCA was also open, and whether it stopped the 30 días, is **not in docs** | Art. 24 bis bars it on matters heard in a reclamación | Ley 19.300 art. 20 inc. 1 |
 
-**Not in docs:** a ruling on "invalidación impropia" (third parties using art. 53 against an RCA,
+**Not in docs:** whether reposición against an RCA was open before the reform, or suspended the
+reclamación term; how a term already running on 2026-11-01 is counted (ADR-0033); a ruling on "invalidación impropia" (third parties using art. 53 against an RCA,
 and within which term) read from an official source; Ley 19.880 at a 2025 date.
 
 ## Judicial review: Tribunales Ambientales (Ley 20.600)
