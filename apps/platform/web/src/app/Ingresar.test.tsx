@@ -44,11 +44,11 @@ describe("Ingresar", () => {
   });
 
   it("keeps a deep link already waiting when the visitor signs in", () => {
-    rememberReturn("?screen=vista-actores");
+    rememberReturn("?screen=evaluador");
     renderWithQuery(<Ingresar />);
     fireEvent.click(continuar());
 
-    expect(takeReturn()).toBe("?screen=vista-actores");
+    expect(takeReturn()).toBe("?screen=evaluador");
   });
 
   it("offers no demo mode when the API signs people in with Cognito", () => {

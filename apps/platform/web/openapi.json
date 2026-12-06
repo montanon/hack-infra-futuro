@@ -666,6 +666,40 @@
         "title": "CitedNumberOut",
         "type": "object"
       },
+      "CodedColumn": {
+        "description": "A text column with few distinct values, sent once each: project ``i`` has ``values[codes[i]]``.",
+        "properties": {
+          "codes": {
+            "description": "Per project, an index into values; null when e-SEIA leaves it empty.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Codes",
+            "type": "array"
+          },
+          "values": {
+            "description": "The distinct values, each once.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "values",
+          "codes"
+        ],
+        "title": "CodedColumn",
+        "type": "object"
+      },
       "CognitoAuthConfig": {
         "description": "Sign in through this Cognito user pool's managed login, authorization code + PKCE.",
         "properties": {
@@ -1757,134 +1791,112 @@
         "title": "ItemOut",
         "type": "object"
       },
-      "MapProjectOut": {
-        "description": "One project group on the map, at its newest surveyed expediente inside the box.",
+      "MapProjectsOut": {
+        "description": "The projects of a map box as columns (HIF-247): the ``i``-th entry of every list is the ``i``-th project.\n\nOne project group per entry, at its newest surveyed expediente inside the box. Columns rather than one\nobject per project: the keys are not repeated 30k times and the national answer is a third the size and\nparses several times faster.",
         "properties": {
           "comunas_text": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The comunas as e-SEIA lists them.",
-            "title": "Comunas Text"
+            "$ref": "#/components/schemas/CodedColumn",
+            "description": "The comunas as e-SEIA lists them."
           },
-          "filed_on": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Filed On"
+          "count": {
+            "description": "How many projects; every per-project list has this length.",
+            "title": "Count",
+            "type": "integer"
+          },
+          "filed_year": {
+            "description": "The year the expediente was filed; null when unknown.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Filed Year",
+            "type": "array"
           },
           "id": {
             "description": "The group's id, as GET /api/projects/{project_id} takes it.",
+            "items": {
+              "type": "integer"
+            },
             "title": "Id",
-            "type": "integer"
+            "type": "array"
           },
           "instrument": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Instrument"
+            "$ref": "#/components/schemas/CodedColumn"
           },
           "lat": {
+            "description": "5 decimals (~1 m).",
+            "items": {
+              "type": "number"
+            },
             "title": "Lat",
-            "type": "number"
+            "type": "array"
           },
           "listing_status": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "As e-SEIA states it; never inferred.",
-            "title": "Listing Status"
+            "$ref": "#/components/schemas/CodedColumn",
+            "description": "As e-SEIA states it; never inferred."
           },
           "lon": {
+            "description": "5 decimals (~1 m).",
+            "items": {
+              "type": "number"
+            },
             "title": "Lon",
-            "type": "number"
+            "type": "array"
           },
           "name": {
+            "items": {
+              "type": "string"
+            },
             "title": "Name",
-            "type": "string"
+            "type": "array"
           },
-          "seia_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The drawn expediente's e-SEIA id, as GET /api/expedientes/{seia_id} takes it; null for other origins.",
-            "title": "Seia Id"
-          },
-          "typology_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Typology Name"
-          }
-        },
-        "required": [
-          "id",
-          "seia_id",
-          "name",
-          "lon",
-          "lat",
-          "instrument",
-          "listing_status",
-          "typology_name",
-          "comunas_text",
-          "filed_on"
-        ],
-        "title": "MapProjectOut",
-        "type": "object"
-      },
-      "MapProjectsOut": {
-        "properties": {
           "offshore": {
             "description": "Projects with a point in the box that lies off Chile's territory (HIF-70's rule) and none drawn.",
             "title": "Offshore",
             "type": "integer"
           },
-          "projects": {
+          "seia_id": {
+            "description": "The drawn expediente's e-SEIA id, as GET /api/expedientes/{seia_id} takes it; null for other origins.",
             "items": {
-              "$ref": "#/components/schemas/MapProjectOut"
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
-            "title": "Projects",
+            "title": "Seia Id",
             "type": "array"
           },
           "truncated": {
             "description": "True when more projects are in the box than the limit returned.",
             "title": "Truncated",
             "type": "boolean"
+          },
+          "typology_name": {
+            "$ref": "#/components/schemas/CodedColumn"
           }
         },
         "required": [
-          "projects",
+          "count",
+          "id",
+          "seia_id",
+          "name",
+          "lon",
+          "lat",
+          "filed_year",
+          "instrument",
+          "listing_status",
+          "typology_name",
+          "comunas_text",
           "truncated",
           "offshore"
         ],
