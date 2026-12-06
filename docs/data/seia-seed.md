@@ -11,8 +11,8 @@ PostgreSQL yet**: the models are HIF-27 and the loader comes after them. Decisio
 | Inventory source | SEA ArcGIS service `https://arcgisv11.sea.gob.cl/server/rest/services/WEBServices/ProyectosSEIA/MapServer` (no token needed) |
 | Inventory retrieved | 2026-12-02T23:27:20Z (`proyectos_seia_metadata.json`) |
 | Layer catalog retrieved | 2026-12-02T23:28:49Z (`arcgis_services_summary.json`) |
-| Licence | Public records published by the Servicio de Evaluación Ambiental (SEA); no licence file ships with the data |
-| Size | about 72 MB, 13 files |
+| Licence | Not checked. The data is published by the Servicio de Evaluación Ambiental (SEA) on a public service; no licence file ships with it |
+| Size | 13 files, 75,360,834 bytes (about 75 MB, 72 MiB) |
 
 The snapshot ends on 2026-12-02: projects submitted or decided later are missing, and
 `En Calificación` rows may have a decision by now. The SEA endpoints have no stable contract.
@@ -41,7 +41,7 @@ of every other file; `uv run python -m scripts.seia_seed_manifest --check` verif
 
 | Column | Meaning |
 |---|---|
-| `ID_EXPEDIENTE` | Project identifier and primary key. Unique across the file. Digits only; keep it as a string. |
+| `ID_EXPEDIENTE` | Project identifier and primary key. Unique across the file. Digits only, 2 to 10 of them (7 digits in 11,704 rows); keep it as a string. |
 | `OBJECTID` | ArcGIS row number. Not a stable key. |
 | `NOMBRE_PROYECTO`, `TITULAR` | Project name and owner. `TITULAR` is empty in 25 rows. |
 | `FORMA_PRESENTACION`, `VIA_EVALUACION` | `EIA` (1,594) or `DIA` (28,408). The two columns are equal in this snapshot. |
@@ -52,10 +52,10 @@ of every other file; `uv run python -m scripts.seia_seed_manifest --check` verif
 | `ESTADO_EVALUACION` | Evaluation status; ten values, listed below. |
 | `FECHA_PRESENTACION`, `FECHA_CALIFICACION`, `FECHA_MODIFICACION` | Raw ESRI timestamps in milliseconds since the Unix epoch. Use the `_ISO` columns instead. |
 | `FECHA_PRESENTACION_ISO`, `FECHA_CALIFICACION_ISO`, `FECHA_MODIFICACION_ISO` | `YYYY-MM-DD`. See the date rules below. |
-| `INVERSION_US` | Investment in US dollars as a decimal string. Empty in 426 rows; `0` in 1,167. |
+| `INVERSION_US` | Investment in US dollars as a decimal string. Empty in 426 rows; `0.0` in 1,167. |
 | `URL_EXPEDIENTE` | Official SEA page of the project. |
 | `LON`, `LAT` | Representative point in WGS84 (EPSG:4326). Same values as the GeoJSON point. |
-| `X`, `Y`, `NUEVO_X`, `NUEVO_Y`, `MODIFICADO`, `USUARIO` | Upstream editing fields for the representative point. `X`/`Y` are the coarse original point, `NUEVO_X`/`NUEVO_Y` the corrected one (empty in 621 rows; in at least one row it is in metres, not degrees). `MODIFICADO` is a counter and `USUARIO` the SEA username that last edited the point (empty in 510 rows). Prefer `LON`/`LAT`. |
+| `X`, `Y`, `NUEVO_X`, `NUEVO_Y`, `MODIFICADO`, `USUARIO` | Upstream editing fields for the representative point. `X`/`Y` hold the original point: whole degrees in 20,603 rows, finer values in the other 9,399. `NUEVO_X`/`NUEVO_Y` hold a corrected point (empty in 621 rows; in 1 row it is in metres, not degrees); `LON`/`LAT` equal it in 29,324 of the 29,381 rows that have one. `MODIFICADO` takes the values 1 to 4 and its meaning is not documented upstream. `USUARIO` holds SEA usernames, apparently of whoever edited the point (empty in 510 rows). Use `LON`/`LAT`. |
 
 Status counts: `Aprobado` 18,774; `Desistido` 4,455; `No Admitido a Tramitación` 4,380;
 `Rechazado` 1,265; `No calificado` 681; `Caducado` 188; `En Calificación` 116; `Abandonado` 80;
@@ -72,17 +72,20 @@ Properties, all strings: `id`, `nombre`, `via`, `region`, `comunas`, `titular`, 
 
 `geometrias/…geojson` holds Polygon features with the upstream attributes of ArcGIS layers 16 (341
 features, the project's parts, works and actions) and 71 (1 feature, the air-quality area of
-influence). Join `ID_PROY` to `ID_EXPEDIENTE` (both strings). Useful attributes: `NOM_PYO` (name of
-the part), `FASE_PROY` (construction, operation, …), `TEMPO`, `AREA_HA`, `PERI_M`, `SU_M2`,
-`FORMA_ING`. Properties starting with `_` (`_service`, `_layer_id`) were added when the data was
-extracted; they are not SEA attributes. Layers 14 and 15 are also project parts, but this example
-has none.
+influence). Both come from the service `Capas_SEIA_EIA`. Join `ID_PROY` to `ID_EXPEDIENTE` (both
+strings). Useful attributes: `NOM_PYO` (name of the part), `FASE_PROY` (`Operación` in 335 features,
+`Construcción` in 7), `TEMPO`, `AREA_HA`, `SU_M2`, `FORMA_ING` (all `EIA`). `PERI_M`, `NOM_ABRE` and
+`TIPOLOGIA` are present but empty in every feature. The layer 71 feature has no `NOM_PYO`; it names
+itself in `NOMBRE` and `LOCALIDAD`. Properties starting with `_` (`_service`, `_layer_id`) were
+added when the data was extracted; they are not SEA attributes. The catalog names layers 14, 15 and
+16 `Puntos`, `Lineas` and `Poligonos` (points, lines, polygons) of the same project parts; this
+example has features only in 16 and 71.
 
 ### Layer catalog
 
 Columns: `service`, `layer_id`, `name`, `path`, `type`, `geometry_type`, `parent_layer_id`,
-`sub_layer_ids`, `default_visibility`, `requires_token`, `query_url`. Some rows are group layers,
-not feature layers: check `type`, `geometry_type` and `sub_layer_ids` before querying one. Only
+`sub_layer_ids`, `default_visibility`, `requires_token`, `query_url`. 611 rows are group layers and
+1,465 are feature layers: check `type`, `geometry_type` and `sub_layer_ids` before querying one. Only
 `WEBServices/ProyectosSEIA` is open; the `Produccion/*` services need a temporary token. A token is
 used in memory only and is never stored, logged or committed.
 
@@ -90,9 +93,9 @@ used in memory only and is never stored, logged or committed.
 
 1. **Representative points are not footprints.** Each project has one point. For the real shape
    use the geometry layers, available here for one project only.
-2. **Some points are placeholders.** 483 rows have `LON` and `LAT` at whole-degree values (for
-   example `-70.99999999999994, -32.99999999999994`): the project was never located precisely. Do not
-   use them for distance or "near me" queries.
+2. **Some points look like placeholders.** 483 rows have `LON` and `LAT` at whole-degree values
+   (for example `-70.99999999999994, -32.99999999999994`), which is unlikely to be a
+   surveyed location. Treat them as unlocated and do not use them for distance or "near me" queries.
 3. **Layer 71 is not physical intervention.** An area of influence is an analytical zone.
 4. **IDs are strings.** `ID_EXPEDIENTE`, `ID_PROY` and `id` are joined as strings. Do not cast to a
    number or a float in a spreadsheet; short ids exist (`13`, `15`) next to ten-digit ones.
@@ -107,8 +110,8 @@ used in memory only and is never stored, logged or committed.
 
 ## What is in the files about people
 
-The rows describe public SEIA records. `TITULAR` holds the owner's name as registered, usually a
-company and sometimes a natural person. `USUARIO` holds SEA staff usernames. `expedientes/` lists
+The rows describe public SEIA records. `TITULAR` holds the owner's name as registered, a
+company or a person as registered with the SEA. `USUARIO` holds SEA staff usernames. `expedientes/` lists
 document titles and the sender and recipient named in the public expedition index, and the URLs of
 the files; it contains no document text. The team decided to keep these fields (HIF-26). Do not copy
 the downloaded documents themselves into this repository: ADR-0014 keeps those in the private

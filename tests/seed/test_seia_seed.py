@@ -73,6 +73,17 @@ def test_no_other_date_column_carries_the_sentinel(inventory: list[dict[str, str
     assert all(r["FECHA_PRESENTACION_ISO"] for r in inventory)
 
 
+def test_expediente_ids_are_two_to_ten_digits(inventory: list[dict[str, str]]) -> None:
+    assert {len(r["ID_EXPEDIENTE"]) for r in inventory} == set(range(2, 11)) - {8}
+
+
+def test_whole_degree_points_documented_as_placeholders(inventory: list[dict[str, str]]) -> None:
+    def whole(value: str) -> bool:
+        return abs(float(value) - round(float(value))) < 1e-5
+
+    assert sum(whole(r["LON"]) and whole(r["LAT"]) for r in inventory) == 483
+
+
 def test_both_geojsons_hold_the_same_projects_as_the_csv(inventory: list[dict[str, str]]) -> None:
     csv_ids = {r["ID_EXPEDIENTE"] for r in inventory}
     full = _features("proyectos_seia.geojson")
@@ -114,6 +125,13 @@ def test_example_geometries_join_to_the_inventory(inventory: list[dict[str, str]
     assert Counter(f["properties"]["_layer_id"] for f in geometries) == {16: 341, 71: 1}
     assert {f["properties"]["ID_PROY"] for f in geometries} == {EXPEDIENTE}
     assert EXPEDIENTE in {r["ID_EXPEDIENTE"] for r in inventory}
+
+
+def test_geometry_attributes_the_docs_call_empty_are_empty() -> None:
+    props = [f["properties"] for f in _features("geometrias/proyecto_2147933035_eia_geometrias.geojson")]
+    for name in ("PERI_M", "NOM_ABRE", "TIPOLOGIA"):
+        assert all(p.get(name) is None for p in props)
+    assert all("NOM_PYO" not in p for p in props if p["_layer_id"] == 71)
 
 
 def test_layer_catalog_counts_per_service() -> None:
