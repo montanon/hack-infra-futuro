@@ -183,6 +183,7 @@ const GUARDS = {
   new_round_due: "que corresponda una nueva ronda de participación",
   no_art_11_effect: "que no haya efectos del art. 11",
   pac_due: "que corresponda participación ciudadana",
+  pac_open: "que la participación ciudadana esté abierta",
   pac_period_lapsed: "que venza el plazo de participación ciudadana",
   participation_closed: "que se cierre la participación ciudadana",
   pas_environmental_only: "que el permiso sectorial sea solo ambiental",
