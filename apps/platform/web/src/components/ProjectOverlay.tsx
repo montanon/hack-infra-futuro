@@ -178,7 +178,6 @@ export function ProjectOverlay({ map, onSelect }: Props) {
               Ningún proyecto cumple estos filtros.
             </p>
           )}
-          <span className="data-scope">{state.dataset.scope}</span>
           {/* The export claims validated locations; the pipeline re-checks them and the rows
               that fail stay out of the map. Hiding them silently would misstate the data. */}
           {state.dataset.locationSuspectCount > 0 && (
@@ -188,10 +187,16 @@ export function ProjectOverlay({ map, onSelect }: Props) {
               } con ubicación por verificar no se muestran.`}
             </span>
           )}
-          <span className="data-source" data-testid="data-source">
-            {`${state.dataset.attribution} · capturado ${state.dataset.captured}`}
-          </span>
-          <span className="hint">Haz clic en un símbolo del mapa</span>
+          {/* Provenance stays one disclosure away: the scope is a long export paragraph, and
+              reading it raw made the panel a wall of text. Collapsed it stays honest and out
+              of the demo's way. */}
+          <details className="data-provenance">
+            <summary>Fuente y alcance de los datos</summary>
+            <span>{state.dataset.scope}</span>
+            <span className="data-source" data-testid="data-source">
+              {`${state.dataset.attribution} · capturado ${state.dataset.captured}`}
+            </span>
+          </details>
         </>
       )}
     </div>

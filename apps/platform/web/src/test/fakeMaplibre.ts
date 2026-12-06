@@ -17,6 +17,30 @@ export interface FakeFlyToOptions {
   pitch: number;
 }
 
+export interface FakeFitBoundsCall {
+  bounds: unknown;
+  options: unknown;
+}
+
+/** A GeoJSON source as MapLibre returns it from `getSource`: its data, rewritable via `setData`. */
+export class FakeGeoJSONSource {
+  static instances: FakeGeoJSONSource[] = [];
+
+  data: unknown;
+  setDataCalls: unknown[] = [];
+
+  constructor(spec: Record<string, unknown>) {
+    this.data = spec.data;
+    FakeGeoJSONSource.instances.push(this);
+  }
+
+  setData(data: unknown): this {
+    this.data = data;
+    this.setDataCalls.push(data);
+    return this;
+  }
+}
+
 export class FakeMap {
   static instances: FakeMap[] = [];
   /** When set, the next construction throws this error (e.g. no WebGL). */
@@ -72,14 +96,53 @@ export class FakeMap {
 
   controls: unknown[] = [];
 
+  /** MapLibre zooms on double-click by default; a screen that reowns the gesture disables this. */
+  readonly doubleClickZoom = new FakeDoubleClickZoom();
+
   addControl(control: unknown): this {
     this.controls.push(control);
     return this;
   }
 
+  removeControl(control: unknown): this {
+    this.controls = this.controls.filter((c) => c !== control);
+    return this;
+  }
+
+  removedLayers: string[] = [];
+  removedSources: string[] = [];
+
   addSource(id: string, source: unknown): this {
-    this.sources.set(id, source);
+    // A geojson spec comes back from `getSource` as a source object with `setData`.
+    const isGeojson =
+      typeof source === "object" &&
+      source !== null &&
+      (source as { type?: unknown }).type === "geojson";
+    this.sources.set(
+      id,
+      isGeojson ? new FakeGeoJSONSource(source as Record<string, unknown>) : source
+    );
     this.callOrder.push("addSource");
+    return this;
+  }
+
+  getSource(id: string): unknown {
+    return this.sources.get(id);
+  }
+
+  removeSource(id: string): this {
+    this.removedSources.push(id);
+    this.sources.delete(id);
+    return this;
+  }
+
+  getLayer(id: string): { id: string } | undefined {
+    return this.layerOrder.includes(id) ? { id } : undefined;
+  }
+
+  removeLayer(id: string): this {
+    this.removedLayers.push(id);
+    this.layerOrder = this.layerOrder.filter((layerId) => layerId !== id);
     return this;
   }
 
@@ -111,11 +174,8 @@ export class FakeMap {
     return this;
   }
 
-  /** Camera the fake reports back; the readout reads it after every `move`. */
+  /** Camera the fake reports back; overlays read the zoom and centre from it. */
   camera = { lng: -70.6693, lat: -33.4489, zoom: 6.2345, pitch: 45.4, bearing: 12.6 };
-
-  /** How many times the camera has actually been read, to prove a burst is coalesced. */
-  cameraReads = 0;
 
   /** Listeners still attached for an event, to prove the cleanup detached them. */
   listenerCount(type: string): number {
@@ -130,7 +190,6 @@ export class FakeMap {
   }
 
   getCenter(): { lng: number; lat: number } {
-    this.cameraReads += 1;
     return { lng: this.camera.lng, lat: this.camera.lat };
   }
 
@@ -161,8 +220,11 @@ export class FakeMap {
     return this;
   }
 
-  fitBounds(): this {
+  fitBoundsCalls: FakeFitBoundsCall[] = [];
+
+  fitBounds(bounds?: unknown, options?: unknown): this {
     this.callOrder.push("fitBounds");
+    this.fitBoundsCalls.push({ bounds, options });
     this.emit("moveend");
     return this;
   }
@@ -188,6 +250,46 @@ export class FakeLngLat {
     readonly lng: number,
     readonly lat: number
   ) {}
+}
+
+/** The map's built-in double-click zoom handler; a screen can disable it to reown the gesture. */
+export class FakeDoubleClickZoom {
+  disabled = false;
+
+  disable(): void {
+    this.disabled = true;
+  }
+
+  enable(): void {
+    this.disabled = false;
+  }
+}
+
+/** A point marker on the map: where it sits, which map it is on, whether it was removed. */
+export class FakeMarker {
+  static instances: FakeMarker[] = [];
+
+  lngLat: { lng: number; lat: number } | null = null;
+  addedTo: unknown = null;
+  removed = false;
+
+  constructor(readonly options: Record<string, unknown> = {}) {
+    FakeMarker.instances.push(this);
+  }
+
+  setLngLat(lngLat: { lng: number; lat: number }): this {
+    this.lngLat = lngLat;
+    return this;
+  }
+
+  addTo(map: unknown): this {
+    this.addedTo = map;
+    return this;
+  }
+
+  remove(): void {
+    this.removed = true;
+  }
 }
 
 export class FakeNavigationControl {

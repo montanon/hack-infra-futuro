@@ -77,7 +77,7 @@ def subject_from_expediente(session: Session, id_expediente: str) -> Subject:
     row = session.scalars(select(Expediente).where(col(Expediente.seia_id) == int(id_expediente))).one_or_none()
     if row is None:
         raise UnknownProjectError(id_expediente)
-    lon, lat = _coordinates(row)
+    lon, lat = coordinates(row)
     return Subject(
         letra_tipologia=row.typology_letter,
         via=row.instrument,
@@ -122,9 +122,13 @@ def _outcome_class(estado: str) -> str | None:
 _POINT_TEXT = re.compile(r"POINT\s*\(\s*(-?[\d.]+)\s+(-?[\d.]+)\s*\)", re.IGNORECASE)
 
 
-def _coordinates(candidate: Expediente) -> tuple[float | None, float | None]:
-    """Decode the point: a WKB element once reloaded from the database, or the EWKT string a
-    not-yet-refreshed in-memory row still carries. Avoids a shapely dependency either way."""
+def coordinates(candidate: Expediente) -> tuple[float | None, float | None]:
+    """The row's surveyed point as ``(lon, lat)``, or ``(None, None)`` when it has none.
+
+    Decode the point: a WKB element once reloaded from the database, or the EWKT string a
+    not-yet-refreshed in-memory row still carries. Avoids a shapely dependency either way.
+    Only ``surveyed`` points count: a placeholder is a whole-degree guess, not a location.
+    """
     if candidate.location is None or candidate.location_quality != "surveyed":
         return None, None
     location: object = candidate.location
@@ -144,7 +148,7 @@ def _location_points(subject: Subject, candidate: Expediente) -> tuple[int, str 
     if subject.comuna is not None and candidate.comunas_text is not None and subject.comuna == candidate.comunas_text:
         return weights.SAME_COMUNA, "misma comuna"
     if subject.comuna is None and subject.lon is not None and subject.lat is not None:
-        lon, lat = _coordinates(candidate)
+        lon, lat = coordinates(candidate)
         if (
             lon is not None
             and lat is not None
