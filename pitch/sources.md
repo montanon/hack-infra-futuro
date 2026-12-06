@@ -147,7 +147,7 @@ Generated reading of `evidence/numbers.md` (last frame of each scene) mapped by 
 | 4 `cost` | 790 días, 2025, "≈ 26 meses" (number only) | T2 | USS, tiempo medio de un EIA; 790 / 30,44 (our conversion) |
 | 4 `cost` | 77 %, "fuera de plazo" | T6 | USS 2025 |
 | 4 `cost` | US$ 1.300 – 2.960 M al año; "≈ US$ 8,1 M cada día" | C2, C1 | range, never one number; 2.960 / 365 = 8,1 (our calc, "cálculo propio") |
-| 4 `cost` (since 2026-12-06 also the jobs) | 40.000 empleos de construcción, 23.000 permanentes; 1 figure = 1.000 | C5 | USS projection if the delayed projects were approved |
+| 6 `jobs` (solution side, since 2026-12-06) | 40.000 empleos de construcción, 23.000 permanentes; 1 figure = 1.000 | C5 | USS projection if the delayed projects were approved |
 | 6 `seia-delay` | six actors and documents travelling between them ("esquema simplificado"); day counter to 790 | T2 | the rounds are a scheme, not data |
 | 6 `seia-delay` | "2 de cada 3" días esperando al titular | T8 | N = 2, said on the slide |
 | 6 `seia-delay` | 660 observaciones descartadas, 120 informes, may 2025 - may 2026 | T10 | Sofofa Prisma |

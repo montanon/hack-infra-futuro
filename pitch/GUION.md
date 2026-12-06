@@ -18,10 +18,10 @@ Es inventada (la típica de los ejemplos de energía) y le da humor y corazón a
 
 | Dónde | Qué dices |
 |---|---|
-| Diapo 3 (plata y personas) | La presentas |
+| Diapo 3 (plata) | La presentas |
 | Diapo 4 (ping-pong) | "El SEA consulta a decenas de servicios… y a la señora Juanita" |
-| Diapo 7 (diferencia) | "Sí: hasta la señora Juanita" ve el mismo expediente |
-| Diapo 10 (cierre) | "Y la señora Juanita, por fin, sabe qué va a pasar" |
+| Diapo 8 (diferencia) | "Sí: hasta la señora Juanita" ve el mismo expediente |
+| Diapo 11 (cierre) | "Y la señora Juanita, por fin, sabe qué va a pasar" |
 
 Si el público se ríe con ella, ¡bien! Espera un segundo antes de seguir.
 
@@ -40,19 +40,19 @@ No competimos con el SEIA: lo usamos. Territoria prepara a la empresa para llega
 
 | Parte | Diapos | Qué pasa | Tiempo |
 |---|---|---|---|
-| **1 · El problema** | 1 a 4 | Dominga, 13 años. No es la excepción: más de 2 años en vez de 6 meses, US$ 8 M perdidos cada día. La señora Juanita espera. ¿Por qué? Un ping-pong | 0:00 – 1:04 |
-| **2 · La solución y la demo** | 5 y 6 | La frase. Un expediente compartido y un agente. Demo en vivo | 1:04 – 1:47 |
-| **3 · Lo innovador** | 7 y 8 | En qué nos diferenciamos (hasta la señora Juanita ve el expediente). Lo difícil: un agente que revisa como el Estado, medido | 1:47 – 2:28 |
-| **4 · Qué sigue** | 9 | Medirlo en más proyectos y llevarlo a todo el SEIA: hasta US$ 680 M al año | 2:28 – 2:41 |
-| **5 · La frase otra vez** | 10 | "Para terminar: hicimos Territoria para que…" y la señora Juanita | 2:41 – 2:57 |
+| **1 · El problema** | 1 a 4 | Dominga, 13 años. No es la excepción: más de 2 años en vez de 6 meses, US$ 8 M perdidos cada día. La señora Juanita espera. ¿Por qué? Un ping-pong | 0:00 – 1:03 |
+| **2 · La solución y la demo** | 5 a 7 | La frase. Un expediente compartido y un agente. Proyectos que avanzan traen empleo: 40.000 + 23.000. Demo en vivo | 1:03 – 1:52 |
+| **3 · Lo innovador** | 8 y 9 | En qué nos diferenciamos (hasta la señora Juanita ve el expediente). Lo difícil: un agente que revisa como el Estado, medido | 1:52 – 2:29 |
+| **4 · Qué sigue** | 10 | Medirlo en más proyectos y llevarlo a todo el SEIA: hasta US$ 680 M al año | 2:29 – 2:42 |
+| **5 · La frase otra vez** | 11 | "Para terminar: hicimos Territoria para que…" y la señora Juanita | 2:42 – 2:58 |
 
-Las diapos suman 2:57 y la narración llega justo a **3:00** a ritmo tranquilo: no agregues frases. Incluye unos 12 s de demo en vivo.
+Las diapos suman 2:57 y la narración llega justo a **3:00** a ritmo tranquilo: no agregues frases. Incluye unos 11 s de demo en vivo.
 
 ## Cómo responde a la rúbrica
 
 | Criterio | Peso | Dónde lo ganamos |
 |---|---|---|
-| Impacto | 35 % | Dominga, US$ 8 M al día, 40.000 empleos, ahorro de hasta US$ 680 M al año |
+| Impacto | 35 % | Dominga, US$ 8 M al día; del lado de la solución, 40.000 + 23.000 empleos esperando y un ahorro de hasta US$ 680 M al año |
 | Creatividad | 25 % | Corregir *antes* de ingresar, no después: la diapo "¿En qué nos diferenciamos?" |
 | Funcionalidad | 25 % | El muro de capturas reales y la demo en vivo |
 | Complejidad técnica | 15 % | Un agente medido contra un expediente real, la ley programada y verificada, 30 mil proyectos reales |
@@ -73,19 +73,16 @@ Dominga, en Coquimbo, ingresó al SEIA en 2013. En 2017: rechazado.
 
 > Di cada año y haz clic: el sello cae justo después.
 
-### 3. Estamos perdiendo plata, y tiempo de las personas · El problema · 26 s (de 0:17 a 0:43)
-Y no es la excepción: la ley da seis meses, y en 2025 se tomaron más de dos años.
+### 3. Estamos perdiendo plata · El problema · 25 s (de 0:17 a 0:42)
+Y no es la excepción: la ley da seis meses; en 2025 fueron más de dos años.
 
 **[→ clic]** Tres de cada cuatro, fuera de plazo.
 
-**[→ clic]** Eso le cuesta a Chile hasta ocho millones de dólares cada día.
+**[→ clic]** Eso le cuesta a Chile hasta ocho millones de dólares cada día. Y detrás hay personas, como la señora Juanita: vive al lado del futuro parque solar y lleva años sin saber qué va a pasar.
 
-**[→ clic]** Y detrás hay personas. Como la señora Juanita: vive al lado del futuro parque solar y lleva años sin saber qué va a pasar.
-
-> Una sola diapo con todo: los días, el 77 %, el costo y los empleos (las figuritas aparecen con el último clic).
 > "Ocho millones cada día": dilo lento. Al nombrar a la señora Juanita, sonríe y baja el ritmo.
 
-### 4. El expediente va y viene · El problema · 21 s (de 0:43 a 1:04)
+### 4. El expediente va y viene · El problema · 21 s (de 0:42 a 1:03)
 ¿Por qué pasa? *(Aparecen los actores; tómate tu tiempo, el documento aún no se mueve.)*
 
 **[→ clic]** La empresa ingresa su estudio.
@@ -100,7 +97,7 @@ Y no es la excepción: la ley da seis meses, y en 2025 se tomaron más de dos a�
 
 **[→ clic]** Dos de cada tres días, el expediente espera. **Es un ping-pong.**
 
-### 5. Nuestra solución · La solución · 23 s (de 1:04 a 1:27)
+### 5. Nuestra solución · La solución · 23 s (de 1:03 a 1:26)
 **Hicimos Territoria para que quien quiere construir en Chile pueda corregir su proyecto antes de entrar al SEIA, sin perder meses en idas y vueltas.**
 
 **[→ clic]** Empresa, Estado y ciudadanía trabajan sobre un mismo expediente.
@@ -115,44 +112,49 @@ Y no es la excepción: la ley da seis meses, y en 2025 se tomaron más de dos a�
 
 > La frase es lo más importante del pitch: dila completa, sin apuro, mirando al jurado.
 
-### 6. La plataforma hoy · La solución, en vivo · 20 s (de 1:27 a 1:47)
+### 6. Proyectos que avanzan, empleos que llegan · La solución · 8 s (de 1:26 a 1:34)
+Proyectos que avanzan traen empleo: cuarenta mil de construcción y veintitrés mil permanentes esperan.
+
+> Es lo que se gana cuando los proyectos avanzan. Ojo: son empleos que *esperan*, no empleos que crea Territoria.
+
+### 7. La plataforma hoy · La solución, en vivo · 18 s (de 1:34 a 1:52)
 Y no es una maqueta: es Territoria, con los treinta mil proyectos reales del SEIA. Se los muestro.
 
-> Cambia a la app: tienes unos 12 s de demo en vivo. Muestra una sola cosa.
+> Cambia a la app: tienes unos 11 s de demo en vivo. Muestra una sola cosa.
 
-### 7. ¿En qué nos diferenciamos? · Lo innovador · 14 s (de 1:47 a 2:01)
-¿En qué nos diferenciamos? Hoy, la empresa sabe qué corregir después de ingresar.
+### 8. ¿En qué nos diferenciamos? · Lo innovador · 13 s (de 1:52 a 2:05)
+¿La diferencia? Hoy, la empresa sabe qué corregir después de ingresar.
 
 **[→ clic]** Con Territoria, lo sabe antes.
 
 **[→ clic]** Y todos ven el mismo expediente. Sí: hasta la señora Juanita.
 
-### 8. Lo difícil · Lo innovador · 27 s (de 2:01 a 2:28)
+### 9. Lo difícil · Lo innovador · 24 s (de 2:05 a 2:29)
 Lo difícil: un agente que revisa como el Estado. En un caso real, el SEA tardó cincuenta y tres días en observar; el agente, menos de un minuto.
 
 **[→ clic]** Anticipa una de cada cuatro observaciones, y cerca de la mitad de lo que dice coincide con una real. Por tres centavos.
 
-**[→ clic]** Y la ley está programada y verificada: la app solo permite los pasos que la ley permite.
+**[→ clic]** Y la ley, programada y verificada en la app.
 
 > Si preguntan: es el caso con que desarrollamos el agente; falta medirlo en uno nuevo (está escrito abajo en la diapo).
 
-### 9. Qué sigue · Qué sigue · 13 s (de 2:28 a 2:41)
+### 10. Qué sigue · Qué sigue · 13 s (de 2:29 a 2:42)
 ¿Qué sigue? Medirlo en más proyectos y llevarlo a todo el SEIA: unos doscientos sesenta millones de dólares ahorrados al año.
 
 **[→ clic]** Revisando en cada ronda, hasta seiscientos ochenta millones.
 
-### 10. Cierre: la frase otra vez · 16 s (de 2:41 a 2:57)
+### 11. Cierre: la frase otra vez · 16 s (de 2:42 a 2:58)
 **Para terminar: hicimos Territoria para que quien quiere construir en Chile pueda corregir su proyecto antes de entrar al SEIA, sin perder meses en idas y vueltas.** Y la señora Juanita, por fin, sabe qué va a pasar.
 
 > Detrás crecen las pilas de hojas: cada hoja es un año en el SEIA, Dominga en rojo. Termina y quédate en silencio un segundo.
 
-## La demo en vivo (diapo 6, unos 13 s)
+## La demo en vivo (diapo 7, unos 13 s)
 
 Ten la app abierta en otra pestaña **antes** de empezar. Muestra una sola cosa:
 
 1. **Mis proyectos (titular):** "qué tengo que hacer ahora y cuántos días me quedan". Es lo que prometiste en la frase.
 2. Si sobra tiempo, el **mapa**: "estos son los 30 mil proyectos del SEIA".
-3. Vuelve al pitch: diapo 7.
+3. Vuelve al pitch: diapo 8.
 
 Si algo falla, no te detengas: el muro ya mostró la app real. Di "esto es lo que acaban de ver" y sigue.
 

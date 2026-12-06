@@ -43,13 +43,12 @@ Pitch.data.notes = {
       "section_es": "El problema"
     },
     "cost": {
-      "title_es": "Estamos perdiendo plata, y tiempo de las personas",
-      "slotMs": 26000,
+      "title_es": "Estamos perdiendo plata",
+      "slotMs": 25000,
       "notes_es": [
-        "Y no es la excepción: la ley da seis meses, y en 2025 se tomaron más de dos años.",
+        "Y no es la excepción: la ley da seis meses; en 2025 fueron más de dos años.",
         "Tres de cada cuatro, fuera de plazo.",
-        "Eso le cuesta a Chile hasta ocho millones de dólares cada día.",
-        "Y detrás hay personas. Como la señora Juanita: vive al lado del futuro parque solar y lleva años sin saber qué va a pasar."
+        "Eso le cuesta a Chile hasta ocho millones de dólares cada día. Y detrás hay personas, como la señora Juanita: vive al lado del futuro parque solar y lleva años sin saber qué va a pasar."
       ],
       "copy_es": {
         "subtitle_es": "Estudio de impacto ambiental (EIA): plazo legal contra tiempo real",
@@ -63,11 +62,8 @@ Pitch.data.notes = {
         "cost_kicker_es": "Costo de esperar, cada año",
         "cost_es": "US$ {lo} – {hi} M",
         "cost_sub_es": "≈ US$ {day} M cada día (cálculo propio con la cifra de la USS)",
-        "foot_es": "Días: tiempo medio de un EIA en días corridos (USS, 2026); el plazo legal se suspende mientras se espera al titular. Costo: U. de Chile (OTEI) y USS, dos metodologías. Empleos: proyección USS (mayo 2026) si se aprobaran los proyectos atrasados.",
-        "late_k_es": "Proyectos fuera de plazo",
-        "build_es": "empleos de construcción",
-        "oper_es": "empleos permanentes",
-        "legend_es": "Empleos esperando que sus proyectos se aprueben. Cada figura = 1.000 empleos"
+        "foot_es": "Días: tiempo medio de un EIA en días corridos (USS, 2026); el plazo legal se suspende mientras se espera al titular. Costo: U. de Chile (OTEI) y USS, dos metodologías.",
+        "late_k_es": "Proyectos fuera de plazo"
       },
       "section_es": "El problema"
     },
@@ -162,6 +158,21 @@ Pitch.data.notes = {
       },
       "section_es": "La solución"
     },
+    "jobs": {
+      "title_es": "Proyectos que avanzan, empleos que llegan",
+      "slotMs": 8000,
+      "notes_es": [
+        "Proyectos que avanzan traen empleo: cuarenta mil de construcción y veintitrés mil permanentes esperan."
+      ],
+      "section_es": "La solución",
+      "copy_es": {
+        "subtitle_es": "Empleos que hoy esperan que sus proyectos se aprueben",
+        "build_es": "empleos de construcción",
+        "oper_es": "empleos permanentes",
+        "legend_es": "Cada figura = 1.000 empleos",
+        "foot_es": "Proyección de la U. San Sebastián (USS, mayo 2026) si se aprobaran los proyectos atrasados. Es lo que espera, no lo que crea Territoria."
+      }
+    },
     "savings": {
       "title_es": "Qué sigue",
       "slotMs": 13000,
@@ -179,7 +190,7 @@ Pitch.data.notes = {
     },
     "demo": {
       "title_es": "La plataforma hoy",
-      "slotMs": 20000,
+      "slotMs": 18000,
       "notes_es": [
         "Y no es una maqueta: es Territoria, con los treinta mil proyectos reales del SEIA. Se los muestro."
       ],
@@ -218,9 +229,9 @@ Pitch.data.notes = {
     },
     "compare": {
       "title_es": "¿En qué nos diferenciamos?",
-      "slotMs": 14000,
+      "slotMs": 13000,
       "notes_es": [
-        "¿En qué nos diferenciamos? Hoy, la empresa sabe qué corregir después de ingresar.",
+        "¿La diferencia? Hoy, la empresa sabe qué corregir después de ingresar.",
         "Con Territoria, lo sabe antes.",
         "Y todos ven el mismo expediente. Sí: hasta la señora Juanita."
       ],
@@ -250,12 +261,12 @@ Pitch.data.notes = {
     },
     "platform": {
       "title_es": "Lo difícil",
-      "slotMs": 27000,
+      "slotMs": 24000,
       "section_es": "Lo innovador",
       "notes_es": [
         "Lo difícil: un agente que revisa como el Estado. En un caso real, el SEA tardó cincuenta y tres días en observar; el agente, menos de un minuto.",
         "Anticipa una de cada cuatro observaciones, y cerca de la mitad de lo que dice coincide con una real. Por tres centavos.",
-        "Y la ley está programada y verificada: la app solo permite los pasos que la ley permite."
+        "Y la ley, programada y verificada en la app."
       ],
       "copy_es": {
         "subtitle_es": "Un agente que revisa como el Estado, medido contra un expediente real",

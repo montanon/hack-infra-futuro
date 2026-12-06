@@ -542,18 +542,20 @@ body.idle #chrome .chrome-brand { opacity: .5; }
 .cmp-a { left: 600px; width: 560px; color: var(--c-muted); background: var(--c-bg); box-shadow: none; }
 .cmp-b { left: 1200px; width: 610px; color: var(--c-fg); font-weight: var(--weight-bold); border: 2px solid var(--c-green); }
 
-/* cost: days, late projects, cost and jobs on one slide */
+/* cost: days, late projects and cost on one slide; jobs: the jobs waiting, on the solution side */
 .pl-stat { top: 190px; width: 560px; }
 .pl-k { font-size: var(--text-sm); color: var(--c-muted); }
 .pl-v { font-family: var(--font-display); font-weight: var(--weight-bold); font-size: 64px; line-height: 1.15; margin: 6px 0 4px; white-space: nowrap; }
 .pl-v.blue { color: var(--c-blue); } .pl-v.red { color: var(--c-red); }
 .pl-s { font-size: var(--text-sm); color: var(--c-muted); }
 .pl-s b { color: var(--c-red); }
-.pl-card { left: 1100px; top: 500px; width: 710px; padding: 26px 34px; box-sizing: border-box; }
-.pl-money { font-size: 66px; margin: 10px 0 14px; white-space: nowrap; }
-.pl-jobs { left: 110px; width: 900px; }
+.pl-card { left: 110px; right: 110px; top: 450px; padding: 34px 40px; box-sizing: border-box; text-align: center; }
+.pl-money { font-size: 120px; margin: 10px 0 14px; white-space: nowrap; }
+.pl-jobs { left: 110px; right: 110px; }
 .pl-jobs-h { display: flex; align-items: baseline; gap: 18px; }
-.pl-jobs-h .big { font-size: 64px; }
+.pl-jobs-h .big { font-size: 96px; }
+.pl-grid.big { height: 200px; }
+.pl-grid.big .ppl-fig { width: 60px; height: 86px; }
 .pl-jobs-l { font-size: var(--text-md); }
 .pl-grid { position: relative; height: 120px; margin-top: 10px; }
 .pl-grid.yellow { color: var(--c-yellow); } .pl-grid.green { color: var(--c-green); }
@@ -998,13 +1000,12 @@ Pitch.data.notes = {
       "section_es": "El problema"
     },
     "cost": {
-      "title_es": "Estamos perdiendo plata, y tiempo de las personas",
-      "slotMs": 26000,
+      "title_es": "Estamos perdiendo plata",
+      "slotMs": 25000,
       "notes_es": [
-        "Y no es la excepción: la ley da seis meses, y en 2025 se tomaron más de dos años.",
+        "Y no es la excepción: la ley da seis meses; en 2025 fueron más de dos años.",
         "Tres de cada cuatro, fuera de plazo.",
-        "Eso le cuesta a Chile hasta ocho millones de dólares cada día.",
-        "Y detrás hay personas. Como la señora Juanita: vive al lado del futuro parque solar y lleva años sin saber qué va a pasar."
+        "Eso le cuesta a Chile hasta ocho millones de dólares cada día. Y detrás hay personas, como la señora Juanita: vive al lado del futuro parque solar y lleva años sin saber qué va a pasar."
       ],
       "copy_es": {
         "subtitle_es": "Estudio de impacto ambiental (EIA): plazo legal contra tiempo real",
@@ -1018,11 +1019,8 @@ Pitch.data.notes = {
         "cost_kicker_es": "Costo de esperar, cada año",
         "cost_es": "US$ {lo} – {hi} M",
         "cost_sub_es": "≈ US$ {day} M cada día (cálculo propio con la cifra de la USS)",
-        "foot_es": "Días: tiempo medio de un EIA en días corridos (USS, 2026); el plazo legal se suspende mientras se espera al titular. Costo: U. de Chile (OTEI) y USS, dos metodologías. Empleos: proyección USS (mayo 2026) si se aprobaran los proyectos atrasados.",
-        "late_k_es": "Proyectos fuera de plazo",
-        "build_es": "empleos de construcción",
-        "oper_es": "empleos permanentes",
-        "legend_es": "Empleos esperando que sus proyectos se aprueben. Cada figura = 1.000 empleos"
+        "foot_es": "Días: tiempo medio de un EIA en días corridos (USS, 2026); el plazo legal se suspende mientras se espera al titular. Costo: U. de Chile (OTEI) y USS, dos metodologías.",
+        "late_k_es": "Proyectos fuera de plazo"
       },
       "section_es": "El problema"
     },
@@ -1117,6 +1115,21 @@ Pitch.data.notes = {
       },
       "section_es": "La solución"
     },
+    "jobs": {
+      "title_es": "Proyectos que avanzan, empleos que llegan",
+      "slotMs": 8000,
+      "notes_es": [
+        "Proyectos que avanzan traen empleo: cuarenta mil de construcción y veintitrés mil permanentes esperan."
+      ],
+      "section_es": "La solución",
+      "copy_es": {
+        "subtitle_es": "Empleos que hoy esperan que sus proyectos se aprueben",
+        "build_es": "empleos de construcción",
+        "oper_es": "empleos permanentes",
+        "legend_es": "Cada figura = 1.000 empleos",
+        "foot_es": "Proyección de la U. San Sebastián (USS, mayo 2026) si se aprobaran los proyectos atrasados. Es lo que espera, no lo que crea Territoria."
+      }
+    },
     "savings": {
       "title_es": "Qué sigue",
       "slotMs": 13000,
@@ -1134,7 +1147,7 @@ Pitch.data.notes = {
     },
     "demo": {
       "title_es": "La plataforma hoy",
-      "slotMs": 20000,
+      "slotMs": 18000,
       "notes_es": [
         "Y no es una maqueta: es Territoria, con los treinta mil proyectos reales del SEIA. Se los muestro."
       ],
@@ -1173,9 +1186,9 @@ Pitch.data.notes = {
     },
     "compare": {
       "title_es": "¿En qué nos diferenciamos?",
-      "slotMs": 14000,
+      "slotMs": 13000,
       "notes_es": [
-        "¿En qué nos diferenciamos? Hoy, la empresa sabe qué corregir después de ingresar.",
+        "¿La diferencia? Hoy, la empresa sabe qué corregir después de ingresar.",
         "Con Territoria, lo sabe antes.",
         "Y todos ven el mismo expediente. Sí: hasta la señora Juanita."
       ],
@@ -1205,12 +1218,12 @@ Pitch.data.notes = {
     },
     "platform": {
       "title_es": "Lo difícil",
-      "slotMs": 27000,
+      "slotMs": 24000,
       "section_es": "Lo innovador",
       "notes_es": [
         "Lo difícil: un agente que revisa como el Estado. En un caso real, el SEA tardó cincuenta y tres días en observar; el agente, menos de un minuto.",
         "Anticipa una de cada cuatro observaciones, y cerca de la mitad de lo que dice coincide con una real. Por tres centavos.",
-        "Y la ley está programada y verificada: la app solo permite los pasos que la ley permite."
+        "Y la ley, programada y verificada en la app."
       ],
       "copy_es": {
         "subtitle_es": "Un agente que revisa como el Estado, medido contra un expediente real",
@@ -2126,17 +2139,16 @@ Pitch.demos = {"version": 1, "scenes": []};
 
 </script>
 <script>/* scenes/s03-cost.js */
-/* Scene 3: we are losing money, and people are waiting. One slide, four parts the presenter
-   clicks through: the legal deadline against the real time of an EIA (numbers only, T1, T2),
-   three in four projects late (T6), the yearly cost of waiting as a range (C1, C2, never one
-   number), and the jobs waiting (C5: construction and permanent, one figure = 1.000 jobs). */
+/* Scene 3: we are losing money. Three parts the presenter clicks through: the legal deadline
+   against the real time of an EIA (numbers only, T1, T2), three in four projects late (T6), and
+   the yearly cost of waiting as a range (C1, C2, never one number). The jobs (C5) are on the
+   solution side, scene "jobs". */
 (function () {
   "use strict";
   var U = Pitch.util;
   var N = Pitch.data.notes.scenes.cost, C = N.copy_es;
-  var LEN = 19500, BEATS = [5200, 9200, 13200];
-  var DAYS_PER_MONTH = 30.44, PER = 1000, COLS = 20;
-  var PERSON = '<svg viewBox="0 0 24 34" aria-hidden="true"><circle cx="12" cy="7" r="6.5"/><path d="M1 34v-9a11 11 0 0 1 22 0v9z"/></svg>';
+  var LEN = 14000, BEATS = [5200, 9200];
+  var DAYS_PER_MONTH = 30.44;
 
   function stat(root, left, kicker, cls, sub) {
     var b = U.el("div", { class: "pl-stat", style: "left:" + left + "px;opacity:0" }, root);
@@ -2146,34 +2158,15 @@ Pitch.demos = {"version": 1, "scenes": []};
     return { b: b, v: v };
   }
 
-  function jobs(root, top, n, cls, label) {
-    var g = U.el("div", { class: "pl-jobs", style: "top:" + top + "px;opacity:0" }, root);
-    var head = U.el("div", { class: "pl-jobs-h" }, g);
-    var num = U.el("span", { class: "big " + cls, text: "0" }, head);
-    U.el("span", { class: "pl-jobs-l", text: label }, head);
-    var grid = U.el("div", { class: "pl-grid " + cls }, g);
-    var figs = U.range(Math.round(n / PER)).map(function (i) {
-      return U.el("span", { class: "ppl-fig", html: PERSON, style: "left:" + (i % COLS) * 44 + "px;top:" + Math.floor(i / COLS) * 60 + "px" }, grid);
-    });
-    return {
-      g: g,
-      fill: function (e) {
-        num.textContent = U.int(n * e);
-        var k = figs.length * e;
-        figs.forEach(function (f, i) { var on = U.clamp(k - i, 0, 1); f.style.opacity = on; f.style.transform = "translateY(" + (1 - on) * 14 + "px)"; });
-      },
-    };
-  }
-
   Pitch.scene({
     id: "cost",
     title: N.title_es,
     slotMs: N.slotMs,
-    beats: [{ id: "atraso", label: "Proyectos fuera de plazo", atMs: BEATS[0] }, { id: "costo", label: "Costo anual", atMs: BEATS[1] }, { id: "empleos", label: "Empleos esperando", atMs: BEATS[2] }],
+    beats: [{ id: "atraso", label: "Proyectos fuera de plazo", atMs: BEATS[0] }, { id: "costo", label: "Costo anual", atMs: BEATS[1] }],
     transition: { in: "push" },
     mount: function (root) {
       var law = Pitch.fig("T1"), real = Pitch.fig("T2"), late = Pitch.fig("T6");
-      var lo = Pitch.fig("C2"), hi = Pitch.fig("C1"), wait = Pitch.fig("N3"), job = Pitch.fig("C5");
+      var lo = Pitch.fig("C2"), hi = Pitch.fig("C1"), wait = Pitch.fig("N3");
       var title = U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.subtitle_es + "</small>" }, root);
       var realM = Math.round(real.value / DAYS_PER_MONTH);
       var a = stat(root, 110, C.law_es, "blue", C.law_sub_es);
@@ -2185,9 +2178,6 @@ Pitch.demos = {"version": 1, "scenes": []};
       var money = U.el("div", { class: "big red pl-money" }, card);
       U.el("div", { class: "cost-wait", text: C.cost_sub_es.replace("{wait}", U.int(wait.value)).replace("{day}", U.dec(hi.value / 365, 1)) }, card);
 
-      var j1 = jobs(root, 450, job.value, "yellow", C.build_es);
-      var j2 = jobs(root, 680, job.operation, "green", C.oper_es);
-      var legend = U.el("div", { class: "note", style: "left:110px;top:905px;opacity:0", text: C.legend_es }, root);
       var foot = U.el("div", { class: "note", style: "left:110px;right:110px;bottom:34px;opacity:0", text: C.foot_es }, root);
 
       function show(node, dy) { return function (e) { node.style.opacity = e; node.style.transform = "translateY(" + (1 - e) * (dy || 24) + "px)"; }; }
@@ -2206,11 +2196,7 @@ Pitch.demos = {"version": 1, "scenes": []};
         money.textContent = C.cost_es.replace("{lo}", U.int(lo.value * Math.min(1, e * 2))).replace("{hi}", U.int(lo.value + (hi.value - lo.value) * e));
       }, { ease: "cubicInOut" });
 
-      tl.at(BEATS[2] + 100, 500, show(j1.g, 12));
-      tl.at(BEATS[2] + 300, 2600, j1.fill, { ease: "cubicInOut" });
-      tl.at(BEATS[2] + 2000, 500, show(j2.g, 12));
-      tl.at(BEATS[2] + 2200, 2000, j2.fill, { ease: "cubicInOut" });
-      tl.at(BEATS[2] + 4300, 700, function (e) { legend.style.opacity = e; foot.style.opacity = e; });
+      tl.at(BEATS[1] + 3200, 900, function (e) { foot.style.opacity = e; });
       return { timeline: tl, destroy: function () {} };
     },
   });
@@ -2424,6 +2410,62 @@ Pitch.demos = {"version": 1, "scenes": []};
       tl.at(BEATS[1] + 500, 600, fade(steps, 24), { ease: "cubicOut" });
       rows.forEach(function (r, i) { tl.at(ROW_AT[i], 400, function (e) { r.className = "nx" + (e > 0.5 ? " done" : ""); }); });
       tl.at(ROW_AT[3] + 900, 700, fade(capR));
+      return { timeline: tl, destroy: function () {} };
+    },
+  });
+})();
+
+</script>
+<script>/* scenes/s05b-jobs.js */
+/* Scene: on the solution side, what a project that moves forward brings: the jobs that are
+   waiting today (C5, USS projection if the delayed projects were approved: construction and
+   permanent, one figure = 1.000 jobs). It does not claim Territoria creates them. */
+(function () {
+  "use strict";
+  var U = Pitch.util;
+  var N = Pitch.data.notes.scenes.jobs, C = N.copy_es;
+  var LEN = 8000, PER = 1000, COLS = 20;
+  var PERSON = '<svg viewBox="0 0 24 34" aria-hidden="true"><circle cx="12" cy="7" r="6.5"/><path d="M1 34v-9a11 11 0 0 1 22 0v9z"/></svg>';
+
+  function jobs(root, top, n, cls, label) {
+    var g = U.el("div", { class: "pl-jobs", style: "top:" + top + "px;opacity:0" }, root);
+    var head = U.el("div", { class: "pl-jobs-h" }, g);
+    var num = U.el("span", { class: "big " + cls, text: "0" }, head);
+    U.el("span", { class: "pl-jobs-l", text: label }, head);
+    var grid = U.el("div", { class: "pl-grid big " + cls }, g);
+    var figs = U.range(Math.round(n / PER)).map(function (i) {
+      return U.el("span", { class: "ppl-fig", html: PERSON, style: "left:" + (i % COLS) * 84 + "px;top:" + Math.floor(i / COLS) * 100 + "px" }, grid);
+    });
+    return {
+      g: g,
+      fill: function (e) {
+        num.textContent = U.int(n * e);
+        var k = figs.length * e;
+        figs.forEach(function (f, i) { var on = U.clamp(k - i, 0, 1); f.style.opacity = on; f.style.transform = "translateY(" + (1 - on) * 14 + "px)"; });
+      },
+    };
+  }
+
+  Pitch.scene({
+    id: "jobs",
+    title: N.title_es,
+    slotMs: N.slotMs,
+    beats: [],
+    transition: { in: "fade" },
+    mount: function (root) {
+      var job = Pitch.fig("C5");
+      var title = U.el("div", { class: "slide-title", html: N.title_es + "<small>" + C.subtitle_es + " · " + C.legend_es + "</small>" }, root);
+      var j1 = jobs(root, 200, job.value, "yellow", C.build_es);
+      var j2 = jobs(root, 560, job.operation, "green", C.oper_es);
+      var foot = U.el("div", { class: "note", style: "left:110px;right:110px;bottom:34px;opacity:0", text: C.foot_es }, root);
+      function show(node) { return function (e) { node.style.opacity = e; node.style.transform = "translateY(" + (1 - e) * 12 + "px)"; }; }
+      var tl = Pitch.timeline({ lengthMs: LEN });
+      tl.at(0, 600, function (e) { title.style.opacity = e; });
+      tl.at(300, 500, show(j1.g));
+      tl.at(500, 2800, j1.fill, { ease: "cubicInOut" });
+      tl.at(2600, 500, show(j2.g));
+      tl.at(2800, 2200, j2.fill, { ease: "cubicInOut" });
+      tl.at(5200, 800, function (e) { foot.style.opacity = e; });
       return { timeline: tl, destroy: function () {} };
     },
   });

@@ -210,18 +210,20 @@
 .cmp-a { left: 600px; width: 560px; color: var(--c-muted); background: var(--c-bg); box-shadow: none; }
 .cmp-b { left: 1200px; width: 610px; color: var(--c-fg); font-weight: var(--weight-bold); border: 2px solid var(--c-green); }
 
-/* cost: days, late projects, cost and jobs on one slide */
+/* cost: days, late projects and cost on one slide; jobs: the jobs waiting, on the solution side */
 .pl-stat { top: 190px; width: 560px; }
 .pl-k { font-size: var(--text-sm); color: var(--c-muted); }
 .pl-v { font-family: var(--font-display); font-weight: var(--weight-bold); font-size: 64px; line-height: 1.15; margin: 6px 0 4px; white-space: nowrap; }
 .pl-v.blue { color: var(--c-blue); } .pl-v.red { color: var(--c-red); }
 .pl-s { font-size: var(--text-sm); color: var(--c-muted); }
 .pl-s b { color: var(--c-red); }
-.pl-card { left: 1100px; top: 500px; width: 710px; padding: 26px 34px; box-sizing: border-box; }
-.pl-money { font-size: 66px; margin: 10px 0 14px; white-space: nowrap; }
-.pl-jobs { left: 110px; width: 900px; }
+.pl-card { left: 110px; right: 110px; top: 450px; padding: 34px 40px; box-sizing: border-box; text-align: center; }
+.pl-money { font-size: 120px; margin: 10px 0 14px; white-space: nowrap; }
+.pl-jobs { left: 110px; right: 110px; }
 .pl-jobs-h { display: flex; align-items: baseline; gap: 18px; }
-.pl-jobs-h .big { font-size: 64px; }
+.pl-jobs-h .big { font-size: 96px; }
+.pl-grid.big { height: 200px; }
+.pl-grid.big .ppl-fig { width: 60px; height: 86px; }
 .pl-jobs-l { font-size: var(--text-md); }
 .pl-grid { position: relative; height: 120px; margin-top: 10px; }
 .pl-grid.yellow { color: var(--c-yellow); } .pl-grid.green { color: var(--c-green); }
