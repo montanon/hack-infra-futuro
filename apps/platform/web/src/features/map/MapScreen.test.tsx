@@ -64,6 +64,14 @@ function renderReady(): FakeMap {
   return map;
 }
 
+/** Chooses the data-center tipología through the combobox, as a user would. */
+function chooseDatacenter() {
+  fireEvent.click(screen.getByRole("combobox", { name: "Tipología" }));
+  fireEvent.click(
+    screen.getByRole("option", { name: /x\.1 — Centro de almacenamiento de datos/ })
+  );
+}
+
 describe("MapScreen as the consulta's input", () => {
   beforeEach(() => {
     instances.length = 0;
@@ -77,7 +85,7 @@ describe("MapScreen as the consulta's input", () => {
     // Exactly one map exists: the consulta rides on the map view, never builds its own.
     expect(instances).toHaveLength(1);
 
-    fireEvent.change(screen.getByLabelText("Tipología (letra)"), { target: { value: "x.1" } });
+    chooseDatacenter();
     act(() => {
       map.emit("dblclick", { lngLat: { lng: -70.9, lat: -33.1 } });
     });
@@ -92,7 +100,7 @@ describe("MapScreen as the consulta's input", () => {
 
   it("marks the double-clicked point on that same map, beside the report", () => {
     const map = renderReady();
-    fireEvent.change(screen.getByLabelText("Tipología (letra)"), { target: { value: "x.1" } });
+    chooseDatacenter();
     act(() => {
       map.emit("dblclick", { lngLat: { lng: -70.9, lat: -33.1 } });
     });

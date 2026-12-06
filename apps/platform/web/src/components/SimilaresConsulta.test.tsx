@@ -42,8 +42,14 @@ function dblclick(map: FakeMap, lng: number, lat: number) {
   });
 }
 
-function chooseTipologia(value = "x.1") {
-  fireEvent.change(screen.getByLabelText("Tipología (letra)"), { target: { value } });
+function combobox() {
+  return screen.getByRole("combobox", { name: "Tipología" });
+}
+
+/** Chooses a tipología the way a user does: open the combobox, click the option. */
+function chooseTipologia(match = /x\.1 — Centro de almacenamiento de datos/) {
+  fireEvent.click(combobox());
+  fireEvent.click(screen.getByRole("option", { name: match }));
 }
 
 describe("SimilaresConsulta", () => {
@@ -77,6 +83,69 @@ describe("SimilaresConsulta", () => {
 
     expect(load).toHaveBeenCalledWith({ lon: -70.9, lat: -33.1, letraTipologia: "x.1" });
     expect(await screen.findByText("Informe de proyectos similares")).toBeInTheDocument();
+  });
+
+  it("opens the full tipología list on click, before any typing", () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    const map = makeMap();
+    renderConsulta(map, load);
+
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    fireEvent.click(combobox());
+
+    const options = screen.getAllByRole("option");
+    // The whole official catalog is offered, not a few suggestions: dozens of entries,
+    // each named in natural language with its letter.
+    expect(options.length).toBeGreaterThan(50);
+    expect(screen.getByRole("option", { name: /x\.1 — Centro de almacenamiento de datos/ }))
+      .toBeInTheDocument();
+    expect(screen.getByRole("option", { name: /e\.1 — Aeropuertos/ })).toBeInTheDocument();
+  });
+
+  it("filters the list as the user types, in natural language", () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    const map = makeMap();
+    renderConsulta(map, load);
+
+    fireEvent.click(combobox());
+    fireEvent.change(combobox(), { target: { value: "almacenamiento" } });
+
+    expect(screen.getByRole("option", { name: /x\.1 — Centro de almacenamiento de datos/ }))
+      .toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: /Aeropuertos/ })).not.toBeInTheDocument();
+  });
+
+  it("chooses with the keyboard: arrows move through the list and Enter selects", async () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    const map = makeMap();
+    renderConsulta(map, load);
+
+    fireEvent.click(combobox());
+    // The first option of the full catalog is a.1 — Presas y embalses.
+    fireEvent.keyDown(combobox(), { key: "ArrowDown" });
+    fireEvent.keyDown(combobox(), { key: "Enter" });
+
+    expect(combobox()).toHaveValue("a.1 — Presas y embalses");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    dblclick(map, -70.9, -33.1);
+    expect(load).toHaveBeenCalledWith({ lon: -70.9, lat: -33.1, letraTipologia: "a.1" });
+    expect(await screen.findByText("Informe de proyectos similares")).toBeInTheDocument();
+  });
+
+  it("closes the list on Escape without choosing a tipología", () => {
+    const load = vi.fn<Load>(() => Promise.resolve(fullReport()));
+    const map = makeMap();
+    renderConsulta(map, load);
+
+    fireEvent.click(combobox());
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    fireEvent.keyDown(combobox(), { key: "Escape" });
+
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    // Nothing was chosen: the consulta is still refused.
+    dblclick(map, -70.9, -33.1);
+    expect(load).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent("tipología");
   });
 
   it("marks the chosen point visibly, on the map and in words", () => {
