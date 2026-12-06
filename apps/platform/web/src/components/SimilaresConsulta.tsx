@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Marker, type Map as MaplibreMap } from "maplibre-gl";
 
 import type { SimilaresQuery, SimilaresResult } from "@/api/client";
+import { POLL_MS, shouldPoll } from "@/lib/similaresObservaciones";
 import { clearSimilaresResult, drawSimilaresResult } from "@/map/similaresLayers";
 import type { Tipologia } from "@/map/tipologias";
 
@@ -67,6 +68,8 @@ export function SimilaresConsulta({
   const lastRef = useRef<{ point: Point; tipologia: Tipologia } | null>(null);
   const pickerRef = useRef<Point | null>(null);
   const markerRef = useRef<Marker | null>(null);
+  // The pending re-load while some similar's index is still downloading (HIF-243).
+  const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Token of the latest consulta: a slow earlier response never overwrites a newer point,
   // and a cancelled or reopened consulta never comes back to life.
   const requestRef = useRef(0);
@@ -96,7 +99,14 @@ export function SimilaresConsulta({
     };
   }, [reportOpen]);
 
+  const stopPolling = () => {
+    if (pollRef.current !== null) clearTimeout(pollRef.current);
+    pollRef.current = null;
+  };
+  useEffect(() => stopPolling, []);
+
   const clearConsulta = () => {
+    stopPolling();
     requestRef.current += 1;
     setPicker(null);
     setConsulta({ kind: "idle" });
@@ -112,6 +122,7 @@ export function SimilaresConsulta({
     const onDblclick = (event: { lngLat: Point }) => {
       // A new point abandons whatever was in flight; the last finished report stays until
       // the user chooses again or cancels.
+      stopPolling();
       requestRef.current += 1;
       setPicker({ lng: event.lngLat.lng, lat: event.lngLat.lat });
     };
@@ -141,9 +152,39 @@ export function SimilaresConsulta({
     run(point, tipologia);
   };
 
+  // While an index downloads, re-load every POLL_MS and swap the report in place: the shown
+  // report never goes back to "loading". A failed re-load keeps it and tries again.
+  const schedulePoll = (
+    point: Point,
+    tipologia: Tipologia,
+    token: number,
+    polls: number,
+    report: SimilaresResult
+  ) => {
+    if (!shouldPoll(report.similars, polls)) return;
+    pollRef.current = setTimeout(() => {
+      void (async () => {
+        let next = report;
+        try {
+          next = await loadRef.current({
+            lon: point.lng,
+            lat: point.lat,
+            letraTipologia: tipologia.letra,
+          });
+        } catch {
+          // keep what is shown
+        }
+        if (token !== requestRef.current) return;
+        if (next !== report) setConsulta({ kind: "ready", point, report: next });
+        schedulePoll(point, tipologia, token, polls + 1, next);
+      })();
+    }, POLL_MS);
+  };
+
   // Runs the consulta for a point; also what "Reintentar" calls after a failure (J-21).
   const run = (point: Point, tipologia: Tipologia) => {
     lastRef.current = { point, tipologia };
+    stopPolling();
     const token = ++requestRef.current;
     setConsulta({ kind: "loading", point });
     // try/catch around everything, never `.then(ok, err)`: a throw inside the success path
@@ -163,6 +204,7 @@ export function SimilaresConsulta({
         // rewrites the same source — nothing accumulates.
         drawSimilaresResult(map, point, report.similars);
         setConsulta({ kind: "ready", point, report });
+        schedulePoll(point, tipologia, token, 0, report);
       } catch (err: unknown) {
         if (token !== requestRef.current) return;
         // A failed re-run leaves no stale result on the map, like the panel shows none.

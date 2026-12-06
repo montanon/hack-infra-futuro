@@ -6,6 +6,7 @@ import { citedSummary, formatCitation, outcomeShare } from "./citations";
 import { CoverageBox } from "./CoverageBox";
 import { ExpedienteHistory } from "./ExpedienteHistory";
 import { ProblemCatalog } from "./ProblemCatalog";
+import { SimilaresObservaciones } from "./SimilaresObservaciones";
 import { SimilaresTable } from "./SimilaresTable";
 import { minedLine } from "./similaresLabels";
 import { reportToMarkdown } from "./similaresReportMarkdown";
@@ -158,6 +159,13 @@ export function SimilaresReport({
       label: "Predicción",
       title: "Predicción",
       body: <PredictionSection prediction={report.prediction} />,
+    });
+  }
+  if (report.similars.length > 0) {
+    sections.push({
+      label: "Observaciones y rechazos de los similares",
+      title: "Observaciones y rechazos de los similares",
+      body: <SimilaresObservaciones similars={report.similars} />,
     });
   }
   sections.push({

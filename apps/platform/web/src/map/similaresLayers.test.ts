@@ -28,6 +28,8 @@ function similar(overrides: Partial<Similar>): Similar {
     reasons: [],
     expediente_coverage: "full",
     index_documents: 0,
+    documents: [],
+    fetch_status: null,
     estado: null,
     lon: -70.7,
     lat: -33.5,

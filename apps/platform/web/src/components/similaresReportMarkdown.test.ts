@@ -5,7 +5,7 @@ import { emptyReport, fullReport } from "@/test/similaresFixtures";
 import { reportToMarkdown } from "./similaresReportMarkdown";
 
 describe("reportToMarkdown", () => {
-  it("serializes the whole report as one markdown document with the six sections in order", () => {
+  it("serializes the whole report as one markdown document with the seven sections in order", () => {
     const markdown = reportToMarkdown(fullReport());
     const positions = [
       "# Informe de proyectos similares",
@@ -14,7 +14,8 @@ describe("reportToMarkdown", () => {
       "## 3. Línea de tiempo unificada",
       "## 4. Catálogo unificado de problemas",
       "## 5. Predicción",
-      "## 6. Cobertura del resultado",
+      "## 6. Observaciones y rechazos de los similares",
+      "## 7. Cobertura del resultado",
     ].map((heading) => markdown.indexOf(heading));
     expect(positions.every((p) => p >= 0)).toBe(true);
     expect(positions).toEqual([...positions].sort((a, b) => a - b));

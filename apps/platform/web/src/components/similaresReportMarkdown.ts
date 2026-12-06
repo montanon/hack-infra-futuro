@@ -1,6 +1,7 @@
 // Serializes the whole similares report to one markdown document, for the "copiar informe"
 // button. Same sections, same order as the rendered report; a section with no data is omitted.
 import type { Citation, SimilaresResult } from "@/api/client";
+import { emptyMessage, observaciones, summarize, summaryLine } from "@/lib/similaresObservaciones";
 
 import { citedSummary, outcomeShare } from "./citations";
 import { inventoryLine, minedLine } from "./similaresLabels";
@@ -125,6 +126,21 @@ function predictionSection(report: SimilaresResult): string[] {
   return lines;
 }
 
+function observacionesSection(report: SimilaresResult): string[] {
+  if (report.similars.length === 0) return [];
+  const lines = [summaryLine(summarize(report.similars))];
+  for (const similar of report.similars) {
+    lines.push("", `### ${similar.name ?? "Sin nombre"} (${similar.id_expediente})`);
+    const found = observaciones(similar.documents);
+    if (found.length === 0) lines.push(emptyMessage(similar));
+    for (const doc of found) {
+      const link = doc.url !== null ? ` — [Ver documento](${doc.url})` : "";
+      lines.push(`- ${doc.date ?? "sin fecha"} · ${doc.kind}${link}`);
+    }
+  }
+  return lines;
+}
+
 function coverageSection(report: SimilaresResult): string[] {
   const coverage = report.coverage;
   const lines = [
@@ -146,6 +162,7 @@ export function reportToMarkdown(report: SimilaresResult): string {
     ["Línea de tiempo unificada", timelineSection(report)],
     ["Catálogo unificado de problemas", catalogSection(report)],
     ["Predicción", predictionSection(report)],
+    ["Observaciones y rechazos de los similares", observacionesSection(report)],
     ["Cobertura del resultado", coverageSection(report)],
   ];
   const blocks = ["# Informe de proyectos similares"];
