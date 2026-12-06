@@ -6,6 +6,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      seed:
+        description: "Also load the public demo into the database (scripts/seed_public.sh, HIF-235). Idempotent."
+        type: boolean
+        default: false
 concurrency:
   group: deploy-production
   cancel-in-progress: false
@@ -34,4 +39,6 @@ jobs:
             exit 1
           fi
       - name: Deploy
-        run: bash scripts/deploy.sh
+        env:
+          SEED: ${{ inputs.seed && '--seed' || '' }}
+        run: bash scripts/deploy.sh $SEED

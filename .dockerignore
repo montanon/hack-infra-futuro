@@ -8,6 +8,10 @@
 !packages/documents/**
 !packages/similares/**
 !apps/platform/api/**
+# The public seed run from the api image (HIF-235); data/seed is public, data/seia stays out.
+!scripts/**
+!data/seed/**
+!.agents/skills/corpus/seia/gold/**
 # platform-web builds with the repo root as context and needs its own tree
 !apps/platform/web/**
 apps/platform/web/node_modules/
