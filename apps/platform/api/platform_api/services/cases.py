@@ -13,7 +13,7 @@ transaction (``DatabaseService.transaction()``). A rejected step changes nothing
 ``clock`` actor is system-only: no request may fire it.
 """
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
 from sqlalchemy.exc import IntegrityError
@@ -22,9 +22,11 @@ from sqlalchemy.orm import Session
 from hif_db.models import CaseEvent, SeiaCase
 from hif_db.repositories.cases import CaseRepository
 from platform_api.services import seia_fsm_gen as fsm
+from platform_api.services.notifications import fanout
 
 SYSTEM_ACTORS = frozenset({fsm.Actor.CLOCK})
 UNIQUE_VIOLATION = "23505"
+KERNEL_ROLES = frozenset(a.value for a in fsm.Actor if a not in SYSTEM_ACTORS)
 
 
 class CaseNotFoundError(LookupError):
@@ -102,9 +104,11 @@ def apply_event(
     idempotency_key: str,
     facts: Iterable[str] = (),
     system: bool = False,
+    triggered_by: str | None = None,
 ) -> SeiaCase:
     """Take one kernel step on the case, inside the caller's transaction. ``system`` is set only by
-    the app's own timers (the clock)."""
+    the app's own timers (the clock). ``triggered_by`` is the Cognito ``sub`` of the person who fired
+    the step: everyone else on the case is told, in this transaction (ADR-0028)."""
     if actor in SYSTEM_ACTORS and not system:
         raise SystemActorError(f"{actor.value} is system-only and cannot be sent in a request")
     repo = CaseRepository(session)
@@ -118,26 +122,26 @@ def apply_event(
     version = case.version
     try:
         with session.begin_nested():
-            repo.append_event(
-                CaseEvent(
-                    case_id=case_id,
-                    seq=version + 1,
-                    kind="step",
-                    event=result.event.value,
-                    actor=result.actor.value,
-                    from_state=result.source.value,
-                    to_state=result.target.value,
-                    guards=list(result.guards),
-                    inferred=result.inferred,
-                    legal_source=result.legal_source,
-                    kernel_sha256=fsm.KERNEL_SHA256,
-                    idempotency_key=idempotency_key,
-                )
+            step = CaseEvent(
+                case_id=case_id,
+                seq=version + 1,
+                kind="step",
+                event=result.event.value,
+                actor=result.actor.value,
+                from_state=result.source.value,
+                to_state=result.target.value,
+                guards=list(result.guards),
+                inferred=result.inferred,
+                legal_source=result.legal_source,
+                kernel_sha256=fsm.KERNEL_SHA256,
+                idempotency_key=idempotency_key,
             )
+            repo.append_event(step)
             if not repo.compare_and_set(
                 case_id, expected_version=version, state=result.target.value, kernel_sha256=fsm.KERNEL_SHA256
             ):
                 raise StaleCaseError(f"case {case_id} changed since version {version}; reload and retry")
+            fanout.on_step(session, case, step, result, actions=_moves_from(result.target), triggered_by=triggered_by)
     except IntegrityError as exc:
         # Only the unique keys of case_event mean another writer got there first; any other
         # violation is a bug, not a conflict.
@@ -147,6 +151,18 @@ def apply_event(
             return _first_outcome(get_case(session, case_id), earlier, event, actor)
         raise StaleCaseError(f"case {case_id} changed since version {version}; reload and retry") from exc
     return get_case(session, case_id)
+
+
+def _moves_from(state: fsm.State) -> Callable[[str], list[fanout.Action]]:
+    """What a kernel role may fire from ``state``, for the fan-out's "what to do next". A role the
+    kernel does not know, or a system role, has nothing to do."""
+
+    def moves(role: str) -> list[fanout.Action]:
+        if role not in KERNEL_ROLES:
+            return []
+        return [fanout.Action(e.event, e.legal_source) for e in enabled_events(state, fsm.Actor(role))]
+
+    return moves
 
 
 def _first_outcome(case: SeiaCase, earlier: CaseEvent, event: fsm.Event, actor: fsm.Actor) -> SeiaCase:
