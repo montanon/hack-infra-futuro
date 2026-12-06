@@ -9,7 +9,7 @@ def test_load_project_points_reads_id_coordinates_and_estilo() -> None:
     points = load_project_points(FIXTURES / "sample_proyectos.geojson")
 
     assert points[0] == ProjectPoint(expediente_id=101, lon=-70.1, lat=-33.1, estilo="diaApDot")
-    assert len(points) == 6
+    assert len(points) == 7
 
 
 def test_load_project_points_keeps_an_empty_estilo_as_empty_not_missing() -> None:

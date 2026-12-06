@@ -1,0 +1,11 @@
+{
+  "problems": [],
+  "problems_coverage": {
+    "mined_rows": [],
+    "not_mined_rows": [
+      35
+    ],
+    "level": "none",
+    "note": "No gold labels were mined for this expediente's ICSARA rounds (ADR-0014 keeps the raw SEIA documents private; only the ST5 benchmark case has published gold labels). See ADR-0014."
+  }
+}

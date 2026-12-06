@@ -34,8 +34,9 @@ down: ## Stop the stack (Compose); the database volume is kept
 migrate: ## Apply migrations to the dev database
 	uv run alembic upgrade head
 
-import-seed: ## Load the territory (needs the private data/seia submodule) and the SEIA snapshot into the dev database
+import-seed: ## Load the territory (needs the private data/seia submodule), the comuna aliases and the SEIA snapshot into the dev database
 	uv run python -m hif_db.importers territory data/seia/geodata/layers/ine/ine-comunas-2024.geojson
+	uv run python -m hif_db.importers comuna-alias data/seed/territory/comuna_aliases.csv
 	uv run python -m hif_db.importers seia-snapshot data/seed/seia/proyectos_seia.csv
 
 dev-platform-api: ## Run the platform API with reload on :8000
@@ -75,6 +76,12 @@ map-data: ## Rebuild packages/map-data from the SEIA pipeline (skips cleanly wit
 check-map-data: ## Fail if the committed map dataset drifted from the code that writes/reads it
 	uv run python -m scripts.checks.map_data_check
 
+expediente-pack: ## Rebuild packages/similares artifacts from the private corpus (skips cleanly without data, ADR-0014)
+	uv run python -m scripts.build_expediente_pack
+
+check-expediente-data: ## Fail if the committed expediente artifacts drifted from the contract
+	uv run python -m scripts.checks.expediente_data_check
+
 check-api-drift: gen-api ## Fail if the committed frontend types do not match the backend
 	git diff --exit-code -- apps/platform/web/openapi.json apps/platform/web/src/api/schema.gen.ts
 
@@ -101,6 +108,7 @@ contracts: ## ADRs, skills, agents, corpora, migrations, API types, swarm guards
 	uv run python scripts/checks/field_guide_check.py
 	uv run python scripts/checks/corpus_check.py
 	uv run python -m scripts.checks.map_data_check
+	uv run python -m scripts.checks.expediente_data_check
 	$(MAKE) -s check-migrations check-api-drift
 
 who: ## Who is working on what: open PRs grouped by person (ADR-0015)
@@ -138,4 +146,4 @@ check-fast: ## Quick pre-push loop
 	$(WEB_PKG) npm run -s lint && npm run -s typecheck
 	$(PLATFORM_WEB) npm run -s lint && npm run -s typecheck
 
-.PHONY: who sync-status help setup link-agents sync-agents db up down migrate import-seed dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla secrets check check-fast
+.PHONY: who sync-status help setup link-agents sync-agents db up down migrate import-seed dev-platform-api dev-platform-web fmt lint test gen-api check-api-drift map-data check-map-data check-migrations migration adr-index lean gen-fsm check-fsm-drift contracts red-first tla secrets check check-fast expediente-pack check-expediente-data

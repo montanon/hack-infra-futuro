@@ -453,6 +453,311 @@ The write path for a case:
   - The seed timeline is the index again with the seed pipeline's event label: each row
     resolves to an index row by document id or URL, so it needs no table.
 
+### 5.6b documents: object storage and parsed text (`storage.py`, `document_text.py`; HIF-104)
+
+Document bytes go to an object store (S3 in AWS) under content-addressed keys. Postgres records which key holds each file and what was read from it. Parsed text goes into Postgres as pages, and as chunks that full-text search can find. 5.6 still owns what a document is (`document`, `document_file`). This subsection owns the bytes and the text. It is written against `origin/dev`, where ADR-0024 makes all project data public.
+
+**What the data says (checked 2026-12-06).**
+- **Local copy.** `data/seia/docs/` (a submodule, kept out of the main repo for size: ADR-0014 as amended by ADR-0024; 4 expedientes, 2.1 GB) holds 565 PDFs (559 `.pdf`, 6 `.PDF`), 396 `.xml`, 395 `.html`, 28 `.zip`, 11 `.rar`, 2 `.png`, 1 `.txt` and 1 `.tsv`. Eight files are over 50 MB, and the largest is 162 MB.
+- **Shared bytes.** Six SHA-256 values occur twice, each time inside one expediente. For example, `a71_MOP_Coquimbo_1065.pdf` is filed under `evaluacion/366` and `evaluacion/413`. So one blob can back several `document_file` rows.
+- **PDFs.** `pdfinfo` reads 549 PDFs, with 11,502 pages in all. In a sample of 140 PDFs, 56 have fewer than 200 non-space characters per page. Most of these are plans and drawings, and some are signed scans. The corpus calls them "text PDFs" (`expediente-anatomy.md`, second-hand). That is true of the main chapters and the ICSARAs, but not of the annexes.
+- **e-SEIA XML.** The encoding is ISO-8859-1, with HTML inside CDATA. It carries `<Signers>` with names and RUTs. That data is public (ADR-0024).
+- **Archive members.** The first 40 archives hold 963 members. Among them are 9 `.xlsx`, 7 `.kmz` and 6 nested `.zip`, all of them ZIP containers, plus `.exe`, `.bat`, `.db`, `.msg`, `.prn` and `.prt` files.
+- **Archive names.** 380 of 545 zip members have non-ASCII names without the UTF-8 flag. RAR names are NFD.
+- **RAR quirks.** `bsdtar` lists RAR5 directories without a trailing slash, and in 4 of the 11 `.rar` files, `-xOf` on such an entry fails. In the C locale, `bsdtar` prints non-ASCII names as octal escapes.
+- **Tools.**
+  - Local: `pdftotext` 26.03.0 (poppler), `tesseract` 5.5.2 with `spa`, `bsdtar`.
+  - `apps/platform/api/Dockerfile` (`python:3.12-slim`) has none of them. It copies only `packages/db` and `apps/platform/api` before `uv sync --frozen --package platform-api`.
+- **What exists on `origin/dev`.**
+  - Storage: there is no documents bucket and no S3 service in `compose.yaml`, and `task_app` has no AWS permissions.
+  - Writers: nothing outside the models and tests writes `document_file`, so no importer fills it yet.
+  - Schema: `document_file.storage` allows `data-seia`, `seed`, `object-store` and `seia-url` (migration `20261206_0004`), and nothing writes `object-store`.
+  - Benchmark: there is no S6 migration yet, so `checker_run_input` does not exist.
+- **Clock.** Submission closes Sunday at 13:00 (`hackathon/schedule.md`, official). That leaves about 12.7 h from this review.
+
+#### Decisions
+
+1. **Bytes are content-addressed blobs.**
+   - Each distinct content is stored once, at key `blobs/sha256/<h[0:2]>/<h[2:4]>/<h>`, where `h` is the lower-case hex SHA-256.
+   - The reason is integrity, not privacy. The same bytes always get the same key, a re-import is a no-op, and no user-supplied name ever becomes a path, so path traversal cannot happen.
+   - A `blob` row records `sha256`, `key`, the size, the sniffed content type, `etag` and `version_id`.
+   - The bucket is not a column: it is per-environment configuration, so a database dump restores into another environment.
+2. **Names are kept (ADR-0024).**
+   - `document_file.path` keeps the e-SEIA path or URL.
+   - A new `document_file.original_name` keeps the name as filed or uploaded, normalised to NFC.
+   - Downloads send `Content-Disposition: attachment; filename*=UTF-8''<original_name>`.
+   - Keys and object metadata still carry no names: keys are content-addressed, and one blob can have several names.
+3. **Bucket (after the hackathon, D6).**
+   - Each environment gets one private bucket, `hif-<env>-documents-<account id>`, with SSE-S3, `BucketOwnerEnforced`, all public access blocked and a TLS-only policy. This mirrors the tfstate bucket.
+   - Versioning is on. Lifecycle rules:
+     - current versions under `staging/` expire after 1 day;
+     - noncurrent versions under `staging/` expire after 1 day;
+     - noncurrent versions elsewhere expire after 90 days;
+     - incomplete multipart uploads are aborted after 7 days.
+   - Reads use presigned GET URLs valid for 300 s, authorised per `document_file`, never per blob.
+4. **Dev and CI need no AWS, and use the same S3 code path (ADR-0027).**
+   - `make up` runs an S3-compatible container (RustFS, pinned by tag and digest) and creates the bucket; `OBJECT_STORE_KIND=s3-compatible` points `S3ObjectStore` at it. On AWS only the variables change (`OBJECT_STORE_KIND=s3`, no endpoint, task-role credentials).
+   - Unit tests use `MemoryObjectStore`; `S3ObjectStore` is tested with `moto`. Both run one contract suite, so CI needs no container.
+   - The dev image is replaceable by any S3-compatible image (MinIO is archived: `stack/pitfalls.md`).
+5. **Text is parsed once per (blob, pipeline version), and a finished run never changes.**
+   - A parse run belongs to the blob, so bytes shared by several files are parsed once.
+   - Once a run is `ok` or `partial`, its pages and chunks are immutable. Only `failed` runs, and `running` runs whose lease expired, are retried.
+   - Pages and chunks are written only in the run's final transaction, so a failed attempt leaves no rows to delete.
+   - Citations use `(parse_run_id, chunk_no)`, never `text_chunk.id`.
+6. **Search is Postgres full-text search now; embeddings come later.**
+   - `text_chunk.tsv` is a generated `tsvector` built with the `spanish` config, under a GIN index.
+   - pgvector is out of scope. It needs an ADR, image changes in three places (`packages/db/postgis`, CI's `postgis/postgis:18-3.7`, ECS), a model and a budget.
+   - The benchmark's observations name chapters, annexes and numbered sections, which lexical search plus `heading_path` serves.
+7. **A search hit is a chunk, and it can be cited by several files.** Q9 returns one row per chunk, with every `document_file` in the expediente that shares the blob (decision 1). The caller chooses the locator. Chunks never cross a blob.
+8. **Archive members become files, keyed on their raw name (after the hackathon, D8).**
+   - Each regular-file member of a real archive becomes a `document_file` with `storage = 'archive'`, `parent_file_id`, `member_name_sha256` (SHA-256 of the raw name bytes) and `member_name` (decoded and NFC-normalised, for display only).
+   - Decoding fixes therefore never change a member's identity.
+   - One streaming pass through libarchive (`libarchive-c`, pinned via `corpus-ingest`) reads zip and rar alike. Directories come from the entry type, never from a trailing slash, and nothing is extracted by name.
+9. **ZIP containers are not archives.** If a `PK\x03\x04` file has `[Content_Types].xml` (OOXML), `mimetype` (ODF) or `doc.kml` (KMZ) at its root, the sniffer gives it its own type. It is stored as a single file with an `unsupported` parse for now, and never expanded.
+10. **Code layout.**
+    - A new workspace package, `packages/documents` (`hif_documents`), holds this code.
+    - `hif_db` gains only tables and repositories: no boto3, no subprocesses, no HTTP. Every app and migration imports `hif_db`, and the parsers need binaries that only the worker image has.
+11. **Hackathon cut.**
+    - Before 13:00:
+      - storage with Local and S3 via moto;
+      - `blob` and the `document_file` changes;
+      - the `data/seia` importer;
+      - text-only PDF parsing, chunks and Q9 over one expediente.
+    - Deferred, with Linear issues: Terraform, OCR, XML and HTML parsers, archives, uploads, checker input, cleanup. See "Build order".
+
+#### Tables
+
+| Table | Columns | Keys, CHECKs, indexes |
+|---|---|---|
+| `blob` | `id BIGINT`, `sha256 CHAR(64)`, `key` (`blobs/sha256/...`; stored so the layout can change without a rewrite), `bytes BIGINT`, `content_type` (sniffed, never the client's claim), `etag` (opaque: multipart ETags are not MD5), `version_id`, `verified_at timestamptz` (last HEAD whose size and checksum matched), `created_at` | NK `sha256`; UNIQUE `key`; CHECK `sha256 ~ '^[0-9a-f]{64}$'`; CHECK `bytes >= 0`; CHECK `content_type IN ('application/pdf','application/zip','application/vnd.rar','application/xml','text/html','text/plain','text/tab-separated-values','image/png','image/jpeg','image/tiff','application/vnd.openxmlformats-officedocument','application/vnd.oasis.opendocument','application/vnd.google-earth.kmz','application/octet-stream')` (the sniffer's vocabulary; the OOXML and ODF families are one value each) |
+| `document_file` (5.6, changed) | adds `blob_id` (FK `blob`, RESTRICT; NULL only while a `seia-url` file is not yet downloaded), `original_name`, `parent_file_id` (FK `document_file`, CASCADE), `member_name_sha256 CHAR(64)`, `member_name`, `extracted_by_parse_run_id` (FK `parse_run`), `retired_by_parse_run_id` (FK `parse_run`; set when a later extraction no longer lists the member). `storage` keeps `data-seia`, `seed`, `object-store` (uploads), `seia-url` and adds `archive` | existing NK `(storage, path)` and UNIQUE `(document_id, locator)`; UNIQUE `(id, blob_id)` (target of composite FKs); UNIQUE `(parent_file_id, member_name_sha256)`; CHECK `(storage = 'archive') = (parent_file_id IS NOT NULL)`; CHECK `(parent_file_id IS NULL) = (member_name_sha256 IS NULL)`; CHECK `storage = 'seia-url' OR blob_id IS NOT NULL`, added `NOT VALID` in D2 and validated in D11; index `blob_id`. For `archive` rows, `path` = `file:<parent_file_id>!sha256:<member_name_sha256>` (stable under re-decoding) |
+| `upload` (D9) | `id BIGINT`, `staging_key` (`staging/<uuid4>`), `original_name`, `status` (`pending`, `hashing`, `stored`, `rejected`, `expired`), `max_bytes BIGINT`, `expires_at`, `blob_id`, `document_file_id`, `reject_reason` (`too_large`, `type_not_allowed`, `missing`) | NK `staging_key`; CHECK each vocabulary; CHECK `status <> 'stored' OR blob_id IS NOT NULL`; index `(status, expires_at)` |
+| `parse_run` | `id BIGINT`, `blob_id` (FK, RESTRICT), `parser` (`pdf`, `image-ocr`, `eseia-xml`, `html`, `plain`, `archive`), `parser_version INT` (= `PIPELINE_VERSION`), `tool_versions JSONB`, `status` (`queued`, `running`, `ok`, `partial`, `failed`, `unsupported`, `encrypted`), `attempts SMALLINT` (the fencing token), `lease_expires_at`, `started_at`, `finished_at`, `page_count INT`, `ocr_page_count INT`, `char_count BIGINT`, `text_blob_id` (FK `blob`), `text_sha256`, `error` (class and exit code, never text), `is_current BOOL` | NK `(blob_id, parser, parser_version)`; UNIQUE `(id, blob_id)`; CHECK `parser_version > 0`; CHECK `attempts BETWEEN 0 AND 3`; CHECK vocabularies; CHECK hex `text_sha256`; partial UNIQUE `(blob_id) WHERE is_current`; index `(status, lease_expires_at)` |
+| `parsed_page` | `parse_run_id` (CASCADE), `page_no INT`, `method` (`text`, `ocr`, `skipped-large`), `text`, `char_count INT`, `ocr_confidence NUMERIC(5,2)` | PK `(parse_run_id, page_no)`; CHECK `page_no >= 1`; CHECK `(method = 'ocr') = (ocr_confidence IS NOT NULL)` |
+| `text_chunk` | `id BIGINT`, `parse_run_id` (CASCADE), `chunk_no INT`, `page_from INT`, `page_to INT`, `heading_path TEXT[]`, `text`, `char_count INT`, `has_ocr BOOL`, `tsv tsvector GENERATED ALWAYS AS (to_tsvector('spanish'::regconfig, text)) STORED` | NK `(parse_run_id, chunk_no)`; CHECK `1 <= page_from AND page_from <= page_to`; GIN `tsv` |
+| `checker_run_input` (5.9, changed; D10) | adds `document_file_id`, `blob_id`, `parse_run_id` | composite FK `(document_file_id, blob_id)` → `document_file (id, blob_id)`; composite FK `(parse_run_id, blob_id)` → `parse_run (id, blob_id)`, both RESTRICT. The checker's text is therefore provably the file's bytes. The columns are NOT NULL if S6 has not landed, and nullable for older rows if it has |
+
+Notes:
+- **Duplicated file columns.** `document_file.sha256`, `bytes` and `media_type` repeat `blob`. The cleanup slice (D11) drops them, after asserting that every row's `sha256` equals its blob's. Until then, the importer writes both.
+- **The generated column.** It is declared with `Computed("to_tsvector('spanish'::regconfig, text)", persisted=True)`, as a string, so §4 holds. Autogenerate ignores generation expressions, so a test reads `information_schema.columns.generation_expression`. The two-argument `to_tsvector` is immutable.
+- **Moving `is_current`.** In the run's final transaction, clear the old row first, then set the new one. The partial unique index is not deferrable. The new run becomes current if it is `ok` and its version is the highest `ok` version. A `partial` run becomes current only when the blob has no `ok` run.
+- **Text blob outside the transaction.** The text blob is put before the final transaction. If that transaction rolls back, the object is orphaned. That is harmless, because the key is content-addressed and the next attempt writes the same key.
+- **No ingestion status on facts.** Only `parse_run.status` describes work on a blob. Kernel state stays in `seia_case` (§3.3).
+- **Deletes.** The app never deletes blobs, parse runs or uploads. Pages and chunks are written once and cascade only from their run.
+
+#### Flows
+
+- **Import from `data/seia`** (`python -m hif_documents import-seia [--expediente N]`, D3).
+  1. Read each expediente's `index.csv` (`path, bytes, sha256` per file). Upsert `document`, `document_type` and `document_file` (with `original_name`), and record provenance through `hif_db.importing`. This importer is new work: nothing on `dev` writes `document_file`.
+  2. Stream each file, hash it and check the hash against `index.csv`. HEAD the content key, and `put` only if the object is missing, with `ChecksumSHA256`.
+  3. Upsert `blob` on `sha256` (`ON CONFLICT DO NOTHING ... RETURNING`), set `document_file.blob_id`, and queue a `parse_run` at the current version.
+  4. A second run performs 0 puts and 0 inserts. Inserts are batched (1,000 rows per statement), because GIN maintenance on EFS-backed Postgres is slow.
+- **Parse worker** (`python -m hif_documents parse --until-empty`, D4).
+  1. Claim: `UPDATE parse_run SET status='running', attempts=attempts+1, lease_expires_at=now()+'10 min' WHERE id = (SELECT id ... WHERE status='queued' OR (status='running' AND lease_expires_at < now()) ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING id, attempts`. A run that reaches `attempts = 3` and fails again (an OOM kill, say) is set to `failed`.
+  2. Download the blob to a private temp directory, then parse it with limits.
+  3. After every 20 pages, renew the lease with `UPDATE ... SET lease_expires_at = now()+'10 min' WHERE id=:id AND attempts=:mine AND status='running'`. If 0 rows are updated, the worker was fenced out: it stops and discards its work.
+  4. Final transaction:
+     1. Fence first: `UPDATE ... WHERE id=:id AND attempts=:mine AND status='running'`, which locks the row; on 0 rows, roll back.
+     2. Insert pages and chunks.
+     3. Move `is_current`.
+     4. Set the final status.
+  5. Raising `PIPELINE_VERSION` queues a new run per blob. Old runs stay, so scored checker runs keep their inputs.
+- **PDF parsing, per page.**
+  1. `pdftotext -layout` runs once, and the output is split on form feed. D4 stops here: a low-text page is stored as `text`.
+  2. From D7, a page with fewer than 50 non-space characters goes to OCR.
+     - If `pdfinfo -f N -l N` gives a page larger than A3, the page becomes `skipped-large`. These are plans, and their text is not worth OCR.
+     - Otherwise it is rendered with `pdftoppm -r 300 -scale-to 4000` (at most 4,000 px on the long side) and read with `tesseract -l spa`.
+  3. OCR is capped at 500 pages per root blob, archive members included, and at 60 s per page. Hitting a cap makes the run `partial`.
+  4. Errors on encrypted PDFs become `encrypted`.
+- **e-SEIA XML (D7).** The parser honours the XML encoding declaration (ISO-8859-1). It extracts the CDATA HTML as text. It keeps `<Signers>` as a final page, because the data is public (ADR-0024).
+- **Archives (D8).**
+  - One libarchive pass per archive, under `LANG=C.UTF-8`. Directories and links are skipped by entry type. OS litter (`__MACOSX/`, `.DS_Store`, `Thumbs.db`) is skipped by name.
+  - Every other regular file is stored, `.exe` and `.db` included, as `application/octet-stream` with an `unsupported` parse, so the archive stays complete.
+  - ZIP containers are sniffed by root entry (decision 9) and not expanded.
+  - Limits per root archive: at most 5,000 members, 4 GiB uncompressed, a ratio of at most 100:1 and a depth of at most 2, all checked while streaming. Breaking one fails the run with `archive_limits`.
+  - Re-extraction under a new version upserts members on `(parent_file_id, member_name_sha256)` and sets `retired_by_parse_run_id` on members no longer listed. Members are never deleted.
+- **Chunking.**
+  - Deterministic: about 1,800 characters with a 200-character overlap.
+  - It breaks at detected headings (numbered `3.2.1`, `CAPÍTULO`, `ANEXO`), and a chunk stays inside one parse run, so inside one blob.
+  - `heading_path` comes from the numbering stack, and `has_ocr` is set when any of the chunk's pages was OCR.
+- **Operator upload (D9, after authentication exists).**
+  1. `POST /api/uploads` returns a presigned POST for `staging_key`, with a `content-length-range` up to `max_bytes`.
+  2. `POST /api/uploads/{id}/complete` only sets `status = 'hashing'` and returns 202. The ALB idle timeout is 60 s, so the API does no hashing.
+  3. The worker hashes the object, sniffs its type, copies it to the content key, deletes the staging object, upserts `blob` and attaches a `document_file` with `storage = 'object-store'` and `original_name`.
+  4. The client's claimed hash is never trusted.
+  5. D9 waits for user authentication and a per-user rate limit. Until then there is no public upload endpoint.
+
+#### Queries
+
+| Query | Shape | Index |
+|---|---|---|
+| Q9 text search in an expediente | `SELECT c.parse_run_id, c.chunk_no, c.page_from, c.page_to, c.heading_path, ts_rank_cd(c.tsv, q) AS rank, array_agg(f.id ORDER BY f.id) AS file_ids FROM text_chunk c JOIN parse_run r ON r.id = c.parse_run_id AND r.is_current JOIN document_file f ON f.blob_id = r.blob_id JOIN document d ON d.id = f.document_id AND d.expediente_id = :id, websearch_to_tsquery('spanish', :q) q WHERE c.tsv @@ q GROUP BY c.id, q ORDER BY rank DESC, c.parse_run_id, c.chunk_no LIMIT :n`. One row per chunk; `file_ids` lists every citable file | GIN `tsv`; index `document_file.blob_id`; partial UNIQUE `parse_run(blob_id) WHERE is_current` |
+| Q10 a file's current text | `document_file.blob_id` → `parse_run WHERE blob_id = :b AND is_current`, then `parsed_page` by PK | partial UNIQUE; PK |
+| Q11 work queue | claim `UPDATE` above | `(status, lease_expires_at)` |
+
+Q9 has three tests:
+- `EXPLAIN` shows the GIN index in use, as for Q1 and Q4.
+- Two documents sharing one blob give one row whose `file_ids` holds both files.
+- `LIMIT n` returns n distinct chunks.
+
+#### What is not stored, and why
+
+ADR-0024 makes the data public, so none of these rules is about privacy.
+
+| Not stored | Rule | Reason |
+|---|---|---|
+| Names in object keys or S3 metadata | Keys are `blobs/sha256/...` or `staging/<uuid4>` | Dedupe, no path traversal; one blob can have several names |
+| Document text in `error` or logs | Errors carry the exception class and exit code; logs carry `blob.id`, `sha256` and `document_file.id` | Logs stay small and greppable |
+| Object-store contents in git | `var/objects/` is git-ignored, and a `tests/repo` test asserts the ignore | Size (2.1 GB) |
+| Fixtures copied from `data/seia` | Tests use synthetic PDFs (`tests/documents/make_pdf.py`), one synthetic OCR image, a synthetic zip bomb, a cp437-named zip and a RAR5 file with a directory entry | The submodule is not checked out in CI |
+
+#### Python interfaces
+
+The package is `packages/documents` (`hif_documents`), added to the root `[tool.uv.workspace]` members, `[tool.uv.sources]`, ruff `src` and the import-linter `root_packages`.
+
+```python
+# hif_documents.storage: depends on boto3 only; never imports hif_db or parsing
+@dataclass(frozen=True, slots=True)
+class StoredObject:
+    key: str; bytes: int; etag: str; version_id: str  # Local generates version ids
+
+class ObjectNotFoundError(Exception):
+
+class ObjectStore(Protocol):
+    def put(self, key: str, data: BinaryIO, *, size: int, sha256: str, content_type: str) -> StoredObject: ...
+    def open(self, key: str) -> AbstractContextManager[BinaryIO]: ...  # streaming get
+    def head(self, key: str) -> StoredObject: ...                     # raises ObjectNotFoundError
+    def copy(self, src_key: str, dst_key: str) -> StoredObject: ...
+    def delete(self, key: str) -> None: ...                           # staging/ only, enforced
+    def presign_get(self, key: str, *, expires: timedelta, download_name: str) -> str: ...
+
+def blob_key(sha256: str) -> str: ...  # "blobs/sha256/ab/cd/<sha256>"
+# S3ObjectStore(client, bucket), MemoryObjectStore()
+# Settings: discriminated union on OBJECT_STORE_KIND = s3 | s3-compatible | memory; no optional fields.
+```
+
+```python
+# hif_documents.parsing: no DB, no storage; (path, limits) -> outcome; subprocess without a shell, LANG=C.UTF-8
+ParserName = Literal["pdf", "image-ocr", "eseia-xml", "html", "plain", "archive"]
+PIPELINE_VERSION: Final = 1   # = parse_run.parser_version; raise on any parser, chunker or tool change
+TOOL_VERSIONS: Final = {"pdftotext": "26.03.0", "tesseract": "5.5.2"}  # a test fails if the image differs
+
+@dataclass(frozen=True) class TextPage: page_no: int; text: str
+@dataclass(frozen=True) class OcrPage: page_no: int; text: str; confidence: Decimal
+@dataclass(frozen=True) class SkippedPage: page_no: int
+@dataclass(frozen=True) class ParsedText: pages: Sequence[TextPage | OcrPage | SkippedPage]; tool_versions: Mapping[str, str]; partial: bool
+@dataclass(frozen=True) class ArchiveMember: name_raw: bytes; name: str; size: int; open: Callable[[], AbstractContextManager[BinaryIO]]
+@dataclass(frozen=True) class ArchiveListing: members: Sequence[ArchiveMember]
+@dataclass(frozen=True) class Rejected: status: Literal["unsupported", "encrypted", "failed"]; error: str
+ParseOutcome = ParsedText | ArchiveListing | Rejected
+
+class Parser(Protocol):
+    name: ParserName
+    def accepts(self, content_type: ContentType) -> bool: ...
+    def parse(self, path: Path, limits: Limits) -> ParseOutcome: ...
+
+def sniff(path: Path) -> ContentType: ...  # skips BOM and whitespace; %PDF-, Rar!, <?xml, <!DOCTYPE html, <html;
+                                           # PK\x03\x04 inspects the root for [Content_Types].xml, mimetype, doc.kml
+def chunk(pages: Sequence[TextPage | OcrPage | SkippedPage], *, target_chars: int = 1800, overlap: int = 200) -> list[Chunk]: ...
+```
+
+`hif_documents.pipeline` imports `hif_db`, `storage` and `parsing`. It holds:
+- `SeiaImporter`;
+- `BlobService.ingest(stream) -> Blob`;
+- `ParseService.run_next() -> bool`;
+- `SearchService.search(expediente_id, q, n)` (Q9);
+- later, `UploadService`;
+- the CLI (`import-seia`, `parse`, `requeue --version`).
+
+The repositories (`BlobRepository`, `ParseRunRepository`, `UploadRepository`) live in `hif_db/repositories/`.
+
+Import-linter contracts:
+- `hif_db` never imports `hif_documents`.
+- `hif_documents.storage` and `hif_documents.parsing` never import `hif_db` or each other.
+- `platform_api.api` never imports `hif_documents`.
+- `platform_api.services` → `hif_documents.pipeline` sits above `hif_db` in the layer contract.
+
+Images:
+- `apps/platform/api/Dockerfile` adds `COPY packages/documents packages/documents` before `uv sync`. The API needs no system binaries.
+- `packages/documents/Dockerfile` (`doc-worker`): `python:3.12-slim` plus `poppler-utils`, then from D7 `tesseract-ocr` and `tesseract-ocr-spa`, then from D8 `libarchive13`, with `ENV LANG=C.UTF-8`.
+- Compose gains `doc-worker` under profile `docs`. CI installs the same packages and sets `LANG=C.UTF-8`.
+- `stack/versions.md` gets rows for boto3, moto, poppler, tesseract and libarchive-c as each one lands.
+
+#### Build order (one issue, branch and PR each; HIF-104's split)
+
+| Slice | Content | Depends on | When |
+|---|---|---|---|
+| D0 | This subsection; ADR-0027 | | hackathon (with D1-D3, one PR) |
+| D1 | `hif_documents.storage`: protocol, Memory, S3, `blob_key`; one contract suite over both (S3 via moto); the RustFS dev container; settings union; workspace wiring, import-linter contracts, API Dockerfile `COPY` | D0 | hackathon |
+| D2 | Schema: `blob`; `document_file` gets `blob_id`, `original_name`, `archive` storage and member columns; storage CHECK rewritten in a new migration (`object-store` kept); blob CHECK `NOT VALID`; `BlobRepository`; CHECK and NK tests | D0 | hackathon |
+| D3 | `import-seia`: `index.csv` → `document`/`document_file` → object store → `blob`; idempotency test (second run: 0 puts, 0 inserts); `--expediente` | D1, D2 | hackathon |
+| D4 | `parse_run`, `parsed_page`, `text_chunk` migration; text-only `pdf` parser, chunker, fenced worker, `doc-worker` image; generated-column, GIN, fencing (two workers, one expired lease) and immutability tests; Q9 in `SearchService` with its three tests | D3 | hackathon |
+| D5 | Search endpoint on Q9, `make gen-api`, a minimal UI list | D4 | hackathon, if time |
+| D6 | Infra: `infra/storage.tf` (bucket, versioning, SSE, public block, TLS policy, lifecycle incl. noncurrent `staging/`), `task_app` S3 policy scoped to `blobs/*` and `staging/*`, ECS variables, `doc-worker` task; `terraform plan` in the PR, applied by a person | D1 | after |
+| D7 | OCR (scale-to-fit, A3 skip, per-root cap; timing measured on one expediente before the full corpus), `eseia-xml`, `html`, `plain`; tool-version test | D4 | after |
+| D8 | Archives via libarchive: members keyed on raw-name hash, retire rule, container sniff, limits; synthetic bomb, cp437, NFD and RAR5-directory tests | D4 | after |
+| D9 | Uploads: `upload` table, presigned POST, async completion in the worker, `make gen-api` | D6, authentication | after |
+| D10 | `checker_run_input` columns and composite FKs | D4, S6 | after |
+| D11 | Cleanup: VALIDATE the blob CHECK; drop the duplicated `document_file.sha256`/`bytes`/`media_type` | D3 run in every environment | after |
+
+D6–D11 are filed as Linear issues and are not started before 13:00. The hackathon cut is demonstrable on a local stack. Text in the deployed environment needs D6.
+
+#### Risks
+
+| Risk | Handling |
+|---|---|
+| The cut still slips | D5 is optional; D0–D4 are each small; cut scope in Linear, not gates |
+| OCR cost: roughly 4,600 low-text pages, 6–19 CPU-hours at 300 dpi | Deferred to D7; plans larger than A3 skipped; 4,000 px cap; per-root cap of 500 pages with `partial`; timed on one expediente first |
+| Worker OOM on large pages | Pixel cap; an OOM is a lost lease, retried up to 3 attempts, then `failed` |
+| Two workers on one run | Fencing on `attempts`; pages written only in the fenced final transaction |
+| A re-parse changes what a scored run read | Finished runs are immutable; versions add runs; D10 pins file, blob and run with composite FKs |
+| Duplicate search hits from shared blobs | Q9 groups by chunk and returns all `file_ids`; tested |
+| Zip bombs, hostile or mis-encoded names | Streamed, limits checked while streaming, never extracting by name, raw-name identity, depth 2 |
+| Tool upgrades change output silently | `TOOL_VERSIONS` test against the image; an upgrade means a `PIPELINE_VERSION` bump |
+| Erasing a shared blob removes another file's bytes | No erasure now; a later `blob.erased_at` must check for other references and delete every version |
+| Autogenerate misses generated columns, partial indexes and `NOT VALID` | Hand-written migrations; tests read `information_schema` and `pg_constraint.convalidated` |
+| `spanish` does not fold accents | Accepted; later an `unaccent` config behind an immutable wrapper |
+| Bulk GIN writes on EFS | Batched inserts in D3 and D4; the first full import can drop and rebuild the GIN index |
+| Dev disk duplicates the 2.1 GB submodule | `--expediente`; `var/objects/` ignored |
+
+#### Later (not in HIF-104)
+
+- `chunk_embedding` (`text_chunk_id` CASCADE, `model`, `dims SMALLINT`, `embedding vector(dims)`), with NK `(text_chunk_id, model)` and an HNSW index. It needs its own ADR, pgvector in three images and a model choice.
+- Upload ownership and authentication.
+- Erasure.
+- An accent-insensitive search config.
+
+#### Review record
+
+| Finding | Answer |
+|---|---|
+| B1 scope cannot ship by 13:00 | Hackathon cut is D0–D4 (D5 optional): Local and S3-via-moto storage, blob, importer, text-only parsing, Q9. Terraform, OCR, XML/HTML, archives, uploads, checker input and cleanup are D6–D11, after 13:00 |
+| B2 D4 calls an importer that does not exist | Confirmed on `dev`. D3 now owns the `index.csv` → `document`/`document_file`/`blob` importer |
+| B3 Q9 duplicates hits and leaves citation ambiguous | Q9 groups by chunk and returns `file_ids`; a test uses two documents sharing one blob; chunks are defined per blob; citations use `(parse_run_id, chunk_no)` |
+| M1 privacy premise repealed by ADR-0024 | Rebased on `dev`. Names kept (`original_name`, `Content-Disposition`); XML redaction and `redacted_fields` dropped; open question closed as "names allowed"; content-addressed keys kept for dedupe and traversal reasons. The stale `document.py` docstring is noted for a separate issue |
+| M2 ZIP sniff expands xlsx, kmz, docx and odt | Sniffer inspects root entries; OOXML, ODF and KMZ get their own types (added to the CHECK), stored whole with an `unsupported` parse |
+| M3 RAR handling breaks on real files | Replaced per-member `bsdtar -xOf` with one libarchive pass: directories by entry type, no name patterns, linear cost |
+| M4 archive member identity unstable | Members keyed on `(parent_file_id, member_name_sha256)` of raw bytes; `path` built from that hash; `member_no` removed; NFC display name; `extracted_by_`/`retired_by_parse_run_id` with an upsert-and-retire rule |
+| M5 lease has no fencing or heartbeat | `attempts` is the fencing token on claim, renewal and the final write; 10-min lease renewed every 20 pages; at most 3 attempts |
+| M6 same-version re-parse rewrites chunk ids | `ok` and `partial` runs are immutable; only failed or expired runs retry, and they have no rows; citations use `(parse_run_id, chunk_no)` |
+| M7 blob CHECK before backfill | Added `NOT VALID` in D2, validated in D11 after D3 has run everywhere |
+| M8 nothing ties checker input to its file | `checker_run_input` stores `document_file_id`, `blob_id` and `parse_run_id`, with composite FKs to `document_file (id, blob_id)` and `parse_run (id, blob_id)`. Correction: S6 has no migration on `dev` yet, so the columns are NOT NULL unless S6 lands first |
+| M9 API image will not build | API Dockerfile copies `packages/documents`; workspace, uv sources, ruff `src` and import-linter roots updated in D1 |
+| M10 synchronous, unauthenticated upload completion | Completion is async (202, then the worker hashes); D9 waits for authentication and rate limiting; no public upload endpoint before then |
+| M11 300 dpi OCR on plans | `-scale-to 4000`; pages larger than A3 are `skipped-large`; OCR cap counted per root blob |
+| m1 ADR number | ADR-0027, assigned by the coordinator |
+| m2 derived bucket and key | `bucket` dropped (environment config); `key` kept with UNIQUE `key` |
+| m3 versioning vs staging lifecycle | Noncurrent `staging/` versions expire after 1 day |
+| m4 silent tool upgrades | `TOOL_VERSIONS` test against the image |
+| m5 `is_current` to a newer `partial` | `ok` preferred; `partial` current only when no `ok` run exists |
+| m6 text blob outside the transaction; index order | Stated in Notes: orphan is harmless; clear old, then set new |
+| m7 sniffer too narrow; XML encoding | BOM, whitespace and `<!DOCTYPE html>` handled; XML parser honours the declaration |
+| m8 wider litter | Only OS litter is skipped; other files are stored as octet-stream with `unsupported` |
+| m9 bsdtar locale | `LANG=C.UTF-8` pinned in the worker image and CI |
+| m10 `object-store` rename | Not renamed; uploads use `object-store`; only `archive` is added |
+| m11 database size, GIN on EFS | Batched inserts; optional GIN rebuild on the first import |
+| m12 base branch | Rewritten against `origin/dev` facts (ADR-0024, migrations 0001–0006, no S6, `object-store` unused) |
+
 ### 5.7 evaluation: ICSARA, pronouncements, Adenda, PAS (`evaluation.py`)
 
 Only what the documents state. Every reading that needed an annotator's judgement is in 5.9.

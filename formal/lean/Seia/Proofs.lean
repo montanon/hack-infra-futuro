@@ -102,7 +102,7 @@ which the proponent or a third party may bring, and the reclamación's decision,
 instrument assigns (below). -/
 def multiActorEvents : List Event :=
   [.fileReclamacion, .rejectReclamacion, .upholdReclamacionModifying, .upholdReclamacionReversing,
-   .sueInTribunal, .appealInterlocutory, .fileCasacion]
+   .sueInTribunal, .appealInterlocutory, .fileCasacion, .requestRevision]
 
 theorem one_actor_per_event :
     (Event.all.filter fun e =>
@@ -217,16 +217,78 @@ theorem clock_stops_only_by_the_sea :
   decide +kernel
 
 /-- The rows resting on inferred facts: the compliance-programme and court routes in, who
-records that an early termination is firm, who publishes the monthly DIA list, and what
-follows an annulment or a quashed sentence. -/
+records that an early termination is firm, who publishes the monthly DIA list, what follows
+an annulment or a quashed sentence, and in phase 5 the provisional suspension and its end,
+the return to execution after a sanction, and what follows a rejected compliance programme or
+a consulta the Tribunal does not approve. -/
 theorem inferred_rows :
     ((table.filter (·.inferred)).map (·.event)).eraseDups =
       [.complianceProgrammeSendsIn, .courtOrdersEntry, .terminationFirm, .publishDiaList,
        .becomesFirm, .supremeCourtRejectsCasacion, .reopenAfterAnnulment,
-       .supremeCourtUpholdsCasacion] ∧
-    (table.filter (·.inferred)).length = 25 ∧
+       .supremeCourtUpholdsCasacion, .orderProvisionalSuspension, .liftProvisionalSuspension,
+       .rejectComplianceProgramme, .consultaRejects, .payFineWithDiscount,
+       .tribunalUpholdsSanction, .tribunalAnnulsSanction] ∧
+    (table.filter (·.inferred)).length = 34 ∧
     -- in phases 3-4, only rows out of the court states are inferred
     (phase3 ++ phase4).all (fun t => !t.inferred || needsInferredRows.contains t.source) = true := by
   decide +kernel
+
+/-- Revisión is enabled only while the RCA is being executed (Ley 19.300 art. 25 quinquies),
+needs its grounds, and the revisión state is entered only that way. -/
+theorem revision_only_while_executing :
+    table.all (fun t => t.event != .requestRevision ||
+      (t.source == .executing && t.guards.contains "revision_grounds")) = true ∧
+    table.all (fun t => t.target != .revisionUnderway || t.event == .requestRevision) = true ∧
+    -- not vacuous
+    (step table .executing .requestRevision .sea ["revision_grounds"]).isSome = true := by decide +kernel
+
+/-- Caducidad: the SEA declares it only after the SMA has verified the lapse or required it for
+grave, repeated infringements (Ley 19.300 art. 25 ter; RSEIA art. 73; LOSMA art. 3 l). -/
+theorem caducidad_needs_the_sma_then_the_sea :
+    table.all (fun t => t.target != .rcaLapsed ||
+      (t.source == .lapseVerified && t.event == .declareLapse && t.actor == .sea)) = true ∧
+    table.all (fun t => t.target != .lapseVerified ||
+      (t.event == .requireLapseDeclaration && t.actor == .sma &&
+        (t.guards.contains "five_anos_without_execution" ||
+         t.guards.contains "grave_repeated_infringements"))) = true ∧
+    -- and once execution has started, only infringements can end in caducidad
+    table.all (fun t => t.source != .executing || t.target != .lapseVerified ||
+      t.guards.contains "grave_repeated_infringements") = true ∧
+    -- not vacuous: a firm RCA can lapse
+    (reach table 4 [.rcaFirmFavourable]).contains .rcaLapsed = true := by decide +kernel
+
+/-- Actor authorisation, phase 5: the SMA inspects, charges, sanctions and requires caducidad;
+the SEA declares it and decides a revisión; only the Tribunal rules on consultas and claims;
+the proponent reports execution, files a programme and claims. Closure and revocation need a
+grave or gravísima infringement (LOSMA art. 39). -/
+theorem actors_phase_5 :
+    let by_ (a : Actor) (es : List Event) (t : Transition) := !es.contains t.event || t.actor == a
+    phase5.all (fun t =>
+      by_ .sma [.requireLapseDeclaration, .inspect, .orderProvisionalSuspension,
+        .liftProvisionalSuspension, .formulateCharges, .approveComplianceProgramme,
+        .rejectComplianceProgramme, .declareProgrammeMet, .declareProgrammeBreached,
+        .imposeWarningOrFine, .orderClosure, .revokeRca] t &&
+      by_ .sea [.declareLapse, .decideRevision] t &&
+      by_ .court [.consultaApproves, .consultaRejects, .tribunalUpholdsSanction,
+        .tribunalAnnulsSanction] t &&
+      by_ .titular [.reportExecutionStart, .fileComplianceProgramme, .claimAgainstSma,
+        .payFineWithDiscount] t &&
+      (![Event.orderClosure, .revokeRca].contains t.event ||
+        t.guards.contains "class_grave_or_gravisima") &&
+      (t.event != .requestRevision || t.actor != .citizen ||
+        t.guards.contains "actor_directly_affected")) = true ∧
+    -- a revoked RCA only through the Tribunal's consulta
+    table.all (fun t => t.target != .rcaRevoked ||
+      (t.source == .revocationInConsulta && t.actor == .court)) = true := by decide +kernel
+
+/-- Progress, phase 5: every open state has a certain way out, except a provisional suspension
+and a sanction before the Tribunal, whose outcomes the corpus does not state (their rows are
+inferred); with the inferred rows, every one has a way out. -/
+theorem progress_phase_5 :
+    (State.all.filter (fun s => s.phase == 5 && !s.terminal &&
+      !certain.any (fun t => t.source == s && t.target != s))) =
+      [.provisionallySuspended, .sanctionChallenged] ∧
+    (State.all.filter (fun s => s.phase == 5 && !s.terminal)).all
+      (fun s => table.any (fun t => t.source == s && t.target != s)) = true := by decide +kernel
 
 end Seia
