@@ -24,7 +24,7 @@ variable "apps" {
   type        = map(object({ priority = number, subdomain = string }))
   default = {
     platform = { priority = 10, subdomain = "" }
-    citizen  = { priority = 20, subdomain = "ciudadania" }
+    # citizen  = { priority = 20, subdomain = "ciudadania" } # parked (ADR-0022): move archive/citizen back to apps/citizen, uncomment, deploy
   }
 
   validation {
@@ -102,13 +102,13 @@ variable "db_memory" {
 }
 
 variable "api_port" {
-  description = "Container port of every backend. HIF-6: apps/<app>/api/Dockerfile (uvicorn)."
+  description = "Container port of every backend. HIF-6: apps/platform/api/Dockerfile (uvicorn)."
   type        = number
   default     = 8000
 }
 
 variable "web_port" {
-  description = "Container port of every frontend. HIF-6: apps/<app>/web/Dockerfile (nginx-unprivileged)."
+  description = "Container port of every frontend. HIF-6: apps/platform/web/Dockerfile (nginx-unprivileged)."
   type        = number
   default     = 8080
 }
