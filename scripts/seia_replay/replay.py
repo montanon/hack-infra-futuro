@@ -11,12 +11,14 @@ import argparse
 import sys
 from collections import Counter
 from dataclasses import dataclass, field
+from datetime import date, datetime, time, timedelta
 from enum import StrEnum
 from pathlib import Path
 
 from platform_api.services.seia_fsm_gen import Actor, Event, Rejection, State, Transition, regime_fact, step
+from scripts.seia_replay.clock import OUTSIDE_CALENDAR, Deadline, deadline_after, due
 from scripts.seia_replay.doc_types import ADMITS, OPENS_INVALIDACION, NotModelled, Skip, Step, classify
-from scripts.seia_replay.manifest import Doc, read_case
+from scripts.seia_replay.manifest import SANTIAGO, Doc, read_case
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -92,6 +94,7 @@ class CaseReport:
     skips: Counter[str] = field(default_factory=Counter)  # by Skip.why
     path: list[str] = field(default_factory=list)  # states entered, in order
     steps: list[AcceptedStep] = field(default_factory=list)  # in the order taken
+    clock: Counter[str] = field(default_factory=Counter)  # clock events fired, by event
 
 
 def _events(mapping: Step, rca: Outcome, expediente: str) -> tuple[Event, ...]:
@@ -112,10 +115,54 @@ def _record(report: CaseReport, accepted: Transition, asserts: frozenset[str], d
         report.path.append(accepted.target.value)
 
 
+def _admitted(docs: list[Doc]) -> set[tuple[str, str]]:
+    """The appeal groups the SEA admitted: a reclamación admitted, or an invalidación opened."""
+    return {
+        (d.part, d.group)
+        for d in docs
+        if d.part == "recursos" and (ADMITS.match(d.doc_type) or OPENS_INVALIDACION.match(d.doc_type))
+    }
+
+
+def _note_deadline(report: CaseReport, pending: list[Deadline], accepted: Transition, day: date, kind: str) -> None:
+    """Note the period an accepted step starts, or report one the holiday calendar cannot count."""
+    started = deadline_after(accepted, day, kind)
+    if started == OUTSIDE_CALENDAR:
+        report.skips[OUTSIDE_CALENDAR] += 1
+    elif isinstance(started, Deadline):
+        pending.append(started)
+
+
+def _fire(
+    report: CaseReport, state: State, base: frozenset[str], deadline: Deadline, open_participation: Counter[str]
+) -> State:
+    """Fire one lapsed clock event, the day after its last día. If the case has moved on (a reclamación
+    was filed, the ICE is out), the period no longer applies and nothing is reported."""
+    day = deadline.last_day + timedelta(days=1)
+    if deadline.closes_pac and open_participation["pac"]:
+        open_participation["pac"] -= 1  # the PAC ends with its period, whatever the kernel says
+    facts = frozenset(base | {deadline.fact, regime_fact(day)})
+    result = step(state, deadline.event, Actor.CLOCK, facts)
+    if not isinstance(result, Transition):
+        return state
+    report.clock[deadline.event.value] += 1
+    doc = Doc(
+        "clock",
+        deadline.event.value,
+        "clock",
+        report.clock.total(),
+        f"clock: {deadline.event.value}",
+        datetime.combine(day, time(), SANTIAGO),
+    )
+    _record(report, result, frozenset(), doc, facts)
+    return result.target
+
+
 def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.UNRECORDED) -> CaseReport:
     """Fire each document's event in date order, from a case about to be filed.
 
     Each step is judged under the law in force on its document's date (ADR-0033).
+    Between documents, the clock events whose period has lapsed fire in date order (`clock`).
     A document's asserted facts hold for its own step only. Participation (PAC, PCPI) is open from
     the document that opens it to the one that closes it, as the record shows, even when the kernel
     rejected either: the guard `participation_closed` then reflects the record, not a gap.
@@ -124,12 +171,12 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
     state = State.TO_BE_FILED
     base = frozenset({"is_dia" if kind == "dia" else "is_eia"})
     open_participation: Counter[str] = Counter()
-    admitted = {
-        (d.part, d.group)
-        for d in docs
-        if d.part == "recursos" and (ADMITS.match(d.doc_type) or OPENS_INVALIDACION.match(d.doc_type))
-    }
+    admitted = _admitted(docs)
+    pending: list[Deadline] = []
+
     for n, doc in enumerate(docs, start=1):
+        for deadline in due(pending, doc.date.date()):
+            state = _fire(report, state, base, deadline, open_participation)
         mapping = classify(doc, kind)
         if isinstance(mapping, Skip):
             report.skipped += 1
@@ -159,6 +206,9 @@ def replay(expediente: str, docs: list[Doc], kind: str, rca: Outcome = Outcome.U
             continue
         _record(report, accepted, asserts, doc, facts)
         state = accepted.target
+        _note_deadline(report, pending, accepted, doc.date.date(), kind)
+    for deadline in due(pending, docs[-1].date.date() if docs else date.min):
+        state = _fire(report, state, base, deadline, open_participation)
     report.final_state = state
     return report
 

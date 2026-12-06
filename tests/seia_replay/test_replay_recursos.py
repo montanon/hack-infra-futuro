@@ -22,7 +22,7 @@ def _replay(tmp_path: Path, appeals: list[str]) -> CaseReport:
     return replay("100", read_case(data, "100"), kind="dia", rca=Outcome.FAVOURABLE)
 
 
-def test_an_invalidacion_the_sea_opened_is_replayed_and_leaves_the_rca_in_force(tmp_path: Path) -> None:
+def test_an_invalidacion_the_sea_opened_is_replayed_and_does_not_stop_the_rca_becoming_firm(tmp_path: Path) -> None:
     report = _replay(
         tmp_path,
         [
@@ -34,7 +34,7 @@ def test_an_invalidacion_the_sea_opened_is_replayed_and_leaves_the_rca_in_force(
         ],
     )
     assert report.rejections == []
-    assert report.final_state is State.RCA_FAVOURABLE
+    assert report.final_state is State.RCA_FIRM_FAVOURABLE  # invalidación does not suspend (art. 57)
 
 
 def test_an_invalidacion_the_sea_never_opened_lacks_standing_and_its_period(tmp_path: Path) -> None:
@@ -56,4 +56,4 @@ def test_a_reposicion_lacks_its_period_and_its_rejection_is_still_replayed(tmp_p
     [rejection] = report.rejections
     assert rejection.doc_type == "Recurso de Reposición"
     assert "within_reposicion_period" in rejection.reason
-    assert report.final_state is State.RCA_FAVOURABLE
+    assert report.final_state is State.RCA_FIRM_FAVOURABLE  # nor does reposición
