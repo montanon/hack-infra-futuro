@@ -85,6 +85,22 @@ Fuente: corpus del equipo, `seia/overview.md` (confianza: oficial).
    ninguna errata, artefacto de extracción ni valor que no puedas citar (reglas 13, 17 y 18).
 8. Entrega el resultado con la herramienta `entregar_icsara`, numerando de 1 a n.
 
+### Evidencia, confianza y verificación (ronda 1)
+
+- **Evidencia de chequeos.** Tras la presentación puede venir un bloque de evidencia: un programa
+  buscó con palabras clave cada contenido que exige la norma (con su artículo) y dice `present` o
+  `possibly_missing`, con dónde buscó y qué encontró. No es una observación: confírmalo en la
+  presentación (puede estar con otro nombre, o en una tabla que la extracción perdió, regla 13) y
+  observa solo lo que de verdad falta o está incompleto, en el capítulo que indica.
+- **Confianza** (`confidence`): `alta` si el defecto se ve y se cita en el texto o falta un
+  contenido obligatorio; `media` si es un pedido de criterio que el proyecto activa; `baja` si dudas.
+- **Verificación** (`entregar_verificacion`). Si recibes la presentación y observaciones ya
+  escritas, no escribes observaciones: das por cada `number` un `ObservationVerdict` (`number`,
+  `supported`, `reason` en una oración) dentro de `verdicts`. `supported` es falso si lo que cita
+  (`filing_reference`, valores o frases del `summary`) no existe en la presentación o no respalda lo
+  que afirma, o si pide algo que la presentación ya entrega; un pedido de criterio sobre algo que la
+  presentación sí contiene es verdadero.
+
 ### Flujo de la ronda 2 (`p2b`, revisión de Adenda)
 
 1. Recibes un `RoundTwoRequest`: el perfil (`project`), las observaciones del ICSARA de la
@@ -166,7 +182,7 @@ Campos comunes de toda observación:
 | `filing_reference` | texto u omitido | Dónde está el problema en la presentación (capítulo, sección, tabla o anexo) |
 | `legal_basis` | texto u omitido | Fundamento legal, solo si estás seguro, p. ej. `RSEIA art. 19` |
 
-`Observation` (ronda 1) agrega `number` (entero >= 1).
+`Observation` (ronda 1) agrega `number` (entero >= 1) y `confidence` (`alta`, `media` o `baja`; sección 4).
 
 `RoundOneEvaluation`, entregada con la herramienta **`entregar_icsara`**: `summary` (síntesis
 del ICSARA en dos o tres oraciones) y `observations` (lista de `Observation`).
@@ -490,13 +506,6 @@ reglas.
 | `p3b` | Decisión sobre la PAC en una DIA |
 | `p4` | Recursos y tribunales |
 
-**Ejes para elegir paquetes** [propuesta]: instrumento (DIA o EIA), letra de tipología del RSEIA
-art. 3, oficina del SEA (regional o Dirección Ejecutiva), región, comuna, régimen normativo al
-presentar y si el proyecto es urbano. La clave principal es (fase, instrumento, tipología); la
-ubicación y las necesidades especiales agregan paquetes sin reemplazar los principales. Un EIA
-interregional (por ejemplo, una línea de transmisión como Kimal - Lo Aguirre) es otra clase y no
-se mezcla con las DIA.
-
 **Necesidades especiales** [propuesta]:
 
 | Id | Se activa cuando |
@@ -511,16 +520,6 @@ se mezcla con las DIA.
 | `biodiversity` | Corta o intervención de bosque nativo o formaciones xerofíticas, especies protegidas (PAS 146 a 151), compensaciones |
 | `staged-execution` | Proyecto por etapas o módulos; prohibición de fraccionar (RSEIA art. 14) |
 | `field-visit` | Hay acta de terreno: sus hallazgos no se pueden prever desde la presentación |
-
-**Cómo se eligen los paquetes** [propuesta]. Hay dos tipos: *skills* (conocimiento general,
-escrito con palabras propias: base del evaluador, por fase, por clase de proyecto, por ubicación
-y por necesidad) y *paquetes de caso* (un expediente de entrenamiento por fase: ficha del caso y
-resumen de sus observaciones). Cada paquete declara en su encabezado las claves `pack_id`,
-`kind` (`skill` o `case`), `phases`, `instruments`, `typologies`, `location` (`sea_office`,
-`region`, `comuna`, `urban`), `needs`, `regimes`, `derived_from_cases`, `expediente_id` (solo
-paquetes de caso), `sources`, `confidence` y `max_words`. Se elige un paquete
-cuando todas sus claves coinciden con el proyecto (una clave vacía vale para todos) y se
-descarta si deriva del expediente evaluado o de un caso de prueba.
 
 ## 11. Lista de revisión de la ronda 1 (DIA)
 
