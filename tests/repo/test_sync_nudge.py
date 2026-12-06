@@ -215,3 +215,12 @@ def test_hook_timeout_covers_the_run_budget() -> None:
     settings = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
     hooks = [h for g in settings["hooks"]["SessionStart"] for h in g["hooks"] if "sync_nudge.py" in h["command"]]
     assert hooks and hooks[0]["timeout"] > nudge.BUDGET > nudge.FETCH_TIMEOUT
+
+
+def test_a_late_caller_still_gets_a_budget(clone: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The budget belongs to a run, not to the import: a caller that arrives long after the module was
+    loaded (a long test suite, a long-lived process) must still get answers from git."""
+    real = nudge.time.monotonic
+    monkeypatch.setattr(nudge.time, "monotonic", lambda: real() + 10 * nudge.BUDGET)
+    _git(clone, "switch", "-q", "-c", "feat/x", "origin/seba")
+    assert nudge.nudges(str(clone)) == []
