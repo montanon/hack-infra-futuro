@@ -1,6 +1,6 @@
 # Anatomy of an e-SEIA expediente: document index, Plazos, PAC tab, ICSARA
 - Sources: https://seia.sea.gob.cl/expediente/expedientesEvaluacion.php?modo=ficha&id_expediente=2161802015, https://seia.sea.gob.cl/expediente/newPlazos.php?modo=ficha&id_expediente=2161802015, https://seia.sea.gob.cl/archivos/2024/06/03/a3c_1717472866_DFE4ECFC-ED94-4467-BB66-5E396EEE24D2.pdf (ICSARA), https://firma.sea.gob.cl/publicaciones/2024/12/17/1734398125_2163899797 (ICSARA complementario), https://seia.sea.gob.cl/documentos/documento.php?idDocumento=2161802019 (DIA form), https://infofirma.sea.gob.cl/DocumentosSEA/getXmlFile?docId=2024/04/11/9b0b-9401-4843-b194-9a297aa4f986 (DIA form XML)
-- Last verified: 2026-12-05
+- Last verified: 2026-12-06
 - Confidence: second-hand
 
 What an expediente looks like from the inside, read in a browser on 2026-12-05 from the
@@ -140,3 +140,27 @@ answer to a citizen must be self-contained.
 The PDFs are text PDFs (`pdftotext -layout` works; a few drawing errors are harmless).
 Downloaded copies stay out of the public repo; store them in the private data submodule
 (ADR-0014).
+
+## Extracting text from the chapter PDFs (measured 2026-12-06, HIF-36)
+
+Verified by running `scripts/dia_text_extract.py` on ST5's filed DIA (the ten PDFs of
+document row 002 in the private corpus):
+
+- **The DIA is filed as one PDF per chapter**, not one file: 8 chapter PDFs plus the
+  "inicio de ejecución" letter and the annex index — 488 pages, about 36 MB in all.
+- **Size once extracted:** ~1.45 M characters, ~148 k words, i.e. roughly 200k-360k
+  tokens depending on the estimator — more than a 128k-token context window, so
+  extraction must be per chapter/section, never the whole DIA at once.
+- **`pdftotext -layout` extracts all 488 pages in ~1.7 s** on a laptop; every page of
+  the DIA body carries an embedded text layer (zero scan-only pages).
+- **Headings are numbered** `x.y` / `x.y.z` inside each chapter, so regex splitting
+  works — but each heading also appears in the chapter's table of contents (dot
+  leaders, sometimes wrapped across two lines) and chapter 10 numbers with a trailing
+  dot (`10.1.`). Chapter 3 uses unnumbered uppercase headings, so numbering-based
+  splitting degrades there to one block. Annexes ship as ZIPs (ST5: one annex ZIP is
+  162 MB) and were not downloaded; they are the most likely source of scanned pages.
+- **Scans happen in filings, not in the DIA body:** the invalidation filing of case
+  2143763121 (57 pp) has one fully image-only page; `pdftotext` returns it empty and
+  `tesseract -l spa` (tessdata_fast, 2.3 MB download) OCRs it cleanly in seconds at
+  200 dpi. `tesseract` ships without Spanish data on a stock install: `spa` must be
+  added first.
