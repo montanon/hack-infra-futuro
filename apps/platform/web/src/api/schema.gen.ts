@@ -407,7 +407,13 @@ export interface paths {
      */
     get: operations["listProjectsNear"];
     put?: never;
-    post?: never;
+    /**
+     * Register Project
+     * @description Register a project on the platform (HIF-40): a live case at the kernel's start, IDEA. The titular then
+     *     moves it only through kernel steps (``assess_listed``, then ``file_dia`` or ``file_eia``) and uploads the
+     *     DIA or EIA to the case. A retry with the same key returns the same project.
+     */
+    post: operations["registerProject"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1336,6 +1342,43 @@ export interface components {
        * @description The regions of those comunas, by code.
        */
       regions: components["schemas"]["RegionOut"][];
+    };
+    /** ProjectRegistrationIn */
+    ProjectRegistrationIn: {
+      /**
+       * Idempotency Key
+       * @description A retry with the same key returns the same project.
+       */
+      idempotency_key: string;
+      /**
+       * Instrument
+       * @description The instrument the titular will file.
+       * @enum {string}
+       */
+      instrument: "DIA" | "EIA";
+      /**
+       * Name
+       * @description The project's name, as the titular gives it.
+       */
+      name: string;
+    };
+    /** ProjectRegistrationOut */
+    ProjectRegistrationOut: {
+      /** Case Id */
+      case_id: number;
+      /** Expediente Id */
+      expediente_id: number;
+      /**
+       * Instrument
+       * @description DIA or EIA, as registered (a retry returns the first registration's).
+       */
+      instrument: string;
+      /** Name */
+      name: string;
+      /** Project Id */
+      project_id: number;
+      /** @description The case's kernel state: IDEA, until the titular moves it. */
+      state: components["schemas"]["State"];
     };
     /** ReadAllOut */
     ReadAllOut: {
@@ -2623,6 +2666,60 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
+      };
+    };
+  };
+  registerProject: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ProjectRegistrationIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProjectRegistrationOut"];
+        };
+      };
+      /** @description No valid Cognito access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Only the titular (or a dev session) registers a project */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Authentication is not configured, or Cognito is unreachable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };
