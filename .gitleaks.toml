@@ -1,10 +1,5 @@
 # Default gitleaks rules plus an allowlist for files that are safe by construction.
 [extend]
-# Browser storage keys ("hif.<area>.<name>.v1", e.g. DISPOSITIONS_KEY in features/precedents) are names, not
-# secrets; generic-api-key flags them because of the KEY suffix.
-regexes = [
-  '''^hif(\.[a-z0-9_-]+)+$''',
-]
 useDefault = true
 
 [allowlist]
@@ -13,9 +8,4 @@ paths = [
   '''(^|/)package-lock\.json$''',
   '''uv\.lock''',
   '''\.env\.sample''',
-]
-# Browser storage keys ("hif.<area>.<name>.v1", e.g. DISPOSITIONS_KEY in features/precedents) are names, not
-# secrets; generic-api-key flags them because of their KEY suffix.
-regexes = [
-  '''^hif(\.[a-z0-9_-]+)+$''',
 ]
