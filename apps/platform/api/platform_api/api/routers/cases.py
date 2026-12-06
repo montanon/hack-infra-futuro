@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from platform_api.api.auth import CallerDep
-from platform_api.api.deps import UNAUTHENTICATED, DbDep, ReadDep
+from platform_api.api.deps import UNAUTHENTICATED, CaseId, DbDep, ReadDep
 from platform_api.api.routers.participation import utc_now
 from platform_api.api.schemas import (
     CaseEventIn,
@@ -92,7 +92,7 @@ def list_cases(
 
 
 @router.get("/cases/{case_id}", operation_id="getCase", responses={404: {"description": "No such case"}})
-def get_case(case_id: int, session: ReadDep, actor: Actor | None = None) -> CaseOut:
+def get_case(case_id: CaseId, session: ReadDep, actor: Actor | None = None) -> CaseOut:
     """The case's state, its history, and the events ``actor`` may fire now (for the role switcher)."""
     try:
         return _case_out(session, case_id, actor)
@@ -125,7 +125,7 @@ def _not_your_role(actor: Actor) -> str:
         },
     },
 )
-def apply_case_event(case_id: int, payload: CaseEventIn, db: DbDep, caller: CallerDep) -> CaseOut | JSONResponse:
+def apply_case_event(case_id: CaseId, payload: CaseEventIn, db: DbDep, caller: CallerDep) -> CaseOut | JSONResponse:
     """Take one kernel step on the case; a retry with the same idempotency key returns the first
     outcome. A system-only actor (the clock) fails validation (422). The actor must be one the caller's
     role group allows (403 otherwise; judge review J-08)."""
