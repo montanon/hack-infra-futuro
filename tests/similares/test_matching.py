@@ -252,6 +252,43 @@ def test_a_query_in_a_dense_area_returns_the_nearest_candidates_first(
     assert coverage.considered == 5
 
 
+def test_an_expediente_subject_never_scores_the_distance_bands(
+    session: Session, make_project: Callable[..., Expediente]
+) -> None:
+    """HIF-170 review: bands are for query subjects only. An expediente subject keeps the textual
+    geography it always had — a different comuna 5 km away scores the region at most, never proximity."""
+    subject_row = make_project(letra_tipologia="e.1", comunas="Pudahuel", lon=-70.0, lat=-30.0)
+    same_region = make_project(
+        letra_tipologia="e.1",
+        comunas="Lampa",
+        via="EIA",
+        estado="Rechazado",
+        fecha_presentacion=date(2015, 1, 1),
+        inversion_us=Decimal(900000000),
+        lon=-70.05,
+        lat=-30.0,
+    )  # ~5 km away, another comuna, same region
+    other_region = make_project(
+        letra_tipologia="e.1",
+        comunas="Taltal",
+        region="II",
+        via="EIA",
+        estado="Rechazado",
+        fecha_presentacion=date(2015, 1, 1),
+        inversion_us=Decimal(900000000),
+        lon=-70.05,
+        lat=-30.0,
+    )  # ~5 km away, another comuna and another region
+    subject = subject_from_expediente(session, str(subject_row.seia_id))
+    near_scored = score_candidate(subject, same_region)
+    assert near_scored.score == weights.TIPOLOGY_EXACT + weights.SAME_REGION
+    assert "misma región" in near_scored.reasons
+    far_scored = score_candidate(subject, other_region)
+    assert far_scored.score == weights.TIPOLOGY_EXACT
+    for scored in (near_scored, far_scored):
+        assert all("km" not in reason for reason in scored.reasons)
+
+
 def test_a_query_coverage_never_claims_geography_the_subject_lacks(
     session: Session, make_project: Callable[..., Expediente]
 ) -> None:
