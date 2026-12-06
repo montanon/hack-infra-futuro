@@ -222,7 +222,7 @@ Pitch.data.notes = {
         "¿Qué sigue? Llevarlo a todo el SEIA. La espera cuesta casi tres mil millones al año y dos de cada tres días el proyecto está suspendido. Si bajamos un trece por ciento esos días, Chile ahorra unos doscientos sesenta millones."
       ],
       "copy_es": {
-        "subtitle_es": "Ahorro anual si baja un 13% el tiempo muerto (Escenario pesimista)",
+        "subtitle_es": "Ahorro anual si baja un 13% el tiempo muerto",
         "tag_es": "cálculo propio",
         "formula_es": "Ahorro anual ≈ C × σ × q",
         "legend_es": [

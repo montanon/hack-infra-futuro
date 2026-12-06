@@ -1,12 +1,12 @@
 /* Scene: how much more efficient. One scenario (q = 13 %): the big green circle with its annual figure,
-   and below it, small, the formula Ahorro anual ≈ C × σ × q with its inputs and a legend (sources.md
+   and on the left the formula Ahorro anual ≈ C × σ × q with its inputs and a legend (sources.md
    M1-M6). Results are computed here from content/savings.js (rounded DOWN to tens, never up) and
    labelled "cálculo propio". */
 (function () {
   "use strict";
   var U = Pitch.util;
   var N = Pitch.data.notes.scenes.savings, C = N.copy_es, S = Pitch.data.savings;
-  var LEN = 6000, R = 210, CX = 960;
+  var LEN = 6000, R = 210, CX = 1400;
 
   function floorTo(v) { return Math.floor(v / S.roundDownTo + 1e-9) * S.roundDownTo; }
   Pitch.savingsModel = function () {
@@ -29,11 +29,14 @@
       var dot = U.el("div", { class: "sv2-dot top", style: "width:" + 2 * R + "px;height:" + 2 * R + "px;left:" + (330 - R) + "px;top:0" }, col);
       var v = U.el("div", { class: "big green sv2-v", style: "top:" + (2 * R + 20) + "px" }, col);
       U.el("div", { class: "sv2-y", text: C.per_year_es, style: "top:" + (2 * R + 126) + "px" }, col);
-      U.el("div", { class: "sv2-l", text: sc.label_es.charAt(0).toUpperCase() + sc.label_es.slice(1), style: "left:-200px;right:-200px;top:" + (2 * R + 166) + "px" }, col);
+      U.el("div", { class: "sv2-l", text: sc.label_es.charAt(0).toUpperCase() + sc.label_es.slice(1), style: "left:-100px;right:-100px;top:" + (2 * R + 166) + "px" }, col);
 
       var calc = U.el("div", { class: "sv2-calc", style: "opacity:0" }, root);
-      U.el("div", { class: "sv2-f", text: C.formula_es + " = US$ " + U.int(M.C) + " M × " + U.dec(M.sigma, 2) + " × " + U.int(sc.q * 100) + " % ≈ US$ " + U.int(n) + " M" }, calc);
-      U.el("div", { class: "sv2-leg", text: C.legend_es.map(function (l) { return l.sym + ": " + l.label + " (" + l.src + ")"; }).join(" · ") }, calc);
+      [C.formula_es, "= US$ " + U.int(M.C) + " M × " + U.dec(M.sigma, 2) + " × " + U.int(sc.q * 100) + " %", "≈ US$ " + U.int(n) + " M"].forEach(function (t, k) {
+        U.el("div", { class: "sv2-f" + (k === 2 ? " green" : ""), text: t }, calc);
+      });
+      var leg = U.el("div", { class: "sv2-leg" }, calc);
+      C.legend_es.forEach(function (l) { U.el("div", { text: l.sym + ": " + l.label + " (" + l.src + ")" }, leg); });
       var foot = U.el("div", { class: "note", style: "left:110px;right:110px;bottom:34px;opacity:0", text: C.foot_es }, root);
 
       var tl = Pitch.timeline({ lengthMs: LEN });

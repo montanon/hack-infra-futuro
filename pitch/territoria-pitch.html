@@ -509,9 +509,10 @@ body.idle #chrome .chrome-brand { opacity: .5; }
 .sv2-v { left: 0; right: 0; text-align: center; font-size: 96px; white-space: nowrap; }
 .sv2-y { left: 0; right: 0; text-align: center; font-size: 26px; color: var(--c-muted); }
 .sv2-l { left: 40px; right: 40px; text-align: center; font-size: 28px; font-weight: var(--weight-bold); line-height: 1.25; }
-.sv2-calc { left: 110px; right: 110px; top: 870px; text-align: center; color: var(--c-muted); }
-.sv2-f { font-family: var(--font-mono); font-size: 24px; color: var(--c-fg); }
-.sv2-leg { margin-top: 8px; font-size: 18px; }
+.sv2-calc { left: 110px; width: 860px; top: 290px; color: var(--c-muted); }
+.sv2-f { font-family: var(--font-mono); font-size: 44px; line-height: 1.35; color: var(--c-fg); white-space: nowrap; }
+.sv2-f.green { color: var(--c-green); font-weight: var(--weight-bold); }
+.sv2-leg { margin-top: 32px; font-size: var(--text-xs); line-height: 1.4; }
 /* Placeholder slide: still being designed */
 .todo-card { left: 110px; right: 110px; top: 250px; height: 560px; border: 3px dashed var(--c-line); border-radius: 24px; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 18px; text-align: center; color: var(--c-muted); }
@@ -1202,7 +1203,7 @@ Pitch.data.notes = {
         "¿Qué sigue? Llevarlo a todo el SEIA. La espera cuesta casi tres mil millones al año y dos de cada tres días el proyecto está suspendido. Si bajamos un trece por ciento esos días, Chile ahorra unos doscientos sesenta millones."
       ],
       "copy_es": {
-        "subtitle_es": "Ahorro anual si baja un 13% el tiempo muerto (Escenario pesimista)",
+        "subtitle_es": "Ahorro anual si baja un 13% el tiempo muerto",
         "tag_es": "cálculo propio",
         "formula_es": "Ahorro anual ≈ C × σ × q",
         "legend_es": [
@@ -2507,14 +2508,14 @@ Pitch.demos = {"version": 1, "scenes": []};
 </script>
 <script>/* scenes/s06-savings.js */
 /* Scene: how much more efficient. One scenario (q = 13 %): the big green circle with its annual figure,
-   and below it, small, the formula Ahorro anual ≈ C × σ × q with its inputs and a legend (sources.md
+   and on the left the formula Ahorro anual ≈ C × σ × q with its inputs and a legend (sources.md
    M1-M6). Results are computed here from content/savings.js (rounded DOWN to tens, never up) and
    labelled "cálculo propio". */
 (function () {
   "use strict";
   var U = Pitch.util;
   var N = Pitch.data.notes.scenes.savings, C = N.copy_es, S = Pitch.data.savings;
-  var LEN = 6000, R = 210, CX = 960;
+  var LEN = 6000, R = 210, CX = 1400;
 
   function floorTo(v) { return Math.floor(v / S.roundDownTo + 1e-9) * S.roundDownTo; }
   Pitch.savingsModel = function () {
@@ -2537,11 +2538,14 @@ Pitch.demos = {"version": 1, "scenes": []};
       var dot = U.el("div", { class: "sv2-dot top", style: "width:" + 2 * R + "px;height:" + 2 * R + "px;left:" + (330 - R) + "px;top:0" }, col);
       var v = U.el("div", { class: "big green sv2-v", style: "top:" + (2 * R + 20) + "px" }, col);
       U.el("div", { class: "sv2-y", text: C.per_year_es, style: "top:" + (2 * R + 126) + "px" }, col);
-      U.el("div", { class: "sv2-l", text: sc.label_es.charAt(0).toUpperCase() + sc.label_es.slice(1), style: "left:-200px;right:-200px;top:" + (2 * R + 166) + "px" }, col);
+      U.el("div", { class: "sv2-l", text: sc.label_es.charAt(0).toUpperCase() + sc.label_es.slice(1), style: "left:-100px;right:-100px;top:" + (2 * R + 166) + "px" }, col);
 
       var calc = U.el("div", { class: "sv2-calc", style: "opacity:0" }, root);
-      U.el("div", { class: "sv2-f", text: C.formula_es + " = US$ " + U.int(M.C) + " M × " + U.dec(M.sigma, 2) + " × " + U.int(sc.q * 100) + " % ≈ US$ " + U.int(n) + " M" }, calc);
-      U.el("div", { class: "sv2-leg", text: C.legend_es.map(function (l) { return l.sym + ": " + l.label + " (" + l.src + ")"; }).join(" · ") }, calc);
+      [C.formula_es, "= US$ " + U.int(M.C) + " M × " + U.dec(M.sigma, 2) + " × " + U.int(sc.q * 100) + " %", "≈ US$ " + U.int(n) + " M"].forEach(function (t, k) {
+        U.el("div", { class: "sv2-f" + (k === 2 ? " green" : ""), text: t }, calc);
+      });
+      var leg = U.el("div", { class: "sv2-leg" }, calc);
+      C.legend_es.forEach(function (l) { U.el("div", { text: l.sym + ": " + l.label + " (" + l.src + ")" }, leg); });
       var foot = U.el("div", { class: "note", style: "left:110px;right:110px;bottom:34px;opacity:0", text: C.foot_es }, root);
 
       var tl = Pitch.timeline({ lengthMs: LEN });
