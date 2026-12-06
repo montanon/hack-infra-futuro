@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { lazy } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { QueryClient } from "@hif/web/query";
 import { useToast } from "@hif/web/ui";
 
 import { App } from "./App";
@@ -52,6 +54,26 @@ describe("App", () => {
     render(<App screens={SCREENS} />);
     expect(await screen.findByText("pantalla dos")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Dos" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("starts the opened screen's data before its view has loaded, and only that screen's", () => {
+    const prefetchUno = vi.fn<(client: QueryClient) => Promise<void>>(() => Promise.resolve());
+    const prefetchDos = vi.fn<(client: QueryClient) => Promise<void>>(() => Promise.resolve());
+    // A view that never resolves: the prefetch must not wait for the screen's chunk (HIF-247).
+    const neverLoads = lazy(() => new Promise<{ default: () => null }>(() => undefined));
+    at("?screen=dos");
+    render(
+      <App
+        screens={[
+          { id: "uno", label: "Uno", view: () => <p>pantalla uno</p>, prefetch: prefetchUno },
+          { id: "dos", label: "Dos", view: neverLoads, prefetch: prefetchDos },
+        ]}
+      />
+    );
+    expect(prefetchDos).toHaveBeenCalledTimes(1);
+    // The app's own query client, where the screen's query will find the answer.
+    expect(typeof prefetchDos.mock.calls[0]?.[0].getQueryData).toBe("function");
+    expect(prefetchUno).not.toHaveBeenCalled();
   });
 
   it("falls back to the first screen for an unknown id", async () => {

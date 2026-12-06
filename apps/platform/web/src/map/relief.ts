@@ -1,6 +1,6 @@
 import type { AddLayerObject, RasterDEMSourceSpecification } from "maplibre-gl";
 
-import { MAPTERHORN_TILEJSON_URL } from "./mapStyle";
+import { mapterhornDemSource } from "./mapStyle";
 
 /**
  * Shaded and tinted relief for the Chile map (ICK-20).
@@ -102,7 +102,7 @@ export function buildReliefSpec(options: BuildReliefSpecOptions = {}): ReliefSpe
 
   return {
     hillshadeSourceId: HILLSHADE_SOURCE_ID,
-    hillshadeSource: { type: "raster-dem", url: MAPTERHORN_TILEJSON_URL },
+    hillshadeSource: mapterhornDemSource(),
     hillshadeLayer: {
       id: HILLSHADE_LAYER_ID,
       type: "hillshade",

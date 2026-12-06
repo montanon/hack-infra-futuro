@@ -2,9 +2,13 @@
 // site's (ungated screens) or a role's application (its gated screens): see shellNav.ts.
 // To add a screen: `npm run new:feature <name>`, then add one entry here (a role's screen: in its
 // file under wiring/).
+import type { QueryClient } from "@hif/web/query";
 import { lazy, type ComponentType } from "react";
 
+import { prefetchMap } from "@/features/map";
+
 import type { Role } from "./roles";
+import { MapaScreen } from "./wiring/mapa";
 import { EVALUADOR_SCREENS } from "./wiring/evaluador";
 import { TITULAR_SCREENS } from "./wiring/titular";
 import { VECINO_SCREENS } from "./wiring/vecino";
@@ -28,6 +32,11 @@ export interface Screen {
    */
   view: ComponentType;
   /**
+   * Starts the screen's data as it opens, in parallel with its lazy chunk rather than after it. The
+   * feature owns the request; app/ only says when (HIF-247).
+   */
+  prefetch?: (client: QueryClient) => Promise<void>;
+  /**
    * The roles that see it. Leave it out for a screen everyone sees, signed in or not; with it, only
    * a signed-in user of one of these roles finds it in the top bar or can open it by address.
    */
@@ -50,7 +59,9 @@ export const SCREENS: Screen[] = [
     label: "Mapa",
     bar: "both",
     bleed: true,
-    view: lazy(() => import("./wiring/mapa").then((m) => ({ default: m.MapaScreen }))),
+    // Not lazy here: the map feature's own MapScreen is, so its libraries come in one step (HIF-247).
+    view: MapaScreen,
+    prefetch: prefetchMap,
   },
   // No similares screen: the report lives inside the map view (HIF-46).
   // Each role's screens live in its own wiring file, so each role's work edits one file.

@@ -19,7 +19,31 @@ import type {
  */
 
 export const OPENFREEMAP_STYLES_URL = "https://tiles.openfreemap.org/styles";
-export const MAPTERHORN_TILEJSON_URL = "https://tiles.mapterhorn.com/tilejson.json";
+/**
+ * The vector TileJSON OpenFreeMap's styles name as their `openmaptiles` source (checked 2026-12-06).
+ * Only preloaded (HIF-247): if a style ever names another, the map still reads the style's own.
+ */
+export const OPENFREEMAP_PLANET_URL = "https://tiles.openfreemap.org/planet";
+/**
+ * Mapterhorn's elevation tiles, spelled out rather than read from its TileJSON
+ * (`https://tiles.mapterhorn.com/tilejson.json`, checked 2026-12-06): a `url` source fetches that
+ * document before its first tile, one round trip of 300-600 ms from Chile on every load, for both
+ * DEM sources (HIF-247). Same tiles, same encoding, same relief.
+ */
+export const MAPTERHORN_TILES_URL = "https://tiles.mapterhorn.com/{z}/{x}/{y}.webp";
+export const MAPTERHORN_ATTRIBUTION =
+  "<a href='https://mapterhorn.com/attribution'>© Mapterhorn</a>";
+
+/** A Mapterhorn raster-dem source with nothing left to look up before the first tile. */
+export function mapterhornDemSource(): RasterDEMSourceSpecification {
+  return {
+    type: "raster-dem",
+    tiles: [MAPTERHORN_TILES_URL],
+    encoding: "terrarium",
+    tileSize: 512,
+    attribution: MAPTERHORN_ATTRIBUTION,
+  };
+}
 export const TERRAIN_SOURCE_ID = "mapterhorn-dem";
 
 /** Chile mainland plus the far south: roughly lon -76…-66, lat -56…-17. */
@@ -118,6 +142,14 @@ const DEFAULT_EXAGGERATION = 1.4;
 // Show the atmosphere ring on the zoomed-out globe, fade it while flying in close.
 const ATMOSPHERE_FADE: ExpressionSpecification = ["interpolate", ["linear"], ["zoom"], 5, 1, 8, 0];
 
+/**
+ * What the basemap requests first, one after the other: its style, then the TileJSON the style names.
+ * Preloading them as the map screen opens takes those round trips off the path to a drawn map (HIF-247).
+ */
+export function basemapPreloads(options: BuildChileMapStyleOptions = {}): string[] {
+  return [buildChileMapStyle(options).basemapUrl, OPENFREEMAP_PLANET_URL];
+}
+
 /** Builds the flyable 3D Chile style pieces. Pure: same input, same output. */
 export function buildChileMapStyle(options: BuildChileMapStyleOptions = {}): ChileMapSpec {
   const {
@@ -134,10 +166,7 @@ export function buildChileMapStyle(options: BuildChileMapStyleOptions = {}): Chi
     minZoom: MIN_ZOOM,
     projection: { type: projection },
     terrainSourceId: TERRAIN_SOURCE_ID,
-    terrainSource: {
-      type: "raster-dem",
-      url: MAPTERHORN_TILEJSON_URL,
-    },
+    terrainSource: mapterhornDemSource(),
     terrain: { source: TERRAIN_SOURCE_ID, exaggeration },
     sky: {
       "sky-color": "#1f8bf2",
