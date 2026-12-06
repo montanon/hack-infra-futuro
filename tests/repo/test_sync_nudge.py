@@ -49,6 +49,9 @@ def clone(tmp_path: Path) -> Path:
     _git(work, "push", "-q", "origin", "dev", "dev:seba")
     _git(work, "fetch", "-q")
     _git(work, "config", "hif.person", "seba")
+    # Each test is one run of the hook: start its time budget as `_main` does. The budget
+    # set at import is spent once the full suite has run for 15 s (HIF-71).
+    nudge._deadline[0] = nudge.time.monotonic() + nudge.BUDGET
     return work
 
 
